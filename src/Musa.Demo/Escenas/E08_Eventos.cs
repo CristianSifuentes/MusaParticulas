@@ -2,7 +2,7 @@
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E08_Eventos
+public sealed class E08_Eventos : IEscena
 {
     public int Numero => 8;
     public string Titulo => "Programación basada en eventos: event, delegados y bus de mensajes";
@@ -12,4 +12,6 @@ public sealed class E08_Eventos
         "¿Diferencia entre un event de C# y un bus de mensajes?",
         "El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla "
         + "módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.");
+
+    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
 }
