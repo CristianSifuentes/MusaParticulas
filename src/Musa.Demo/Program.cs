@@ -29,6 +29,9 @@ else
 servicios.AddSingleton<IRepositorioPedidos, PedidosEnMemoria>();
 // Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.
 servicios.AddSingleton<IBusDeEventos, BusEnMemoria>();
+// El reloj del sistema, registrado como cualquier dependencia: en las pruebas se cambia por uno fijo.
+// AddSingleton(instancia): se registra un objeto ya creado, no un tipo.
+servicios.AddSingleton(TimeProvider.System);
 
 // Dos registros para el MISMO tipo: quien pida IEnumerable<Notificador> recibe los dos (en este orden).
 servicios.AddSingleton<Notificador, NotificadorEmail>();
