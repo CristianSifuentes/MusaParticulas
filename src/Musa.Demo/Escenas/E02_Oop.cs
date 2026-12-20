@@ -6,4 +6,5 @@ namespace Musa.Demo.Escenas;
 public sealed class E02_Oop
 {
     public int Numero => 2;
+    public string Titulo => "OOP: encapsulamiento, abstracción, herencia, polimorfismo";
 }
