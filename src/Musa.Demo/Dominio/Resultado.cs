@@ -12,3 +12,12 @@ public readonly record struct Resultado(bool Exito, string? Error)
     public static Resultado Ok() => new(true, null);
     public static Resultado Falla(string error) => new(false, error);
 }
+
+// La versión genérica: si sale bien, trae un valor. <T> es «cualquier tipo»: Resultado<decimal>, Resultado<Pedido>…
+// T? : el valor falta cuando hubo error. default: el «vacío» de T (0 para números, null para objetos).
+public readonly record struct Resultado<T>(T? Valor, string? Error)
+{
+    public bool Exito => Error is null; // calculada: no se guarda, se deduce del error
+    public static Resultado<T> Ok(T valor) => new(valor, null);
+    public static Resultado<T> Falla(string error) => new(default, error);
+}
