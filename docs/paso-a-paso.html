@@ -1,0 +1,611 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, partícula por partícula</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · guía para teclear a mano</p>
+<h1>Musa, partícula<br>por partícula</h1>
+<p class="lead">El cascarón de Musa (la rama <code>feature/00-cascaron</code> de <code>evolutivo-abstracto</code>, 4 commits) reconstruido en
+<b>20 commits</b> que puedes teclear tú, de lo más pequeño a lo completo: del vacío a un átomo que compila, corre y se deja extender.</p>
+</div>
+<div><h3>El mapa: de la partícula al átomo</h3>
+<table><tr><th>Paso</th><th>Nivel físico</th><th>En el código</th></tr>
+<tr><td>0</td><td>El vacío</td><td><code>.gitignore</code></td></tr><tr><td>1</td><td>El espacio-tiempo</td><td>la solución <code>.slnx</code></td></tr><tr><td>2</td><td>El Big Bang</td><td><code>dotnet new console</code></td></tr><tr><td>3</td><td>La gravedad</td><td><code>dotnet sln add</code></td></tr><tr><td>4</td><td>Las constantes</td><td>las propiedades del <code>.csproj</code></td></tr><tr><td>5–6</td><td>La primera luz</td><td>Musa dice su nombre, en UTF-8</td></tr><tr><td>7–9</td><td>El fotón y su espectro</td><td><code>Ui</code>: lo único que se ve</td></tr><tr><td>10</td><td>El neutrón estable</td><td>el candado de <code>Ui</code></td></tr><tr><td>11–14</td><td>Los 6 quarks → el protón</td><td>los 6 miembros de <code>IEscena</code></td></tr><tr><td>15</td><td>El gluón</td><td>el registro por reflexión</td></tr><tr><td>16</td><td>El bosón de Higgs</td><td><code>ValidateOnBuild</code>: existe solo lo que se puede construir</td></tr><tr><td>17–19</td><td>Electrón, muón y tau</td><td><code>--escena n</code>, <code>--todas</code>, el menú</td></tr><tr><td>20</td><td>Bosones W y Z</td><td>Ctrl+C transforma «corriendo» en «detenido en orden»</td></tr>
+<tr><td><b>=</b></td><td><b>El átomo</b></td><td><b>El cascarón completo</b>: mismo código, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila y corre. La salida que ves en cada página es la real, capturada al construir el repositorio.</p></div>
+</section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Qué necesitas</h3>
+<ul><li><b>El SDK de .NET</b> (esta guía se hizo con 11.0.100; el proyecto apunta a .NET 10). Compruébalo con <code>dotnet --version</code>.</li>
+<li><b>git</b> y un editor (VS Code, Rider o el que uses).</li>
+<li>Una terminal abierta en la carpeta donde crearás el proyecto.</li></ul>
+<h3>Cómo leer cada página</h3>
+<table><tr><th>Sección</th><th>Qué es</th></tr>
+<tr><td>Nivel y analogía</td><td>La partícula que representa el paso, para recordar dónde estás.</td></tr>
+<tr><td>Teclea en la terminal</td><td>Los comandos exactos. Las líneas con <code>#</code> son lo que haces en el editor.</td></tr>
+<tr><td>Lo que respondió la terminal</td><td>La salida real de los comandos que crean cosas (<code>dotnet new</code>, <code>dotnet add</code>…).</td></tr>
+<tr><td>El cambio</td><td>El diff del commit. <span class="add" style="display:inline">Verde</span>: lo que tecleas. <span class="del" style="display:inline">Rojo tachado</span>: lo que borras. Gris: lo que ya estaba, para ubicarte. <code>@@ -3,4 +3,6 @@</code> quiere decir «a partir de la línea 3».</td></tr>
+<tr><td>Compila y corre</td><td>Lo que debe responder tu terminal. Si sale distinto, compara tu archivo con el diff.</td></tr>
+<tr><td>Por qué así</td><td>La razón de cada decisión: lo que te preguntarían en una entrevista.</td></tr>
+<tr><td>Guárdalo</td><td>El commit. Usa el mismo mensaje y tu historia se leerá igual que la del repositorio.</td></tr></table>
+<h3>Si te pierdes</h3>
+<div class="caja"><pre class="term"><b>$ git clone https://github.com/CristianSifuentes/MusaParticulas.git referencia</b>
+<b>$ cd referencia && git log --reverse --oneline feature/00-particulas</b>   # los 20 pasos con su hash
+<b>$ git show &lt;hash&gt;</b>                                                 # el diff exacto de un paso
+<b>$ git diff --no-index ../mi-musa/src referencia/src</b>                  # tu código contra el de referencia</pre></div>
+<p>Cada página trae el hash de su commit. En tu propio repositorio, después de cada paso, <code>git status</code> debe mostrar solo los archivos del diff: si aparecen <code>bin/</code> u <code>obj/</code>, revisa el paso 0.</p>
+</section><section class="paso"><div class="cab"><span class="num">0</span><div>
+<div class="nivel">El vacío</div><h2>el vacío, un repositorio con su .gitignore</h2></div></div>
+<p class="analogia">Antes de la materia hay un espacio vacío con reglas. Aquí: un repositorio que ya sabe qué ignorar.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ mkdir MusaParticulas &amp;&amp; cd MusaParticulas</b>
+
+<b>$ git init -b main</b>
+
+<b>$ # crea el archivo .gitignore con tu editor (contenido en el diff)</b></pre><h3>El cambio</h3><p class='commit'> .gitignore | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">.gitignore</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,5 @@</span><span class="add">+# Lo que genera &quot;dotnet build&quot;: se vuelve a crear en cada compilación, no se versiona.</span><span class="add">+bin/</span><span class="add">+obj/</span><span class="add">+# Archivo que macOS deja en cada carpeta que abres con Finder.</span><span class="add">+.DS_Store</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ git status --short</b>
+?? .gitignore</pre></div><h3>Por qué así</h3><ul><li>El <code>.gitignore</code> va <b>antes</b> que el código: así <code>bin/</code> y <code>obj/</code>, que <code>dotnet build</code> regenera cada vez, nunca entran al repositorio por error.</li><li>Las líneas con <code>#</code> son comentarios; cada otra línea es un patrón. <code>bin/</code> con barra significa «la carpeta», en cualquier nivel.</li><li>Git flow: <code>main</code> solo recibe versiones, <code>develop</code> junta lo terminado y <code>feature/00-particulas</code> es donde tecleas los pasos 1 a 20.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;chore: el vacío, un repositorio con su .gitignore&quot;</b>
+
+<b>$ git checkout -b develop</b>
+
+<b>$ git checkout -b feature/00-particulas</b></pre><p class='commit'>Commit de referencia: b4a167b</p></div></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">El espacio-tiempo</div><h2>dotnet new sln, la solución vacía</h2></div></div>
+<p class="analogia">El escenario donde existirá todo. La solución todavía no contiene nada, pero ya es el lugar.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ dotnet new sln -n MusaDemo</b></pre><h3>Lo que respondió la terminal</h3><pre class="term"><b>$ dotnet new sln -n MusaDemo</b>
+La plantilla &quot;Archivo de la solución&quot; se creó correctamente.</pre><h3>El cambio</h3><p class='commit'> MusaDemo.slnx | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">MusaDemo.slnx</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,2 @@</span><span class="add">+&lt;Solution&gt;</span><span class="add">+&lt;/Solution&gt;</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ cat MusaDemo.slnx</b>
+&lt;Solution&gt;
+&lt;/Solution&gt;</pre></div><h3>Por qué así</h3><ul><li>Una <b>solución</b> es una lista de proyectos que se compilan juntos. <code>-n MusaDemo</code> le da nombre al archivo.</li><li>Con este SDK (11.0.100) se crea en formato <code>.slnx</code>: XML legible. El formato viejo <code>.sln</code> estaba lleno de GUIDs.</li><li>Está vacía a propósito: el proyecto se crea y se agrega en pasos separados para ver qué hace cada comando.</li></ul><div class='ojo'><b>Ojo:</b> Si tu SDK crea <code>MusaDemo.sln</code> en lugar de <code>.slnx</code>, usa <code>dotnet new sln -n MusaDemo --format slnx</code>.</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;build: dotnet new sln, la solución vacía&quot;</b></pre><p class='commit'>Commit de referencia: b861636</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El Big Bang</div><h2>dotnet new console, el proyecto que dice Hello, World!</h2></div></div>
+<p class="analogia">De la nada sale algo que se ejecuta. La plantilla trae un programa de una línea: el primer instante.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ dotnet new console -n Musa.Demo -o src/Musa.Demo --framework net10.0</b></pre><h3>Lo que respondió la terminal</h3><pre class="term"><b>$ dotnet new console -n Musa.Demo -o src/Musa.Demo --framework net10.0</b>
+La plantilla &quot;Aplicación de consola&quot; se creó correctamente.
+
+Procesando acciones posteriores a la creación...
+Restaurando ~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj:
+  Determinando los proyectos que se van a restaurar...
+  Se ha restaurado ~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj (en 36 ms).
+Restauración realizada correctamente.</pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Musa.Demo.csproj | 10 ++++++++++
+ src/Musa.Demo/Program.cs       |  1 +
+ 2 files changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Musa.Demo.csproj</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,10 @@</span><span class="add">+&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;</span><span class="add">+</span><span class="add">+  &lt;PropertyGroup&gt;</span><span class="add">+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;</span><span class="add">+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;</span><span class="add">+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;</span><span class="add">+    &lt;Nullable&gt;enable&lt;/Nullable&gt;</span><span class="add">+  &lt;/PropertyGroup&gt;</span><span class="add">+</span><span class="add">+&lt;/Project&gt;</span><span class="dfile">src/Musa.Demo/Program.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1 @@</span><span class="add">+Console.WriteLine(&quot;Hello, World!&quot;);</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo</b>
+Hello, World!</pre></div><h3>Por qué así</h3><ul><li><code>-n Musa.Demo</code> es el nombre del proyecto (y del <code>.dll</code> y del namespace por defecto). <code>-o src/Musa.Demo</code> es la carpeta donde se crea.</li><li><code>--framework net10.0</code>: este SDK es el 11 y, sin la opción, el proyecto apuntaría a <code>net11.0</code>. Fijamos la versión del proyecto original.</li><li><code>Program.cs</code> tiene una sola línea porque usa <b>top-level statements</b>: el compilador crea por ti la clase <code>Program</code> y el método <code>Main</code>.</li><li><code>dotnet run --project …</code> compila y ejecuta. La compilación crea <code>bin/</code> y <code>obj/</code>, que el paso 0 ya ignora.</li></ul><div class='ojo'><b>Ojo:</b> La plantilla guarda los archivos con BOM (una marca invisible de UTF-8 al inicio). No pasa nada si tu editor la quita.</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;build: dotnet new console, el proyecto que dice Hello, World!&quot;</b></pre><p class='commit'>Commit de referencia: 90fae61</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">La gravedad</div><h2>dotnet sln add, el proyecto entra a la solución</h2></div></div>
+<p class="analogia">Una fuerza que junta las cosas: el proyecto cae dentro de la solución.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ dotnet sln MusaDemo.slnx add src/Musa.Demo/Musa.Demo.csproj</b></pre><h3>Lo que respondió la terminal</h3><pre class="term"><b>$ dotnet sln MusaDemo.slnx add src/Musa.Demo/Musa.Demo.csproj</b>
+Se ha agregado el proyecto &quot;src/Musa.Demo/Musa.Demo.csproj&quot; a la solución.</pre><h3>El cambio</h3><p class='commit'> MusaDemo.slnx | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">MusaDemo.slnx</span><span class="hunk">@@ -1,2 +1,5 @@</span><span class="ctx"> &lt;Solution&gt;</span><span class="add">+  &lt;Folder Name=&quot;/src/&quot;&gt;</span><span class="add">+    &lt;Project Path=&quot;src/Musa.Demo/Musa.Demo.csproj&quot; /&gt;</span><span class="add">+  &lt;/Folder&gt;</span><span class="ctx"> &lt;/Solution&gt;</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ cat MusaDemo.slnx</b>
+&lt;Solution&gt;
+  &lt;Folder Name=&quot;/src/&quot;&gt;
+    &lt;Project Path=&quot;src/Musa.Demo/Musa.Demo.csproj&quot; /&gt;
+  &lt;/Folder&gt;
+&lt;/Solution&gt;
+
+<b>$ dotnet build</b>
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><h3>Por qué así</h3><ul><li>Hasta ahora la solución y el proyecto no se conocían. <code>dotnet sln … add</code> escribe la referencia en el <code>.slnx</code>.</li><li>La carpeta <code>/src/</code> de la solución sale de la ruta del proyecto.</li><li>Desde ahora, <code>dotnet build</code> en la raíz encuentra la solución y compila todos sus proyectos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;build: dotnet sln add, el proyecto entra a la solución&quot;</b></pre><p class='commit'>Commit de referencia: 67d0727</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Las constantes fundamentales</div><h2>las constantes del proyecto, explicadas una por una</h2></div></div>
+<p class="analogia">Antes de que exista materia, el universo fija sus constantes. El .csproj fija las reglas con que se compila todo.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # edita src/Musa.Demo/Musa.Demo.csproj</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Musa.Demo.csproj | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Musa.Demo.csproj</span><span class="hunk">@@ -1,10 +1,16 @@</span><span class="ctx"> &lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;</span><span class="ctx"> </span><span class="ctx">   &lt;PropertyGroup&gt;</span><span class="add">+    &lt;!-- Exe: genera un programa que se ejecuta (no una biblioteca para otros proyectos). --&gt;</span><span class="ctx">     &lt;OutputType&gt;Exe&lt;/OutputType&gt;</span><span class="add">+    &lt;!-- La versión de .NET con la que se compila y se ejecuta. --&gt;</span><span class="ctx">     &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;</span><span class="add">+    &lt;!-- Usings implícitos: System, System.Linq, System.Threading.Tasks… sin escribirlos en cada archivo. --&gt;</span><span class="ctx">     &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;</span><span class="add">+    &lt;!-- El compilador avisa cuando algo podría ser null: string nunca es null, string? sí puede serlo. --&gt;</span><span class="ctx">     &lt;Nullable&gt;enable&lt;/Nullable&gt;</span><span class="add">+    &lt;!-- Namespace raíz. Ya era el valor por defecto (el nombre del proyecto); explícito, sobrevive a un renombre. --&gt;</span><span class="add">+    &lt;RootNamespace&gt;Musa.Demo&lt;/RootNamespace&gt;</span><span class="ctx">   &lt;/PropertyGroup&gt;</span><span class="ctx"> </span><span class="ctx"> &lt;/Project&gt;</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet build</b>
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><h3>Por qué así</h3><ul><li>Cada propiedad del <code>PropertyGroup</code> es una regla para el compilador; el comentario dice qué hace.</li><li><code>RootNamespace</code> ya valía <code>Musa.Demo</code> (el nombre del proyecto). Escrito explícito, no cambia si alguien renombra la carpeta o el proyecto.</li><li><code>Nullable</code> activado es lo que hace que <code>string</code> y <code>string?</code> sean tipos distintos para el compilador.</li></ul><div class='ojo'><b>Ojo:</b> Los comentarios XML <code>&lt;!-- … --&gt;</code> son válidos en el .csproj, pero no pueden contener dos guiones seguidos.</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;build: las constantes del proyecto, explicadas una por una&quot;</b></pre><p class='commit'>Commit de referencia: d3c6839</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La radiación de fondo</div><h2>Musa dice su nombre</h2></div></div>
+<p class="analogia">La primera luz que todavía se puede ver: el programa dice su nombre.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # reemplaza el contenido de src/Musa.Demo/Program.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Program.cs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -1 +1,4 @@</span><span class="del">-Console.WriteLine(&quot;Hello, World!&quot;);</span><span class="add">+// Program.cs · el punto de entrada, escrito con &quot;top-level statements&quot;:</span><span class="add">+// no hay &quot;class Program&quot; ni &quot;static void Main&quot;; el compilador los genera por ti</span><span class="add">+// y ejecuta estas líneas de arriba a abajo.</span><span class="add">+Console.WriteLine(&quot;Musa · tienda online de arte&quot;);</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo</b>
+Musa · tienda online de arte</pre></div><h3>Por qué así</h3><ul><li><code>Console.WriteLine</code> escribe una línea en la consola.</li><li>El comentario de arriba explica lo que la plantilla no dice: por qué no hay <code>class Program</code> ni <code>Main</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Musa dice su nombre&quot;</b></pre><p class='commit'>Commit de referencia: edc0fa1</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Calibrar el detector</div><h2>UTF-8 en la consola para que el «·» no salga como «?»</h2></div></div>
+<p class="analogia">El detector existía, pero en algunos laboratorios leía mal. Una corrección, no algo nuevo: por eso es «fix».</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Program.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -1,4 +1,8 @@</span><span class="ctx"> // Program.cs · el punto de entrada, escrito con &quot;top-level statements&quot;:</span><span class="ctx"> // no hay &quot;class Program&quot; ni &quot;static void Main&quot;; el compilador los genera por ti</span><span class="ctx"> // y ejecuta estas líneas de arriba a abajo.</span><span class="add">+using System.Text; // Encoding</span><span class="add">+</span><span class="add">+// Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.</span><span class="add">+Console.OutputEncoding = Encoding.UTF8;</span><span class="ctx"> Console.WriteLine(&quot;Musa · tienda online de arte&quot;);</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo</b>
+Musa · tienda online de arte</pre></div><h3>Por qué así</h3><ul><li><code>Console.OutputEncoding = Encoding.UTF8</code> le dice a la consola cómo traducir los caracteres. Sin él, en el cmd de Windows <code>·</code>, <code>═</code> y <code>✓</code> pueden salir como <code>?</code>.</li><li><code>Encoding</code> vive en <code>System.Text</code>, que no está entre los usings implícitos: hay que escribir <code>using System.Text;</code>.</li><li>Los <code>using</code> van arriba de todo, antes de cualquier instrucción (ver el experimento 1).</li><li>En la Mac la salida es igual a la del paso 5: el arreglo es para otras consolas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: UTF-8 en la consola para que el «·» no salga como «?»&quot;</b></pre><p class='commit'>Commit de referencia: 971de0f</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El fotón</div><h2>Ui nace con Encabezado y un único Escribir</h2></div></div>
+<p class="analogia">Lo único que sale del sistema y se ve es la luz. Ui es la única forma en que el programa se deja ver.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # crea src/Musa.Demo/Ui.cs con tu editor</b>
+
+<b>$ # edita src/Musa.Demo/Program.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Program.cs |  4 +++-
+ src/Musa.Demo/Ui.cs      | 21 +++++++++++++++++++++
+ 2 files changed, 24 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -2,7 +2,9 @@</span><span class="ctx"> // no hay &quot;class Program&quot; ni &quot;static void Main&quot;; el compilador los genera por ti</span><span class="ctx"> // y ejecuta estas líneas de arriba a abajo.</span><span class="ctx"> using System.Text; // Encoding</span><span class="add">+using Musa.Demo;   // Ui vive en el namespace Musa.Demo</span><span class="ctx"> </span><span class="ctx"> // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.</span><span class="ctx"> Console.OutputEncoding = Encoding.UTF8;</span><span class="del">-Console.WriteLine(&quot;Musa · tienda online de arte&quot;);</span><span class="add">+</span><span class="add">+Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);</span><span class="dfile">src/Musa.Demo/Ui.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,21 @@</span><span class="add">+// Ui.cs · la única voz de la consola: todo lo que se escribe en pantalla pasa por aquí.</span><span class="add">+namespace Musa.Demo; // namespace &quot;de archivo&quot; (C# 10): todo el archivo vive en Musa.Demo, sin llaves extra</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Salida de consola con colores. Un solo lugar para el &quot;cómo se ve&quot; (cohesión).&lt;/summary&gt;</span><span class="add">+public static class Ui // static: no se crea con &quot;new&quot; ni se hereda; solo agrupa funciones</span><span class="add">+{</span><span class="add">+    // &quot;=&gt;&quot; (expression-bodied): un método de una sola expresión, sin llaves ni return.</span><span class="add">+    // $&quot;…&quot; interpola valores entre llaves; new string(&#x27;═&#x27;, n) repite el carácter n veces;</span><span class="add">+    // Math.Max(3, …) evita un número negativo cuando el texto es muy largo.</span><span class="add">+    public static void Encabezado(string texto) =&gt;</span><span class="add">+        Escribir(ConsoleColor.Cyan, $&quot;\n══ {texto} {new string(&#x27;═&#x27;, Math.Max(3, 66 - texto.Length))}&quot;);</span><span class="add">+</span><span class="add">+    // private: nadie fuera de Ui escribe en consola por su cuenta.</span><span class="add">+    private static void Escribir(ConsoleColor color, string texto)</span><span class="add">+    {</span><span class="add">+        var previo = Console.ForegroundColor; // guarda el color actual…</span><span class="add">+        Console.ForegroundColor = color;      // …pinta…</span><span class="add">+        Console.WriteLine(texto);</span><span class="add">+        Console.ForegroundColor = previo;     // …y lo devuelve: la terminal queda como estaba</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo</b>
+══ Musa · tienda online de arte · demo de código mantenible y evolutivo ═══</pre></div><h3>Por qué así</h3><ul><li><b>Cohesión</b>: todo lo visual (colores, símbolos) vive en un solo archivo. Cambiar cómo se ve no toca la lógica.</li><li><code>static class</code>: no se instancia ni se hereda, solo agrupa funciones. Se llama así: <code>Ui.Encabezado("…")</code>.</li><li><code>namespace Musa.Demo;</code> con punto y coma es un namespace <i>de archivo</i>: aplica a todo el archivo sin llaves.</li><li><code>Escribir</code> es <code>private</code>: es la única puerta a la consola y nadie más la usa directamente. Guarda el color previo y lo restaura.</li><li><code>Program.cs</code> necesita <code>using Musa.Demo;</code>, porque los top-level statements viven en el namespace global.</li></ul><div class='ojo'><b>Ojo:</b> Si olvidas <code>using Musa.Demo;</code>, el compilador dice que <code>Ui</code> no existe (experimento 2).</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Ui nace con Encabezado y un único Escribir&quot;</b></pre><p class='commit'>Commit de referencia: 546c5f9</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">El espectro</div><h2>Ui aprende Concepto, Paso, Info, Ok, Mal, Hormona y Nota</h2></div></div>
+<p class="analogia">La luz se descompone en colores, y cada color dice algo distinto.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # edita src/Musa.Demo/Ui.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Ui.cs | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Ui.cs</span><span class="hunk">@@ -10,6 +10,21 @@ public static class Ui // static: no se crea con &quot;new&quot; ni se hereda; solo agrupa</span><span class="ctx">     public static void Encabezado(string texto) =&gt;</span><span class="ctx">         Escribir(ConsoleColor.Cyan, $&quot;\n══ {texto} {new string(&#x27;═&#x27;, Math.Max(3, 66 - texto.Length))}&quot;);</span><span class="ctx"> </span><span class="add">+    // La explicación de cada escena: la idea en una frase y su analogía.</span><span class="add">+    public static void Concepto(string idea, string analogia)</span><span class="add">+    {</span><span class="add">+        Escribir(ConsoleColor.White, $&quot;  Idea:     {idea}&quot;);</span><span class="add">+        Escribir(ConsoleColor.DarkCyan, $&quot;  Analogía: {analogia}&quot;);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Un color y un símbolo por tipo de mensaje: quien mira la consola sabe qué pasó sin leerlo todo.</span><span class="add">+    public static void Paso(string texto) =&gt; Escribir(ConsoleColor.White, $&quot;\n▸ {texto}&quot;);</span><span class="add">+    public static void Info(string texto) =&gt; Escribir(ConsoleColor.Gray, $&quot;   {texto}&quot;);</span><span class="add">+    public static void Ok(string texto) =&gt; Escribir(ConsoleColor.Green, $&quot;   ✓ {texto}&quot;);</span><span class="add">+    public static void Mal(string texto) =&gt; Escribir(ConsoleColor.Red, $&quot;   ✗ {texto}&quot;);</span><span class="add">+    public static void Hormona(string texto) =&gt; Escribir(ConsoleColor.Magenta, $&quot;   ⚡ {texto}&quot;);</span><span class="add">+    public static void Nota(string texto) =&gt; Escribir(ConsoleColor.DarkYellow, $&quot;   💡 {texto}&quot;);</span><span class="add">+</span><span class="ctx">     // private: nadie fuera de Ui escribe en consola por su cuenta.</span><span class="ctx">     private static void Escribir(ConsoleColor color, string texto)</span><span class="ctx">     {</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet build</b>
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><h3>Por qué así</h3><ul><li>Cada método es un tipo de mensaje: <code>Ok</code> verde ✓, <code>Mal</code> rojo ✗, <code>Hormona</code> ⚡ para los eventos, <code>Nota</code> 💡.</li><li><code>Concepto</code> usa llaves porque escribe dos líneas; los demás caben en una expresión con <code>=&gt;</code>.</li><li>Todavía nadie los llama. C# no avisa por métodos públicos sin usar, así que compila limpio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Ui aprende Concepto, Paso, Info, Ok, Mal, Hormona y Nota&quot;</b></pre><p class='commit'>Commit de referencia: 1f80729</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">El espectro completo</div><h2>Ui.Entrevista y Ui.Dinero con cultura invariante</h2></div></div>
+<p class="analogia">Las últimas frecuencias: la pregunta de entrevista y el dinero, que debe verse igual en cualquier laboratorio.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # edita src/Musa.Demo/Ui.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Ui.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Ui.cs</span><span class="hunk">@@ -1,4 +1,6 @@</span><span class="ctx"> // Ui.cs · la única voz de la consola: todo lo que se escribe en pantalla pasa por aquí.</span><span class="add">+using System.Globalization; // CultureInfo</span><span class="add">+</span><span class="ctx"> namespace Musa.Demo; // namespace &quot;de archivo&quot; (C# 10): todo el archivo vive en Musa.Demo, sin llaves extra</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;Salida de consola con colores. Un solo lugar para el &quot;cómo se ve&quot; (cohesión).&lt;/summary&gt;</span><span class="hunk">@@ -25,6 +27,17 @@ public static class Ui // static: no se crea con &quot;new&quot; ni se hereda; solo agrupa</span><span class="ctx">     public static void Hormona(string texto) =&gt; Escribir(ConsoleColor.Magenta, $&quot;   ⚡ {texto}&quot;);</span><span class="ctx">     public static void Nota(string texto) =&gt; Escribir(ConsoleColor.DarkYellow, $&quot;   💡 {texto}&quot;);</span><span class="ctx"> </span><span class="add">+    // La pregunta de entrevista con la que cierra cada escena, y cómo responderla.</span><span class="add">+    public static void Entrevista(string pregunta, string respuesta)</span><span class="add">+    {</span><span class="add">+        Escribir(ConsoleColor.Yellow, $&quot;\n  🎤 Entrevista: {pregunta}&quot;);</span><span class="add">+        Escribir(ConsoleColor.DarkYellow, $&quot;     Responde:  {respuesta}&quot;);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // decimal (no double) para dinero: 0.1 + 0.2 da exactamente 0.3. InvariantCulture: $1,234.56</span><span class="add">+    // en cualquier máquina; sin ella, una PC configurada en español de España mostraría $1.234,56.</span><span class="add">+    public static string Dinero(decimal monto) =&gt; monto.ToString(&quot;$#,##0.00&quot;, CultureInfo.InvariantCulture);</span><span class="add">+</span><span class="ctx">     // private: nadie fuera de Ui escribe en consola por su cuenta.</span><span class="ctx">     private static void Escribir(ConsoleColor color, string texto)</span><span class="ctx">     {</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet build</b>
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><h3>Por qué así</h3><ul><li><code>"$#,##0.00"</code> es un formato: <code>#</code> es un dígito opcional, <code>0</code> uno obligatorio, la coma separa miles y <code>.00</code> fija dos decimales.</li><li><code>CultureInfo.InvariantCulture</code> hace que el formato no dependa del idioma de la computadora.</li><li><code>decimal</code> y no <code>double</code> para dinero: <code>double</code> no representa exacto 0.1.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Ui.Entrevista y Ui.Dinero con cultura invariante&quot;</b></pre><p class='commit'>Commit de referencia: e0dd796</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">El neutrón estable</div><h2>un candado en Ui.Escribir para cuando escriban varios hilos</h2></div></div>
+<p class="analogia">Un neutrón solo dura minutos; dentro del núcleo es estable. El candado hace estable a Ui cuando varios hilos la empujan a la vez.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # edita src/Musa.Demo/Ui.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Ui.cs | 16 ++++++++++++----
+ 1 file changed, 12 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Ui.cs</span><span class="hunk">@@ -6,6 +6,11 @@ namespace Musa.Demo; // namespace &quot;de archivo&quot; (C# 10): todo el archivo vive en</span><span class="ctx"> /// &lt;summary&gt;Salida de consola con colores. Un solo lugar para el &quot;cómo se ve&quot; (cohesión).&lt;/summary&gt;</span><span class="ctx"> public static class Ui // static: no se crea con &quot;new&quot; ni se hereda; solo agrupa funciones</span><span class="ctx"> {</span><span class="add">+    // Más adelante varios hilos (el bus, Rx, Parallel) escribirán a la vez. Sin candado, el color</span><span class="add">+    // de un mensaje se mezcla con el texto de otro. Lock es el candado dedicado de .NET 9+;</span><span class="add">+    // static readonly: uno solo para toda la app, y nadie lo cambia por otro. new() toma el tipo de la izquierda.</span><span class="add">+    private static readonly Lock Candado = new();</span><span class="add">+</span><span class="ctx">     // &quot;=&gt;&quot; (expression-bodied): un método de una sola expresión, sin llaves ni return.</span><span class="ctx">     // $&quot;…&quot; interpola valores entre llaves; new string(&#x27;═&#x27;, n) repite el carácter n veces;</span><span class="ctx">     // Math.Max(3, …) evita un número negativo cuando el texto es muy largo.</span><span class="hunk">@@ -41,9 +46,12 @@ public static class Ui // static: no se crea con &quot;new&quot; ni se hereda; solo agrupa</span><span class="ctx">     // private: nadie fuera de Ui escribe en consola por su cuenta.</span><span class="ctx">     private static void Escribir(ConsoleColor color, string texto)</span><span class="ctx">     {</span><span class="del">-        var previo = Console.ForegroundColor; // guarda el color actual…</span><span class="del">-        Console.ForegroundColor = color;      // …pinta…</span><span class="del">-        Console.WriteLine(texto);</span><span class="del">-        Console.ForegroundColor = previo;     // …y lo devuelve: la terminal queda como estaba</span><span class="add">+        lock (Candado) // un hilo a la vez: color + texto + restaurar, como una sola unidad</span><span class="add">+        {</span><span class="add">+            var previo = Console.ForegroundColor; // guarda el color actual…</span><span class="add">+            Console.ForegroundColor = color;      // …pinta…</span><span class="add">+            Console.WriteLine(texto);</span><span class="add">+            Console.ForegroundColor = previo;     // …y lo devuelve: la terminal queda como estaba</span><span class="add">+        }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo</b>
+══ Musa · tienda online de arte · demo de código mantenible y evolutivo ═══</pre></div><h3>Por qué así</h3><ul><li>Escribir son tres pasos (pintar, escribir, restaurar). Si dos hilos se intercalan, el texto de uno sale con el color del otro.</li><li><code>lock (Candado) { … }</code> deja entrar a un hilo a la vez. <code>Lock</code> es el tipo de candado dedicado de .NET 9+.</li><li><code>static readonly</code>: un solo candado para toda la app, que nadie puede reemplazar. <code>new()</code> toma el tipo de la izquierda.</li><li>Hoy escribe un solo hilo; se arregla ahora porque <code>Ui</code> es la única puerta y es barato. Es un <b>fix</b> de un error latente.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: un candado en Ui.Escribir para cuando escriban varios hilos&quot;</b></pre><p class='commit'>Commit de referencia: a592dfa</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Quarks arriba y abajo</div><h2>IEscena con Numero y Titulo</h2></div></div>
+<p class="analogia">Los quarks más livianos y estables: el número y el título, lo primero que se ve de una escena.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ mkdir src/Musa.Demo/Escenas</b>
+
+<b>$ # crea src/Musa.Demo/Escenas/IEscena.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Escenas/IEscena.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/IEscena.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,11 @@</span><span class="add">+// Escenas/IEscena.cs · el contrato que cumplirá cada escena (cada concepto del demo).</span><span class="add">+// interface: dice QUÉ sabe hacer una escena, nunca CÓMO. La &quot;I&quot; inicial es convención de .NET.</span><span class="add">+// Sus miembros son públicos sin escribir &quot;public&quot;: un contrato no tiene nada privado.</span><span class="add">+namespace Musa.Demo.Escenas; // la carpeta Escenas/ se refleja en el namespace</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Cada concepto es una escena. Program.cs no conoce ninguna concreta: las recibe del contenedor.&lt;/summary&gt;</span><span class="add">+public interface IEscena</span><span class="add">+{</span><span class="add">+    int Numero { get; }    // { get; }: solo lectura; cada escena decide de dónde sale el valor</span><span class="add">+    string Titulo { get; } // lo que se ve en el menú</span><span class="add">+}</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet build</b>
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><h3>Por qué así</h3><ul><li>Una <b>interfaz</b> dice <i>qué</i> sabe hacer algo, nunca <i>cómo</i>. Quien la implemente decide el cómo.</li><li>La carpeta <code>Escenas/</code> se refleja en el namespace <code>Musa.Demo.Escenas</code> (es convención, no obligación).</li><li><code>{ get; }</code> en una interfaz exige «una propiedad que se pueda leer». No dice si es fija o calculada.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: IEscena con Numero y Titulo&quot;</b></pre><p class='commit'>Commit de referencia: 8872da0</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Quarks encanto y extraño</div><h2>IEscena aprende Idea y Analogia</h2></div></div>
+<p class="analogia">Dos quarks con propiedades que no se ven a simple vista: la idea y la analogía de cada escena.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/IEscena.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Escenas/IEscena.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/IEscena.cs</span><span class="hunk">@@ -8,4 +8,6 @@ public interface IEscena</span><span class="ctx"> {</span><span class="ctx">     int Numero { get; }    // { get; }: solo lectura; cada escena decide de dónde sale el valor</span><span class="ctx">     string Titulo { get; } // lo que se ve en el menú</span><span class="add">+    string Idea { get; }     // el concepto en una frase</span><span class="add">+    string Analogia { get; } // la imagen que lo hace fácil de recordar</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet build</b>
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><h3>Por qué así</h3><ul><li>Agregar un miembro a una interfaz <b>rompe</b> a todas las clases que ya la implementan. Por eso se completa ahora, cuando todavía no hay ninguna.</li><li>Con escenas existentes, lo seguro sería un método con implementación por defecto o una interfaz nueva.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: IEscena aprende Idea y Analogia&quot;</b></pre><p class='commit'>Commit de referencia: d6b1951</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">El quark cima</div><h2>IEscena.Entrevista como tupla con nombres</h2></div></div>
+<p class="analogia">El quark más pesado: la pregunta de entrevista y su respuesta, dos valores que viajan juntos.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/IEscena.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Escenas/IEscena.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/IEscena.cs</span><span class="hunk">@@ -10,4 +10,5 @@ public interface IEscena</span><span class="ctx">     string Titulo { get; } // lo que se ve en el menú</span><span class="ctx">     string Idea { get; }     // el concepto en una frase</span><span class="ctx">     string Analogia { get; } // la imagen que lo hace fácil de recordar</span><span class="add">+    (string Pregunta, string Respuesta) Entrevista { get; } // tupla con nombres: dos valores sin crear una clase</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet build</b>
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><h3>Por qué así</h3><ul><li><code>(string Pregunta, string Respuesta)</code> es una <b>tupla con nombres</b>: se lee <code>escena.Entrevista.Pregunta</code>.</li><li>La alternativa sería un <code>record Entrevista(string Pregunta, string Respuesta)</code>. Para dos textos que nadie más usa, la tupla basta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: IEscena.Entrevista como tupla con nombres&quot;</b></pre><p class='commit'>Commit de referencia: 998705a</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">El quark fondo · nace el protón</div><h2>IEscena.EjecutarAsync, asíncrona y cancelable</h2></div></div>
+<p class="analogia">Con el sexto quark el contrato queda completo. IEscena es el protón: su «carga» (el Numero) dice qué escena es.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/IEscena.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Escenas/IEscena.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/IEscena.cs</span><span class="hunk">@@ -11,4 +11,7 @@ public interface IEscena</span><span class="ctx">     string Idea { get; }     // el concepto en una frase</span><span class="ctx">     string Analogia { get; } // la imagen que lo hace fácil de recordar</span><span class="ctx">     (string Pregunta, string Respuesta) Entrevista { get; } // tupla con nombres: dos valores sin crear una clase</span><span class="add">+</span><span class="add">+    // async desde el día uno: Task permite usar await adentro; el CancellationToken permite detenerla (Ctrl+C).</span><span class="add">+    Task EjecutarAsync(CancellationToken ct);</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet build</b>
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><h3>Por qué así</h3><ul><li><code>Task</code> es «un trabajo que termina después». Quien llama hace <code>await escena.EjecutarAsync(…)</code>.</li><li>El sufijo <code>Async</code> es convención de .NET para los métodos que devuelven <code>Task</code>.</li><li>El <code>CancellationToken</code> es la forma estándar de pedirle a un trabajo que se detenga. Ponerlo desde el principio evita cambiar el contrato después.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: IEscena.EjecutarAsync, asíncrona y cancelable&quot;</b></pre><p class='commit'>Commit de referencia: c35f6a1</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">El gluón</div><h2>Microsoft.Extensions.DependencyInjection y el registro de escenas por reflexión</h2></div></div>
+<p class="analogia">La fuerza fuerte une los quarks. El registro por reflexión une cada escena al contenedor sin que nadie la nombre.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ dotnet add src/Musa.Demo/Musa.Demo.csproj package Microsoft.Extensions.DependencyInjection --version 10.0.0</b>
+
+<b>$ # edita src/Musa.Demo/Program.cs</b></pre><h3>Lo que respondió la terminal</h3><pre class="term"><b>$ dotnet add src/Musa.Demo/Musa.Demo.csproj package Microsoft.Extensions.DependencyInjection --version 10.0.0</b>
+info : La validación de la cadena de certificados X.509 usará la agrupación de certificados de reserva en &quot;/usr/local/share/dotnet/sdk/11.0.100/trustedroots/codesignctl.pem&quot;.
+info : La validación de la cadena de certificados X.509 usará la agrupación de certificados de reserva en &quot;/usr/local/share/dotnet/sdk/11.0.100/trustedroots/timestampctl.pem&quot;.
+info : Agregando PackageReference para el paquete &quot;Microsoft.Extensions.DependencyInjection&quot; al proyecto &quot;src/Musa.Demo/Musa.Demo.csproj&quot;.
+info : Restaurando paquetes para ~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj...
+info :   CACHE https://api.nuget.org/v3/vulnerabilities/index.json
+info :   CACHE https://api.nuget.org/v3-vulnerabilities/2026.12.12.05.31.20/vulnerability.base.json
+info :   CACHE https://api.nuget.org/v3-vulnerabilities/2026.12.12.05.31.20/2026.12.19.21.23.58/vulnerability.update.json
+info : El paquete &quot;Microsoft.Extensions.DependencyInjection&quot; es compatible con todos los marcos de trabajo especificados del proyecto &quot;src/Musa.Demo/Musa.Demo.csproj&quot;.
+info : Se agregó PackageReference para la versión &quot;10.0.0&quot; del paquete &quot;Microsoft.Extensions.DependencyInjection&quot; al archivo &quot;~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj&quot;.
+info : Escribiendo el archivo de recursos en el disco. Ruta de acceso: ~/MusaParticulas/src/Musa.Demo/obj/project.assets.json
+log  : Se ha restaurado ~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj (en 234 ms).</pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Musa.Demo.csproj |  4 ++++
+ src/Musa.Demo/Program.cs       | 18 ++++++++++++++++--
+ 2 files changed, 20 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Musa.Demo.csproj</span><span class="hunk">@@ -13,4 +13,8 @@</span><span class="ctx">     &lt;RootNamespace&gt;Musa.Demo&lt;/RootNamespace&gt;</span><span class="ctx">   &lt;/PropertyGroup&gt;</span><span class="ctx"> </span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;PackageReference Include=&quot;Microsoft.Extensions.DependencyInjection&quot; Version=&quot;10.0.0&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="ctx"> &lt;/Project&gt;</span><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -1,10 +1,24 @@</span><span class="ctx"> // Program.cs · el punto de entrada, escrito con &quot;top-level statements&quot;:</span><span class="ctx"> // no hay &quot;class Program&quot; ni &quot;static void Main&quot;; el compilador los genera por ti</span><span class="ctx"> // y ejecuta estas líneas de arriba a abajo.</span><span class="del">-using System.Text; // Encoding</span><span class="del">-using Musa.Demo;   // Ui vive en el namespace Musa.Demo</span><span class="add">+// Además es la RAÍZ DE COMPOSICIÓN: el único lugar del proyecto que conoce clases concretas.</span><span class="add">+using System.Text;                              // Encoding</span><span class="add">+using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)</span><span class="add">+using Musa.Demo;                                // Ui</span><span class="add">+using Musa.Demo.Escenas;                        // IEscena</span><span class="ctx"> </span><span class="ctx"> // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.</span><span class="ctx"> Console.OutputEncoding = Encoding.UTF8;</span><span class="ctx"> </span><span class="add">+// ── 1. Registrar ─────────────────────────────────────────────────────────────────────</span><span class="add">+var servicios = new ServiceCollection();</span><span class="add">+</span><span class="add">+// Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la</span><span class="add">+// registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).</span><span class="add">+//   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»</span><span class="add">+//   typeof(IEscena).IsAssignableFrom(t)        → «t se puede usar donde se pide un IEscena»</span><span class="add">+foreach (var escena in typeof(IEscena).Assembly.GetTypes()</span><span class="add">+             .Where(t =&gt; t is { IsClass: true, IsAbstract: false } &amp;&amp; typeof(IEscena).IsAssignableFrom(t)))</span><span class="add">+    servicios.AddTransient(typeof(IEscena), escena); // Transient: una instancia nueva cada vez que se pide</span><span class="add">+</span><span class="ctx"> Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet build</b>
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+<b>$ dotnet run --project src/Musa.Demo</b>
+══ Musa · tienda online de arte · demo de código mantenible y evolutivo ═══</pre></div><h3>Por qué así</h3><ul><li><code>dotnet add … package</code> descarga el paquete de NuGet y escribe un <code>&lt;PackageReference&gt;</code> en el <code>.csproj</code>. <code>--version 10.0.0</code> lo fija; sin ella llegaría la más nueva.</li><li><b>Reflexión</b>: <code>Assembly.GetTypes()</code> lista todas las clases del <code>.dll</code> en tiempo de ejecución, y el <code>Where</code> se queda con las que implementan <code>IEscena</code>.</li><li><code>AddTransient(typeof(IEscena), escena)</code> usa la versión con <code>Type</code> porque la clase concreta se conoce al ejecutar, no al compilar.</li><li>Todavía no hay escenas: el registro encuentra cero y la salida es igual a la del paso 10.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;build: Microsoft.Extensions.DependencyInjection y el registro de escenas por reflexión&quot;</b></pre><p class='commit'>Commit de referencia: f6e4eff</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">El bosón de Higgs</div><h2>construir el contenedor con ValidateOnBuild y ValidateScopes</h2></div></div>
+<p class="analogia">El Higgs le da masa a las partículas. Algo «existe» en la app solo si el contenedor puede construirlo, y ValidateOnBuild lo comprueba al arrancar.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Program.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -21,4 +21,11 @@ foreach (var escena in typeof(IEscena).Assembly.GetTypes()</span><span class="ctx">              .Where(t =&gt; t is { IsClass: true, IsAbstract: false } &amp;&amp; typeof(IEscena).IsAssignableFrom(t)))</span><span class="ctx">     servicios.AddTransient(typeof(IEscena), escena); // Transient: una instancia nueva cada vez que se pide</span><span class="ctx"> </span><span class="add">+// ── 2. Construir ─────────────────────────────────────────────────────────────────────</span><span class="add">+// ValidateOnBuild: si una escena pide algo que nadie registró, la app falla AQUÍ, al arrancar,</span><span class="add">+// y no a mitad de la demo. ValidateScopes: prohíbe pedir un servicio Scoped desde la raíz</span><span class="add">+// (se quedaría vivo para siempre). &quot;await using&quot;: al terminar, el contenedor se libera solo.</span><span class="add">+await using var proveedor = servicios.BuildServiceProvider(</span><span class="add">+    new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });</span><span class="add">+</span><span class="ctx"> Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo</b>
+══ Musa · tienda online de arte · demo de código mantenible y evolutivo ═══</pre></div><h3>Por qué así</h3><ul><li><code>BuildServiceProvider</code> convierte la lista de registros en un contenedor que fabrica objetos.</li><li><code>ValidateOnBuild = true</code> intenta, al arrancar, resolver cada registro. Si falta algo, explota aquí (experimento 5).</li><li><code>ValidateScopes = true</code> prohíbe pedir un servicio <i>Scoped</i> desde la raíz, donde viviría para siempre.</li><li><code>await using</code>: el contenedor es <code>IAsyncDisposable</code> y se libera al terminar el programa. En top-level statements se puede usar <code>await</code> directamente.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: construir el contenedor con ValidateOnBuild y ValidateScopes&quot;</b></pre><p class='commit'>Commit de referencia: 06d6415</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">El electrón</div><h2>--escena n y Correr, un scope por escena</h2></div></div>
+<p class="analogia">El electrón es lo que el átomo usa para interactuar con el exterior. --escena n es la primera forma de pedirle algo.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Program.cs | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -29,3 +29,26 @@ await using var proveedor = servicios.BuildServiceProvider(</span><span class="ctx">     new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });</span><span class="ctx"> </span><span class="ctx"> Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);</span><span class="add">+</span><span class="add">+// ── 3. Correr ────────────────────────────────────────────────────────────────────────</span><span class="add">+// &quot;args&quot; existe sin declararlo: son los argumentos que van después de &quot;--&quot; en dotnet run.</span><span class="add">+// dotnet run -- --escena 3  → corre solo esa escena</span><span class="add">+if (args.Length == 2 &amp;&amp; args[0] == &quot;--escena&quot; &amp;&amp; int.TryParse(args[1], out var unica))</span><span class="add">+{</span><span class="add">+    await Correr(unica);</span><span class="add">+    return; // en top-level statements, return termina el programa</span><span class="add">+}</span><span class="add">+</span><span class="add">+// Función local: vive dentro de Program y ve a &quot;proveedor&quot;. Se declara al final y se usa desde arriba.</span><span class="add">+async Task Correr(int numero)</span><span class="add">+{</span><span class="add">+    using var scope = proveedor.CreateScope(); // un scope por escena = una &quot;petición&quot;, como en ASP.NET Core</span><span class="add">+    var escena = scope.ServiceProvider.GetServices&lt;IEscena&gt;().FirstOrDefault(e =&gt; e.Numero == numero);</span><span class="add">+    if (escena is null) { Ui.Mal($&quot;No existe la escena {numero}.&quot;); return; }</span><span class="add">+</span><span class="add">+    // Siempre el mismo orden: encabezado → idea y analogía → la escena → la pregunta de entrevista.</span><span class="add">+    Ui.Encabezado($&quot;{escena.Numero}. {escena.Titulo}&quot;);</span><span class="add">+    Ui.Concepto(escena.Idea, escena.Analogia);</span><span class="add">+    await escena.EjecutarAsync(CancellationToken.None); // todavía sin cancelación: llega en el paso 20</span><span class="add">+    Ui.Entrevista(escena.Entrevista.Pregunta, escena.Entrevista.Respuesta);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ Musa · tienda online de arte · demo de código mantenible y evolutivo ═══
+   ✗ No existe la escena 1.</pre></div><h3>Por qué así</h3><ul><li><code>args</code> existe sin declararlo en top-level statements. Lo que va después de <code>--</code> en <code>dotnet run</code> llega ahí.</li><li><code>int.TryParse(args[1], out var unica)</code> intenta convertir el texto a número sin lanzar excepción; si puede, deja el valor en <code>unica</code>.</li><li><code>Correr</code> es una <b>función local</b>: puede usar <code>proveedor</code> y se declara al final.</li><li><code>CreateScope()</code> por escena imita una petición web: lo <i>Scoped</i> vive lo que dura la escena.</li><li><code>GetServices&lt;IEscena&gt;()</code> (en plural) devuelve todas las escenas registradas; <code>FirstOrDefault</code> toma la del número pedido o <code>null</code>.</li><li>Hoy responde «No existe la escena 1»: es correcto, todavía no hay escenas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: --escena n y Correr, un scope por escena&quot;</b></pre><p class='commit'>Commit de referencia: 5c8b4c9</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">El muón</div><h2>--todas corre las escenas 1 a 11</h2></div></div>
+<p class="analogia">Un electrón más pesado: la misma interacción, pero con las 11 escenas en fila.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Program.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -32,6 +32,12 @@ Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evo</span><span class="ctx"> </span><span class="ctx"> // ── 3. Correr ────────────────────────────────────────────────────────────────────────</span><span class="ctx"> // &quot;args&quot; existe sin declararlo: son los argumentos que van después de &quot;--&quot; en dotnet run.</span><span class="add">+// dotnet run -- --todas     → las escenas 1 a 11 en orden (el demo tendrá 11 conceptos)</span><span class="add">+if (args.Contains(&quot;--todas&quot;))</span><span class="add">+{</span><span class="add">+    for (var n = 1; n &lt;= 11; n++) await Correr(n);</span><span class="add">+    return;</span><span class="add">+}</span><span class="ctx"> // dotnet run -- --escena 3  → corre solo esa escena</span><span class="ctx"> if (args.Length == 2 &amp;&amp; args[0] == &quot;--escena&quot; &amp;&amp; int.TryParse(args[1], out var unica))</span><span class="ctx"> {</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas</b>
+══ Musa · tienda online de arte · demo de código mantenible y evolutivo ═══
+   ✗ No existe la escena 1.
+   ✗ No existe la escena 2.
+   ✗ No existe la escena 3.
+   ✗ No existe la escena 4.
+   ✗ No existe la escena 5.
+   ✗ No existe la escena 6.
+   ✗ No existe la escena 7.
+   ✗ No existe la escena 8.
+   ✗ No existe la escena 9.
+   ✗ No existe la escena 10.
+   ✗ No existe la escena 11.</pre></div><h3>Por qué así</h3><ul><li><code>args.Contains("--todas")</code> funciona porque <code>System.Linq</code> está entre los usings implícitos.</li><li>El 11 es el número de conceptos que tendrá el demo (Alan Kay, OOP, interfaz vs. abstracta, SOLID, DI…).</li><li>Hoy imprime 11 veces «No existe la escena n». Cada escena que llegue reemplaza una de esas líneas, sin tocar <code>Program.cs</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: --todas corre las escenas 1 a 11&quot;</b></pre><p class='commit'>Commit de referencia: d2a972f</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">El tau</div><h2>el menú interactivo</h2></div></div>
+<p class="analogia">El leptón más pesado: la interacción completa, un menú que conversa hasta que le dices adiós.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Program.cs | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -45,6 +45,24 @@ if (args.Length == 2 &amp;&amp; args[0] == &quot;--escena&quot; &amp;&amp; int.TryParse(args[1], out var u</span><span class="ctx">     return; // en top-level statements, return termina el programa</span><span class="ctx"> }</span><span class="ctx"> </span><span class="add">+// dotnet run                → menú interactivo hasta que escribas Q</span><span class="add">+while (true)</span><span class="add">+{</span><span class="add">+    // Un scope solo para listar: las escenas se piden siempre dentro de un scope.</span><span class="add">+    using (var scope = proveedor.CreateScope())</span><span class="add">+    {</span><span class="add">+        Console.WriteLine();</span><span class="add">+        foreach (var e in scope.ServiceProvider.GetServices&lt;IEscena&gt;().OrderBy(e =&gt; e.Numero))</span><span class="add">+            Console.WriteLine($&quot;  {e.Numero,2}. {e.Titulo}&quot;); // {valor,2}: alinea a la derecha en 2 espacios</span><span class="add">+        Console.WriteLine(&quot;   T. Todas en orden      Q. Salir&quot;);</span><span class="add">+    }</span><span class="add">+    Console.Write(&quot;\n¿Qué escena? &quot;);</span><span class="add">+    var opcion = Console.ReadLine()?.Trim().ToUpperInvariant(); // ?. : si ReadLine da null (fin de la entrada), todo da null</span><span class="add">+    if (opcion is null or &quot;Q&quot;) break;                          // patrón «or»: null o &quot;Q&quot; → salir</span><span class="add">+    if (opcion == &quot;T&quot;) { for (var n = 1; n &lt;= 11; n++) await Correr(n); continue; }</span><span class="add">+    if (int.TryParse(opcion, out var numero)) await Correr(numero);</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> // Función local: vive dentro de Program y ve a &quot;proveedor&quot;. Se declara al final y se usa desde arriba.</span><span class="ctx"> async Task Correr(int numero)</span><span class="ctx"> {</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo        (y escribes Q)</b>
+══ Musa · tienda online de arte · demo de código mantenible y evolutivo ═══
+
+   T. Todas en orden      Q. Salir
+
+¿Qué escena?</pre></div><h3>Por qué así</h3><ul><li><code>while (true)</code> + <code>break</code>: repite hasta que el usuario salga. En el paso 20 la condición se vuelve «hasta que se cancele».</li><li><code>using (var scope = …) { … }</code>, con llaves, libera el scope al cerrar la llave. <code>using var</code>, sin llaves, lo libera al terminar el bloque que lo contiene.</li><li><code>Console.ReadLine()?.Trim()</code>: el <code>?.</code> evita un error cuando la entrada se acaba y <code>ReadLine</code> devuelve <code>null</code>.</li><li><code>opcion is null or "Q"</code> es un patrón: «es null, o es Q».</li><li>El menú sale vacío porque no hay escenas: solo se ven T y Q.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el menú interactivo&quot;</b></pre><p class='commit'>Commit de referencia: 55d2e26</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">Los bosones W y Z · el átomo completo</div><h2>Ctrl+C cancela la escena en curso sin matar el proceso</h2></div></div>
+<p class="analogia">La fuerza débil transforma una partícula en otra: un proceso que corre se convierte en uno que se detiene en orden.</p>
+<h3>Teclea en la terminal</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre><h3>El cambio</h3><p class='commit'> src/Musa.Demo/Program.cs | 17 +++++++++++++++--
+ 1 file changed, 15 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -28,6 +28,11 @@ foreach (var escena in typeof(IEscena).Assembly.GetTypes()</span><span class="ctx"> await using var proveedor = servicios.BuildServiceProvider(</span><span class="ctx">     new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });</span><span class="ctx"> </span><span class="add">+// Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,</span><span class="add">+// y en su lugar avisamos al token para que la escena en curso termine ordenada.</span><span class="add">+using var cancelar = new CancellationTokenSource();</span><span class="add">+Console.CancelKeyPress += (_, e) =&gt; { e.Cancel = true; cancelar.Cancel(); };</span><span class="add">+</span><span class="ctx"> Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);</span><span class="ctx"> </span><span class="ctx"> // ── 3. Correr ────────────────────────────────────────────────────────────────────────</span><span class="hunk">@@ -46,7 +51,7 @@ if (args.Length == 2 &amp;&amp; args[0] == &quot;--escena&quot; &amp;&amp; int.TryParse(args[1], out var u</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> // dotnet run                → menú interactivo hasta que escribas Q</span><span class="del">-while (true)</span><span class="add">+while (!cancelar.IsCancellationRequested) // Ctrl+C también corta el menú</span><span class="ctx"> {</span><span class="ctx">     // Un scope solo para listar: las escenas se piden siempre dentro de un scope.</span><span class="ctx">     using (var scope = proveedor.CreateScope())</span><span class="hunk">@@ -73,6 +78,14 @@ async Task Correr(int numero)</span><span class="ctx">     // Siempre el mismo orden: encabezado → idea y analogía → la escena → la pregunta de entrevista.</span><span class="ctx">     Ui.Encabezado($&quot;{escena.Numero}. {escena.Titulo}&quot;);</span><span class="ctx">     Ui.Concepto(escena.Idea, escena.Analogia);</span><span class="del">-    await escena.EjecutarAsync(CancellationToken.None); // todavía sin cancelación: llega en el paso 20</span><span class="add">+    try</span><span class="add">+    {</span><span class="add">+        await escena.EjecutarAsync(cancelar.Token);</span><span class="add">+    }</span><span class="add">+    catch (OperationCanceledException) when (cancelar.IsCancellationRequested) // «when»: solo NUESTRA cancelación</span><span class="add">+    {</span><span class="add">+        Ui.Mal(&quot;Cancelado por el usuario.&quot;);</span><span class="add">+        return; // sin pregunta de entrevista: la escena no terminó</span><span class="add">+    }</span><span class="ctx">     Ui.Entrevista(escena.Entrevista.Pregunta, escena.Entrevista.Respuesta);</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila y corre</h3><pre class="term"><b>$ dotnet build</b>
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+<b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ Musa · tienda online de arte · demo de código mantenible y evolutivo ═══
+   ✗ No existe la escena 1.</pre></div><h3>Por qué así</h3><ul><li><code>CancellationTokenSource</code> es quien <i>pide</i> la cancelación; su <code>Token</code> es lo que reciben las escenas para <i>enterarse</i>.</li><li><code>Console.CancelKeyPress</code> se dispara con Ctrl+C. <code>e.Cancel = true</code> le dice a .NET «no termines el proceso, yo me encargo».</li><li><code>(_, e) =&gt; …</code> es una lambda; <code>_</code> descarta el primer parámetro (quien envía) porque no se usa.</li><li><code>catch (OperationCanceledException) when (…)</code>: el filtro <code>when</code> atrapa <b>solo</b> la cancelación que pidió el usuario. Cualquier otro error sigue subiendo, nada se esconde.</li><li>El paso 17 dejó <code>CancellationToken.None</code> como deuda explícita; aquí se paga.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Ctrl+C cancela la escena en curso sin matar el proceso&quot;</b></pre><p class='commit'>Commit de referencia: ef3e763</p></div></section><section class="sec"><h2>Rómpelo a propósito</h2>
+<p>Con el paso 20 terminado, haz estos cinco experimentos <b>sin commitearlos</b>. Al final, <code>git checkout -- . &amp;&amp; git clean -fd</code> deja todo como estaba.
+Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Un using fuera de lugar</h3><p>Agregué <code>using System.IO;</code> justo antes de <code>Ui.Encabezado(…)</code>, debajo de otras instrucciones.</p><pre class="term"><b>$ dotnet build</b>
+error CS1529: Una cláusula using debe preceder al resto de elementos definidos en el espacio de nombres, excepto las declaraciones de alias externos</pre><p>Los <code>using</code> van arriba de todo el archivo, antes de cualquier instrucción. Muévelo arriba y compila.</p></div><div class='evita'><h3>Experimento 2 · Olvidar un using</h3><p>Borré la línea <code>using Musa.Demo;</code> de <code>Program.cs</code>.</p><pre class="term"><b>$ dotnet build</b>
+error CS0103: El nombre &#x27;Ui&#x27; no existe en el contexto actual</pre><p><code>Ui</code> vive en el namespace <code>Musa.Demo</code> y <code>Program.cs</code> está en el namespace global. Sin el using, el compilador no la encuentra.</p></div><div class='evita'><h3>Experimento 3 · Implementar el contrato a medias</h3><p>Creé <code>EscenaIncompleta : IEscena</code> sin el método <code>EjecutarAsync</code>.</p><pre class="term"><b>$ dotnet build</b>
+error CS0535: &#x27;EscenaIncompleta&#x27; no implementa el miembro de interfaz &#x27;IEscena.EjecutarAsync(CancellationToken)&#x27;</pre><p>Una clase que dice <code>: IEscena</code> se compromete a tener <b>todos</b> sus miembros. El compilador revisa el contrato completo.</p></div><div class='evita'><h3>Experimento 4 · Tu primera escena (implementar una interfaz)</h3><p>Creé <code>Escenas/EscenaDePrueba.cs</code> (código abajo) y no toqué <code>Program.cs</code>.</p><pre class='diff'><span class='add'>namespace Musa.Demo.Escenas;
+
+// &quot;: IEscena&quot; = esta clase IMPLEMENTA el contrato. En C# se escribe igual que heredar de una clase.
+// sealed: nadie puede heredar de ella.
+public sealed class EscenaDePrueba : IEscena
+{
+    public int Numero =&gt; 1;
+    public string Titulo =&gt; &quot;Escena de prueba&quot;;
+    public string Idea =&gt; &quot;Una clase que cumple IEscena aparece sola en el menú.&quot;;
+    public string Analogia =&gt; &quot;Un protón nuevo: el núcleo lo reconoce por su carga.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Tocaste Program.cs?&quot;, &quot;No: la encontró la reflexión.&quot;);
+
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Ok(&quot;¡Funciona! Ui está en Musa.Demo, el namespace padre: no hace falta using.&quot;);
+        return Task.CompletedTask; // un Task ya terminado: no hay nada asíncrono que esperar
+    }
+}
+</span></pre><pre class=term>$ dotnet run --project src/Musa.Demo   (y escribes Q)
+
+══ Musa · tienda online de arte · demo de código mantenible y evolutivo ═══
+
+   1. Escena de prueba
+   T. Todas en orden      Q. Salir
+
+¿Qué escena?
+
+$ dotnet run --project src/Musa.Demo -- --escena 1
+
+══ Musa · tienda online de arte · demo de código mantenible y evolutivo ═══
+
+══ 1. Escena de prueba ═══════════════════════════════════════════════
+  Idea:     Una clase que cumple IEscena aparece sola en el menú.
+  Analogía: Un protón nuevo: el núcleo lo reconoce por su carga.
+   ✓ ¡Funciona! Ui está en Musa.Demo, el namespace padre: no hace falta using.
+
+  🎤 Entrevista: ¿Tocaste Program.cs?
+     Responde:  No: la encontró la reflexión.</pre><p>La reflexión del paso 15 la encontró y <code>Correr</code> la presentó con su idea, su analogía y su entrevista. Agregar es crear un archivo: abierto/cerrado.</p></div><div class='evita'><h3>Experimento 5 · ValidateOnBuild en acción</h3><p>Creé <code>EscenaConReloj</code>, que pide un <code>IReloj</code> en su constructor, sin registrar ningún <code>IReloj</code>.</p><pre class='diff'><span class='add'>namespace Musa.Demo.Escenas;
+
+public interface IReloj { DateTime Ahora { get; } }
+
+// Constructor primario: la escena PIDE un IReloj. El contenedor debe saber fabricarlo… y nadie lo registró.
+public sealed class EscenaConReloj(IReloj reloj) : IEscena
+{
+    public int Numero =&gt; 2;
+    public string Titulo =&gt; &quot;Escena con reloj&quot;;
+    public string Idea =&gt; &quot;Pide algo que nadie registró.&quot;;
+    public string Analogia =&gt; &quot;Una partícula sin masa: no puede existir.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Cuándo falla?&quot;, &quot;Al arrancar, gracias a ValidateOnBuild.&quot;);
+    public Task EjecutarAsync(CancellationToken ct) { Ui.Info($&quot;{reloj.Ahora}&quot;); return Task.CompletedTask; }
+}
+</span></pre><pre class=term>$ dotnet run --project src/Musa.Demo -- --escena 2
+Unhandled exception. System.AggregateException: Some services are not able to be constructed (Error while validating the service descriptor &#x27;ServiceType: Musa.Demo.Escenas.IEscena Lifetime: Transient ImplementationType: Musa.Demo.Escenas.EscenaConReloj&#x27;: Unable to resolve service for type &#x27;Musa.Demo.Escenas.IReloj&#x27; while attempting to activate &#x27;Musa.Demo.Escenas.EscenaConReloj&#x27;.)
+ ---&gt; System.InvalidOperationException: Error while validating the service descriptor &#x27;ServiceType: Musa.Demo.Escenas.IEscena Lifetime: Transient ImplementationType: Musa.Demo.Escenas.EscenaConReloj&#x27;: Unable to resolve service for type &#x27;Musa.Demo.Escenas.IReloj&#x27; while attempting to activate &#x27;Musa.Demo.Escenas.EscenaConReloj&#x27;.
+ ---&gt; System.InvalidOperationException: Unable to resolve service for type &#x27;Musa.Demo.Escenas.IReloj&#x27; while attempting to activate &#x27;Musa.Demo.Escenas.EscenaConReloj&#x27;.</pre><p>Compila, pero la app se niega a arrancar: ni siquiera alcanza a imprimir el encabezado, porque el contenedor se valida antes. Sin <code>ValidateOnBuild</code>, el error aparecería recién cuando alguien eligiera esa escena.</p></div><h3>Heredar vs. implementar, en una línea</h3>
+<p><code>class EscenaDePrueba : IEscena</code> se escribe igual que heredar de una clase (<code>class Gato : Animal</code>), pero no es lo mismo:
+una <b>interfaz</b> no trae código ni estado, solo obliga a cumplir un contrato (experimento 3), y una clase puede implementar muchas.
+Una clase hereda de <b>una sola</b> clase base y recibe su código. Por eso <code>IEscena</code> es interfaz: las escenas no comparten código, solo la capacidad de presentarse y ejecutarse.</p>
+</section><section class='sec'><h2>El átomo completo</h2><p>Así deben quedar tus archivos después del paso 20. Quitando los comentarios, el código es idéntico al de <code>feature/00-cascaron</code>, y la salida es la misma byte por byte.</p><h3>.gitignore</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'># Lo que genera &quot;dotnet build&quot;: se vuelve a crear en cada compilación, no se versiona.
+bin/
+obj/
+# Archivo que macOS deja en cada carpeta que abres con Finder.
+.DS_Store
+</span></pre><h3>MusaDemo.slnx</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>&lt;Solution&gt;
+  &lt;Folder Name=&quot;/src/&quot;&gt;
+    &lt;Project Path=&quot;src/Musa.Demo/Musa.Demo.csproj&quot; /&gt;
+  &lt;/Folder&gt;
+&lt;/Solution&gt;
+</span></pre><h3>src/Musa.Demo/Musa.Demo.csproj</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
+
+  &lt;PropertyGroup&gt;
+    &lt;!-- Exe: genera un programa que se ejecuta (no una biblioteca para otros proyectos). --&gt;
+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;
+    &lt;!-- La versión de .NET con la que se compila y se ejecuta. --&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;!-- Usings implícitos: System, System.Linq, System.Threading.Tasks… sin escribirlos en cada archivo. --&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;!-- El compilador avisa cuando algo podría ser null: string nunca es null, string? sí puede serlo. --&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;!-- Namespace raíz. Ya era el valor por defecto (el nombre del proyecto); explícito, sobrevive a un renombre. --&gt;
+    &lt;RootNamespace&gt;Musa.Demo&lt;/RootNamespace&gt;
+  &lt;/PropertyGroup&gt;
+
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include=&quot;Microsoft.Extensions.DependencyInjection&quot; Version=&quot;10.0.0&quot; /&gt;
+  &lt;/ItemGroup&gt;
+
+&lt;/Project&gt;
+</span></pre><h3>src/Musa.Demo/Ui.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Ui.cs · la única voz de la consola: todo lo que se escribe en pantalla pasa por aquí.
+using System.Globalization; // CultureInfo
+
+namespace Musa.Demo; // namespace &quot;de archivo&quot; (C# 10): todo el archivo vive en Musa.Demo, sin llaves extra
+
+/// &lt;summary&gt;Salida de consola con colores. Un solo lugar para el &quot;cómo se ve&quot; (cohesión).&lt;/summary&gt;
+public static class Ui // static: no se crea con &quot;new&quot; ni se hereda; solo agrupa funciones
+{
+    // Más adelante varios hilos (el bus, Rx, Parallel) escribirán a la vez. Sin candado, el color
+    // de un mensaje se mezcla con el texto de otro. Lock es el candado dedicado de .NET 9+;
+    // static readonly: uno solo para toda la app, y nadie lo cambia por otro. new() toma el tipo de la izquierda.
+    private static readonly Lock Candado = new();
+
+    // &quot;=&gt;&quot; (expression-bodied): un método de una sola expresión, sin llaves ni return.
+    // $&quot;…&quot; interpola valores entre llaves; new string(&#x27;═&#x27;, n) repite el carácter n veces;
+    // Math.Max(3, …) evita un número negativo cuando el texto es muy largo.
+    public static void Encabezado(string texto) =&gt;
+        Escribir(ConsoleColor.Cyan, $&quot;\n══ {texto} {new string(&#x27;═&#x27;, Math.Max(3, 66 - texto.Length))}&quot;);
+
+    // La explicación de cada escena: la idea en una frase y su analogía.
+    public static void Concepto(string idea, string analogia)
+    {
+        Escribir(ConsoleColor.White, $&quot;  Idea:     {idea}&quot;);
+        Escribir(ConsoleColor.DarkCyan, $&quot;  Analogía: {analogia}&quot;);
+    }
+
+    // Un color y un símbolo por tipo de mensaje: quien mira la consola sabe qué pasó sin leerlo todo.
+    public static void Paso(string texto) =&gt; Escribir(ConsoleColor.White, $&quot;\n▸ {texto}&quot;);
+    public static void Info(string texto) =&gt; Escribir(ConsoleColor.Gray, $&quot;   {texto}&quot;);
+    public static void Ok(string texto) =&gt; Escribir(ConsoleColor.Green, $&quot;   ✓ {texto}&quot;);
+    public static void Mal(string texto) =&gt; Escribir(ConsoleColor.Red, $&quot;   ✗ {texto}&quot;);
+    public static void Hormona(string texto) =&gt; Escribir(ConsoleColor.Magenta, $&quot;   ⚡ {texto}&quot;);
+    public static void Nota(string texto) =&gt; Escribir(ConsoleColor.DarkYellow, $&quot;   💡 {texto}&quot;);
+
+    // La pregunta de entrevista con la que cierra cada escena, y cómo responderla.
+    public static void Entrevista(string pregunta, string respuesta)
+    {
+        Escribir(ConsoleColor.Yellow, $&quot;\n  🎤 Entrevista: {pregunta}&quot;);
+        Escribir(ConsoleColor.DarkYellow, $&quot;     Responde:  {respuesta}&quot;);
+    }
+
+    // decimal (no double) para dinero: 0.1 + 0.2 da exactamente 0.3. InvariantCulture: $1,234.56
+    // en cualquier máquina; sin ella, una PC configurada en español de España mostraría $1.234,56.
+    public static string Dinero(decimal monto) =&gt; monto.ToString(&quot;$#,##0.00&quot;, CultureInfo.InvariantCulture);
+
+    // private: nadie fuera de Ui escribe en consola por su cuenta.
+    private static void Escribir(ConsoleColor color, string texto)
+    {
+        lock (Candado) // un hilo a la vez: color + texto + restaurar, como una sola unidad
+        {
+            var previo = Console.ForegroundColor; // guarda el color actual…
+            Console.ForegroundColor = color;      // …pinta…
+            Console.WriteLine(texto);
+            Console.ForegroundColor = previo;     // …y lo devuelve: la terminal queda como estaba
+        }
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/IEscena.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/IEscena.cs · el contrato que cumplirá cada escena (cada concepto del demo).
+// interface: dice QUÉ sabe hacer una escena, nunca CÓMO. La &quot;I&quot; inicial es convención de .NET.
+// Sus miembros son públicos sin escribir &quot;public&quot;: un contrato no tiene nada privado.
+namespace Musa.Demo.Escenas; // la carpeta Escenas/ se refleja en el namespace
+
+/// &lt;summary&gt;Cada concepto es una escena. Program.cs no conoce ninguna concreta: las recibe del contenedor.&lt;/summary&gt;
+public interface IEscena
+{
+    int Numero { get; }    // { get; }: solo lectura; cada escena decide de dónde sale el valor
+    string Titulo { get; } // lo que se ve en el menú
+    string Idea { get; }     // el concepto en una frase
+    string Analogia { get; } // la imagen que lo hace fácil de recordar
+    (string Pregunta, string Respuesta) Entrevista { get; } // tupla con nombres: dos valores sin crear una clase
+
+    // async desde el día uno: Task permite usar await adentro; el CancellationToken permite detenerla (Ctrl+C).
+    Task EjecutarAsync(CancellationToken ct);
+}
+</span></pre><h3>src/Musa.Demo/Program.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Program.cs · el punto de entrada, escrito con &quot;top-level statements&quot;:
+// no hay &quot;class Program&quot; ni &quot;static void Main&quot;; el compilador los genera por ti
+// y ejecuta estas líneas de arriba a abajo.
+// Además es la RAÍZ DE COMPOSICIÓN: el único lugar del proyecto que conoce clases concretas.
+using System.Text;                              // Encoding
+using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
+using Musa.Demo;                                // Ui
+using Musa.Demo.Escenas;                        // IEscena
+
+// Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.
+Console.OutputEncoding = Encoding.UTF8;
+
+// ── 1. Registrar ─────────────────────────────────────────────────────────────────────
+var servicios = new ServiceCollection();
+
+// Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
+// registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
+//   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»
+//   typeof(IEscena).IsAssignableFrom(t)        → «t se puede usar donde se pide un IEscena»
+foreach (var escena in typeof(IEscena).Assembly.GetTypes()
+             .Where(t =&gt; t is { IsClass: true, IsAbstract: false } &amp;&amp; typeof(IEscena).IsAssignableFrom(t)))
+    servicios.AddTransient(typeof(IEscena), escena); // Transient: una instancia nueva cada vez que se pide
+
+// ── 2. Construir ─────────────────────────────────────────────────────────────────────
+// ValidateOnBuild: si una escena pide algo que nadie registró, la app falla AQUÍ, al arrancar,
+// y no a mitad de la demo. ValidateScopes: prohíbe pedir un servicio Scoped desde la raíz
+// (se quedaría vivo para siempre). &quot;await using&quot;: al terminar, el contenedor se libera solo.
+await using var proveedor = servicios.BuildServiceProvider(
+    new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+// Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
+// y en su lugar avisamos al token para que la escena en curso termine ordenada.
+using var cancelar = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) =&gt; { e.Cancel = true; cancelar.Cancel(); };
+
+Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);
+
+// ── 3. Correr ────────────────────────────────────────────────────────────────────────
+// &quot;args&quot; existe sin declararlo: son los argumentos que van después de &quot;--&quot; en dotnet run.
+// dotnet run -- --todas     → las escenas 1 a 11 en orden (el demo tendrá 11 conceptos)
+if (args.Contains(&quot;--todas&quot;))
+{
+    for (var n = 1; n &lt;= 11; n++) await Correr(n);
+    return;
+}
+// dotnet run -- --escena 3  → corre solo esa escena
+if (args.Length == 2 &amp;&amp; args[0] == &quot;--escena&quot; &amp;&amp; int.TryParse(args[1], out var unica))
+{
+    await Correr(unica);
+    return; // en top-level statements, return termina el programa
+}
+
+// dotnet run                → menú interactivo hasta que escribas Q
+while (!cancelar.IsCancellationRequested) // Ctrl+C también corta el menú
+{
+    // Un scope solo para listar: las escenas se piden siempre dentro de un scope.
+    using (var scope = proveedor.CreateScope())
+    {
+        Console.WriteLine();
+        foreach (var e in scope.ServiceProvider.GetServices&lt;IEscena&gt;().OrderBy(e =&gt; e.Numero))
+            Console.WriteLine($&quot;  {e.Numero,2}. {e.Titulo}&quot;); // {valor,2}: alinea a la derecha en 2 espacios
+        Console.WriteLine(&quot;   T. Todas en orden      Q. Salir&quot;);
+    }
+    Console.Write(&quot;\n¿Qué escena? &quot;);
+    var opcion = Console.ReadLine()?.Trim().ToUpperInvariant(); // ?. : si ReadLine da null (fin de la entrada), todo da null
+    if (opcion is null or &quot;Q&quot;) break;                          // patrón «or»: null o &quot;Q&quot; → salir
+    if (opcion == &quot;T&quot;) { for (var n = 1; n &lt;= 11; n++) await Correr(n); continue; }
+    if (int.TryParse(opcion, out var numero)) await Correr(numero);
+}
+
+// Función local: vive dentro de Program y ve a &quot;proveedor&quot;. Se declara al final y se usa desde arriba.
+async Task Correr(int numero)
+{
+    using var scope = proveedor.CreateScope(); // un scope por escena = una &quot;petición&quot;, como en ASP.NET Core
+    var escena = scope.ServiceProvider.GetServices&lt;IEscena&gt;().FirstOrDefault(e =&gt; e.Numero == numero);
+    if (escena is null) { Ui.Mal($&quot;No existe la escena {numero}.&quot;); return; }
+
+    // Siempre el mismo orden: encabezado → idea y analogía → la escena → la pregunta de entrevista.
+    Ui.Encabezado($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+    Ui.Concepto(escena.Idea, escena.Analogia);
+    try
+    {
+        await escena.EjecutarAsync(cancelar.Token);
+    }
+    catch (OperationCanceledException) when (cancelar.IsCancellationRequested) // «when»: solo NUESTRA cancelación
+    {
+        Ui.Mal(&quot;Cancelado por el usuario.&quot;);
+        return; // sin pregunta de entrevista: la escena no terminó
+    }
+    Ui.Entrevista(escena.Entrevista.Pregunta, escena.Entrevista.Respuesta);
+}
+</span></pre></section><section class="sec"><h2>Chuleta de comandos</h2><table>
+<tr><th>Comando</th><th>Qué hace</th></tr>
+<tr><td><code>dotnet new sln -n Nombre</code></td><td>Crea una solución vacía (<code>.slnx</code>).</td></tr>
+<tr><td><code>dotnet new console -n Nombre -o carpeta --framework net10.0</code></td><td>Crea un proyecto de consola.</td></tr>
+<tr><td><code>dotnet sln X.slnx add ruta/al.csproj</code></td><td>Agrega un proyecto a la solución.</td></tr>
+<tr><td><code>dotnet add ruta/al.csproj package Nombre --version X</code></td><td>Descarga un paquete NuGet y lo referencia.</td></tr>
+<tr><td><code>dotnet build</code></td><td>Compila la solución (o el proyecto) de la carpeta actual.</td></tr>
+<tr><td><code>dotnet run --project carpeta -- args</code></td><td>Compila y ejecuta; lo que va después de <code>--</code> llega a <code>args</code>.</td></tr>
+<tr><td><code>git add -A &amp;&amp; git commit -m "…"</code></td><td>Guarda el paso.</td></tr>
+<tr><td><code>git log --oneline</code> · <code>git show &lt;hash&gt;</code></td><td>Mira la historia y lo que cambió en un paso.</td></tr>
+</table>
+<h3>Lo que sigue</h3><p>En <code>MusaEvolutivo</code>, la rama <code>feature/01-membrana-del-dominio</code> crea la primera célula: <code>Pedido</code> y su membrana. Será la primera escena del menú, sin tocar <code>Program.cs</code>.</p>
+</section></body></html>
