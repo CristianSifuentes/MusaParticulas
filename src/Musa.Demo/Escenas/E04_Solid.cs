@@ -19,6 +19,8 @@ public sealed class E04_Solid : IEscena
     {
         Ui.Paso("S · Responsabilidad única: cada clase tiene UNA razón para cambiar");
         Ui.Info("Pedido               → cambian las reglas del pedido");
+        Ui.Info("CalculadoraDescuentos→ cambia cómo se ELIGE la regla");
+        Ui.Info("DescuentoPremium     → cambia el % Premium");
         return Task.CompletedTask;
     }
 }
