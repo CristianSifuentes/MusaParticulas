@@ -1,0 +1,759 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la teoría celular</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 6 · guía para teclear a mano</p>
+<h1>La teoría<br>celular</h1><p class="sub">escena 1: los objetos son células que se mandan mensajes (Alan Kay)</p>
+<p class="lead">La rama <code>feature/05-escena-01-alan-kay</code> de <code>MusaEvolutivo</code> (1 commit, 1 archivo, 49 líneas) en <b>20 commits</b>: la primera escena del demo. Primero aprende a presentarse; después le manda mensajes a la célula <code>Pedido</code> y muestra, línea a línea, que quien decide es la célula y no quien envía. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–5</td><td>De Hooke a la pregunta de Kay</td><td>número, título, idea, analogía y entrevista</td></tr><tr><td>6</td><td>El tejido</td><td><code>: IEscena</code>: la escena entra al menú</td></tr><tr><td>7–15</td><td>Endocitosis, fases, madurez</td><td>los mensajes al <code>Pedido</code> y su estado final</td></tr><tr><td>16</td><td>La señal</td><td><code>EstadoCambiado</code> en magenta</td></tr><tr><td>17–18</td><td>Pared y citoplasma</td><td>lo que el compilador no deja hacer</td></tr><tr><td>19–20</td><td>El mensaje de Kay</td><td>late binding con los canales de aviso</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 1</b></td><td><b>la célula que decide</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 5</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/11-escena-01-alan-kay</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Esta parte casi no usa el laboratorio: solo en los pasos 1 a 5, mientras <code>E01_AlanKay</code> todavía no es una <code>IEscena</code> y no aparece en el menú.
+Desde el paso 6 se corre la escena de verdad con <code>dotnet run -- --escena 1</code>, y la guía muestra su salida completa en cada paso.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El microscopio: se mira la escena antes de que entre al organismo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Lo que la escena ya sabe decir de sí misma.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Hooke y las celdas</div><h2>E01_AlanKay nace con su número</h2></div></div>
+<p class="analogia">En 1665 Robert Hooke miró un corcho al microscopio y vio celdas: lo primero fue ponerles nombre. La escena empieza por su número.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,10 @@</span><span class="add">+// Escenas/E01_AlanKay.cs · escena 1: los objetos son células que se mandan mensajes (Alan Kay).</span><span class="add">+using Musa.Demo.Dominio; // Pedido, Resultado, Notificador</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+// Todavía no dice &quot;: IEscena&quot;: primero aprende a presentarse, miembro por miembro.</span><span class="add">+public sealed class E01_AlanKay</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 1;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E01_AlanKay();
+Ui.Info($&quot;Escena número {escena.Numero}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Escena número 1</pre></div><h3>Por qué así</h3><ul><li>Se construye <b>miembro por miembro</b>, como <code>IEscena</code> en la parte 1. Mientras no diga <code>: IEscena</code>, el compilador no exige los seis miembros.</li><li>El laboratorio la crea con <code>new</code>: todavía no está en el menú porque la reflexión solo registra lo que implementa <code>IEscena</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E01_AlanKay nace con su número&quot;</b></pre><p class='commit'>Commit de referencia: df7092a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Leeuwenhoek y los animálculos</div><h2>E01_AlanKay sabe su título</h2></div></div>
+<p class="analogia">Leeuwenhoek vio seres que se movían y los describió para que otros los buscaran. El título describe la escena.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -7,4 +7,5 @@ namespace Musa.Demo.Escenas;</span><span class="ctx"> public sealed class E01_AlanKay</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 1;</span><span class="add">+    public string Titulo =&gt; &quot;Alan Kay: objetos = células que se mandan mensajes&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E01_AlanKay();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   1. Alan Kay: objetos = células que se mandan mensajes</pre></div><h3>Por qué así</h3><ul><li>El título resume el concepto en una línea: <i>objetos = células que se mandan mensajes</i>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E01_AlanKay sabe su título&quot;</b></pre><p class='commit'>Commit de referencia: bae100b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Schleiden y Schwann</div><h2>E01_AlanKay dice su idea</h2></div></div>
+<p class="analogia">En 1839 dijeron la idea completa: todo ser vivo está hecho de células. La escena dice su idea en una frase.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -8,4 +8,5 @@ public sealed class E01_AlanKay</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 1;</span><span class="ctx">     public string Titulo =&gt; &quot;Alan Kay: objetos = células que se mandan mensajes&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E01_AlanKay();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+Ui.Info($&quot;Idea: {escena.Idea}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   1. Alan Kay: objetos = células que se mandan mensajes
+   Idea: Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.</pre></div><h3>Por qué así</h3><ul><li>La idea de Alan Kay: un objeto <b>protege su estado</b> y solo responde a <b>mensajes</b>. Es la membrana de la parte 2 dicha en voz alta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E01_AlanKay dice su idea&quot;</b></pre><p class='commit'>Commit de referencia: 0de9a44. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Virchow</div><h2>E01_AlanKay trae su analogía</h2></div></div>
+<p class="analogia">«Toda célula viene de otra célula»: Virchow explicó con una imagen que todos entendían. La analogía es la imagen de la escena.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -9,4 +9,5 @@ public sealed class E01_AlanKay</span><span class="ctx">     public int Numero =&gt; 1;</span><span class="ctx">     public string Titulo =&gt; &quot;Alan Kay: objetos = células que se mandan mensajes&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E01_AlanKay();
+Ui.Concepto(escena.Idea, escena.Analogia); // lo mismo que hará Program</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.</pre></div><h3>Por qué así</h3><ul><li>El laboratorio usa <code>Ui.Concepto</code>, el mismo método que <code>Program</code> llama antes de cada escena (parte 1).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E01_AlanKay trae su analogía&quot;</b></pre><p class='commit'>Commit de referencia: 8fd22d3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La pregunta de Kay</div><h2>E01_AlanKay trae su pregunta de entrevista</h2></div></div>
+<p class="analogia">Kay dijo que la gran idea de Smalltalk no eran los objetos sino los mensajes. La escena termina con la pregunta que se hace en una entrevista.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -10,4 +10,10 @@ public sealed class E01_AlanKay</span><span class="ctx">     public string Titulo =&gt; &quot;Alan Kay: objetos = células que se mandan mensajes&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.&quot;;</span><span class="ctx">     public string Analogia =&gt; &quot;El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.&quot;;</span><span class="add">+    // (string, string) sin nombres: los nombres de una tupla no cuentan para implementar la interfaz,</span><span class="add">+    // que dice (string Pregunta, string Respuesta). Program los usa igual: escena.Entrevista.Pregunta.</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?&quot;,</span><span class="add">+        &quot;Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. &quot;</span><span class="add">+        + &quot;Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.&quot;);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E01_AlanKay();
+var (pregunta, respuesta) = escena.Entrevista; // deconstruir la tupla
+Ui.Entrevista(pregunta, respuesta);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li><code>(string, string)</code> sin nombres implementa <code>(string Pregunta, string Respuesta)</code>: para el compilador, los <b>nombres de una tupla</b> no forman parte del tipo.</li><li><code>var (pregunta, respuesta) = escena.Entrevista</code>: deconstruir una tupla en dos variables.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E01_AlanKay trae su pregunta de entrevista&quot;</b></pre><p class='commit'>Commit de referencia: a2d6b82. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">El tejido</div><h2>E01_AlanKay es una IEscena y aparece en el menú</h2></div></div>
+<p class="analogia">Una célula aislada es una curiosidad; dentro de un tejido trabaja. Con «: IEscena», la escena entra al organismo: aparece en el menú.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -3,8 +3,8 @@ using Musa.Demo.Dominio; // Pedido, Resultado, Notificador</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-// Todavía no dice &quot;: IEscena&quot;: primero aprende a presentarse, miembro por miembro.</span><span class="del">-public sealed class E01_AlanKay</span><span class="add">+// &quot;: IEscena&quot;: desde ahora la reflexión del cascarón la encuentra y aparece en el menú.</span><span class="add">+public sealed class E01_AlanKay : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 1;</span><span class="ctx">     public string Titulo =&gt; &quot;Alan Kay: objetos = células que se mandan mensajes&quot;;</span><span class="hunk">@@ -16,4 +16,7 @@ public sealed class E01_AlanKay</span><span class="ctx">         &quot;¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?&quot;,</span><span class="ctx">         &quot;Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. &quot;</span><span class="ctx">         + &quot;Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.&quot;);</span><span class="add">+</span><span class="add">+    // Por ahora no hace nada: una escena vacía que ya se puede elegir en el menú.</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li>Desde aquí ya no hace falta el laboratorio: <code>dotnet run -- --escena 1</code> corre la escena de verdad (y puedes borrar <code>Laboratorio.cs</code>).</li><li><code>EjecutarAsync(...) =&gt; Task.CompletedTask</code>: un método que cumple la firma y no hace nada. Pasará a <code>async</code> en el paso 7.</li><li>No se tocó <code>Program</code>: agregar una escena es crear un archivo (abierto/cerrado, parte 1).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E01_AlanKay es una IEscena y aparece en el menú&quot;</b></pre><p class='commit'>Commit de referencia: b883258. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El medio de cultivo</div><h2>la escena pide el catálogo y prepara los productos</h2></div></div>
+<p class="analogia">Para observar una célula viva hace falta un medio donde crezca. La escena pide el catálogo y arma un diccionario de productos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 14 ++++++++++----
+ 1 file changed, 10 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -1,10 +1,11 @@</span><span class="ctx"> // Escenas/E01_AlanKay.cs · escena 1: los objetos son células que se mandan mensajes (Alan Kay).</span><span class="add">+using Musa.Demo.Datos;   // ILectorCatalogo</span><span class="ctx"> using Musa.Demo.Dominio; // Pedido, Resultado, Notificador</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-// &quot;: IEscena&quot;: desde ahora la reflexión del cascarón la encuentra y aparece en el menú.</span><span class="del">-public sealed class E01_AlanKay : IEscena</span><span class="add">+// Pide el catálogo por constructor: el contenedor se lo entrega (lo registró la parte 3).</span><span class="add">+public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 1;</span><span class="ctx">     public string Titulo =&gt; &quot;Alan Kay: objetos = células que se mandan mensajes&quot;;</span><span class="hunk">@@ -17,6 +18,11 @@ public sealed class E01_AlanKay : IEscena</span><span class="ctx">         &quot;Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. &quot;</span><span class="ctx">         + &quot;Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.&quot;);</span><span class="ctx"> </span><span class="del">-    // Por ahora no hace nada: una escena vacía que ya se puede elegir en el menú.</span><span class="del">-    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        // ToDictionary(p =&gt; p.ProductoId): del catálogo a un diccionario por id, para pedir productos[22].</span><span class="add">+        var productos = (await catalogo.ProductosAsync(ct)).ToDictionary(p =&gt; p.ProductoId);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)&quot;);</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li>La escena <b>pide</b> <code>ILectorCatalogo</code> por constructor; el contenedor se lo da. No sabe si es memoria o SQL Server (parte 3).</li><li><code>ToDictionary(p =&gt; p.ProductoId)</code>: convierte la lista en un diccionario para pedir <code>productos[22]</code> directo.</li><li><code>EjecutarAsync</code> pasó a <code>async</code>: ahora espera al catálogo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena pide el catálogo y prepara los productos&quot;</b></pre><p class='commit'>Commit de referencia: ea6de9a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">La primera endocitosis</div><h2>la escena manda el primer mensaje a la célula Pedido</h2></div></div>
+<p class="analogia">La célula decide qué deja entrar. Primer mensaje: agregar un óleo. La célula acepta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -22,7 +22,17 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">     {</span><span class="ctx">         // ToDictionary(p =&gt; p.ProductoId): del catálogo a un diccionario por id, para pedir productos[22].</span><span class="ctx">         var productos = (await catalogo.ProductosAsync(ct)).ToDictionary(p =&gt; p.ProductoId);</span><span class="add">+        var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)&quot;);</span><span class="add">+        // Cada mensaje vuelve con un Resultado: la célula acepta o rechaza, y dice por qué.</span><span class="add">+        Mostrar(&quot;AgregarLinea(Óleo Atardecer, 1)&quot;, pedido.AgregarLinea(productos[1], 1));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.</span><span class="add">+    private static void Mostrar(string mensaje, Resultado r)</span><span class="add">+    {</span><span class="add">+        if (r.Exito) Ui.Ok($&quot;{mensaje} → aceptado&quot;);</span><span class="add">+        else Ui.Mal($&quot;{mensaje} → rechazado: {r.Error}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+   ✓ AgregarLinea(Óleo Atardecer, 1) → aceptado
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li>La escena no toca el estado del pedido: le <b>manda mensajes</b> y lee la respuesta.</li><li><code>Mostrar</code> es <code>private static</code>: un detalle de la escena, sin estado. Recibe un <code>Resultado</code> (parte 2) y elige ✓ o ✗.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena manda el primer mensaje a la célula Pedido&quot;</b></pre><p class='commit'>Commit de referencia: 6eb109c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La membrana rechaza</div><h2>un mensaje que la célula rechaza</h2></div></div>
+<p class="analogia">No todo lo que llega entra. Dos blocs negativos no tienen sentido: la membrana dice que no y explica por qué.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -27,6 +27,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Ui.Paso(&quot;Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)&quot;);</span><span class="ctx">         // Cada mensaje vuelve con un Resultado: la célula acepta o rechaza, y dice por qué.</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Óleo Atardecer, 1)&quot;, pedido.AgregarLinea(productos[1], 1));</span><span class="add">+        Mostrar(&quot;AgregarLinea(Bloc de Acuarela, -2)&quot;, pedido.AgregarLinea(productos[22], -2));</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+   ✓ AgregarLinea(Óleo Atardecer, 1) → aceptado
+   ✗ AgregarLinea(Bloc de Acuarela, -2) → rechazado: Cantidad inválida (-2) para «Bloc de Acuarela 300 g A4».
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li>El rechazo es una <b>respuesta normal</b>, no un error del programa: la escena sigue con el mensaje siguiente.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: un mensaje que la célula rechaza&quot;</b></pre><p class='commit'>Commit de referencia: 85e6f18. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La nutrición</div><h2>un segundo producto entra al pedido</h2></div></div>
+<p class="analogia">Lo que sí sirve, entra. Tres blocs de acuarela se suman al citoplasma.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -28,6 +28,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         // Cada mensaje vuelve con un Resultado: la célula acepta o rechaza, y dice por qué.</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Óleo Atardecer, 1)&quot;, pedido.AgregarLinea(productos[1], 1));</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Bloc de Acuarela, -2)&quot;, pedido.AgregarLinea(productos[22], -2));</span><span class="add">+        Mostrar(&quot;AgregarLinea(Bloc de Acuarela, 3)&quot;, pedido.AgregarLinea(productos[22], 3));</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+   ✓ AgregarLinea(Óleo Atardecer, 1) → aceptado
+   ✗ AgregarLinea(Bloc de Acuarela, -2) → rechazado: Cantidad inválida (-2) para «Bloc de Acuarela 300 g A4».
+   ✓ AgregarLinea(Bloc de Acuarela, 3) → aceptado
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li>El precio de cada línea es la <b>foto</b> del momento (parte 2): si mañana cambia el catálogo, este pedido no cambia.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: un segundo producto entra al pedido&quot;</b></pre><p class='commit'>Commit de referencia: 60939c3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">El cambio de fase</div><h2>el pedido se envía</h2></div></div>
+<p class="analogia">Una célula pasa de una fase a otra y ya no vuelve. El pedido se envía.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -29,6 +29,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Óleo Atardecer, 1)&quot;, pedido.AgregarLinea(productos[1], 1));</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Bloc de Acuarela, -2)&quot;, pedido.AgregarLinea(productos[22], -2));</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Bloc de Acuarela, 3)&quot;, pedido.AgregarLinea(productos[22], 3));</span><span class="add">+        Mostrar(&quot;Enviar()&quot;, pedido.Enviar());</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+   ✓ AgregarLinea(Óleo Atardecer, 1) → aceptado
+   ✗ AgregarLinea(Bloc de Acuarela, -2) → rechazado: Cantidad inválida (-2) para «Bloc de Acuarela 300 g A4».
+   ✓ AgregarLinea(Bloc de Acuarela, 3) → aceptado
+   ✓ Enviar() → aceptado
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li>Desde ahora la célula cambia su comportamiento: los mismos mensajes tendrán otra respuesta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el pedido se envía&quot;</b></pre><p class='commit'>Commit de referencia: de2cb96. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">La membrana sellada</div><h2>un mensaje que ya no se acepta después de enviar</h2></div></div>
+<p class="analogia">En otra fase la célula ya no acepta lo que antes aceptaba. Agregar una xilografía después de enviar: rechazado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -30,6 +30,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Bloc de Acuarela, -2)&quot;, pedido.AgregarLinea(productos[22], -2));</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Bloc de Acuarela, 3)&quot;, pedido.AgregarLinea(productos[22], 3));</span><span class="ctx">         Mostrar(&quot;Enviar()&quot;, pedido.Enviar());</span><span class="add">+        Mostrar(&quot;AgregarLinea(Xilografía, 1) después de enviar&quot;, pedido.AgregarLinea(productos[33], 1));</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+   ✓ AgregarLinea(Óleo Atardecer, 1) → aceptado
+   ✗ AgregarLinea(Bloc de Acuarela, -2) → rechazado: Cantidad inválida (-2) para «Bloc de Acuarela 300 g A4».
+   ✓ AgregarLinea(Bloc de Acuarela, 3) → aceptado
+   ✓ Enviar() → aceptado
+   ✗ AgregarLinea(Xilografía, 1) después de enviar → rechazado: El pedido ya está Enviado: no acepta más líneas.
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li>Es el corazón de la idea de Kay: <b>quien envía no decide</b> qué pasa; decide la célula según su estado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: un mensaje que ya no se acepta después de enviar&quot;</b></pre><p class='commit'>Commit de referencia: c5da8d9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">La madurez</div><h2>el pedido se completa</h2></div></div>
+<p class="analogia">La célula llega a su forma final. El pedido se completa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -31,6 +31,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Bloc de Acuarela, 3)&quot;, pedido.AgregarLinea(productos[22], 3));</span><span class="ctx">         Mostrar(&quot;Enviar()&quot;, pedido.Enviar());</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Xilografía, 1) después de enviar&quot;, pedido.AgregarLinea(productos[33], 1));</span><span class="add">+        Mostrar(&quot;Completar()&quot;, pedido.Completar());</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+   ✓ AgregarLinea(Óleo Atardecer, 1) → aceptado
+   ✗ AgregarLinea(Bloc de Acuarela, -2) → rechazado: Cantidad inválida (-2) para «Bloc de Acuarela 300 g A4».
+   ✓ AgregarLinea(Bloc de Acuarela, 3) → aceptado
+   ✓ Enviar() → aceptado
+   ✗ AgregarLinea(Xilografía, 1) después de enviar → rechazado: El pedido ya está Enviado: no acepta más líneas.
+   ✓ Completar() → aceptado
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li>La máquina de estados de la parte 2 en acción: <code>Completar</code> solo vale desde <code>Enviado</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el pedido se completa&quot;</b></pre><p class='commit'>Commit de referencia: 42ac5ff. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Sin vuelta atrás</div><h2>cancelar un pedido completado es rechazado</h2></div></div>
+<p class="analogia">Una célula diferenciada no vuelve a ser madre. Cancelar un pedido completado: rechazado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -32,6 +32,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Mostrar(&quot;Enviar()&quot;, pedido.Enviar());</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Xilografía, 1) después de enviar&quot;, pedido.AgregarLinea(productos[33], 1));</span><span class="ctx">         Mostrar(&quot;Completar()&quot;, pedido.Completar());</span><span class="add">+        Mostrar(&quot;Cancelar() un pedido completado&quot;, pedido.Cancelar());</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+   ✓ AgregarLinea(Óleo Atardecer, 1) → aceptado
+   ✗ AgregarLinea(Bloc de Acuarela, -2) → rechazado: Cantidad inválida (-2) para «Bloc de Acuarela 300 g A4».
+   ✓ AgregarLinea(Bloc de Acuarela, 3) → aceptado
+   ✓ Enviar() → aceptado
+   ✗ AgregarLinea(Xilografía, 1) después de enviar → rechazado: El pedido ya está Enviado: no acepta más líneas.
+   ✓ Completar() → aceptado
+   ✗ Cancelar() un pedido completado → rechazado: No se puede cancelar un pedido Completado.
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li>El orden de los mensajes cuenta una historia: aceptado, rechazado, aceptado, enviado, rechazado, completado, rechazado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: cancelar un pedido completado es rechazado&quot;</b></pre><p class='commit'>Commit de referencia: 526bd3b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">El informe del microscopista</div><h2>la escena muestra el estado final del pedido</h2></div></div>
+<p class="analogia">Al final de la observación se anota lo que se vio. La escena resume el estado final, leyendo sin tocar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -33,6 +33,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Xilografía, 1) después de enviar&quot;, pedido.AgregarLinea(productos[33], 1));</span><span class="ctx">         Mostrar(&quot;Completar()&quot;, pedido.Completar());</span><span class="ctx">         Mostrar(&quot;Cancelar() un pedido completado&quot;, pedido.Cancelar());</span><span class="add">+        Ui.Info($&quot;Estado final: {pedido.Estado} · {pedido.Lineas.Count} líneas · total {Ui.Dinero(pedido.Total)}&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+   ✓ AgregarLinea(Óleo Atardecer, 1) → aceptado
+   ✗ AgregarLinea(Bloc de Acuarela, -2) → rechazado: Cantidad inválida (-2) para «Bloc de Acuarela 300 g A4».
+   ✓ AgregarLinea(Bloc de Acuarela, 3) → aceptado
+   ✓ Enviar() → aceptado
+   ✗ AgregarLinea(Xilografía, 1) después de enviar → rechazado: El pedido ya está Enviado: no acepta más líneas.
+   ✓ Completar() → aceptado
+   ✗ Cancelar() un pedido completado → rechazado: No se puede cancelar un pedido Completado.
+   Estado final: Completado · 2 líneas · total $2,368.96
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li>Leer está permitido: <code>Estado</code>, <code>Lineas</code> y <code>Total</code> son públicos para leer y privados para escribir.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el estado final del pedido&quot;</b></pre><p class='commit'>Commit de referencia: 5e3e9b6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La señal</div><h2>la escena escucha el evento EstadoCambiado</h2></div></div>
+<p class="analogia">Las células avisan a sus vecinas cuando cambian. La escena se suscribe al evento local del pedido.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -23,6 +23,8 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         // ToDictionary(p =&gt; p.ProductoId): del catálogo a un diccionario por id, para pedir productos[22].</span><span class="ctx">         var productos = (await catalogo.ProductosAsync(ct)).ToDictionary(p =&gt; p.ProductoId);</span><span class="ctx">         var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);</span><span class="add">+        // La célula avisa cada cambio de estado; la escena escucha desde afuera con +=.</span><span class="add">+        pedido.EstadoCambiado += (_, e) =&gt; Ui.Hormona($&quot;La célula avisa: {e.Anterior} → {e.Nuevo}&quot;);</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)&quot;);</span><span class="ctx">         // Cada mensaje vuelve con un Resultado: la célula acepta o rechaza, y dice por qué.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+   ✓ AgregarLinea(Óleo Atardecer, 1) → aceptado
+   ✗ AgregarLinea(Bloc de Acuarela, -2) → rechazado: Cantidad inválida (-2) para «Bloc de Acuarela 300 g A4».
+   ✓ AgregarLinea(Bloc de Acuarela, 3) → aceptado
+   ⚡ La célula avisa: EnProceso → Enviado
+   ✓ Enviar() → aceptado
+   ✗ AgregarLinea(Xilografía, 1) después de enviar → rechazado: El pedido ya está Enviado: no acepta más líneas.
+   ⚡ La célula avisa: Enviado → Completado
+   ✓ Completar() → aceptado
+   ✗ Cancelar() un pedido completado → rechazado: No se puede cancelar un pedido Completado.
+   Estado final: Completado · 2 líneas · total $2,368.96
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li><code>pedido.EstadoCambiado += …</code> se escribe justo después de crear el pedido: así escucha <b>todos</b> los cambios.</li><li>Fíjate en la salida: el rechazo de <code>Cancelar</code> no dispara la hormona; solo avisa lo que de verdad cambió.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena escucha el evento EstadoCambiado&quot;</b></pre><p class='commit'>Commit de referencia: d966fbe. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La pared celular</div><h2>la escena cuenta lo que el compilador no deja hacer</h2></div></div>
+<p class="analogia">Algunas células tienen una pared rígida, además de la membrana. C# agrega otra: el compilador no deja escribir el estado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -36,6 +36,10 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Mostrar(&quot;Completar()&quot;, pedido.Completar());</span><span class="ctx">         Mostrar(&quot;Cancelar() un pedido completado&quot;, pedido.Cancelar());</span><span class="ctx">         Ui.Info($&quot;Estado final: {pedido.Estado} · {pedido.Lineas.Count} líneas · total {Ui.Dinero(pedido.Total)}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La membrana también protege desde el compilador&quot;);</span><span class="add">+        // Lo que NO compila no se puede mostrar corriendo: se cuenta (y en «Rómpelo» lo pruebas tú).</span><span class="add">+        Ui.Info(&quot;pedido.Estado = EstadoPedido.Cancelado;  → no compila (set privado)&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+   ✓ AgregarLinea(Óleo Atardecer, 1) → aceptado
+   ✗ AgregarLinea(Bloc de Acuarela, -2) → rechazado: Cantidad inválida (-2) para «Bloc de Acuarela 300 g A4».
+   ✓ AgregarLinea(Bloc de Acuarela, 3) → aceptado
+   ⚡ La célula avisa: EnProceso → Enviado
+   ✓ Enviar() → aceptado
+   ✗ AgregarLinea(Xilografía, 1) después de enviar → rechazado: El pedido ya está Enviado: no acepta más líneas.
+   ⚡ La célula avisa: Enviado → Completado
+   ✓ Completar() → aceptado
+   ✗ Cancelar() un pedido completado → rechazado: No se puede cancelar un pedido Completado.
+   Estado final: Completado · 2 líneas · total $2,368.96
+
+▸ La membrana también protege desde el compilador
+   pedido.Estado = EstadoPedido.Cancelado;  → no compila (set privado)
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li>Lo que no compila no se puede mostrar corriendo: la escena lo cuenta. En «Rómpelo» lo pruebas tú (experimento 1).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena cuenta lo que el compilador no deja hacer&quot;</b></pre><p class='commit'>Commit de referencia: 59ffea5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">El citoplasma visible</div><h2>la escena muestra el tipo real de Lineas</h2></div></div>
+<p class="analogia">Al microscopio se ve el citoplasma, pero no se puede meter la mano. Lineas se lee y no se modifica.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -40,6 +40,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Ui.Paso(&quot;La membrana también protege desde el compilador&quot;);</span><span class="ctx">         // Lo que NO compila no se puede mostrar corriendo: se cuenta (y en «Rómpelo» lo pruebas tú).</span><span class="ctx">         Ui.Info(&quot;pedido.Estado = EstadoPedido.Cancelado;  → no compila (set privado)&quot;);</span><span class="add">+        Ui.Info($&quot;pedido.Lineas es {pedido.Lineas.GetType().Name}: se puede leer, no se puede hacer .Add()&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+   ✓ AgregarLinea(Óleo Atardecer, 1) → aceptado
+   ✗ AgregarLinea(Bloc de Acuarela, -2) → rechazado: Cantidad inválida (-2) para «Bloc de Acuarela 300 g A4».
+   ✓ AgregarLinea(Bloc de Acuarela, 3) → aceptado
+   ⚡ La célula avisa: EnProceso → Enviado
+   ✓ Enviar() → aceptado
+   ✗ AgregarLinea(Xilografía, 1) después de enviar → rechazado: El pedido ya está Enviado: no acepta más líneas.
+   ⚡ La célula avisa: Enviado → Completado
+   ✓ Completar() → aceptado
+   ✗ Cancelar() un pedido completado → rechazado: No se puede cancelar un pedido Completado.
+   Estado final: Completado · 2 líneas · total $2,368.96
+
+▸ La membrana también protege desde el compilador
+   pedido.Estado = EstadoPedido.Cancelado;  → no compila (set privado)
+   pedido.Lineas es ReadOnlyCollection`1: se puede leer, no se puede hacer .Add()
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li><code>pedido.Lineas.GetType().Name</code> muestra el tipo <b>real</b> detrás de <code>IReadOnlyList</code>: un <code>ReadOnlyCollection`1</code> (el <code>`1</code> es cómo .NET nombra un genérico de un parámetro).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el tipo real de Lineas&quot;</b></pre><p class='commit'>Commit de referencia: 6560cd9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">El mensaje de Kay</div><h2>late binding, el mismo mensaje a cada canal</h2></div></div>
+<p class="analogia">La misma hormona, distinta respuesta según la célula que la recibe. El mismo Notificar, distinto canal.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -4,8 +4,8 @@ using Musa.Demo.Dominio; // Pedido, Resultado, Notificador</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-// Pide el catálogo por constructor: el contenedor se lo entrega (lo registró la parte 3).</span><span class="del">-public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="add">+// Pide el catálogo y TODOS los canales de aviso: el contenedor entrega los dos Notificador registrados.</span><span class="add">+public sealed class E01_AlanKay(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; canales) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 1;</span><span class="ctx">     public string Titulo =&gt; &quot;Alan Kay: objetos = células que se mandan mensajes&quot;;</span><span class="hunk">@@ -41,6 +41,11 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         // Lo que NO compila no se puede mostrar corriendo: se cuenta (y en «Rómpelo» lo pruebas tú).</span><span class="ctx">         Ui.Info(&quot;pedido.Estado = EstadoPedido.Cancelado;  → no compila (set privado)&quot;);</span><span class="ctx">         Ui.Info($&quot;pedido.Lineas es {pedido.Lineas.GetType().Name}: se puede leer, no se puede hacer .Add()&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Late binding: el MISMO mensaje, distinta respuesta según quién lo recibe&quot;);</span><span class="add">+        var cliente = (await catalogo.ClientesAsync(ct)).First(c =&gt; c.ClienteId == 2);</span><span class="add">+        foreach (var canal in canales)</span><span class="add">+            canal.Notificar(cliente, &quot;tu obra va en camino&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+   ✓ AgregarLinea(Óleo Atardecer, 1) → aceptado
+   ✗ AgregarLinea(Bloc de Acuarela, -2) → rechazado: Cantidad inválida (-2) para «Bloc de Acuarela 300 g A4».
+   ✓ AgregarLinea(Bloc de Acuarela, 3) → aceptado
+   ⚡ La célula avisa: EnProceso → Enviado
+   ✓ Enviar() → aceptado
+   ✗ AgregarLinea(Xilografía, 1) después de enviar → rechazado: El pedido ya está Enviado: no acepta más líneas.
+   ⚡ La célula avisa: Enviado → Completado
+   ✓ Completar() → aceptado
+   ✗ Cancelar() un pedido completado → rechazado: No se puede cancelar un pedido Completado.
+   Estado final: Completado · 2 líneas · total $2,368.96
+
+▸ La membrana también protege desde el compilador
+   pedido.Estado = EstadoPedido.Cancelado;  → no compila (set privado)
+   pedido.Lineas es ReadOnlyCollection`1: se puede leer, no se puede hacer .Add()
+
+▸ Late binding: el MISMO mensaje, distinta respuesta según quién lo recibe
+   📧 [Email] cliente 2: Hola Florencia, tu obra va en camino. — Musa, arte en línea
+   📱 [WhatsApp] cliente 2: Hola Florencia, tu obra va en camino. — Musa, arte en línea
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li><b>Late binding</b>: el código no sabe a qué clase le habla; cada objeto decide en tiempo de ejecución cómo responder.</li><li><code>IEnumerable&lt;Notificador&gt;</code> trae correo y WhatsApp porque los dos están registrados (parte 4).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: late binding, el mismo mensaje a cada canal&quot;</b></pre><p class='commit'>Commit de referencia: 2644867. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La lección</div><h2>la escena cierra con la nota del late binding</h2></div></div>
+<p class="analogia">Una observación termina con lo que se aprendió. La escena cierra con una nota.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E01_AlanKay.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -46,6 +46,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo, IEnumerable&lt;Notificado</span><span class="ctx">         var cliente = (await catalogo.ClientesAsync(ct)).First(c =&gt; c.ClienteId == 2);</span><span class="ctx">         foreach (var canal in canales)</span><span class="ctx">             canal.Notificar(cliente, &quot;tu obra va en camino&quot;);</span><span class="add">+        Ui.Nota(&quot;El código de arriba no sabe si habla con Email o WhatsApp: lo decide el objeto en tiempo de ejecución.&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+  Idea:     Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.
+  Analogía: El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.
+
+▸ Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)
+   ✓ AgregarLinea(Óleo Atardecer, 1) → aceptado
+   ✗ AgregarLinea(Bloc de Acuarela, -2) → rechazado: Cantidad inválida (-2) para «Bloc de Acuarela 300 g A4».
+   ✓ AgregarLinea(Bloc de Acuarela, 3) → aceptado
+   ⚡ La célula avisa: EnProceso → Enviado
+   ✓ Enviar() → aceptado
+   ✗ AgregarLinea(Xilografía, 1) después de enviar → rechazado: El pedido ya está Enviado: no acepta más líneas.
+   ⚡ La célula avisa: Enviado → Completado
+   ✓ Completar() → aceptado
+   ✗ Cancelar() un pedido completado → rechazado: No se puede cancelar un pedido Completado.
+   Estado final: Completado · 2 líneas · total $2,368.96
+
+▸ La membrana también protege desde el compilador
+   pedido.Estado = EstadoPedido.Cancelado;  → no compila (set privado)
+   pedido.Lineas es ReadOnlyCollection`1: se puede leer, no se puede hacer .Add()
+
+▸ Late binding: el MISMO mensaje, distinta respuesta según quién lo recibe
+   📧 [Email] cliente 2: Hola Florencia, tu obra va en camino. — Musa, arte en línea
+   📱 [WhatsApp] cliente 2: Hola Florencia, tu obra va en camino. — Musa, arte en línea
+   💡 El código de arriba no sabe si habla con Email o WhatsApp: lo decide el objeto en tiempo de ejecución.
+
+  🎤 Entrevista: ¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?
+     Responde:  Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/05-escena-01-alan-kay</code> (sin contar comentarios).</li><li>Corre <code>dotnet run -- --todas</code>: la escena 1 aparece y las demás todavía dicen «No existe».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E01_AlanKay.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena cierra con la nota del late binding&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/11-escena-01-alan-kay</b></pre><p class='commit'>Commit de referencia: 21f0f12. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>3 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Escribir el estado desde la escena</h3><pre class='diff'><span class='add'>// en E01_AlanKay.cs, en lugar de contarlo:
+pedido.Estado = EstadoPedido.Cancelado;</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS0272: La propiedad o el indizador &#x27;Pedido.Estado&#x27; no se pueden usar en este contexto porque el descriptor de acceso set es inaccesible</pre><p><b>CS0272</b>: el descriptor <code>set</code> es inaccesible. La membrana no es una convención: la impone el compilador.</p></div><div class='evita'><h3>Experimento 2 · Agregar una línea por la ventana</h3><pre class='diff'><span class='add'>pedido.Lineas.Add(new DetallePedido(1, &quot;Óleo&quot;, 1, 1m));</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS1061: &quot;IReadOnlyList&lt;DetallePedido&gt;&quot; no contiene una definición para &quot;Add&quot; ni un método de extensión accesible &quot;Add&quot; que acepte un primer argumento del tipo &quot;IReadOnlyList&lt;DetallePedido&gt;&quot; (¿falta alguna directiva using o una referencia de ensamblado?)</pre><p><b>CS1061</b>: <code>IReadOnlyList</code> no tiene <code>Add</code>. La única puerta al citoplasma es <code>AgregarLinea</code>.</p></div><div class='evita'><h3>Experimento 3 · Una escena sin terminar</h3><pre class='diff'><span class='add'>namespace Musa.Demo.Escenas;
+
+public sealed class E99_Borrador : IEscena
+{
+    public int Numero =&gt; 98;
+    public string Titulo =&gt; &quot;Borrador&quot;;
+}
+</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS0535: &#x27;E99_Borrador&#x27; no implementa el miembro de interfaz &#x27;IEscena.Analogia&#x27;
+error CS0535: &#x27;E99_Borrador&#x27; no implementa el miembro de interfaz &#x27;IEscena.EjecutarAsync(CancellationToken)&#x27;
+error CS0535: &#x27;E99_Borrador&#x27; no implementa el miembro de interfaz &#x27;IEscena.Entrevista&#x27;
+error CS0535: &#x27;E99_Borrador&#x27; no implementa el miembro de interfaz &#x27;IEscena.Idea&#x27;</pre><p><b>CS0535</b> por cada miembro que falta: por eso la escena de esta parte esperó al paso 6 para decir <code>: IEscena</code>.</p></div><h3>Las tres ideas de Kay, en esta escena</h3><table>
+<tr><th>Idea</th><th>Dónde se ve</th></tr>
+<tr><td><b>Estado privado</b></td><td><code>Estado</code> con <code>private set</code>; <code>Lineas</code> de solo lectura (pasos 17–18)</td></tr>
+<tr><td><b>Mensajes</b></td><td><code>AgregarLinea</code>, <code>Enviar</code>, <code>Completar</code>, <code>Cancelar</code>, con su <code>Resultado</code> (pasos 8–14)</td></tr>
+<tr><td><b>Late binding</b></td><td><code>canal.Notificar</code>: correo o WhatsApp, decidido al correr (paso 19)</td></tr></table></section><section class='sec'><h2>La escena 1: la célula que decide</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/05-escena-01-alan-kay</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Escenas/E01_AlanKay.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E01_AlanKay.cs · escena 1: los objetos son células que se mandan mensajes (Alan Kay).
+using Musa.Demo.Datos;   // ILectorCatalogo
+using Musa.Demo.Dominio; // Pedido, Resultado, Notificador
+
+namespace Musa.Demo.Escenas;
+
+// Pide el catálogo y TODOS los canales de aviso: el contenedor entrega los dos Notificador registrados.
+public sealed class E01_AlanKay(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; canales) : IEscena
+{
+    public int Numero =&gt; 1;
+    public string Titulo =&gt; &quot;Alan Kay: objetos = células que se mandan mensajes&quot;;
+    public string Idea =&gt; &quot;Un objeto protege su estado y solo responde a mensajes; nadie le mete la mano.&quot;;
+    public string Analogia =&gt; &quot;El Pedido es una célula: la membrana decide qué entra; las líneas son su citoplasma.&quot;;
+    // (string, string) sin nombres: los nombres de una tupla no cuentan para implementar la interfaz,
+    // que dice (string Pregunta, string Respuesta). Program los usa igual: escena.Entrevista.Pregunta.
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Qué quiso decir Alan Kay con &#x27;la gran idea es el mensaje&#x27;?&quot;,
+        &quot;Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. &quot;
+        + &quot;Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ToDictionary(p =&gt; p.ProductoId): del catálogo a un diccionario por id, para pedir productos[22].
+        var productos = (await catalogo.ProductosAsync(ct)).ToDictionary(p =&gt; p.ProductoId);
+        var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);
+        // La célula avisa cada cambio de estado; la escena escucha desde afuera con +=.
+        pedido.EstadoCambiado += (_, e) =&gt; Ui.Hormona($&quot;La célula avisa: {e.Anterior} → {e.Nuevo}&quot;);
+
+        Ui.Paso(&quot;Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)&quot;);
+        // Cada mensaje vuelve con un Resultado: la célula acepta o rechaza, y dice por qué.
+        Mostrar(&quot;AgregarLinea(Óleo Atardecer, 1)&quot;, pedido.AgregarLinea(productos[1], 1));
+        Mostrar(&quot;AgregarLinea(Bloc de Acuarela, -2)&quot;, pedido.AgregarLinea(productos[22], -2));
+        Mostrar(&quot;AgregarLinea(Bloc de Acuarela, 3)&quot;, pedido.AgregarLinea(productos[22], 3));
+        Mostrar(&quot;Enviar()&quot;, pedido.Enviar());
+        Mostrar(&quot;AgregarLinea(Xilografía, 1) después de enviar&quot;, pedido.AgregarLinea(productos[33], 1));
+        Mostrar(&quot;Completar()&quot;, pedido.Completar());
+        Mostrar(&quot;Cancelar() un pedido completado&quot;, pedido.Cancelar());
+        Ui.Info($&quot;Estado final: {pedido.Estado} · {pedido.Lineas.Count} líneas · total {Ui.Dinero(pedido.Total)}&quot;);
+
+        Ui.Paso(&quot;La membrana también protege desde el compilador&quot;);
+        // Lo que NO compila no se puede mostrar corriendo: se cuenta (y en «Rómpelo» lo pruebas tú).
+        Ui.Info(&quot;pedido.Estado = EstadoPedido.Cancelado;  → no compila (set privado)&quot;);
+        Ui.Info($&quot;pedido.Lineas es {pedido.Lineas.GetType().Name}: se puede leer, no se puede hacer .Add()&quot;);
+
+        Ui.Paso(&quot;Late binding: el MISMO mensaje, distinta respuesta según quién lo recibe&quot;);
+        var cliente = (await catalogo.ClientesAsync(ct)).First(c =&gt; c.ClienteId == 2);
+        foreach (var canal in canales)
+            canal.Notificar(cliente, &quot;tu obra va en camino&quot;);
+        Ui.Nota(&quot;El código de arriba no sabe si habla con Email o WhatsApp: lo decide el objeto en tiempo de ejecución.&quot;);
+    }
+
+    // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.
+    private static void Mostrar(string mensaje, Resultado r)
+    {
+        if (r.Exito) Ui.Ok($&quot;{mensaje} → aceptado&quot;);
+        else Ui.Mal($&quot;{mensaje} → rechazado: {r.Error}&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/06-escena-02-oop</code>, muestra los cuatro pilares de la orientación a objetos
+(encapsulamiento, abstracción, herencia y polimorfismo) sobre el descuento de un bloc de acuarela.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/05-escena-01-alan-kay</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 1</code></td><td>Correr la escena 1.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --todas</code></td><td>Correr todas las escenas que existan.</td></tr><tr><td><code>git log --oneline -- src/Musa.Demo/Escenas/E01_AlanKay.cs</code></td><td>Los 20 pasos de este archivo.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
