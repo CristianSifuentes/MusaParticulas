@@ -23,3 +23,11 @@ public interface ILectorCatalogo
     Task<IReadOnlyList<Categoria>> CategoriasAsync(CancellationToken ct = default);
     Task<IReadOnlyList<Producto>> ProductosAsync(CancellationToken ct = default);
 }
+
+// El otro puerto, separado del de lectura. Pedidos + DetallePedidos: la única "escritura" del demo.
+/// <summary>Pedidos + DetallePedidos. Siempre en memoria: el demo nunca escribe en la base Musa.</summary>
+public interface IRepositorioPedidos
+{
+    // Síncrono a propósito: pedir un número no es E/S en ninguna implementación de hoy.
+    int SiguienteId();
+}
