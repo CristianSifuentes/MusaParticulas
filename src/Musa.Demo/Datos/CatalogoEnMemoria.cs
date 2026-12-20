@@ -11,6 +11,9 @@ namespace Musa.Demo.Datos;
 // (TimeSpan latencia): constructor primario; latencia vive en toda la clase.
 public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo
 {
+    // Encadenar constructores: ": this(…)" llama al primario. Quien no elige latencia recibe 150 ms.
+    public CatalogoEnMemoria() : this(TimeSpan.FromMilliseconds(150)) { }
+
     // Interpolación con formato: {valor:0} = sin decimales.
     public string Origen => $"memoria (filas reales de Musa, latencia simulada {latencia.TotalMilliseconds:0} ms)";
 
