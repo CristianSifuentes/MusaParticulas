@@ -35,5 +35,6 @@ public sealed class E03_InterfazVsAbstracta(ILectorCatalogo catalogo, IEnumerabl
         Ui.Paso("Resumen");
         Ui.Info("                 Interfaz              Clase abstracta");
         Ui.Info("Estado (campos)  no                    sí");
+        Ui.Info("Código común     no (salvo default)    sí (Template Method)");
     }
 }
