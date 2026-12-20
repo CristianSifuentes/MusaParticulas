@@ -35,3 +35,15 @@ public sealed class DescuentoCorporativo : IReglaDescuento
     // condición ? siVerdadero : siFalso
     public decimal Calcular(decimal subtotal) => subtotal >= 2000m ? Math.Round(subtotal * 0.10m, 2) : 0m;
 }
+
+// La calculadora RECIBE las reglas (no las crea con new): quien la arme decide cuáles existen.
+/// <summary>Responsabilidad única: solo sabe ELEGIR la regla. Calcular es tarea de cada regla.</summary>
+public sealed class CalculadoraDescuentos(IEnumerable<IReglaDescuento> reglas)
+{
+    // ToDictionary: de una lista a un diccionario por tipo de cliente. Si dos reglas comparten tipo, lanza.
+    private readonly Dictionary<int, IReglaDescuento> _porTipo = reglas.ToDictionary(r => r.TipoClienteId);
+
+    // TryGetValue busca sin lanzar; si no hay regla para ese tipo, se usa Regular (sin descuento).
+    public IReglaDescuento ReglaPara(int tipoClienteId) =>
+        _porTipo.TryGetValue(tipoClienteId, out var regla) ? regla : new DescuentoRegular();
+}
