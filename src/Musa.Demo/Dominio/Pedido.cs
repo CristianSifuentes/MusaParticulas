@@ -25,7 +25,8 @@ public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido 
 /// nadie escribe Estado, Descuento ni las líneas directamente; solo se envían mensajes
 /// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.
 /// </summary>
-public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido)
+public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido,
+                          int? subdivisionEnvioId = null)
 {
     // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
     // [] es una colección vacía (C# 12); que es una List lo dice la declaración.
@@ -37,6 +38,12 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
     public int SucursalId { get; } = sucursalId;
     public int EmpleadoId { get; } = empleadoId;
     public DateTime FechaPedido { get; } = fechaPedido;
+
+    /// <summary>
+    /// Foto de dónde se entrega, tomada al crear el pedido (como PrecioUnitario en el Ej. 39).
+    /// Si el cliente se muda después, la venta histórica NO se mueve con él.
+    /// </summary>
+    public int? SubdivisionEnvioId { get; } = subdivisionEnvioId;
 
     // La membrana: todos pueden LEER el estado; solo la propia célula lo cambia (private set).
     public EstadoPedido Estado { get; private set; } = EstadoPedido.EnProceso;
