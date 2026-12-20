@@ -7,6 +7,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 1 · De la partícula al átomo | `feature/00-cascaron` (4 commits) | `feature/00-particulas` | [`docs/paso-a-paso.pdf`](docs/paso-a-paso.pdf) · 41 págs. |
 | 2 · Del átomo a la célula | `feature/01-membrana-del-dominio` (6 commits) | `feature/02-membrana-del-dominio` | [`docs/paso-a-paso-02-membrana.pdf`](docs/paso-a-paso-02-membrana.pdf) · 50 págs. |
 | 3 · Los enlaces de la célula | `feature/02-puertos-y-adaptadores` (4 commits) | `feature/04-puertos-y-adaptadores` | [`docs/paso-a-paso-03-puertos.pdf`](docs/paso-a-paso-03-puertos.pdf) · 51 págs. |
+| 4 · El torrente sanguíneo | `feature/03-hormonas` (2 commits) | `feature/07-hormonas` | [`docs/paso-a-paso-04-hormonas.pdf`](docs/paso-a-paso-04-hormonas.pdf) · 52 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -68,6 +69,20 @@ En esta parte `Program.cs` no cambia, así que cada paso se prueba con una **esc
 
 El laboratorio cambia de plantilla a mitad de camino: primero crea los adaptadores con `new` y, desde el paso 13, los pide al contenedor por su constructor. Los pasos 17 a 19 leen la base Musa real (necesitan SQL Server y `MUSA_CONN`).
 
+## Parte 4 · El torrente sanguíneo (el sistema endocrino de Musa: hormonas, bus y receptores)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–2 | Las hormonas | `PedidoCreado` y `PedidoEnviado`: hechos inmutables, en pasado |
+| 3–4 | Sistema endocrino y sangre | `IBusDeEventos` y `BusEnMemoria` con `Channel` |
+| 5–6 | Receptores y corazón | `Suscribir<T>` y `BombearAsync` |
+| 7–9 | Válvulas, inflamación, homeostasis | copia bajo candado (fix), aislar fallas, `EsperarInactivoAsync` |
+| 10–15 | Los órganos diana | Lealtad, Notificaciones (con canales) e Inventario (stock, descuento, aviso) |
+| 16–18 | La organogénesis | bus, canales y receptores en la raíz de composición |
+| 19–20 | Los circuitos | Notificaciones ← `PedidoCreado`; Inventario ← `PedidoEnviado` |
+
+El laboratorio hace de «Ventas» y publica hormonas a mano; hasta el paso 8 espera con `Task.Delay`, desde el 9 con `EsperarInactivoAsync`. El paso 7 es un `fix:` (recorrer una copia de los receptores) y el experimento 1 muestra qué pasa sin el `try/catch` del paso 8.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -78,6 +93,8 @@ El laboratorio cambia de plantilla a mitad de camino: primero crea los adaptador
 - `feature/04-puertos-y-adaptadores`: los 20 pasos de la parte 3.
 - `feature/05-guia-puertos`: la guía de la parte 3.
 - `feature/06-negocio-y-tecnica`: los dos documentos por rama (negocio y técnica).
+- `feature/07-hormonas`: los 20 pasos de la parte 4.
+- `feature/08-guia-hormonas`: la guía de la parte 4 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -85,6 +102,7 @@ git log --oneline --first-parent develop                       # una línea por 
 git log --reverse --oneline feature/00-particulas              # parte 1
 git log --reverse --oneline --no-merges feature/01-guia..feature/02-membrana-del-dominio  # parte 2
 git log --reverse --oneline --no-merges feature/03-guia-membrana..feature/04-puertos-y-adaptadores  # parte 3
+git log --reverse --oneline --no-merges feature/06-negocio-y-tecnica..feature/07-hormonas  # parte 4
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

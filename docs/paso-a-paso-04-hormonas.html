@@ -1,0 +1,985 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el torrente sanguíneo</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 4 · guía para teclear a mano</p>
+<h1>El torrente<br>sanguíneo</h1><p class="sub">el sistema endocrino de Musa: hormonas, bus y receptores</p>
+<p class="lead">La rama <code>feature/03-hormonas</code> de <code>MusaEvolutivo</code> (2 commits, 3 archivos, 138 líneas) en <b>20 commits</b>: dos hormonas, un bus con <code>Channel</code> que bombea en su propio hilo, tres órganos que reaccionan y la raíz de composición que los conecta. Quien publica no sabe quién escucha. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–2</td><td>Las hormonas</td><td><code>PedidoCreado</code> y <code>PedidoEnviado</code>: hechos inmutables, en pasado</td></tr><tr><td>3–4</td><td>Sistema endocrino y sangre</td><td><code>IBusDeEventos</code> y <code>BusEnMemoria</code> con <code>Channel</code></td></tr><tr><td>5–6</td><td>Receptores y corazón</td><td><code>Suscribir&lt;T&gt;</code> y <code>BombearAsync</code></td></tr><tr><td>7–9</td><td>Válvulas, inflamación, homeostasis</td><td>copia bajo candado (fix), aislar fallas, <code>EsperarInactivoAsync</code></td></tr><tr><td>10–15</td><td>Los órganos diana</td><td>Lealtad, Notificaciones (con canales) e Inventario (stock, descuento, aviso)</td></tr><tr><td>16–18</td><td>La organogénesis</td><td>bus, canales y receptores en la raíz de composición</td></tr><tr><td>19–20</td><td>Los circuitos</td><td>Notificaciones ← <code>PedidoCreado</code>; Inventario ← <code>PedidoEnviado</code></td></tr>
+<tr><td><b>=</b></td><td><b>El organismo</b></td><td><b>hormonas que circulan, órganos que responden</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 3</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/07-hormonas</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>El laboratorio de las partes 2 y 3 sigue excluido en <code>.git/info/exclude</code>. Del paso 1 al 15 crea todo con <code>new</code> (plantilla A) y
+hace de «Ventas»: publica hormonas a mano. Desde el paso 16 pide al contenedor lo que ya está registrado (plantillas B a E); cambia solo la línea de la clase.</p>
+<p>Ojo con los tiempos: el bus entrega en <b>otro hilo</b>. Hasta el paso 8 el laboratorio espera con <code>Task.Delay(100)</code>; desde el 9, con <code>EsperarInactivoAsync</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El análisis de sangre: se mira qué hormonas circulan y quién respondió.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt;
+        (&quot;¿Cómo probaste el bus?&quot;, &quot;Publicando hormonas y mirando qué receptores reaccionaron, y en qué orden.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask; // por si el cuerpo no espera nada: el método sigue siendo async
+    }
+}
+</span></pre><h3>Plantilla B</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+// El contenedor ve el constructor y entrega lo registrado: la escena no hace new.
+public sealed class Laboratorio(IBusDeEventos bus) : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El análisis de sangre: se mira qué hormonas circulan y quién respondió.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt;
+        (&quot;¿Cómo probaste el bus?&quot;, &quot;Publicando hormonas y mirando qué receptores reaccionaron, y en qué orden.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask; // por si el cuerpo no espera nada: el método sigue siendo async
+    }
+}
+</span></pre><h3>Plantilla C</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+// El contenedor ve el constructor y entrega lo registrado: la escena no hace new.
+public sealed class Laboratorio(IEnumerable&lt;Notificador&gt; canales) : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El análisis de sangre: se mira qué hormonas circulan y quién respondió.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt;
+        (&quot;¿Cómo probaste el bus?&quot;, &quot;Publicando hormonas y mirando qué receptores reaccionaron, y en qué orden.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask; // por si el cuerpo no espera nada: el método sigue siendo async
+    }
+}
+</span></pre><h3>Plantilla D</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+// El contenedor ve el constructor y entrega lo registrado: la escena no hace new.
+public sealed class Laboratorio(Inventario inventario, ProgramaLealtad lealtad) : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El análisis de sangre: se mira qué hormonas circulan y quién respondió.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt;
+        (&quot;¿Cómo probaste el bus?&quot;, &quot;Publicando hormonas y mirando qué receptores reaccionaron, y en qué orden.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask; // por si el cuerpo no espera nada: el método sigue siendo async
+    }
+}
+</span></pre><h3>Plantilla E</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+// El contenedor ve el constructor y entrega lo registrado: la escena no hace new.
+public sealed class Laboratorio(IBusDeEventos bus, Inventario inventario) : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El análisis de sangre: se mira qué hormonas circulan y quién respondió.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt;
+        (&quot;¿Cómo probaste el bus?&quot;, &quot;Publicando hormonas y mirando qué receptores reaccionaron, y en qué orden.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask; // por si el cuerpo no espera nada: el método sigue siendo async
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La primera hormona</div><h2>PedidoCreado, la primera hormona</h2></div></div>
+<p class="analogia">Una hormona es una molécula pequeña que una glándula libera a la sangre sin saber quién la va a recibir. PedidoCreado es la primera: un hecho, en pasado, que nadie puede cambiar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ mkdir src/Musa.Demo/Mensajeria</b>
+
+<b>$ # crea src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,8 @@</span><span class="add">+// Mensajeria/Bus.cs · las HORMONAS de integración y el TORRENTE SANGUÍNEO que las lleva.</span><span class="add">+using System.Threading.Channels; // Channel: una cola asíncrona productor → consumidor, incluida en .NET</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+// Hormonas de integración: lo que una célula publica para quien quiera escuchar.</span><span class="add">+// record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.</span><span class="add">+public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total);</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var hormona = new PedidoCreado(101, ClienteId: 94, Total: 45.98m);
+Ui.Info(hormona.ToString());
+Ui.Info($&quot;¿Igual a otra con los mismos datos? {hormona == new PedidoCreado(101, 94, 45.98m)}&quot;);
+var otra = hormona with { Total = 50m };
+Ui.Info($&quot;with crea OTRA hormona ({otra.Total}); la original sigue en {hormona.Total}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   PedidoCreado { PedidoId = 101, ClienteId = 94, Total = 45.98 }
+   ¿Igual a otra con los mismos datos? True
+   with crea OTRA hormona (50); la original sigue en 45.98</pre></div><h3>Por qué así</h3><ul><li>Un <b>evento de integración</b> describe algo que <b>ya pasó</b>: por eso su nombre va en pasado (<code>PedidoCreado</code>, no <code>CrearPedido</code>, que sería una orden).</li><li>Es un <code>record</code>: inmutable, igualdad por valor y <code>with</code> para «copiar con un cambio». Una hormona liberada no se corrige; si algo cambió, se libera otra.</li><li>Lleva <b>ids y montos</b>, no el <code>Pedido</code> entero: quien la recibe no debe poder tocar la célula que la liberó.</li><li>Vive en <code>Mensajeria/</code>, no en <code>Dominio/</code>: es el idioma que comparten los módulos, no una regla de negocio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Mensajeria/
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: PedidoCreado, la primera hormona&quot;</b></pre><p class='commit'>Commit de referencia: 836f5e3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Una hormona con carga</div><h2>PedidoEnviado lleva las líneas como tuplas con nombre</h2></div></div>
+<p class="analogia">Algunas hormonas viajan unidas a una proteína que las transporta. PedidoEnviado viaja con su carga: qué productos salieron y cuántos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -6,3 +6,6 @@ namespace Musa.Demo.Mensajeria;</span><span class="ctx"> // Hormonas de integración: lo que una célula publica para quien quiera escuchar.</span><span class="ctx"> // record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.</span><span class="ctx"> public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total);</span><span class="add">+// Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:</span><span class="add">+// una tupla con nombres (ProductoId, Cantidad) por línea.</span><span class="add">+public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas);</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var hormona = new PedidoEnviado(101, 94, [(22, 2), (2, 1)]); // [ … ]: la lista de tuplas
+foreach (var (productoId, cantidad) in hormona.Lineas)
+    Ui.Info($&quot;producto {productoId} × {cantidad}&quot;);
+Ui.Info($&quot;Primera línea con nombre: {hormona.Lineas[0].ProductoId} × {hormona.Lineas[0].Cantidad}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   producto 22 × 2
+   producto 2 × 1
+   Primera línea con nombre: 22 × 2</pre></div><h3>Por qué así</h3><ul><li><code>IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt;</code>: una lista de <b>tuplas con nombre</b>. Se leen como <code>linea.ProductoId</code> y se deconstruyen con <code>var (productoId, cantidad) = linea</code>.</li><li>Una tupla basta porque es un dato de paso, sin comportamiento. Si mañana necesita reglas, se vuelve un record.</li><li><code>[(22, 2), (2, 1)]</code> en el laboratorio es una expresión de colección: el compilador elige el tipo concreto que cumple <code>IReadOnlyList</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: PedidoEnviado lleva las líneas como tuplas con nombre&quot;</b></pre><p class='commit'>Commit de referencia: 27e9f72. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">El sistema endocrino</div><h2>IBusDeEventos, el contrato del bus, con PublicarAsync</h2></div></div>
+<p class="analogia">Antes que la sangre existe el acuerdo: las glándulas liberan y los órganos escuchan. IBusDeEventos es ese acuerdo, todavía sin ninguna sangre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -9,3 +9,11 @@ public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total);</span><span class="ctx"> // Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:</span><span class="ctx"> // una tupla con nombres (ProductoId, Cantidad) por línea.</span><span class="ctx"> public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas);</span><span class="add">+</span><span class="add">+// El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.</span><span class="add">+public interface IBusDeEventos</span><span class="add">+{</span><span class="add">+    // ValueTask: como Task, pero sin crear un objeto cuando la operación termina al instante (casi siempre).</span><span class="add">+    // where T : notnull → no se publica un null: una hormona siempre es algo.</span><span class="add">+    ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Es un <b>puerto</b>, como los de la parte 3: hoy lo cumplirá un bus en memoria; en la escena 30, RabbitMQ, sin que Ventas cambie.</li><li><code>ValueTask</code>: igual que <code>Task</code> para quien hace <code>await</code>, pero no crea un objeto cuando la operación termina al instante. Publicar en memoria casi siempre termina al instante.</li><li><code>where T : notnull</code>: una restricción genérica. El compilador avisa si intentas publicar algo que puede ser <code>null</code>.</li><li>Nace con <b>un solo</b> mensaje. Crecerá junto con su implementación, como el puerto de la parte 3.</li></ul><div class='ojo'><b>Ojo:</b> Sin laboratorio: un contrato solo no hace nada.</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: IBusDeEventos, el contrato del bus, con PublicarAsync&quot;</b></pre><p class='commit'>Commit de referencia: c4f8764. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">El torrente sanguíneo</div><h2>BusEnMemoria, un Channel donde publicar</h2></div></div>
+<p class="analogia">La sangre lleva las hormonas sin preguntar a dónde. Un Channel lleva las hormonas de Musa: quien publica las deja y se va.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -17,3 +17,20 @@ public interface IBusDeEventos</span><span class="ctx">     // where T : notnull → no se publica un null: una hormona siempre es algo.</span><span class="ctx">     ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull;</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores</span><span class="add">+/// ni sabe cuántos hay. En producción esto sería RabbitMQ, Azure Service Bus, Kafka…</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class BusEnMemoria : IBusDeEventos</span><span class="add">+{</span><span class="add">+    // Channel&lt;object&gt;: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).</span><span class="add">+    // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.</span><span class="add">+    private readonly Channel&lt;object&gt; _cola = Channel.CreateUnbounded&lt;object&gt;(new UnboundedChannelOptions { SingleReader = true });</span><span class="add">+</span><span class="add">+    // Publicar = dejar la hormona en la sangre. WriteAsync en un canal sin límite termina al instante.</span><span class="add">+    public ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull</span><span class="add">+    {</span><span class="add">+        return _cola.Writer.WriteAsync(evento, ct);</span><span class="add">+    }</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IBusDeEventos bus = new BusEnMemoria();
+var envio = bus.PublicarAsync(new PedidoCreado(101, 94, 45.98m), ct);
+Ui.Info($&quot;¿PublicarAsync terminó al instante? {envio.IsCompleted}&quot;);
+await envio;
+Ui.Nota(&quot;La hormona está en la sangre, pero nadie la lee: todavía no hay corazón ni receptores.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ¿PublicarAsync terminó al instante? True
+   💡 La hormona está en la sangre, pero nadie la lee: todavía no hay corazón ni receptores.</pre></div><h3>Por qué así</h3><ul><li><code>System.Threading.Channels</code> viene con .NET: una cola asíncrona pensada para <b>productor → consumidor</b>.</li><li><code>CreateUnbounded</code>: sin límite, así que <code>WriteAsync</code> nunca espera. El riesgo (memoria sin tope si nadie lee) está anotado como R21 en ARCHITECTURE.md.</li><li><code>Channel&lt;object&gt;</code>: un solo canal para todas las hormonas. El tipo se recupera al entregar (paso 6).</li><li>El laboratorio lo demuestra: <code>IsCompleted</code> es <code>True</code> apenas se publica. Pero todavía nadie saca nada de la cola.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: BusEnMemoria, un Channel donde publicar&quot;</b></pre><p class='commit'>Commit de referencia: b6ef0c1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Los receptores de membrana</div><h2>Suscribir&lt;T&gt;, los receptores de cada hormona</h2></div></div>
+<p class="analogia">Un órgano responde a una hormona solo si tiene su receptor. Suscribir instala un receptor para un tipo de hormona… pero sin corazón, la sangre no se mueve.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -13,6 +13,9 @@ public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(i</span><span class="ctx"> // El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.</span><span class="ctx"> public interface IBusDeEventos</span><span class="ctx"> {</span><span class="add">+    // Suscribir&lt;T&gt;: «avísame cuando circule una hormona de tipo T». El receptor es un nombre (para los errores);</span><span class="add">+    // el manejador, una función que recibe el evento y un token y devuelve Task.</span><span class="add">+    void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador);</span><span class="ctx">     // ValueTask: como Task, pero sin crear un objeto cuando la operación termina al instante (casi siempre).</span><span class="ctx">     // where T : notnull → no se publica un null: una hormona siempre es algo.</span><span class="ctx">     ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull;</span><span class="hunk">@@ -27,6 +30,19 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">     // Channel&lt;object&gt;: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).</span><span class="ctx">     // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.</span><span class="ctx">     private readonly Channel&lt;object&gt; _cola = Channel.CreateUnbounded&lt;object&gt;(new UnboundedChannelOptions { SingleReader = true });</span><span class="add">+    // Cada receptor: su nombre, el tipo de hormona que escucha y una función que recibe object.</span><span class="add">+    // Una lista de tuplas con nombre; [] = lista vacía.</span><span class="add">+    private readonly List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; _receptores = [];</span><span class="add">+    // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.</span><span class="add">+    private readonly Lock _candado = new();</span><span class="add">+</span><span class="add">+    public void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador)</span><span class="add">+    {</span><span class="add">+        // El bus guarda receptores de muchos tipos en UNA lista, así que envuelve el manejador:</span><span class="add">+        // la lambda recibe object y lo convierte a T con (T)evento antes de llamarlo.</span><span class="add">+        lock (_candado)</span><span class="add">+            _receptores.Add((receptor, typeof(T), (evento, ct) =&gt; manejador((T)evento, ct)));</span><span class="add">+    }</span><span class="ctx"> </span><span class="ctx">     // Publicar = dejar la hormona en la sangre. WriteAsync en un canal sin límite termina al instante.</span><span class="ctx">     public ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IBusDeEventos bus = new BusEnMemoria();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, (e, _) =&gt; { Ui.Hormona($&quot;{e.GetType().Name} #{e.PedidoId} llegó a Lealtad&quot;); return Task.CompletedTask; });
+await bus.PublicarAsync(new PedidoCreado(101, 94, 45.98m), ct);
+await Task.Delay(100, ct);
+Ui.Nota(&quot;Suscrito y publicado… y no llegó nada: falta el corazón que bombee la sangre.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   💡 Suscrito y publicado… y no llegó nada: falta el corazón que bombee la sangre.</pre></div><h3>Por qué así</h3><ul><li><code>Func&lt;T, CancellationToken, Task&gt;</code>: el manejador es una <b>función</b> que recibe la hormona y un token y devuelve una <code>Task</code>.</li><li>La lista guarda manejadores de <b>muchos</b> tipos, así que cada uno se envuelve en una lambda que recibe <code>object</code> y hace <code>(T)evento</code>. Es el truco para meter genéricos distintos en una sola lista.</li><li><code>Lock</code> (C# 13) es un candado dedicado; <code>lock (_candado)</code> deja pasar un hilo a la vez. Una <code>List</code> no soporta escrituras simultáneas.</li><li>El laboratorio muestra lo que falta: suscrito y publicado, y <b>no llega nada</b>. Nadie bombea.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Suscribir&lt;T&gt;, los receptores de cada hormona&quot;</b></pre><p class='commit'>Commit de referencia: e64c430. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">El corazón</div><h2>el corazón del bus, BombearAsync, late desde el constructor</h2></div></div>
+<p class="analogia">Sin corazón la sangre se queda quieta. BombearAsync es el corazón: late desde que nace el bus, saca cada hormona y la lleva a sus receptores.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -36,6 +36,10 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">     // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.</span><span class="ctx">     private readonly Lock _candado = new();</span><span class="ctx"> </span><span class="add">+    // El corazón late desde que nace el bus: Task.Run arranca BombearAsync en otro hilo y no se espera.</span><span class="add">+    // &quot;_ =&quot; descarta la Task a propósito (dice «sé que no la espero»).</span><span class="add">+    public BusEnMemoria() =&gt; _ = Task.Run(BombearAsync);</span><span class="add">+</span><span class="ctx">     public void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador)</span><span class="ctx">     {</span><span class="ctx">         // El bus guarda receptores de muchos tipos en UNA lista, así que envuelve el manejador:</span><span class="hunk">@@ -49,4 +53,17 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">     {</span><span class="ctx">         return _cola.Writer.WriteAsync(evento, ct);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // El corazón: saca cada hormona de la cola, en orden, y se la entrega a cada receptor de SU tipo.</span><span class="add">+    private async Task BombearAsync()</span><span class="add">+    {</span><span class="add">+        // await foreach + ReadAllAsync: espera (sin ocupar un hilo) hasta que haya una hormona, la entrega y vuelve a esperar.</span><span class="add">+        await foreach (var evento in _cola.Reader.ReadAllAsync())</span><span class="add">+        {</span><span class="add">+            foreach (var (receptor, _, manejar) in _receptores.Where(r =&gt; r.Tipo == evento.GetType()))</span><span class="add">+            {</span><span class="add">+                await manejar(evento, CancellationToken.None);</span><span class="add">+            }</span><span class="add">+        }</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IBusDeEventos bus = new BusEnMemoria();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, (e, _) =&gt; { Ui.Hormona($&quot;{e.GetType().Name} #{e.PedidoId} llegó a Lealtad&quot;); return Task.CompletedTask; });
+await bus.PublicarAsync(new PedidoCreado(101, 94, 45.98m), ct);
+await bus.PublicarAsync(new PedidoEnviado(101, 94, [(22, 2)]), ct); // nadie escucha PedidoEnviado
+await bus.PublicarAsync(new PedidoCreado(102, 6, 389.99m), ct);
+await Task.Delay(100, ct);
+Ui.Nota(&quot;PedidoEnviado circuló y nadie lo recibió: no es un error, nadie estaba suscrito.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ PedidoCreado #101 llegó a Lealtad
+   ⚡ PedidoCreado #102 llegó a Lealtad
+   💡 PedidoEnviado circuló y nadie lo recibió: no es un error, nadie estaba suscrito.</pre></div><h3>Por qué así</h3><ul><li><code>Task.Run(BombearAsync)</code> arranca el corazón en el pool de hilos. <code>_ =</code> descarta la tarea a propósito: nadie la espera, late mientras viva el bus.</li><li><code>await foreach (… ReadAllAsync())</code>: espera <b>sin ocupar un hilo</b> hasta que haya una hormona. Es el único lector (por eso <code>SingleReader = true</code>).</li><li>Se entrega a los receptores cuyo <code>Tipo</code> es exactamente el de la hormona: <code>PedidoEnviado</code> no llega a quien escucha <code>PedidoCreado</code>.</li><li>Una hormona que nadie escucha circula y desaparece sin error: publicar no es una llamada, es un anuncio.</li></ul><div class='ojo'><b>Ojo:</b> Este corazón tiene dos defectos que arreglan los pasos 7 y 8. Antes de seguir, piensa cuáles: ¿qué pasa si alguien se suscribe mientras se recorre la lista? ¿Y si un receptor lanza una excepción?</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el corazón del bus, BombearAsync, late desde el constructor&quot;</b></pre><p class='commit'>Commit de referencia: ecdcf9d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Las válvulas</div><h2>el corazón recorre una copia de los receptores, tomada bajo el candado</h2></div></div>
+<p class="analogia">Las válvulas impiden que la sangre se devuelva mientras el corazón late. La copia bajo candado impide que la lista de receptores cambie mientras se recorre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -60,7 +60,12 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">         // await foreach + ReadAllAsync: espera (sin ocupar un hilo) hasta que haya una hormona, la entrega y vuelve a esperar.</span><span class="ctx">         await foreach (var evento in _cola.Reader.ReadAllAsync())</span><span class="ctx">         {</span><span class="del">-            foreach (var (receptor, _, manejar) in _receptores.Where(r =&gt; r.Tipo == evento.GetType()))</span><span class="add">+            // Se copia bajo el candado y se recorre la COPIA: si alguien se suscribe mientras tanto,</span><span class="add">+            // no cambia la lista que estamos recorriendo (eso lanzaría InvalidOperationException).</span><span class="add">+            List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; copia;</span><span class="add">+            lock (_candado) copia = [.. _receptores.Where(r =&gt; r.Tipo == evento.GetType())]; // [.. x]: una lista nueva con x</span><span class="add">+</span><span class="add">+            foreach (var (receptor, _, manejar) in copia)</span><span class="ctx">             {</span><span class="ctx">                 await manejar(evento, CancellationToken.None);</span><span class="ctx">             }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IBusDeEventos bus = new BusEnMemoria();
+var publicar = Task.Run(async () =&gt;
+{
+    for (var i = 0; i &lt; 5000; i++) await bus.PublicarAsync(new PedidoCreado(i, 1, 1m));
+});
+for (var r = 0; r &lt; 100; r++) // mientras circulan 5000 hormonas, se suscriben 100 receptores
+    bus.Suscribir&lt;PedidoCreado&gt;($&quot;R{r}&quot;, (_, _) =&gt; Task.CompletedTask);
+await publicar;
+await Task.Delay(300, ct);
+Ui.Ok(&quot;100 receptores suscritos mientras el corazón bombeaba 5000 hormonas: ninguna excepción.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ 100 receptores suscritos mientras el corazón bombeaba 5000 hormonas: ninguna excepción.</pre></div><h3>Por qué así</h3><ul><li>Recorrer una <code>List</code> mientras otro hilo le agrega elementos lanza <code>InvalidOperationException</code> («Collection was modified»). Y como el corazón corre en <code>Task.Run</code>, el error moriría en silencio y el bus dejaría de entregar.</li><li>La solución: <b>copiar</b> bajo el candado (rápido) y recorrer la copia <b>fuera</b> del candado (lento: llama a los receptores). Nunca se llama código ajeno con un candado tomado.</li><li><code>[.. secuencia]</code> es el operador <i>spread</i> de las expresiones de colección: crea una lista nueva con esos elementos.</li><li>Es un <code>fix:</code>, como el UTF-8 de la parte 1: un defecto real del paso anterior, corregido en su propio commit.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: el corazón recorre una copia de los receptores, tomada bajo el candado&quot;</b></pre><p class='commit'>Commit de referencia: 4433c70. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">La inflamación local</div><h2>un receptor que falla no tumba a los demás</h2></div></div>
+<p class="analogia">Un órgano enfermo se inflama, pero la sangre sigue llegando a los demás. Un receptor que falla escribe su error y el corazón sigue latiendo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -67,7 +67,9 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx"> </span><span class="ctx">             foreach (var (receptor, _, manejar) in copia)</span><span class="ctx">             {</span><span class="del">-                await manejar(evento, CancellationToken.None);</span><span class="add">+                try { await manejar(evento, CancellationToken.None); }</span><span class="add">+                catch (Exception ex) { Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;); }</span><span class="add">+                // Un receptor que falla no tumba a los demás ni al que publicó.</span><span class="ctx">             }</span><span class="ctx">         }</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IBusDeEventos bus = new BusEnMemoria();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Correo&quot;, (_, _) =&gt; throw new InvalidOperationException(&quot;se cayó el servidor de correo&quot;));
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, (e, _) =&gt; { Ui.Hormona($&quot;Lealtad ← PedidoCreado #{e.PedidoId}&quot;); return Task.CompletedTask; });
+await bus.PublicarAsync(new PedidoCreado(101, 94, 45.98m), ct);
+await bus.PublicarAsync(new PedidoCreado(102, 94, 10m), ct);
+await Task.Delay(100, ct);
+Ui.Nota(&quot;Correo falló dos veces y Lealtad recibió las dos hormonas.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ Correo falló con PedidoCreado: se cayó el servidor de correo
+   ⚡ Lealtad ← PedidoCreado #101
+   ✗ Correo falló con PedidoCreado: se cayó el servidor de correo
+   ⚡ Lealtad ← PedidoCreado #102
+   💡 Correo falló dos veces y Lealtad recibió las dos hormonas.</pre></div><h3>Por qué así</h3><ul><li>Sin el <code>try</code>, la primera excepción de un receptor saldría de <code>BombearAsync</code>, la tarea terminaría con error y <b>nadie</b> recibiría nada más (experimento 1).</li><li>Atrapar <code>Exception</code> en general suele ser mala idea; aquí es el <b>borde</b> del sistema: el bus no sabe qué falló en un receptor ajeno, solo que no debe propagarse.</li><li>El error se informa con <code>Ui.Mal</code>, con el nombre del receptor: para eso <code>Suscribir</code> pedía un nombre.</li><li>Hoy el evento se pierde para ese receptor. Los reintentos y los mensajes muertos llegan en las escenas 27 y 28.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: un receptor que falla no tumba a los demás&quot;</b></pre><p class='commit'>Commit de referencia: 3d906e2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La homeostasis</div><h2>EsperarInactivoAsync y el contador de hormonas en circulación</h2></div></div>
+<p class="analogia">El cuerpo sabe cuándo volvió al equilibrio. El bus cuenta cuántas hormonas circulan y avisa cuando llega a cero.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -19,6 +19,8 @@ public interface IBusDeEventos</span><span class="ctx">     // ValueTask: como Task, pero sin crear un objeto cuando la operación termina al instante (casi siempre).</span><span class="ctx">     // where T : notnull → no se publica un null: una hormona siempre es algo.</span><span class="ctx">     ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull;</span><span class="add">+    // Para las demos y las pruebas: esperar a que no quede ninguna hormona circulando.</span><span class="add">+    Task EsperarInactivoAsync(CancellationToken ct = default);</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="hunk">@@ -35,6 +37,8 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">     private readonly List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; _receptores = [];</span><span class="ctx">     // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.</span><span class="ctx">     private readonly Lock _candado = new();</span><span class="add">+    // Cuántas hormonas circulan todavía. Se cambia con Interlocked (atómico): publican y bombean hilos distintos.</span><span class="add">+    private int _pendientes;</span><span class="ctx"> </span><span class="ctx">     // El corazón late desde que nace el bus: Task.Run arranca BombearAsync en otro hilo y no se espera.</span><span class="ctx">     // &quot;_ =&quot; descarta la Task a propósito (dice «sé que no la espero»).</span><span class="hunk">@@ -51,9 +55,18 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">     // Publicar = dejar la hormona en la sangre. WriteAsync en un canal sin límite termina al instante.</span><span class="ctx">     public ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull</span><span class="ctx">     {</span><span class="add">+        Interlocked.Increment(ref _pendientes);</span><span class="ctx">         return _cola.Writer.WriteAsync(evento, ct);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    public async Task EsperarInactivoAsync(CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        // Volatile.Read: lee el valor más reciente aunque lo haya escrito otro hilo.</span><span class="add">+        // Consultar cada 20 ms es simple y suficiente para una demo (R8 en ARCHITECTURE.md).</span><span class="add">+        while (Volatile.Read(ref _pendientes) &gt; 0)</span><span class="add">+            await Task.Delay(20, ct);</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     // El corazón: saca cada hormona de la cola, en orden, y se la entrega a cada receptor de SU tipo.</span><span class="ctx">     private async Task BombearAsync()</span><span class="ctx">     {</span><span class="hunk">@@ -71,6 +84,7 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">                 catch (Exception ex) { Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;); }</span><span class="ctx">                 // Un receptor que falla no tumba a los demás ni al que publicó.</span><span class="ctx">             }</span><span class="add">+            Interlocked.Decrement(ref _pendientes); // esta hormona ya llegó a todos sus receptores</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IBusDeEventos bus = new BusEnMemoria();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lento&quot;, async (e, c) =&gt; { await Task.Delay(50, c); Ui.Hormona($&quot;Lento ← #{e.PedidoId}&quot;); });
+for (var id = 101; id &lt;= 103; id++) await bus.PublicarAsync(new PedidoCreado(id, 94, 10m), ct);
+Ui.Info(&quot;Publicadas 3 hormonas; ninguna ha llegado todavía.&quot;);
+await bus.EsperarInactivoAsync(ct); // ya no hace falta adivinar con Task.Delay
+Ui.Ok(&quot;EsperarInactivoAsync volvió: no queda nada circulando.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Publicadas 3 hormonas; ninguna ha llegado todavía.
+   ⚡ Lento ← #101
+   ⚡ Lento ← #102
+   ⚡ Lento ← #103
+   ✓ EsperarInactivoAsync volvió: no queda nada circulando.</pre></div><h3>Por qué así</h3><ul><li><code>Interlocked.Increment</code> al publicar y <code>Decrement</code> después de entregar a todos: dos hilos distintos tocan el contador, así que debe ser atómico.</li><li><code>Volatile.Read</code> garantiza leer el valor más reciente escrito por otro hilo.</li><li>Esperar consultando cada 20 ms es simple y suficiente para una demo; el costo está aceptado como R8. Con un broker real no existe «inactivo»: las pruebas esperan un resultado con tiempo límite.</li><li>Desde aquí el laboratorio usa <code>EsperarInactivoAsync</code> en vez de adivinar con <code>Task.Delay</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: EsperarInactivoAsync y el contador de hormonas en circulación&quot;</b></pre><p class='commit'>Commit de referencia: 3e9e5c4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">El primer órgano diana</div><h2>ProgramaLealtad, el primer receptor</h2></div></div>
+<p class="analogia">El tejido adiposo responde a la insulina guardando reservas. Lealtad responde a PedidoCreado guardando puntos: un punto por cada $100.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Mensajeria/Receptores.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Receptores.cs | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Receptores.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,21 @@</span><span class="add">+// Mensajeria/Receptores.cs · los ÓRGANOS que reaccionan a las hormonas. Ninguno conoce a Ventas.</span><span class="add">+using System.Collections.Concurrent;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Célula que llega DESPUÉS (escena 10): se suscribe sin tocar Ventas.&lt;/summary&gt;</span><span class="add">+public sealed class ProgramaLealtad</span><span class="add">+{</span><span class="add">+    // Puntos por cliente. ConcurrentDictionary porque el bus entrega desde otro hilo.</span><span class="add">+    private readonly ConcurrentDictionary&lt;int, int&gt; _puntos = new();</span><span class="add">+</span><span class="add">+    // La firma calza con Func&lt;PedidoCreado, CancellationToken, Task&gt;: por eso se puede pasar a Suscribir tal cual.</span><span class="add">+    public Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        var ganados = (int)(e.Total / 100m); // un punto por cada 100; (int) descarta los decimales</span><span class="add">+        // AddOrUpdate: si el cliente no tenía puntos, pone «ganados»; si tenía, suma. En un solo paso atómico.</span><span class="add">+        var total = _puntos.AddOrUpdate(e.ClienteId, ganados, (_, p) =&gt; p + ganados);</span><span class="add">+        Ui.Hormona($&quot;Lealtad ← PedidoCreado #{e.PedidoId}: +{ganados} puntos al cliente {e.ClienteId} (total {total})&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IBusDeEventos bus = new BusEnMemoria();
+var lealtad = new ProgramaLealtad();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido); // el método, sin paréntesis
+await bus.PublicarAsync(new PedidoCreado(101, 94, 873.97m), ct);
+await bus.PublicarAsync(new PedidoCreado(102, 94, 45.98m), ct);
+await bus.PublicarAsync(new PedidoCreado(103, 2, 250m), ct);
+await bus.EsperarInactivoAsync(ct);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Lealtad ← PedidoCreado #101: +8 puntos al cliente 94 (total 8)
+   ⚡ Lealtad ← PedidoCreado #102: +0 puntos al cliente 94 (total 8)
+   ⚡ Lealtad ← PedidoCreado #103: +2 puntos al cliente 2 (total 2)</pre></div><h3>Por qué así</h3><ul><li>Un receptor es una <b>clase común</b>: no implementa ninguna interfaz del bus. Su método <code>AlCrearseUnPedido(PedidoCreado, CancellationToken)</code> calza con <code>Func&lt;PedidoCreado, CancellationToken, Task&gt;</code> y eso basta.</li><li><code>bus.Suscribir&lt;PedidoCreado&gt;("Lealtad", lealtad.AlCrearseUnPedido)</code>: el método <b>sin paréntesis</b> se convierte en delegado (grupo de métodos).</li><li><code>AddOrUpdate</code> agrega o suma en un solo paso atómico. Leer, sumar y escribir por separado perdería puntos con hormonas simultáneas.</li><li>El comentario dice «llega DESPUÉS (escena 10)»: Lealtad existe desde ya, pero se conectará al bus sin tocar Ventas. Ese es el punto de la escena 10.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Mensajeria/Receptores.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ProgramaLealtad, el primer receptor&quot;</b></pre><p class='commit'>Commit de referencia: 83dd20f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Una célula diana</div><h2>Notificaciones escucha PedidoCreado</h2></div></div>
+<p class="analogia">La primera señal que recibe una célula es solo eso: una señal. Notificaciones empieza escuchando, sin saber todavía a quién avisar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Receptores.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Receptores.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Receptores.cs</span><span class="hunk">@@ -3,6 +3,16 @@ using System.Collections.Concurrent;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="add">+/// &lt;summary&gt;Célula Notificaciones: escucha hormonas y avisa al cliente por el canal que toque.&lt;/summary&gt;</span><span class="add">+public sealed class Notificaciones</span><span class="add">+{</span><span class="add">+    public Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Hormona($&quot;Notificaciones ← PedidoCreado #{e.PedidoId}&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> /// &lt;summary&gt;Célula que llega DESPUÉS (escena 10): se suscribe sin tocar Ventas.&lt;/summary&gt;</span><span class="ctx"> public sealed class ProgramaLealtad</span><span class="ctx"> {</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IBusDeEventos bus = new BusEnMemoria();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, new Notificaciones().AlCrearseUnPedido);
+await bus.PublicarAsync(new PedidoCreado(101, 94, 45.98m), ct);
+await bus.EsperarInactivoAsync(ct);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Notificaciones ← PedidoCreado #101</pre></div><h3>Por qué así</h3><ul><li>El orden en el archivo (Inventario, Notificaciones, Lealtad) no importa al compilador; se respeta el del original.</li><li><code>return Task.CompletedTask</code>: un método con firma asíncrona que no espera nada devuelve una tarea ya terminada. En el paso 12 pasará a <code>async</code> porque sí esperará al catálogo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Receptores.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Notificaciones escucha PedidoCreado&quot;</b></pre><p class='commit'>Commit de referencia: a3c104b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Los neurotransmisores</div><h2>Notificaciones busca al cliente y avisa por todos los canales</h2></div></div>
+<p class="analogia">La misma señal llega a la terminal y cada neurotransmisor la lleva por su vía. Notificaciones recibe todos los canales registrados y cada uno avisa a su manera.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Receptores.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Receptores.cs | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Receptores.cs</span><span class="hunk">@@ -1,15 +1,21 @@</span><span class="ctx"> // Mensajeria/Receptores.cs · los ÓRGANOS que reaccionan a las hormonas. Ninguno conoce a Ventas.</span><span class="ctx"> using System.Collections.Concurrent;</span><span class="add">+using Musa.Demo.Datos;   // ILectorCatalogo</span><span class="add">+using Musa.Demo.Dominio; // Notificador, Cliente</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;Célula Notificaciones: escucha hormonas y avisa al cliente por el canal que toque.&lt;/summary&gt;</span><span class="del">-public sealed class Notificaciones</span><span class="add">+// Pide lo que necesita por constructor: el catálogo (para saber quién es el cliente) y TODOS los canales registrados.</span><span class="add">+public sealed class Notificaciones(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; canales)</span><span class="ctx"> {</span><span class="del">-    public Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)</span><span class="add">+    public async Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)</span><span class="ctx">     {</span><span class="add">+        // La hormona trae el id, no el cliente entero: el receptor busca lo que le falta.</span><span class="add">+        var cliente = (await catalogo.ClientesAsync(ct)).First(c =&gt; c.ClienteId == e.ClienteId);</span><span class="ctx">         Ui.Hormona($&quot;Notificaciones ← PedidoCreado #{e.PedidoId}&quot;);</span><span class="del">-        return Task.CompletedTask;</span><span class="add">+        foreach (var canal in canales) // late binding: cada canal responde a su manera</span><span class="add">+            canal.Notificar(cliente, $&quot;recibimos tu pedido #{e.PedidoId} por {Ui.Dinero(e.Total)}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IBusDeEventos bus = new BusEnMemoria();
+var notificaciones = new Notificaciones(new CatalogoEnMemoria(TimeSpan.Zero), [new NotificadorEmail(), new NotificadorWhatsApp()]);
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, notificaciones.AlCrearseUnPedido);
+await bus.PublicarAsync(new PedidoCreado(101, 94, 45.98m), ct);
+await bus.EsperarInactivoAsync(ct);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 94: Hola Valentina, recibimos tu pedido #101 por $45.98. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, recibimos tu pedido #101 por $45.98. — Musa, arte en línea</pre></div><h3>Por qué así</h3><ul><li><code>IEnumerable&lt;Notificador&gt;</code> en el constructor: el contenedor entregará <b>todos</b> los registrados para ese tipo (paso 17). Agregar SMS será registrar uno más.</li><li><code>canal.Notificar(…)</code> es <b>late binding</b>: el mismo mensaje y, en tiempo de ejecución, cada canal decide (correo o WhatsApp). Es el Template Method de la parte 2 trabajando.</li><li>La hormona trae el id del cliente; el receptor busca lo demás. Así la hormona no carga con datos personales que quizás nadie necesita.</li><li>Este paso <b>reemplaza</b> la clase del paso 11: el diff muestra la versión vieja tachada.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Receptores.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Notificaciones busca al cliente y avisa por todos los canales&quot;</b></pre><p class='commit'>Commit de referencia: 822bda9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">El hígado</div><h2>Inventario, dueño del stock, con carga perezosa</h2></div></div>
+<p class="analogia">El hígado guarda reservas y las suelta cuando hace falta. Inventario guarda su propia copia del stock, cargada la primera vez que alguien pregunta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Receptores.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Receptores.cs | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Receptores.cs</span><span class="hunk">@@ -5,6 +5,27 @@ using Musa.Demo.Dominio; // Notificador, Cliente</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="add">+/// &lt;summary&gt;Célula Inventario: dueña del stock. Ventas nunca la llama; solo escucha la hormona PedidoEnviado.&lt;/summary&gt;</span><span class="add">+public sealed class Inventario(ILectorCatalogo catalogo)</span><span class="add">+{</span><span class="add">+    // Su propia copia del stock: producto → unidades. El catálogo solo se lee una vez, para arrancar.</span><span class="add">+    private readonly ConcurrentDictionary&lt;int, int&gt; _stock = new();</span><span class="add">+</span><span class="add">+    public async Task&lt;int&gt; StockDeAsync(int productoId, CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        await CargarSiHaceFaltaAsync(ct);</span><span class="add">+        return _stock.GetValueOrDefault(productoId); // 0 si el producto no está</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Carga perezosa: la primera vez que alguien pregunta, copia el stock del catálogo.</span><span class="add">+    private async Task CargarSiHaceFaltaAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        if (!_stock.IsEmpty) return;</span><span class="add">+        foreach (var p in await catalogo.ProductosAsync(ct))</span><span class="add">+            _stock.TryAdd(p.ProductoId, p.Stock);</span><span class="add">+    }</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> /// &lt;summary&gt;Célula Notificaciones: escucha hormonas y avisa al cliente por el canal que toque.&lt;/summary&gt;</span><span class="ctx"> // Pide lo que necesita por constructor: el catálogo (para saber quién es el cliente) y TODOS los canales registrados.</span><span class="ctx"> public sealed class Notificaciones(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; canales)</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var inventario = new Inventario(new CatalogoEnMemoria(TimeSpan.Zero));
+Ui.Info($&quot;Stock del bloc de acuarela (22): {await inventario.StockDeAsync(22, ct)}&quot;);
+Ui.Info($&quot;Stock de la piedra Pachamama (12): {await inventario.StockDeAsync(12, ct)}&quot;);
+Ui.Info($&quot;Stock de un producto que no está en memoria (99): {await inventario.StockDeAsync(99, ct)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Stock del bloc de acuarela (22): 180
+   Stock de la piedra Pachamama (12): 44
+   Stock de un producto que no está en memoria (99): 0</pre></div><h3>Por qué así</h3><ul><li>Inventario es <b>dueño</b> de su stock: no le pregunta al catálogo cada vez, ni el catálogo sabe que Inventario existe.</li><li><b>Carga perezosa</b>: el catálogo se lee la primera vez que se necesita, no al construir. Construir no debería hacer E/S.</li><li><code>GetValueOrDefault</code> devuelve 0 para un producto desconocido. En el laboratorio, el 99 no está en memoria (12 de 39 productos).</li></ul><div class='ojo'><b>Ojo:</b> Dos hilos podrían cargar a la vez la primera vez; <code>TryAdd</code> hace que el segundo no pise al primero. Para el demo alcanza.</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Receptores.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Inventario, dueño del stock, con carga perezosa&quot;</b></pre><p class='commit'>Commit de referencia: 0446d53. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">El metabolismo</div><h2>Inventario descuenta lo que sale con PedidoEnviado</h2></div></div>
+<p class="analogia">Las reservas se consumen cuando el cuerpo las usa. Cuando un pedido sale, Inventario descuenta lo enviado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Receptores.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Receptores.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Receptores.cs</span><span class="hunk">@@ -17,6 +17,18 @@ public sealed class Inventario(ILectorCatalogo catalogo)</span><span class="ctx">         return _stock.GetValueOrDefault(productoId); // 0 si el producto no está</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    // El órgano diana de PedidoEnviado: descuenta lo que salió.</span><span class="add">+    public async Task AlEnviarseUnPedido(PedidoEnviado e, CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        await CargarSiHaceFaltaAsync(ct);</span><span class="add">+        foreach (var (productoId, cantidad) in e.Lineas) // deconstruir la tupla en dos variables</span><span class="add">+        {</span><span class="add">+            // AddOrUpdate devuelve el valor que quedó: si el producto no estaba, 0; si estaba, actual − cantidad.</span><span class="add">+            var restante = _stock.AddOrUpdate(productoId, 0, (_, actual) =&gt; actual - cantidad);</span><span class="add">+            Ui.Hormona($&quot;Inventario ← PedidoEnviado #{e.PedidoId}: producto {productoId} −{cantidad} → quedan {restante}&quot;);</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     // Carga perezosa: la primera vez que alguien pregunta, copia el stock del catálogo.</span><span class="ctx">     private async Task CargarSiHaceFaltaAsync(CancellationToken ct)</span><span class="ctx">     {</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IBusDeEventos bus = new BusEnMemoria();
+var inventario = new Inventario(new CatalogoEnMemoria(TimeSpan.Zero));
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, inventario.AlEnviarseUnPedido);
+await bus.PublicarAsync(new PedidoEnviado(101, 94, [(22, 2), (12, 30)]), ct);
+await bus.EsperarInactivoAsync(ct);
+Ui.Info($&quot;Inventario dice ahora: bloc {await inventario.StockDeAsync(22, ct)}, piedra {await inventario.StockDeAsync(12, ct)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Inventario ← PedidoEnviado #101: producto 22 −2 → quedan 178
+   ⚡ Inventario ← PedidoEnviado #101: producto 12 −30 → quedan 14
+   Inventario dice ahora: bloc 178, piedra 14</pre></div><h3>Por qué así</h3><ul><li>Inventario escucha <code>PedidoEnviado</code>, no <code>PedidoCreado</code>: el stock baja cuando la obra <b>sale</b>, no cuando alguien la pide.</li><li><code>foreach (var (productoId, cantidad) in e.Lineas)</code>: deconstrucción de la tupla del paso 2.</li><li><code>AddOrUpdate(productoId, 0, …)</code>: si el producto no estaba, queda en 0 (no se inventa stock negativo para lo desconocido).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Receptores.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Inventario descuenta lo que sale con PedidoEnviado&quot;</b></pre><p class='commit'>Commit de referencia: 24a66b3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La señal de hambre</div><h2>aviso de stock bajo en Inventario</h2></div></div>
+<p class="analogia">Cuando las reservas bajan, el cuerpo avisa con hambre: no detiene nada, solo avisa. Inventario avisa del stock bajo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Receptores.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Receptores.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Receptores.cs</span><span class="hunk">@@ -26,6 +26,7 @@ public sealed class Inventario(ILectorCatalogo catalogo)</span><span class="ctx">             // AddOrUpdate devuelve el valor que quedó: si el producto no estaba, 0; si estaba, actual − cantidad.</span><span class="ctx">             var restante = _stock.AddOrUpdate(productoId, 0, (_, actual) =&gt; actual - cantidad);</span><span class="ctx">             Ui.Hormona($&quot;Inventario ← PedidoEnviado #{e.PedidoId}: producto {productoId} −{cantidad} → quedan {restante}&quot;);</span><span class="add">+            if (restante &lt; 20) Ui.Nota($&quot;Inventario: stock bajo del producto {productoId} ({restante}).&quot;); // una señal, no un bloqueo</span><span class="ctx">         }</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IBusDeEventos bus = new BusEnMemoria();
+var inventario = new Inventario(new CatalogoEnMemoria(TimeSpan.Zero));
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, inventario.AlEnviarseUnPedido);
+await bus.PublicarAsync(new PedidoEnviado(101, 94, [(22, 2), (12, 30)]), ct);
+await bus.EsperarInactivoAsync(ct);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Inventario ← PedidoEnviado #101: producto 22 −2 → quedan 178
+   ⚡ Inventario ← PedidoEnviado #101: producto 12 −30 → quedan 14
+   💡 Inventario: stock bajo del producto 12 (14).</pre></div><h3>Por qué así</h3><ul><li>El aviso <b>no bloquea</b> el envío: el pedido ya salió. Decidir qué hacer con poco stock (reponer, ocultar) es otra conversación de negocio.</li><li>El 20 es un número fijo en el código. Si el negocio lo quisiera por producto, sería un dato; hoy no hay esa pregunta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Receptores.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: aviso de stock bajo en Inventario&quot;</b></pre><p class='commit'>Commit de referencia: 1fd54d4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La circulación se instala</div><h2>registrar IBusDeEventos como Singleton</h2></div></div>
+<p class="analogia">En el embrión, el sistema circulatorio es de los primeros en funcionar. El bus se registra en el cuerpo: uno solo para todos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con</span><span class="ctx"> using Musa.Demo;                                // Ui</span><span class="ctx"> using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores</span><span class="ctx"> using Musa.Demo.Escenas;                        // IEscena</span><span class="add">+using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores</span><span class="ctx"> </span><span class="ctx"> // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.</span><span class="ctx"> Console.OutputEncoding = Encoding.UTF8;</span><span class="hunk">@@ -25,6 +26,8 @@ else</span><span class="ctx"> </span><span class="ctx"> // Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).</span><span class="ctx"> servicios.AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;();</span><span class="add">+// Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.</span><span class="add">+servicios.AddSingleton&lt;IBusDeEventos, BusEnMemoria&gt;();</span><span class="ctx"> </span><span class="ctx"> // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la</span><span class="ctx"> // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla B</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Ui.Info($&quot;El contenedor entregó: {bus.GetType().Name}&quot;);
+await bus.PublicarAsync(new PedidoCreado(101, 94, 45.98m), ct);
+await bus.EsperarInactivoAsync(ct);
+Ui.Nota(&quot;Publicada y nadie respondió: en Program todavía no hay suscripciones.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   El contenedor entregó: BusEnMemoria
+   💡 Publicada y nadie respondió: en Program todavía no hay suscripciones.</pre></div><h3>Por qué así</h3><ul><li><b>Singleton</b> es obligatorio aquí: si cada escena recibiera su propio bus, las hormonas publicadas en uno nunca llegarían a los receptores del otro.</li><li>El laboratorio cambia a la plantilla B: pide <code>IBusDeEventos</code> por constructor. Publica y nadie responde: todavía no hay suscripciones en <code>Program</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar IBusDeEventos como Singleton&quot;</b></pre><p class='commit'>Commit de referencia: 66ff416. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Las terminales nerviosas</div><h2>registrar los canales de aviso (correo y WhatsApp)</h2></div></div>
+<p class="analogia">Una misma neurona puede tener varias terminales. Notificador se registra dos veces: correo y WhatsApp, y quien los pida recibe los dos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -6,6 +6,7 @@ using System.Text;                              // Encoding</span><span class="ctx"> using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)</span><span class="ctx"> using Musa.Demo;                                // Ui</span><span class="ctx"> using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores</span><span class="add">+using Musa.Demo.Dominio;                        // Notificador y sus canales</span><span class="ctx"> using Musa.Demo.Escenas;                        // IEscena</span><span class="ctx"> using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores</span><span class="ctx"> </span><span class="hunk">@@ -29,6 +30,10 @@ servicios.AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;();</span><span class="ctx"> // Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.</span><span class="ctx"> servicios.AddSingleton&lt;IBusDeEventos, BusEnMemoria&gt;();</span><span class="ctx"> </span><span class="add">+// Dos registros para el MISMO tipo: quien pida IEnumerable&lt;Notificador&gt; recibe los dos (en este orden).</span><span class="add">+servicios.AddSingleton&lt;Notificador, NotificadorEmail&gt;();</span><span class="add">+servicios.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();</span><span class="add">+</span><span class="ctx"> // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la</span><span class="ctx"> // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).</span><span class="ctx"> //   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla C</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var canal in canales) Ui.Info($&quot;Canal registrado: {canal.Canal} ({canal.GetType().Name})&quot;);
+foreach (var canal in canales) canal.Notificar(new Cliente(94, &quot;Valentina&quot;, &quot;Castro&quot;, 1, 4), &quot;esto es una prueba&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Canal registrado: Email (NotificadorEmail)
+   Canal registrado: WhatsApp (NotificadorWhatsApp)
+   📧 [Email] cliente 94: Hola Valentina, esto es una prueba. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, esto es una prueba. — Musa, arte en línea</pre></div><h3>Por qué así</h3><ul><li>Registrar varias veces el mismo tipo no reemplaza: <b>acumula</b>. <code>GetServices&lt;Notificador&gt;()</code> o un <code>IEnumerable&lt;Notificador&gt;</code> en un constructor los devuelve en orden de registro.</li><li>Si alguien pidiera <b>un</b> <code>Notificador</code>, recibiría el último registrado (WhatsApp). Por eso Notificaciones pide la colección.</li><li><code>using Musa.Demo.Dominio;</code> llega a <code>Program</code> porque los canales viven en el dominio (parte 2).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar los canales de aviso (correo y WhatsApp)&quot;</b></pre><p class='commit'>Commit de referencia: 66a545f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La organogénesis</div><h2>registrar Inventario, Notificaciones y ProgramaLealtad</h2></div></div>
+<p class="analogia">Los órganos se forman y ocupan su lugar antes de recibir sangre. Inventario, Notificaciones y Lealtad se registran, todavía sin conectarse a las hormonas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -33,6 +33,10 @@ servicios.AddSingleton&lt;IBusDeEventos, BusEnMemoria&gt;();</span><span class="ctx"> // Dos registros para el MISMO tipo: quien pida IEnumerable&lt;Notificador&gt; recibe los dos (en este orden).</span><span class="ctx"> servicios.AddSingleton&lt;Notificador, NotificadorEmail&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();</span><span class="add">+// Los órganos: clases concretas, sin interfaz. Nadie las reemplaza; solo se conectan al bus (abajo).</span><span class="add">+servicios.AddSingleton&lt;Inventario&gt;();</span><span class="add">+servicios.AddSingleton&lt;Notificaciones&gt;();</span><span class="add">+servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin suscribir: lo conecta la escena 10</span><span class="ctx"> </span><span class="ctx"> // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la</span><span class="ctx"> // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla D</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>await lealtad.AlCrearseUnPedido(new PedidoCreado(101, 94, 873.97m), ct); // un receptor es una clase común: se puede llamar directo
+Ui.Info($&quot;Stock del óleo (1) según Inventario: {await inventario.StockDeAsync(1, ct)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Lealtad ← PedidoCreado #101: +8 puntos al cliente 94 (total 8)
+   Stock del óleo (1) según Inventario: 399</pre></div><h3>Por qué así</h3><ul><li>Se registran como <b>clase concreta</b> (<code>AddSingleton&lt;Inventario&gt;()</code>), sin interfaz: nadie va a reemplazarlos; solo se conectan.</li><li>Singleton porque <b>guardan estado</b>: el stock de Inventario y los puntos de Lealtad deben sobrevivir de una escena a otra.</li><li><code>ValidateOnBuild</code> revisa al arrancar que el contenedor sepa construirlos: Notificaciones necesita <code>ILectorCatalogo</code> y los canales, y ya están.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar Inventario, Notificaciones y ProgramaLealtad&quot;</b></pre><p class='commit'>Commit de referencia: ab14902. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">El primer circuito endocrino</div><h2>Notificaciones se suscribe a PedidoCreado en la raíz de composición</h2></div></div>
+<p class="analogia">Glándula, sangre y órgano diana conectados: la hormona sale, viaja y alguien responde. Program conecta Notificaciones a PedidoCreado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -53,6 +53,11 @@ foreach (var escena in typeof(IEscena).Assembly.GetTypes()</span><span class="ctx"> await using var proveedor = servicios.BuildServiceProvider(</span><span class="ctx">     new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });</span><span class="ctx"> </span><span class="add">+// Conectar receptores a las hormonas. Ventas no se entera de quién escucha.</span><span class="add">+// El método del receptor se pasa SIN paréntesis: es un grupo de métodos que se convierte en el delegado Func&lt;…&gt;.</span><span class="add">+var bus = proveedor.GetRequiredService&lt;IBusDeEventos&gt;();</span><span class="add">+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, proveedor.GetRequiredService&lt;Notificaciones&gt;().AlCrearseUnPedido);</span><span class="add">+</span><span class="ctx"> // Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,</span><span class="ctx"> // y en su lugar avisamos al token para que la escena en curso termine ordenada.</span><span class="ctx"> using var cancelar = new CancellationTokenSource();</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla B</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>await bus.PublicarAsync(new PedidoCreado(101, 94, 873.97m), ct);
+await bus.EsperarInactivoAsync(ct);
+Ui.Nota(&quot;El laboratorio solo publicó: quien respondió lo conectó Program.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 94: Hola Valentina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+   💡 El laboratorio solo publicó: quien respondió lo conectó Program.</pre></div><h3>Por qué así</h3><ul><li>La suscripción ocurre <b>después</b> de construir el proveedor: hacen falta las instancias reales del bus y del receptor.</li><li><code>proveedor.GetRequiredService&lt;Notificaciones&gt;().AlCrearseUnPedido</code>: el método del singleton, como delegado. El bus guarda una referencia a esa instancia.</li><li>El laboratorio solo publica. Quién responde lo decidió <code>Program</code>: eso es <b>bajo acoplamiento</b>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Notificaciones se suscribe a PedidoCreado en la raíz de composición&quot;</b></pre><p class='commit'>Commit de referencia: b2ced85. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">El cuerpo completo</div><h2>Inventario se suscribe a PedidoEnviado</h2></div></div>
+<p class="analogia">Dos circuitos, una sola sangre: la venta avisa al cliente y el envío descuenta el stock, sin que ninguna célula conozca a las otras.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -57,6 +57,7 @@ await using var proveedor = servicios.BuildServiceProvider(</span><span class="ctx"> // El método del receptor se pasa SIN paréntesis: es un grupo de métodos que se convierte en el delegado Func&lt;…&gt;.</span><span class="ctx"> var bus = proveedor.GetRequiredService&lt;IBusDeEventos&gt;();</span><span class="ctx"> bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, proveedor.GetRequiredService&lt;Notificaciones&gt;().AlCrearseUnPedido);</span><span class="add">+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, proveedor.GetRequiredService&lt;Inventario&gt;().AlEnviarseUnPedido);</span><span class="ctx"> </span><span class="ctx"> // Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,</span><span class="ctx"> // y en su lugar avisamos al token para que la escena en curso termine ordenada.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla E</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>await bus.PublicarAsync(new PedidoCreado(101, 94, 873.97m), ct);
+await bus.PublicarAsync(new PedidoEnviado(101, 94, [(2, 5)]), ct);
+await bus.EsperarInactivoAsync(ct);
+Ui.Info($&quot;Acuarela de Valparaíso (2): quedan {await inventario.StockDeAsync(2, ct)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 94: Hola Valentina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+   ⚡ Inventario ← PedidoEnviado #101: producto 2 −5 → quedan 13
+   💡 Inventario: stock bajo del producto 2 (13).
+   Acuarela de Valparaíso (2): quedan 13</pre></div><h3>Por qué así</h3><ul><li>Con esta línea la rama queda igual a <code>feature/03-hormonas</code> de MusaEvolutivo (sin contar comentarios).</li><li><b>Lealtad está registrada pero no suscrita</b>: la escena 10 la conecta con una línea, para mostrar que un área nueva llega sin tocar Ventas.</li><li>Todavía nadie publica de verdad: eso lo hará el caso de uso <code>ServicioPedidos</code> en la parte siguiente. Por ahora el laboratorio hace de Ventas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Inventario se suscribe a PedidoEnviado&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/07-hormonas</b></pre><p class='commit'>Commit de referencia: f112161. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>4 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Quitar la inflamación local (el try/catch)</h3><pre class='diff'><span class='add'>// en Bus.cs, el try/catch vuelve a ser solo:
+await manejar(evento, CancellationToken.None);
+
+// y en el laboratorio:
+IBusDeEventos bus = new BusEnMemoria();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Correo&quot;, (_, _) =&gt; throw new InvalidOperationException(&quot;se cayó el servidor de correo&quot;));
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, (e, _) =&gt; { Ui.Hormona($&quot;Lealtad ← PedidoCreado #{e.PedidoId}&quot;); return Task.CompletedTask; });
+await bus.PublicarAsync(new PedidoCreado(101, 94, 45.98m), ct);
+await bus.PublicarAsync(new PedidoCreado(102, 94, 10m), ct);
+await Task.Delay(100, ct);
+Ui.Nota(&quot;¿Llegó algo a Lealtad? Mira arriba.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   💡 ¿Llegó algo a Lealtad? Mira arriba.</pre><p>Nada. Ni un error ni una hormona: la excepción de Correo terminó la tarea del corazón y, como nadie la esperaba, murió en silencio. Por eso el <code>try/catch</code> del paso 8 no es opcional: un corazón que se detiene sin avisar es peor que uno que avisa.</p></div><div class='evita'><h3>Experimento 2 · Corregir una hormona ya liberada</h3><pre class='diff'><span class='add'>var hormona = new PedidoCreado(101, 94, 45.98m);
+hormona.Total = 50m;</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS8852: Solo se puede asignar la propiedad o el indizador de solo inicialización &quot;PedidoCreado.Total&quot; en un inicializador de objeto o en &quot;this&quot; o &quot;base&quot; en un constructor de instancia o un descriptor de acceso &quot;init&quot;.</pre><p><b>CS8852</b>: las propiedades de un record posicional son <code>init</code>. Un hecho que ya ocurrió no se corrige; si cambió algo, se publica otra hormona.</p></div><div class='evita'><h3>Experimento 3 · Suscribirse con la hormona equivocada</h3><pre class='diff'><span class='add'>IBusDeEventos bus = new BusEnMemoria();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Inventario&quot;, new Inventario(new CatalogoEnMemoria()).AlEnviarseUnPedido);</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS1503: Argumento 2: no se puede convertir de &#x27;grupo de métodos&#x27; a &#x27;System.Func&lt;Musa.Demo.Mensajeria.PedidoCreado, System.Threading.CancellationToken, System.Threading.Tasks.Task&gt;&#x27;</pre><p>No compila: <code>AlEnviarseUnPedido</code> espera un <code>PedidoEnviado</code> y la suscripción es a <code>PedidoCreado</code>. El genérico <code>Suscribir&lt;T&gt;</code> hace que el error aparezca al compilar y no a las 3 de la mañana.</p></div><div class='evita'><h3>Experimento 4 · Pedir un receptor que nadie registró</h3><pre class='diff'><span class='add'>// en Program.cs, borra:
+servicios.AddSingleton&lt;Notificaciones&gt;();</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+Unhandled exception. System.InvalidOperationException: No service for type &#x27;Musa.Demo.Mensajeria.Notificaciones&#x27; has been registered.</pre><p>Compila y falla <b>al arrancar</b>: <code>GetRequiredService&lt;Notificaciones&gt;()</code> en la suscripción no encuentra el registro. Es el mismo principio de <code>ValidateOnBuild</code>: que el error salga antes de mostrarle nada al cliente.</p></div><h3>Evento local contra hormona</h3><table>
+<tr><th></th><th><code>Pedido.EstadoCambiado</code> (parte 2)</th><th><code>PedidoCreado</code> en el bus (esta parte)</th></tr>
+<tr><td>Alcance</td><td>Dentro de un objeto</td><td>Entre módulos</td></tr>
+<tr><td>Cuándo corre</td><td>En el mismo hilo, antes de que termine el mensaje</td><td>Después, en el hilo del corazón</td></tr>
+<tr><td>Si el oyente falla</td><td>La excepción sube a quien cambió el estado</td><td>El bus la atrapa; los demás siguen</td></tr>
+<tr><td>Quién conecta</td><td>Quien tiene el objeto (<code>+=</code>)</td><td>La raíz de composición (<code>Suscribir</code>)</td></tr></table></section><section class='sec'><h2>El organismo: hormonas que circulan, órganos que responden</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/03-hormonas</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Mensajeria/Bus.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Mensajeria/Bus.cs · las HORMONAS de integración y el TORRENTE SANGUÍNEO que las lleva.
+using System.Threading.Channels; // Channel: una cola asíncrona productor → consumidor, incluida en .NET
+
+namespace Musa.Demo.Mensajeria;
+
+// Hormonas de integración: lo que una célula publica para quien quiera escuchar.
+// record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.
+public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total);
+// Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:
+// una tupla con nombres (ProductoId, Cantidad) por línea.
+public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas);
+
+// El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.
+public interface IBusDeEventos
+{
+    // Suscribir&lt;T&gt;: «avísame cuando circule una hormona de tipo T». El receptor es un nombre (para los errores);
+    // el manejador, una función que recibe el evento y un token y devuelve Task.
+    void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador);
+    // ValueTask: como Task, pero sin crear un objeto cuando la operación termina al instante (casi siempre).
+    // where T : notnull → no se publica un null: una hormona siempre es algo.
+    ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull;
+    // Para las demos y las pruebas: esperar a que no quede ninguna hormona circulando.
+    Task EsperarInactivoAsync(CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;
+/// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores
+/// ni sabe cuántos hay. En producción esto sería RabbitMQ, Azure Service Bus, Kafka…
+/// &lt;/summary&gt;
+public sealed class BusEnMemoria : IBusDeEventos
+{
+    // Channel&lt;object&gt;: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).
+    // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.
+    private readonly Channel&lt;object&gt; _cola = Channel.CreateUnbounded&lt;object&gt;(new UnboundedChannelOptions { SingleReader = true });
+    // Cada receptor: su nombre, el tipo de hormona que escucha y una función que recibe object.
+    // Una lista de tuplas con nombre; [] = lista vacía.
+    private readonly List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; _receptores = [];
+    // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.
+    private readonly Lock _candado = new();
+    // Cuántas hormonas circulan todavía. Se cambia con Interlocked (atómico): publican y bombean hilos distintos.
+    private int _pendientes;
+
+    // El corazón late desde que nace el bus: Task.Run arranca BombearAsync en otro hilo y no se espera.
+    // &quot;_ =&quot; descarta la Task a propósito (dice «sé que no la espero»).
+    public BusEnMemoria() =&gt; _ = Task.Run(BombearAsync);
+
+    public void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador)
+    {
+        // El bus guarda receptores de muchos tipos en UNA lista, así que envuelve el manejador:
+        // la lambda recibe object y lo convierte a T con (T)evento antes de llamarlo.
+        lock (_candado)
+            _receptores.Add((receptor, typeof(T), (evento, ct) =&gt; manejador((T)evento, ct)));
+    }
+
+    // Publicar = dejar la hormona en la sangre. WriteAsync en un canal sin límite termina al instante.
+    public ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull
+    {
+        Interlocked.Increment(ref _pendientes);
+        return _cola.Writer.WriteAsync(evento, ct);
+    }
+
+    public async Task EsperarInactivoAsync(CancellationToken ct = default)
+    {
+        // Volatile.Read: lee el valor más reciente aunque lo haya escrito otro hilo.
+        // Consultar cada 20 ms es simple y suficiente para una demo (R8 en ARCHITECTURE.md).
+        while (Volatile.Read(ref _pendientes) &gt; 0)
+            await Task.Delay(20, ct);
+    }
+
+    // El corazón: saca cada hormona de la cola, en orden, y se la entrega a cada receptor de SU tipo.
+    private async Task BombearAsync()
+    {
+        // await foreach + ReadAllAsync: espera (sin ocupar un hilo) hasta que haya una hormona, la entrega y vuelve a esperar.
+        await foreach (var evento in _cola.Reader.ReadAllAsync())
+        {
+            // Se copia bajo el candado y se recorre la COPIA: si alguien se suscribe mientras tanto,
+            // no cambia la lista que estamos recorriendo (eso lanzaría InvalidOperationException).
+            List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; copia;
+            lock (_candado) copia = [.. _receptores.Where(r =&gt; r.Tipo == evento.GetType())]; // [.. x]: una lista nueva con x
+
+            foreach (var (receptor, _, manejar) in copia)
+            {
+                try { await manejar(evento, CancellationToken.None); }
+                catch (Exception ex) { Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;); }
+                // Un receptor que falla no tumba a los demás ni al que publicó.
+            }
+            Interlocked.Decrement(ref _pendientes); // esta hormona ya llegó a todos sus receptores
+        }
+    }
+}
+</span></pre><h3>src/Musa.Demo/Mensajeria/Receptores.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Mensajeria/Receptores.cs · los ÓRGANOS que reaccionan a las hormonas. Ninguno conoce a Ventas.
+using System.Collections.Concurrent;
+using Musa.Demo.Datos;   // ILectorCatalogo
+using Musa.Demo.Dominio; // Notificador, Cliente
+
+namespace Musa.Demo.Mensajeria;
+
+/// &lt;summary&gt;Célula Inventario: dueña del stock. Ventas nunca la llama; solo escucha la hormona PedidoEnviado.&lt;/summary&gt;
+public sealed class Inventario(ILectorCatalogo catalogo)
+{
+    // Su propia copia del stock: producto → unidades. El catálogo solo se lee una vez, para arrancar.
+    private readonly ConcurrentDictionary&lt;int, int&gt; _stock = new();
+
+    public async Task&lt;int&gt; StockDeAsync(int productoId, CancellationToken ct = default)
+    {
+        await CargarSiHaceFaltaAsync(ct);
+        return _stock.GetValueOrDefault(productoId); // 0 si el producto no está
+    }
+
+    // El órgano diana de PedidoEnviado: descuenta lo que salió.
+    public async Task AlEnviarseUnPedido(PedidoEnviado e, CancellationToken ct)
+    {
+        await CargarSiHaceFaltaAsync(ct);
+        foreach (var (productoId, cantidad) in e.Lineas) // deconstruir la tupla en dos variables
+        {
+            // AddOrUpdate devuelve el valor que quedó: si el producto no estaba, 0; si estaba, actual − cantidad.
+            var restante = _stock.AddOrUpdate(productoId, 0, (_, actual) =&gt; actual - cantidad);
+            Ui.Hormona($&quot;Inventario ← PedidoEnviado #{e.PedidoId}: producto {productoId} −{cantidad} → quedan {restante}&quot;);
+            if (restante &lt; 20) Ui.Nota($&quot;Inventario: stock bajo del producto {productoId} ({restante}).&quot;); // una señal, no un bloqueo
+        }
+    }
+
+    // Carga perezosa: la primera vez que alguien pregunta, copia el stock del catálogo.
+    private async Task CargarSiHaceFaltaAsync(CancellationToken ct)
+    {
+        if (!_stock.IsEmpty) return;
+        foreach (var p in await catalogo.ProductosAsync(ct))
+            _stock.TryAdd(p.ProductoId, p.Stock);
+    }
+}
+
+/// &lt;summary&gt;Célula Notificaciones: escucha hormonas y avisa al cliente por el canal que toque.&lt;/summary&gt;
+// Pide lo que necesita por constructor: el catálogo (para saber quién es el cliente) y TODOS los canales registrados.
+public sealed class Notificaciones(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; canales)
+{
+    public async Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)
+    {
+        // La hormona trae el id, no el cliente entero: el receptor busca lo que le falta.
+        var cliente = (await catalogo.ClientesAsync(ct)).First(c =&gt; c.ClienteId == e.ClienteId);
+        Ui.Hormona($&quot;Notificaciones ← PedidoCreado #{e.PedidoId}&quot;);
+        foreach (var canal in canales) // late binding: cada canal responde a su manera
+            canal.Notificar(cliente, $&quot;recibimos tu pedido #{e.PedidoId} por {Ui.Dinero(e.Total)}&quot;);
+    }
+}
+
+/// &lt;summary&gt;Célula que llega DESPUÉS (escena 10): se suscribe sin tocar Ventas.&lt;/summary&gt;
+public sealed class ProgramaLealtad
+{
+    // Puntos por cliente. ConcurrentDictionary porque el bus entrega desde otro hilo.
+    private readonly ConcurrentDictionary&lt;int, int&gt; _puntos = new();
+
+    // La firma calza con Func&lt;PedidoCreado, CancellationToken, Task&gt;: por eso se puede pasar a Suscribir tal cual.
+    public Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)
+    {
+        var ganados = (int)(e.Total / 100m); // un punto por cada 100; (int) descarta los decimales
+        // AddOrUpdate: si el cliente no tenía puntos, pone «ganados»; si tenía, suma. En un solo paso atómico.
+        var total = _puntos.AddOrUpdate(e.ClienteId, ganados, (_, p) =&gt; p + ganados);
+        Ui.Hormona($&quot;Lealtad ← PedidoCreado #{e.PedidoId}: +{ganados} puntos al cliente {e.ClienteId} (total {total})&quot;);
+        return Task.CompletedTask;
+    }
+}
+</span></pre><h3>src/Musa.Demo/Program.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>﻿// Program.cs · el punto de entrada, escrito con &quot;top-level statements&quot;:
+// no hay &quot;class Program&quot; ni &quot;static void Main&quot;; el compilador los genera por ti
+// y ejecuta estas líneas de arriba a abajo.
+// Además es la RAÍZ DE COMPOSICIÓN: el único lugar del proyecto que conoce clases concretas.
+using System.Text;                              // Encoding
+using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
+using Musa.Demo;                                // Ui
+using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
+using Musa.Demo.Dominio;                        // Notificador y sus canales
+using Musa.Demo.Escenas;                        // IEscena
+using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores
+
+// Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.
+Console.OutputEncoding = Encoding.UTF8;
+
+// ── 1. Registrar ─────────────────────────────────────────────────────────────────────
+var servicios = new ServiceCollection();
+
+// Los PUERTOS se registran con su adaptador. MUSA_CONN elige cuál: sin ella, memoria; con ella, SQL Server.
+// Es el ÚNICO if del proyecto que sabe que existen dos catálogos: nadie más se entera.
+// Singleton: uno solo para toda la app. La fábrica _ =&gt; new …() deja claro qué constructor se usa.
+var conexion = Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;);
+if (string.IsNullOrWhiteSpace(conexion))
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());
+else
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoSqlServer(conexion));
+
+// Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).
+servicios.AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;();
+// Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.
+servicios.AddSingleton&lt;IBusDeEventos, BusEnMemoria&gt;();
+
+// Dos registros para el MISMO tipo: quien pida IEnumerable&lt;Notificador&gt; recibe los dos (en este orden).
+servicios.AddSingleton&lt;Notificador, NotificadorEmail&gt;();
+servicios.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();
+// Los órganos: clases concretas, sin interfaz. Nadie las reemplaza; solo se conectan al bus (abajo).
+servicios.AddSingleton&lt;Inventario&gt;();
+servicios.AddSingleton&lt;Notificaciones&gt;();
+servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin suscribir: lo conecta la escena 10
+
+// Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
+// registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
+//   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»
+//   typeof(IEscena).IsAssignableFrom(t)        → «t se puede usar donde se pide un IEscena»
+foreach (var escena in typeof(IEscena).Assembly.GetTypes()
+             .Where(t =&gt; t is { IsClass: true, IsAbstract: false } &amp;&amp; typeof(IEscena).IsAssignableFrom(t)))
+    servicios.AddTransient(typeof(IEscena), escena); // Transient: una instancia nueva cada vez que se pide
+
+// ── 2. Construir ─────────────────────────────────────────────────────────────────────
+// ValidateOnBuild: si una escena pide algo que nadie registró, la app falla AQUÍ, al arrancar,
+// y no a mitad de la demo. ValidateScopes: prohíbe pedir un servicio Scoped desde la raíz
+// (se quedaría vivo para siempre). &quot;await using&quot;: al terminar, el contenedor se libera solo.
+await using var proveedor = servicios.BuildServiceProvider(
+    new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+// Conectar receptores a las hormonas. Ventas no se entera de quién escucha.
+// El método del receptor se pasa SIN paréntesis: es un grupo de métodos que se convierte en el delegado Func&lt;…&gt;.
+var bus = proveedor.GetRequiredService&lt;IBusDeEventos&gt;();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, proveedor.GetRequiredService&lt;Notificaciones&gt;().AlCrearseUnPedido);
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, proveedor.GetRequiredService&lt;Inventario&gt;().AlEnviarseUnPedido);
+
+// Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
+// y en su lugar avisamos al token para que la escena en curso termine ordenada.
+using var cancelar = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) =&gt; { e.Cancel = true; cancelar.Cancel(); };
+
+// Se pide al contenedor como cualquier consumidor: Program no sabe (ni le importa) qué adaptador llegó.
+var catalogo = proveedor.GetRequiredService&lt;ILectorCatalogo&gt;();
+Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);
+Ui.Info($&quot;Catálogo: {catalogo.Origen}&quot;);
+
+// ── 3. Correr ────────────────────────────────────────────────────────────────────────
+// &quot;args&quot; existe sin declararlo: son los argumentos que van después de &quot;--&quot; en dotnet run.
+// dotnet run -- --todas     → las escenas 1 a 11 en orden (el demo tendrá 11 conceptos)
+if (args.Contains(&quot;--todas&quot;))
+{
+    for (var n = 1; n &lt;= 11; n++) await Correr(n);
+    return;
+}
+// dotnet run -- --escena 3  → corre solo esa escena
+if (args.Length == 2 &amp;&amp; args[0] == &quot;--escena&quot; &amp;&amp; int.TryParse(args[1], out var unica))
+{
+    await Correr(unica);
+    return; // en top-level statements, return termina el programa
+}
+
+// dotnet run                → menú interactivo hasta que escribas Q
+while (!cancelar.IsCancellationRequested) // Ctrl+C también corta el menú
+{
+    // Un scope solo para listar: las escenas se piden siempre dentro de un scope.
+    using (var scope = proveedor.CreateScope())
+    {
+        Console.WriteLine();
+        foreach (var e in scope.ServiceProvider.GetServices&lt;IEscena&gt;().OrderBy(e =&gt; e.Numero))
+            Console.WriteLine($&quot;  {e.Numero,2}. {e.Titulo}&quot;); // {valor,2}: alinea a la derecha en 2 espacios
+        Console.WriteLine(&quot;   T. Todas en orden      Q. Salir&quot;);
+    }
+    Console.Write(&quot;\n¿Qué escena? &quot;);
+    var opcion = Console.ReadLine()?.Trim().ToUpperInvariant(); // ?. : si ReadLine da null (fin de la entrada), todo da null
+    if (opcion is null or &quot;Q&quot;) break;                          // patrón «or»: null o &quot;Q&quot; → salir
+    if (opcion == &quot;T&quot;) { for (var n = 1; n &lt;= 11; n++) await Correr(n); continue; }
+    if (int.TryParse(opcion, out var numero)) await Correr(numero);
+}
+
+// Función local: vive dentro de Program y ve a &quot;proveedor&quot;. Se declara al final y se usa desde arriba.
+async Task Correr(int numero)
+{
+    using var scope = proveedor.CreateScope(); // un scope por escena = una &quot;petición&quot;, como en ASP.NET Core
+    var escena = scope.ServiceProvider.GetServices&lt;IEscena&gt;().FirstOrDefault(e =&gt; e.Numero == numero);
+    if (escena is null) { Ui.Mal($&quot;No existe la escena {numero}.&quot;); return; }
+
+    // Siempre el mismo orden: encabezado → idea y analogía → la escena → la pregunta de entrevista.
+    Ui.Encabezado($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+    Ui.Concepto(escena.Idea, escena.Analogia);
+    try
+    {
+        await escena.EjecutarAsync(cancelar.Token);
+    }
+    catch (OperationCanceledException) when (cancelar.IsCancellationRequested) // «when»: solo NUESTRA cancelación
+    {
+        Ui.Mal(&quot;Cancelado por el usuario.&quot;);
+        return; // sin pregunta de entrevista: la escena no terminó
+    }
+    Ui.Entrevista(escena.Entrevista.Pregunta, escena.Entrevista.Respuesta);
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>Las hormonas circulan, pero nadie las libera de verdad: el laboratorio hace de Ventas. La rama siguiente de <code>MusaEvolutivo</code>,
+<code>feature/04-caso-de-uso</code>, crea <code>ServicioPedidos</code>: lee el catálogo en paralelo, deja que la célula decida, aplica el descuento del cliente, guarda y publica. Con ella se cierra la versión v0.1.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/03-hormonas</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 99</code></td><td>Correr el laboratorio (y ver las hormonas en magenta).</td></tr><tr><td><code>git show &lt;hash&gt; -- src/Musa.Demo/Mensajeria/Bus.cs</code></td><td>Ver cómo creció el bus en un paso.</td></tr><tr><td><code>git log --oneline -- src/Musa.Demo/Mensajeria</code></td><td>Los pasos que tocaron la mensajería.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
