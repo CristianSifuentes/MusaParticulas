@@ -52,6 +52,11 @@ servicios.AddSingleton<Inventario>();
 servicios.AddSingleton<Notificaciones>();
 servicios.AddSingleton<ProgramaLealtad>(); // registrado, pero todavía sin suscribir: lo conecta la escena 10
 
+// Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.
+servicios.AddSingleton<OperacionSingleton>();
+servicios.AddScoped<OperacionScoped>();
+servicios.AddTransient<OperacionTransient>();
+
 // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
 // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
 //   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»
