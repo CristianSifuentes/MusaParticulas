@@ -1,13 +1,25 @@
 // Datos/PedidosEnMemoria.cs · el adaptador de IRepositorioPedidos. El demo NUNCA escribe en la base Musa.
+using System.Collections.Concurrent; // ConcurrentDictionary
 using Musa.Demo.Dominio;
 
 namespace Musa.Demo.Datos;
 
 public sealed class PedidosEnMemoria : IRepositorioPedidos
 {
+    // ConcurrentDictionary: un diccionario que varios hilos pueden leer y escribir a la vez sin corromperse.
+    private readonly ConcurrentDictionary<int, Pedido> _pedidos = new();
     private int _ultimoId = 100; // Musa ya tiene 100 pedidos: seguimos desde el 101
 
     // Interlocked.Increment suma 1 y devuelve el nuevo valor en UNA operación atómica:
     // dos hilos a la vez nunca reciben el mismo número. (_ultimoId++ son tres pasos: leer, sumar, escribir.)
     public int SiguienteId() => Interlocked.Increment(ref _ultimoId);
+
+    public Task GuardarAsync(Pedido pedido, CancellationToken ct = default)
+    {
+        _pedidos[pedido.PedidoId] = pedido; // el indexador agrega o reemplaza: guardar dos veces no duplica
+        return Task.CompletedTask; // la firma es asíncrona, el trabajo no: una tarea que ya terminó
+    }
+
+    // GetValueOrDefault: el pedido, o null si no existe (sin lanzar KeyNotFoundException).
+    public Pedido? Obtener(int pedidoId) => _pedidos.GetValueOrDefault(pedidoId);
 }

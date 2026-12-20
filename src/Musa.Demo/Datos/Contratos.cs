@@ -30,4 +30,8 @@ public interface IRepositorioPedidos
 {
     // Síncrono a propósito: pedir un número no es E/S en ninguna implementación de hoy.
     int SiguienteId();
+    // Guardar SÍ es asíncrono: el día que sea una base, habrá que esperar a la red.
+    Task GuardarAsync(Pedido pedido, CancellationToken ct = default);
+    // Pedido? : puede no existir. Quien llama está obligado (por Nullable) a revisar el null.
+    Pedido? Obtener(int pedidoId);
 }
