@@ -38,6 +38,8 @@ servicios.AddSingleton<IReglaDescuento, DescuentoRegular>();
 servicios.AddSingleton<IReglaDescuento, DescuentoPremium>();
 servicios.AddSingleton<IReglaDescuento, DescuentoCorporativo>();
 servicios.AddSingleton<IReglaDescuento, DescuentoVip>();      // abierto/cerrado: VIP = una línea más
+// Transient: barata de crear y sin estado propio que compartir; una nueva cada vez que se pide.
+servicios.AddTransient<CalculadoraDescuentos>();
 
 // Dos registros para el MISMO tipo: quien pida IEnumerable<Notificador> recibe los dos (en este orden).
 servicios.AddSingleton<Notificador, NotificadorEmail>();
