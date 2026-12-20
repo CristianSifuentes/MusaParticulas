@@ -41,5 +41,13 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable<IReglaDescue
             else Ui.Mal($"{regla.GetType().Name}: {r.Error}");
         }
         Ui.Nota("PromoMalHecha compila, pero no es sustituible: la membrana del Pedido la rechaza.");
+
+        Ui.Paso("I · Segregación: dos interfaces pequeñas en vez de una gorda");
+        // typeof(T): el tipo como dato. GetMethods(): sus métodos, por reflexión.
+        foreach (var i in new[] { typeof(ILectorCatalogo), typeof(IRepositorioPedidos) })
+        {
+            var metodos = i.GetMethods().Select(m => m.Name).ToList();
+            Ui.Info($"{i.Name,-20} {metodos.Count} métodos: {string.Join(", ", metodos)}");
+        }
     }
 }
