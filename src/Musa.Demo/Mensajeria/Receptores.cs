@@ -3,6 +3,16 @@ using System.Collections.Concurrent;
 
 namespace Musa.Demo.Mensajeria;
 
+/// <summary>Célula Notificaciones: escucha hormonas y avisa al cliente por el canal que toque.</summary>
+public sealed class Notificaciones
+{
+    public Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)
+    {
+        Ui.Hormona($"Notificaciones ← PedidoCreado #{e.PedidoId}");
+        return Task.CompletedTask;
+    }
+}
+
 /// <summary>Célula que llega DESPUÉS (escena 10): se suscribe sin tocar Ventas.</summary>
 public sealed class ProgramaLealtad
 {
