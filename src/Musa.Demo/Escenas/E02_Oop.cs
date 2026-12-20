@@ -7,4 +7,5 @@ public sealed class E02_Oop
 {
     public int Numero => 2;
     public string Titulo => "OOP: encapsulamiento, abstracción, herencia, polimorfismo";
+    public string Idea => "Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.";
 }
