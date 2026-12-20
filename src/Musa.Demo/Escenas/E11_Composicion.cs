@@ -4,7 +4,7 @@ using Musa.Demo.Dominio; // CotizadorEnvio, ICargoEnvio, ContextoEnvio
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E11_Composicion(ILectorCatalogo catalogo) : IEscena
+public sealed class E11_Composicion(ILectorCatalogo catalogo, IEnumerable<ICargoEnvio> cargos) : IEscena
 {
     public int Numero => 11;
     public string Titulo => "Composición sobre herencia";
@@ -25,5 +25,6 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo) : IEscena
 
         Ui.Paso("✗ Con herencia necesitaríamos una clase por combinación");
         Ui.Mal("EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…");
+        Ui.Ok($"Con composición: {cargos.Count()} piezas ICargoEnvio que el cotizador combina solo");
     }
 }
