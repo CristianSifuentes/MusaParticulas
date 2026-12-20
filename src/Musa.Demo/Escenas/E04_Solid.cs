@@ -38,6 +38,7 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable<IReglaDescue
             pedido.AgregarLinea(piedra, 1); // $249.99
             var r = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));
             if (r.Exito) Ui.Ok($"{regla.GetType().Name}: total {Ui.Dinero(pedido.Total)}");
+            else Ui.Mal($"{regla.GetType().Name}: {r.Error}");
         }
     }
 }
