@@ -9,3 +9,8 @@ public abstract class Operacion { public string Id { get; } = Guid.NewGuid().ToS
 public sealed class OperacionSingleton : Operacion;
 public sealed class OperacionScoped : Operacion;
 public sealed class OperacionTransient : Operacion;
+
+public sealed class E05_Inyeccion
+{
+    public int Numero => 5;
+}
