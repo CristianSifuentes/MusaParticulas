@@ -52,6 +52,9 @@ servicios.AddSingleton<Inventario>();
 servicios.AddSingleton<Notificaciones>();
 servicios.AddSingleton<ProgramaLealtad>(); // registrado, pero todavía sin suscribir: lo conecta la escena 10
 
+// Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.
+servicios.AddSingleton<CotizadorEnvio>();
+
 // Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.
 servicios.AddSingleton<OperacionSingleton>();
 servicios.AddScoped<OperacionScoped>();
