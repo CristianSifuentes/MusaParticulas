@@ -3,7 +3,7 @@ using Musa.Demo.Datos;    // ILectorCatalogo
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E06_Asincronia
+public sealed class E06_Asincronia : IEscena
 {
     public int Numero => 6;
     public string Titulo => "Programación asíncrona: async/await, Task.WhenAll, CancellationToken";
@@ -13,4 +13,6 @@ public sealed class E06_Asincronia
         "¿Por qué no usar .Result o .Wait()?",
         "Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar "
         + "deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.");
+
+    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
 }
