@@ -13,3 +13,12 @@ public sealed record Pais(int PaisId, string CodigoPais, string NombrePais, stri
 public sealed record Sucursal(int SucursalId, string NombreSucursal, string Ciudad, int PaisId);
 
 public sealed record Empleado(int EmpleadoId, string Nombre, string Apellido, int SucursalId, string Cargo);
+
+// 1 Regular, 2 Premium, 3 Corporativo, 4 VIP: el tipo decide el descuento (ver Descuentos.cs).
+public sealed record TipoCliente(int TipoClienteId, string NombreTipo);
+
+// Un record también puede tener cuerpo: aquí, una propiedad calculada a partir de las posicionales.
+public sealed record Cliente(int ClienteId, string Nombre, string Apellido, int PaisId, int TipoClienteId)
+{
+    public string NombreCompleto => $"{Nombre} {Apellido}";
+}
