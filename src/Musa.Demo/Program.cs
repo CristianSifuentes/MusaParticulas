@@ -19,6 +19,9 @@ var servicios = new ServiceCollection();
 // el constructor sin parámetros; sin ella, el contenedor tendría que decidir qué hacer con TimeSpan.
 servicios.AddSingleton<ILectorCatalogo>(_ => new CatalogoEnMemoria());
 
+// Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).
+servicios.AddSingleton<IRepositorioPedidos, PedidosEnMemoria>();
+
 // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
 // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
 //   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»
