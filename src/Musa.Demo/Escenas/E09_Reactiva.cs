@@ -44,6 +44,8 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena
             })
             .Publish(); // un solo flujo compartido por varios suscriptores
 
+        // Where sobre un flujo, como en LINQ; Subscribe con un IObserver escrito a mano.
+        using var grandes = ventas.Where(v => v.Total >= 1000m).Subscribe(new ObservadorVentasGrandes());
         // Scan: como Aggregate, pero emite el acumulado después de CADA venta. LastOrDefaultAsync: solo el último.
         var acumulado = ventas.Scan(0m, (suma, v) => suma + v.Total).LastOrDefaultAsync().ToTask(ct);
 
