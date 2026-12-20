@@ -10,6 +10,15 @@ namespace Musa.Demo.Aplicacion;
 public sealed record SolicitudPedido(int ClienteId, int SucursalId, int EmpleadoId,
                                      IReadOnlyList<(int ProductoId, int Cantidad)> Lineas);
 
+/// <summary>
+/// Caso de uso "crear y enviar un pedido". Orquesta, no calcula:
+///   - las reglas del pedido viven en Pedido (la célula),
+///   - el descuento en CalculadoraDescuentos,
+///   - guardar en IRepositorioPedidos,
+///   - avisar a otros en IBusDeEventos.
+/// Depende SOLO de abstracciones (inversión de dependencias): no sabe si el catálogo
+/// es memoria o SQL Server, ni quién escucha sus eventos.
+/// </summary>
 // Constructor primario con un parámetro por renglón: se lee como la lista de lo que el caso de uso necesita.
 // Todo son PUERTOS o piezas del dominio: ninguna clase de infraestructura.
 public sealed class ServicioPedidos(
