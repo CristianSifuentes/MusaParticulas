@@ -5,6 +5,7 @@
 using System.Text;                              // Encoding
 using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
 using Musa.Demo;                                // Ui
+using Musa.Demo.Aplicacion;                     // ServicioPedidos
 using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
 using Musa.Demo.Dominio;                        // Notificador y sus canales
 using Musa.Demo.Escenas;                        // IEscena
@@ -40,6 +41,8 @@ servicios.AddSingleton<IReglaDescuento, DescuentoCorporativo>();
 servicios.AddSingleton<IReglaDescuento, DescuentoVip>();      // abierto/cerrado: VIP = una línea más
 // Transient: barata de crear y sin estado propio que compartir; una nueva cada vez que se pide.
 servicios.AddTransient<CalculadoraDescuentos>();
+// Scoped: uno por escena (una «petición»). Si mañana guarda algo por petición, no se mezcla entre escenas.
+servicios.AddScoped<ServicioPedidos>();
 
 // Dos registros para el MISMO tipo: quien pida IEnumerable<Notificador> recibe los dos (en este orden).
 servicios.AddSingleton<Notificador, NotificadorEmail>();
