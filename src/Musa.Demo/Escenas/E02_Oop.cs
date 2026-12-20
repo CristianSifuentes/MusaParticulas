@@ -28,5 +28,6 @@ public sealed class E02_Oop(ILectorCatalogo catalogo) : IEscena
         Ui.Mal($"AplicarDescuento(-50) → {r.Error}");
 
         Ui.Paso("Abstracción: quien lee el catálogo solo ve ILectorCatalogo");
+        Ui.Info($"Origen real ahora mismo: {catalogo.Origen}");
     }
 }
