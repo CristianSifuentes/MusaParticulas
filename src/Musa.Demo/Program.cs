@@ -6,7 +6,9 @@ using System.Text;                              // Encoding
 using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
 using Musa.Demo;                                // Ui
 using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
+using Musa.Demo.Dominio;                        // Notificador y sus canales
 using Musa.Demo.Escenas;                        // IEscena
+using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores
 
 // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, "·" puede salir como "?".
 Console.OutputEncoding = Encoding.UTF8;
@@ -25,6 +27,16 @@ else
 
 // Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).
 servicios.AddSingleton<IRepositorioPedidos, PedidosEnMemoria>();
+// Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.
+servicios.AddSingleton<IBusDeEventos, BusEnMemoria>();
+
+// Dos registros para el MISMO tipo: quien pida IEnumerable<Notificador> recibe los dos (en este orden).
+servicios.AddSingleton<Notificador, NotificadorEmail>();
+servicios.AddSingleton<Notificador, NotificadorWhatsApp>();
+// Los órganos: clases concretas, sin interfaz. Nadie las reemplaza; solo se conectan al bus (abajo).
+servicios.AddSingleton<Inventario>();
+servicios.AddSingleton<Notificaciones>();
+servicios.AddSingleton<ProgramaLealtad>(); // registrado, pero todavía sin suscribir: lo conecta la escena 10
 
 // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
 // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
@@ -40,6 +52,12 @@ foreach (var escena in typeof(IEscena).Assembly.GetTypes()
 // (se quedaría vivo para siempre). "await using": al terminar, el contenedor se libera solo.
 await using var proveedor = servicios.BuildServiceProvider(
     new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+// Conectar receptores a las hormonas. Ventas no se entera de quién escucha.
+// El método del receptor se pasa SIN paréntesis: es un grupo de métodos que se convierte en el delegado Func<…>.
+var bus = proveedor.GetRequiredService<IBusDeEventos>();
+bus.Suscribir<PedidoCreado>("Notificaciones", proveedor.GetRequiredService<Notificaciones>().AlCrearseUnPedido);
+bus.Suscribir<PedidoEnviado>("Inventario", proveedor.GetRequiredService<Inventario>().AlEnviarseUnPedido);
 
 // Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
 // y en su lugar avisamos al token para que la escena en curso termine ordenada.
