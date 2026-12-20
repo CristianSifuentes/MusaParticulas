@@ -32,6 +32,12 @@ Ui.Encabezado("Musa · tienda online de arte · demo de código mantenible y evo
 
 // ── 3. Correr ────────────────────────────────────────────────────────────────────────
 // "args" existe sin declararlo: son los argumentos que van después de "--" en dotnet run.
+// dotnet run -- --todas     → las escenas 1 a 11 en orden (el demo tendrá 11 conceptos)
+if (args.Contains("--todas"))
+{
+    for (var n = 1; n <= 11; n++) await Correr(n);
+    return;
+}
 // dotnet run -- --escena 3  → corre solo esa escena
 if (args.Length == 2 && args[0] == "--escena" && int.TryParse(args[1], out var unica))
 {
