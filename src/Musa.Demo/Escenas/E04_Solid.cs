@@ -8,4 +8,5 @@ public sealed class E04_Solid
     public int Numero => 4;
     public string Titulo => "SOLID en Musa";
     public string Idea => "Cinco reglas para que el código cambie en un solo lugar y sin miedo.";
+    public string Analogia => "Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).";
 }
