@@ -37,5 +37,6 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus, Inve
         await bus.EsperarInactivoAsync(ct);
 
         Ui.Info($"Stock de la acuarela (producto 2): {stockAntes} → {await inventario.StockDeAsync(2, ct)}");
+        Ui.Nota("ServicioPedidos no tiene ninguna referencia a Inventario ni a Notificaciones.");
     }
 }
