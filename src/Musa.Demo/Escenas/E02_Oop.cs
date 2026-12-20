@@ -23,5 +23,8 @@ public sealed class E02_Oop(ILectorCatalogo catalogo) : IEscena
         // Argumentos posicionales: pedido 102, cliente 8 (Luciana), sucursal 4, empleado 4.
         var pedido = new Pedido(102, 8, 4, 4, DateTime.Now);
         pedido.AgregarLinea(bloc, 2);
+        // La escena INTENTA romper la regla; la célula la defiende desde adentro.
+        var r = pedido.AplicarDescuento(-50m);
+        Ui.Mal($"AplicarDescuento(-50) → {r.Error}");
     }
 }
