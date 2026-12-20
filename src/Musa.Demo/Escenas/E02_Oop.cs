@@ -26,5 +26,7 @@ public sealed class E02_Oop(ILectorCatalogo catalogo) : IEscena
         // La escena INTENTA romper la regla; la célula la defiende desde adentro.
         var r = pedido.AplicarDescuento(-50m);
         Ui.Mal($"AplicarDescuento(-50) → {r.Error}");
+
+        Ui.Paso("Abstracción: quien lee el catálogo solo ve ILectorCatalogo");
     }
 }
