@@ -8,4 +8,5 @@ public sealed class E06_Asincronia
     public int Numero => 6;
     public string Titulo => "Programación asíncrona: async/await, Task.WhenAll, CancellationToken";
     public string Idea => "Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.";
+    public string Analogia => "La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.";
 }
