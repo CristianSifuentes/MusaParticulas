@@ -3,7 +3,7 @@ using Musa.Demo.Dominio;      // Pedido y las reglas
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E04_Solid : IEscena
+public sealed class E04_Solid(IEnumerable<IReglaDescuento> reglas) : IEscena
 {
     public int Numero => 4;
     public string Titulo => "SOLID en Musa";
@@ -23,6 +23,10 @@ public sealed class E04_Solid : IEscena
         Ui.Info("DescuentoPremium     → cambia el % Premium");
         Ui.Info("PedidosEnMemoria     → cambia dónde se guarda");
         Ui.Info("ServicioPedidos      → cambia el flujo del caso de uso");
+
+        Ui.Paso("O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores");
+        foreach (var r in reglas)
+            Ui.Info($"tipo {r.TipoClienteId}: {r.Descripcion}");
         return Task.CompletedTask;
     }
 }
