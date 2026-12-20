@@ -17,6 +17,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 11 · La señalización celular | `feature/10-escena-06-asincronia` (1 commits) | `feature/21-escena-06-asincronia` | [`docs/paso-a-paso-11-escena-06.pdf`](docs/paso-a-paso-11-escena-06.pdf) · 39 págs. |
 | 12 · El tejido muscular | `feature/11-escena-07-paralelismo` (1 commits) | `feature/23-escena-07-paralelismo` | [`docs/paso-a-paso-12-escena-07.pdf`](docs/paso-a-paso-12-escena-07.pdf) · 42 págs. |
 | 13 · La respuesta hormonal | `feature/12-escena-08-eventos` (1 commits) | `feature/25-escena-08-eventos` | [`docs/paso-a-paso-13-escena-08.pdf`](docs/paso-a-paso-13-escena-08.pdf) · 41 págs. |
+| 14 · Los ritmos biológicos | `feature/13-escena-09-reactiva` (1 commits) | `feature/27-escena-09-reactiva` | [`docs/paso-a-paso-14-escena-09.pdf`](docs/paso-a-paso-14-escena-09.pdf) · 45 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -206,6 +207,17 @@ Los pasos 12 y 13 dejan a propósito una condición de carrera (`total += …` d
 
 En los pasos 8, 12 y 14 la escena todavía no espera al bus y la salida de los receptores no aparece: el proceso termina antes de la entrega. Es real y es la lección; los pasos 13 y 15 esperan con `EsperarInactivoAsync`.
 
+## Parte 14 · Los ritmos biológicos (escena 9: programación reactiva con Rx.NET)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | El reloj, la señal y el receptor | el paquete, `VentaEnVivo` y un `IObserver` a mano |
+| 4–8 | Del registro a la escena | la escena se presenta y entra al menú |
+| 9–14 | El latido y sus ritmos | `Interval`, `Select`, `Publish`, `Scan`, `Where`, `Buffer` |
+| 15–20 | Las teclas y la pausa | `Subject`, `Throttle` y `DistinctUntilChanged` |
+
+El paso 1 agrega el paquete `System.Reactive` y el laboratorio lo prueba antes de que exista la escena. Los pasos 9 y 10 recorren el flujo con `ForEachAsync` (provisional) y el 11 lo reemplaza por un flujo compartido con `Publish` y `Connect`.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -235,7 +247,9 @@ En los pasos 8, 12 y 14 la escena todavía no espera al bus y la salida de los r
 - `feature/23-escena-07-paralelismo`: los 20 pasos de la parte 12.
 - `feature/24-guia-escena-07`: la guía de la parte 12.
 - `feature/25-escena-08-eventos`: los 20 pasos de la parte 13.
-- `feature/26-guia-escena-08`: la guía de la parte 13 y este README.
+- `feature/26-guia-escena-08`: la guía de la parte 13.
+- `feature/27-escena-09-reactiva`: los 20 pasos de la parte 14.
+- `feature/28-guia-escena-09`: la guía de la parte 14 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -253,6 +267,7 @@ git log --reverse --oneline --no-merges feature/18-guia-escena-04..feature/19-es
 git log --reverse --oneline --no-merges feature/20-guia-escena-05..feature/21-escena-06-asincronia  # parte 11
 git log --reverse --oneline --no-merges feature/22-guia-escena-06..feature/23-escena-07-paralelismo  # parte 12
 git log --reverse --oneline --no-merges feature/24-guia-escena-07..feature/25-escena-08-eventos  # parte 13
+git log --reverse --oneline --no-merges fix/readme-parte-13..feature/27-escena-09-reactiva  # parte 14
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
