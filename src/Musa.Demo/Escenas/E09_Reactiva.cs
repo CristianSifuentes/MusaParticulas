@@ -17,4 +17,6 @@ public sealed class E09_Reactiva
 {
     public int Numero => 9;
     public string Titulo => "Programación reactiva con Rx.NET";
+    public string Idea => "Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.";
+    public string Analogia => "Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).";
 }
