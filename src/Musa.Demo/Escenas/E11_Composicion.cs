@@ -1,9 +1,10 @@
 // Escenas/E11_Composicion.cs · escena 11: el envío se arma juntando piezas, no heredando de un árbol.
+using Musa.Demo.Datos;   // ILectorCatalogo
 using Musa.Demo.Dominio; // CotizadorEnvio, ICargoEnvio, ContextoEnvio
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E11_Composicion : IEscena
+public sealed class E11_Composicion(ILectorCatalogo catalogo) : IEscena
 {
     public int Numero => 11;
     public string Titulo => "Composición sobre herencia";
@@ -14,5 +15,12 @@ public sealed class E11_Composicion : IEscena
         "La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). "
         + "Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un 'es-un' real y estable.");
 
-    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // Cuatro catálogos como diccionarios por id: cada caso de abajo es (producto, sucursal, cliente).
+        var productos = (await catalogo.ProductosAsync(ct)).ToDictionary(p => p.ProductoId);
+        var clientes = (await catalogo.ClientesAsync(ct)).ToDictionary(c => c.ClienteId);
+        var sucursales = (await catalogo.SucursalesAsync(ct)).ToDictionary(s => s.SucursalId);
+        var paises = (await catalogo.PaisesAsync(ct)).ToDictionary(p => p.PaisId);
+    }
 }
