@@ -17,3 +17,20 @@ public interface IBusDeEventos
     // where T : notnull → no se publica un null: una hormona siempre es algo.
     ValueTask PublicarAsync<T>(T evento, CancellationToken ct = default) where T : notnull;
 }
+
+/// <summary>
+/// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores
+/// ni sabe cuántos hay. En producción esto sería RabbitMQ, Azure Service Bus, Kafka…
+/// </summary>
+public sealed class BusEnMemoria : IBusDeEventos
+{
+    // Channel<object>: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).
+    // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.
+    private readonly Channel<object> _cola = Channel.CreateUnbounded<object>(new UnboundedChannelOptions { SingleReader = true });
+
+    // Publicar = dejar la hormona en la sangre. WriteAsync en un canal sin límite termina al instante.
+    public ValueTask PublicarAsync<T>(T evento, CancellationToken ct = default) where T : notnull
+    {
+        return _cola.Writer.WriteAsync(evento, ct);
+    }
+}
