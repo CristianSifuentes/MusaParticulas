@@ -6,4 +6,5 @@ namespace Musa.Demo.Escenas;
 public sealed class E06_Asincronia
 {
     public int Numero => 6;
+    public string Titulo => "Programación asíncrona: async/await, Task.WhenAll, CancellationToken";
 }
