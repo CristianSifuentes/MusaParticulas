@@ -18,6 +18,9 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus, Inve
 
     public async Task EjecutarAsync(CancellationToken ct)
     {
+        // Se lee ANTES de vender, para comparar al final.
+        var stockAntes = await inventario.StockDeAsync(2, ct);
+
         Ui.Paso("Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia");
         var r = await pedidos.CrearAsync(new SolicitudPedido(6, 5, 5, [(2, 2), (33, 1)]), ct);
         // Si el caso de uso dice que no, se muestra el motivo y la escena termina: no hay pedido que seguir.
@@ -33,6 +36,6 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus, Inve
         if (!envio.Exito) { Ui.Mal(envio.Error!); return; }
         await bus.EsperarInactivoAsync(ct);
 
-        Ui.Info($"Stock de la acuarela (producto 2) después del envío: {await inventario.StockDeAsync(2, ct)}");
+        Ui.Info($"Stock de la acuarela (producto 2): {stockAntes} → {await inventario.StockDeAsync(2, ct)}");
     }
 }
