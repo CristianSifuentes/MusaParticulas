@@ -1,5 +1,6 @@
 // Escenas/E05_Inyeccion.cs · escena 5: inyección de dependencias y los tres tiempos de vida.
 using Microsoft.Extensions.DependencyInjection; // IServiceScopeFactory, CreateScope, GetRequiredService
+using Musa.Demo.Aplicacion;                     // ServicioPedidos
 
 namespace Musa.Demo.Escenas;
 
@@ -40,6 +41,14 @@ public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscen
         Ui.Info("Singleton  ILectorCatalogo, IRepositorioPedidos, IBusDeEventos, Inventario, reglas, cargos");
         Ui.Info("Scoped     ServicioPedidos     (una unidad de trabajo por petición)");
         Ui.Info("Transient  CalculadoraDescuentos (ligera, sin estado)");
+
+        // Un bloque using con llaves: el scope vive solo entre { y }.
+        using (var scope = fabricaDeScopes.CreateScope())
+        {
+            var a = scope.ServiceProvider.GetRequiredService<ServicioPedidos>();
+            var b = scope.ServiceProvider.GetRequiredService<ServicioPedidos>();
+            Ui.Ok($"ServicioPedidos dentro del mismo scope: ¿misma instancia? {ReferenceEquals(a, b)}");
+        }
         return Task.CompletedTask;
     }
 
