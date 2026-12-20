@@ -23,7 +23,7 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, CalculadoraDescuentos desc
         // .First(condición): el primer elemento que cumple; lanza si no hay ninguno (el 22 siempre está).
         var bloc = (await catalogo.ProductosAsync(ct)).First(p => p.ProductoId == 22);
         // Argumentos posicionales: pedido 102, cliente 8 (Luciana), sucursal 4, empleado 4.
-        var pedido = new Pedido(102, 8, 4, 4, DateTime.Now);
+        var pedido = new Pedido(902, 8, 4, 4, DateTime.Now);
         pedido.AgregarLinea(bloc, 2);
         // La escena INTENTA romper la regla; la célula la defiende desde adentro.
         var r = pedido.AplicarDescuento(-50m);
