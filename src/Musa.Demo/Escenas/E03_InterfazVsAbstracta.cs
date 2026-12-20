@@ -28,5 +28,7 @@ public sealed class E03_InterfazVsAbstracta(ILectorCatalogo catalogo, IEnumerabl
         // Notificar es el MISMO método para todos (no es virtual): cada canal solo cambia su Enviar.
         foreach (var canal in canales)
             canal.Notificar(cliente, "tu certificado de autenticidad está listo");
+        foreach (var canal in canales)
+            Ui.Info($"{canal.Canal,-9} lleva {canal.Enviados} envíos");
     }
 }
