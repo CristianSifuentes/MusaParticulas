@@ -1,0 +1,909 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, los ritmos biológicos</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 14 · guía para teclear a mano</p>
+<h1>Los ritmos<br>biológicos</h1><p class="sub">escena 9: programación reactiva con Rx.NET</p>
+<p class="lead">La rama <code>feature/13-escena-09-reactiva</code> de <code>MusaEvolutivo</code> (1 commit, 2 archivos, 82 líneas) en <b>20 commits</b>: un flujo de ventas que late cada 100 ms y se mira por umbrales, ventanas y acumulados, y un buscador que solo consulta cuando el cliente deja de teclear. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–3</td><td>El reloj, la señal y el receptor</td><td>el paquete, <code>VentaEnVivo</code> y un <code>IObserver</code> a mano</td></tr><tr><td>4–8</td><td>Del registro a la escena</td><td>la escena se presenta y entra al menú</td></tr><tr><td>9–14</td><td>El latido y sus ritmos</td><td><code>Interval</code>, <code>Select</code>, <code>Publish</code>, <code>Scan</code>, <code>Where</code>, <code>Buffer</code></td></tr><tr><td>15–20</td><td>Las teclas y la pausa</td><td><code>Subject</code>, <code>Throttle</code> y <code>DistinctUntilChanged</code></td></tr>
+<tr><td><b>=</b></td><td><b>La escena 9</b></td><td><b>flujos en el tiempo</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 13</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/27-escena-09-reactiva</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>En los pasos 1 a 3 el laboratorio usa una plantilla con <code>using System.Reactive.Linq</code> (R) para probar Rx antes de que exista la escena;
+en los 4 a 7 mira la escena desde afuera. Desde el paso 8 se corre <code>dotnet run -- --escena 9</code> (tarda unos 5 segundos: el tiempo es parte de la escena).</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El microscopio: se mira la escena antes de que entre al organismo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Lo que la escena ya sabe decir de sí misma.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><h3>Plantilla R</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using System.Reactive.Linq;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El electrocardiograma: se mira una señal a lo largo del tiempo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Cómo llegan los valores de un flujo.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">El reloj biológico</div><h2>el paquete System.Reactive (Rx.NET)</h2></div></div>
+<p class="analogia">Antes de medir ritmos hace falta un reloj. Rx.NET llega como paquete: System.Reactive.</p>
+<h3>Teclea</h3><pre class="term"><b>$ dotnet add src/Musa.Demo package System.Reactive --version 6.0.1</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Musa.Demo.csproj | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Musa.Demo.csproj</span><span class="hunk">@@ -16,6 +16,7 @@</span><span class="ctx">   &lt;ItemGroup&gt;</span><span class="ctx">     &lt;PackageReference Include=&quot;Microsoft.Extensions.DependencyInjection&quot; Version=&quot;10.0.0&quot; /&gt;</span><span class="ctx">     &lt;PackageReference Include=&quot;Microsoft.Data.SqlClient&quot; Version=&quot;6.1.8&quot; /&gt;</span><span class="add">+    &lt;PackageReference Include=&quot;System.Reactive&quot; Version=&quot;6.0.1&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="ctx"> &lt;/Project&gt;</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Se ha restaurado ~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj (en 173 ms).
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla R</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>// Range emite 1…6 de inmediato; Where y Select son los mismos operadores de LINQ, sobre un flujo.
+Observable.Range(1, 6).Where(n =&gt; n % 2 == 0).Select(n =&gt; n * 10).Subscribe(n =&gt; Ui.Info($&quot;llegó {n}&quot;));</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   llegó 20
+   llegó 40
+   llegó 60</pre></div><h3>Por qué así</h3><ul><li><b>Rx.NET</b> (Reactive Extensions) trae <code>IObservable&lt;T&gt;</code> con operadores: los de LINQ y otros con <b>tiempo</b>.</li><li><code>IObservable&lt;T&gt;</code> e <code>IObserver&lt;T&gt;</code> ya existen en .NET; el paquete trae los operadores.</li><li>El laboratorio prueba <code>Range</code>, <code>Where</code> y <code>Select</code> sobre un flujo: se lee igual que LINQ.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Musa.Demo.csproj
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;build: el paquete System.Reactive (Rx.NET)&quot;</b></pre><p class='commit'>Commit de referencia: 75c281d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">La señal</div><h2>VentaEnVivo, lo que viaja por el flujo</h2></div></div>
+<p class="analogia">Lo que viaja en una señal: un dato con forma. VentaEnVivo es lo que viajará por el flujo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,6 @@</span><span class="add">+// Escenas/E09_Reactiva.cs · escena 9: los eventos como un flujo en el tiempo, con Rx.NET.</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+// Lo que viaja por el flujo: una venta inventada a partir de un producto real.</span><span class="add">+public sealed record VentaEnVivo(int Numero, string Producto, int Cantidad, decimal Total);</span><span class="ctx">\ No newline at end of file</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla R</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var venta = new VentaEnVivo(1, &quot;Óleo Atardecer en los Andes&quot;, 1, 2299.99m);
+Ui.Info(venta.ToString());</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   VentaEnVivo { Numero = 1, Producto = Óleo Atardecer en los Andes, Cantidad = 1, Total = 2299.99 }</pre></div><h3>Por qué así</h3><ul><li>Un <code>record</code> inmutable, como las hormonas de la parte 4: lo que viaja no se modifica.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: VentaEnVivo, lo que viaja por el flujo&quot;</b></pre><p class='commit'>Commit de referencia: edbdd67. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">El receptor de ritmo</div><h2>ObservadorVentasGrandes, un IObserver escrito a mano</h2></div></div>
+<p class="analogia">Un receptor recibe tres tipos de mensajes: hay señal, algo falló, terminó. Un IObserver a mano.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -3,4 +3,12 @@</span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="ctx"> // Lo que viaja por el flujo: una venta inventada a partir de un producto real.</span><span class="del">-public sealed record VentaEnVivo(int Numero, string Producto, int Cantidad, decimal Total);</span><span class="ctx">\ No newline at end of file</span><span class="add">+public sealed record VentaEnVivo(int Numero, string Producto, int Cantidad, decimal Total);</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Un IObserver&amp;lt;T&amp;gt; escrito a mano: los tres mensajes que puede recibir un receptor.&lt;/summary&gt;</span><span class="add">+public sealed class ObservadorVentasGrandes : IObserver&lt;VentaEnVivo&gt;</span><span class="add">+{</span><span class="add">+    public void OnNext(VentaEnVivo v) =&gt; Ui.Hormona($&quot;Venta grande #{v.Numero}: {v.Cantidad} × {v.Producto} = {Ui.Dinero(v.Total)}&quot;);</span><span class="add">+    public void OnError(Exception error) =&gt; Ui.Mal($&quot;El flujo falló: {error.Message}&quot;);</span><span class="add">+    public void OnCompleted() =&gt; Ui.Info(&quot;Observador de ventas grandes: fin del flujo.&quot;);</span><span class="add">+}</span><span class="ctx">\ No newline at end of file</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla R</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Observable.Return(new VentaEnVivo(1, &quot;Óleo Atardecer en los Andes&quot;, 1, 2299.99m)).Subscribe(new ObservadorVentasGrandes());
+Observable.Throw&lt;VentaEnVivo&gt;(new InvalidOperationException(&quot;se cortó la conexión&quot;)).Subscribe(new ObservadorVentasGrandes());</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Venta grande #1: 1 × Óleo Atardecer en los Andes = $2,299.99
+   Observador de ventas grandes: fin del flujo.
+   ✗ El flujo falló: se cortó la conexión</pre></div><h3>Por qué así</h3><ul><li><code>IObserver&lt;T&gt;</code> tiene tres métodos: <code>OnNext</code> (un valor), <code>OnError</code> (el flujo falló y termina), <code>OnCompleted</code> (el flujo terminó bien).</li><li>El laboratorio lo prueba con un flujo de un valor (<code>Return</code>) y con uno que falla (<code>Throw</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ObservadorVentasGrandes, un IObserver escrito a mano&quot;</b></pre><p class='commit'>Commit de referencia: 56b1a83. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">El número del registro</div><h2>E09_Reactiva nace con su número</h2></div></div>
+<p class="analogia">La escena 9 empieza por su número.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -11,4 +11,9 @@ public sealed class ObservadorVentasGrandes : IObserver&lt;VentaEnVivo&gt;</span><span class="ctx">     public void OnNext(VentaEnVivo v) =&gt; Ui.Hormona($&quot;Venta grande #{v.Numero}: {v.Cantidad} × {v.Producto} = {Ui.Dinero(v.Total)}&quot;);</span><span class="ctx">     public void OnError(Exception error) =&gt; Ui.Mal($&quot;El flujo falló: {error.Message}&quot;);</span><span class="ctx">     public void OnCompleted() =&gt; Ui.Info(&quot;Observador de ventas grandes: fin del flujo.&quot;);</span><span class="del">-}</span><span class="ctx">\ No newline at end of file</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class E09_Reactiva</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 9;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E09_Reactiva();
+Ui.Info($&quot;Escena número {escena.Numero}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Escena número 9</pre></div><h3>Por qué así</h3><ul><li>El arranque de siempre, desde el laboratorio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E09_Reactiva nace con su número&quot;</b></pre><p class='commit'>Commit de referencia: f4cc9eb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">El nombre del estudio</div><h2>E09_Reactiva sabe su título</h2></div></div>
+<p class="analogia">Programación reactiva con Rx.NET.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -16,4 +16,5 @@ public sealed class ObservadorVentasGrandes : IObserver&lt;VentaEnVivo&gt;</span><span class="ctx"> public sealed class E09_Reactiva</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 9;</span><span class="add">+    public string Titulo =&gt; &quot;Programación reactiva con Rx.NET&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E09_Reactiva();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   9. Programación reactiva con Rx.NET</pre></div><h3>Por qué así</h3><ul><li>Reactiva: el código <b>reacciona</b> a lo que llega.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E09_Reactiva sabe su título&quot;</b></pre><p class='commit'>Commit de referencia: 3e76150. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">La idea y la imagen</div><h2>E09_Reactiva dice su idea y su analogía</h2></div></div>
+<p class="analogia">Un receptor que no responde a cada molécula sino a la concentración en el tiempo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -17,4 +17,6 @@ public sealed class E09_Reactiva</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 9;</span><span class="ctx">     public string Titulo =&gt; &quot;Programación reactiva con Rx.NET&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E09_Reactiva();
+Ui.Concepto(escena.Idea, escena.Analogia);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).</pre></div><h3>Por qué así</h3><ul><li>La escena 8 reaccionaba a <b>cada</b> hormona; Rx reacciona a <b>patrones</b> en el tiempo: ventanas, pausas, acumulados.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E09_Reactiva dice su idea y su analogía&quot;</b></pre><p class='commit'>Commit de referencia: d232426. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">La pregunta</div><h2>E09_Reactiva trae su pregunta de entrevista</h2></div></div>
+<p class="analogia">¿IEnumerable o IObservable?</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -19,4 +19,8 @@ public sealed class E09_Reactiva</span><span class="ctx">     public string Titulo =&gt; &quot;Programación reactiva con Rx.NET&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.&quot;;</span><span class="ctx">     public string Analogia =&gt; &quot;Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?&quot;,</span><span class="add">+        &quot;IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). &quot;</span><span class="add">+        + &quot;Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.&quot;);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E09_Reactiva();
+var (pregunta, respuesta) = escena.Entrevista;
+Ui.Entrevista(pregunta, respuesta);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li><b>Pull</b>: <code>foreach</code> pide el siguiente. <b>Push</b>: el flujo avisa cuando hay uno.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E09_Reactiva trae su pregunta de entrevista&quot;</b></pre><p class='commit'>Commit de referencia: 1414b6b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">El registro en marcha</div><h2>E09_Reactiva es una IEscena y aparece en el menú</h2></div></div>
+<p class="analogia">Con «: IEscena», la escena 9 entra al menú.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -13,7 +13,7 @@ public sealed class ObservadorVentasGrandes : IObserver&lt;VentaEnVivo&gt;</span><span class="ctx">     public void OnCompleted() =&gt; Ui.Info(&quot;Observador de ventas grandes: fin del flujo.&quot;);</span><span class="ctx"> }</span><span class="ctx"> </span><span class="del">-public sealed class E09_Reactiva</span><span class="add">+public sealed class E09_Reactiva : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 9;</span><span class="ctx">     public string Titulo =&gt; &quot;Programación reactiva con Rx.NET&quot;;</span><span class="hunk">@@ -23,4 +23,6 @@ public sealed class E09_Reactiva</span><span class="ctx">         &quot;¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?&quot;,</span><span class="ctx">         &quot;IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). &quot;</span><span class="ctx">         + &quot;Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).
+
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li>Desde aquí: <code>dotnet run -- --escena 9</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E09_Reactiva es una IEscena y aparece en el menú&quot;</b></pre><p class='commit'>Commit de referencia: 80865ee. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">El latido</div><h2>un flujo que late cada 100 ms</h2></div></div>
+<p class="analogia">Un corazón late cada tanto, solo. Observable.Interval emite un número cada 100 ms.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -1,4 +1,6 @@</span><span class="ctx"> // Escenas/E09_Reactiva.cs · escena 9: los eventos como un flujo en el tiempo, con Rx.NET.</span><span class="add">+using System.Reactive.Linq;              // Observable.Interval, Where, Select, Buffer, Scan, Throttle…</span><span class="add">+using Musa.Demo.Datos;                   // ILectorCatalogo</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="hunk">@@ -13,7 +15,7 @@ public sealed class ObservadorVentasGrandes : IObserver&lt;VentaEnVivo&gt;</span><span class="ctx">     public void OnCompleted() =&gt; Ui.Info(&quot;Observador de ventas grandes: fin del flujo.&quot;);</span><span class="ctx"> }</span><span class="ctx"> </span><span class="del">-public sealed class E09_Reactiva : IEscena</span><span class="add">+public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 9;</span><span class="ctx">     public string Titulo =&gt; &quot;Programación reactiva con Rx.NET&quot;;</span><span class="hunk">@@ -24,5 +26,14 @@ public sealed class E09_Reactiva : IEscena</span><span class="ctx">         &quot;IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). &quot;</span><span class="ctx">         + &quot;Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        var productos = (await catalogo.ProductosAsync(ct)).Where(p =&gt; p.ProductoId &lt; 40).ToArray();</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Flujo de ventas en vivo: una venta cada 100 ms&quot;);</span><span class="add">+        // Interval: un flujo que emite 0, 1, 2… cada 100 ms. Take(15): se corta en 15 (si no, sería infinito).</span><span class="add">+        var ventas = Observable.Interval(TimeSpan.FromMilliseconds(100))</span><span class="add">+            .Take(15);</span><span class="add">+        await ventas.ForEachAsync(i =&gt; Ui.Info($&quot;tic {i}&quot;), ct);</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).
+
+▸ Flujo de ventas en vivo: una venta cada 100 ms
+   tic 0
+   tic 1
+   tic 2
+   tic 3
+   tic 4
+   tic 5
+   tic 6
+   tic 7
+   tic 8
+   tic 9
+   tic 10
+   tic 11
+   tic 12
+   tic 13
+   tic 14
+
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li><code>Observable.Interval</code> emite 0, 1, 2… cada 100 ms, para siempre: <code>Take(15)</code> lo corta.</li><li><code>ForEachAsync</code> recorre el flujo y devuelve una <code>Task</code> que termina con él: se puede esperar con <code>await</code>. Es provisional: el paso 11 lo reemplaza.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: un flujo que late cada 100 ms&quot;</b></pre><p class='commit'>Commit de referencia: 8bdcd6b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">El pulso con contenido</div><h2>cada tic se convierte en una venta</h2></div></div>
+<p class="analogia">Cada latido lleva sangre. Cada tic se convierte en una venta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -33,7 +33,14 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Ui.Paso(&quot;Flujo de ventas en vivo: una venta cada 100 ms&quot;);</span><span class="ctx">         // Interval: un flujo que emite 0, 1, 2… cada 100 ms. Take(15): se corta en 15 (si no, sería infinito).</span><span class="ctx">         var ventas = Observable.Interval(TimeSpan.FromMilliseconds(100))</span><span class="del">-            .Take(15);</span><span class="del">-        await ventas.ForEachAsync(i =&gt; Ui.Info($&quot;tic {i}&quot;), ct);</span><span class="add">+            .Take(15)</span><span class="add">+            // Cada tic se convierte en una venta: un producto que rota (×7 para que no salgan en orden) y 1 a 3 unidades.</span><span class="add">+            .Select(i =&gt;</span><span class="add">+            {</span><span class="add">+                var p = productos[(int)(i * 7 % productos.Length)];</span><span class="add">+                var cantidad = 1 + (int)(i % 3);</span><span class="add">+                return new VentaEnVivo((int)i + 1, p.NombreProducto, cantidad, p.Precio * cantidad);</span><span class="add">+            });</span><span class="add">+        await ventas.ForEachAsync(v =&gt; Ui.Info($&quot;#{v.Numero} {v.Producto} × {v.Cantidad} = {Ui.Dinero(v.Total)}&quot;), ct);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).
+
+▸ Flujo de ventas en vivo: una venta cada 100 ms
+   #1 Óleo Atardecer en los Andes × 1 = $2,299.99
+   #2 Bloc de Acuarela 300 g A4 × 2 = $45.98
+   #3 Acrílico Ritmo Urbano × 3 = $1,799.97
+   #4 Modos de Ver - John Berger × 1 = $24.99
+   #5 Piedra Pachamama × 2 = $499.98
+   #6 Ilustración Ciudad Neón × 3 = $269.97
+   #7 Óleos Profesionales 6 Colores × 1 = $14.99
+   #8 Acuarela Puerto de Valparaíso × 2 = $779.98
+   #9 Vasija Ceremonial de Gres × 3 = $2,699.97
+   #10 Resina Bailarina × 1 = $89.99
+   #11 Xilografía Selva × 2 = $279.98
+   #12 Fotografía Salar de Uyuni × 3 = $1,799.97
+   #13 Óleo Atardecer en los Andes × 1 = $2,299.99
+   #14 Bloc de Acuarela 300 g A4 × 2 = $45.98
+   #15 Acrílico Ritmo Urbano × 3 = $1,799.97
+
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li><code>Select</code> transforma cada valor que pasa, igual que en LINQ, pero a medida que llega.</li><li><code>i * 7 % productos.Length</code>: recorre los productos saltando de a 7, para que no salgan en orden.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: cada tic se convierte en una venta&quot;</b></pre><p class='commit'>Commit de referencia: 834dd66. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Un solo corazón para todos</div><h2>un flujo compartido con Publish y el total acumulado con Scan</h2></div></div>
+<p class="analogia">Todos los órganos reciben la misma sangre. Publish comparte un flujo entre varios suscriptores; Scan acumula.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -1,5 +1,6 @@</span><span class="ctx"> // Escenas/E09_Reactiva.cs · escena 9: los eventos como un flujo en el tiempo, con Rx.NET.</span><span class="ctx"> using System.Reactive.Linq;              // Observable.Interval, Where, Select, Buffer, Scan, Throttle…</span><span class="add">+using System.Reactive.Threading.Tasks;   // ToTask: de un IObservable a una Task que se puede esperar</span><span class="ctx"> using Musa.Demo.Datos;                   // ILectorCatalogo</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="hunk">@@ -40,7 +41,14 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">                 var p = productos[(int)(i * 7 % productos.Length)];</span><span class="ctx">                 var cantidad = 1 + (int)(i % 3);</span><span class="ctx">                 return new VentaEnVivo((int)i + 1, p.NombreProducto, cantidad, p.Precio * cantidad);</span><span class="del">-            });</span><span class="del">-        await ventas.ForEachAsync(v =&gt; Ui.Info($&quot;#{v.Numero} {v.Producto} × {v.Cantidad} = {Ui.Dinero(v.Total)}&quot;), ct);</span><span class="add">+            })</span><span class="add">+            .Publish(); // un solo flujo compartido por varios suscriptores</span><span class="add">+</span><span class="add">+        // Scan: como Aggregate, pero emite el acumulado después de CADA venta. LastOrDefaultAsync: solo el último.</span><span class="add">+        var acumulado = ventas.Scan(0m, (suma, v) =&gt; suma + v.Total).LastOrDefaultAsync().ToTask(ct);</span><span class="add">+</span><span class="add">+        // Connect: recién ahora arranca el flujo compartido; al salir del using, se desconecta.</span><span class="add">+        using (ventas.Connect())</span><span class="add">+            Ui.Ok($&quot;Total acumulado (Scan): {Ui.Dinero(await acumulado)}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).
+
+▸ Flujo de ventas en vivo: una venta cada 100 ms
+   ✓ Total acumulado (Scan): $14,751.70
+
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li>Sin <code>Publish</code>, cada suscriptor arrancaría <b>su propio</b> <code>Interval</code> (un flujo «frío»). Con <code>Publish</code> hay uno solo, «caliente», que arranca con <code>Connect()</code>.</li><li><code>Scan</code> es como <code>Aggregate</code>, pero emite el acumulado en cada venta; <code>LastOrDefaultAsync</code> se queda con el último y <code>ToTask</code> lo vuelve esperable.</li><li>Se suscribe <b>antes</b> de conectar: lo que pase antes de suscribirse, en un flujo caliente, se pierde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: un flujo compartido con Publish y el total acumulado con Scan&quot;</b></pre><p class='commit'>Commit de referencia: 2a75540. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">El umbral</div><h2>las ventas grandes van al observador escrito a mano</h2></div></div>
+<p class="analogia">Algunas células responden solo por encima de un umbral. Solo las ventas de $1,000 o más llegan al observador.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -44,6 +44,8 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">             })</span><span class="ctx">             .Publish(); // un solo flujo compartido por varios suscriptores</span><span class="ctx"> </span><span class="add">+        // Where sobre un flujo, como en LINQ; Subscribe con un IObserver escrito a mano.</span><span class="add">+        using var grandes = ventas.Where(v =&gt; v.Total &gt;= 1000m).Subscribe(new ObservadorVentasGrandes());</span><span class="ctx">         // Scan: como Aggregate, pero emite el acumulado después de CADA venta. LastOrDefaultAsync: solo el último.</span><span class="ctx">         var acumulado = ventas.Scan(0m, (suma, v) =&gt; suma + v.Total).LastOrDefaultAsync().ToTask(ct);</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).
+
+▸ Flujo de ventas en vivo: una venta cada 100 ms
+   ⚡ Venta grande #1: 1 × Óleo Atardecer en los Andes = $2,299.99
+   ⚡ Venta grande #3: 3 × Acrílico Ritmo Urbano = $1,799.97
+   ⚡ Venta grande #9: 3 × Vasija Ceremonial de Gres = $2,699.97
+   ⚡ Venta grande #12: 3 × Fotografía Salar de Uyuni = $1,799.97
+   ⚡ Venta grande #13: 1 × Óleo Atardecer en los Andes = $2,299.99
+   ⚡ Venta grande #15: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Observador de ventas grandes: fin del flujo.
+   ✓ Total acumulado (Scan): $14,751.70
+
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li><code>using var grandes = …Subscribe(…)</code>: una suscripción es <code>IDisposable</code>; al liberarla, se deja de escuchar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: las ventas grandes van al observador escrito a mano&quot;</b></pre><p class='commit'>Commit de referencia: 5b23e34. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">El ritmo por ventanas</div><h2>las ventas en ventanas de medio segundo con Buffer</h2></div></div>
+<p class="analogia">Un médico no mira cada latido: cuenta latidos por minuto. Buffer junta las ventas de cada medio segundo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -46,6 +46,9 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> </span><span class="ctx">         // Where sobre un flujo, como en LINQ; Subscribe con un IObserver escrito a mano.</span><span class="ctx">         using var grandes = ventas.Where(v =&gt; v.Total &gt;= 1000m).Subscribe(new ObservadorVentasGrandes());</span><span class="add">+        // Buffer(500 ms): junta lo que llegó en cada medio segundo en una lista. Operadores con TIEMPO: lo que LINQ no tiene.</span><span class="add">+        using var ventanas = ventas.Buffer(TimeSpan.FromMilliseconds(500))</span><span class="add">+            .Subscribe(lote =&gt; Ui.Info($&quot;Ventana de 0.5 s: {lote.Count} ventas, {Ui.Dinero(lote.Sum(v =&gt; v.Total))}&quot;));</span><span class="ctx">         // Scan: como Aggregate, pero emite el acumulado después de CADA venta. LastOrDefaultAsync: solo el último.</span><span class="ctx">         var acumulado = ventas.Scan(0m, (suma, v) =&gt; suma + v.Total).LastOrDefaultAsync().ToTask(ct);</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).
+
+▸ Flujo de ventas en vivo: una venta cada 100 ms
+   ⚡ Venta grande #1: 1 × Óleo Atardecer en los Andes = $2,299.99
+   ⚡ Venta grande #3: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Ventana de 0.5 s: 4 ventas, $4,170.93
+   ⚡ Venta grande #9: 3 × Vasija Ceremonial de Gres = $2,699.97
+   Ventana de 0.5 s: 5 ventas, $4,264.89
+   ⚡ Venta grande #12: 3 × Fotografía Salar de Uyuni = $1,799.97
+   ⚡ Venta grande #13: 1 × Óleo Atardecer en los Andes = $2,299.99
+   Ventana de 0.5 s: 5 ventas, $4,515.91
+   ⚡ Venta grande #15: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Observador de ventas grandes: fin del flujo.
+   Ventana de 0.5 s: 1 ventas, $1,799.97
+   ✓ Total acumulado (Scan): $14,751.70
+
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li><code>Buffer(TimeSpan)</code> emite una lista con lo que llegó en cada intervalo. Si no llegó nada, emite una lista vacía.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: las ventas en ventanas de medio segundo con Buffer&quot;</b></pre><p class='commit'>Commit de referencia: ee4c721. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Sin ventanas vacías</div><h2>las ventanas vacías no se muestran</h2></div></div>
+<p class="analogia">Un minuto sin latidos no se anota como un minuto normal.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -48,6 +48,7 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         using var grandes = ventas.Where(v =&gt; v.Total &gt;= 1000m).Subscribe(new ObservadorVentasGrandes());</span><span class="ctx">         // Buffer(500 ms): junta lo que llegó en cada medio segundo en una lista. Operadores con TIEMPO: lo que LINQ no tiene.</span><span class="ctx">         using var ventanas = ventas.Buffer(TimeSpan.FromMilliseconds(500))</span><span class="add">+            .Where(lote =&gt; lote.Count &gt; 0)</span><span class="ctx">             .Subscribe(lote =&gt; Ui.Info($&quot;Ventana de 0.5 s: {lote.Count} ventas, {Ui.Dinero(lote.Sum(v =&gt; v.Total))}&quot;));</span><span class="ctx">         // Scan: como Aggregate, pero emite el acumulado después de CADA venta. LastOrDefaultAsync: solo el último.</span><span class="ctx">         var acumulado = ventas.Scan(0m, (suma, v) =&gt; suma + v.Total).LastOrDefaultAsync().ToTask(ct);</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).
+
+▸ Flujo de ventas en vivo: una venta cada 100 ms
+   ⚡ Venta grande #1: 1 × Óleo Atardecer en los Andes = $2,299.99
+   ⚡ Venta grande #3: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Ventana de 0.5 s: 4 ventas, $4,170.93
+   ⚡ Venta grande #9: 3 × Vasija Ceremonial de Gres = $2,699.97
+   Ventana de 0.5 s: 5 ventas, $4,264.89
+   ⚡ Venta grande #12: 3 × Fotografía Salar de Uyuni = $1,799.97
+   ⚡ Venta grande #13: 1 × Óleo Atardecer en los Andes = $2,299.99
+   Ventana de 0.5 s: 5 ventas, $4,515.91
+   ⚡ Venta grande #15: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Observador de ventas grandes: fin del flujo.
+   Ventana de 0.5 s: 1 ventas, $1,799.97
+   ✓ Total acumulado (Scan): $14,751.70
+
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li>En esta corrida la salida es igual a la del paso 13: no hubo ninguna ventana vacía. Con otro ritmo de ventas (o si el flujo terminara justo después de cerrar una ventana) aparecería «Ventana de 0.5 s: 0 ventas, $0.00»; este filtro lo evita.</li><li>Un filtro que hoy no cambia la salida protege un caso que existe: es una decisión, no un adorno.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: las ventanas vacías no se muestran&quot;</b></pre><p class='commit'>Commit de referencia: 0e0feef. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Las teclas</div><h2>un Subject recibe lo que teclea el cliente</h2></div></div>
+<p class="analogia">Ahora otro ritmo: el de alguien escribiendo. Un Subject recibe cada tecla.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -1,5 +1,6 @@</span><span class="ctx"> // Escenas/E09_Reactiva.cs · escena 9: los eventos como un flujo en el tiempo, con Rx.NET.</span><span class="ctx"> using System.Reactive.Linq;              // Observable.Interval, Where, Select, Buffer, Scan, Throttle…</span><span class="add">+using System.Reactive.Subjects;          // Subject&lt;T&gt;: un flujo al que se le empujan valores a mano</span><span class="ctx"> using System.Reactive.Threading.Tasks;   // ToTask: de un IObservable a una Task que se puede esperar</span><span class="ctx"> using Musa.Demo.Datos;                   // ILectorCatalogo</span><span class="ctx"> </span><span class="hunk">@@ -56,5 +57,21 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         // Connect: recién ahora arranca el flujo compartido; al salir del using, se desconecta.</span><span class="ctx">         using (ventas.Connect())</span><span class="ctx">             Ui.Ok($&quot;Total acumulado (Scan): {Ui.Dinero(await acumulado)}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Buscador del catálogo: el cliente escribe rápido; buscamos solo cuando hace una pausa&quot;);</span><span class="add">+        var teclas = new Subject&lt;string&gt;();</span><span class="add">+</span><span class="add">+        // Lo que teclea el cliente y cuánto espera después de cada tecla.</span><span class="add">+        var escritura = new (string Texto, int PausaMs)[]</span><span class="add">+        {</span><span class="add">+            (&quot;a&quot;, 80), (&quot;ac&quot;, 80), (&quot;acu&quot;, 80), (&quot;acua&quot;, 450),</span><span class="add">+        };</span><span class="add">+        foreach (var (texto, pausa) in escritura)</span><span class="add">+        {</span><span class="add">+            Ui.Info($&quot;tecla → «{texto}»&quot;);</span><span class="add">+            teclas.OnNext(texto); // empujar un valor al flujo</span><span class="add">+            await Task.Delay(pausa, ct);</span><span class="add">+        }</span><span class="add">+        teclas.OnCompleted();</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).
+
+▸ Flujo de ventas en vivo: una venta cada 100 ms
+   ⚡ Venta grande #1: 1 × Óleo Atardecer en los Andes = $2,299.99
+   ⚡ Venta grande #3: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Ventana de 0.5 s: 4 ventas, $4,170.93
+   ⚡ Venta grande #9: 3 × Vasija Ceremonial de Gres = $2,699.97
+   Ventana de 0.5 s: 5 ventas, $4,264.89
+   ⚡ Venta grande #12: 3 × Fotografía Salar de Uyuni = $1,799.97
+   ⚡ Venta grande #13: 1 × Óleo Atardecer en los Andes = $2,299.99
+   Ventana de 0.5 s: 5 ventas, $4,515.91
+   ⚡ Venta grande #15: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Observador de ventas grandes: fin del flujo.
+   Ventana de 0.5 s: 1 ventas, $1,799.97
+   ✓ Total acumulado (Scan): $14,751.70
+
+▸ Buscador del catálogo: el cliente escribe rápido; buscamos solo cuando hace una pausa
+   tecla → «a»
+   tecla → «ac»
+   tecla → «acu»
+   tecla → «acua»
+
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li><code>Subject&lt;T&gt;</code> es observable y observador a la vez: se le empujan valores con <code>OnNext</code>.</li><li>Las pausas son reales (<code>Task.Delay</code>): el cliente teclea «acua» rápido y hace una pausa.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: un Subject recibe lo que teclea el cliente&quot;</b></pre><p class='commit'>Commit de referencia: e02d591. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Una segunda palabra</div><h2>el cliente escribe una segunda palabra</h2></div></div>
+<p class="analogia">El cliente sigue escribiendo: «vasi».</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -65,6 +65,7 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         var escritura = new (string Texto, int PausaMs)[]</span><span class="ctx">         {</span><span class="ctx">             (&quot;a&quot;, 80), (&quot;ac&quot;, 80), (&quot;acu&quot;, 80), (&quot;acua&quot;, 450),</span><span class="add">+            (&quot;v&quot;, 80), (&quot;va&quot;, 80), (&quot;vas&quot;, 80), (&quot;vasi&quot;, 450),</span><span class="ctx">         };</span><span class="ctx">         foreach (var (texto, pausa) in escritura)</span><span class="ctx">         {</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).
+
+▸ Flujo de ventas en vivo: una venta cada 100 ms
+   ⚡ Venta grande #1: 1 × Óleo Atardecer en los Andes = $2,299.99
+   ⚡ Venta grande #3: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Ventana de 0.5 s: 4 ventas, $4,170.93
+   ⚡ Venta grande #9: 3 × Vasija Ceremonial de Gres = $2,699.97
+   Ventana de 0.5 s: 5 ventas, $4,264.89
+   ⚡ Venta grande #12: 3 × Fotografía Salar de Uyuni = $1,799.97
+   ⚡ Venta grande #13: 1 × Óleo Atardecer en los Andes = $2,299.99
+   Ventana de 0.5 s: 5 ventas, $4,515.91
+   ⚡ Venta grande #15: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Observador de ventas grandes: fin del flujo.
+   Ventana de 0.5 s: 1 ventas, $1,799.97
+   ✓ Total acumulado (Scan): $14,751.70
+
+▸ Buscador del catálogo: el cliente escribe rápido; buscamos solo cuando hace una pausa
+   tecla → «a»
+   tecla → «ac»
+   tecla → «acu»
+   tecla → «acua»
+   tecla → «v»
+   tecla → «va»
+   tecla → «vas»
+   tecla → «vasi»
+
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li>Dos palabras, dos pausas largas: con <code>Throttle</code> deberían quedar dos búsquedas (paso 18).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el cliente escribe una segunda palabra&quot;</b></pre><p class='commit'>Commit de referencia: 43f5702. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Una búsqueda por tecla</div><h2>el buscador busca en cada tecla</h2></div></div>
+<p class="analogia">Sin filtro, cada tecla dispara una búsqueda: ocho consultas para dos palabras.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -60,6 +60,15 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Buscador del catálogo: el cliente escribe rápido; buscamos solo cuando hace una pausa&quot;);</span><span class="ctx">         var teclas = new Subject&lt;string&gt;();</span><span class="add">+        var busquedas = 0;</span><span class="add">+        using var buscador = teclas</span><span class="add">+            .Select(texto =&gt; (texto, resultados: productos.Where(p =&gt; p.NombreProducto.Contains(texto, StringComparison.OrdinalIgnoreCase))</span><span class="add">+                                                          .Select(p =&gt; p.NombreProducto).ToList()))</span><span class="add">+            .Subscribe(x =&gt;</span><span class="add">+            {</span><span class="add">+                busquedas++;</span><span class="add">+                Ui.Ok($&quot;Buscar «{x.texto}» → {(x.resultados.Count == 0 ? &quot;sin resultados&quot; : string.Join(&quot;, &quot;, x.resultados))}&quot;);</span><span class="add">+            });</span><span class="ctx"> </span><span class="ctx">         // Lo que teclea el cliente y cuánto espera después de cada tecla.</span><span class="ctx">         var escritura = new (string Texto, int PausaMs)[]</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).
+
+▸ Flujo de ventas en vivo: una venta cada 100 ms
+   ⚡ Venta grande #1: 1 × Óleo Atardecer en los Andes = $2,299.99
+   ⚡ Venta grande #3: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Ventana de 0.5 s: 4 ventas, $4,170.93
+   ⚡ Venta grande #9: 3 × Vasija Ceremonial de Gres = $2,699.97
+   Ventana de 0.5 s: 5 ventas, $4,264.89
+   ⚡ Venta grande #12: 3 × Fotografía Salar de Uyuni = $1,799.97
+   ⚡ Venta grande #13: 1 × Óleo Atardecer en los Andes = $2,299.99
+   Ventana de 0.5 s: 5 ventas, $4,515.91
+   ⚡ Venta grande #15: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Observador de ventas grandes: fin del flujo.
+   Ventana de 0.5 s: 1 ventas, $1,799.97
+   ✓ Total acumulado (Scan): $14,751.70
+
+▸ Buscador del catálogo: el cliente escribe rápido; buscamos solo cuando hace una pausa
+   tecla → «a»
+   ✓ Buscar «a» → Óleo Atardecer en los Andes, Acuarela Puerto de Valparaíso, Acrílico Ritmo Urbano, Resina Bailarina, Piedra Pachamama, Fotografía Salar de Uyuni, Óleos Profesionales 6 Colores, Bloc de Acuarela 300 g A4, Vasija Ceremonial de Gres, Xilografía Selva, Ilustración Ciudad Neón
+   tecla → «ac»
+   ✓ Buscar «ac» → Acuarela Puerto de Valparaíso, Acrílico Ritmo Urbano, Piedra Pachamama, Bloc de Acuarela 300 g A4, Ilustración Ciudad Neón
+   tecla → «acu»
+   ✓ Buscar «acu» → Acuarela Puerto de Valparaíso, Bloc de Acuarela 300 g A4
+   tecla → «acua»
+   ✓ Buscar «acua» → Acuarela Puerto de Valparaíso, Bloc de Acuarela 300 g A4
+   tecla → «v»
+   ✓ Buscar «v» → Acuarela Puerto de Valparaíso, Vasija Ceremonial de Gres, Modos de Ver - John Berger, Xilografía Selva
+   tecla → «va»
+   ✓ Buscar «va» → Acuarela Puerto de Valparaíso, Vasija Ceremonial de Gres, Xilografía Selva
+   tecla → «vas»
+   ✓ Buscar «vas» → Vasija Ceremonial de Gres
+   tecla → «vasi»
+   ✓ Buscar «vasi» → Vasija Ceremonial de Gres
+
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li>Contra una base real, serían ocho consultas por cada cliente que escribe. El paso 18 lo arregla.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el buscador busca en cada tecla&quot;</b></pre><p class='commit'>Commit de referencia: 86debf5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La pausa</div><h2>Throttle, buscar solo cuando el cliente hace una pausa</h2></div></div>
+<p class="analogia">Solo se responde cuando la señal se calma. Throttle deja pasar una tecla si después hubo 300 ms de silencio.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -62,6 +62,7 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         var teclas = new Subject&lt;string&gt;();</span><span class="ctx">         var busquedas = 0;</span><span class="ctx">         using var buscador = teclas</span><span class="add">+            .Throttle(TimeSpan.FromMilliseconds(300)) // solo deja pasar una tecla si después hubo 300 ms de silencio</span><span class="ctx">             .Select(texto =&gt; (texto, resultados: productos.Where(p =&gt; p.NombreProducto.Contains(texto, StringComparison.OrdinalIgnoreCase))</span><span class="ctx">                                                           .Select(p =&gt; p.NombreProducto).ToList()))</span><span class="ctx">             .Subscribe(x =&gt;</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).
+
+▸ Flujo de ventas en vivo: una venta cada 100 ms
+   ⚡ Venta grande #1: 1 × Óleo Atardecer en los Andes = $2,299.99
+   ⚡ Venta grande #3: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Ventana de 0.5 s: 4 ventas, $4,170.93
+   ⚡ Venta grande #9: 3 × Vasija Ceremonial de Gres = $2,699.97
+   Ventana de 0.5 s: 5 ventas, $4,264.89
+   ⚡ Venta grande #12: 3 × Fotografía Salar de Uyuni = $1,799.97
+   ⚡ Venta grande #13: 1 × Óleo Atardecer en los Andes = $2,299.99
+   Ventana de 0.5 s: 5 ventas, $4,515.91
+   ⚡ Venta grande #15: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Observador de ventas grandes: fin del flujo.
+   Ventana de 0.5 s: 1 ventas, $1,799.97
+   ✓ Total acumulado (Scan): $14,751.70
+
+▸ Buscador del catálogo: el cliente escribe rápido; buscamos solo cuando hace una pausa
+   tecla → «a»
+   tecla → «ac»
+   tecla → «acu»
+   tecla → «acua»
+   ✓ Buscar «acua» → Acuarela Puerto de Valparaíso, Bloc de Acuarela 300 g A4
+   tecla → «v»
+   tecla → «va»
+   tecla → «vas»
+   tecla → «vasi»
+   ✓ Buscar «vasi» → Vasija Ceremonial de Gres
+
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li><code>Throttle(300 ms)</code>: descarta cada valor que llega antes de 300 ms de silencio y deja pasar el último. En otros lenguajes se llama <i>debounce</i>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Throttle, buscar solo cuando el cliente hace una pausa&quot;</b></pre><p class='commit'>Commit de referencia: fe8b029. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Sin repetir</div><h2>DistinctUntilChanged, sin repetir la misma búsqueda</h2></div></div>
+<p class="analogia">Si la señal es la misma, no se vuelve a responder.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -63,6 +63,7 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         var busquedas = 0;</span><span class="ctx">         using var buscador = teclas</span><span class="ctx">             .Throttle(TimeSpan.FromMilliseconds(300)) // solo deja pasar una tecla si después hubo 300 ms de silencio</span><span class="add">+            .DistinctUntilChanged()                   // y solo si cambió respecto de la anterior</span><span class="ctx">             .Select(texto =&gt; (texto, resultados: productos.Where(p =&gt; p.NombreProducto.Contains(texto, StringComparison.OrdinalIgnoreCase))</span><span class="ctx">                                                           .Select(p =&gt; p.NombreProducto).ToList()))</span><span class="ctx">             .Subscribe(x =&gt;</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).
+
+▸ Flujo de ventas en vivo: una venta cada 100 ms
+   ⚡ Venta grande #1: 1 × Óleo Atardecer en los Andes = $2,299.99
+   ⚡ Venta grande #3: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Ventana de 0.5 s: 4 ventas, $4,170.93
+   ⚡ Venta grande #9: 3 × Vasija Ceremonial de Gres = $2,699.97
+   Ventana de 0.5 s: 5 ventas, $4,264.89
+   ⚡ Venta grande #12: 3 × Fotografía Salar de Uyuni = $1,799.97
+   ⚡ Venta grande #13: 1 × Óleo Atardecer en los Andes = $2,299.99
+   Ventana de 0.5 s: 5 ventas, $4,515.91
+   ⚡ Venta grande #15: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Observador de ventas grandes: fin del flujo.
+   Ventana de 0.5 s: 1 ventas, $1,799.97
+   ✓ Total acumulado (Scan): $14,751.70
+
+▸ Buscador del catálogo: el cliente escribe rápido; buscamos solo cuando hace una pausa
+   tecla → «a»
+   tecla → «ac»
+   tecla → «acu»
+   tecla → «acua»
+   ✓ Buscar «acua» → Acuarela Puerto de Valparaíso, Bloc de Acuarela 300 g A4
+   tecla → «v»
+   tecla → «va»
+   tecla → «vas»
+   tecla → «vasi»
+   ✓ Buscar «vasi» → Vasija Ceremonial de Gres
+
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li>En esta corrida no cambia nada; protege del caso «escribe, borra, vuelve a escribir lo mismo».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: DistinctUntilChanged, sin repetir la misma búsqueda&quot;</b></pre><p class='commit'>Commit de referencia: 2d05acd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">El informe del ritmo</div><h2>la escena cuenta cuántas consultas ahorró Throttle</h2></div></div>
+<p class="analogia">El informe final: cuántas teclas y cuántas búsquedas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E09_Reactiva.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E09_Reactiva.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -85,5 +85,6 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">             await Task.Delay(pausa, ct);</span><span class="ctx">         }</span><span class="ctx">         teclas.OnCompleted();</span><span class="add">+        Ui.Nota($&quot;{escritura.Length} teclas → {busquedas} búsquedas. Throttle ahorró {escritura.Length - busquedas} consultas a la base.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+  Idea:     Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.
+  Analogía: Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).
+
+▸ Flujo de ventas en vivo: una venta cada 100 ms
+   ⚡ Venta grande #1: 1 × Óleo Atardecer en los Andes = $2,299.99
+   ⚡ Venta grande #3: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Ventana de 0.5 s: 4 ventas, $4,170.93
+   ⚡ Venta grande #9: 3 × Vasija Ceremonial de Gres = $2,699.97
+   Ventana de 0.5 s: 5 ventas, $4,264.89
+   ⚡ Venta grande #12: 3 × Fotografía Salar de Uyuni = $1,799.97
+   ⚡ Venta grande #13: 1 × Óleo Atardecer en los Andes = $2,299.99
+   Ventana de 0.5 s: 5 ventas, $4,515.91
+   ⚡ Venta grande #15: 3 × Acrílico Ritmo Urbano = $1,799.97
+   Observador de ventas grandes: fin del flujo.
+   Ventana de 0.5 s: 1 ventas, $1,799.97
+   ✓ Total acumulado (Scan): $14,751.70
+
+▸ Buscador del catálogo: el cliente escribe rápido; buscamos solo cuando hace una pausa
+   tecla → «a»
+   tecla → «ac»
+   tecla → «acu»
+   tecla → «acua»
+   ✓ Buscar «acua» → Acuarela Puerto de Valparaíso, Bloc de Acuarela 300 g A4
+   tecla → «v»
+   tecla → «va»
+   tecla → «vas»
+   tecla → «vasi»
+   ✓ Buscar «vasi» → Vasija Ceremonial de Gres
+   💡 8 teclas → 2 búsquedas. Throttle ahorró 6 consultas a la base.
+
+  🎤 Entrevista: ¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?
+     Responde:  IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/13-escena-09-reactiva</code> (sin contar comentarios).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena cuenta cuántas consultas ahorró Throttle&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/27-escena-09-reactiva</b></pre><p class='commit'>Commit de referencia: b81b1b5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Un cliente que nunca hace una pausa</h3><pre class='diff'><span class='add'>(&quot;acua&quot;, 200)   // era 450
+(&quot;vasi&quot;, 200)   // era 450</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 9</b>
+   ✓ Buscar «vasi» → Vasija Ceremonial de Gres
+   💡 8 teclas → 1 búsquedas. Throttle ahorró 7 consultas a la base.</pre><p>Con pausas de 200 ms nunca hay 300 de silencio: <code>Throttle</code> solo deja pasar la última tecla cuando el flujo termina (<code>OnCompleted</code>). Una búsqueda para todo. El umbral de tiempo es una decisión de producto, no un detalle técnico.</p></div><div class='evita'><h3>Experimento 2 · Un observador a medias</h3><pre class='diff'><span class='add'>// borra OnError de ObservadorVentasGrandes</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS0535: &#x27;ObservadorVentasGrandes&#x27; no implementa el miembro de interfaz &#x27;IObserver&lt;VentaEnVivo&gt;.OnError(Exception)&#x27;</pre><p><b>CS0535</b>: un <code>IObserver&lt;T&gt;</code> debe saber recibir los tres mensajes. El que no maneja errores no es un observador completo.</p></div><h3>Operadores de esta escena</h3><table><tr><th>Operador</th><th>Qué hace</th><th>¿Existe en LINQ?</th></tr>
+<tr><td><code>Where</code>, <code>Select</code></td><td>filtrar y transformar</td><td>sí</td></tr>
+<tr><td><code>Scan</code></td><td>acumular emitiendo cada paso</td><td>parecido a <code>Aggregate</code></td></tr>
+<tr><td><code>Buffer(TimeSpan)</code></td><td>juntar lo de cada ventana de tiempo</td><td>no</td></tr>
+<tr><td><code>Throttle</code></td><td>dejar pasar solo después de un silencio</td><td>no</td></tr>
+<tr><td><code>Publish</code> / <code>Connect</code></td><td>compartir un flujo y decidir cuándo arranca</td><td>no</td></tr></table></section><section class='sec'><h2>La escena 9: flujos en el tiempo</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/13-escena-09-reactiva</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Escenas/E09_Reactiva.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E09_Reactiva.cs · escena 9: los eventos como un flujo en el tiempo, con Rx.NET.
+using System.Reactive.Linq;              // Observable.Interval, Where, Select, Buffer, Scan, Throttle…
+using System.Reactive.Subjects;          // Subject&lt;T&gt;: un flujo al que se le empujan valores a mano
+using System.Reactive.Threading.Tasks;   // ToTask: de un IObservable a una Task que se puede esperar
+using Musa.Demo.Datos;                   // ILectorCatalogo
+
+namespace Musa.Demo.Escenas;
+
+// Lo que viaja por el flujo: una venta inventada a partir de un producto real.
+public sealed record VentaEnVivo(int Numero, string Producto, int Cantidad, decimal Total);
+
+/// &lt;summary&gt;Un IObserver&amp;lt;T&amp;gt; escrito a mano: los tres mensajes que puede recibir un receptor.&lt;/summary&gt;
+public sealed class ObservadorVentasGrandes : IObserver&lt;VentaEnVivo&gt;
+{
+    public void OnNext(VentaEnVivo v) =&gt; Ui.Hormona($&quot;Venta grande #{v.Numero}: {v.Cantidad} × {v.Producto} = {Ui.Dinero(v.Total)}&quot;);
+    public void OnError(Exception error) =&gt; Ui.Mal($&quot;El flujo falló: {error.Message}&quot;);
+    public void OnCompleted() =&gt; Ui.Info(&quot;Observador de ventas grandes: fin del flujo.&quot;);
+}
+
+public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena
+{
+    public int Numero =&gt; 9;
+    public string Titulo =&gt; &quot;Programación reactiva con Rx.NET&quot;;
+    public string Idea =&gt; &quot;Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.&quot;;
+    public string Analogia =&gt; &quot;Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Diferencia entre IEnumerable&lt;T&gt; e IObservable&lt;T&gt;?&quot;,
+        &quot;IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). &quot;
+        + &quot;Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        var productos = (await catalogo.ProductosAsync(ct)).Where(p =&gt; p.ProductoId &lt; 40).ToArray();
+
+        Ui.Paso(&quot;Flujo de ventas en vivo: una venta cada 100 ms&quot;);
+        // Interval: un flujo que emite 0, 1, 2… cada 100 ms. Take(15): se corta en 15 (si no, sería infinito).
+        var ventas = Observable.Interval(TimeSpan.FromMilliseconds(100))
+            .Take(15)
+            // Cada tic se convierte en una venta: un producto que rota (×7 para que no salgan en orden) y 1 a 3 unidades.
+            .Select(i =&gt;
+            {
+                var p = productos[(int)(i * 7 % productos.Length)];
+                var cantidad = 1 + (int)(i % 3);
+                return new VentaEnVivo((int)i + 1, p.NombreProducto, cantidad, p.Precio * cantidad);
+            })
+            .Publish(); // un solo flujo compartido por varios suscriptores
+
+        // Where sobre un flujo, como en LINQ; Subscribe con un IObserver escrito a mano.
+        using var grandes = ventas.Where(v =&gt; v.Total &gt;= 1000m).Subscribe(new ObservadorVentasGrandes());
+        // Buffer(500 ms): junta lo que llegó en cada medio segundo en una lista. Operadores con TIEMPO: lo que LINQ no tiene.
+        using var ventanas = ventas.Buffer(TimeSpan.FromMilliseconds(500))
+            .Where(lote =&gt; lote.Count &gt; 0)
+            .Subscribe(lote =&gt; Ui.Info($&quot;Ventana de 0.5 s: {lote.Count} ventas, {Ui.Dinero(lote.Sum(v =&gt; v.Total))}&quot;));
+        // Scan: como Aggregate, pero emite el acumulado después de CADA venta. LastOrDefaultAsync: solo el último.
+        var acumulado = ventas.Scan(0m, (suma, v) =&gt; suma + v.Total).LastOrDefaultAsync().ToTask(ct);
+
+        // Connect: recién ahora arranca el flujo compartido; al salir del using, se desconecta.
+        using (ventas.Connect())
+            Ui.Ok($&quot;Total acumulado (Scan): {Ui.Dinero(await acumulado)}&quot;);
+
+        Ui.Paso(&quot;Buscador del catálogo: el cliente escribe rápido; buscamos solo cuando hace una pausa&quot;);
+        var teclas = new Subject&lt;string&gt;();
+        var busquedas = 0;
+        using var buscador = teclas
+            .Throttle(TimeSpan.FromMilliseconds(300)) // solo deja pasar una tecla si después hubo 300 ms de silencio
+            .DistinctUntilChanged()                   // y solo si cambió respecto de la anterior
+            .Select(texto =&gt; (texto, resultados: productos.Where(p =&gt; p.NombreProducto.Contains(texto, StringComparison.OrdinalIgnoreCase))
+                                                          .Select(p =&gt; p.NombreProducto).ToList()))
+            .Subscribe(x =&gt;
+            {
+                busquedas++;
+                Ui.Ok($&quot;Buscar «{x.texto}» → {(x.resultados.Count == 0 ? &quot;sin resultados&quot; : string.Join(&quot;, &quot;, x.resultados))}&quot;);
+            });
+
+        // Lo que teclea el cliente y cuánto espera después de cada tecla.
+        var escritura = new (string Texto, int PausaMs)[]
+        {
+            (&quot;a&quot;, 80), (&quot;ac&quot;, 80), (&quot;acu&quot;, 80), (&quot;acua&quot;, 450),
+            (&quot;v&quot;, 80), (&quot;va&quot;, 80), (&quot;vas&quot;, 80), (&quot;vasi&quot;, 450),
+        };
+        foreach (var (texto, pausa) in escritura)
+        {
+            Ui.Info($&quot;tecla → «{texto}»&quot;);
+            teclas.OnNext(texto); // empujar un valor al flujo
+            await Task.Delay(pausa, ct);
+        }
+        teclas.OnCompleted();
+        Ui.Nota($&quot;{escritura.Length} teclas → {busquedas} búsquedas. Throttle ahorró {escritura.Length - busquedas} consultas a la base.&quot;);
+    }
+}
+</span></pre><h3>src/Musa.Demo/Musa.Demo.csproj</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>﻿&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
+
+  &lt;PropertyGroup&gt;
+    &lt;!-- Exe: genera un programa que se ejecuta (no una biblioteca para otros proyectos). --&gt;
+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;
+    &lt;!-- La versión de .NET con la que se compila y se ejecuta. --&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;!-- Usings implícitos: System, System.Linq, System.Threading.Tasks… sin escribirlos en cada archivo. --&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;!-- El compilador avisa cuando algo podría ser null: string nunca es null, string? sí puede serlo. --&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;!-- Namespace raíz. Ya era el valor por defecto (el nombre del proyecto); explícito, sobrevive a un renombre. --&gt;
+    &lt;RootNamespace&gt;Musa.Demo&lt;/RootNamespace&gt;
+  &lt;/PropertyGroup&gt;
+
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include=&quot;Microsoft.Extensions.DependencyInjection&quot; Version=&quot;10.0.0&quot; /&gt;
+    &lt;PackageReference Include=&quot;Microsoft.Data.SqlClient&quot; Version=&quot;6.1.8&quot; /&gt;
+    &lt;PackageReference Include=&quot;System.Reactive&quot; Version=&quot;6.0.1&quot; /&gt;
+  &lt;/ItemGroup&gt;
+
+&lt;/Project&gt;
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente, <code>feature/14-escena-10-acoplamiento</code>, muestra bajo acoplamiento y alta cohesión: Lealtad, registrada desde la parte 4 pero sin suscribir, llega con una línea.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/13-escena-09-reactiva</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 9</code></td><td>Correr la escena 9.</td></tr><tr><td><code>dotnet add src/Musa.Demo package System.Reactive --version 6.0.1</code></td><td>El paquete de Rx.NET.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
