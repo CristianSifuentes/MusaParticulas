@@ -13,6 +13,9 @@ public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList<(i
 // El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.
 public interface IBusDeEventos
 {
+    // Suscribir<T>: «avísame cuando circule una hormona de tipo T». El receptor es un nombre (para los errores);
+    // el manejador, una función que recibe el evento y un token y devuelve Task.
+    void Suscribir<T>(string receptor, Func<T, CancellationToken, Task> manejador);
     // ValueTask: como Task, pero sin crear un objeto cuando la operación termina al instante (casi siempre).
     // where T : notnull → no se publica un null: una hormona siempre es algo.
     ValueTask PublicarAsync<T>(T evento, CancellationToken ct = default) where T : notnull;
@@ -27,6 +30,19 @@ public sealed class BusEnMemoria : IBusDeEventos
     // Channel<object>: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).
     // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.
     private readonly Channel<object> _cola = Channel.CreateUnbounded<object>(new UnboundedChannelOptions { SingleReader = true });
+    // Cada receptor: su nombre, el tipo de hormona que escucha y una función que recibe object.
+    // Una lista de tuplas con nombre; [] = lista vacía.
+    private readonly List<(string Receptor, Type Tipo, Func<object, CancellationToken, Task> Manejar)> _receptores = [];
+    // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.
+    private readonly Lock _candado = new();
+
+    public void Suscribir<T>(string receptor, Func<T, CancellationToken, Task> manejador)
+    {
+        // El bus guarda receptores de muchos tipos en UNA lista, así que envuelve el manejador:
+        // la lambda recibe object y lo convierte a T con (T)evento antes de llamarlo.
+        lock (_candado)
+            _receptores.Add((receptor, typeof(T), (evento, ct) => manejador((T)evento, ct)));
+    }
 
     // Publicar = dejar la hormona en la sangre. WriteAsync en un canal sin límite termina al instante.
     public ValueTask PublicarAsync<T>(T evento, CancellationToken ct = default) where T : notnull
