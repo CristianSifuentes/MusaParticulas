@@ -43,6 +43,7 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
         Ui.Info($"Mismo resultado: {secuencial == paralelo} · {(double)tSecuencial / Math.Max(1, tParalelo):0.0}× más rápido");
 
         Ui.Paso("Errores comunes");
+        Ui.Mal("Parallel.ForEach(pedidos, async p => await …)   // async void encubierto: no espera nada");
     }
 
     // El trabajo de CPU de UNA línea. static: no usa nada de la instancia, así que cualquier hilo la puede llamar.
