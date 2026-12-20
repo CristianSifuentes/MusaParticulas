@@ -22,6 +22,7 @@ public sealed class E04_Solid : IEscena
         Ui.Info("CalculadoraDescuentos→ cambia cómo se ELIGE la regla");
         Ui.Info("DescuentoPremium     → cambia el % Premium");
         Ui.Info("PedidosEnMemoria     → cambia dónde se guarda");
+        Ui.Info("ServicioPedidos      → cambia el flujo del caso de uso");
         return Task.CompletedTask;
     }
 }
