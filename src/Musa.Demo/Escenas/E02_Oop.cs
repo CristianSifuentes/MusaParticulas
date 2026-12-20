@@ -4,7 +4,7 @@ using Musa.Demo.Dominio; // Pedido, Notificador, CalculadoraDescuentos
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E02_Oop(ILectorCatalogo catalogo) : IEscena
+public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable<Notificador> canales) : IEscena
 {
     public int Numero => 2;
     public string Titulo => "OOP: encapsulamiento, abstracción, herencia, polimorfismo";
@@ -29,5 +29,9 @@ public sealed class E02_Oop(ILectorCatalogo catalogo) : IEscena
 
         Ui.Paso("Abstracción: quien lee el catálogo solo ve ILectorCatalogo");
         Ui.Info($"Origen real ahora mismo: {catalogo.Origen}");
+
+        Ui.Paso("Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador");
+        foreach (var c in canales)
+            Ui.Info($"{c.GetType().Name,-20}");
     }
 }
