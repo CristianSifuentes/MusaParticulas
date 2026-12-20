@@ -45,5 +45,6 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo, CotizadorEnvio cot
                 Ui.Info($"{cargo,-42} {Ui.Dinero(monto),10}");
             Ui.Ok($"{"Total del envío",-42} {Ui.Dinero(lineas.Sum(l => l.Monto)),10}");
         }
+        Ui.Nota("¿Promo de envío gratis en diciembre? Otra pieza ICargoEnvio con monto negativo; nada más cambia.");
     }
 }
