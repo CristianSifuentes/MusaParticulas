@@ -26,8 +26,7 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
         Ui.Paso($"Simulación de cierre anual: recalcular {Lineas:N0} líneas con IVA y redondeo (CPU)");
 
         var reloj = Stopwatch.StartNew();
-        var secuencial = 0m;
-        for (var i = 0; i < Lineas; i++) secuencial += CalcularLinea(i, productos);
+        var secuencial = Secuencial(productos);
         var tSecuencial = reloj.ElapsedMilliseconds;
         Ui.Info($"Secuencial (un núcleo):         {tSecuencial,6} ms · total {Ui.Dinero(secuencial)}");
     }
@@ -39,5 +38,12 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
         var cantidad = 1 + i % 3;
         var neto = Math.Round(p.Precio * cantidad * 1.16m, 2); // IVA 16 %
         return neto;
+    }
+
+    private static decimal Secuencial(Producto[] productos)
+    {
+        var total = 0m;
+        for (var i = 0; i < Lineas; i++) total += CalcularLinea(i, productos);
+        return total;
     }
 }
