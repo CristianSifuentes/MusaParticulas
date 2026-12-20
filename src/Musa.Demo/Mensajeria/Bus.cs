@@ -36,6 +36,10 @@ public sealed class BusEnMemoria : IBusDeEventos
     // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.
     private readonly Lock _candado = new();
 
+    // El corazón late desde que nace el bus: Task.Run arranca BombearAsync en otro hilo y no se espera.
+    // "_ =" descarta la Task a propósito (dice «sé que no la espero»).
+    public BusEnMemoria() => _ = Task.Run(BombearAsync);
+
     public void Suscribir<T>(string receptor, Func<T, CancellationToken, Task> manejador)
     {
         // El bus guarda receptores de muchos tipos en UNA lista, así que envuelve el manejador:
@@ -48,5 +52,18 @@ public sealed class BusEnMemoria : IBusDeEventos
     public ValueTask PublicarAsync<T>(T evento, CancellationToken ct = default) where T : notnull
     {
         return _cola.Writer.WriteAsync(evento, ct);
+    }
+
+    // El corazón: saca cada hormona de la cola, en orden, y se la entrega a cada receptor de SU tipo.
+    private async Task BombearAsync()
+    {
+        // await foreach + ReadAllAsync: espera (sin ocupar un hilo) hasta que haya una hormona, la entrega y vuelve a esperar.
+        await foreach (var evento in _cola.Reader.ReadAllAsync())
+        {
+            foreach (var (receptor, _, manejar) in _receptores.Where(r => r.Tipo == evento.GetType()))
+            {
+                await manejar(evento, CancellationToken.None);
+            }
+        }
     }
 }
