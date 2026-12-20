@@ -24,6 +24,7 @@ public sealed class E10_Acoplamiento : IEscena
             var deps = tipo.GetConstructors().Single().GetParameters().Select(p => p.ParameterType.Name).ToList();
             Ui.Info($"{tipo.Name,-16} → {(deps.Count == 0 ? "(nada)" : string.Join(", ", deps))}");
         }
+        Ui.Nota("Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.");
         return Task.CompletedTask;
     }
 }
