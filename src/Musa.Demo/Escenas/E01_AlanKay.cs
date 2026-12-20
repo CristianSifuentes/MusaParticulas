@@ -36,6 +36,10 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena
         Mostrar("Completar()", pedido.Completar());
         Mostrar("Cancelar() un pedido completado", pedido.Cancelar());
         Ui.Info($"Estado final: {pedido.Estado} · {pedido.Lineas.Count} líneas · total {Ui.Dinero(pedido.Total)}");
+
+        Ui.Paso("La membrana también protege desde el compilador");
+        // Lo que NO compila no se puede mostrar corriendo: se cuenta (y en «Rómpelo» lo pruebas tú).
+        Ui.Info("pedido.Estado = EstadoPedido.Cancelado;  → no compila (set privado)");
     }
 
     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.
