@@ -17,6 +17,18 @@ public sealed class Inventario(ILectorCatalogo catalogo)
         return _stock.GetValueOrDefault(productoId); // 0 si el producto no está
     }
 
+    // El órgano diana de PedidoEnviado: descuenta lo que salió.
+    public async Task AlEnviarseUnPedido(PedidoEnviado e, CancellationToken ct)
+    {
+        await CargarSiHaceFaltaAsync(ct);
+        foreach (var (productoId, cantidad) in e.Lineas) // deconstruir la tupla en dos variables
+        {
+            // AddOrUpdate devuelve el valor que quedó: si el producto no estaba, 0; si estaba, actual − cantidad.
+            var restante = _stock.AddOrUpdate(productoId, 0, (_, actual) => actual - cantidad);
+            Ui.Hormona($"Inventario ← PedidoEnviado #{e.PedidoId}: producto {productoId} −{cantidad} → quedan {restante}");
+        }
+    }
+
     // Carga perezosa: la primera vez que alguien pregunta, copia el stock del catálogo.
     private async Task CargarSiHaceFaltaAsync(CancellationToken ct)
     {
