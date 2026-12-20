@@ -28,6 +28,11 @@ foreach (var escena in typeof(IEscena).Assembly.GetTypes()
 await using var proveedor = servicios.BuildServiceProvider(
     new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
 
+// Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
+// y en su lugar avisamos al token para que la escena en curso termine ordenada.
+using var cancelar = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancelar.Cancel(); };
+
 Ui.Encabezado("Musa · tienda online de arte · demo de código mantenible y evolutivo");
 
 // ── 3. Correr ────────────────────────────────────────────────────────────────────────
@@ -46,7 +51,7 @@ if (args.Length == 2 && args[0] == "--escena" && int.TryParse(args[1], out var u
 }
 
 // dotnet run                → menú interactivo hasta que escribas Q
-while (true)
+while (!cancelar.IsCancellationRequested) // Ctrl+C también corta el menú
 {
     // Un scope solo para listar: las escenas se piden siempre dentro de un scope.
     using (var scope = proveedor.CreateScope())
@@ -73,6 +78,14 @@ async Task Correr(int numero)
     // Siempre el mismo orden: encabezado → idea y analogía → la escena → la pregunta de entrevista.
     Ui.Encabezado($"{escena.Numero}. {escena.Titulo}");
     Ui.Concepto(escena.Idea, escena.Analogia);
-    await escena.EjecutarAsync(CancellationToken.None); // todavía sin cancelación: llega en el paso 20
+    try
+    {
+        await escena.EjecutarAsync(cancelar.Token);
+    }
+    catch (OperationCanceledException) when (cancelar.IsCancellationRequested) // «when»: solo NUESTRA cancelación
+    {
+        Ui.Mal("Cancelado por el usuario.");
+        return; // sin pregunta de entrevista: la escena no terminó
+    }
     Ui.Entrevista(escena.Entrevista.Pregunta, escena.Entrevista.Respuesta);
 }
