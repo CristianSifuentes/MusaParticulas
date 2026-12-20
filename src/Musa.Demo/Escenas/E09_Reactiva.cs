@@ -12,3 +12,8 @@ public sealed class ObservadorVentasGrandes : IObserver<VentaEnVivo>
     public void OnError(Exception error) => Ui.Mal($"El flujo falló: {error.Message}");
     public void OnCompleted() => Ui.Info("Observador de ventas grandes: fin del flujo.");
 }
+
+public sealed class E09_Reactiva
+{
+    public int Numero => 9;
+}
