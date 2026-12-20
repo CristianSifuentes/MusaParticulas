@@ -62,5 +62,7 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena
             // Cancelar no es un error del programa: es una forma esperada de terminar.
             Ui.Ok("OperationCanceledException: se dejó de esperar y no se gastó más trabajo.");
         }
+
+        Ui.Paso("Errores comunes");
     }
 }
