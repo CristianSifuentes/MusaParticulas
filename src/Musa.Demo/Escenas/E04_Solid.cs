@@ -30,7 +30,8 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable<IReglaDescue
 
         Ui.Paso("L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal");
         var piedra = (await catalogo.ProductosAsync(ct)).First(p => p.ProductoId == 12);
-        foreach (IReglaDescuento regla in new IReglaDescuento[] { new DescuentoVip() })
+        // Dos reglas que dicen ser IReglaDescuento: una cumple el contrato y la otra no.
+        foreach (IReglaDescuento regla in new IReglaDescuento[] { new DescuentoVip(), new PromoMalHecha() })
         {
             // Un pedido nuevo por regla: cada una se prueba sobre la misma piedra de $249.99.
             var pedido = new Pedido(103, 94, 1, 1, DateTime.Now);
