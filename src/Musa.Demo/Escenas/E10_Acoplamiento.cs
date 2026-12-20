@@ -25,6 +25,8 @@ public sealed class E10_Acoplamiento : IEscena
             Ui.Info($"{tipo.Name,-16} → {(deps.Count == 0 ? "(nada)" : string.Join(", ", deps))}");
         }
         Ui.Nota("Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.");
+
+        Ui.Paso("Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos");
         return Task.CompletedTask;
     }
 }
