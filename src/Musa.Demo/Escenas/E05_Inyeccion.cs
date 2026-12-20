@@ -21,5 +21,10 @@ public sealed class E05_Inyeccion : IEscena
         "Es una 'dependencia cautiva': el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext "
         + "compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.");
 
-    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
+    // Nada que esperar en toda la escena: no es async y termina con Task.CompletedTask.
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso("Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces");
+        return Task.CompletedTask;
+    }
 }
