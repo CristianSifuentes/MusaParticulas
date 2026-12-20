@@ -39,4 +39,22 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
     // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.
     public decimal Subtotal => _lineas.Sum(l => l.Subtotal);
     public decimal Total => Subtotal - Descuento;
+
+    // Cada mensaje responde Resultado: la membrana dice «sí» o «no, porque…».
+    public Resultado AgregarLinea(Producto producto, int cantidad)
+    {
+        // Guardas: primero todo lo que hace decir «no»; así el camino feliz queda limpio abajo.
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla($"El pedido ya está {Estado}: no acepta más líneas.");
+        if (cantidad <= 0)
+            return Resultado.Falla($"Cantidad inválida ({cantidad}) para «{producto.NombreProducto}».");
+
+        // ¿Ya había una línea de ese producto? Se suma la cantidad en vez de duplicar la línea.
+        var i = _lineas.FindIndex(l => l.ProductoId == producto.ProductoId);
+        if (i >= 0)
+            _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio
+        else
+            _lineas.Add(new DetallePedido(producto.ProductoId, producto.NombreProducto, cantidad, producto.Precio)); // el precio de HOY queda congelado
+        return Resultado.Ok();
+    }
 }
