@@ -23,5 +23,6 @@ public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena
         var pedido = r.Valor!;
 
         Ui.Ok($"Pedido #{pedido.PedidoId} guardado · subtotal {Ui.Dinero(pedido.Subtotal)} − {Ui.Dinero(pedido.Descuento)} = {Ui.Dinero(pedido.Total)}");
+        Ui.Info("Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…");
     }
 }
