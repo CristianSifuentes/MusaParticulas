@@ -28,7 +28,7 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
         Ui.Paso($"Simulación de cierre anual: recalcular {Lineas:N0} líneas en {TiposDeCambio.Length} monedas con IVA y redondeo (CPU)");
 
         var reloj = Stopwatch.StartNew();
-        var secuencial = Secuencial(productos);
+        var secuencial = await Task.Run(() => Secuencial(productos), ct); // Task.Run: saca el cálculo del hilo que llama
         var tSecuencial = reloj.ElapsedMilliseconds;
         Ui.Info($"Secuencial (un núcleo):         {tSecuencial,6} ms · total {Ui.Dinero(secuencial)}");
     }
