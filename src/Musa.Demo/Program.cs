@@ -37,6 +37,7 @@ servicios.AddSingleton(TimeProvider.System);
 servicios.AddSingleton<IReglaDescuento, DescuentoRegular>();
 servicios.AddSingleton<IReglaDescuento, DescuentoPremium>();
 servicios.AddSingleton<IReglaDescuento, DescuentoCorporativo>();
+servicios.AddSingleton<IReglaDescuento, DescuentoVip>();      // abierto/cerrado: VIP = una línea más
 
 // Dos registros para el MISMO tipo: quien pida IEnumerable<Notificador> recibe los dos (en este orden).
 servicios.AddSingleton<Notificador, NotificadorEmail>();
