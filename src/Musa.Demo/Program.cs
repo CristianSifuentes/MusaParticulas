@@ -6,6 +6,7 @@ using System.Text;                              // Encoding
 using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
 using Musa.Demo;                                // Ui
 using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
+using Musa.Demo.Dominio;                        // Notificador y sus canales
 using Musa.Demo.Escenas;                        // IEscena
 using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores
 
@@ -28,6 +29,10 @@ else
 servicios.AddSingleton<IRepositorioPedidos, PedidosEnMemoria>();
 // Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.
 servicios.AddSingleton<IBusDeEventos, BusEnMemoria>();
+
+// Dos registros para el MISMO tipo: quien pida IEnumerable<Notificador> recibe los dos (en este orden).
+servicios.AddSingleton<Notificador, NotificadorEmail>();
+servicios.AddSingleton<Notificador, NotificadorWhatsApp>();
 
 // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
 // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
