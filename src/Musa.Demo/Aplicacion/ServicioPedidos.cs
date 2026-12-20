@@ -1,6 +1,7 @@
 // Aplicacion/ServicioPedidos.cs · el CASO DE USO: coordina a los órganos sin hacer el trabajo de ninguno.
 using Musa.Demo.Datos;       // los puertos: ILectorCatalogo, IRepositorioPedidos
 using Musa.Demo.Dominio;     // la célula Pedido, Resultado y las reglas de descuento
+using Musa.Demo.Mensajeria;  // IBusDeEventos y las hormonas
 
 namespace Musa.Demo.Aplicacion;
 
@@ -15,6 +16,7 @@ public sealed class ServicioPedidos(
     ILectorCatalogo catalogo,
     IRepositorioPedidos repositorio,
     CalculadoraDescuentos descuentos,
+    IBusDeEventos bus,
     TimeProvider reloj)
 {
     // Task<Resultado<Pedido>>: asíncrono (lee el catálogo) y con respuesta de negocio: el pedido, o por qué no.
@@ -49,6 +51,7 @@ public sealed class ServicioPedidos(
         if (!d.Exito) return Resultado<Pedido>.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido
 
         await repositorio.GuardarAsync(pedido, ct); // solo se guarda lo que la célula aceptó entero
+        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total), ct); // después de guardar
         return Resultado<Pedido>.Ok(pedido);
     }
 }
