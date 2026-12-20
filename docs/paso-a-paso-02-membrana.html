@@ -1,0 +1,997 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la membrana del dominio</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 2 · guía para teclear a mano</p>
+<h1>Del átomo<br>a la célula</h1>
+<p class="lead">La rama <code>feature/01-membrana-del-dominio</code> de <code>evolutivo-abstracto</code> (6 commits, 6 archivos, 286 líneas) en
+<b>20 commits</b>: el dominio de Musa, desde una respuesta de sí o no hasta una célula con membrana que se defiende sola.
+Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1</td><td>El hidrógeno</td><td><code>Resultado</code>: sí, o no y por qué</td></tr><tr><td>2</td><td>Un isótopo</td><td><code>Resultado&lt;T&gt;</code>: la respuesta con carga</td></tr><tr><td>3–5</td><td>La tabla periódica</td><td>las 7 tablas maestras como records</td></tr><tr><td>6</td><td>Los estados de la materia</td><td><code>EstadoPedido</code> y <code>DetallePedido</code></td></tr><tr><td>7–8</td><td>Membrana y citoplasma</td><td><code>Pedido</code>: identidad y estado protegido</td></tr><tr><td>9–12</td><td>Endocitosis… apoptosis</td><td>los mensajes: agregar, descontar, enviar, completar, cancelar</td></tr><tr><td>13</td><td>La señal química</td><td>el evento <code>EstadoCambiado</code></td></tr><tr><td>14–16</td><td>Las enzimas</td><td>reglas de descuento, la calculadora y VIP (abierto/cerrado)</td></tr><tr><td>17</td><td>Una mutación</td><td><code>PromoMalHecha</code>: viola Liskov</td></tr><tr><td>18–19</td><td>Moléculas compuestas</td><td>cargos de envío (composición sobre herencia)</td></tr><tr><td>20</td><td>El ADN</td><td><code>Notificador</code>: clase abstracta y Template Method</td></tr>
+<tr><td><b>=</b></td><td><b>La célula</b></td><td><b>La membrana del dominio completa</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 1</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/02-membrana-del-dominio</b>
+
+<b>$ dotnet build</b></pre>
+<p>Es el git flow de la parte 1: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio: probar cada pieza en cuanto existe</h3>
+<p>En esta parte <code>Program.cs</code> no cambia: el dominio todavía no tiene escenas que lo muestren. Para verlo funcionar, usarás una
+<b>escena de laboratorio</b>, la número 99. La reflexión del cascarón (paso 15 de la parte 1) la encuentra sola.</p>
+<p>Para que nunca entre en un commit, se excluye <b>solo en tu copia local</b>, con <code>.git/info/exclude</code> (funciona como el <code>.gitignore</code>, pero no se versiona):</p>
+<pre class="term"><b>$ echo &quot;src/Musa.Demo/Escenas/Laboratorio.cs&quot; &gt;&gt; .git/info/exclude</b></pre>
+<p>Esta es la plantilla. Créala en el paso 1. En cada paso siguiente solo reemplazas lo que está entre los comentarios de <code>EjecutarAsync</code>:</p>
+<pre class="diff"><span class="add">// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+// Es una escena más (la 99): la reflexión del cascarón la encuentra sola.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;La placa de Petri: se observa la célula fuera del cuerpo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt;
+        (&quot;¿Cómo probaste el dominio sin interfaz?&quot;, &quot;Mandándole mensajes desde una escena y leyendo sus respuestas.&quot;);
+
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        return Task.CompletedTask;
+    }
+
+    // Imprime ✓ o ✗ según lo que respondió la membrana.
+    private static void Mostrar(string mensaje, Resultado r)
+    {
+        if (r.Exito) Ui.Ok(mensaje);
+        else Ui.Mal($&quot;{mensaje} → {r.Error}&quot;);
+    }
+}
+</span></pre>
+<p>Y se corre así. En cada página se muestra solo lo que imprime el cuerpo; el encabezado, la idea y la entrevista son siempre iguales.</p>
+<pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre>
+</section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">El hidrógeno</div><h2>Resultado, la respuesta de la membrana</h2></div></div>
+<p class="analogia">El elemento más simple y el más abundante: una respuesta que solo dice sí, o no y por qué. Todo lo demás se arma con él.</p>
+<h3>Teclea</h3><pre class="term"><b>$ mkdir src/Musa.Demo/Dominio</b>
+
+<b>$ # crea src/Musa.Demo/Dominio/Resultado.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Resultado.cs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Resultado.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,14 @@</span><span class="add">+// Dominio/Resultado.cs · cómo responde una célula a un mensaje: «sí» o «no, porque…».</span><span class="add">+// Una regla de negocio que no se cumple NO es una excepción: es una respuesta normal.</span><span class="add">+// Las excepciones quedan para errores de programación (un null inesperado, un índice fuera de rango).</span><span class="add">+namespace Musa.Demo.Dominio; // la carpeta Dominio/ se refleja en el namespace</span><span class="add">+</span><span class="add">+// record struct: un valor pequeño que se copia (no se comparte), con igualdad, ToString y constructor gratis.</span><span class="add">+// readonly: nadie puede cambiar Exito ni Error después de crearlo. string?: el error puede no existir.</span><span class="add">+/// &lt;summary&gt;Respuesta de una célula a un mensaje: aceptado o rechazado por la membrana.&lt;/summary&gt;</span><span class="add">+public readonly record struct Resultado(bool Exito, string? Error)</span><span class="add">+{</span><span class="add">+    // Fábricas con nombre: se lee Resultado.Ok() o Resultado.Falla(&quot;…&quot;), no new(true, null).</span><span class="add">+    public static Resultado Ok() =&gt; new(true, null);</span><span class="add">+    public static Resultado Falla(string error) =&gt; new(false, error);</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Mostrar(&quot;Resultado.Ok()&quot;, Resultado.Ok());
+Mostrar(&quot;Resultado.Falla(…)&quot;, Resultado.Falla(&quot;No hay stock.&quot;));
+Ui.Info($&quot;Así se imprime un record struct: {Resultado.Falla(&quot;No hay stock.&quot;)}&quot;);
+Ui.Info($&quot;¿Dos Ok() son iguales? {Resultado.Ok() == Resultado.Ok()}  (igualdad por valor)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ Resultado.Ok()
+   ✗ Resultado.Falla(…) → No hay stock.
+   Así se imprime un record struct: Resultado { Exito = False, Error = No hay stock. }
+   ¿Dos Ok() son iguales? True  (igualdad por valor)</pre></div><h3>Por qué así</h3><ul><li><b>Resultado vs. excepción</b>: que falte stock no es un error del programa, es una respuesta normal del negocio. Las excepciones son caras, rompen el flujo y se pueden olvidar de atrapar; un <code>Resultado</code> se devuelve y se lee.</li><li><code>readonly record struct</code>: un valor chico que se copia, con igualdad por valor, <code>ToString</code> y constructor generados por el compilador.</li><li><code>Ok()</code> y <code>Falla(…)</code> son <b>fábricas con nombre</b>: el código que las usa se lee como una frase.</li><li>La carpeta <code>Dominio/</code> se vuelve el namespace <code>Musa.Demo.Dominio</code>: ahí vivirán todas las reglas de negocio.</li></ul><div class='ojo'><b>Ojo:</b> <b>Antes de seguir, prepara el laboratorio:</b> <code>echo "src/Musa.Demo/Escenas/Laboratorio.cs" >> .git/info/exclude</code>. Desde ahora <code>git add -A</code> nunca lo incluye: es tu mesa de pruebas personal.</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Resultado, la respuesta de la membrana&quot;</b></pre><p class='commit'>Commit de referencia: 09d520c. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Un isótopo</div><h2>Resultado&lt;T&gt;, la respuesta que trae un valor</h2></div></div>
+<p class="analogia">El mismo hidrógeno con un neutrón de más: Resultado&lt;T&gt; es la misma respuesta, pero trae carga (un valor).</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Resultado.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Resultado.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Resultado.cs</span><span class="hunk">@@ -12,3 +12,12 @@ public readonly record struct Resultado(bool Exito, string? Error)</span><span class="ctx">     public static Resultado Ok() =&gt; new(true, null);</span><span class="ctx">     public static Resultado Falla(string error) =&gt; new(false, error);</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+// La versión genérica: si sale bien, trae un valor. &lt;T&gt; es «cualquier tipo»: Resultado&lt;decimal&gt;, Resultado&lt;Pedido&gt;…</span><span class="add">+// T? : el valor falta cuando hubo error. default: el «vacío» de T (0 para números, null para objetos).</span><span class="add">+public readonly record struct Resultado&lt;T&gt;(T? Valor, string? Error)</span><span class="add">+{</span><span class="add">+    public bool Exito =&gt; Error is null; // calculada: no se guarda, se deduce del error</span><span class="add">+    public static Resultado&lt;T&gt; Ok(T valor) =&gt; new(valor, null);</span><span class="add">+    public static Resultado&lt;T&gt; Falla(string error) =&gt; new(default, error);</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var precio = Resultado&lt;decimal&gt;.Ok(1250m);
+var sinPrecio = Resultado&lt;decimal&gt;.Falla(&quot;Producto inexistente.&quot;);
+Ui.Info($&quot;{precio}  →  Exito = {precio.Exito}&quot;);
+Ui.Info($&quot;{sinPrecio}  →  Exito = {sinPrecio.Exito}, Valor = {sinPrecio.Valor} (default de decimal)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Resultado { Valor = 1250, Error = , Exito = True }  →  Exito = True
+   Resultado { Valor = 0, Error = Producto inexistente., Exito = False }  →  Exito = False, Valor = 0 (default de decimal)</pre></div><h3>Por qué así</h3><ul><li><code>&lt;T&gt;</code> es un <b>genérico</b>: el tipo se elige al usarlo (<code>Resultado&lt;decimal&gt;</code>, <code>Resultado&lt;Pedido&gt;</code>…).</li><li>Pueden convivir <code>Resultado</code> y <code>Resultado&lt;T&gt;</code> en el mismo archivo: para C# son tipos distintos.</li><li><code>Exito</code> no se guarda: se deduce de que no haya error. Así nunca pueden contradecirse.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Resultado.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Resultado&lt;T&gt;, la respuesta que trae un valor&quot;</b></pre><p class='commit'>Commit de referencia: 711cf4c. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Los primeros elementos</div><h2>Pais, Sucursal y Empleado como records</h2></div></div>
+<p class="analogia">La tabla periódica empieza a llenarse: país, sucursal y empleado. Elementos estables que no reaccionan: solo se leen.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Catalogos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Catalogos.cs | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Catalogos.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,15 @@</span><span class="add">+// Dominio/Catalogos.cs · las tablas maestras de Musa como records.</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+// Las 9 tablas de Musa. Siete son catálogos/maestros inmutables (records);</span><span class="add">+// Pedidos + DetallePedidos forman la célula viva (ver Pedido.cs).</span><span class="add">+//</span><span class="add">+// record posicional: UNA línea declara el constructor, propiedades de solo inicio (init),</span><span class="add">+// igualdad por valor, ToString legible y copias con &quot;with&quot;. sealed: nadie hereda de él.</span><span class="add">+</span><span class="add">+public sealed record Pais(int PaisId, string CodigoPais, string NombrePais, string Continente);</span><span class="add">+</span><span class="add">+// PaisId: la relación con Pais va por id, igual que la clave foránea en la tabla.</span><span class="add">+public sealed record Sucursal(int SucursalId, string NombreSucursal, string Ciudad, int PaisId);</span><span class="add">+</span><span class="add">+public sealed record Empleado(int EmpleadoId, string Nombre, string Apellido, int SucursalId, string Cargo);</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar. Puedes borrar <code>Laboratorio.cs</code> o dejarlo, git no lo ve.</p><h3>Por qué así</h3><ul><li>Un <b>record posicional</b> declara en una línea el constructor, las propiedades (<i>init</i>: se fijan al crear y no cambian), la igualdad por valor y un <code>ToString</code> legible.</li><li>Las relaciones van por id (<code>PaisId</code>), como las claves foráneas de la base de datos.</li><li><code>sealed</code>: nadie hereda de ellos. Un dato maestro no necesita variantes.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Catalogos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Pais, Sucursal y Empleado como records&quot;</b></pre><p class='commit'>Commit de referencia: 8f20bbc. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Elementos con electrones de valencia</div><h2>TipoCliente y Cliente, el primer record con cuerpo</h2></div></div>
+<p class="analogia">El cliente es el primer elemento que «reacciona»: tiene un tipo que decidirá su descuento.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Catalogos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Catalogos.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Catalogos.cs</span><span class="hunk">@@ -13,3 +13,12 @@ public sealed record Pais(int PaisId, string CodigoPais, string NombrePais, stri</span><span class="ctx"> public sealed record Sucursal(int SucursalId, string NombreSucursal, string Ciudad, int PaisId);</span><span class="ctx"> </span><span class="ctx"> public sealed record Empleado(int EmpleadoId, string Nombre, string Apellido, int SucursalId, string Cargo);</span><span class="add">+</span><span class="add">+// 1 Regular, 2 Premium, 3 Corporativo, 4 VIP: el tipo decide el descuento (ver Descuentos.cs).</span><span class="add">+public sealed record TipoCliente(int TipoClienteId, string NombreTipo);</span><span class="add">+</span><span class="add">+// Un record también puede tener cuerpo: aquí, una propiedad calculada a partir de las posicionales.</span><span class="add">+public sealed record Cliente(int ClienteId, string Nombre, string Apellido, int PaisId, int TipoClienteId)</span><span class="add">+{</span><span class="add">+    public string NombreCompleto =&gt; $&quot;{Nombre} {Apellido}&quot;;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var ana = new Cliente(2, &quot;Ana&quot;, &quot;García&quot;, PaisId: 1, TipoClienteId: 2);
+Ui.Info(ana.ToString());
+Ui.Info($&quot;NombreCompleto: {ana.NombreCompleto}&quot;);
+var casada = ana with { Apellido = &quot;López&quot; };
+Ui.Info($&quot;Con with: {casada.NombreCompleto} · la original sigue siendo {ana.NombreCompleto}&quot;);
+Ui.Info($&quot;¿Iguales por valor? {ana == new Cliente(2, &quot;Ana&quot;, &quot;García&quot;, 1, 2)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Cliente { ClienteId = 2, Nombre = Ana, Apellido = García, PaisId = 1, TipoClienteId = 2, NombreCompleto = Ana García }
+   NombreCompleto: Ana García
+   Con with: Ana López · la original sigue siendo Ana García
+   ¿Iguales por valor? True</pre></div><h3>Por qué así</h3><ul><li>Un record con llaves <code>{ … }</code> puede agregar propiedades calculadas y métodos.</li><li><code>with { Apellido = "López" }</code> crea una <b>copia</b> con un cambio: el original queda igual (míralo en el laboratorio).</li><li>Dos records con los mismos valores son <code>==</code>, aunque sean objetos distintos en memoria. Una clase común compararía referencias.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Catalogos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: TipoCliente y Cliente, el primer record con cuerpo&quot;</b></pre><p class='commit'>Commit de referencia: 1d5f800. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Los gases nobles</div><h2>Categoria y Producto, los catálogos completos</h2></div></div>
+<p class="analogia">Categoría y producto completan los catálogos: estables, completos, no reaccionan con nada.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Catalogos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Catalogos.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Catalogos.cs</span><span class="hunk">@@ -22,3 +22,9 @@ public sealed record Cliente(int ClienteId, string Nombre, string Apellido, int</span><span class="ctx"> {</span><span class="ctx">     public string NombreCompleto =&gt; $&quot;{Nombre} {Apellido}&quot;;</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+public sealed record Categoria(int CategoriaId, string NombreCategoria);</span><span class="add">+</span><span class="add">+// decimal para dinero, int para stock. Una declaración larga se puede partir después de una coma.</span><span class="add">+public sealed record Producto(int ProductoId, string CodigoProducto, string NombreProducto,</span><span class="add">+                             int CategoriaId, decimal Precio, int Stock);</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar. Puedes borrar <code>Laboratorio.cs</code> o dejarlo, git no lo ve.</p><h3>Por qué así</h3><ul><li><code>decimal</code> para el precio: es exacto en base 10. <code>double</code> no representa 0.1 exacto.</li><li>Una declaración larga se parte después de una coma. Al compilador no le importan los saltos de línea; al lector, sí.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Catalogos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Categoria y Producto, los catálogos completos&quot;</b></pre><p class='commit'>Commit de referencia: f96ee95. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Los estados de la materia</div><h2>EstadoPedido y DetallePedido</h2></div></div>
+<p class="analogia">Sólido, líquido o gas: un pedido también está en un estado, y solo en uno. Y la línea del pedido es su primera molécula.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Pedido.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,12 @@</span><span class="add">+// Dominio/Pedido.cs · la célula viva de Musa: un pedido y sus líneas (tablas Pedidos + DetallePedidos).</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+// enum: un conjunto cerrado de valores con nombre. Un pedido está en uno, y solo uno, de estos estados.</span><span class="add">+public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }</span><span class="add">+</span><span class="add">+// Subtotal es una propiedad calculada dentro del record: cantidad × precio, siempre al día.</span><span class="add">+/// &lt;summary&gt;Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).&lt;/summary&gt;</span><span class="add">+public sealed record DetallePedido(int ProductoId, string NombreProducto, int Cantidad, decimal PrecioUnitario)</span><span class="add">+{</span><span class="add">+    public decimal Subtotal =&gt; Cantidad * PrecioUnitario;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var linea = new DetallePedido(1, &quot;Óleo Atardecer&quot;, Cantidad: 2, PrecioUnitario: 1250m);
+Ui.Info($&quot;{linea.NombreProducto}: {linea.Cantidad} × {Ui.Dinero(linea.PrecioUnitario)} = {Ui.Dinero(linea.Subtotal)}&quot;);
+Ui.Info($&quot;Estados posibles: {string.Join(&quot;, &quot;, Enum.GetNames&lt;EstadoPedido&gt;())}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Óleo Atardecer: 2 × $1,250.00 = $2,500.00
+   Estados posibles: EnProceso, Enviado, Completado, Cancelado</pre></div><h3>Por qué así</h3><ul><li>Un <code>enum</code> es un conjunto cerrado de valores con nombre. Se lee <code>EstadoPedido.Enviado</code>, no el número 1.</li><li><code>DetallePedido</code> guarda <code>PrecioUnitario</code>: si mañana el óleo sube de precio, el pedido de ayer no cambia.</li><li><code>Subtotal</code> vive dentro del record porque solo depende de sus propios datos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: EstadoPedido y DetallePedido&quot;</b></pre><p class='commit'>Commit de referencia: 07f6239. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">La membrana se forma</div><h2>Pedido nace con su identidad</h2></div></div>
+<p class="analogia">Una célula empieza por su borde: qué la identifica y qué no cambia nunca.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Pedido.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -10,3 +10,20 @@ public sealed record DetallePedido(int ProductoId, string NombreProducto, int Ca</span><span class="ctx"> {</span><span class="ctx">     public decimal Subtotal =&gt; Cantidad * PrecioUnitario;</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+// Constructor primario (C# 12): los parámetros entre paréntesis existen en toda la clase.</span><span class="add">+// sealed: nadie hereda de Pedido, así la membrana no se puede saltar con una subclase.</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// La célula de Musa (Alan Kay). El estado vive detrás de la membrana:</span><span class="add">+/// nadie escribe Estado, Descuento ni las líneas directamente; solo se envían mensajes</span><span class="add">+/// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido)</span><span class="add">+{</span><span class="add">+    // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).</span><span class="add">+    public int PedidoId { get; } = pedidoId;</span><span class="add">+    public int ClienteId { get; } = clienteId;</span><span class="add">+    public int SucursalId { get; } = sucursalId;</span><span class="add">+    public int EmpleadoId { get; } = empleadoId;</span><span class="add">+    public DateTime FechaPedido { get; } = fechaPedido;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar. Puedes borrar <code>Laboratorio.cs</code> o dejarlo, git no lo ve.</p><h3>Por qué así</h3><ul><li><code>Pedido</code> es una <b>clase</b>, no un record: tiene vida (cambia de estado) y una identidad (dos pedidos con los mismos datos siguen siendo dos pedidos distintos).</li><li><b>Constructor primario</b> (C# 12): los parámetros <code>(int pedidoId, …)</code> se usan para inicializar las propiedades.</li><li><code>{ get; }</code> sin <code>set</code>: se asigna una vez, al construir, y nunca más.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Pedido nace con su identidad&quot;</b></pre><p class='commit'>Commit de referencia: 6398787. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">El citoplasma</div><h2>el estado de Pedido detrás de la membrana</h2></div></div>
+<p class="analogia">Lo de adentro: las líneas, el estado y el descuento. Se ven desde afuera, pero solo la célula los cambia.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Pedido.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -20,10 +20,23 @@ public sealed record DetallePedido(int ProductoId, string NombreProducto, int Ca</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido)</span><span class="ctx"> {</span><span class="add">+    // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).</span><span class="add">+    // [] es una colección vacía (C# 12); que es una List lo dice la declaración.</span><span class="add">+    private readonly List&lt;DetallePedido&gt; _lineas = [];</span><span class="add">+</span><span class="ctx">     // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).</span><span class="ctx">     public int PedidoId { get; } = pedidoId;</span><span class="ctx">     public int ClienteId { get; } = clienteId;</span><span class="ctx">     public int SucursalId { get; } = sucursalId;</span><span class="ctx">     public int EmpleadoId { get; } = empleadoId;</span><span class="ctx">     public DateTime FechaPedido { get; } = fechaPedido;</span><span class="add">+</span><span class="add">+    // La membrana: todos pueden LEER el estado; solo la propia célula lo cambia (private set).</span><span class="add">+    public EstadoPedido Estado { get; private set; } = EstadoPedido.EnProceso;</span><span class="add">+    public decimal Descuento { get; private set; }</span><span class="add">+    // Hacia afuera, una vista de solo lectura: quien la reciba no puede hacer .Add().</span><span class="add">+    public IReadOnlyList&lt;DetallePedido&gt; Lineas =&gt; _lineas.AsReadOnly();</span><span class="add">+    // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.</span><span class="add">+    public decimal Subtotal =&gt; _lineas.Sum(l =&gt; l.Subtotal);</span><span class="add">+    public decimal Total =&gt; Subtotal - Descuento;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);
+Ui.Info($&quot;Pedido #{pedido.PedidoId} · cliente {pedido.ClienteId} · {pedido.Estado}&quot;);
+Ui.Info($&quot;{pedido.Lineas.Count} líneas · subtotal {Ui.Dinero(pedido.Subtotal)} · total {Ui.Dinero(pedido.Total)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Pedido #101 · cliente 2 · EnProceso
+   0 líneas · subtotal $0.00 · total $0.00</pre></div><h3>Por qué así</h3><ul><li><code>{ get; private set; }</code>: <b>la membrana</b>. Todos pueden leer el estado; escribirlo, solo el código de adentro de <code>Pedido</code>.</li><li><code>_lineas</code> es privada. Hacia afuera sale <code>IReadOnlyList</code>: quien la reciba no puede agregar ni quitar (experimento 2).</li><li><code>Subtotal</code> y <code>Total</code> se calculan cada vez: no hay un número guardado que se pueda desactualizar.</li><li>El guion bajo en <code>_lineas</code> es la convención de .NET para campos privados.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el estado de Pedido detrás de la membrana&quot;</b></pre><p class='commit'>Commit de referencia: cd3edd8. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La endocitosis</div><h2>Pedido.AgregarLinea, el primer mensaje</h2></div></div>
+<p class="analogia">La célula decide qué deja entrar. AgregarLinea es la primera puerta de la membrana.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Pedido.cs | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -39,4 +39,22 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">     // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.</span><span class="ctx">     public decimal Subtotal =&gt; _lineas.Sum(l =&gt; l.Subtotal);</span><span class="ctx">     public decimal Total =&gt; Subtotal - Descuento;</span><span class="add">+</span><span class="add">+    // Cada mensaje responde Resultado: la membrana dice «sí» o «no, porque…».</span><span class="add">+    public Resultado AgregarLinea(Producto producto, int cantidad)</span><span class="add">+    {</span><span class="add">+        // Guardas: primero todo lo que hace decir «no»; así el camino feliz queda limpio abajo.</span><span class="add">+        if (Estado != EstadoPedido.EnProceso)</span><span class="add">+            return Resultado.Falla($&quot;El pedido ya está {Estado}: no acepta más líneas.&quot;);</span><span class="add">+        if (cantidad &lt;= 0)</span><span class="add">+            return Resultado.Falla($&quot;Cantidad inválida ({cantidad}) para «{producto.NombreProducto}».&quot;);</span><span class="add">+</span><span class="add">+        // ¿Ya había una línea de ese producto? Se suma la cantidad en vez de duplicar la línea.</span><span class="add">+        var i = _lineas.FindIndex(l =&gt; l.ProductoId == producto.ProductoId);</span><span class="add">+        if (i &gt;= 0)</span><span class="add">+            _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio</span><span class="add">+        else</span><span class="add">+            _lineas.Add(new DetallePedido(producto.ProductoId, producto.NombreProducto, cantidad, producto.Precio)); // el precio de HOY queda congelado</span><span class="add">+        return Resultado.Ok();</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var oleo = new Producto(1, &quot;PIN-001&quot;, &quot;Óleo Atardecer&quot;, CategoriaId: 1, Precio: 1250m, Stock: 3);
+var bloc = new Producto(22, &quot;PAP-002&quot;, &quot;Bloc de Acuarela&quot;, CategoriaId: 6, Precio: 18.50m, Stock: 40);
+var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);
+Mostrar(&quot;AgregarLinea(Óleo, 1)&quot;, pedido.AgregarLinea(oleo, 1));
+Mostrar(&quot;AgregarLinea(Bloc, -2)&quot;, pedido.AgregarLinea(bloc, -2));
+Mostrar(&quot;AgregarLinea(Bloc, 3)&quot;, pedido.AgregarLinea(bloc, 3));
+Mostrar(&quot;AgregarLinea(Bloc, 2) otra vez&quot;, pedido.AgregarLinea(bloc, 2));
+foreach (var l in pedido.Lineas) Ui.Info($&quot;{l.NombreProducto} × {l.Cantidad} = {Ui.Dinero(l.Subtotal)}&quot;);
+Ui.Info($&quot;Total {Ui.Dinero(pedido.Total)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ AgregarLinea(Óleo, 1)
+   ✗ AgregarLinea(Bloc, -2) → Cantidad inválida (-2) para «Bloc de Acuarela».
+   ✓ AgregarLinea(Bloc, 3)
+   ✓ AgregarLinea(Bloc, 2) otra vez
+   Óleo Atardecer × 1 = $1,250.00
+   Bloc de Acuarela × 5 = $92.50
+   Total $1,342.50</pre></div><h3>Por qué así</h3><ul><li><b>Guardas</b>: primero todos los «no» con <code>return Resultado.Falla(…)</code>. Lo que queda abajo es el camino feliz, sin anidar <code>if</code>.</li><li><code>FindIndex</code> busca una línea del mismo producto. Si existe, <code>with</code> crea una copia con la cantidad sumada (los records no se modifican: se reemplazan).</li><li>El precio se copia del producto <b>en este momento</b>.</li><li>Quien llama no puede saltarse estas reglas: no hay otra forma de agregar una línea.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Pedido.AgregarLinea, el primer mensaje&quot;</b></pre><p class='commit'>Commit de referencia: 414c23e. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La regulación</div><h2>Pedido.AplicarDescuento</h2></div></div>
+<p class="analogia">La célula regula lo que hace con lo que tiene: el descuento solo entra si tiene sentido.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Pedido.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -57,4 +57,15 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">             _lineas.Add(new DetallePedido(producto.ProductoId, producto.NombreProducto, cantidad, producto.Precio)); // el precio de HOY queda congelado</span><span class="ctx">         return Resultado.Ok();</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    public Resultado AplicarDescuento(decimal monto)</span><span class="add">+    {</span><span class="add">+        if (Estado != EstadoPedido.EnProceso)</span><span class="add">+            return Resultado.Falla(&quot;Solo se descuenta un pedido en proceso.&quot;);</span><span class="add">+        // {monto:N2}: el número con separador de miles y 2 decimales.</span><span class="add">+        if (monto &lt; 0 || monto &gt; Subtotal)</span><span class="add">+            return Resultado.Falla($&quot;Descuento ${monto:N2} fuera de rango (0 – ${Subtotal:N2}).&quot;);</span><span class="add">+        Descuento = monto; // solo aquí adentro se puede escribir: private set</span><span class="add">+        return Resultado.Ok();</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var oleo = new Producto(1, &quot;PIN-001&quot;, &quot;Óleo Atardecer&quot;, CategoriaId: 1, Precio: 1250m, Stock: 3);
+var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);
+pedido.AgregarLinea(oleo, 1);
+Mostrar(&quot;AplicarDescuento(2000)&quot;, pedido.AplicarDescuento(2000m));
+Mostrar(&quot;AplicarDescuento(100)&quot;, pedido.AplicarDescuento(100m));
+Ui.Info($&quot;Subtotal {Ui.Dinero(pedido.Subtotal)} − descuento {Ui.Dinero(pedido.Descuento)} = {Ui.Dinero(pedido.Total)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ AplicarDescuento(2000) → Descuento $2,000.00 fuera de rango (0 – $1,250.00).
+   ✓ AplicarDescuento(100)
+   Subtotal $1,250.00 − descuento $100.00 = $1,150.00</pre></div><h3>Por qué así</h3><ul><li>Esta regla protege el <b>invariante</b> del pedido: <code>0 ≤ Descuento ≤ Subtotal</code>, así que el total nunca es negativo.</li><li><code>{monto:N2}</code> dentro de un string interpolado formatea el número con separador de miles y 2 decimales.</li><li><code>Descuento = monto</code> solo compila aquí adentro, gracias al <code>private set</code> del paso 8.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Pedido.AplicarDescuento&quot;</b></pre><p class='commit'>Commit de referencia: 3864ad3. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">El ciclo celular</div><h2>Enviar y Completar, el ciclo de vida del pedido</h2></div></div>
+<p class="analogia">Las células pasan por fases en orden. El pedido también: en proceso, enviado, completado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Pedido.cs | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -68,4 +68,28 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">         Descuento = monto; // solo aquí adentro se puede escribir: private set</span><span class="ctx">         return Resultado.Ok();</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // El ciclo de vida: EnProceso → Enviado → Completado.</span><span class="add">+    public Resultado Enviar()</span><span class="add">+    {</span><span class="add">+        if (_lineas.Count == 0) return Resultado.Falla(&quot;Un pedido sin líneas no se puede enviar.&quot;);</span><span class="add">+        return Transicion(EstadoPedido.EnProceso, EstadoPedido.Enviado);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    public Resultado Completar() =&gt; Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);</span><span class="add">+</span><span class="add">+    // private: la regla «solo se pasa de A a B» se escribe una vez y la usan Enviar y Completar.</span><span class="add">+    private Resultado Transicion(EstadoPedido desde, EstadoPedido hacia)</span><span class="add">+    {</span><span class="add">+        if (Estado != desde)</span><span class="add">+            return Resultado.Falla($&quot;Solo un pedido {desde} pasa a {hacia} (este está {Estado}).&quot;);</span><span class="add">+        CambiarA(hacia);</span><span class="add">+        return Resultado.Ok();</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // El ÚNICO lugar que escribe Estado.</span><span class="add">+    private void CambiarA(EstadoPedido nuevo)</span><span class="add">+    {</span><span class="add">+        Estado = nuevo;</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var oleo = new Producto(1, &quot;PIN-001&quot;, &quot;Óleo Atardecer&quot;, CategoriaId: 1, Precio: 1250m, Stock: 3);
+var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);
+Mostrar(&quot;Enviar() sin líneas&quot;, pedido.Enviar());
+pedido.AgregarLinea(oleo, 1);
+Mostrar(&quot;Completar() antes de enviar&quot;, pedido.Completar());
+Mostrar(&quot;Enviar()&quot;, pedido.Enviar());
+Mostrar(&quot;AgregarLinea después de enviar&quot;, pedido.AgregarLinea(oleo, 1));
+Mostrar(&quot;Completar()&quot;, pedido.Completar());
+Ui.Info($&quot;Estado final: {pedido.Estado}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ Enviar() sin líneas → Un pedido sin líneas no se puede enviar.
+   ✗ Completar() antes de enviar → Solo un pedido Enviado pasa a Completado (este está EnProceso).
+   ✓ Enviar()
+   ✗ AgregarLinea después de enviar → El pedido ya está Enviado: no acepta más líneas.
+   ✓ Completar()
+   Estado final: Completado</pre></div><h3>Por qué así</h3><ul><li>Una <b>máquina de estados</b>: cada mensaje solo vale desde cierto estado. Completar antes de enviar devuelve un «no».</li><li><code>Transicion</code> es <code>private</code>: es un detalle de cómo la célula decide, no un mensaje que se le pueda mandar.</li><li><code>CambiarA</code> es el único lugar que escribe <code>Estado</code>. En el paso 13 eso pagará: avisar en un solo lugar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Enviar y Completar, el ciclo de vida del pedido&quot;</b></pre><p class='commit'>Commit de referencia: 1d0172e. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">La apoptosis</div><h2>Pedido.Cancelar</h2></div></div>
+<p class="analogia">La muerte celular ordenada: un pedido se puede cancelar, pero no si ya terminó.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Pedido.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -78,6 +78,15 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx"> </span><span class="ctx">     public Resultado Completar() =&gt; Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);</span><span class="ctx"> </span><span class="add">+    // Se cancela desde EnProceso o Enviado. «is A or B»: un patrón que compara con varios valores.</span><span class="add">+    public Resultado Cancelar()</span><span class="add">+    {</span><span class="add">+        if (Estado is EstadoPedido.Completado or EstadoPedido.Cancelado)</span><span class="add">+            return Resultado.Falla($&quot;No se puede cancelar un pedido {Estado}.&quot;);</span><span class="add">+        CambiarA(EstadoPedido.Cancelado);</span><span class="add">+        return Resultado.Ok();</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     // private: la regla «solo se pasa de A a B» se escribe una vez y la usan Enviar y Completar.</span><span class="ctx">     private Resultado Transicion(EstadoPedido desde, EstadoPedido hacia)</span><span class="ctx">     {</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var oleo = new Producto(1, &quot;PIN-001&quot;, &quot;Óleo Atardecer&quot;, CategoriaId: 1, Precio: 1250m, Stock: 3);
+var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);
+pedido.AgregarLinea(oleo, 1);
+Mostrar(&quot;Cancelar() en proceso&quot;, pedido.Cancelar());
+Mostrar(&quot;Cancelar() otra vez&quot;, pedido.Cancelar());
+Mostrar(&quot;Enviar() un cancelado&quot;, pedido.Enviar());</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ Cancelar() en proceso
+   ✗ Cancelar() otra vez → No se puede cancelar un pedido Cancelado.
+   ✗ Enviar() un cancelado → Solo un pedido EnProceso pasa a Enviado (este está Cancelado).</pre></div><h3>Por qué así</h3><ul><li><code>Estado is EstadoPedido.Completado or EstadoPedido.Cancelado</code> es un <b>patrón</b>: se lee como se dice en voz alta.</li><li>Cancelar no usa <code>Transicion</code> porque sale de <i>dos</i> estados posibles, no de uno.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Pedido.Cancelar&quot;</b></pre><p class='commit'>Commit de referencia: 60da61c. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">La señal química</div><h2>Pedido avisa cuando cambia de estado (evento)</h2></div></div>
+<p class="analogia">Las células avisan a sus vecinas sin saber quién escucha. La primera hormona de Musa es local: un evento de C#.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Pedido.cs | 16 +++++++++++++++-
+ 1 file changed, 15 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -11,6 +11,13 @@ public sealed record DetallePedido(int ProductoId, string NombreProducto, int Ca</span><span class="ctx">     public decimal Subtotal =&gt; Cantidad * PrecioUnitario;</span><span class="ctx"> }</span><span class="ctx"> </span><span class="add">+// Lo que viaja con el aviso «cambié de estado». &quot;: EventArgs&quot; HEREDA de la clase base de .NET para datos de un evento.</span><span class="add">+public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido nuevo) : EventArgs</span><span class="add">+{</span><span class="add">+    public EstadoPedido Anterior { get; } = anterior;</span><span class="add">+    public EstadoPedido Nuevo { get; } = nuevo;</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> // Constructor primario (C# 12): los parámetros entre paréntesis existen en toda la clase.</span><span class="ctx"> // sealed: nadie hereda de Pedido, así la membrana no se puede saltar con una subclase.</span><span class="ctx"> /// &lt;summary&gt;</span><span class="hunk">@@ -40,6 +47,11 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">     public decimal Subtotal =&gt; _lineas.Sum(l =&gt; l.Subtotal);</span><span class="ctx">     public decimal Total =&gt; Subtotal - Descuento;</span><span class="ctx"> </span><span class="add">+    // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.</span><span class="add">+    // EventHandler&lt;T&gt; es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.</span><span class="add">+    /// &lt;summary&gt;Hormona local: avisa a quien esté suscrito, sin saber quién es.&lt;/summary&gt;</span><span class="add">+    public event EventHandler&lt;EstadoCambiadoEventArgs&gt;? EstadoCambiado;</span><span class="add">+</span><span class="ctx">     // Cada mensaje responde Resultado: la membrana dice «sí» o «no, porque…».</span><span class="ctx">     public Resultado AgregarLinea(Producto producto, int cantidad)</span><span class="ctx">     {</span><span class="hunk">@@ -96,9 +108,11 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">         return Resultado.Ok();</span><span class="ctx">     }</span><span class="ctx"> </span><span class="del">-    // El ÚNICO lugar que escribe Estado.</span><span class="add">+    // El ÚNICO lugar que escribe Estado, y por eso el único que avisa.</span><span class="ctx">     private void CambiarA(EstadoPedido nuevo)</span><span class="ctx">     {</span><span class="add">+        var anterior = Estado;</span><span class="ctx">         Estado = nuevo;</span><span class="add">+        EstadoCambiado?.Invoke(this, new EstadoCambiadoEventArgs(anterior, nuevo)); // ?.: si nadie escucha, no hace nada</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var oleo = new Producto(1, &quot;PIN-001&quot;, &quot;Óleo Atardecer&quot;, CategoriaId: 1, Precio: 1250m, Stock: 3);
+var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);
+pedido.EstadoCambiado += (_, e) =&gt; Ui.Hormona($&quot;La célula avisa: {e.Anterior} → {e.Nuevo}&quot;);
+pedido.AgregarLinea(oleo, 1);
+Mostrar(&quot;Enviar()&quot;, pedido.Enviar());
+Mostrar(&quot;Completar()&quot;, pedido.Completar());
+Mostrar(&quot;Cancelar() un completado&quot;, pedido.Cancelar());
+Ui.Nota(&quot;El rechazo no dispara la hormona: solo avisa lo que de verdad cambió.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ La célula avisa: EnProceso → Enviado
+   ✓ Enviar()
+   ⚡ La célula avisa: Enviado → Completado
+   ✓ Completar()
+   ✗ Cancelar() un completado → No se puede cancelar un pedido Completado.
+   💡 El rechazo no dispara la hormona: solo avisa lo que de verdad cambió.</pre></div><h3>Por qué así</h3><ul><li><code>EstadoCambiadoEventArgs : EventArgs</code> es <b>herencia de clase</b>: recibe todo lo de <code>EventArgs</code> y agrega <code>Anterior</code> y <code>Nuevo</code>.</li><li><code>event</code>: desde afuera solo se puede <code>+=</code> (suscribirse) o <code>-=</code>. Disparar el evento lo puede hacer solo <code>Pedido</code>.</li><li><code>EstadoCambiado?.Invoke(…)</code>: el <code>?.</code> evita un error cuando nadie se suscribió.</li><li>Como <code>CambiarA</code> es el único que cambia el estado, agregar el aviso fue tocar <b>un solo lugar</b>.</li><li>Este es un cambio a código existente (<code>CambiarA</code>): el laboratorio confirma que los mensajes de los pasos 9 a 12 siguen respondiendo igual.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Pedido avisa cuando cambia de estado (evento)&quot;</b></pre><p class='commit'>Commit de referencia: e6f8ba3. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Las enzimas</div><h2>IReglaDescuento y las reglas Regular, Premium y Corporativo</h2></div></div>
+<p class="analogia">Cada enzima cataliza una reacción específica. Cada regla de descuento transforma un subtotal a su manera.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Descuentos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Descuentos.cs | 37 +++++++++++++++++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Descuentos.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,37 @@</span><span class="add">+// Dominio/Descuentos.cs · una regla por tipo de cliente (polimorfismo).</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+// El contrato de Liskov va escrito: cualquier regla debe poder reemplazar a otra sin sorpresas.</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Interfaz = contrato de capacidad, sin estado ni código compartido.</span><span class="add">+/// Contrato (Liskov): 0 ≤ Calcular(subtotal) ≤ subtotal.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface IReglaDescuento</span><span class="add">+{</span><span class="add">+    int TipoClienteId { get; }</span><span class="add">+    string Descripcion { get; }</span><span class="add">+    decimal Calcular(decimal subtotal);</span><span class="add">+}</span><span class="add">+</span><span class="add">+// Una clase pequeña por regla. &quot;: IReglaDescuento&quot; = la implementa, y debe tener sus 3 miembros.</span><span class="add">+public sealed class DescuentoRegular : IReglaDescuento</span><span class="add">+{</span><span class="add">+    public int TipoClienteId =&gt; 1;</span><span class="add">+    public string Descripcion =&gt; &quot;Regular: sin descuento&quot;;</span><span class="add">+    public decimal Calcular(decimal subtotal) =&gt; 0m; // la m hace el literal decimal (sin ella sería double)</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class DescuentoPremium : IReglaDescuento</span><span class="add">+{</span><span class="add">+    public int TipoClienteId =&gt; 2;</span><span class="add">+    public string Descripcion =&gt; &quot;Premium: 5 %&quot;;</span><span class="add">+    public decimal Calcular(decimal subtotal) =&gt; Math.Round(subtotal * 0.05m, 2); // redondeo a centavos</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class DescuentoCorporativo : IReglaDescuento</span><span class="add">+{</span><span class="add">+    public int TipoClienteId =&gt; 3;</span><span class="add">+    public string Descripcion =&gt; &quot;Corporativo: 10 % desde $2,000&quot;;</span><span class="add">+    // condición ? siVerdadero : siFalso</span><span class="add">+    public decimal Calcular(decimal subtotal) =&gt; subtotal &gt;= 2000m ? Math.Round(subtotal * 0.10m, 2) : 0m;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IReglaDescuento[] reglas = [new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo()];
+foreach (var subtotal in new[] { 1500m, 2500m })
+    foreach (var regla in reglas) // el MISMO mensaje, una respuesta distinta por clase: polimorfismo
+        Ui.Info($&quot;{Ui.Dinero(subtotal)} · {regla.Descripcion,-32} → {Ui.Dinero(regla.Calcular(subtotal))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   $1,500.00 · Regular: sin descuento           → $0.00
+   $1,500.00 · Premium: 5 %                     → $75.00
+   $1,500.00 · Corporativo: 10 % desde $2,000   → $0.00
+   $2,500.00 · Regular: sin descuento           → $0.00
+   $2,500.00 · Premium: 5 %                     → $125.00
+   $2,500.00 · Corporativo: 10 % desde $2,000   → $250.00</pre></div><h3>Por qué así</h3><ul><li><b>Polimorfismo</b>: quien tiene un <code>IReglaDescuento</code> llama <code>Calcular</code> sin saber qué clase hay detrás.</li><li>La alternativa sería un <code>switch</code> por tipo de cliente que crece con cada regla nueva. Aquí, cada regla vive en su clase.</li><li><code>0.05m</code>: la <code>m</code> hace el literal <code>decimal</code>. Sin ella sería <code>double</code> y no compilaría mezclado con <code>decimal</code>.</li><li>El contrato de Liskov (0 ≤ descuento ≤ subtotal) queda escrito en el comentario de la interfaz: el compilador no lo puede verificar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Descuentos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: IReglaDescuento y las reglas Regular, Premium y Corporativo&quot;</b></pre><p class='commit'>Commit de referencia: de33d9c. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">El sitio activo</div><h2>CalculadoraDescuentos, solo sabe elegir</h2></div></div>
+<p class="analogia">El sitio activo elige qué molécula encaja. La calculadora elige qué regla corresponde a cada cliente.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Descuentos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Descuentos.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Descuentos.cs</span><span class="hunk">@@ -35,3 +35,15 @@ public sealed class DescuentoCorporativo : IReglaDescuento</span><span class="ctx">     // condición ? siVerdadero : siFalso</span><span class="ctx">     public decimal Calcular(decimal subtotal) =&gt; subtotal &gt;= 2000m ? Math.Round(subtotal * 0.10m, 2) : 0m;</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+// La calculadora RECIBE las reglas (no las crea con new): quien la arme decide cuáles existen.</span><span class="add">+/// &lt;summary&gt;Responsabilidad única: solo sabe ELEGIR la regla. Calcular es tarea de cada regla.&lt;/summary&gt;</span><span class="add">+public sealed class CalculadoraDescuentos(IEnumerable&lt;IReglaDescuento&gt; reglas)</span><span class="add">+{</span><span class="add">+    // ToDictionary: de una lista a un diccionario por tipo de cliente. Si dos reglas comparten tipo, lanza.</span><span class="add">+    private readonly Dictionary&lt;int, IReglaDescuento&gt; _porTipo = reglas.ToDictionary(r =&gt; r.TipoClienteId);</span><span class="add">+</span><span class="add">+    // TryGetValue busca sin lanzar; si no hay regla para ese tipo, se usa Regular (sin descuento).</span><span class="add">+    public IReglaDescuento ReglaPara(int tipoClienteId) =&gt;</span><span class="add">+        _porTipo.TryGetValue(tipoClienteId, out var regla) ? regla : new DescuentoRegular();</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var calculadora = new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo()]);
+for (var tipo = 1; tipo &lt;= 4; tipo++)
+{
+    var regla = calculadora.ReglaPara(tipo);
+    Ui.Info($&quot;Tipo {tipo} → {regla.Descripcion,-32} sobre $2,500.00 → {Ui.Dinero(regla.Calcular(2500m))}&quot;);
+}
+Ui.Nota(&quot;El tipo 4 todavía no tiene regla: la calculadora usa Regular.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Tipo 1 → Regular: sin descuento           sobre $2,500.00 → $0.00
+   Tipo 2 → Premium: 5 %                     sobre $2,500.00 → $125.00
+   Tipo 3 → Corporativo: 10 % desde $2,000   sobre $2,500.00 → $250.00
+   Tipo 4 → Regular: sin descuento           sobre $2,500.00 → $0.00
+   💡 El tipo 4 todavía no tiene regla: la calculadora usa Regular.</pre></div><h3>Por qué así</h3><ul><li>La calculadora <b>recibe</b> las reglas en su constructor y no las crea. Quien la arma decide cuáles existen (más adelante, el contenedor de DI).</li><li><code>ToDictionary</code> convierte la lista en un diccionario por tipo. Si dos reglas tienen el mismo tipo, lanza (experimento 6).</li><li><code>TryGetValue</code> busca sin lanzar. Un tipo sin regla recibe <code>DescuentoRegular</code>: un valor por defecto seguro.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Descuentos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: CalculadoraDescuentos, solo sabe elegir&quot;</b></pre><p class='commit'>Commit de referencia: 21aad15. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Una enzima nueva</div><h2>DescuentoVip, abierto a extensión y cerrado a modificación</h2></div></div>
+<p class="analogia">Llega una reacción que no existía y el organismo la incorpora sin cambiar las enzimas que ya tenía.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Descuentos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Descuentos.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Descuentos.cs</span><span class="hunk">@@ -36,6 +36,14 @@ public sealed class DescuentoCorporativo : IReglaDescuento</span><span class="ctx">     public decimal Calcular(decimal subtotal) =&gt; subtotal &gt;= 2000m ? Math.Round(subtotal * 0.10m, 2) : 0m;</span><span class="ctx"> }</span><span class="ctx"> </span><span class="add">+/// &lt;summary&gt;Abierto/cerrado: VIP llegó después. Fue una clase nueva + una línea en el registro; nada existente cambió.&lt;/summary&gt;</span><span class="add">+public sealed class DescuentoVip : IReglaDescuento</span><span class="add">+{</span><span class="add">+    public int TipoClienteId =&gt; 4;</span><span class="add">+    public string Descripcion =&gt; &quot;VIP: 12 %&quot;;</span><span class="add">+    public decimal Calcular(decimal subtotal) =&gt; Math.Round(subtotal * 0.12m, 2);</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> // La calculadora RECIBE las reglas (no las crea con new): quien la arme decide cuáles existen.</span><span class="ctx"> /// &lt;summary&gt;Responsabilidad única: solo sabe ELEGIR la regla. Calcular es tarea de cada regla.&lt;/summary&gt;</span><span class="ctx"> public sealed class CalculadoraDescuentos(IEnumerable&lt;IReglaDescuento&gt; reglas)</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var calculadora = new CalculadoraDescuentos(
+    [new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]);
+for (var tipo = 1; tipo &lt;= 4; tipo++)
+{
+    var regla = calculadora.ReglaPara(tipo);
+    Ui.Info($&quot;Tipo {tipo} → {regla.Descripcion,-32} sobre $2,500.00 → {Ui.Dinero(regla.Calcular(2500m))}&quot;);
+}
+Ui.Nota(&quot;VIP llegó con una clase nueva y una línea más en la lista. Ninguna regla existente cambió.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Tipo 1 → Regular: sin descuento           sobre $2,500.00 → $0.00
+   Tipo 2 → Premium: 5 %                     sobre $2,500.00 → $125.00
+   Tipo 3 → Corporativo: 10 % desde $2,000   sobre $2,500.00 → $250.00
+   Tipo 4 → VIP: 12 %                        sobre $2,500.00 → $300.00
+   💡 VIP llegó con una clase nueva y una línea más en la lista. Ninguna regla existente cambió.</pre></div><h3>Por qué así</h3><ul><li><b>Abierto/cerrado</b>: el sistema creció (un tipo de cliente más) sin modificar ninguna clase existente.</li><li>Compáralo con el laboratorio del paso 15: el tipo 4 pasó de «Regular» a «VIP» solo porque la lista trae una regla más.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Descuentos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: DescuentoVip, abierto a extensión y cerrado a modificación&quot;</b></pre><p class='commit'>Commit de referencia: adeeae2. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Una mutación</div><h2>PromoMalHecha, el anti-ejemplo que viola Liskov</h2></div></div>
+<p class="analogia">Una mutación copia la forma de una proteína pero no su función. PromoMalHecha cumple la interfaz y rompe el contrato.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Descuentos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Descuentos.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Descuentos.cs</span><span class="hunk">@@ -44,6 +44,15 @@ public sealed class DescuentoVip : IReglaDescuento</span><span class="ctx">     public decimal Calcular(decimal subtotal) =&gt; Math.Round(subtotal * 0.12m, 2);</span><span class="ctx"> }</span><span class="ctx"> </span><span class="add">+// Anti-ejemplo a propósito: cumple la INTERFAZ (compila) pero no el CONTRATO. No se registra en ningún lado.</span><span class="add">+/// &lt;summary&gt;✗ Viola Liskov: compila, pero rompe el contrato (puede descontar más que el subtotal).&lt;/summary&gt;</span><span class="add">+public sealed class PromoMalHecha : IReglaDescuento</span><span class="add">+{</span><span class="add">+    public int TipoClienteId =&gt; 4;</span><span class="add">+    public string Descripcion =&gt; &quot;Promo ✗: $500 fijos&quot;;</span><span class="add">+    public decimal Calcular(decimal subtotal) =&gt; 500m;</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> // La calculadora RECIBE las reglas (no las crea con new): quien la arme decide cuáles existen.</span><span class="ctx"> /// &lt;summary&gt;Responsabilidad única: solo sabe ELEGIR la regla. Calcular es tarea de cada regla.&lt;/summary&gt;</span><span class="ctx"> public sealed class CalculadoraDescuentos(IEnumerable&lt;IReglaDescuento&gt; reglas)</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var barato = new Producto(40, &quot;GRA-007&quot;, &quot;Grabado pequeño&quot;, CategoriaId: 4, Precio: 300m, Stock: 5);
+var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);
+pedido.AgregarLinea(barato, 1);
+IReglaDescuento promo = new PromoMalHecha();
+var descuento = promo.Calcular(pedido.Subtotal);
+Ui.Info($&quot;{promo.Descripcion} sobre {Ui.Dinero(pedido.Subtotal)} → descuento {Ui.Dinero(descuento)}&quot;);
+Mostrar($&quot;AplicarDescuento({descuento})&quot;, pedido.AplicarDescuento(descuento));
+Ui.Nota(&quot;La regla rompió el contrato, pero la membrana del Pedido no dejó pasar el daño.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Promo ✗: $500 fijos sobre $300.00 → descuento $500.00
+   ✗ AplicarDescuento(500) → Descuento $500.00 fuera de rango (0 – $300.00).
+   💡 La regla rompió el contrato, pero la membrana del Pedido no dejó pasar el daño.</pre></div><h3>Por qué así</h3><ul><li><b>Liskov</b>: si una clase dice ser <code>IReglaDescuento</code>, debe poder reemplazar a cualquier otra sin sorpresas. $500 fijos sobre un pedido de $300 es una sorpresa.</li><li>El compilador solo verifica la <i>forma</i> (los 3 miembros); el <i>contrato</i> (0 ≤ descuento ≤ subtotal) es responsabilidad de quien implementa.</li><li>La membrana del <code>Pedido</code> (paso 10) rechaza el daño: <b>defensa en profundidad</b>.</li></ul><div class='ojo'><b>Ojo:</b> Tiene <code>TipoClienteId = 4</code>, igual que VIP. Si las registras juntas en la calculadora, <code>ToDictionary</code> lanza (experimento 6).</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Descuentos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: PromoMalHecha, el anti-ejemplo que viola Liskov&quot;</b></pre><p class='commit'>Commit de referencia: d712700. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Una molécula compuesta</div><h2>ICargoEnvio, EnvioBase y CotizadorEnvio</h2></div></div>
+<p class="analogia">Las moléculas grandes se arman uniendo grupos pequeños. Una cotización de envío es una suma de cargos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Envio.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Envio.cs | 34 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 34 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Envio.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,34 @@</span><span class="add">+// Dominio/Envio.cs · cuánto cuesta enviar una obra, armado con piezas pequeñas.</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+// Composición sobre herencia.</span><span class="add">+// ✗ Herencia: EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacionalConSeguro… (explosión de clases)</span><span class="add">+// ✓ Composición: el cotizador TIENE una lista de cargos pequeños, y cada uno decide si aplica.</span><span class="add">+</span><span class="add">+// Todo lo que un cargo necesita para decidir, en un solo paquete.</span><span class="add">+public sealed record ContextoEnvio(Producto Producto, Pais PaisSucursal, Pais PaisCliente);</span><span class="add">+</span><span class="add">+// Cada cargo responde dos preguntas: ¿aplico a este envío? y ¿cuánto cobro?</span><span class="add">+public interface ICargoEnvio</span><span class="add">+{</span><span class="add">+    string Nombre { get; }</span><span class="add">+    bool Aplica(ContextoEnvio c);</span><span class="add">+    decimal Calcular(ContextoEnvio c);</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class EnvioBase : ICargoEnvio</span><span class="add">+{</span><span class="add">+    public string Nombre =&gt; &quot;Envío base&quot;;</span><span class="add">+    public bool Aplica(ContextoEnvio c) =&gt; true; // siempre</span><span class="add">+    public decimal Calcular(ContextoEnvio c) =&gt; 15m;</span><span class="add">+}</span><span class="add">+</span><span class="add">+// El cotizador TIENE cargos (composición) y no sabe cuáles ni cuántos.</span><span class="add">+public sealed class CotizadorEnvio(IEnumerable&lt;ICargoEnvio&gt; cargos)</span><span class="add">+{</span><span class="add">+    // LINQ: Where filtra los que aplican, Select arma (nombre, monto) y ToList los materializa.</span><span class="add">+    public IReadOnlyList&lt;(string Cargo, decimal Monto)&gt; Cotizar(ContextoEnvio contexto) =&gt;</span><span class="add">+        cargos.Where(c =&gt; c.Aplica(contexto))</span><span class="add">+              .Select(c =&gt; (c.Nombre, c.Calcular(contexto)))</span><span class="add">+              .ToList();</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var mexico = new Pais(1, &quot;MX&quot;, &quot;México&quot;, &quot;América&quot;);
+var oleo = new Producto(1, &quot;PIN-001&quot;, &quot;Óleo Atardecer&quot;, CategoriaId: 1, Precio: 1250m, Stock: 3);
+var cotizador = new CotizadorEnvio([new EnvioBase()]);
+foreach (var (cargo, monto) in cotizador.Cotizar(new ContextoEnvio(oleo, mexico, mexico)))
+    Ui.Info($&quot;{cargo,-42} {Ui.Dinero(monto),10}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Envío base                                     $15.00</pre></div><h3>Por qué así</h3><ul><li><b>Composición sobre herencia</b>: con herencia, cada combinación (frágil, internacional, asegurado…) sería una clase nueva, y crecen en explosión. Con composición, cada cargo es una pieza y se combinan solas.</li><li><code>ContextoEnvio</code> junta lo que un cargo necesita para decidir. Si mañana hace falta un dato más, cambia el record y no la firma de cada método.</li><li>LINQ: <code>Where</code> filtra, <code>Select</code> transforma y <code>ToList</code> ejecuta la consulta y guarda el resultado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Envio.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ICargoEnvio, EnvioBase y CotizadorEnvio&quot;</b></pre><p class='commit'>Commit de referencia: 68bb953. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Los grupos funcionales</div><h2>embalaje frágil, seguro, certificado y envío internacional</h2></div></div>
+<p class="analogia">Cada grupo funcional cambia cómo se comporta la molécula. Cada cargo se agrega sin tocar al cotizador.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Envio.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Envio.cs | 31 +++++++++++++++++++++++++++++++
+ 1 file changed, 31 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Envio.cs</span><span class="hunk">@@ -23,6 +23,37 @@ public sealed class EnvioBase : ICargoEnvio</span><span class="ctx">     public decimal Calcular(ContextoEnvio c) =&gt; 15m;</span><span class="ctx"> }</span><span class="ctx"> </span><span class="add">+public sealed class EmbalajeFragil : ICargoEnvio</span><span class="add">+{</span><span class="add">+    // static readonly: una sola copia para todas las instancias. [1, 2, 5]: expresión de colección.</span><span class="add">+    private static readonly int[] Fragiles = [1, 2, 5]; // Pintura, Escultura, Cerámica</span><span class="add">+    public string Nombre =&gt; &quot;Embalaje frágil (4 %, mín. $10)&quot;;</span><span class="add">+    public bool Aplica(ContextoEnvio c) =&gt; Fragiles.Contains(c.Producto.CategoriaId);</span><span class="add">+    public decimal Calcular(ContextoEnvio c) =&gt; Math.Max(10m, Math.Round(c.Producto.Precio * 0.04m, 2));</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class SeguroDeObra : ICargoEnvio</span><span class="add">+{</span><span class="add">+    public string Nombre =&gt; &quot;Seguro de obra (1.5 % si vale ≥ $500)&quot;;</span><span class="add">+    public bool Aplica(ContextoEnvio c) =&gt; c.Producto.Precio &gt;= 500m;</span><span class="add">+    public decimal Calcular(ContextoEnvio c) =&gt; Math.Round(c.Producto.Precio * 0.015m, 2);</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class CertificadoAutenticidad : ICargoEnvio</span><span class="add">+{</span><span class="add">+    private static readonly int[] Originales = [1, 2, 3]; // Pintura, Escultura, Fotografía</span><span class="add">+    public string Nombre =&gt; &quot;Certificado de autenticidad&quot;;</span><span class="add">+    public bool Aplica(ContextoEnvio c) =&gt; Originales.Contains(c.Producto.CategoriaId);</span><span class="add">+    public decimal Calcular(ContextoEnvio c) =&gt; 25m;</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class EnvioInternacional : ICargoEnvio</span><span class="add">+{</span><span class="add">+    public string Nombre =&gt; &quot;Envío internacional&quot;;</span><span class="add">+    public bool Aplica(ContextoEnvio c) =&gt; c.PaisSucursal.PaisId != c.PaisCliente.PaisId;</span><span class="add">+    public decimal Calcular(ContextoEnvio c) =&gt; 40m;</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> // El cotizador TIENE cargos (composición) y no sabe cuáles ni cuántos.</span><span class="ctx"> public sealed class CotizadorEnvio(IEnumerable&lt;ICargoEnvio&gt; cargos)</span><span class="ctx"> {</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var mexico = new Pais(1, &quot;MX&quot;, &quot;México&quot;, &quot;América&quot;);
+var espana = new Pais(5, &quot;ES&quot;, &quot;España&quot;, &quot;Europa&quot;);
+var oleo = new Producto(1, &quot;PIN-001&quot;, &quot;Óleo Atardecer&quot;, CategoriaId: 1, Precio: 1250m, Stock: 3);
+var cotizador = new CotizadorEnvio(
+    [new EnvioBase(), new EmbalajeFragil(), new SeguroDeObra(), new CertificadoAutenticidad(), new EnvioInternacional()]);
+foreach (var (destino, pais) in new[] { (&quot;a México&quot;, mexico), (&quot;a España&quot;, espana) })
+{
+    var cargos = cotizador.Cotizar(new ContextoEnvio(oleo, mexico, pais));
+    Ui.Paso($&quot;{oleo.NombreProducto} {destino}&quot;);
+    foreach (var (cargo, monto) in cargos) Ui.Info($&quot;{cargo,-42} {Ui.Dinero(monto),10}&quot;);
+    Ui.Info($&quot;{&quot;Total&quot;,-42} {Ui.Dinero(cargos.Sum(c =&gt; c.Monto)),10}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+▸ Óleo Atardecer a México
+   Envío base                                     $15.00
+   Embalaje frágil (4 %, mín. $10)                $50.00
+   Seguro de obra (1.5 % si vale ≥ $500)          $18.75
+   Certificado de autenticidad                    $25.00
+   Total                                         $108.75
+
+▸ Óleo Atardecer a España
+   Envío base                                     $15.00
+   Embalaje frágil (4 %, mín. $10)                $50.00
+   Seguro de obra (1.5 % si vale ≥ $500)          $18.75
+   Certificado de autenticidad                    $25.00
+   Envío internacional                            $40.00
+   Total                                         $148.75</pre></div><h3>Por qué así</h3><ul><li>Cada cargo decide solo si aplica: frágil por categoría, seguro por precio, internacional por país.</li><li><code>static readonly int[] Fragiles = [1, 2, 5]</code>: un solo arreglo para todas las instancias, que nadie reemplaza.</li><li><code>Math.Max(10m, …)</code> pone un mínimo: el 4 % de una obra barata no alcanza para el embalaje.</li><li>En el laboratorio, el mismo óleo cuesta distinto a México que a España sin un solo <code>if</code> en el cotizador.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+ M src/Musa.Demo/Dominio/Envio.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: embalaje frágil, seguro, certificado y envío internacional&quot;</b></pre><p class='commit'>Commit de referencia: 0124a43. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">El ADN</div><h2>Notificador, clase abstracta con Template Method</h2></div></div>
+<p class="analogia">El ADN es una plantilla: la misma secuencia, expresada distinto en cada célula. Notificar es el esqueleto; cada canal expresa solo Enviar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Notificador.cs</b></pre>
+<h3>El cambio</h3><p class='commit'> src/Musa.Demo/Dominio/Notificador.cs | 42 ++++++++++++++++++++++++++++++++++++
+ 1 file changed, 42 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Notificador.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,42 @@</span><span class="add">+// Dominio/Notificador.cs · avisar al cliente por distintos canales (clase abstracta + Template Method).</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+// abstract: no se puede hacer &quot;new Notificador()&quot;. Existe para que otras clases HEREDEN de ella.</span><span class="add">+// A diferencia de una interfaz, trae código (Notificar) y estado (_enviados) que todas las hijas comparten.</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Clase abstracta = esqueleto con código y estado compartidos (patrón Template Method).</span><span class="add">+/// Notificar() es igual para todos; solo Enviar() cambia por canal.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public abstract class Notificador</span><span class="add">+{</span><span class="add">+    private int _enviados; // estado compartido: cada hija lo tiene, ninguna lo toca directamente</span><span class="add">+</span><span class="add">+    public int Enviados =&gt; _enviados;</span><span class="add">+    public abstract string Canal { get; } // abstract: sin cuerpo; cada hija DEBE darlo</span><span class="add">+</span><span class="add">+    // El método plantilla: los pasos y su orden son fijos. No es virtual, así ninguna hija lo cambia.</span><span class="add">+    public void Notificar(Cliente cliente, string mensaje)</span><span class="add">+    {</span><span class="add">+        var texto = $&quot;Hola {cliente.Nombre}, {mensaje}. — Musa, arte en línea&quot;;</span><span class="add">+        Enviar(cliente, texto);                // el único paso que varía</span><span class="add">+        Interlocked.Increment(ref _enviados); // ++ seguro aunque varios hilos notifiquen a la vez</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // protected: solo las hijas lo ven (y lo implementan); desde afuera se llama Notificar.</span><span class="add">+    protected abstract void Enviar(Cliente cliente, string texto);</span><span class="add">+}</span><span class="add">+</span><span class="add">+// &quot;: Notificador&quot; = HEREDA: recibe Notificar, Enviados y _enviados, y debe completar lo abstracto con override.</span><span class="add">+public sealed class NotificadorEmail : Notificador</span><span class="add">+{</span><span class="add">+    public override string Canal =&gt; &quot;Email&quot;;</span><span class="add">+    protected override void Enviar(Cliente cliente, string texto) =&gt;</span><span class="add">+        Ui.Info($&quot;📧 [{Canal}] cliente {cliente.ClienteId}: {texto}&quot;);</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class NotificadorWhatsApp : Notificador</span><span class="add">+{</span><span class="add">+    public override string Canal =&gt; &quot;WhatsApp&quot;;</span><span class="add">+    protected override void Enviar(Cliente cliente, string texto) =&gt;</span><span class="add">+        Ui.Info($&quot;📱 [{Canal}] cliente {cliente.ClienteId}: {texto}&quot;);</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var ana = new Cliente(2, &quot;Ana&quot;, &quot;García&quot;, PaisId: 1, TipoClienteId: 2);
+Notificador[] canales = [new NotificadorEmail(), new NotificadorWhatsApp()];
+foreach (var canal in canales)
+    canal.Notificar(ana, &quot;tu obra va en camino&quot;); // el mismo mensaje; cada hija lo envía a su manera
+foreach (var canal in canales) Ui.Info($&quot;{canal.Canal}: {canal.Enviados} enviado(s)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   📧 [Email] cliente 2: Hola Ana, tu obra va en camino. — Musa, arte en línea
+   📱 [WhatsApp] cliente 2: Hola Ana, tu obra va en camino. — Musa, arte en línea
+   Email: 1 enviado(s)
+   WhatsApp: 1 enviado(s)</pre></div><h3>Por qué así</h3><ul><li><b>Así se hereda</b>: <code>class NotificadorEmail : Notificador</code>. La hija recibe <code>Notificar</code>, <code>Enviados</code> y el campo <code>_enviados</code>, y debe completar lo <code>abstract</code> con <code>override</code>.</li><li><b>Template Method</b>: <code>Notificar</code> fija los pasos (armar el texto, enviar, contar). No es <code>virtual</code>, así ninguna hija puede cambiar el orden; solo implementan <code>Enviar</code>.</li><li><code>protected</code>: <code>Enviar</code> lo ven las hijas, pero desde afuera solo se puede llamar <code>Notificar</code>.</li><li><b>¿Interfaz o abstracta?</b> <code>IReglaDescuento</code> es interfaz porque las reglas no comparten nada; <code>Notificador</code> es abstracta porque todos los canales comparten el saludo, la firma y el contador.</li><li><code>Interlocked.Increment</code> suma 1 de forma segura aunque varios hilos notifiquen a la vez.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Notificador.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Notificador, clase abstracta con Template Method&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/02-membrana-del-dominio</b></pre><p class='commit'>Commit de referencia: 87db208. Fíjate en que <code>git status</code> no muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>Seis experimentos con el paso 20 terminado: cinco errores que el compilador atrapa y uno que solo aparece al correr. Escríbelos en el laboratorio (o en el archivo indicado) y deshazlos al terminar. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Escribir el estado desde afuera</h3><pre class='diff'><span class='add'>var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);
+pedido.Estado = EstadoPedido.Cancelado;</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS0272: La propiedad o el indizador &#x27;Pedido.Estado&#x27; no se pueden usar en este contexto porque el descriptor de acceso set es inaccesible</pre><p><code>private set</code>: desde afuera, <code>Estado</code> se lee pero no se escribe. La única forma de cancelar es mandar el mensaje <code>Cancelar()</code>.</p></div><div class='evita'><h3>Experimento 2 · Meterle una línea por la ventana</h3><pre class='diff'><span class='add'>var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);
+pedido.Lineas.Add(new DetallePedido(1, &quot;Óleo&quot;, 1, 1m));</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS1061: &quot;IReadOnlyList&lt;DetallePedido&gt;&quot; no contiene una definición para &quot;Add&quot; ni un método de extensión accesible &quot;Add&quot; que acepte un primer argumento del tipo &quot;IReadOnlyList&lt;DetallePedido&gt;&quot; (¿falta alguna directiva using o una referencia de ensamblado?)</pre><p><code>IReadOnlyList</code> no tiene <code>Add</code>. La lista real (<code>_lineas</code>) es privada: solo <code>AgregarLinea</code> llega a ella, y pasa por la membrana.</p></div><div class='evita'><h3>Experimento 3 · Cambiarle el precio a un record</h3><pre class='diff'><span class='add'>var oleo = new Producto(1, &quot;PIN-001&quot;, &quot;Óleo Atardecer&quot;, CategoriaId: 1, Precio: 1250m, Stock: 3);
+oleo.Precio = 10m;</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS8852: Solo se puede asignar la propiedad o el indizador de solo inicialización &quot;Producto.Precio&quot; en un inicializador de objeto o en &quot;this&quot; o &quot;base&quot; en un constructor de instancia o un descriptor de acceso &quot;init&quot;.</pre><p>Las propiedades de un record posicional son <code>init</code>: se fijan al crear y nunca más. Para «cambiar» se usa <code>oleo with {{ Precio = 10m }}</code>, que crea otro.</p></div><div class='evita'><h3>Experimento 4 · Crear una clase abstracta</h3><pre class='diff'><span class='add'>var n = new Notificador();</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS0144: No se puede crear una instancia de la interfaz o el tipo abstracto &quot;Notificador&quot;</pre><p>Una clase <code>abstract</code> no se instancia: es un esqueleto. Se crea una hija (<code>new NotificadorEmail()</code>).</p></div><div class='evita'><h3>Experimento 5 · Heredar sin completar lo abstracto</h3><pre class='diff'><span class='add'>namespace Musa.Demo.Dominio;
+
+// Hereda de Notificador… pero olvida implementar Enviar.
+public sealed class NotificadorSms : Notificador
+{
+    public override string Canal =&gt; &quot;SMS&quot;;
+}
+</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS0534: &#x27;NotificadorSms&#x27; no implementa el miembro abstracto heredado &#x27;Notificador.Enviar(Cliente, string)&#x27;</pre><p>Al heredar de una clase abstracta, la hija se compromete a dar <b>todo</b> lo <code>abstract</code>. Agrega <code>protected override void Enviar(…)</code> y compila.</p></div><div class='evita'><h3>Experimento 6 · Dos reglas para el mismo tipo</h3><pre class='diff'><span class='add'>var calculadora = new CalculadoraDescuentos([new DescuentoVip(), new PromoMalHecha()]);
+Ui.Info(calculadora.ReglaPara(4).Descripcion);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+Unhandled exception. System.ArgumentException: An item with the same key has already been added. Key: 4</pre><p>Compila, pero <code>ToDictionary</code> lanza al construir la calculadora: dos reglas dicen ser del tipo 4. Es un error de programación (de armado), por eso es una excepción y no un <code>Resultado</code>.</p></div><h3>Las tres formas de reutilizar que ya usaste</h3><table>
+<tr><th></th><th>Cuándo</th><th>En Musa</th></tr>
+<tr><td><b>Interfaz</b></td><td>Varias clases comparten una <i>capacidad</i>, no código.</td><td><code>IReglaDescuento</code>, <code>ICargoEnvio</code>, <code>IEscena</code></td></tr>
+<tr><td><b>Clase abstracta</b></td><td>Comparten un <i>esqueleto</i> con código y estado; cambia un paso.</td><td><code>Notificador</code> (Template Method)</td></tr>
+<tr><td><b>Composición</b></td><td>Las combinaciones explotarían con herencia.</td><td><code>CotizadorEnvio</code> TIENE cargos</td></tr></table></section><section class='sec'><h2>La célula completa</h2><p>Así quedan los 6 archivos de <code>Dominio/</code>. Quitando los comentarios, el código es idéntico al de <code>feature/01-membrana-del-dominio</code>.</p><h3>src/Musa.Demo/Dominio/Resultado.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Resultado.cs · cómo responde una célula a un mensaje: «sí» o «no, porque…».
+// Una regla de negocio que no se cumple NO es una excepción: es una respuesta normal.
+// Las excepciones quedan para errores de programación (un null inesperado, un índice fuera de rango).
+namespace Musa.Demo.Dominio; // la carpeta Dominio/ se refleja en el namespace
+
+// record struct: un valor pequeño que se copia (no se comparte), con igualdad, ToString y constructor gratis.
+// readonly: nadie puede cambiar Exito ni Error después de crearlo. string?: el error puede no existir.
+/// &lt;summary&gt;Respuesta de una célula a un mensaje: aceptado o rechazado por la membrana.&lt;/summary&gt;
+public readonly record struct Resultado(bool Exito, string? Error)
+{
+    // Fábricas con nombre: se lee Resultado.Ok() o Resultado.Falla(&quot;…&quot;), no new(true, null).
+    public static Resultado Ok() =&gt; new(true, null);
+    public static Resultado Falla(string error) =&gt; new(false, error);
+}
+
+// La versión genérica: si sale bien, trae un valor. &lt;T&gt; es «cualquier tipo»: Resultado&lt;decimal&gt;, Resultado&lt;Pedido&gt;…
+// T? : el valor falta cuando hubo error. default: el «vacío» de T (0 para números, null para objetos).
+public readonly record struct Resultado&lt;T&gt;(T? Valor, string? Error)
+{
+    public bool Exito =&gt; Error is null; // calculada: no se guarda, se deduce del error
+    public static Resultado&lt;T&gt; Ok(T valor) =&gt; new(valor, null);
+    public static Resultado&lt;T&gt; Falla(string error) =&gt; new(default, error);
+}
+</span></pre><h3>src/Musa.Demo/Dominio/Catalogos.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Catalogos.cs · las tablas maestras de Musa como records.
+namespace Musa.Demo.Dominio;
+
+// Las 9 tablas de Musa. Siete son catálogos/maestros inmutables (records);
+// Pedidos + DetallePedidos forman la célula viva (ver Pedido.cs).
+//
+// record posicional: UNA línea declara el constructor, propiedades de solo inicio (init),
+// igualdad por valor, ToString legible y copias con &quot;with&quot;. sealed: nadie hereda de él.
+
+public sealed record Pais(int PaisId, string CodigoPais, string NombrePais, string Continente);
+
+// PaisId: la relación con Pais va por id, igual que la clave foránea en la tabla.
+public sealed record Sucursal(int SucursalId, string NombreSucursal, string Ciudad, int PaisId);
+
+public sealed record Empleado(int EmpleadoId, string Nombre, string Apellido, int SucursalId, string Cargo);
+
+// 1 Regular, 2 Premium, 3 Corporativo, 4 VIP: el tipo decide el descuento (ver Descuentos.cs).
+public sealed record TipoCliente(int TipoClienteId, string NombreTipo);
+
+// Un record también puede tener cuerpo: aquí, una propiedad calculada a partir de las posicionales.
+public sealed record Cliente(int ClienteId, string Nombre, string Apellido, int PaisId, int TipoClienteId)
+{
+    public string NombreCompleto =&gt; $&quot;{Nombre} {Apellido}&quot;;
+}
+
+public sealed record Categoria(int CategoriaId, string NombreCategoria);
+
+// decimal para dinero, int para stock. Una declaración larga se puede partir después de una coma.
+public sealed record Producto(int ProductoId, string CodigoProducto, string NombreProducto,
+                             int CategoriaId, decimal Precio, int Stock);
+</span></pre><h3>src/Musa.Demo/Dominio/Pedido.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Pedido.cs · la célula viva de Musa: un pedido y sus líneas (tablas Pedidos + DetallePedidos).
+namespace Musa.Demo.Dominio;
+
+// enum: un conjunto cerrado de valores con nombre. Un pedido está en uno, y solo uno, de estos estados.
+public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }
+
+// Subtotal es una propiedad calculada dentro del record: cantidad × precio, siempre al día.
+/// &lt;summary&gt;Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).&lt;/summary&gt;
+public sealed record DetallePedido(int ProductoId, string NombreProducto, int Cantidad, decimal PrecioUnitario)
+{
+    public decimal Subtotal =&gt; Cantidad * PrecioUnitario;
+}
+
+// Lo que viaja con el aviso «cambié de estado». &quot;: EventArgs&quot; HEREDA de la clase base de .NET para datos de un evento.
+public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido nuevo) : EventArgs
+{
+    public EstadoPedido Anterior { get; } = anterior;
+    public EstadoPedido Nuevo { get; } = nuevo;
+}
+
+// Constructor primario (C# 12): los parámetros entre paréntesis existen en toda la clase.
+// sealed: nadie hereda de Pedido, así la membrana no se puede saltar con una subclase.
+/// &lt;summary&gt;
+/// La célula de Musa (Alan Kay). El estado vive detrás de la membrana:
+/// nadie escribe Estado, Descuento ni las líneas directamente; solo se envían mensajes
+/// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.
+/// &lt;/summary&gt;
+public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido)
+{
+    // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
+    // [] es una colección vacía (C# 12); que es una List lo dice la declaración.
+    private readonly List&lt;DetallePedido&gt; _lineas = [];
+
+    // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).
+    public int PedidoId { get; } = pedidoId;
+    public int ClienteId { get; } = clienteId;
+    public int SucursalId { get; } = sucursalId;
+    public int EmpleadoId { get; } = empleadoId;
+    public DateTime FechaPedido { get; } = fechaPedido;
+
+    // La membrana: todos pueden LEER el estado; solo la propia célula lo cambia (private set).
+    public EstadoPedido Estado { get; private set; } = EstadoPedido.EnProceso;
+    public decimal Descuento { get; private set; }
+    // Hacia afuera, una vista de solo lectura: quien la reciba no puede hacer .Add().
+    public IReadOnlyList&lt;DetallePedido&gt; Lineas =&gt; _lineas.AsReadOnly();
+    // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.
+    public decimal Subtotal =&gt; _lineas.Sum(l =&gt; l.Subtotal);
+    public decimal Total =&gt; Subtotal - Descuento;
+
+    // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.
+    // EventHandler&lt;T&gt; es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.
+    /// &lt;summary&gt;Hormona local: avisa a quien esté suscrito, sin saber quién es.&lt;/summary&gt;
+    public event EventHandler&lt;EstadoCambiadoEventArgs&gt;? EstadoCambiado;
+
+    // Cada mensaje responde Resultado: la membrana dice «sí» o «no, porque…».
+    public Resultado AgregarLinea(Producto producto, int cantidad)
+    {
+        // Guardas: primero todo lo que hace decir «no»; así el camino feliz queda limpio abajo.
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla($&quot;El pedido ya está {Estado}: no acepta más líneas.&quot;);
+        if (cantidad &lt;= 0)
+            return Resultado.Falla($&quot;Cantidad inválida ({cantidad}) para «{producto.NombreProducto}».&quot;);
+
+        // ¿Ya había una línea de ese producto? Se suma la cantidad en vez de duplicar la línea.
+        var i = _lineas.FindIndex(l =&gt; l.ProductoId == producto.ProductoId);
+        if (i &gt;= 0)
+            _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio
+        else
+            _lineas.Add(new DetallePedido(producto.ProductoId, producto.NombreProducto, cantidad, producto.Precio)); // el precio de HOY queda congelado
+        return Resultado.Ok();
+    }
+
+    public Resultado AplicarDescuento(decimal monto)
+    {
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla(&quot;Solo se descuenta un pedido en proceso.&quot;);
+        // {monto:N2}: el número con separador de miles y 2 decimales.
+        if (monto &lt; 0 || monto &gt; Subtotal)
+            return Resultado.Falla($&quot;Descuento ${monto:N2} fuera de rango (0 – ${Subtotal:N2}).&quot;);
+        Descuento = monto; // solo aquí adentro se puede escribir: private set
+        return Resultado.Ok();
+    }
+
+    // El ciclo de vida: EnProceso → Enviado → Completado.
+    public Resultado Enviar()
+    {
+        if (_lineas.Count == 0) return Resultado.Falla(&quot;Un pedido sin líneas no se puede enviar.&quot;);
+        return Transicion(EstadoPedido.EnProceso, EstadoPedido.Enviado);
+    }
+
+    public Resultado Completar() =&gt; Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);
+
+    // Se cancela desde EnProceso o Enviado. «is A or B»: un patrón que compara con varios valores.
+    public Resultado Cancelar()
+    {
+        if (Estado is EstadoPedido.Completado or EstadoPedido.Cancelado)
+            return Resultado.Falla($&quot;No se puede cancelar un pedido {Estado}.&quot;);
+        CambiarA(EstadoPedido.Cancelado);
+        return Resultado.Ok();
+    }
+
+    // private: la regla «solo se pasa de A a B» se escribe una vez y la usan Enviar y Completar.
+    private Resultado Transicion(EstadoPedido desde, EstadoPedido hacia)
+    {
+        if (Estado != desde)
+            return Resultado.Falla($&quot;Solo un pedido {desde} pasa a {hacia} (este está {Estado}).&quot;);
+        CambiarA(hacia);
+        return Resultado.Ok();
+    }
+
+    // El ÚNICO lugar que escribe Estado, y por eso el único que avisa.
+    private void CambiarA(EstadoPedido nuevo)
+    {
+        var anterior = Estado;
+        Estado = nuevo;
+        EstadoCambiado?.Invoke(this, new EstadoCambiadoEventArgs(anterior, nuevo)); // ?.: si nadie escucha, no hace nada
+    }
+}
+</span></pre><h3>src/Musa.Demo/Dominio/Descuentos.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Descuentos.cs · una regla por tipo de cliente (polimorfismo).
+namespace Musa.Demo.Dominio;
+
+// El contrato de Liskov va escrito: cualquier regla debe poder reemplazar a otra sin sorpresas.
+/// &lt;summary&gt;
+/// Interfaz = contrato de capacidad, sin estado ni código compartido.
+/// Contrato (Liskov): 0 ≤ Calcular(subtotal) ≤ subtotal.
+/// &lt;/summary&gt;
+public interface IReglaDescuento
+{
+    int TipoClienteId { get; }
+    string Descripcion { get; }
+    decimal Calcular(decimal subtotal);
+}
+
+// Una clase pequeña por regla. &quot;: IReglaDescuento&quot; = la implementa, y debe tener sus 3 miembros.
+public sealed class DescuentoRegular : IReglaDescuento
+{
+    public int TipoClienteId =&gt; 1;
+    public string Descripcion =&gt; &quot;Regular: sin descuento&quot;;
+    public decimal Calcular(decimal subtotal) =&gt; 0m; // la m hace el literal decimal (sin ella sería double)
+}
+
+public sealed class DescuentoPremium : IReglaDescuento
+{
+    public int TipoClienteId =&gt; 2;
+    public string Descripcion =&gt; &quot;Premium: 5 %&quot;;
+    public decimal Calcular(decimal subtotal) =&gt; Math.Round(subtotal * 0.05m, 2); // redondeo a centavos
+}
+
+public sealed class DescuentoCorporativo : IReglaDescuento
+{
+    public int TipoClienteId =&gt; 3;
+    public string Descripcion =&gt; &quot;Corporativo: 10 % desde $2,000&quot;;
+    // condición ? siVerdadero : siFalso
+    public decimal Calcular(decimal subtotal) =&gt; subtotal &gt;= 2000m ? Math.Round(subtotal * 0.10m, 2) : 0m;
+}
+
+/// &lt;summary&gt;Abierto/cerrado: VIP llegó después. Fue una clase nueva + una línea en el registro; nada existente cambió.&lt;/summary&gt;
+public sealed class DescuentoVip : IReglaDescuento
+{
+    public int TipoClienteId =&gt; 4;
+    public string Descripcion =&gt; &quot;VIP: 12 %&quot;;
+    public decimal Calcular(decimal subtotal) =&gt; Math.Round(subtotal * 0.12m, 2);
+}
+
+// Anti-ejemplo a propósito: cumple la INTERFAZ (compila) pero no el CONTRATO. No se registra en ningún lado.
+/// &lt;summary&gt;✗ Viola Liskov: compila, pero rompe el contrato (puede descontar más que el subtotal).&lt;/summary&gt;
+public sealed class PromoMalHecha : IReglaDescuento
+{
+    public int TipoClienteId =&gt; 4;
+    public string Descripcion =&gt; &quot;Promo ✗: $500 fijos&quot;;
+    public decimal Calcular(decimal subtotal) =&gt; 500m;
+}
+
+// La calculadora RECIBE las reglas (no las crea con new): quien la arme decide cuáles existen.
+/// &lt;summary&gt;Responsabilidad única: solo sabe ELEGIR la regla. Calcular es tarea de cada regla.&lt;/summary&gt;
+public sealed class CalculadoraDescuentos(IEnumerable&lt;IReglaDescuento&gt; reglas)
+{
+    // ToDictionary: de una lista a un diccionario por tipo de cliente. Si dos reglas comparten tipo, lanza.
+    private readonly Dictionary&lt;int, IReglaDescuento&gt; _porTipo = reglas.ToDictionary(r =&gt; r.TipoClienteId);
+
+    // TryGetValue busca sin lanzar; si no hay regla para ese tipo, se usa Regular (sin descuento).
+    public IReglaDescuento ReglaPara(int tipoClienteId) =&gt;
+        _porTipo.TryGetValue(tipoClienteId, out var regla) ? regla : new DescuentoRegular();
+}
+</span></pre><h3>src/Musa.Demo/Dominio/Envio.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Envio.cs · cuánto cuesta enviar una obra, armado con piezas pequeñas.
+namespace Musa.Demo.Dominio;
+
+// Composición sobre herencia.
+// ✗ Herencia: EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacionalConSeguro… (explosión de clases)
+// ✓ Composición: el cotizador TIENE una lista de cargos pequeños, y cada uno decide si aplica.
+
+// Todo lo que un cargo necesita para decidir, en un solo paquete.
+public sealed record ContextoEnvio(Producto Producto, Pais PaisSucursal, Pais PaisCliente);
+
+// Cada cargo responde dos preguntas: ¿aplico a este envío? y ¿cuánto cobro?
+public interface ICargoEnvio
+{
+    string Nombre { get; }
+    bool Aplica(ContextoEnvio c);
+    decimal Calcular(ContextoEnvio c);
+}
+
+public sealed class EnvioBase : ICargoEnvio
+{
+    public string Nombre =&gt; &quot;Envío base&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; true; // siempre
+    public decimal Calcular(ContextoEnvio c) =&gt; 15m;
+}
+
+public sealed class EmbalajeFragil : ICargoEnvio
+{
+    // static readonly: una sola copia para todas las instancias. [1, 2, 5]: expresión de colección.
+    private static readonly int[] Fragiles = [1, 2, 5]; // Pintura, Escultura, Cerámica
+    public string Nombre =&gt; &quot;Embalaje frágil (4 %, mín. $10)&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; Fragiles.Contains(c.Producto.CategoriaId);
+    public decimal Calcular(ContextoEnvio c) =&gt; Math.Max(10m, Math.Round(c.Producto.Precio * 0.04m, 2));
+}
+
+public sealed class SeguroDeObra : ICargoEnvio
+{
+    public string Nombre =&gt; &quot;Seguro de obra (1.5 % si vale ≥ $500)&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; c.Producto.Precio &gt;= 500m;
+    public decimal Calcular(ContextoEnvio c) =&gt; Math.Round(c.Producto.Precio * 0.015m, 2);
+}
+
+public sealed class CertificadoAutenticidad : ICargoEnvio
+{
+    private static readonly int[] Originales = [1, 2, 3]; // Pintura, Escultura, Fotografía
+    public string Nombre =&gt; &quot;Certificado de autenticidad&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; Originales.Contains(c.Producto.CategoriaId);
+    public decimal Calcular(ContextoEnvio c) =&gt; 25m;
+}
+
+public sealed class EnvioInternacional : ICargoEnvio
+{
+    public string Nombre =&gt; &quot;Envío internacional&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; c.PaisSucursal.PaisId != c.PaisCliente.PaisId;
+    public decimal Calcular(ContextoEnvio c) =&gt; 40m;
+}
+
+// El cotizador TIENE cargos (composición) y no sabe cuáles ni cuántos.
+public sealed class CotizadorEnvio(IEnumerable&lt;ICargoEnvio&gt; cargos)
+{
+    // LINQ: Where filtra los que aplican, Select arma (nombre, monto) y ToList los materializa.
+    public IReadOnlyList&lt;(string Cargo, decimal Monto)&gt; Cotizar(ContextoEnvio contexto) =&gt;
+        cargos.Where(c =&gt; c.Aplica(contexto))
+              .Select(c =&gt; (c.Nombre, c.Calcular(contexto)))
+              .ToList();
+}
+</span></pre><h3>src/Musa.Demo/Dominio/Notificador.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Notificador.cs · avisar al cliente por distintos canales (clase abstracta + Template Method).
+namespace Musa.Demo.Dominio;
+
+// abstract: no se puede hacer &quot;new Notificador()&quot;. Existe para que otras clases HEREDEN de ella.
+// A diferencia de una interfaz, trae código (Notificar) y estado (_enviados) que todas las hijas comparten.
+/// &lt;summary&gt;
+/// Clase abstracta = esqueleto con código y estado compartidos (patrón Template Method).
+/// Notificar() es igual para todos; solo Enviar() cambia por canal.
+/// &lt;/summary&gt;
+public abstract class Notificador
+{
+    private int _enviados; // estado compartido: cada hija lo tiene, ninguna lo toca directamente
+
+    public int Enviados =&gt; _enviados;
+    public abstract string Canal { get; } // abstract: sin cuerpo; cada hija DEBE darlo
+
+    // El método plantilla: los pasos y su orden son fijos. No es virtual, así ninguna hija lo cambia.
+    public void Notificar(Cliente cliente, string mensaje)
+    {
+        var texto = $&quot;Hola {cliente.Nombre}, {mensaje}. — Musa, arte en línea&quot;;
+        Enviar(cliente, texto);                // el único paso que varía
+        Interlocked.Increment(ref _enviados); // ++ seguro aunque varios hilos notifiquen a la vez
+    }
+
+    // protected: solo las hijas lo ven (y lo implementan); desde afuera se llama Notificar.
+    protected abstract void Enviar(Cliente cliente, string texto);
+}
+
+// &quot;: Notificador&quot; = HEREDA: recibe Notificar, Enviados y _enviados, y debe completar lo abstracto con override.
+public sealed class NotificadorEmail : Notificador
+{
+    public override string Canal =&gt; &quot;Email&quot;;
+    protected override void Enviar(Cliente cliente, string texto) =&gt;
+        Ui.Info($&quot;📧 [{Canal}] cliente {cliente.ClienteId}: {texto}&quot;);
+}
+
+public sealed class NotificadorWhatsApp : Notificador
+{
+    public override string Canal =&gt; &quot;WhatsApp&quot;;
+    protected override void Enviar(Cliente cliente, string texto) =&gt;
+        Ui.Info($&quot;📱 [{Canal}] cliente {cliente.ClienteId}: {texto}&quot;);
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2>
+<p>La célula existe, pero vive sola: los productos se escriben a mano en el laboratorio. La rama siguiente de <code>evolutivo-abstracto</code>,
+<code>feature/02-puertos-y-adaptadores</code>, le da de dónde leer el catálogo (en memoria o SQL Server) sin que el dominio sepa cuál.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>echo "ruta" >> .git/info/exclude</code></td><td>Ignorar un archivo solo en tu copia, sin tocar <code>.gitignore</code>.</td></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 99</code></td><td>Correr el laboratorio.</td></tr>
+<tr><td><code>git merge --no-ff feature/…</code></td><td>Integrar en <code>develop</code> dejando visible la rama en la historia.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
