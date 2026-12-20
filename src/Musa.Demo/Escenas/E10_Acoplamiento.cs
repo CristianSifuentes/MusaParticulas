@@ -1,10 +1,12 @@
 // Escenas/E10_Acoplamiento.cs · escena 10: cada módulo hace una cosa completa y sabe lo mínimo de los demás.
 using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
+using Musa.Demo.Datos;       // ILectorCatalogo
 using Musa.Demo.Mensajeria;  // IBusDeEventos, PedidoCreado, los receptores
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus, ProgramaLealtad lealtad) : IEscena
+public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus, ProgramaLealtad lealtad,
+                                     ILectorCatalogo catalogo) : IEscena
 {
     // static: vive en la CLASE, no en cada instancia. La escena es Transient (una nueva cada vez que se elige),
     // pero el bus es Singleton: sin este candado, elegirla dos veces suscribiría a Lealtad dos veces.
@@ -43,5 +45,8 @@ public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus,
         if (!r.Exito) { Ui.Mal(r.Error!); return; }
         Ui.Ok($"Pedido #{r.Valor!.PedidoId} de la clienta VIP 94 por {Ui.Dinero(r.Valor.Total)}");
         await bus.EsperarInactivoAsync(ct);
+
+        Ui.Paso("Cambiar la fuente de datos tampoco toca la lógica");
+        Ui.Info($"Catálogo actual: {catalogo.Origen}");
     }
 }
