@@ -52,7 +52,15 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena
         // Un token ENLAZADO: se cancela si cancelan el de afuera (Ctrl+C) o si vence su propio plazo.
         using var limite = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limite.CancelAfter(TimeSpan.FromMilliseconds(50));
-        await catalogo.ProductosAsync(limite.Token);
-        Ui.Info("Terminó antes del límite (con SQL Server local puede pasar).");
+        try
+        {
+            await catalogo.ProductosAsync(limite.Token);
+            Ui.Info("Terminó antes del límite (con SQL Server local puede pasar).");
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancelar no es un error del programa: es una forma esperada de terminar.
+            Ui.Ok("OperationCanceledException: se dejó de esperar y no se gastó más trabajo.");
+        }
     }
 }
