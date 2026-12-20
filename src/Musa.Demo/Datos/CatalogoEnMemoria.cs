@@ -23,6 +23,7 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo
     [
         new(1, "AR", "Argentina", "América del Sur"),
         new(2, "CL", "Chile", "América del Sur"),
+        new(10, "EC", "Ecuador", "América del Sur"),
     ];
 
     // SucursalId, nombre, ciudad y PaisId: la relación con Pais va por id, como la clave foránea.
@@ -33,6 +34,8 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo
         new(3, "Sucursal Córdoba", "Córdoba", 1),
         new(4, "Sucursal Santiago Centro", "Santiago", 2),
         new(5, "Sucursal Providencia", "Santiago", 2),
+        new(17, "Sucursal Quito", "Quito", 10),
+        new(18, "Sucursal Guayaquil", "Guayaquil", 10),
     ];
 
     private static readonly Empleado[] Empleados =
@@ -42,6 +45,8 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo
         new(3, "Juan", "Martínez", 3, "Vendedor Senior"),
         new(4, "Ana", "Rodríguez", 4, "Vendedor Junior"),
         new(5, "Luis", "González", 5, "Cajero"),
+        new(37, "Alejandro", "Díaz", 17, "Gerente de Sucursal"),
+        new(38, "Lucía", "Cruz", 18, "Jefe de Ventas"),
     ];
 
     // Varios elementos por línea: la colección no exige uno por renglón.
