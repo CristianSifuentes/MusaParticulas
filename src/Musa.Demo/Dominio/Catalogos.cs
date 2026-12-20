@@ -18,7 +18,9 @@ public sealed record Empleado(int EmpleadoId, string Nombre, string Apellido, in
 public sealed record TipoCliente(int TipoClienteId, string NombreTipo);
 
 // Un record también puede tener cuerpo: aquí, una propiedad calculada a partir de las posicionales.
-public sealed record Cliente(int ClienteId, string Nombre, string Apellido, int PaisId, int TipoClienteId)
+// Ciudad llegó con la escena 12: opcional y AL FINAL, así cada new Cliente(…) de siempre sigue compilando.
+public sealed record Cliente(int ClienteId, string Nombre, string Apellido, int PaisId, int TipoClienteId,
+                            string? Ciudad = null)
 {
     public string NombreCompleto => $"{Nombre} {Apellido}";
 }
