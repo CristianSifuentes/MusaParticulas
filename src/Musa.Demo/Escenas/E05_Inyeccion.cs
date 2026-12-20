@@ -13,4 +13,5 @@ public sealed class OperacionTransient : Operacion;
 public sealed class E05_Inyeccion
 {
     public int Numero => 5;
+    public string Titulo => "Inyección de dependencias y lifetimes";
 }
