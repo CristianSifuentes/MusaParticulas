@@ -26,5 +26,16 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo, IEnumerable<ICargo
         Ui.Paso("✗ Con herencia necesitaríamos una clase por combinación");
         Ui.Mal("EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…");
         Ui.Ok($"Con composición: {cargos.Count()} piezas ICargoEnvio que el cotizador combina solo");
+
+        // Un arreglo de tuplas con nombre, con expresión de colección.
+        (int Producto, int Sucursal, int Cliente)[] casos = [(1, 3, 2)];
+        foreach (var (productoId, sucursalId, clienteId) in casos)
+        {
+            var p = productos[productoId];
+            var s = sucursales[sucursalId];
+            var c = clientes[clienteId];
+
+            Ui.Paso($"{p.NombreProducto} → {c.NombreCompleto}");
+        }
     }
 }
