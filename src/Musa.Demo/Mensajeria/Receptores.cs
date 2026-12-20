@@ -5,6 +5,27 @@ using Musa.Demo.Dominio; // Notificador, Cliente
 
 namespace Musa.Demo.Mensajeria;
 
+/// <summary>Célula Inventario: dueña del stock. Ventas nunca la llama; solo escucha la hormona PedidoEnviado.</summary>
+public sealed class Inventario(ILectorCatalogo catalogo)
+{
+    // Su propia copia del stock: producto → unidades. El catálogo solo se lee una vez, para arrancar.
+    private readonly ConcurrentDictionary<int, int> _stock = new();
+
+    public async Task<int> StockDeAsync(int productoId, CancellationToken ct = default)
+    {
+        await CargarSiHaceFaltaAsync(ct);
+        return _stock.GetValueOrDefault(productoId); // 0 si el producto no está
+    }
+
+    // Carga perezosa: la primera vez que alguien pregunta, copia el stock del catálogo.
+    private async Task CargarSiHaceFaltaAsync(CancellationToken ct)
+    {
+        if (!_stock.IsEmpty) return;
+        foreach (var p in await catalogo.ProductosAsync(ct))
+            _stock.TryAdd(p.ProductoId, p.Stock);
+    }
+}
+
 /// <summary>Célula Notificaciones: escucha hormonas y avisa al cliente por el canal que toque.</summary>
 // Pide lo que necesita por constructor: el catálogo (para saber quién es el cliente) y TODOS los canales registrados.
 public sealed class Notificaciones(ILectorCatalogo catalogo, IEnumerable<Notificador> canales)
