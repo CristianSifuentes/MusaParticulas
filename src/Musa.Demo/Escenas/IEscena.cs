@@ -8,4 +8,6 @@ public interface IEscena
 {
     int Numero { get; }    // { get; }: solo lectura; cada escena decide de dónde sale el valor
     string Titulo { get; } // lo que se ve en el menú
+    string Idea { get; }     // el concepto en una frase
+    string Analogia { get; } // la imagen que lo hace fácil de recordar
 }
