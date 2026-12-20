@@ -1,0 +1,8 @@
+// Escenas/E10_Acoplamiento.cs · escena 10: cada módulo hace una cosa completa y sabe lo mínimo de los demás.
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E10_Acoplamiento
+{
+    public int Numero => 10;
+}
