@@ -28,7 +28,8 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus) : IE
         await bus.EsperarInactivoAsync(ct); // la escena sí espera, para que la salida salga en orden
 
         Ui.Paso("Ventas envía el pedido → publica PedidoEnviado");
-        await pedidos.EnviarAsync(pedido.PedidoId, ct);
+        var envio = await pedidos.EnviarAsync(pedido.PedidoId, ct);
+        if (!envio.Exito) { Ui.Mal(envio.Error!); return; }
         await bus.EsperarInactivoAsync(ct);
     }
 }
