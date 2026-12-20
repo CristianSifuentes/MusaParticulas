@@ -1,10 +1,14 @@
 // Escenas/E12_RequerimientoNuevo.cs · escena 12: así entra un requerimiento real, del glosario al diff.
+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
 using Musa.Demo.Datos;       // ILectorCatalogo, ILectorGeografia
 using Musa.Demo.Dominio;     // Subdivision, Pedido
+using Musa.Demo.Mensajeria;  // IBusDeEventos, AnaliticaVentas
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E12_RequerimientoNuevo(ILectorGeografia geografia, ILectorCatalogo catalogo) : IEscena
+// Cinco dependencias: la escena recorre todo el requerimiento, de la geografía al reporte.
+public sealed class E12_RequerimientoNuevo(ServicioPedidos pedidos, IBusDeEventos bus, AnaliticaVentas analitica,
+                                           ILectorGeografia geografia, ILectorCatalogo catalogo) : IEscena
 {
     public int Numero => 12;
     public string Titulo => "Llega un requerimiento nuevo: ventas por \"estado\" en Chile y Ecuador";
@@ -40,5 +44,44 @@ public sealed class E12_RequerimientoNuevo(ILectorGeografia geografia, ILectorCa
         }
         Ui.Nota("En Musa \"Santiago\" existe en Chile y en Panamá: el mapeo usa (país, ciudad), nunca la ciudad sola.");
         Ui.Nota("Para los 200 pedidos históricos esto es una APROXIMACIÓN (ciudad actual del cliente), y así se marca.");
+
+        Ui.Paso("Ventas nuevas: la subdivisión se guarda como foto al crear el pedido");
+        SolicitudPedido[] solicitudes =
+        [
+            new(8, 5, 5, [(3, 1)]),                             // Luciana, Concepción (CL)
+            new(42, 18, 38, [(24, 1)]),                         // Renata, Guayaquil (EC)
+            new(33, 17, 37, [(15, 2)], SubdivisionEnvioId: 7),  // Santiago vive en Quito, pero envía un regalo a Manabí
+            new(21, 4, 4, [(31, 2)]),                           // Antonio, Santiago (CL)
+            new(16, 3, 3, [(22, 3)]),                           // Jimena, Mendoza (AR): Argentina no tiene subdivisiones cargadas
+        ];
+
+        Pedido? deLuciana = null;
+        foreach (var solicitud in solicitudes)
+        {
+            var r = await pedidos.CrearAsync(solicitud, ct);
+            if (!r.Exito) { Ui.Mal($"Cliente {solicitud.ClienteId}: {r.Error}"); continue; }
+
+            var p = r.Valor!;
+            deLuciana ??= p.ClienteId == 8 ? p : null; // ??= : asigna solo si todavía es null
+            var envio = subdivisiones.FirstOrDefault(s => s.SubdivisionId == p.SubdivisionEnvioId);
+            var origen = solicitud.SubdivisionEnvioId is null ? "ciudad del cliente" : "dirección de envío explícita";
+            Ui.Ok($"Pedido #{p.PedidoId} · {clientes[p.ClienteId].NombreCompleto,-17} {Ui.Dinero(p.Total),10} · envío: {envio?.CodigoIso ?? "—"} ({origen})");
+        }
+        await bus.EsperarInactivoAsync(ct);
+
+        Ui.Paso("Reporte de Analítica: una célula NUEVA que solo escucha PedidoCreado");
+        foreach (var (ubicacion, n, total) in analitica.Resumen())
+            Ui.Info($"{ubicacion,-52} {n,3} pedidos  {Ui.Dinero(total),12}");
+        Ui.Nota("Si corriste escenas anteriores, sus pedidos también aparecen: Analítica escucha a todo el organismo.");
+
+        if (deLuciana is not null)
+        {
+            Ui.Paso("La foto no se mueve: Luciana se muda de Concepción a Valparaíso");
+            var mudada = clientes[8] with { Ciudad = "Valparaíso" };
+            var hoy = await geografia.ResolverAsync(mudada.PaisId, mudada.Ciudad, ct);
+            var guardada = subdivisiones.First(s => s.SubdivisionId == deLuciana.SubdivisionEnvioId);
+            Ui.Info($"Ciudad actual de Luciana → {hoy!.CodigoIso} {hoy.Nombre}");
+            Ui.Ok($"Pedido #{deLuciana.PedidoId} sigue en {guardada.CodigoIso} {guardada.Nombre}: la venta ocurrió allá");
+        }
     }
 }
