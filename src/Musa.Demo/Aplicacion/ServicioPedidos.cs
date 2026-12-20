@@ -55,12 +55,15 @@ public sealed class ServicioPedidos(
         return Resultado<Pedido>.Ok(pedido);
     }
 
-    // Sin async: este método todavía no espera nada. Task.FromResult envuelve una respuesta ya lista.
-    public Task<Resultado> EnviarAsync(int pedidoId, CancellationToken ct = default)
+    public async Task<Resultado> EnviarAsync(int pedidoId, CancellationToken ct = default)
     {
         var pedido = repositorio.Obtener(pedidoId);
-        if (pedido is null) return Task.FromResult(Resultado.Falla($"El pedido {pedidoId} no existe."));
+        if (pedido is null) return Resultado.Falla($"El pedido {pedidoId} no existe.");
 
-        return Task.FromResult(pedido.Enviar()); // la célula decide si puede enviarse
+        var r = pedido.Enviar(); // la célula decide si puede enviarse
+        if (!r.Exito) return r;  // su «no» sale tal cual
+
+        await repositorio.GuardarAsync(pedido, ct);
+        return Resultado.Ok();
     }
 }
