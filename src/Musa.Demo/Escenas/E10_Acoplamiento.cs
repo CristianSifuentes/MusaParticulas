@@ -33,5 +33,6 @@ public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus,
         // Una compra de la clienta VIP: el óleo y la vasija de gres.
         var r = await pedidos.CrearAsync(new SolicitudPedido(94, 1, 1, [(1, 1), (24, 1)]), ct);
         if (!r.Exito) { Ui.Mal(r.Error!); return; }
+        Ui.Ok($"Pedido #{r.Valor!.PedidoId} de la clienta VIP 94 por {Ui.Dinero(r.Valor.Total)}");
     }
 }
