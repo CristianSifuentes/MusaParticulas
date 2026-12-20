@@ -15,6 +15,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 9 · La fisiología | `feature/08-escena-04-solid` (1 commits) | `feature/17-escena-04-solid` | [`docs/paso-a-paso-09-escena-04.pdf`](docs/paso-a-paso-09-escena-04.pdf) · 42 págs. |
 | 10 · La nutrición | `feature/09-escena-05-inyeccion` (1 commits) | `feature/19-escena-05-inyeccion` | [`docs/paso-a-paso-10-escena-05.pdf`](docs/paso-a-paso-10-escena-05.pdf) · 46 págs. |
 | 11 · La señalización celular | `feature/10-escena-06-asincronia` (1 commits) | `feature/21-escena-06-asincronia` | [`docs/paso-a-paso-11-escena-06.pdf`](docs/paso-a-paso-11-escena-06.pdf) · 39 págs. |
+| 12 · El tejido muscular | `feature/11-escena-07-paralelismo` (1 commits) | `feature/23-escena-07-paralelismo` | [`docs/paso-a-paso-12-escena-07.pdf`](docs/paso-a-paso-12-escena-07.pdf) · 42 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -179,6 +180,18 @@ Los pasos 3 a 5 registran un marcador por lifetime en `Program.cs` y el laborato
 
 El paso 14 corre la escena dos veces (memoria y SQL Server) para comparar: la escena mide en cada corrida si `Task.WhenAll` gana. El paso 15 deja la cancelación sin atrapar y la app se cae; el 16 la atrapa. Los tiempos son reales y varían en cada corrida.
 
+## Parte 12 · El tejido muscular (escena 7: asíncrono (E/S) contra paralelo (CPU))
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–6 | De la biopsia al portaobjetos | la escena se presenta y entra al menú |
+| 7–11 | Una sola fibra | E/S con await; un millón de líneas en un núcleo, con Task.Run |
+| 12–14 | El calambre y su cura | Parallel.For con condición de carrera y su corrección |
+| 15–16 | Nervio y calentamiento | cancelación y JIT |
+| 17–20 | Las lesiones | los tres errores comunes |
+
+Los pasos 12 y 13 dejan a propósito una condición de carrera (`total += …` desde varios hilos) y la escena muestra `Mismo resultado: False`; el paso 14 la corrige con acumuladores locales. Los tiempos y el factor de mejora dependen de tus núcleos.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -204,7 +217,9 @@ El paso 14 corre la escena dos veces (memoria y SQL Server) para comparar: la es
 - `feature/19-escena-05-inyeccion`: los 20 pasos de la parte 10.
 - `feature/20-guia-escena-05`: la guía de la parte 10.
 - `feature/21-escena-06-asincronia`: los 20 pasos de la parte 11.
-- `feature/22-guia-escena-06`: la guía de la parte 11 y este README.
+- `feature/22-guia-escena-06`: la guía de la parte 11.
+- `feature/23-escena-07-paralelismo`: los 20 pasos de la parte 12.
+- `feature/24-guia-escena-07`: la guía de la parte 12 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -220,6 +235,7 @@ git log --reverse --oneline --no-merges feature/14-guia-escena-02..feature/15-es
 git log --reverse --oneline --no-merges feature/16-guia-escena-03..feature/17-escena-04-solid  # parte 9
 git log --reverse --oneline --no-merges feature/18-guia-escena-04..feature/19-escena-05-inyeccion  # parte 10
 git log --reverse --oneline --no-merges feature/20-guia-escena-05..feature/21-escena-06-asincronia  # parte 11
+git log --reverse --oneline --no-merges feature/22-guia-escena-06..feature/23-escena-07-paralelismo  # parte 12
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

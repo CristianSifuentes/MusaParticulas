@@ -1,0 +1,704 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el tejido muscular</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 12 · guía para teclear a mano</p>
+<h1>El tejido<br>muscular</h1><p class="sub">escena 7: asíncrono (E/S) contra paralelo (CPU)</p>
+<p class="lead">La rama <code>feature/11-escena-07-paralelismo</code> de <code>MusaEvolutivo</code> (1 commit, 1 archivo, 74 líneas) en <b>20 commits</b>: un cierre anual simulado de un millón de líneas, primero en un núcleo y después repartido con <code>Parallel.For</code>, con la condición de carrera que hay que evitar a la vista. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–6</td><td>De la biopsia al portaobjetos</td><td>la escena se presenta y entra al menú</td></tr><tr><td>7–11</td><td>Una sola fibra</td><td>E/S con await; un millón de líneas en un núcleo, con Task.Run</td></tr><tr><td>12–14</td><td>El calambre y su cura</td><td>Parallel.For con condición de carrera y su corrección</td></tr><tr><td>15–16</td><td>Nervio y calentamiento</td><td>cancelación y JIT</td></tr><tr><td>17–20</td><td>Las lesiones</td><td>los tres errores comunes</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 7</b></td><td><b>E/S contra CPU</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 11</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/23-escena-07-paralelismo</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>El laboratorio solo se usa en los pasos 1 a 5. Desde el 6 se corre <code>dotnet run -- --escena 7</code>; cada corrida tarda uno o dos segundos (un millón de líneas, dos veces).</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El microscopio: se mira la escena antes de que entre al organismo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Lo que la escena ya sabe decir de sí misma.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La biopsia</div><h2>E07_Paralelismo nace con su número</h2></div></div>
+<p class="analogia">La muestra se numera antes de mirarla. La escena 7 empieza por su número.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,9 @@</span><span class="add">+// Escenas/E07_Paralelismo.cs · escena 7: esperar (E/S, async) no es lo mismo que calcular en paralelo (CPU).</span><span class="add">+using Musa.Demo.Dominio;  // Producto</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E07_Paralelismo</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 7;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E07_Paralelismo();
+Ui.Info($&quot;Escena número {escena.Numero}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Escena número 7</pre></div><h3>Por qué así</h3><ul><li>El arranque de siempre, desde el laboratorio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E07_Paralelismo nace con su número&quot;</b></pre><p class='commit'>Commit de referencia: eb14d8a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El nombre del tejido</div><h2>E07_Paralelismo sabe su título</h2></div></div>
+<p class="analogia">Asíncrono contra paralelo: E/S contra CPU.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -6,4 +6,5 @@ namespace Musa.Demo.Escenas;</span><span class="ctx"> public sealed class E07_Paralelismo</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 7;</span><span class="add">+    public string Titulo =&gt; &quot;Asíncrono vs. paralelo: E/S vs. CPU&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E07_Paralelismo();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   7. Asíncrono vs. paralelo: E/S vs. CPU</pre></div><h3>Por qué así</h3><ul><li>La escena 6 fue <b>esperar</b>; esta es <b>calcular</b>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E07_Paralelismo sabe su título&quot;</b></pre><p class='commit'>Commit de referencia: 6f1f502. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">La hipótesis</div><h2>E07_Paralelismo dice su idea</h2></div></div>
+<p class="analogia">Esperar sin bloquear y repartir cálculo son cosas distintas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -7,4 +7,5 @@ public sealed class E07_Paralelismo</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 7;</span><span class="ctx">     public string Titulo =&gt; &quot;Asíncrono vs. paralelo: E/S vs. CPU&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E07_Paralelismo();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+Ui.Info($&quot;Idea: {escena.Idea}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   7. Asíncrono vs. paralelo: E/S vs. CPU
+   Idea: Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).</pre></div><h3>Por qué así</h3><ul><li><b>Paralelo</b>: varios núcleos haciendo trabajo de CPU al mismo tiempo. No tiene sentido para esperar una base de datos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E07_Paralelismo dice su idea&quot;</b></pre><p class='commit'>Commit de referencia: 39f0b27. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">La imagen</div><h2>E07_Paralelismo trae su analogía</h2></div></div>
+<p class="analogia">Una célula espera una hormona sin detenerse; un tejido de muchas células trabaja a la vez.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -8,4 +8,5 @@ public sealed class E07_Paralelismo</span><span class="ctx">     public int Numero =&gt; 7;</span><span class="ctx">     public string Titulo =&gt; &quot;Asíncrono vs. paralelo: E/S vs. CPU&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E07_Paralelismo();
+Ui.Concepto(escena.Idea, escena.Analogia); // lo mismo que hará Program</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.</pre></div><h3>Por qué así</h3><ul><li>Asíncrono es una célula que no se congela; paralelo es un músculo: muchas fibras contrayéndose juntas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E07_Paralelismo trae su analogía&quot;</b></pre><p class='commit'>Commit de referencia: ef6e9e7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La pregunta</div><h2>E07_Paralelismo trae su pregunta de entrevista</h2></div></div>
+<p class="analogia">¿Task.Run para llamar a la base de datos?</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -9,4 +9,8 @@ public sealed class E07_Paralelismo</span><span class="ctx">     public string Titulo =&gt; &quot;Asíncrono vs. paralelo: E/S vs. CPU&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).&quot;;</span><span class="ctx">     public string Analogia =&gt; &quot;Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?&quot;,</span><span class="add">+        &quot;No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. &quot;</span><span class="add">+        + &quot;Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.&quot;);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E07_Paralelismo();
+var (pregunta, respuesta) = escena.Entrevista; // deconstruir la tupla
+Ui.Entrevista(pregunta, respuesta);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li><code>Task.Run</code> pide un hilo del pool. Para E/S solo movería la espera a otro hilo; para CPU, sí sirve.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E07_Paralelismo trae su pregunta de entrevista&quot;</b></pre><p class='commit'>Commit de referencia: fad35ad. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">El tejido en el portaobjetos</div><h2>E07_Paralelismo es una IEscena y aparece en el menú</h2></div></div>
+<p class="analogia">Con «: IEscena», la escena 7 entra al menú.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -3,7 +3,7 @@ using Musa.Demo.Dominio;  // Producto</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E07_Paralelismo</span><span class="add">+public sealed class E07_Paralelismo : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 7;</span><span class="ctx">     public string Titulo =&gt; &quot;Asíncrono vs. paralelo: E/S vs. CPU&quot;;</span><span class="hunk">@@ -13,4 +13,6 @@ public sealed class E07_Paralelismo</span><span class="ctx">         &quot;¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?&quot;,</span><span class="ctx">         &quot;No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. &quot;</span><span class="ctx">         + &quot;Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li>Desde aquí: <code>dotnet run -- --escena 7</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E07_Paralelismo es una IEscena y aparece en el menú&quot;</b></pre><p class='commit'>Commit de referencia: 219b3a3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">La muestra</div><h2>la escena lee los productos y anuncia el cierre anual</h2></div></div>
+<p class="analogia">Primero se toma la muestra: eso es E/S y se espera con await. Después se anuncia el trabajo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -1,10 +1,14 @@</span><span class="ctx"> // Escenas/E07_Paralelismo.cs · escena 7: esperar (E/S, async) no es lo mismo que calcular en paralelo (CPU).</span><span class="add">+using Musa.Demo.Datos;    // ILectorCatalogo</span><span class="ctx"> using Musa.Demo.Dominio;  // Producto</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E07_Paralelismo : IEscena</span><span class="add">+public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> {</span><span class="add">+    // const: un valor fijo que el compilador conoce. 1_000_000: el guion bajo solo ayuda a leer.</span><span class="add">+    private const int Lineas = 1_000_000;</span><span class="add">+</span><span class="ctx">     public int Numero =&gt; 7;</span><span class="ctx">     public string Titulo =&gt; &quot;Asíncrono vs. paralelo: E/S vs. CPU&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).&quot;;</span><span class="hunk">@@ -14,5 +18,10 @@ public sealed class E07_Paralelismo : IEscena</span><span class="ctx">         &quot;No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. &quot;</span><span class="ctx">         + &quot;Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        var productos = (await catalogo.ProductosAsync(ct)).ToArray(); // E/S → await</span><span class="add">+</span><span class="add">+        Ui.Paso($&quot;Simulación de cierre anual: recalcular {Lineas:N0} líneas con IVA y redondeo (CPU)&quot;);</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas con IVA y redondeo (CPU)
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li>Leer el catálogo es <b>E/S</b>: <code>await</code>. Todo lo que sigue es <b>CPU</b>.</li><li><code>ToArray()</code>: un arreglo para indexar rápido con <code>productos[i % productos.Length]</code>.</li><li><code>{Lineas:N0}</code>: el número con separador de miles y sin decimales (1,000,000).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena lee los productos y anuncia el cierre anual&quot;</b></pre><p class='commit'>Commit de referencia: 069560c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Una sola fibra</div><h2>el cálculo secuencial de un millón de líneas, con IVA</h2></div></div>
+<p class="analogia">Una fibra muscular trabaja sola, una contracción tras otra. Un millón de líneas en un solo núcleo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -1,4 +1,5 @@</span><span class="ctx"> // Escenas/E07_Paralelismo.cs · escena 7: esperar (E/S, async) no es lo mismo que calcular en paralelo (CPU).</span><span class="add">+using System.Diagnostics; // Stopwatch</span><span class="ctx"> using Musa.Demo.Datos;    // ILectorCatalogo</span><span class="ctx"> using Musa.Demo.Dominio;  // Producto</span><span class="ctx"> </span><span class="hunk">@@ -23,5 +24,20 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         var productos = (await catalogo.ProductosAsync(ct)).ToArray(); // E/S → await</span><span class="ctx"> </span><span class="ctx">         Ui.Paso($&quot;Simulación de cierre anual: recalcular {Lineas:N0} líneas con IVA y redondeo (CPU)&quot;);</span><span class="add">+</span><span class="add">+        var reloj = Stopwatch.StartNew();</span><span class="add">+        var secuencial = 0m;</span><span class="add">+        for (var i = 0; i &lt; Lineas; i++) secuencial += CalcularLinea(i, productos);</span><span class="add">+        var tSecuencial = reloj.ElapsedMilliseconds;</span><span class="add">+        Ui.Info($&quot;Secuencial (un núcleo):         {tSecuencial,6} ms · total {Ui.Dinero(secuencial)}&quot;);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // El trabajo de CPU de UNA línea. static: no usa nada de la instancia, así que cualquier hilo la puede llamar.</span><span class="add">+    private static decimal CalcularLinea(int i, Producto[] productos)</span><span class="add">+    {</span><span class="add">+        var p = productos[i % productos.Length];   // % recorre los productos en círculo</span><span class="add">+        var cantidad = 1 + i % 3;</span><span class="add">+        var neto = Math.Round(p.Precio * cantidad * 1.16m, 2); // IVA 16 %</span><span class="add">+        return neto;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas con IVA y redondeo (CPU)
+   Secuencial (un núcleo):             50 ms · total $1,025,228,330.89
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li><code>CalcularLinea</code> es <code>static</code>: no usa nada de la instancia. Es lo que permite llamarla desde cualquier hilo sin cuidado.</li><li>El <code>for</code> está escrito en <code>EjecutarAsync</code>: el paso 9 lo saca a un método.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el cálculo secuencial de un millón de líneas, con IVA&quot;</b></pre><p class='commit'>Commit de referencia: d854749. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La fibra con nombre</div><h2>el cálculo secuencial pasa a su propio método</h2></div></div>
+<p class="analogia">Lo que se repite se nombra. El for sale a su propio método: Secuencial.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -26,8 +26,7 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Ui.Paso($&quot;Simulación de cierre anual: recalcular {Lineas:N0} líneas con IVA y redondeo (CPU)&quot;);</span><span class="ctx"> </span><span class="ctx">         var reloj = Stopwatch.StartNew();</span><span class="del">-        var secuencial = 0m;</span><span class="del">-        for (var i = 0; i &lt; Lineas; i++) secuencial += CalcularLinea(i, productos);</span><span class="add">+        var secuencial = Secuencial(productos);</span><span class="ctx">         var tSecuencial = reloj.ElapsedMilliseconds;</span><span class="ctx">         Ui.Info($&quot;Secuencial (un núcleo):         {tSecuencial,6} ms · total {Ui.Dinero(secuencial)}&quot;);</span><span class="ctx">     }</span><span class="hunk">@@ -40,4 +39,11 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         var neto = Math.Round(p.Precio * cantidad * 1.16m, 2); // IVA 16 %</span><span class="ctx">         return neto;</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    private static decimal Secuencial(Producto[] productos)</span><span class="add">+    {</span><span class="add">+        var total = 0m;</span><span class="add">+        for (var i = 0; i &lt; Lineas; i++) total += CalcularLinea(i, productos);</span><span class="add">+        return total;</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas con IVA y redondeo (CPU)
+   Secuencial (un núcleo):             43 ms · total $1,025,228,330.89
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li><b>Extraer método</b>: el refactor más común. El total y el tiempo no cambian; cambia que ahora se puede llamar (y comparar) por nombre.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: el cálculo secuencial pasa a su propio método&quot;</b></pre><p class='commit'>Commit de referencia: 6e2bda8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La carga pesada</div><h2>cada línea se recalcula en diez monedas</h2></div></div>
+<p class="analogia">Para ver la diferencia, el músculo tiene que levantar peso. Cada línea se calcula en diez monedas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -9,6 +9,8 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> {</span><span class="ctx">     // const: un valor fijo que el compilador conoce. 1_000_000: el guion bajo solo ayuda a leer.</span><span class="ctx">     private const int Lineas = 1_000_000;</span><span class="add">+    // Diez tipos de cambio inventados (no son de hoy): solo para que cada línea cueste CPU.</span><span class="add">+    private static readonly decimal[] TiposDeCambio = [1m, 0.94m, 0.79m, 17.1m, 950m, 1020m, 3.7m, 4150m, 5.6m, 36.5m];</span><span class="ctx"> </span><span class="ctx">     public int Numero =&gt; 7;</span><span class="ctx">     public string Titulo =&gt; &quot;Asíncrono vs. paralelo: E/S vs. CPU&quot;;</span><span class="hunk">@@ -23,7 +25,7 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">     {</span><span class="ctx">         var productos = (await catalogo.ProductosAsync(ct)).ToArray(); // E/S → await</span><span class="ctx"> </span><span class="del">-        Ui.Paso($&quot;Simulación de cierre anual: recalcular {Lineas:N0} líneas con IVA y redondeo (CPU)&quot;);</span><span class="add">+        Ui.Paso($&quot;Simulación de cierre anual: recalcular {Lineas:N0} líneas en {TiposDeCambio.Length} monedas con IVA y redondeo (CPU)&quot;);</span><span class="ctx"> </span><span class="ctx">         var reloj = Stopwatch.StartNew();</span><span class="ctx">         var secuencial = Secuencial(productos);</span><span class="hunk">@@ -37,7 +39,10 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         var p = productos[i % productos.Length];   // % recorre los productos en círculo</span><span class="ctx">         var cantidad = 1 + i % 3;</span><span class="ctx">         var neto = Math.Round(p.Precio * cantidad * 1.16m, 2); // IVA 16 %</span><span class="del">-        return neto;</span><span class="add">+        var suma = 0m;</span><span class="add">+        foreach (var tc in TiposDeCambio)                      // el mismo importe en 10 monedas</span><span class="add">+            suma += Math.Round(neto * tc, 2) / tc;</span><span class="add">+        return Math.Round(suma, 2);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     private static decimal Secuencial(Producto[] productos)</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas en 10 monedas con IVA y redondeo (CPU)
+   Secuencial (un núcleo):            489 ms · total $10,252,281,642.24
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li>Los tipos de cambio son <b>inventados</b>: solo dan trabajo a la CPU (redondear y dividir <code>decimal</code> cuesta).</li><li>El total cambia (ahora suma diez conversiones) y el tiempo sube: así se nota el paralelismo después.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: cada línea se recalcula en diez monedas&quot;</b></pre><p class='commit'>Commit de referencia: e9cad55. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Fuera del hilo que llama</div><h2>el cálculo secuencial corre con Task.Run</h2></div></div>
+<p class="analogia">El trabajo pesado se manda a otra fibra para que la que llama quede libre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -28,7 +28,7 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Ui.Paso($&quot;Simulación de cierre anual: recalcular {Lineas:N0} líneas en {TiposDeCambio.Length} monedas con IVA y redondeo (CPU)&quot;);</span><span class="ctx"> </span><span class="ctx">         var reloj = Stopwatch.StartNew();</span><span class="del">-        var secuencial = Secuencial(productos);</span><span class="add">+        var secuencial = await Task.Run(() =&gt; Secuencial(productos), ct); // Task.Run: saca el cálculo del hilo que llama</span><span class="ctx">         var tSecuencial = reloj.ElapsedMilliseconds;</span><span class="ctx">         Ui.Info($&quot;Secuencial (un núcleo):         {tSecuencial,6} ms · total {Ui.Dinero(secuencial)}&quot;);</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas en 10 monedas con IVA y redondeo (CPU)
+   Secuencial (un núcleo):            529 ms · total $10,252,281,642.24
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li><code>await Task.Run(() =&gt; …)</code> pide un hilo del pool para el cálculo y espera sin bloquear. En una app con interfaz, la pantalla no se congela.</li><li>Sigue siendo <b>un</b> núcleo: Task.Run no reparte nada, solo cambia de hilo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el cálculo secuencial corre con Task.Run&quot;</b></pre><p class='commit'>Commit de referencia: 45e6cdd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Todas las fibras a la vez… sin coordinación</div><h2>Parallel.For reparte el cálculo (con una condición de carrera)</h2></div></div>
+<p class="analogia">Si cada fibra tira cuando quiere, el músculo se acalambra. Parallel.For reparte las líneas, y todas escriben el mismo total.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -31,6 +31,11 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         var secuencial = await Task.Run(() =&gt; Secuencial(productos), ct); // Task.Run: saca el cálculo del hilo que llama</span><span class="ctx">         var tSecuencial = reloj.ElapsedMilliseconds;</span><span class="ctx">         Ui.Info($&quot;Secuencial (un núcleo):         {tSecuencial,6} ms · total {Ui.Dinero(secuencial)}&quot;);</span><span class="add">+</span><span class="add">+        reloj.Restart();</span><span class="add">+        var paralelo = Paralelo(productos);</span><span class="add">+        var tParalelo = reloj.ElapsedMilliseconds;</span><span class="add">+        Ui.Ok($&quot;Parallel.For ({Environment.ProcessorCount} núcleos):        {tParalelo,6} ms · total {Ui.Dinero(paralelo)}&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // El trabajo de CPU de UNA línea. static: no usa nada de la instancia, así que cualquier hilo la puede llamar.</span><span class="hunk">@@ -51,4 +56,11 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         for (var i = 0; i &lt; Lineas; i++) total += CalcularLinea(i, productos);</span><span class="ctx">         return total;</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    private static decimal Paralelo(Producto[] productos)</span><span class="add">+    {</span><span class="add">+        var total = 0m;</span><span class="add">+        Parallel.For(0, Lineas, i =&gt; total += CalcularLinea(i, productos)); // ✗ varios hilos escriben total a la vez</span><span class="add">+        return total;</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas en 10 monedas con IVA y redondeo (CPU)
+   Secuencial (un núcleo):            554 ms · total $10,252,281,642.24
+   ✓ Parallel.For (8 núcleos):           115 ms · total $1,678,888,130.59
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li><code>Parallel.For(0, Lineas, i =&gt; …)</code> reparte las iteraciones entre los núcleos.</li><li><code>total += …</code> son tres pasos (leer, sumar, escribir). Dos hilos leen el mismo valor y una suma se pierde: es una <b>condición de carrera</b>. Compara los totales.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Parallel.For reparte el cálculo (con una condición de carrera)&quot;</b></pre><p class='commit'>Commit de referencia: b64aa6e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">El calambre</div><h2>la escena compara resultados y velocidad</h2></div></div>
+<p class="analogia">El síntoma se mide: el total paralelo no coincide con el secuencial.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -36,6 +36,8 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         var paralelo = Paralelo(productos);</span><span class="ctx">         var tParalelo = reloj.ElapsedMilliseconds;</span><span class="ctx">         Ui.Ok($&quot;Parallel.For ({Environment.ProcessorCount} núcleos):        {tParalelo,6} ms · total {Ui.Dinero(paralelo)}&quot;);</span><span class="add">+        // Math.Max(1, …): evita dividir por cero si el paralelo tardó menos de 1 ms. :0.0 → un decimal.</span><span class="add">+        Ui.Info($&quot;Mismo resultado: {secuencial == paralelo} · {(double)tSecuencial / Math.Max(1, tParalelo):0.0}× más rápido&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // El trabajo de CPU de UNA línea. static: no usa nada de la instancia, así que cualquier hilo la puede llamar.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas en 10 monedas con IVA y redondeo (CPU)
+   Secuencial (un núcleo):            490 ms · total $10,252,281,642.24
+   ✓ Parallel.For (8 núcleos):           104 ms · total $1,636,419,931.35
+   Mismo resultado: False · 4.7× más rápido
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li>Más rápido y equivocado no sirve. Esta línea es la que vigila la corrección: el paso 14 debe ponerla en True.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena compara resultados y velocidad&quot;</b></pre><p class='commit'>Commit de referencia: 253681b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Cada fibra con su energía</div><h2>acumuladores locales por hilo y un candado al juntarlos</h2></div></div>
+<p class="analogia">Cada fibra quema su propia glucosa y al final se suma. Cada hilo suma en su acumulador local y se juntan una vez.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -62,7 +62,11 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">     private static decimal Paralelo(Producto[] productos)</span><span class="ctx">     {</span><span class="ctx">         var total = 0m;</span><span class="del">-        Parallel.For(0, Lineas, i =&gt; total += CalcularLinea(i, productos)); // ✗ varios hilos escriben total a la vez</span><span class="add">+        var candado = new Lock();</span><span class="add">+        Parallel.For(0, Lineas,</span><span class="add">+            () =&gt; 0m,                                                    // acumulador local de cada hilo</span><span class="add">+            (i, _, local) =&gt; local + CalcularLinea(i, productos),</span><span class="add">+            local =&gt; { lock (candado) total += local; });                // se juntan al final, una vez por hilo</span><span class="ctx">         return total;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas en 10 monedas con IVA y redondeo (CPU)
+   Secuencial (un núcleo):            567 ms · total $10,252,281,642.24
+   ✓ Parallel.For (8 núcleos):           111 ms · total $10,252,281,642.24
+   Mismo resultado: True · 5.1× más rápido
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li>Tres funciones: <code>() =&gt; 0m</code> crea el acumulador de cada hilo; <code>(i, _, local) =&gt; local + …</code> suma sin compartir nada; <code>local =&gt; { lock … }</code> junta al final.</li><li>El candado se toma <b>una vez por hilo</b>, no un millón de veces: por eso no mata la velocidad. Mismo resultado: True.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: acumuladores locales por hilo y un candado al juntarlos&quot;</b></pre><p class='commit'>Commit de referencia: 76bc601. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">El nervio que detiene</div><h2>Parallel.For respeta el CancellationToken</h2></div></div>
+<p class="analogia">Un nervio puede ordenar al músculo que pare. El token llega al Parallel.For.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -33,7 +33,7 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Ui.Info($&quot;Secuencial (un núcleo):         {tSecuencial,6} ms · total {Ui.Dinero(secuencial)}&quot;);</span><span class="ctx"> </span><span class="ctx">         reloj.Restart();</span><span class="del">-        var paralelo = Paralelo(productos);</span><span class="add">+        var paralelo = Paralelo(productos, ct);</span><span class="ctx">         var tParalelo = reloj.ElapsedMilliseconds;</span><span class="ctx">         Ui.Ok($&quot;Parallel.For ({Environment.ProcessorCount} núcleos):        {tParalelo,6} ms · total {Ui.Dinero(paralelo)}&quot;);</span><span class="ctx">         // Math.Max(1, …): evita dividir por cero si el paralelo tardó menos de 1 ms. :0.0 → un decimal.</span><span class="hunk">@@ -59,11 +59,11 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         return total;</span><span class="ctx">     }</span><span class="ctx"> </span><span class="del">-    private static decimal Paralelo(Producto[] productos)</span><span class="add">+    private static decimal Paralelo(Producto[] productos, CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         var total = 0m;</span><span class="ctx">         var candado = new Lock();</span><span class="del">-        Parallel.For(0, Lineas,</span><span class="add">+        Parallel.For(0, Lineas, new ParallelOptions { CancellationToken = ct },</span><span class="ctx">             () =&gt; 0m,                                                    // acumulador local de cada hilo</span><span class="ctx">             (i, _, local) =&gt; local + CalcularLinea(i, productos),</span><span class="ctx">             local =&gt; { lock (candado) total += local; });                // se juntan al final, una vez por hilo</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas en 10 monedas con IVA y redondeo (CPU)
+   Secuencial (un núcleo):            563 ms · total $10,252,281,642.24
+   ✓ Parallel.For (8 núcleos):           109 ms · total $10,252,281,642.24
+   Mismo resultado: True · 5.2× más rápido
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li>Con Ctrl+C a mitad del cálculo, <code>Parallel.For</code> deja de repartir iteraciones y lanza <code>OperationCanceledException</code>, que <code>Program</code> atrapa (parte 1).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Parallel.For respeta el CancellationToken&quot;</b></pre><p class='commit'>Commit de referencia: 379a0bb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">El calentamiento</div><h2>un calentamiento antes de medir</h2></div></div>
+<p class="analogia">Un músculo frío rinde menos. Una corrida corta antes de medir deja todo compilado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 13 +++++++++----
+ 1 file changed, 9 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -27,6 +27,9 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> </span><span class="ctx">         Ui.Paso($&quot;Simulación de cierre anual: recalcular {Lineas:N0} líneas en {TiposDeCambio.Length} monedas con IVA y redondeo (CPU)&quot;);</span><span class="ctx"> </span><span class="add">+        // Un millón de líneas tarda: la primera vez, el JIT compila los métodos. Una corrida corta antes lo deja listo.</span><span class="add">+        Secuencial(productos, 10_000); Paralelo(productos, ct, 10_000); // calentamiento: que el JIT no ensucie la medición</span><span class="add">+</span><span class="ctx">         var reloj = Stopwatch.StartNew();</span><span class="ctx">         var secuencial = await Task.Run(() =&gt; Secuencial(productos), ct); // Task.Run: saca el cálculo del hilo que llama</span><span class="ctx">         var tSecuencial = reloj.ElapsedMilliseconds;</span><span class="hunk">@@ -52,18 +55,20 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         return Math.Round(suma, 2);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="del">-    private static decimal Secuencial(Producto[] productos)</span><span class="add">+    // int lineas = Lineas: un parámetro opcional; el calentamiento pasa 10 000 y la medición usa el valor por defecto.</span><span class="add">+    private static decimal Secuencial(Producto[] productos, int lineas = Lineas)</span><span class="ctx">     {</span><span class="ctx">         var total = 0m;</span><span class="del">-        for (var i = 0; i &lt; Lineas; i++) total += CalcularLinea(i, productos);</span><span class="add">+        for (var i = 0; i &lt; lineas; i++) total += CalcularLinea(i, productos);</span><span class="ctx">         return total;</span><span class="ctx">     }</span><span class="ctx"> </span><span class="del">-    private static decimal Paralelo(Producto[] productos, CancellationToken ct)</span><span class="add">+    private static decimal Paralelo(Producto[] productos, CancellationToken ct, int lineas = Lineas)</span><span class="ctx">     {</span><span class="ctx">         var total = 0m;</span><span class="ctx">         var candado = new Lock();</span><span class="del">-        Parallel.For(0, Lineas, new ParallelOptions { CancellationToken = ct },</span><span class="add">+        // La sobrecarga con estado local: cada hilo suma en su propio «local» y solo al final toca total, con candado.</span><span class="add">+        Parallel.For(0, lineas, new ParallelOptions { CancellationToken = ct },</span><span class="ctx">             () =&gt; 0m,                                                    // acumulador local de cada hilo</span><span class="ctx">             (i, _, local) =&gt; local + CalcularLinea(i, productos),</span><span class="ctx">             local =&gt; { lock (candado) total += local; });                // se juntan al final, una vez por hilo</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas en 10 monedas con IVA y redondeo (CPU)
+   Secuencial (un núcleo):            509 ms · total $10,252,281,642.24
+   ✓ Parallel.For (8 núcleos):            90 ms · total $10,252,281,642.24
+   Mismo resultado: True · 5.7× más rápido
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li>La primera vez que corre un método, el <b>JIT</b> lo compila a código de máquina; eso ensucia la primera medición.</li><li><code>int lineas = Lineas</code>: un parámetro opcional. Las llamadas de siempre no cambian; el calentamiento pasa 10 000.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: un calentamiento antes de medir&quot;</b></pre><p class='commit'>Commit de referencia: 8be81e2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Las lesiones</div><h2>la escena anuncia los errores comunes</h2></div></div>
+<p class="analogia">Lo que lesiona un músculo: la escena lo repasa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -41,6 +41,8 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Ui.Ok($&quot;Parallel.For ({Environment.ProcessorCount} núcleos):        {tParalelo,6} ms · total {Ui.Dinero(paralelo)}&quot;);</span><span class="ctx">         // Math.Max(1, …): evita dividir por cero si el paralelo tardó menos de 1 ms. :0.0 → un decimal.</span><span class="ctx">         Ui.Info($&quot;Mismo resultado: {secuencial == paralelo} · {(double)tSecuencial / Math.Max(1, tParalelo):0.0}× más rápido&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Errores comunes&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // El trabajo de CPU de UNA línea. static: no usa nada de la instancia, así que cualquier hilo la puede llamar.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas en 10 monedas con IVA y redondeo (CPU)
+   Secuencial (un núcleo):            520 ms · total $10,252,281,642.24
+   ✓ Parallel.For (8 núcleos):            95 ms · total $10,252,281,642.24
+   Mismo resultado: True · 5.5× más rápido
+
+▸ Errores comunes
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li>Los tres son reales y comunes en revisiones de código.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena anuncia los errores comunes&quot;</b></pre><p class='commit'>Commit de referencia: 5529cd7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">El desgarro: async en Parallel.ForEach</div><h2>el error de pasar una lambda async a Parallel.ForEach</h2></div></div>
+<p class="analogia">Una orden que nadie espera.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -43,6 +43,7 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Ui.Info($&quot;Mismo resultado: {secuencial == paralelo} · {(double)tSecuencial / Math.Max(1, tParalelo):0.0}× más rápido&quot;);</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Errores comunes&quot;);</span><span class="add">+        Ui.Mal(&quot;Parallel.ForEach(pedidos, async p =&gt; await …)   // async void encubierto: no espera nada&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // El trabajo de CPU de UNA línea. static: no usa nada de la instancia, así que cualquier hilo la puede llamar.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas en 10 monedas con IVA y redondeo (CPU)
+   Secuencial (un núcleo):            513 ms · total $10,252,281,642.24
+   ✓ Parallel.For (8 núcleos):            92 ms · total $10,252,281,642.24
+   Mismo resultado: True · 5.6× más rápido
+
+▸ Errores comunes
+   ✗ Parallel.ForEach(pedidos, async p =&gt; await …)   // async void encubierto: no espera nada
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li><code>Parallel.ForEach</code> espera <code>Action</code>: una lambda <code>async</code> se vuelve <code>async void</code> y el bucle termina sin esperar nada. Para E/S en paralelo: <code>Task.WhenAll</code> o <code>Parallel.ForEachAsync</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el error de pasar una lambda async a Parallel.ForEach&quot;</b></pre><p class='commit'>Commit de referencia: 05dbbb5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">El calambre, otra vez</div><h2>el error de la condición de carrera</h2></div></div>
+<p class="analogia">El error del paso 12, por escrito.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -44,6 +44,7 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Errores comunes&quot;);</span><span class="ctx">         Ui.Mal(&quot;Parallel.ForEach(pedidos, async p =&gt; await …)   // async void encubierto: no espera nada&quot;);</span><span class="add">+        Ui.Mal(&quot;total += x dentro de Parallel.For              // condición de carrera: usa acumuladores locales&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // El trabajo de CPU de UNA línea. static: no usa nada de la instancia, así que cualquier hilo la puede llamar.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas en 10 monedas con IVA y redondeo (CPU)
+   Secuencial (un núcleo):            473 ms · total $10,252,281,642.24
+   ✓ Parallel.For (8 núcleos):            99 ms · total $10,252,281,642.24
+   Mismo resultado: True · 4.8× más rápido
+
+▸ Errores comunes
+   ✗ Parallel.ForEach(pedidos, async p =&gt; await …)   // async void encubierto: no espera nada
+   ✗ total += x dentro de Parallel.For              // condición de carrera: usa acumuladores locales
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li>Lo viste pasar en los pasos 12 y 13: es el error más frecuente del paralelismo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el error de la condición de carrera&quot;</b></pre><p class='commit'>Commit de referencia: 43e1932. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La muleta innecesaria: Task.Run para E/S</div><h2>el error de usar Task.Run para E/S</h2></div></div>
+<p class="analogia">Una muleta para quien puede caminar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E07_Paralelismo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E07_Paralelismo.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -45,6 +45,7 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Ui.Paso(&quot;Errores comunes&quot;);</span><span class="ctx">         Ui.Mal(&quot;Parallel.ForEach(pedidos, async p =&gt; await …)   // async void encubierto: no espera nada&quot;);</span><span class="ctx">         Ui.Mal(&quot;total += x dentro de Parallel.For              // condición de carrera: usa acumuladores locales&quot;);</span><span class="add">+        Ui.Mal(&quot;await Task.Run(() =&gt; db.Query())               // para E/S usa la API async, no un hilo prestado&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // El trabajo de CPU de UNA línea. static: no usa nada de la instancia, así que cualquier hilo la puede llamar.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 7</b>
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+  Idea:     Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).
+  Analogía: Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.
+
+▸ Simulación de cierre anual: recalcular 1,000,000 líneas en 10 monedas con IVA y redondeo (CPU)
+   Secuencial (un núcleo):            477 ms · total $10,252,281,642.24
+   ✓ Parallel.For (8 núcleos):            90 ms · total $10,252,281,642.24
+   Mismo resultado: True · 5.3× más rápido
+
+▸ Errores comunes
+   ✗ Parallel.ForEach(pedidos, async p =&gt; await …)   // async void encubierto: no espera nada
+   ✗ total += x dentro de Parallel.For              // condición de carrera: usa acumuladores locales
+   ✗ await Task.Run(() =&gt; db.Query())               // para E/S usa la API async, no un hilo prestado
+
+  🎤 Entrevista: ¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?
+     Responde:  No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.</pre></div><h3>Por qué así</h3><ul><li>La respuesta de la entrevista, en una línea.</li><li>Con este paso la rama queda igual a <code>feature/11-escena-07-paralelismo</code> (sin contar comentarios).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el error de usar Task.Run para E/S&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/23-escena-07-paralelismo</b></pre><p class='commit'>Commit de referencia: 5cf0958. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Una lambda async en Parallel.For</h3><pre class='diff'><span class='add'>async (i, _, local) =&gt; local + CalcularLinea(i, productos),</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS1503: Argumento 1: no se puede convertir de &#x27;long&#x27; a &#x27;int&#x27;
+error CS4010: No se puede convertir el elemento expresión lambda asincrónico en el tipo delegado &#x27;Func&lt;int, ParallelLoopState, decimal, decimal&gt;&#x27;. Un elemento expresión lambda asincrónico puede devolver void, Task o Task&lt;T&gt;, ninguno de los cuales se puede convertir en &#x27;Func&lt;int, ParallelLoopState, decimal, decimal&gt;&#x27;.</pre><p>No compila: <code>Parallel.For</code> espera una función que devuelve <code>decimal</code>, y una lambda <code>async</code> devuelve <code>Task&lt;decimal&gt;</code> (<b>CS4010</b>; el CS1503 de arriba es un efecto colateral: sin una sobrecarga que calce, el compilador prueba la de <code>long</code>). Con <code>Parallel.ForEach</code> y una <code>Action</code>, en cambio, compilaría como <code>async void</code> y fallaría en silencio (error 1 de la escena).</p></div><div class='evita'><h3>Experimento 2 · Usar un campo de instancia desde CalcularLinea</h3><pre class='diff'><span class='add'>private static decimal CalcularLinea(int i, Producto[] productos) =&gt; catalogo.Origen.Length;</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS9105: No se puede usar el parámetro de constructor principal &#x27;ILectorCatalogo catalogo&#x27; en este contexto.</pre><p><b>CS9105</b>: un método <code>static</code> no ve la instancia, y <code>catalogo</code> (un parámetro del constructor primario) es de la instancia. Es una ventaja en paralelo: lo que un método no ve, no lo puede compartir por accidente.</p></div><h3>Asíncrono contra paralelo</h3><table><tr><th></th><th>Asíncrono</th><th>Paralelo</th></tr>
+<tr><td>Para</td><td>esperar E/S (red, disco, base)</td><td>calcular (CPU)</td></tr>
+<tr><td>Hilos</td><td>ninguno mientras espera</td><td>uno por núcleo</td></tr>
+<tr><td>En .NET</td><td><code>async/await</code>, <code>Task.WhenAll</code></td><td><code>Parallel.For</code>, <code>Task.Run</code></td></tr>
+<tr><td>En Musa</td><td>escena 6, leer el catálogo</td><td>escena 7, el cierre anual</td></tr></table></section><section class='sec'><h2>La escena 7: E/S contra CPU</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/11-escena-07-paralelismo</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Escenas/E07_Paralelismo.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E07_Paralelismo.cs · escena 7: esperar (E/S, async) no es lo mismo que calcular en paralelo (CPU).
+using System.Diagnostics; // Stopwatch
+using Musa.Demo.Datos;    // ILectorCatalogo
+using Musa.Demo.Dominio;  // Producto
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
+{
+    // const: un valor fijo que el compilador conoce. 1_000_000: el guion bajo solo ayuda a leer.
+    private const int Lineas = 1_000_000;
+    // Diez tipos de cambio inventados (no son de hoy): solo para que cada línea cueste CPU.
+    private static readonly decimal[] TiposDeCambio = [1m, 0.94m, 0.79m, 17.1m, 950m, 1020m, 3.7m, 4150m, 5.6m, 36.5m];
+
+    public int Numero =&gt; 7;
+    public string Titulo =&gt; &quot;Asíncrono vs. paralelo: E/S vs. CPU&quot;;
+    public string Idea =&gt; &quot;Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).&quot;;
+    public string Analogia =&gt; &quot;Asíncrono: una célula espera una hormona sin detenerse. Paralelo: un tejido de muchas células trabajando a la vez.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Usarías Task.Run para llamar a la base de datos en ASP.NET Core?&quot;,
+        &quot;No: la base de datos es E/S y ya tiene API async; Task.Run solo movería la espera a otro hilo del pool. &quot;
+        + &quot;Task.Run/Parallel son para trabajo de CPU, como recalcular millones de líneas.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        var productos = (await catalogo.ProductosAsync(ct)).ToArray(); // E/S → await
+
+        Ui.Paso($&quot;Simulación de cierre anual: recalcular {Lineas:N0} líneas en {TiposDeCambio.Length} monedas con IVA y redondeo (CPU)&quot;);
+
+        // Un millón de líneas tarda: la primera vez, el JIT compila los métodos. Una corrida corta antes lo deja listo.
+        Secuencial(productos, 10_000); Paralelo(productos, ct, 10_000); // calentamiento: que el JIT no ensucie la medición
+
+        var reloj = Stopwatch.StartNew();
+        var secuencial = await Task.Run(() =&gt; Secuencial(productos), ct); // Task.Run: saca el cálculo del hilo que llama
+        var tSecuencial = reloj.ElapsedMilliseconds;
+        Ui.Info($&quot;Secuencial (un núcleo):         {tSecuencial,6} ms · total {Ui.Dinero(secuencial)}&quot;);
+
+        reloj.Restart();
+        var paralelo = Paralelo(productos, ct);
+        var tParalelo = reloj.ElapsedMilliseconds;
+        Ui.Ok($&quot;Parallel.For ({Environment.ProcessorCount} núcleos):        {tParalelo,6} ms · total {Ui.Dinero(paralelo)}&quot;);
+        // Math.Max(1, …): evita dividir por cero si el paralelo tardó menos de 1 ms. :0.0 → un decimal.
+        Ui.Info($&quot;Mismo resultado: {secuencial == paralelo} · {(double)tSecuencial / Math.Max(1, tParalelo):0.0}× más rápido&quot;);
+
+        Ui.Paso(&quot;Errores comunes&quot;);
+        Ui.Mal(&quot;Parallel.ForEach(pedidos, async p =&gt; await …)   // async void encubierto: no espera nada&quot;);
+        Ui.Mal(&quot;total += x dentro de Parallel.For              // condición de carrera: usa acumuladores locales&quot;);
+        Ui.Mal(&quot;await Task.Run(() =&gt; db.Query())               // para E/S usa la API async, no un hilo prestado&quot;);
+    }
+
+    // El trabajo de CPU de UNA línea. static: no usa nada de la instancia, así que cualquier hilo la puede llamar.
+    private static decimal CalcularLinea(int i, Producto[] productos)
+    {
+        var p = productos[i % productos.Length];   // % recorre los productos en círculo
+        var cantidad = 1 + i % 3;
+        var neto = Math.Round(p.Precio * cantidad * 1.16m, 2); // IVA 16 %
+        var suma = 0m;
+        foreach (var tc in TiposDeCambio)                      // el mismo importe en 10 monedas
+            suma += Math.Round(neto * tc, 2) / tc;
+        return Math.Round(suma, 2);
+    }
+
+    // int lineas = Lineas: un parámetro opcional; el calentamiento pasa 10 000 y la medición usa el valor por defecto.
+    private static decimal Secuencial(Producto[] productos, int lineas = Lineas)
+    {
+        var total = 0m;
+        for (var i = 0; i &lt; lineas; i++) total += CalcularLinea(i, productos);
+        return total;
+    }
+
+    private static decimal Paralelo(Producto[] productos, CancellationToken ct, int lineas = Lineas)
+    {
+        var total = 0m;
+        var candado = new Lock();
+        // La sobrecarga con estado local: cada hilo suma en su propio «local» y solo al final toca total, con candado.
+        Parallel.For(0, lineas, new ParallelOptions { CancellationToken = ct },
+            () =&gt; 0m,                                                    // acumulador local de cada hilo
+            (i, _, local) =&gt; local + CalcularLinea(i, productos),
+            local =&gt; { lock (candado) total += local; });                // se juntan al final, una vez por hilo
+        return total;
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente, <code>feature/12-escena-08-eventos</code>, junta el evento local de la parte 2 con el bus de la parte 4: Ventas publica y Inventario y Notificaciones reaccionan sin conocerse.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/11-escena-07-paralelismo</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 7</code></td><td>Correr la escena 7 (mira cuántos núcleos usa).</td></tr><tr><td><code>dotnet run -c Release --project src/Musa.Demo -- --escena 7</code></td><td>La misma escena compilada en Release: más rápida y más justa para medir.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
