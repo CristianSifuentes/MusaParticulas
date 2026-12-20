@@ -7,4 +7,5 @@ public sealed class E07_Paralelismo
 {
     public int Numero => 7;
     public string Titulo => "Asíncrono vs. paralelo: E/S vs. CPU";
+    public string Idea => "Asíncrono = esperar sin bloquear (E/S). Paralelo = repartir cálculo entre núcleos (CPU).";
 }
