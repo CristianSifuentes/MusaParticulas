@@ -19,4 +19,8 @@ public sealed class E09_Reactiva
     public string Titulo => "Programación reactiva con Rx.NET";
     public string Idea => "Los eventos son un flujo en el tiempo; se filtran y transforman con operadores, como LINQ.";
     public string Analogia => "Un receptor que no responde a cada molécula, sino a la concentración en el tiempo (umbral, ritmo).";
+    public (string, string) Entrevista => (
+        "¿Diferencia entre IEnumerable<T> e IObservable<T>?",
+        "IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). "
+        + "Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.");
 }
