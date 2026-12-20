@@ -3,7 +3,7 @@ using Musa.Demo.Dominio; // Pedido, Notificador, CalculadoraDescuentos
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E02_Oop
+public sealed class E02_Oop : IEscena
 {
     public int Numero => 2;
     public string Titulo => "OOP: encapsulamiento, abstracción, herencia, polimorfismo";
@@ -13,4 +13,6 @@ public sealed class E02_Oop
         "¿Diferencia entre encapsulamiento y abstracción?",
         "Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). "
         + "Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.");
+
+    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
 }
