@@ -20,6 +20,8 @@ public sealed class E03_InterfazVsAbstracta(IEnumerable<IReglaDescuento> reglas)
         Ui.Paso("Interfaz IReglaDescuento: solo contrato, cero código compartido");
         foreach (var r in reglas)
             Ui.Info($"{r.GetType().Name,-22} implementa IReglaDescuento → {r.Descripcion}");
+
+        Ui.Paso("Clase abstracta Notificador: el esqueleto Notificar() es común; Enviar() varía");
         return Task.CompletedTask;
     }
 }
