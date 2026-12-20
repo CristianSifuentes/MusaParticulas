@@ -17,4 +17,5 @@ public interface ILectorCatalogo
     // CancellationToken ct = default: opcional; quien no tiene token, no lo pasa (y no se cancela nunca).
     Task<IReadOnlyList<Pais>> PaisesAsync(CancellationToken ct = default);
     Task<IReadOnlyList<Sucursal>> SucursalesAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<Empleado>> EmpleadosAsync(CancellationToken ct = default);
 }
