@@ -29,7 +29,7 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo, CotizadorEnvio cot
         Ui.Ok($"Con composición: {cargos.Count()} piezas ICargoEnvio que el cotizador combina solo");
 
         // Un arreglo de tuplas con nombre, con expresión de colección.
-        (int Producto, int Sucursal, int Cliente)[] casos = [(1, 3, 2)];
+        (int Producto, int Sucursal, int Cliente)[] casos = [(1, 3, 2), (22, 4, 8), (24, 1, 94)];
         foreach (var (productoId, sucursalId, clienteId) in casos)
         {
             var p = productos[productoId];
