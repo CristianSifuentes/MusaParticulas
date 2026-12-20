@@ -21,4 +21,11 @@ foreach (var escena in typeof(IEscena).Assembly.GetTypes()
              .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IEscena).IsAssignableFrom(t)))
     servicios.AddTransient(typeof(IEscena), escena); // Transient: una instancia nueva cada vez que se pide
 
+// ── 2. Construir ─────────────────────────────────────────────────────────────────────
+// ValidateOnBuild: si una escena pide algo que nadie registró, la app falla AQUÍ, al arrancar,
+// y no a mitad de la demo. ValidateScopes: prohíbe pedir un servicio Scoped desde la raíz
+// (se quedaría vivo para siempre). "await using": al terminar, el contenedor se libera solo.
+await using var proveedor = servicios.BuildServiceProvider(
+    new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
 Ui.Encabezado("Musa · tienda online de arte · demo de código mantenible y evolutivo");
