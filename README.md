@@ -8,6 +8,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 2 · Del átomo a la célula | `feature/01-membrana-del-dominio` (6 commits) | `feature/02-membrana-del-dominio` | [`docs/paso-a-paso-02-membrana.pdf`](docs/paso-a-paso-02-membrana.pdf) · 50 págs. |
 | 3 · Los enlaces de la célula | `feature/02-puertos-y-adaptadores` (4 commits) | `feature/04-puertos-y-adaptadores` | [`docs/paso-a-paso-03-puertos.pdf`](docs/paso-a-paso-03-puertos.pdf) · 51 págs. |
 | 4 · El torrente sanguíneo | `feature/03-hormonas` (2 commits) | `feature/07-hormonas` | [`docs/paso-a-paso-04-hormonas.pdf`](docs/paso-a-paso-04-hormonas.pdf) · 52 págs. |
+| 5 · El sistema nervioso | `feature/04-caso-de-uso` (1 commits) | `feature/09-caso-de-uso` | [`docs/paso-a-paso-05-caso-de-uso.pdf`](docs/paso-a-paso-05-caso-de-uso.pdf) · 50 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -83,6 +84,22 @@ El laboratorio cambia de plantilla a mitad de camino: primero crea los adaptador
 
 El laboratorio hace de «Ventas» y publica hormonas a mano; hasta el paso 8 espera con `Task.Delay`, desde el 9 con `EsperarInactivoAsync`. El paso 7 es un `fix:` (recorrer una copia de los receptores) y el experimento 1 muestra qué pasa sin el `try/catch` del paso 8.
 
+## Parte 5 · El sistema nervioso (el caso de uso que coordina sin hacer el trabajo de los órganos)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1 | El estímulo | `SolicitudPedido`: lo que llega, sin validar |
+| 2–4 | Neurona sensorial, reloj, percepción | `CrearAsync`: cliente, `TimeProvider`, productos |
+| 5–6 | Orden motora y retirada | la célula decide cada línea; su «no» sale tal cual |
+| 7 | Las vías paralelas | `Task.WhenAll` sobre dos lecturas |
+| 8–9 | Modulación e inhibición | el descuento, con defensa en profundidad |
+| 10–11 | Memoria y señal hormonal | guardar y publicar `PedidoCreado` |
+| 12–14 | El segundo arco | `EnviarAsync`: decidir, guardar, publicar `PedidoEnviado` |
+| 15–19 | Del marcapasos al sistema central | reloj, reglas, VIP, calculadora y el servicio Scoped |
+| 20 | La conciencia | el resumen: qué orquesta y qué no |
+
+El laboratorio arma el caso de uso con adaptadores en memoria y un `RelojFijo` (un `TimeProvider` que no avanza), así las fechas no dependen de cuándo lo corras. Dos veces se escribe primero el camino feliz y el laboratorio muestra el agujero (pasos 5 y 8); el paso siguiente lo cierra. Con esta parte se completa la **v0.1**.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -94,7 +111,9 @@ El laboratorio hace de «Ventas» y publica hormonas a mano; hasta el paso 8 esp
 - `feature/05-guia-puertos`: la guía de la parte 3.
 - `feature/06-negocio-y-tecnica`: los dos documentos por rama (negocio y técnica).
 - `feature/07-hormonas`: los 20 pasos de la parte 4.
-- `feature/08-guia-hormonas`: la guía de la parte 4 y este README.
+- `feature/08-guia-hormonas`: la guía de la parte 4.
+- `feature/09-caso-de-uso`: los 20 pasos de la parte 5.
+- `feature/10-guia-caso-de-uso`: la guía de la parte 5 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -103,6 +122,7 @@ git log --reverse --oneline feature/00-particulas              # parte 1
 git log --reverse --oneline --no-merges feature/01-guia..feature/02-membrana-del-dominio  # parte 2
 git log --reverse --oneline --no-merges feature/03-guia-membrana..feature/04-puertos-y-adaptadores  # parte 3
 git log --reverse --oneline --no-merges feature/06-negocio-y-tecnica..feature/07-hormonas  # parte 4
+git log --reverse --oneline --no-merges feature/08-guia-hormonas..feature/09-caso-de-uso  # parte 5
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
