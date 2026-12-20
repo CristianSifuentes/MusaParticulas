@@ -29,5 +29,6 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus) : IE
 
         Ui.Paso("Ventas envía el pedido → publica PedidoEnviado");
         await pedidos.EnviarAsync(pedido.PedidoId, ct);
+        await bus.EsperarInactivoAsync(ct);
     }
 }
