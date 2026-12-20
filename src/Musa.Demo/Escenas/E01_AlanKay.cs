@@ -7,4 +7,5 @@ namespace Musa.Demo.Escenas;
 public sealed class E01_AlanKay
 {
     public int Numero => 1;
+    public string Titulo => "Alan Kay: objetos = células que se mandan mensajes";
 }
