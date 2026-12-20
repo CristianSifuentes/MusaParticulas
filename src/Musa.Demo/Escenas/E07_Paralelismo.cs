@@ -9,6 +9,8 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
 {
     // const: un valor fijo que el compilador conoce. 1_000_000: el guion bajo solo ayuda a leer.
     private const int Lineas = 1_000_000;
+    // Diez tipos de cambio inventados (no son de hoy): solo para que cada línea cueste CPU.
+    private static readonly decimal[] TiposDeCambio = [1m, 0.94m, 0.79m, 17.1m, 950m, 1020m, 3.7m, 4150m, 5.6m, 36.5m];
 
     public int Numero => 7;
     public string Titulo => "Asíncrono vs. paralelo: E/S vs. CPU";
@@ -23,7 +25,7 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
     {
         var productos = (await catalogo.ProductosAsync(ct)).ToArray(); // E/S → await
 
-        Ui.Paso($"Simulación de cierre anual: recalcular {Lineas:N0} líneas con IVA y redondeo (CPU)");
+        Ui.Paso($"Simulación de cierre anual: recalcular {Lineas:N0} líneas en {TiposDeCambio.Length} monedas con IVA y redondeo (CPU)");
 
         var reloj = Stopwatch.StartNew();
         var secuencial = Secuencial(productos);
@@ -37,7 +39,10 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
         var p = productos[i % productos.Length];   // % recorre los productos en círculo
         var cantidad = 1 + i % 3;
         var neto = Math.Round(p.Precio * cantidad * 1.16m, 2); // IVA 16 %
-        return neto;
+        var suma = 0m;
+        foreach (var tc in TiposDeCambio)                      // el mismo importe en 10 monedas
+            suma += Math.Round(neto * tc, 2) / tc;
+        return Math.Round(suma, 2);
     }
 
     private static decimal Secuencial(Producto[] productos)
