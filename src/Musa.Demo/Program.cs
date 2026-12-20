@@ -1,0 +1,91 @@
+﻿// Program.cs · el punto de entrada, escrito con "top-level statements":
+// no hay "class Program" ni "static void Main"; el compilador los genera por ti
+// y ejecuta estas líneas de arriba a abajo.
+// Además es la RAÍZ DE COMPOSICIÓN: el único lugar del proyecto que conoce clases concretas.
+using System.Text;                              // Encoding
+using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
+using Musa.Demo;                                // Ui
+using Musa.Demo.Escenas;                        // IEscena
+
+// Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, "·" puede salir como "?".
+Console.OutputEncoding = Encoding.UTF8;
+
+// ── 1. Registrar ─────────────────────────────────────────────────────────────────────
+var servicios = new ServiceCollection();
+
+// Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
+// registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
+//   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»
+//   typeof(IEscena).IsAssignableFrom(t)        → «t se puede usar donde se pide un IEscena»
+foreach (var escena in typeof(IEscena).Assembly.GetTypes()
+             .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IEscena).IsAssignableFrom(t)))
+    servicios.AddTransient(typeof(IEscena), escena); // Transient: una instancia nueva cada vez que se pide
+
+// ── 2. Construir ─────────────────────────────────────────────────────────────────────
+// ValidateOnBuild: si una escena pide algo que nadie registró, la app falla AQUÍ, al arrancar,
+// y no a mitad de la demo. ValidateScopes: prohíbe pedir un servicio Scoped desde la raíz
+// (se quedaría vivo para siempre). "await using": al terminar, el contenedor se libera solo.
+await using var proveedor = servicios.BuildServiceProvider(
+    new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+// Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
+// y en su lugar avisamos al token para que la escena en curso termine ordenada.
+using var cancelar = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancelar.Cancel(); };
+
+Ui.Encabezado("Musa · tienda online de arte · demo de código mantenible y evolutivo");
+
+// ── 3. Correr ────────────────────────────────────────────────────────────────────────
+// "args" existe sin declararlo: son los argumentos que van después de "--" en dotnet run.
+// dotnet run -- --todas     → las escenas 1 a 11 en orden (el demo tendrá 11 conceptos)
+if (args.Contains("--todas"))
+{
+    for (var n = 1; n <= 11; n++) await Correr(n);
+    return;
+}
+// dotnet run -- --escena 3  → corre solo esa escena
+if (args.Length == 2 && args[0] == "--escena" && int.TryParse(args[1], out var unica))
+{
+    await Correr(unica);
+    return; // en top-level statements, return termina el programa
+}
+
+// dotnet run                → menú interactivo hasta que escribas Q
+while (!cancelar.IsCancellationRequested) // Ctrl+C también corta el menú
+{
+    // Un scope solo para listar: las escenas se piden siempre dentro de un scope.
+    using (var scope = proveedor.CreateScope())
+    {
+        Console.WriteLine();
+        foreach (var e in scope.ServiceProvider.GetServices<IEscena>().OrderBy(e => e.Numero))
+            Console.WriteLine($"  {e.Numero,2}. {e.Titulo}"); // {valor,2}: alinea a la derecha en 2 espacios
+        Console.WriteLine("   T. Todas en orden      Q. Salir");
+    }
+    Console.Write("\n¿Qué escena? ");
+    var opcion = Console.ReadLine()?.Trim().ToUpperInvariant(); // ?. : si ReadLine da null (fin de la entrada), todo da null
+    if (opcion is null or "Q") break;                          // patrón «or»: null o "Q" → salir
+    if (opcion == "T") { for (var n = 1; n <= 11; n++) await Correr(n); continue; }
+    if (int.TryParse(opcion, out var numero)) await Correr(numero);
+}
+
+// Función local: vive dentro de Program y ve a "proveedor". Se declara al final y se usa desde arriba.
+async Task Correr(int numero)
+{
+    using var scope = proveedor.CreateScope(); // un scope por escena = una "petición", como en ASP.NET Core
+    var escena = scope.ServiceProvider.GetServices<IEscena>().FirstOrDefault(e => e.Numero == numero);
+    if (escena is null) { Ui.Mal($"No existe la escena {numero}."); return; }
+
+    // Siempre el mismo orden: encabezado → idea y analogía → la escena → la pregunta de entrevista.
+    Ui.Encabezado($"{escena.Numero}. {escena.Titulo}");
+    Ui.Concepto(escena.Idea, escena.Analogia);
+    try
+    {
+        await escena.EjecutarAsync(cancelar.Token);
+    }
+    catch (OperationCanceledException) when (cancelar.IsCancellationRequested) // «when»: solo NUESTRA cancelación
+    {
+        Ui.Mal("Cancelado por el usuario.");
+        return; // sin pregunta de entrevista: la escena no terminó
+    }
+    Ui.Entrevista(escena.Entrevista.Pregunta, escena.Entrevista.Respuesta);
+}
