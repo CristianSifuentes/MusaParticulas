@@ -3,7 +3,7 @@ using Musa.Demo.Dominio; // CotizadorEnvio, ICargoEnvio, ContextoEnvio
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E11_Composicion
+public sealed class E11_Composicion : IEscena
 {
     public int Numero => 11;
     public string Titulo => "Composición sobre herencia";
@@ -13,4 +13,6 @@ public sealed class E11_Composicion
         "¿Por qué se dice 'composición sobre herencia'?",
         "La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). "
         + "Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un 'es-un' real y estable.");
+
+    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
 }
