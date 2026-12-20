@@ -65,5 +65,6 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena
 
         Ui.Paso("Errores comunes");
         Ui.Mal("var productos = catalogo.ProductosAsync().Result;   // bloquea un hilo, riesgo de deadlock");
+        Ui.Mal("async void Guardar() { … }                          // nadie puede esperar ni capturar su excepción");
     }
 }
