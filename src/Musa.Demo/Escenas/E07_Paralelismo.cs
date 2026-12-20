@@ -27,6 +27,9 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
 
         Ui.Paso($"Simulación de cierre anual: recalcular {Lineas:N0} líneas en {TiposDeCambio.Length} monedas con IVA y redondeo (CPU)");
 
+        // Un millón de líneas tarda: la primera vez, el JIT compila los métodos. Una corrida corta antes lo deja listo.
+        Secuencial(productos, 10_000); Paralelo(productos, ct, 10_000); // calentamiento: que el JIT no ensucie la medición
+
         var reloj = Stopwatch.StartNew();
         var secuencial = await Task.Run(() => Secuencial(productos), ct); // Task.Run: saca el cálculo del hilo que llama
         var tSecuencial = reloj.ElapsedMilliseconds;
@@ -52,18 +55,20 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
         return Math.Round(suma, 2);
     }
 
-    private static decimal Secuencial(Producto[] productos)
+    // int lineas = Lineas: un parámetro opcional; el calentamiento pasa 10 000 y la medición usa el valor por defecto.
+    private static decimal Secuencial(Producto[] productos, int lineas = Lineas)
     {
         var total = 0m;
-        for (var i = 0; i < Lineas; i++) total += CalcularLinea(i, productos);
+        for (var i = 0; i < lineas; i++) total += CalcularLinea(i, productos);
         return total;
     }
 
-    private static decimal Paralelo(Producto[] productos, CancellationToken ct)
+    private static decimal Paralelo(Producto[] productos, CancellationToken ct, int lineas = Lineas)
     {
         var total = 0m;
         var candado = new Lock();
-        Parallel.For(0, Lineas, new ParallelOptions { CancellationToken = ct },
+        // La sobrecarga con estado local: cada hilo suma en su propio «local» y solo al final toca total, con candado.
+        Parallel.For(0, lineas, new ParallelOptions { CancellationToken = ct },
             () => 0m,                                                    // acumulador local de cada hilo
             (i, _, local) => local + CalcularLinea(i, productos),
             local => { lock (candado) total += local; });                // se juntan al final, una vez por hilo
