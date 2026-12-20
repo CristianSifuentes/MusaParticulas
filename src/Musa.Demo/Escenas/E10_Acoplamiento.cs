@@ -5,4 +5,5 @@ namespace Musa.Demo.Escenas;
 public sealed class E10_Acoplamiento
 {
     public int Numero => 10;
+    public string Titulo => "Bajo acoplamiento y alta cohesión";
 }
