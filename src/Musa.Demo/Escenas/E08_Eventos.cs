@@ -6,4 +6,5 @@ public sealed class E08_Eventos
 {
     public int Numero => 8;
     public string Titulo => "Programación basada en eventos: event, delegados y bus de mensajes";
+    public string Idea => "Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.";
 }
