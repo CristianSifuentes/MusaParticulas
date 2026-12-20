@@ -40,5 +40,6 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable<IReglaDescue
             if (r.Exito) Ui.Ok($"{regla.GetType().Name}: total {Ui.Dinero(pedido.Total)}");
             else Ui.Mal($"{regla.GetType().Name}: {r.Error}");
         }
+        Ui.Nota("PromoMalHecha compila, pero no es sustituible: la membrana del Pedido la rechaza.");
     }
 }
