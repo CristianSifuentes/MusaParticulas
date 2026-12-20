@@ -29,3 +29,26 @@ await using var proveedor = servicios.BuildServiceProvider(
     new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
 
 Ui.Encabezado("Musa · tienda online de arte · demo de código mantenible y evolutivo");
+
+// ── 3. Correr ────────────────────────────────────────────────────────────────────────
+// "args" existe sin declararlo: son los argumentos que van después de "--" en dotnet run.
+// dotnet run -- --escena 3  → corre solo esa escena
+if (args.Length == 2 && args[0] == "--escena" && int.TryParse(args[1], out var unica))
+{
+    await Correr(unica);
+    return; // en top-level statements, return termina el programa
+}
+
+// Función local: vive dentro de Program y ve a "proveedor". Se declara al final y se usa desde arriba.
+async Task Correr(int numero)
+{
+    using var scope = proveedor.CreateScope(); // un scope por escena = una "petición", como en ASP.NET Core
+    var escena = scope.ServiceProvider.GetServices<IEscena>().FirstOrDefault(e => e.Numero == numero);
+    if (escena is null) { Ui.Mal($"No existe la escena {numero}."); return; }
+
+    // Siempre el mismo orden: encabezado → idea y analogía → la escena → la pregunta de entrevista.
+    Ui.Encabezado($"{escena.Numero}. {escena.Titulo}");
+    Ui.Concepto(escena.Idea, escena.Analogia);
+    await escena.EjecutarAsync(CancellationToken.None); // todavía sin cancelación: llega en el paso 20
+    Ui.Entrevista(escena.Entrevista.Pregunta, escena.Entrevista.Respuesta);
+}
