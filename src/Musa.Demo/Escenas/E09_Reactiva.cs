@@ -4,3 +4,11 @@ namespace Musa.Demo.Escenas;
 
 // Lo que viaja por el flujo: una venta inventada a partir de un producto real.
 public sealed record VentaEnVivo(int Numero, string Producto, int Cantidad, decimal Total);
+
+/// <summary>Un IObserver&lt;T&gt; escrito a mano: los tres mensajes que puede recibir un receptor.</summary>
+public sealed class ObservadorVentasGrandes : IObserver<VentaEnVivo>
+{
+    public void OnNext(VentaEnVivo v) => Ui.Hormona($"Venta grande #{v.Numero}: {v.Cantidad} × {v.Producto} = {Ui.Dinero(v.Total)}");
+    public void OnError(Exception error) => Ui.Mal($"El flujo falló: {error.Message}");
+    public void OnCompleted() => Ui.Info("Observador de ventas grandes: fin del flujo.");
+}
