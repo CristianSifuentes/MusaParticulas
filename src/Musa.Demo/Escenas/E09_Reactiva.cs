@@ -1,5 +1,6 @@
 // Escenas/E09_Reactiva.cs · escena 9: los eventos como un flujo en el tiempo, con Rx.NET.
 using System.Reactive.Linq;              // Observable.Interval, Where, Select, Buffer, Scan, Throttle…
+using System.Reactive.Threading.Tasks;   // ToTask: de un IObservable a una Task que se puede esperar
 using Musa.Demo.Datos;                   // ILectorCatalogo
 
 namespace Musa.Demo.Escenas;
@@ -40,7 +41,14 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena
                 var p = productos[(int)(i * 7 % productos.Length)];
                 var cantidad = 1 + (int)(i % 3);
                 return new VentaEnVivo((int)i + 1, p.NombreProducto, cantidad, p.Precio * cantidad);
-            });
-        await ventas.ForEachAsync(v => Ui.Info($"#{v.Numero} {v.Producto} × {v.Cantidad} = {Ui.Dinero(v.Total)}"), ct);
+            })
+            .Publish(); // un solo flujo compartido por varios suscriptores
+
+        // Scan: como Aggregate, pero emite el acumulado después de CADA venta. LastOrDefaultAsync: solo el último.
+        var acumulado = ventas.Scan(0m, (suma, v) => suma + v.Total).LastOrDefaultAsync().ToTask(ct);
+
+        // Connect: recién ahora arranca el flujo compartido; al salir del using, se desconecta.
+        using (ventas.Connect())
+            Ui.Ok($"Total acumulado (Scan): {Ui.Dinero(await acumulado)}");
     }
 }
