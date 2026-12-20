@@ -8,4 +8,8 @@ public sealed class E08_Eventos
     public string Titulo => "Programación basada en eventos: event, delegados y bus de mensajes";
     public string Idea => "Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.";
     public string Analogia => "Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.";
+    public (string, string) Entrevista => (
+        "¿Diferencia entre un event de C# y un bus de mensajes?",
+        "El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla "
+        + "módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.");
 }
