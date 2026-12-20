@@ -1,4 +1,5 @@
 // Escenas/E07_Paralelismo.cs · escena 7: esperar (E/S, async) no es lo mismo que calcular en paralelo (CPU).
+using System.Diagnostics; // Stopwatch
 using Musa.Demo.Datos;    // ILectorCatalogo
 using Musa.Demo.Dominio;  // Producto
 
@@ -23,5 +24,20 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
         var productos = (await catalogo.ProductosAsync(ct)).ToArray(); // E/S → await
 
         Ui.Paso($"Simulación de cierre anual: recalcular {Lineas:N0} líneas con IVA y redondeo (CPU)");
+
+        var reloj = Stopwatch.StartNew();
+        var secuencial = 0m;
+        for (var i = 0; i < Lineas; i++) secuencial += CalcularLinea(i, productos);
+        var tSecuencial = reloj.ElapsedMilliseconds;
+        Ui.Info($"Secuencial (un núcleo):         {tSecuencial,6} ms · total {Ui.Dinero(secuencial)}");
+    }
+
+    // El trabajo de CPU de UNA línea. static: no usa nada de la instancia, así que cualquier hilo la puede llamar.
+    private static decimal CalcularLinea(int i, Producto[] productos)
+    {
+        var p = productos[i % productos.Length];   // % recorre los productos en círculo
+        var cantidad = 1 + i % 3;
+        var neto = Math.Round(p.Precio * cantidad * 1.16m, 2); // IVA 16 %
+        return neto;
     }
 }
