@@ -13,7 +13,7 @@ public sealed class ObservadorVentasGrandes : IObserver<VentaEnVivo>
     public void OnCompleted() => Ui.Info("Observador de ventas grandes: fin del flujo.");
 }
 
-public sealed class E09_Reactiva
+public sealed class E09_Reactiva : IEscena
 {
     public int Numero => 9;
     public string Titulo => "Programación reactiva con Rx.NET";
@@ -23,4 +23,6 @@ public sealed class E09_Reactiva
         "¿Diferencia entre IEnumerable<T> e IObservable<T>?",
         "IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). "
         + "Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.");
+
+    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
 }
