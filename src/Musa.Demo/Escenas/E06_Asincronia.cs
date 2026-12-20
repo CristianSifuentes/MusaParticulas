@@ -31,5 +31,16 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena
         await catalogo.ProductosAsync(ct);
         var tSecuencial = reloj.ElapsedMilliseconds;
         Ui.Info($"Uno tras otro (await, await, await…): {tSecuencial,5} ms");
+
+        reloj.Restart();
+        // Se ARRANCAN las siete (sin await): cada llamada devuelve su Task ya en marcha.
+        Task[] tareas =
+        [
+            catalogo.PaisesAsync(ct), catalogo.SucursalesAsync(ct), catalogo.EmpleadosAsync(ct),
+            catalogo.TiposClienteAsync(ct), catalogo.ClientesAsync(ct), catalogo.CategoriasAsync(ct),
+            catalogo.ProductosAsync(ct),
+        ];
+        await Task.WhenAll(tareas); // y se espera a TODAS juntas: el tiempo es el de la más lenta
+        Ui.Ok($"Todas a la vez (Task.WhenAll):        {reloj.ElapsedMilliseconds,5} ms");
     }
 }
