@@ -30,5 +30,9 @@ public sealed class E03_InterfazVsAbstracta(ILectorCatalogo catalogo, IEnumerabl
             canal.Notificar(cliente, "tu certificado de autenticidad está listo");
         foreach (var canal in canales)
             Ui.Info($"{canal.Canal,-9} lleva {canal.Enviados} envíos (estado compartido heredado)");
+
+        // Una tabla hecha a mano con espacios: Ui solo sabe escribir líneas.
+        Ui.Paso("Resumen");
+        Ui.Info("                 Interfaz              Clase abstracta");
     }
 }
