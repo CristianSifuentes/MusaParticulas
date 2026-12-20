@@ -58,11 +58,15 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo
     // Cinco clientes reales, uno de cada tipo (y dos Regulares): id, nombre, apellido, PaisId, TipoClienteId.
     private static readonly Cliente[] Clientes =
     [
-        new(2, "Florencia", "López", 2, 3),
-        new(6, "Agustina", "Hernández", 2, 2),
-        new(8, "Luciana", "Sánchez", 2, 1),
-        new(16, "Jimena", "Ramos", 1, 1),
-        new(94, "Valentina", "Castro", 1, 4),
+        new(2, "Florencia", "López", 2, 3, "Valparaíso"),
+        new(6, "Agustina", "Hernández", 2, 2, "Antofagasta"),
+        new(8, "Luciana", "Sánchez", 2, 1, "Concepción"),
+        new(16, "Jimena", "Ramos", 1, 1, "Mendoza"),
+        new(21, "Antonio", "García", 2, 1, "Santiago"),
+        new(33, "Santiago", "Morales", 10, 1, "Quito"),
+        new(42, "Renata", "López", 10, 1, "Guayaquil"),
+        new(71, "Emilio", "Flores", 10, 2, "Manta"),
+        new(94, "Valentina", "Castro", 1, 4, "Córdoba"),
     ];
 
     private static readonly Categoria[] Categorias =
