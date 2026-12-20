@@ -38,6 +38,7 @@ public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscen
 
         Ui.Paso("Cómo están registrados los servicios de Musa (ver Program.cs)");
         Ui.Info("Singleton  ILectorCatalogo, IRepositorioPedidos, IBusDeEventos, Inventario, reglas, cargos");
+        Ui.Info("Scoped     ServicioPedidos     (una unidad de trabajo por petición)");
         return Task.CompletedTask;
     }
 
