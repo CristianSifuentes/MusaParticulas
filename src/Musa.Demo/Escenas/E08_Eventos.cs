@@ -13,5 +13,9 @@ public sealed class E08_Eventos : IEscena
         "El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla "
         + "módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.");
 
-    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso("Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia");
+        return Task.CompletedTask;
+    }
 }
