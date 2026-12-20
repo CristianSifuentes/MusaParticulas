@@ -33,7 +33,14 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena
         Ui.Paso("Flujo de ventas en vivo: una venta cada 100 ms");
         // Interval: un flujo que emite 0, 1, 2… cada 100 ms. Take(15): se corta en 15 (si no, sería infinito).
         var ventas = Observable.Interval(TimeSpan.FromMilliseconds(100))
-            .Take(15);
-        await ventas.ForEachAsync(i => Ui.Info($"tic {i}"), ct);
+            .Take(15)
+            // Cada tic se convierte en una venta: un producto que rota (×7 para que no salgan en orden) y 1 a 3 unidades.
+            .Select(i =>
+            {
+                var p = productos[(int)(i * 7 % productos.Length)];
+                var cantidad = 1 + (int)(i % 3);
+                return new VentaEnVivo((int)i + 1, p.NombreProducto, cantidad, p.Precio * cantidad);
+            });
+        await ventas.ForEachAsync(v => Ui.Info($"#{v.Numero} {v.Producto} × {v.Cantidad} = {Ui.Dinero(v.Total)}"), ct);
     }
 }
