@@ -10,6 +10,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 4 · El torrente sanguíneo | `feature/03-hormonas` (2 commits) | `feature/07-hormonas` | [`docs/paso-a-paso-04-hormonas.pdf`](docs/paso-a-paso-04-hormonas.pdf) · 52 págs. |
 | 5 · El sistema nervioso | `feature/04-caso-de-uso` (1 commits) | `feature/09-caso-de-uso` | [`docs/paso-a-paso-05-caso-de-uso.pdf`](docs/paso-a-paso-05-caso-de-uso.pdf) · 50 págs. |
 | 6 · La teoría celular | `feature/05-escena-01-alan-kay` (1 commits) | `feature/11-escena-01-alan-kay` | [`docs/paso-a-paso-06-escena-01.pdf`](docs/paso-a-paso-06-escena-01.pdf) · 43 págs. |
+| 7 · La anatomía | `feature/06-escena-02-oop` (1 commits) | `feature/13-escena-02-oop` | [`docs/paso-a-paso-07-escena-02.pdf`](docs/paso-a-paso-07-escena-02.pdf) · 41 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -114,6 +115,18 @@ El laboratorio arma el caso de uso con adaptadores en memoria y un `RelojFijo` (
 
 Los pasos 1 a 5 usan el laboratorio porque la clase todavía no es una `IEscena`; desde el 6 se corre la escena de verdad con `--escena 1` y su salida crece paso a paso.
 
+## Parte 7 · La anatomía (escena 2: encapsulamiento, abstracción, herencia y polimorfismo)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–6 | De la ficha al órgano en el cuerpo | la escena se presenta y entra al menú |
+| 7–9 | Membrana y barrera | encapsulamiento: el descuento negativo rechazado |
+| 10–11 | Anatomía de superficie | abstracción: el origen del catálogo |
+| 12–14 | Genotipo, árbol y rasgos | herencia: clase real, clase madre y contador heredado |
+| 15–20 | Población, fenotipos, respuesta | polimorfismo: un cliente por tipo y su descuento |
+
+Como en la escena 1, los pasos 1 a 5 usan el laboratorio y desde el 6 se corre `--escena 2`. Los pasos 12–14 y 15–19 hacen crecer una misma línea de salida, un dato por paso.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -129,7 +142,9 @@ Los pasos 1 a 5 usan el laboratorio porque la clase todavía no es una `IEscena`
 - `feature/09-caso-de-uso`: los 20 pasos de la parte 5.
 - `feature/10-guia-caso-de-uso`: la guía de la parte 5.
 - `feature/11-escena-01-alan-kay`: los 20 pasos de la parte 6.
-- `feature/12-guia-escena-01`: la guía de la parte 6 y este README.
+- `feature/12-guia-escena-01`: la guía de la parte 6.
+- `feature/13-escena-02-oop`: los 20 pasos de la parte 7.
+- `feature/14-guia-escena-02`: la guía de la parte 7 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -140,6 +155,7 @@ git log --reverse --oneline --no-merges feature/03-guia-membrana..feature/04-pue
 git log --reverse --oneline --no-merges feature/06-negocio-y-tecnica..feature/07-hormonas  # parte 4
 git log --reverse --oneline --no-merges feature/08-guia-hormonas..feature/09-caso-de-uso  # parte 5
 git log --reverse --oneline --no-merges feature/10-guia-caso-de-uso..feature/11-escena-01-alan-kay  # parte 6
+git log --reverse --oneline --no-merges feature/12-guia-escena-01..feature/13-escena-02-oop  # parte 7
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

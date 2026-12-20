@@ -1,0 +1,761 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la anatomía</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 7 · guía para teclear a mano</p>
+<h1>La<br>anatomía</h1><p class="sub">escena 2: encapsulamiento, abstracción, herencia y polimorfismo</p>
+<p class="lead">La rama <code>feature/06-escena-02-oop</code> de <code>MusaEvolutivo</code> (1 commit, 1 archivo, 45 líneas) en <b>20 commits</b>: los cuatro pilares de la orientación a objetos, uno detrás de otro, sobre las mismas tablas de Musa. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–6</td><td>De la ficha al órgano en el cuerpo</td><td>la escena se presenta y entra al menú</td></tr><tr><td>7–9</td><td>Membrana y barrera</td><td>encapsulamiento: el descuento negativo rechazado</td></tr><tr><td>10–11</td><td>Anatomía de superficie</td><td>abstracción: el origen del catálogo</td></tr><tr><td>12–14</td><td>Genotipo, árbol y rasgos</td><td>herencia: clase real, clase madre y contador heredado</td></tr><tr><td>15–20</td><td>Población, fenotipos, respuesta</td><td>polimorfismo: un cliente por tipo y su descuento</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 2</b></td><td><b>los cuatro pilares</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 6</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/13-escena-02-oop</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Igual que en la escena 1: el laboratorio solo se usa en los pasos 1 a 5, mientras <code>E02_Oop</code> no es una <code>IEscena</code>.
+Desde el paso 6 se corre <code>dotnet run -- --escena 2</code> y la guía muestra su salida completa.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El microscopio: se mira la escena antes de que entre al organismo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Lo que la escena ya sabe decir de sí misma.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La ficha clínica</div><h2>E02_Oop nace con su número</h2></div></div>
+<p class="analogia">Todo paciente tiene un número de ficha antes de cualquier diagnóstico. La escena empieza por el suyo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,9 @@</span><span class="add">+// Escenas/E02_Oop.cs · escena 2: los cuatro pilares de la orientación a objetos, sobre el descuento.</span><span class="add">+using Musa.Demo.Dominio; // Pedido, Notificador, CalculadoraDescuentos</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E02_Oop</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 2;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E02_Oop();
+Ui.Info($&quot;Escena número {escena.Numero}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Escena número 2</pre></div><h3>Por qué así</h3><ul><li>El mismo arranque que la escena 1: la clase se arma miembro por miembro y el laboratorio la mira desde afuera.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E02_Oop nace con su número&quot;</b></pre><p class='commit'>Commit de referencia: 5e9d432. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El nombre del órgano</div><h2>E02_Oop sabe su título</h2></div></div>
+<p class="analogia">Cada órgano tiene un nombre que dice qué es. El título nombra los cuatro pilares.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -6,4 +6,5 @@ namespace Musa.Demo.Escenas;</span><span class="ctx"> public sealed class E02_Oop</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 2;</span><span class="add">+    public string Titulo =&gt; &quot;OOP: encapsulamiento, abstracción, herencia, polimorfismo&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E02_Oop();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   2. OOP: encapsulamiento, abstracción, herencia, polimorfismo</pre></div><h3>Por qué así</h3><ul><li><b>Encapsulamiento, abstracción, herencia y polimorfismo</b>: el orden de la escena.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E02_Oop sabe su título&quot;</b></pre><p class='commit'>Commit de referencia: 1b81b2e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">La función</div><h2>E02_Oop dice su idea</h2></div></div>
+<p class="analogia">Un órgano se entiende por lo que hace. La idea dice para qué sirven los cuatro pilares.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -7,4 +7,5 @@ public sealed class E02_Oop</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 2;</span><span class="ctx">     public string Titulo =&gt; &quot;OOP: encapsulamiento, abstracción, herencia, polimorfismo&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E02_Oop();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+Ui.Info($&quot;Idea: {escena.Idea}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   2. OOP: encapsulamiento, abstracción, herencia, polimorfismo
+   Idea: Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.</pre></div><h3>Por qué así</h3><ul><li>Los cuatro pilares tienen un mismo fin: que cada pieza <b>oculte</b> sus detalles y se pueda <b>reemplazar</b>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E02_Oop dice su idea&quot;</b></pre><p class='commit'>Commit de referencia: 793e58f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">La lámina del atlas</div><h2>E02_Oop trae su analogía</h2></div></div>
+<p class="analogia">Un atlas de anatomía muestra todo en una imagen. La analogía pone cada pilar en el cuerpo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -8,4 +8,5 @@ public sealed class E02_Oop</span><span class="ctx">     public int Numero =&gt; 2;</span><span class="ctx">     public string Titulo =&gt; &quot;OOP: encapsulamiento, abstracción, herencia, polimorfismo&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E02_Oop();
+Ui.Concepto(escena.Idea, escena.Analogia); // lo mismo que hará Program</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.</pre></div><h3>Por qué así</h3><ul><li>Membrana = encapsular; el órgano visto por fuera = abstraer; el ADN = heredar; células distintas ante la misma hormona = polimorfismo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E02_Oop trae su analogía&quot;</b></pre><p class='commit'>Commit de referencia: 82b410d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">El examen oral</div><h2>E02_Oop trae su pregunta de entrevista</h2></div></div>
+<p class="analogia">La pregunta que todo examinador hace: ¿encapsular y abstraer no son lo mismo?</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -9,4 +9,8 @@ public sealed class E02_Oop</span><span class="ctx">     public string Titulo =&gt; &quot;OOP: encapsulamiento, abstracción, herencia, polimorfismo&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.&quot;;</span><span class="ctx">     public string Analogia =&gt; &quot;Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Diferencia entre encapsulamiento y abstracción?&quot;,</span><span class="add">+        &quot;Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). &quot;</span><span class="add">+        + &quot;Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.&quot;);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E02_Oop();
+var (pregunta, respuesta) = escena.Entrevista; // deconstruir la tupla
+Ui.Entrevista(pregunta, respuesta);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li>La respuesta corta: encapsular <b>protege</b> (esconde el estado y sus reglas); abstraer <b>simplifica</b> (muestra solo lo esencial).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E02_Oop trae su pregunta de entrevista&quot;</b></pre><p class='commit'>Commit de referencia: e95b0e3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">El órgano en el cuerpo</div><h2>E02_Oop es una IEscena y aparece en el menú</h2></div></div>
+<p class="analogia">Un órgano solo trabaja dentro del cuerpo. Con «: IEscena», la escena 2 entra al menú.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -3,7 +3,7 @@ using Musa.Demo.Dominio; // Pedido, Notificador, CalculadoraDescuentos</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E02_Oop</span><span class="add">+public sealed class E02_Oop : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 2;</span><span class="ctx">     public string Titulo =&gt; &quot;OOP: encapsulamiento, abstracción, herencia, polimorfismo&quot;;</span><span class="hunk">@@ -13,4 +13,6 @@ public sealed class E02_Oop</span><span class="ctx">         &quot;¿Diferencia entre encapsulamiento y abstracción?&quot;,</span><span class="ctx">         &quot;Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). &quot;</span><span class="ctx">         + &quot;Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li>Desde aquí se corre la escena de verdad: <code>dotnet run -- --escena 2</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E02_Oop es una IEscena y aparece en el menú&quot;</b></pre><p class='commit'>Commit de referencia: 2fbc448. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">La membrana plasmática</div><h2>encapsulamiento, la escena toma el bloc del catálogo</h2></div></div>
+<p class="analogia">La membrana separa el adentro del afuera. Primer pilar: encapsulamiento. La escena toma el bloc de acuarela del catálogo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -1,9 +1,10 @@</span><span class="ctx"> // Escenas/E02_Oop.cs · escena 2: los cuatro pilares de la orientación a objetos, sobre el descuento.</span><span class="add">+using Musa.Demo.Datos;   // ILectorCatalogo</span><span class="ctx"> using Musa.Demo.Dominio; // Pedido, Notificador, CalculadoraDescuentos</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E02_Oop : IEscena</span><span class="add">+public sealed class E02_Oop(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 2;</span><span class="ctx">     public string Titulo =&gt; &quot;OOP: encapsulamiento, abstracción, herencia, polimorfismo&quot;;</span><span class="hunk">@@ -14,5 +15,10 @@ public sealed class E02_Oop : IEscena</span><span class="ctx">         &quot;Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). &quot;</span><span class="ctx">         + &quot;Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Encapsulamiento: la regla vive dentro del Pedido&quot;);</span><span class="add">+        // .First(condición): el primer elemento que cumple; lanza si no hay ninguno (el 22 siempre está).</span><span class="add">+        var bloc = (await catalogo.ProductosAsync(ct)).First(p =&gt; p.ProductoId == 22);</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li><code>.First(p =&gt; p.ProductoId == 22)</code>: el primer elemento que cumple la condición. Lanza si no hay ninguno: aquí es correcto, porque el 22 siempre está en el catálogo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: encapsulamiento, la escena toma el bloc del catálogo&quot;</b></pre><p class='commit'>Commit de referencia: d6d8657. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">El contenido</div><h2>un pedido con dos blocs</h2></div></div>
+<p class="analogia">Lo que la membrana protege: un pedido con dos blocs.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -20,5 +20,8 @@ public sealed class E02_Oop(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Ui.Paso(&quot;Encapsulamiento: la regla vive dentro del Pedido&quot;);</span><span class="ctx">         // .First(condición): el primer elemento que cumple; lanza si no hay ninguno (el 22 siempre está).</span><span class="ctx">         var bloc = (await catalogo.ProductosAsync(ct)).First(p =&gt; p.ProductoId == 22);</span><span class="add">+        // Argumentos posicionales: pedido 102, cliente 8 (Luciana), sucursal 4, empleado 4.</span><span class="add">+        var pedido = new Pedido(102, 8, 4, 4, DateTime.Now);</span><span class="add">+        pedido.AgregarLinea(bloc, 2);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li>Argumentos <b>posicionales</b>: <code>new Pedido(102, 8, 4, 4, …)</code>. Compara con la escena 1, que usaba nombres (<code>clienteId: 2</code>): los nombres se leen mejor.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: un pedido con dos blocs&quot;</b></pre><p class='commit'>Commit de referencia: 1fad2fd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La barrera</div><h2>la célula rechaza un descuento negativo</h2></div></div>
+<p class="analogia">La membrana no deja pasar lo que dañaría la célula. Un descuento negativo es rechazado desde adentro.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -23,5 +23,8 @@ public sealed class E02_Oop(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         // Argumentos posicionales: pedido 102, cliente 8 (Luciana), sucursal 4, empleado 4.</span><span class="ctx">         var pedido = new Pedido(102, 8, 4, 4, DateTime.Now);</span><span class="ctx">         pedido.AgregarLinea(bloc, 2);</span><span class="add">+        // La escena INTENTA romper la regla; la célula la defiende desde adentro.</span><span class="add">+        var r = pedido.AplicarDescuento(-50m);</span><span class="add">+        Ui.Mal($&quot;AplicarDescuento(-50) → {r.Error}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+   ✗ AplicarDescuento(-50) → Descuento $-50.00 fuera de rango (0 – $45.98).
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li><b>Encapsular</b> no es solo esconder: es que la regla <code>0 ≤ descuento ≤ subtotal</code> viva <b>dentro</b> de quien tiene el estado. Nadie puede saltársela.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la célula rechaza un descuento negativo&quot;</b></pre><p class='commit'>Commit de referencia: c0720ab. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La anatomía de superficie</div><h2>abstracción, el encabezado</h2></div></div>
+<p class="analogia">Un médico examina un órgano por fuera sin abrirlo. Segundo pilar: abstracción.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -26,5 +26,7 @@ public sealed class E02_Oop(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         // La escena INTENTA romper la regla; la célula la defiende desde adentro.</span><span class="ctx">         var r = pedido.AplicarDescuento(-50m);</span><span class="ctx">         Ui.Mal($&quot;AplicarDescuento(-50) → {r.Error}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Abstracción: quien lee el catálogo solo ve ILectorCatalogo&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+   ✗ AplicarDescuento(-50) → Descuento $-50.00 fuera de rango (0 – $45.98).
+
+▸ Abstracción: quien lee el catálogo solo ve ILectorCatalogo
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li>La abstracción ya existe desde la parte 3: <code>ILectorCatalogo</code>. Esta escena solo la hace visible.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: abstracción, el encabezado&quot;</b></pre><p class='commit'>Commit de referencia: 0cccd60. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Lo que se ve por fuera</div><h2>la escena muestra el origen real del catálogo</h2></div></div>
+<p class="analogia">Por fuera solo se ve lo esencial. La escena muestra el origen del catálogo sin saber cuál es.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -28,5 +28,6 @@ public sealed class E02_Oop(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Ui.Mal($&quot;AplicarDescuento(-50) → {r.Error}&quot;);</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Abstracción: quien lee el catálogo solo ve ILectorCatalogo&quot;);</span><span class="add">+        Ui.Info($&quot;Origen real ahora mismo: {catalogo.Origen}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+   ✗ AplicarDescuento(-50) → Descuento $-50.00 fuera de rango (0 – $45.98).
+
+▸ Abstracción: quien lee el catálogo solo ve ILectorCatalogo
+   Origen real ahora mismo: memoria (filas reales de Musa, latencia simulada 150 ms)
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li>Corre la escena con <code>MUSA_CONN</code> y sin ella: el código de la escena es el mismo, cambia solo lo que dice <code>Origen</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el origen real del catálogo&quot;</b></pre><p class='commit'>Commit de referencia: 1838692. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">El genotipo</div><h2>herencia, la clase real de cada canal</h2></div></div>
+<p class="analogia">El genotipo es lo que cada célula es por dentro. Tercer pilar: herencia. Primero, la clase real de cada canal.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -4,7 +4,7 @@ using Musa.Demo.Dominio; // Pedido, Notificador, CalculadoraDescuentos</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E02_Oop(ILectorCatalogo catalogo) : IEscena</span><span class="add">+public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; canales) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 2;</span><span class="ctx">     public string Titulo =&gt; &quot;OOP: encapsulamiento, abstracción, herencia, polimorfismo&quot;;</span><span class="hunk">@@ -29,5 +29,9 @@ public sealed class E02_Oop(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Abstracción: quien lee el catálogo solo ve ILectorCatalogo&quot;);</span><span class="ctx">         Ui.Info($&quot;Origen real ahora mismo: {catalogo.Origen}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador&quot;);</span><span class="add">+        foreach (var c in canales)</span><span class="add">+            Ui.Info($&quot;{c.GetType().Name,-20}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+   ✗ AplicarDescuento(-50) → Descuento $-50.00 fuera de rango (0 – $45.98).
+
+▸ Abstracción: quien lee el catálogo solo ve ILectorCatalogo
+   Origen real ahora mismo: memoria (filas reales de Musa, latencia simulada 150 ms)
+
+▸ Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador
+   NotificadorEmail    
+   NotificadorWhatsApp 
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li>La escena recibe <code>IEnumerable&lt;Notificador&gt;</code>, pero cada elemento es de una clase concreta: <code>GetType()</code> la revela.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: herencia, la clase real de cada canal&quot;</b></pre><p class='commit'>Commit de referencia: 0bf1451. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">El árbol genealógico</div><h2>de quién hereda cada canal</h2></div></div>
+<p class="analogia">Cada célula viene de otra. BaseType dice de quién hereda cada canal.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -32,6 +32,6 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; c</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador&quot;);</span><span class="ctx">         foreach (var c in canales)</span><span class="del">-            Ui.Info($&quot;{c.GetType().Name,-20}&quot;);</span><span class="add">+            Ui.Info($&quot;{c.GetType().Name,-20} : {c.GetType().BaseType!.Name}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+   ✗ AplicarDescuento(-50) → Descuento $-50.00 fuera de rango (0 – $45.98).
+
+▸ Abstracción: quien lee el catálogo solo ve ILectorCatalogo
+   Origen real ahora mismo: memoria (filas reales de Musa, latencia simulada 150 ms)
+
+▸ Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador
+   NotificadorEmail     : Notificador
+   NotificadorWhatsApp  : Notificador
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li><code>BaseType!</code>: el <code>!</code> porque <code>BaseType</code> puede ser null (solo para <code>object</code>), y aquí sabemos que no lo es.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: de quién hereda cada canal&quot;</b></pre><p class='commit'>Commit de referencia: 231fc61. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Los rasgos heredados</div><h2>el contador heredado de cada canal</h2></div></div>
+<p class="analogia">Los hijos tienen rasgos que nunca declararon: vienen del ADN. Enviados es de Notificador, no de las hijas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -32,6 +32,7 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; c</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador&quot;);</span><span class="ctx">         foreach (var c in canales)</span><span class="del">-            Ui.Info($&quot;{c.GetType().Name,-20} : {c.GetType().BaseType!.Name}&quot;);</span><span class="add">+            // GetType(): la clase real. BaseType: de quién hereda. Enviados: una propiedad que la hija no declaró.</span><span class="add">+            Ui.Info($&quot;{c.GetType().Name,-20} : {c.GetType().BaseType!.Name} · enviados hasta ahora: {c.Enviados}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+   ✗ AplicarDescuento(-50) → Descuento $-50.00 fuera de rango (0 – $45.98).
+
+▸ Abstracción: quien lee el catálogo solo ve ILectorCatalogo
+   Origen real ahora mismo: memoria (filas reales de Musa, latencia simulada 150 ms)
+
+▸ Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador
+   NotificadorEmail     : Notificador · enviados hasta ahora: 0
+   NotificadorWhatsApp  : Notificador · enviados hasta ahora: 0
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li><code>NotificadorEmail</code> no declara <code>Enviados</code>: lo <b>hereda</b> de <code>Notificador</code> (parte 2), junto con <code>Notificar</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el contador heredado de cada canal&quot;</b></pre><p class='commit'>Commit de referencia: 05cf1d9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La población</div><h2>polimorfismo, la escena lista los clientes</h2></div></div>
+<p class="analogia">Antes de estudiar las diferencias, se mira la población entera. Cuarto pilar: polimorfismo. Primero, todos los clientes.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -34,5 +34,12 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; c</span><span class="ctx">         foreach (var c in canales)</span><span class="ctx">             // GetType(): la clase real. BaseType: de quién hereda. Enviados: una propiedad que la hija no declaró.</span><span class="ctx">             Ui.Info($&quot;{c.GetType().Name,-20} : {c.GetType().BaseType!.Name} · enviados hasta ahora: {c.Enviados}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Polimorfismo: un subtotal de $3,000 y cada TipoCliente responde distinto&quot;);</span><span class="add">+        var clientes = await catalogo.ClientesAsync(ct);</span><span class="add">+        foreach (var cliente in clientes)</span><span class="add">+        {</span><span class="add">+            Ui.Info($&quot;{cliente.NombreCompleto,-20} tipo {cliente.TipoClienteId}&quot;);</span><span class="add">+        }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+   ✗ AplicarDescuento(-50) → Descuento $-50.00 fuera de rango (0 – $45.98).
+
+▸ Abstracción: quien lee el catálogo solo ve ILectorCatalogo
+   Origen real ahora mismo: memoria (filas reales de Musa, latencia simulada 150 ms)
+
+▸ Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador
+   NotificadorEmail     : Notificador · enviados hasta ahora: 0
+   NotificadorWhatsApp  : Notificador · enviados hasta ahora: 0
+
+▸ Polimorfismo: un subtotal de $3,000 y cada TipoCliente responde distinto
+   Florencia López      tipo 3
+   Agustina Hernández   tipo 2
+   Luciana Sánchez      tipo 1
+   Jimena Ramos         tipo 1
+   Valentina Castro     tipo 4
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li>En memoria hay 5 clientes y dos son Regulares (tipo 1). Para mostrar el polimorfismo basta uno por tipo: paso 16.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: polimorfismo, la escena lista los clientes&quot;</b></pre><p class='commit'>Commit de referencia: e768523. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Los fenotipos</div><h2>un cliente por tipo con GroupBy</h2></div></div>
+<p class="analogia">Para comparar variantes se toma un ejemplar de cada una. LINQ agrupa por tipo y toma el primero.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -36,8 +36,10 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; c</span><span class="ctx">             Ui.Info($&quot;{c.GetType().Name,-20} : {c.GetType().BaseType!.Name} · enviados hasta ahora: {c.Enviados}&quot;);</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Polimorfismo: un subtotal de $3,000 y cada TipoCliente responde distinto&quot;);</span><span class="del">-        var clientes = await catalogo.ClientesAsync(ct);</span><span class="del">-        foreach (var cliente in clientes)</span><span class="add">+        // LINQ: agrupar por tipo, ordenar por tipo y quedarse con el primer cliente de cada grupo.</span><span class="add">+        var unoPorTipo = (await catalogo.ClientesAsync(ct))</span><span class="add">+            .GroupBy(c =&gt; c.TipoClienteId).OrderBy(g =&gt; g.Key).Select(g =&gt; g.First());</span><span class="add">+        foreach (var cliente in unoPorTipo)</span><span class="ctx">         {</span><span class="ctx">             Ui.Info($&quot;{cliente.NombreCompleto,-20} tipo {cliente.TipoClienteId}&quot;);</span><span class="ctx">         }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+   ✗ AplicarDescuento(-50) → Descuento $-50.00 fuera de rango (0 – $45.98).
+
+▸ Abstracción: quien lee el catálogo solo ve ILectorCatalogo
+   Origen real ahora mismo: memoria (filas reales de Musa, latencia simulada 150 ms)
+
+▸ Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador
+   NotificadorEmail     : Notificador · enviados hasta ahora: 0
+   NotificadorWhatsApp  : Notificador · enviados hasta ahora: 0
+
+▸ Polimorfismo: un subtotal de $3,000 y cada TipoCliente responde distinto
+   Luciana Sánchez      tipo 1
+   Agustina Hernández   tipo 2
+   Florencia López      tipo 3
+   Valentina Castro     tipo 4
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li><code>GroupBy</code> arma grupos por clave; <code>OrderBy(g =&gt; g.Key)</code> los ordena por tipo; <code>Select(g =&gt; g.First())</code> toma el primero de cada grupo.</li><li>LINQ es <b>diferido</b>: la consulta se ejecuta recién cuando el <code>foreach</code> la recorre.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: un cliente por tipo con GroupBy&quot;</b></pre><p class='commit'>Commit de referencia: df6f1af. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La nomenclatura</div><h2>el nombre de cada tipo de cliente</h2></div></div>
+<p class="analogia">Un número no dice nada; un nombre sí. La escena muestra el nombre de cada tipo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -36,12 +36,13 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; c</span><span class="ctx">             Ui.Info($&quot;{c.GetType().Name,-20} : {c.GetType().BaseType!.Name} · enviados hasta ahora: {c.Enviados}&quot;);</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Polimorfismo: un subtotal de $3,000 y cada TipoCliente responde distinto&quot;);</span><span class="add">+        var tipos = (await catalogo.TiposClienteAsync(ct)).ToDictionary(t =&gt; t.TipoClienteId);</span><span class="ctx">         // LINQ: agrupar por tipo, ordenar por tipo y quedarse con el primer cliente de cada grupo.</span><span class="ctx">         var unoPorTipo = (await catalogo.ClientesAsync(ct))</span><span class="ctx">             .GroupBy(c =&gt; c.TipoClienteId).OrderBy(g =&gt; g.Key).Select(g =&gt; g.First());</span><span class="ctx">         foreach (var cliente in unoPorTipo)</span><span class="ctx">         {</span><span class="del">-            Ui.Info($&quot;{cliente.NombreCompleto,-20} tipo {cliente.TipoClienteId}&quot;);</span><span class="add">+            Ui.Info($&quot;{cliente.NombreCompleto,-20} {tipos[cliente.TipoClienteId].NombreTipo,-12}&quot;);</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+   ✗ AplicarDescuento(-50) → Descuento $-50.00 fuera de rango (0 – $45.98).
+
+▸ Abstracción: quien lee el catálogo solo ve ILectorCatalogo
+   Origen real ahora mismo: memoria (filas reales de Musa, latencia simulada 150 ms)
+
+▸ Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador
+   NotificadorEmail     : Notificador · enviados hasta ahora: 0
+   NotificadorWhatsApp  : Notificador · enviados hasta ahora: 0
+
+▸ Polimorfismo: un subtotal de $3,000 y cada TipoCliente responde distinto
+   Luciana Sánchez      Regular     
+   Agustina Hernández   Premium     
+   Florencia López      Corporativo 
+   Valentina Castro     VIP         
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li><code>ToDictionary</code> otra vez: buscar por id en un diccionario es directo; en una lista habría que recorrerla.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el nombre de cada tipo de cliente&quot;</b></pre><p class='commit'>Commit de referencia: 93b3a9f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Los receptores</div><h2>la regla de descuento de cada tipo</h2></div></div>
+<p class="analogia">La misma hormona encuentra receptores distintos en cada célula. Cada tipo de cliente encuentra su regla.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -4,7 +4,9 @@ using Musa.Demo.Dominio; // Pedido, Notificador, CalculadoraDescuentos</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; canales) : IEscena</span><span class="add">+// Una declaración larga se parte después de una coma; la segunda línea se alinea con la primera.</span><span class="add">+public sealed class E02_Oop(ILectorCatalogo catalogo, CalculadoraDescuentos descuentos,</span><span class="add">+                            IEnumerable&lt;Notificador&gt; canales) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 2;</span><span class="ctx">     public string Titulo =&gt; &quot;OOP: encapsulamiento, abstracción, herencia, polimorfismo&quot;;</span><span class="hunk">@@ -42,7 +44,9 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; c</span><span class="ctx">             .GroupBy(c =&gt; c.TipoClienteId).OrderBy(g =&gt; g.Key).Select(g =&gt; g.First());</span><span class="ctx">         foreach (var cliente in unoPorTipo)</span><span class="ctx">         {</span><span class="del">-            Ui.Info($&quot;{cliente.NombreCompleto,-20} {tipos[cliente.TipoClienteId].NombreTipo,-12}&quot;);</span><span class="add">+            // El MISMO mensaje (Calcular) a reglas distintas: cada una responde a su manera.</span><span class="add">+            var regla = descuentos.ReglaPara(cliente.TipoClienteId);</span><span class="add">+            Ui.Info($&quot;{cliente.NombreCompleto,-20} {tipos[cliente.TipoClienteId].NombreTipo,-12} {regla.Descripcion,-32}&quot;);</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+   ✗ AplicarDescuento(-50) → Descuento $-50.00 fuera de rango (0 – $45.98).
+
+▸ Abstracción: quien lee el catálogo solo ve ILectorCatalogo
+   Origen real ahora mismo: memoria (filas reales de Musa, latencia simulada 150 ms)
+
+▸ Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador
+   NotificadorEmail     : Notificador · enviados hasta ahora: 0
+   NotificadorWhatsApp  : Notificador · enviados hasta ahora: 0
+
+▸ Polimorfismo: un subtotal de $3,000 y cada TipoCliente responde distinto
+   Luciana Sánchez      Regular      Regular: sin descuento          
+   Agustina Hernández   Premium      Premium: 5 %                    
+   Florencia López      Corporativo  Corporativo: 10 % desde $2,000  
+   Valentina Castro     VIP          VIP: 12 %                       
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li>La escena pide <code>CalculadoraDescuentos</code> por constructor (registrada en la parte 5).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la regla de descuento de cada tipo&quot;</b></pre><p class='commit'>Commit de referencia: f6ad2e6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La respuesta</div><h2>cuánto descuenta cada regla sobre $3,000</h2></div></div>
+<p class="analogia">La misma hormona, cuatro respuestas. El mismo Calcular(3000), cuatro descuentos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -46,7 +46,7 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, CalculadoraDescuentos desc</span><span class="ctx">         {</span><span class="ctx">             // El MISMO mensaje (Calcular) a reglas distintas: cada una responde a su manera.</span><span class="ctx">             var regla = descuentos.ReglaPara(cliente.TipoClienteId);</span><span class="del">-            Ui.Info($&quot;{cliente.NombreCompleto,-20} {tipos[cliente.TipoClienteId].NombreTipo,-12} {regla.Descripcion,-32}&quot;);</span><span class="add">+            Ui.Info($&quot;{cliente.NombreCompleto,-20} {tipos[cliente.TipoClienteId].NombreTipo,-12} {regla.Descripcion,-32} −{Ui.Dinero(regla.Calcular(3000m))}&quot;);</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+   ✗ AplicarDescuento(-50) → Descuento $-50.00 fuera de rango (0 – $45.98).
+
+▸ Abstracción: quien lee el catálogo solo ve ILectorCatalogo
+   Origen real ahora mismo: memoria (filas reales de Musa, latencia simulada 150 ms)
+
+▸ Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador
+   NotificadorEmail     : Notificador · enviados hasta ahora: 0
+   NotificadorWhatsApp  : Notificador · enviados hasta ahora: 0
+
+▸ Polimorfismo: un subtotal de $3,000 y cada TipoCliente responde distinto
+   Luciana Sánchez      Regular      Regular: sin descuento           −$0.00
+   Agustina Hernández   Premium      Premium: 5 %                     −$150.00
+   Florencia López      Corporativo  Corporativo: 10 % desde $2,000   −$300.00
+   Valentina Castro     VIP          VIP: 12 %                        −$360.00
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li><b>Polimorfismo</b>: <code>regla.Calcular(3000m)</code> es una sola línea y da 0, 150, 300 o 360 según la clase que haya detrás.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: cuánto descuenta cada regla sobre $3,000&quot;</b></pre><p class='commit'>Commit de referencia: 34d974e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La lección</div><h2>la escena cierra con la nota del polimorfismo</h2></div></div>
+<p class="analogia">Lo que se aprende al final del atlas: el cuerpo no tiene un órgano central que decida por todos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E02_Oop.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E02_Oop.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -48,5 +48,6 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, CalculadoraDescuentos desc</span><span class="ctx">             var regla = descuentos.ReglaPara(cliente.TipoClienteId);</span><span class="ctx">             Ui.Info($&quot;{cliente.NombreCompleto,-20} {tipos[cliente.TipoClienteId].NombreTipo,-12} {regla.Descripcion,-32} −{Ui.Dinero(regla.Calcular(3000m))}&quot;);</span><span class="ctx">         }</span><span class="add">+        Ui.Nota(&quot;Ningún if/switch por tipo de cliente: cada IReglaDescuento sabe calcular el suyo.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+  Idea:     Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.
+  Analogía: Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.
+
+▸ Encapsulamiento: la regla vive dentro del Pedido
+   ✗ AplicarDescuento(-50) → Descuento $-50.00 fuera de rango (0 – $45.98).
+
+▸ Abstracción: quien lee el catálogo solo ve ILectorCatalogo
+   Origen real ahora mismo: memoria (filas reales de Musa, latencia simulada 150 ms)
+
+▸ Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador
+   NotificadorEmail     : Notificador · enviados hasta ahora: 0
+   NotificadorWhatsApp  : Notificador · enviados hasta ahora: 0
+
+▸ Polimorfismo: un subtotal de $3,000 y cada TipoCliente responde distinto
+   Luciana Sánchez      Regular      Regular: sin descuento           −$0.00
+   Agustina Hernández   Premium      Premium: 5 %                     −$150.00
+   Florencia López      Corporativo  Corporativo: 10 % desde $2,000   −$300.00
+   Valentina Castro     VIP          VIP: 12 %                        −$360.00
+   💡 Ningún if/switch por tipo de cliente: cada IReglaDescuento sabe calcular el suyo.
+
+  🎤 Entrevista: ¿Diferencia entre encapsulamiento y abstracción?
+     Responde:  Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/06-escena-02-oop</code> (sin contar comentarios).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E02_Oop.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena cierra con la nota del polimorfismo&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/13-escena-02-oop</b></pre><p class='commit'>Commit de referencia: 459d568. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Un switch en lugar del polimorfismo</h3><pre class='diff'><span class='add'>var descuento = cliente.TipoClienteId switch { 2 =&gt; 150m, 3 =&gt; 300m, _ =&gt; 0m };
+Ui.Info($&quot;El switch dice {descuento} para el tipo {cliente.TipoClienteId}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2</b>
+   El switch dice 0 para el tipo 1
+   El switch dice 150 para el tipo 2
+   El switch dice 300 para el tipo 3
+   El switch dice 0 para el tipo 4
+   Valentina Castro     VIP          VIP: 12 %                        −$360.00</pre><p>Compila y corre, pero el <code>switch</code> se olvidó de VIP (tipo 4 → 0) mientras la regla VIP descuenta $360. Cada regla nueva exige acordarse de cada <code>switch</code> del sistema; con polimorfismo, la regla nueva trae su propio cálculo.</p></div><div class='evita'><h3>Experimento 2 · Heredar de una clase sellada</h3><pre class='diff'><span class='add'>namespace Musa.Demo.Dominio;
+
+public sealed class NotificadorEmailUrgente : NotificadorEmail
+{
+}
+</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS0509: &#x27;NotificadorEmailUrgente&#x27;: no puede derivar del tipo sellado &#x27;NotificadorEmail&#x27;</pre><p><b>CS0509</b>: <code>NotificadorEmail</code> es <code>sealed</code>. La herencia se ofrece a propósito (la abstracta <code>Notificador</code>) y se cierra donde no hace falta.</p></div><h3>Los cuatro pilares, en una tabla</h3><table>
+<tr><th>Pilar</th><th>Qué hace</th><th>En esta escena</th></tr>
+<tr><td><b>Encapsulamiento</b></td><td>Esconde el estado y protege sus reglas</td><td><code>AplicarDescuento(-50)</code> rechazado</td></tr>
+<tr><td><b>Abstracción</b></td><td>Muestra solo lo esencial</td><td><code>ILectorCatalogo.Origen</code></td></tr>
+<tr><td><b>Herencia</b></td><td>Reutiliza código y estado de una clase madre</td><td><code>NotificadorEmail : Notificador</code></td></tr>
+<tr><td><b>Polimorfismo</b></td><td>El mismo mensaje, una respuesta por clase</td><td><code>regla.Calcular(3000m)</code></td></tr></table></section><section class='sec'><h2>La escena 2: los cuatro pilares</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/06-escena-02-oop</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Escenas/E02_Oop.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E02_Oop.cs · escena 2: los cuatro pilares de la orientación a objetos, sobre el descuento.
+using Musa.Demo.Datos;   // ILectorCatalogo
+using Musa.Demo.Dominio; // Pedido, Notificador, CalculadoraDescuentos
+
+namespace Musa.Demo.Escenas;
+
+// Una declaración larga se parte después de una coma; la segunda línea se alinea con la primera.
+public sealed class E02_Oop(ILectorCatalogo catalogo, CalculadoraDescuentos descuentos,
+                            IEnumerable&lt;Notificador&gt; canales) : IEscena
+{
+    public int Numero =&gt; 2;
+    public string Titulo =&gt; &quot;OOP: encapsulamiento, abstracción, herencia, polimorfismo&quot;;
+    public string Idea =&gt; &quot;Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.&quot;;
+    public string Analogia =&gt; &quot;Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Diferencia entre encapsulamiento y abstracción?&quot;,
+        &quot;Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). &quot;
+        + &quot;Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Encapsulamiento: la regla vive dentro del Pedido&quot;);
+        // .First(condición): el primer elemento que cumple; lanza si no hay ninguno (el 22 siempre está).
+        var bloc = (await catalogo.ProductosAsync(ct)).First(p =&gt; p.ProductoId == 22);
+        // Argumentos posicionales: pedido 102, cliente 8 (Luciana), sucursal 4, empleado 4.
+        var pedido = new Pedido(102, 8, 4, 4, DateTime.Now);
+        pedido.AgregarLinea(bloc, 2);
+        // La escena INTENTA romper la regla; la célula la defiende desde adentro.
+        var r = pedido.AplicarDescuento(-50m);
+        Ui.Mal($&quot;AplicarDescuento(-50) → {r.Error}&quot;);
+
+        Ui.Paso(&quot;Abstracción: quien lee el catálogo solo ve ILectorCatalogo&quot;);
+        Ui.Info($&quot;Origen real ahora mismo: {catalogo.Origen}&quot;);
+
+        Ui.Paso(&quot;Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador&quot;);
+        foreach (var c in canales)
+            // GetType(): la clase real. BaseType: de quién hereda. Enviados: una propiedad que la hija no declaró.
+            Ui.Info($&quot;{c.GetType().Name,-20} : {c.GetType().BaseType!.Name} · enviados hasta ahora: {c.Enviados}&quot;);
+
+        Ui.Paso(&quot;Polimorfismo: un subtotal de $3,000 y cada TipoCliente responde distinto&quot;);
+        var tipos = (await catalogo.TiposClienteAsync(ct)).ToDictionary(t =&gt; t.TipoClienteId);
+        // LINQ: agrupar por tipo, ordenar por tipo y quedarse con el primer cliente de cada grupo.
+        var unoPorTipo = (await catalogo.ClientesAsync(ct))
+            .GroupBy(c =&gt; c.TipoClienteId).OrderBy(g =&gt; g.Key).Select(g =&gt; g.First());
+        foreach (var cliente in unoPorTipo)
+        {
+            // El MISMO mensaje (Calcular) a reglas distintas: cada una responde a su manera.
+            var regla = descuentos.ReglaPara(cliente.TipoClienteId);
+            Ui.Info($&quot;{cliente.NombreCompleto,-20} {tipos[cliente.TipoClienteId].NombreTipo,-12} {regla.Descripcion,-32} −{Ui.Dinero(regla.Calcular(3000m))}&quot;);
+        }
+        Ui.Nota(&quot;Ningún if/switch por tipo de cliente: cada IReglaDescuento sabe calcular el suyo.&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente, <code>feature/07-escena-03-interfaz-vs-abstracta</code>, pone frente a frente las dos formas de abstraer:
+la interfaz <code>IReglaDescuento</code> (una capacidad, sin código compartido) y la clase abstracta <code>Notificador</code> (un esqueleto con código).</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/06-escena-02-oop</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 2</code></td><td>Correr la escena 2.</td></tr><tr><td><code>MUSA_CONN="…" dotnet run --project src/Musa.Demo -- --escena 2</code></td><td>La misma escena sobre la base real (paso 11).</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
