@@ -46,6 +46,9 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena
 
         // Where sobre un flujo, como en LINQ; Subscribe con un IObserver escrito a mano.
         using var grandes = ventas.Where(v => v.Total >= 1000m).Subscribe(new ObservadorVentasGrandes());
+        // Buffer(500 ms): junta lo que llegó en cada medio segundo en una lista. Operadores con TIEMPO: lo que LINQ no tiene.
+        using var ventanas = ventas.Buffer(TimeSpan.FromMilliseconds(500))
+            .Subscribe(lote => Ui.Info($"Ventana de 0.5 s: {lote.Count} ventas, {Ui.Dinero(lote.Sum(v => v.Total))}"));
         // Scan: como Aggregate, pero emite el acumulado después de CADA venta. LastOrDefaultAsync: solo el último.
         var acumulado = ventas.Scan(0m, (suma, v) => suma + v.Total).LastOrDefaultAsync().ToTask(ct);
 
