@@ -45,6 +45,24 @@ if (args.Length == 2 && args[0] == "--escena" && int.TryParse(args[1], out var u
     return; // en top-level statements, return termina el programa
 }
 
+// dotnet run                → menú interactivo hasta que escribas Q
+while (true)
+{
+    // Un scope solo para listar: las escenas se piden siempre dentro de un scope.
+    using (var scope = proveedor.CreateScope())
+    {
+        Console.WriteLine();
+        foreach (var e in scope.ServiceProvider.GetServices<IEscena>().OrderBy(e => e.Numero))
+            Console.WriteLine($"  {e.Numero,2}. {e.Titulo}"); // {valor,2}: alinea a la derecha en 2 espacios
+        Console.WriteLine("   T. Todas en orden      Q. Salir");
+    }
+    Console.Write("\n¿Qué escena? ");
+    var opcion = Console.ReadLine()?.Trim().ToUpperInvariant(); // ?. : si ReadLine da null (fin de la entrada), todo da null
+    if (opcion is null or "Q") break;                          // patrón «or»: null o "Q" → salir
+    if (opcion == "T") { for (var n = 1; n <= 11; n++) await Correr(n); continue; }
+    if (int.TryParse(opcion, out var numero)) await Correr(numero);
+}
+
 // Función local: vive dentro de Program y ve a "proveedor". Se declara al final y se usa desde arriba.
 async Task Correr(int numero)
 {
