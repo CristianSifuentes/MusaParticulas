@@ -1,9 +1,10 @@
 // Escenas/E08_Eventos.cs · escena 8: el event local de C# y el bus de mensajes, en un mismo pedido.
 using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
+using Musa.Demo.Mensajeria;  // IBusDeEventos, Inventario
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena
+public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus) : IEscena
 {
     public int Numero => 8;
     public string Titulo => "Programación basada en eventos: event, delegados y bus de mensajes";
@@ -24,5 +25,6 @@ public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena
 
         Ui.Ok($"Pedido #{pedido.PedidoId} guardado · subtotal {Ui.Dinero(pedido.Subtotal)} − {Ui.Dinero(pedido.Descuento)} = {Ui.Dinero(pedido.Total)}");
         Ui.Info("Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…");
+        await bus.EsperarInactivoAsync(ct); // la escena sí espera, para que la salida salga en orden
     }
 }
