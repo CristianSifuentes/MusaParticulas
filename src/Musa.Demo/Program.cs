@@ -57,6 +57,7 @@ await using var proveedor = servicios.BuildServiceProvider(
 // El método del receptor se pasa SIN paréntesis: es un grupo de métodos que se convierte en el delegado Func<…>.
 var bus = proveedor.GetRequiredService<IBusDeEventos>();
 bus.Suscribir<PedidoCreado>("Notificaciones", proveedor.GetRequiredService<Notificaciones>().AlCrearseUnPedido);
+bus.Suscribir<PedidoEnviado>("Inventario", proveedor.GetRequiredService<Inventario>().AlEnviarseUnPedido);
 
 // Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
 // y en su lugar avisamos al token para que la escena en curso termine ordenada.
