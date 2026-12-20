@@ -2,7 +2,7 @@
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E10_Acoplamiento
+public sealed class E10_Acoplamiento : IEscena
 {
     public int Numero => 10;
     public string Titulo => "Bajo acoplamiento y alta cohesión";
@@ -12,4 +12,6 @@ public sealed class E10_Acoplamiento
         "¿Cómo mides o detectas acoplamiento alto?",
         "Un cambio en A obliga a cambiar B, C y D; muchos 'new' de clases concretas; constructores con 8 dependencias; "
         + "módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.");
+
+    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
 }
