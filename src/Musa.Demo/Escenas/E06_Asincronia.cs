@@ -25,6 +25,8 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena
         await catalogo.PaisesAsync(ct);
         await catalogo.SucursalesAsync(ct);
         await catalogo.EmpleadosAsync(ct);
+        await catalogo.TiposClienteAsync(ct);
+        await catalogo.ClientesAsync(ct);
         var tSecuencial = reloj.ElapsedMilliseconds;
         Ui.Info($"Uno tras otro (await, await, await…): {tSecuencial,5} ms");
     }
