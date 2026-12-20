@@ -57,6 +57,6 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable<IReglaDescue
         // .Single(): debe haber exactamente un constructor (el primario); si hubiera dos, lanzaría.
         var parametros = typeof(ServicioPedidos).GetConstructors().Single().GetParameters();
         foreach (var p in parametros)
-            Ui.Info($"{p.ParameterType.Name,-22}");
+            Ui.Info($"{p.ParameterType.Name,-22} {(p.ParameterType.IsInterface || p.ParameterType.IsAbstract ? "abstracción ✓" : "clase de dominio/servicio")}");
     }
 }
