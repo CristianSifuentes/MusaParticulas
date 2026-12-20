@@ -5,6 +5,7 @@
 using System.Text;                              // Encoding
 using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
 using Musa.Demo;                                // Ui
+using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
 using Musa.Demo.Escenas;                        // IEscena
 
 // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, "·" puede salir como "?".
@@ -12,6 +13,11 @@ Console.OutputEncoding = Encoding.UTF8;
 
 // ── 1. Registrar ─────────────────────────────────────────────────────────────────────
 var servicios = new ServiceCollection();
+
+// Los PUERTOS se registran con su adaptador: quien pida ILectorCatalogo recibe un CatalogoEnMemoria.
+// Singleton: uno solo para toda la app (no guarda nada por petición). La fábrica _ => new …() elige
+// el constructor sin parámetros; sin ella, el contenedor tendría que decidir qué hacer con TimeSpan.
+servicios.AddSingleton<ILectorCatalogo>(_ => new CatalogoEnMemoria());
 
 // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
 // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
