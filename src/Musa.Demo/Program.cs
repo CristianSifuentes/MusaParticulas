@@ -103,12 +103,17 @@ var catalogo = proveedor.GetRequiredService<ILectorCatalogo>();
 Ui.Encabezado("Musa · tienda online de arte · demo de código mantenible y evolutivo");
 Ui.Info($"Catálogo: {catalogo.Origen}");
 
+// Los números de escena que existen de verdad, ordenados: --todas y la T ya no suponen «de 1 a 11».
+int[] numeros;
+using (var scope = proveedor.CreateScope())
+    numeros = [.. scope.ServiceProvider.GetServices<IEscena>().Select(e => e.Numero).Order()];
+
 // ── 3. Correr ────────────────────────────────────────────────────────────────────────
 // "args" existe sin declararlo: son los argumentos que van después de "--" en dotnet run.
-// dotnet run -- --todas     → las escenas 1 a 11 en orden (el demo tendrá 11 conceptos)
+// dotnet run -- --todas     → todas las escenas registradas, en orden
 if (args.Contains("--todas"))
 {
-    for (var n = 1; n <= 11; n++) await Correr(n);
+    foreach (var n in numeros) await Correr(n);
     return;
 }
 // dotnet run -- --escena 3  → corre solo esa escena
@@ -132,7 +137,7 @@ while (!cancelar.IsCancellationRequested) // Ctrl+C también corta el menú
     Console.Write("\n¿Qué escena? ");
     var opcion = Console.ReadLine()?.Trim().ToUpperInvariant(); // ?. : si ReadLine da null (fin de la entrada), todo da null
     if (opcion is null or "Q") break;                          // patrón «or»: null o "Q" → salir
-    if (opcion == "T") { for (var n = 1; n <= 11; n++) await Correr(n); continue; }
+    if (opcion == "T") { foreach (var n in numeros) await Correr(n); continue; }
     if (int.TryParse(opcion, out var numero)) await Correr(numero);
 }
 
