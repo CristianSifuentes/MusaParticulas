@@ -1,3 +1,4 @@
 # Musa · demo en consola de código mantenible y evolutivo
 
 Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.
+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena.
