@@ -18,6 +18,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 12 · El tejido muscular | `feature/11-escena-07-paralelismo` (1 commits) | `feature/23-escena-07-paralelismo` | [`docs/paso-a-paso-12-escena-07.pdf`](docs/paso-a-paso-12-escena-07.pdf) · 42 págs. |
 | 13 · La respuesta hormonal | `feature/12-escena-08-eventos` (1 commits) | `feature/25-escena-08-eventos` | [`docs/paso-a-paso-13-escena-08.pdf`](docs/paso-a-paso-13-escena-08.pdf) · 41 págs. |
 | 14 · Los ritmos biológicos | `feature/13-escena-09-reactiva` (1 commits) | `feature/27-escena-09-reactiva` | [`docs/paso-a-paso-14-escena-09.pdf`](docs/paso-a-paso-14-escena-09.pdf) · 45 págs. |
+| 15 · Los órganos | `feature/14-escena-10-acoplamiento` (1 commits) | `feature/29-escena-10-acoplamiento` | [`docs/paso-a-paso-15-escena-10.pdf`](docs/paso-a-paso-15-escena-10.pdf) · 42 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -218,6 +219,17 @@ En los pasos 8, 12 y 14 la escena todavía no espera al bus y la salida de los r
 
 El paso 1 agrega el paquete `System.Reactive` y el laboratorio lo prueba antes de que exista la escena. Los pasos 9 y 10 recorren el flujo con `ForEachAsync` (provisional) y el 11 lo reemplaza por un flujo compartido con `Publish` y `Connect`.
 
+## Parte 15 · Los órganos (escena 10: bajo acoplamiento y alta cohesión)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–6 | De la ficha al órgano en su lugar | la escena se presenta y entra al menú |
+| 7–10 | La disección | las dependencias de cada célula, por reflexión |
+| 11–17 | Un órgano nuevo | Lealtad con una línea; la venta de prueba; el doble injerto y su corrección |
+| 18–20 | Cambiar de alimento | la fuente de datos tampoco toca la lógica |
+
+Los pasos 16 y 17 corren además el menú con `printf '10\n10\nQ\n' |` para elegir la escena dos veces: sin el campo `static` del paso 17, Lealtad suma puntos dos veces en la segunda venta.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -249,7 +261,9 @@ El paso 1 agrega el paquete `System.Reactive` y el laboratorio lo prueba antes d
 - `feature/25-escena-08-eventos`: los 20 pasos de la parte 13.
 - `feature/26-guia-escena-08`: la guía de la parte 13.
 - `feature/27-escena-09-reactiva`: los 20 pasos de la parte 14.
-- `feature/28-guia-escena-09`: la guía de la parte 14 y este README.
+- `feature/28-guia-escena-09`: la guía de la parte 14.
+- `feature/29-escena-10-acoplamiento`: los 20 pasos de la parte 15.
+- `feature/30-guia-escena-10`: la guía de la parte 15 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -268,6 +282,7 @@ git log --reverse --oneline --no-merges feature/20-guia-escena-05..feature/21-es
 git log --reverse --oneline --no-merges feature/22-guia-escena-06..feature/23-escena-07-paralelismo  # parte 12
 git log --reverse --oneline --no-merges feature/24-guia-escena-07..feature/25-escena-08-eventos  # parte 13
 git log --reverse --oneline --no-merges fix/readme-parte-13..feature/27-escena-09-reactiva  # parte 14
+git log --reverse --oneline --no-merges feature/28-guia-escena-09..feature/29-escena-10-acoplamiento  # parte 15
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

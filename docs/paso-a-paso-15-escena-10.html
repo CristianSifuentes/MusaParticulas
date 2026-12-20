@@ -1,0 +1,766 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, los órganos</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 15 · guía para teclear a mano</p>
+<h1>Los<br>órganos</h1><p class="sub">escena 10: bajo acoplamiento y alta cohesión</p>
+<p class="lead">La rama <code>feature/14-escena-10-acoplamiento</code> de <code>MusaEvolutivo</code> (1 commit, 1 archivo, 49 líneas) en <b>20 commits</b>: las dependencias de cada módulo leídas del código compilado, un programa de puntos que llega con una línea sin tocar Ventas, y el defecto que aparece al elegir la escena dos veces. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–6</td><td>De la ficha al órgano en su lugar</td><td>la escena se presenta y entra al menú</td></tr><tr><td>7–10</td><td>La disección</td><td>las dependencias de cada célula, por reflexión</td></tr><tr><td>11–17</td><td>Un órgano nuevo</td><td>Lealtad con una línea; la venta de prueba; el doble injerto y su corrección</td></tr><tr><td>18–20</td><td>Cambiar de alimento</td><td>la fuente de datos tampoco toca la lógica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 10</b></td><td><b>acoplamiento y cohesión</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 14</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/29-escena-10-acoplamiento</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>El laboratorio solo se usa en los pasos 1 a 5. Desde el 6 se corre <code>dotnet run -- --escena 10</code>; en los pasos 16 y 17, además, el menú con la escena elegida dos veces.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El microscopio: se mira la escena antes de que entre al organismo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Lo que la escena ya sabe decir de sí misma.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La ficha del órgano</div><h2>E10_Acoplamiento nace con su número</h2></div></div>
+<p class="analogia">Cada órgano tiene su ficha. La escena 10 empieza por su número.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,8 @@</span><span class="add">+// Escenas/E10_Acoplamiento.cs · escena 10: cada módulo hace una cosa completa y sabe lo mínimo de los demás.</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E10_Acoplamiento</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 10;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E10_Acoplamiento();
+Ui.Info($&quot;Escena número {escena.Numero}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Escena número 10</pre></div><h3>Por qué así</h3><ul><li>El arranque de siempre, desde el laboratorio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E10_Acoplamiento nace con su número&quot;</b></pre><p class='commit'>Commit de referencia: 03528d3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El nombre</div><h2>E10_Acoplamiento sabe su título</h2></div></div>
+<p class="analogia">Bajo acoplamiento y alta cohesión.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -5,4 +5,5 @@ namespace Musa.Demo.Escenas;</span><span class="ctx"> public sealed class E10_Acoplamiento</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 10;</span><span class="add">+    public string Titulo =&gt; &quot;Bajo acoplamiento y alta cohesión&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E10_Acoplamiento();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   10. Bajo acoplamiento y alta cohesión</pre></div><h3>Por qué así</h3><ul><li><b>Cohesión</b>: todo lo de un módulo trabaja para lo mismo. <b>Acoplamiento</b>: cuánto sabe un módulo de los demás. Se busca alta la primera y baja la segunda.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E10_Acoplamiento sabe su título&quot;</b></pre><p class='commit'>Commit de referencia: 60c8a4f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">La idea</div><h2>E10_Acoplamiento dice su idea</h2></div></div>
+<p class="analogia">Cada órgano hace una cosa completa y sabe lo mínimo de los demás.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -6,4 +6,5 @@ public sealed class E10_Acoplamiento</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 10;</span><span class="ctx">     public string Titulo =&gt; &quot;Bajo acoplamiento y alta cohesión&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E10_Acoplamiento();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+Ui.Info($&quot;Idea: {escena.Idea}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   10. Bajo acoplamiento y alta cohesión
+   Idea: Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).</pre></div><h3>Por qué así</h3><ul><li>Las dos ideas van juntas: un módulo cohesivo no necesita pedirle a otros que terminen su trabajo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E10_Acoplamiento dice su idea&quot;</b></pre><p class='commit'>Commit de referencia: a1c5172. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">La imagen</div><h2>E10_Acoplamiento trae su analogía</h2></div></div>
+<p class="analogia">Un órgano tiene todo lo que necesita y se comunica solo por sangre y nervios.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -7,4 +7,5 @@ public sealed class E10_Acoplamiento</span><span class="ctx">     public int Numero =&gt; 10;</span><span class="ctx">     public string Titulo =&gt; &quot;Bajo acoplamiento y alta cohesión&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E10_Acoplamiento();
+Ui.Concepto(escena.Idea, escena.Analogia); // lo mismo que hará Program</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.</pre></div><h3>Por qué así</h3><ul><li>En Musa la «sangre» es el bus (parte 4) y los «nervios» son las dependencias inyectadas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E10_Acoplamiento trae su analogía&quot;</b></pre><p class='commit'>Commit de referencia: cd5351e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La pregunta</div><h2>E10_Acoplamiento trae su pregunta de entrevista</h2></div></div>
+<p class="analogia">¿Cómo se detecta el acoplamiento alto?</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -8,4 +8,8 @@ public sealed class E10_Acoplamiento</span><span class="ctx">     public string Titulo =&gt; &quot;Bajo acoplamiento y alta cohesión&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).&quot;;</span><span class="ctx">     public string Analogia =&gt; &quot;Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Cómo mides o detectas acoplamiento alto?&quot;,</span><span class="add">+        &quot;Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; &quot;</span><span class="add">+        + &quot;módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.&quot;);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E10_Acoplamiento();
+var (pregunta, respuesta) = escena.Entrevista; // deconstruir la tupla
+Ui.Entrevista(pregunta, respuesta);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li>El síntoma más fiable: <b>un cambio en A obliga a cambiar B, C y D</b>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E10_Acoplamiento trae su pregunta de entrevista&quot;</b></pre><p class='commit'>Commit de referencia: f82cb8d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">El órgano en su lugar</div><h2>E10_Acoplamiento es una IEscena y aparece en el menú</h2></div></div>
+<p class="analogia">Con «: IEscena», la escena 10 entra al menú.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -2,7 +2,7 @@</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E10_Acoplamiento</span><span class="add">+public sealed class E10_Acoplamiento : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 10;</span><span class="ctx">     public string Titulo =&gt; &quot;Bajo acoplamiento y alta cohesión&quot;;</span><span class="hunk">@@ -12,4 +12,6 @@ public sealed class E10_Acoplamiento</span><span class="ctx">         &quot;¿Cómo mides o detectas acoplamiento alto?&quot;,</span><span class="ctx">         &quot;Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; &quot;</span><span class="ctx">         + &quot;módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li>Desde aquí: <code>dotnet run -- --escena 10</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E10_Acoplamiento es una IEscena y aparece en el menú&quot;</b></pre><p class='commit'>Commit de referencia: 8985653. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">La disección</div><h2>la escena anuncia la revisión de dependencias</h2></div></div>
+<p class="analogia">Para ver las conexiones, se abre el cuerpo. La escena anuncia que va a mirar las dependencias.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -13,5 +13,9 @@ public sealed class E10_Acoplamiento : IEscena</span><span class="ctx">         &quot;Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; &quot;</span><span class="ctx">         + &quot;módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;¿De quién depende cada célula? (leído por reflexión de los constructores)&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li>Las dependencias se van a <b>leer del código compilado</b>, no a declarar a mano.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena anuncia la revisión de dependencias&quot;</b></pre><p class='commit'>Commit de referencia: 7c87223. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">El primer órgano</div><h2>las dependencias de ServicioPedidos, por reflexión</h2></div></div>
+<p class="analogia">Se mira el primer órgano: ¿de quién depende el caso de uso?</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -1,4 +1,5 @@</span><span class="ctx"> // Escenas/E10_Acoplamiento.cs · escena 10: cada módulo hace una cosa completa y sabe lo mínimo de los demás.</span><span class="add">+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="hunk">@@ -16,6 +17,12 @@ public sealed class E10_Acoplamiento : IEscena</span><span class="ctx">     public Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso(&quot;¿De quién depende cada célula? (leído por reflexión de los constructores)&quot;);</span><span class="add">+        foreach (var tipo in new[] { typeof(ServicioPedidos) })</span><span class="add">+        {</span><span class="add">+            // Los tipos de lo que pide cada constructor: sus dependencias, leídas del código compilado.</span><span class="add">+            var deps = tipo.GetConstructors().Single().GetParameters().Select(p =&gt; p.ParameterType.Name).ToList();</span><span class="add">+            Ui.Info($&quot;{tipo.Name,-16} → {(deps.Count == 0 ? &quot;(nada)&quot; : string.Join(&quot;, &quot;, deps))}&quot;);</span><span class="add">+        }</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li>La misma reflexión de la escena 4: ahora como medida de acoplamiento. Cinco dependencias, todas abstracciones o dominio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: las dependencias de ServicioPedidos, por reflexión&quot;</b></pre><p class='commit'>Commit de referencia: 0d4f60f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Los demás órganos</div><h2>las dependencias de los tres receptores</h2></div></div>
+<p class="analogia">Se miran los órganos que reaccionan a las ventas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -1,5 +1,6 @@</span><span class="ctx"> // Escenas/E10_Acoplamiento.cs · escena 10: cada módulo hace una cosa completa y sabe lo mínimo de los demás.</span><span class="ctx"> using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido</span><span class="add">+using Musa.Demo.Mensajeria;  // IBusDeEventos, PedidoCreado, los receptores</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="hunk">@@ -17,7 +18,7 @@ public sealed class E10_Acoplamiento : IEscena</span><span class="ctx">     public Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso(&quot;¿De quién depende cada célula? (leído por reflexión de los constructores)&quot;);</span><span class="del">-        foreach (var tipo in new[] { typeof(ServicioPedidos) })</span><span class="add">+        foreach (var tipo in new[] { typeof(ServicioPedidos), typeof(Inventario), typeof(Notificaciones), typeof(ProgramaLealtad) })</span><span class="ctx">         {</span><span class="ctx">             // Los tipos de lo que pide cada constructor: sus dependencias, leídas del código compilado.</span><span class="ctx">             var deps = tipo.GetConstructors().Single().GetParameters().Select(p =&gt; p.ParameterType.Name).ToList();</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider
+   Inventario       → ILectorCatalogo
+   Notificaciones   → ILectorCatalogo, IEnumerable`1
+   ProgramaLealtad  → (nada)
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li><code>ProgramaLealtad</code> no depende de nada: «(nada)». Es el módulo más fácil de agregar o quitar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: las dependencias de los tres receptores&quot;</b></pre><p class='commit'>Commit de referencia: 7de7bf7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Ningún órgano toca a otro</div><h2>la nota del desacoplamiento</h2></div></div>
+<p class="analogia">La conclusión de la disección: Ventas no conoce a los que reaccionan.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -24,6 +24,7 @@ public sealed class E10_Acoplamiento : IEscena</span><span class="ctx">             var deps = tipo.GetConstructors().Single().GetParameters().Select(p =&gt; p.ParameterType.Name).ToList();</span><span class="ctx">             Ui.Info($&quot;{tipo.Name,-16} → {(deps.Count == 0 ? &quot;(nada)&quot; : string.Join(&quot;, &quot;, deps))}&quot;);</span><span class="ctx">         }</span><span class="add">+        Ui.Nota(&quot;Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider
+   Inventario       → ILectorCatalogo
+   Notificaciones   → ILectorCatalogo, IEnumerable`1
+   ProgramaLealtad  → (nada)
+   💡 Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li>Fíjate en la salida: <code>ServicioPedidos</code> no tiene a <code>Inventario</code>, <code>Notificaciones</code> ni <code>ProgramaLealtad</code> entre sus dependencias.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la nota del desacoplamiento&quot;</b></pre><p class='commit'>Commit de referencia: a3bae6c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Un órgano nuevo</div><h2>la escena anuncia el requisito nuevo</h2></div></div>
+<p class="analogia">Llega un requisito: un programa de puntos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -25,6 +25,8 @@ public sealed class E10_Acoplamiento : IEscena</span><span class="ctx">             Ui.Info($&quot;{tipo.Name,-16} → {(deps.Count == 0 ? &quot;(nada)&quot; : string.Join(&quot;, &quot;, deps))}&quot;);</span><span class="ctx">         }</span><span class="ctx">         Ui.Nota(&quot;Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider
+   Inventario       → ILectorCatalogo
+   Notificaciones   → ILectorCatalogo, IEnumerable`1
+   ProgramaLealtad  → (nada)
+   💡 Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.
+
+▸ Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li><code>ProgramaLealtad</code> existe desde la parte 4, registrado y sin suscribir: esta escena lo conecta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena anuncia el requisito nuevo&quot;</b></pre><p class='commit'>Commit de referencia: 3a6cecb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">La conexión por la sangre</div><h2>Lealtad se suscribe a PedidoCreado</h2></div></div>
+<p class="analogia">El órgano nuevo se conecta a la sangre, no a otro órgano. Una suscripción al bus.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -4,7 +4,7 @@ using Musa.Demo.Mensajeria;  // IBusDeEventos, PedidoCreado, los receptores</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E10_Acoplamiento : IEscena</span><span class="add">+public sealed class E10_Acoplamiento(IBusDeEventos bus, ProgramaLealtad lealtad) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 10;</span><span class="ctx">     public string Titulo =&gt; &quot;Bajo acoplamiento y alta cohesión&quot;;</span><span class="hunk">@@ -27,6 +27,7 @@ public sealed class E10_Acoplamiento : IEscena</span><span class="ctx">         Ui.Nota(&quot;Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.&quot;);</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos&quot;);</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider
+   Inventario       → ILectorCatalogo
+   Notificaciones   → ILectorCatalogo, IEnumerable`1
+   ProgramaLealtad  → (nada)
+   💡 Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.
+
+▸ Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li>Una línea: <code>bus.Suscribir&lt;PedidoCreado&gt;("Lealtad", lealtad.AlCrearseUnPedido)</code>. <code>ServicioPedidos</code> no cambia.</li><li>Todavía no se ve nada: nadie publicó. El paso 14 vende.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Lealtad se suscribe a PedidoCreado&quot;</b></pre><p class='commit'>Commit de referencia: c4efbb2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Una sola sutura</div><h2>la escena muestra la línea que conectó Lealtad</h2></div></div>
+<p class="analogia">La escena muestra en pantalla la única línea que hizo falta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -28,6 +28,7 @@ public sealed class E10_Acoplamiento(IBusDeEventos bus, ProgramaLealtad lealtad)</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos&quot;);</span><span class="ctx">         bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);</span><span class="add">+        Ui.Info(&quot;bus.Suscribir&lt;PedidoCreado&gt;(\&quot;Lealtad\&quot;, lealtad.AlCrearseUnPedido);   ← la única línea nueva&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider
+   Inventario       → ILectorCatalogo
+   Notificaciones   → ILectorCatalogo, IEnumerable`1
+   ProgramaLealtad  → (nada)
+   💡 Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.
+
+▸ Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos
+   bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);   ← la única línea nueva
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li>Mostrar el código en la salida es una decisión de demo: el cliente ve exactamente cuánto costó el cambio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la línea que conectó Lealtad&quot;</b></pre><p class='commit'>Commit de referencia: 76481d3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">La prueba de fuego</div><h2>la escena vende para probar a Lealtad</h2></div></div>
+<p class="analogia">Para saber si el órgano funciona, el cuerpo tiene que comer. Una venta de la clienta VIP.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -4,7 +4,7 @@ using Musa.Demo.Mensajeria;  // IBusDeEventos, PedidoCreado, los receptores</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E10_Acoplamiento(IBusDeEventos bus, ProgramaLealtad lealtad) : IEscena</span><span class="add">+public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus, ProgramaLealtad lealtad) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 10;</span><span class="ctx">     public string Titulo =&gt; &quot;Bajo acoplamiento y alta cohesión&quot;;</span><span class="hunk">@@ -15,7 +15,7 @@ public sealed class E10_Acoplamiento(IBusDeEventos bus, ProgramaLealtad lealtad)</span><span class="ctx">         &quot;Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; &quot;</span><span class="ctx">         + &quot;módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso(&quot;¿De quién depende cada célula? (leído por reflexión de los constructores)&quot;);</span><span class="ctx">         foreach (var tipo in new[] { typeof(ServicioPedidos), typeof(Inventario), typeof(Notificaciones), typeof(ProgramaLealtad) })</span><span class="hunk">@@ -29,6 +29,9 @@ public sealed class E10_Acoplamiento(IBusDeEventos bus, ProgramaLealtad lealtad)</span><span class="ctx">         Ui.Paso(&quot;Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos&quot;);</span><span class="ctx">         bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);</span><span class="ctx">         Ui.Info(&quot;bus.Suscribir&lt;PedidoCreado&gt;(\&quot;Lealtad\&quot;, lealtad.AlCrearseUnPedido);   ← la única línea nueva&quot;);</span><span class="del">-        return Task.CompletedTask;</span><span class="add">+</span><span class="add">+        // Una compra de la clienta VIP: el óleo y la vasija de gres.</span><span class="add">+        var r = await pedidos.CrearAsync(new SolicitudPedido(94, 1, 1, [(1, 1), (24, 1)]), ct);</span><span class="add">+        if (!r.Exito) { Ui.Mal(r.Error!); return; }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider
+   Inventario       → ILectorCatalogo
+   Notificaciones   → ILectorCatalogo, IEnumerable`1
+   ProgramaLealtad  → (nada)
+   💡 Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.
+
+▸ Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos
+   bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);   ← la única línea nueva
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li>Sin esperar al bus, los puntos no aparecen todavía: el proceso termina antes (lo viste en la escena 8).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena vende para probar a Lealtad&quot;</b></pre><p class='commit'>Commit de referencia: 6f6a87c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">El resultado</div><h2>la escena muestra el pedido creado</h2></div></div>
+<p class="analogia">Se anota el resultado de la venta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -33,5 +33,6 @@ public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus,</span><span class="ctx">         // Una compra de la clienta VIP: el óleo y la vasija de gres.</span><span class="ctx">         var r = await pedidos.CrearAsync(new SolicitudPedido(94, 1, 1, [(1, 1), (24, 1)]), ct);</span><span class="ctx">         if (!r.Exito) { Ui.Mal(r.Error!); return; }</span><span class="add">+        Ui.Ok($&quot;Pedido #{r.Valor!.PedidoId} de la clienta VIP 94 por {Ui.Dinero(r.Valor.Total)}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider
+   Inventario       → ILectorCatalogo
+   Notificaciones   → ILectorCatalogo, IEnumerable`1
+   ProgramaLealtad  → (nada)
+   💡 Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.
+
+▸ Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos
+   bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);   ← la única línea nueva
+   ✓ Pedido #101 de la clienta VIP 94 por $2,815.98
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li>Valentina es VIP: 12 % sobre el óleo y la vasija.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el pedido creado&quot;</b></pre><p class='commit'>Commit de referencia: 2432f20. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">El órgano responde</div><h2>la escena espera al bus y Lealtad suma puntos</h2></div></div>
+<p class="analogia">Se espera a que circule la hormona: Lealtad suma puntos. Pero elegir la escena dos veces revela un problema.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -34,5 +34,6 @@ public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus,</span><span class="ctx">         var r = await pedidos.CrearAsync(new SolicitudPedido(94, 1, 1, [(1, 1), (24, 1)]), ct);</span><span class="ctx">         if (!r.Exito) { Ui.Mal(r.Error!); return; }</span><span class="ctx">         Ui.Ok($&quot;Pedido #{r.Valor!.PedidoId} de la clienta VIP 94 por {Ui.Dinero(r.Valor.Total)}&quot;);</span><span class="add">+        await bus.EsperarInactivoAsync(ct);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider
+   Inventario       → ILectorCatalogo
+   Notificaciones   → ILectorCatalogo, IEnumerable`1
+   ProgramaLealtad  → (nada)
+   💡 Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.
+
+▸ Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos
+   bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);   ← la única línea nueva
+   ✓ Pedido #101 de la clienta VIP 94 por $2,815.98
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 94: Hola Valentina, recibimos tu pedido #101 por $2,815.98. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, recibimos tu pedido #101 por $2,815.98. — Musa, arte en línea
+   ⚡ Lealtad ← PedidoCreado #101: +28 puntos al cliente 94 (total 28)
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.
+
+<b>$ printf &#x27;10\n10\nQ\n&#x27; | dotnet run --project src/Musa.Demo   # elige la escena 10 dos veces en el menú</b>
+   ✓ Pedido #101 de la clienta VIP 94 por $2,815.98
+   ⚡ Lealtad ← PedidoCreado #101: +28 puntos al cliente 94 (total 28)
+   ✓ Pedido #102 de la clienta VIP 94 por $2,815.98
+   ⚡ Lealtad ← PedidoCreado #102: +28 puntos al cliente 94 (total 56)
+   ⚡ Lealtad ← PedidoCreado #102: +28 puntos al cliente 94 (total 84)</pre></div><h3>Por qué así</h3><ul><li>Con <code>--escena 10</code> todo se ve bien. La segunda corrida elige la escena <b>dos veces en el menú</b>: la escena es Transient, pero el bus es Singleton y recuerda la primera suscripción. Mira la salida: en la segunda venta Lealtad responde <b>dos veces</b>.</li><li><code>printf '10\n10\nQ\n' |</code> le pasa al menú las respuestas como si las tecleara alguien.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena espera al bus y Lealtad suma puntos&quot;</b></pre><p class='commit'>Commit de referencia: cd12e6d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Un injerto, no dos</div><h2>Lealtad se suscribe una sola vez aunque la escena se elija dos veces</h2></div></div>
+<p class="analogia">Un órgano se conecta una vez. Un campo static recuerda si Lealtad ya está suscrita.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -6,6 +6,10 @@ namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="ctx"> public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus, ProgramaLealtad lealtad) : IEscena</span><span class="ctx"> {</span><span class="add">+    // static: vive en la CLASE, no en cada instancia. La escena es Transient (una nueva cada vez que se elige),</span><span class="add">+    // pero el bus es Singleton: sin este candado, elegirla dos veces suscribiría a Lealtad dos veces.</span><span class="add">+    private static bool _lealtadConectada;</span><span class="add">+</span><span class="ctx">     public int Numero =&gt; 10;</span><span class="ctx">     public string Titulo =&gt; &quot;Bajo acoplamiento y alta cohesión&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).&quot;;</span><span class="hunk">@@ -27,7 +31,11 @@ public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus,</span><span class="ctx">         Ui.Nota(&quot;Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.&quot;);</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos&quot;);</span><span class="del">-        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);</span><span class="add">+        if (!_lealtadConectada)</span><span class="add">+        {</span><span class="add">+            bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);</span><span class="add">+            _lealtadConectada = true;</span><span class="add">+        }</span><span class="ctx">         Ui.Info(&quot;bus.Suscribir&lt;PedidoCreado&gt;(\&quot;Lealtad\&quot;, lealtad.AlCrearseUnPedido);   ← la única línea nueva&quot;);</span><span class="ctx"> </span><span class="ctx">         // Una compra de la clienta VIP: el óleo y la vasija de gres.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider
+   Inventario       → ILectorCatalogo
+   Notificaciones   → ILectorCatalogo, IEnumerable`1
+   ProgramaLealtad  → (nada)
+   💡 Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.
+
+▸ Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos
+   bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);   ← la única línea nueva
+   ✓ Pedido #101 de la clienta VIP 94 por $2,815.98
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 94: Hola Valentina, recibimos tu pedido #101 por $2,815.98. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, recibimos tu pedido #101 por $2,815.98. — Musa, arte en línea
+   ⚡ Lealtad ← PedidoCreado #101: +28 puntos al cliente 94 (total 28)
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.
+
+<b>$ printf &#x27;10\n10\nQ\n&#x27; | dotnet run --project src/Musa.Demo   # elige la escena 10 dos veces en el menú</b>
+   ✓ Pedido #101 de la clienta VIP 94 por $2,815.98
+   ⚡ Lealtad ← PedidoCreado #101: +28 puntos al cliente 94 (total 28)
+   ✓ Pedido #102 de la clienta VIP 94 por $2,815.98
+   ⚡ Lealtad ← PedidoCreado #102: +28 puntos al cliente 94 (total 56)</pre></div><h3>Por qué así</h3><ul><li><code>static</code>: el campo pertenece a la <b>clase</b>, así que sobrevive a cada instancia nueva de la escena.</li><li>Ahora la segunda venta suma puntos una sola vez. En una app real, la suscripción viviría en la raíz de composición (parte 4) y el problema no existiría: aquí la escena muestra el «antes y después» del requisito.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: Lealtad se suscribe una sola vez aunque la escena se elija dos veces&quot;</b></pre><p class='commit'>Commit de referencia: 814d713. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Cambiar de alimento</div><h2>la escena muestra el catálogo actual</h2></div></div>
+<p class="analogia">Cambiar la dieta no obliga a cambiar los órganos. La escena muestra de dónde lee el catálogo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -1,10 +1,12 @@</span><span class="ctx"> // Escenas/E10_Acoplamiento.cs · escena 10: cada módulo hace una cosa completa y sabe lo mínimo de los demás.</span><span class="ctx"> using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido</span><span class="add">+using Musa.Demo.Datos;       // ILectorCatalogo</span><span class="ctx"> using Musa.Demo.Mensajeria;  // IBusDeEventos, PedidoCreado, los receptores</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus, ProgramaLealtad lealtad) : IEscena</span><span class="add">+public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus, ProgramaLealtad lealtad,</span><span class="add">+                                     ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> {</span><span class="ctx">     // static: vive en la CLASE, no en cada instancia. La escena es Transient (una nueva cada vez que se elige),</span><span class="ctx">     // pero el bus es Singleton: sin este candado, elegirla dos veces suscribiría a Lealtad dos veces.</span><span class="hunk">@@ -43,5 +45,8 @@ public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus,</span><span class="ctx">         if (!r.Exito) { Ui.Mal(r.Error!); return; }</span><span class="ctx">         Ui.Ok($&quot;Pedido #{r.Valor!.PedidoId} de la clienta VIP 94 por {Ui.Dinero(r.Valor.Total)}&quot;);</span><span class="ctx">         await bus.EsperarInactivoAsync(ct);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Cambiar la fuente de datos tampoco toca la lógica&quot;);</span><span class="add">+        Ui.Info($&quot;Catálogo actual: {catalogo.Origen}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider
+   Inventario       → ILectorCatalogo
+   Notificaciones   → ILectorCatalogo, IEnumerable`1
+   ProgramaLealtad  → (nada)
+   💡 Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.
+
+▸ Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos
+   bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);   ← la única línea nueva
+   ✓ Pedido #101 de la clienta VIP 94 por $2,815.98
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 94: Hola Valentina, recibimos tu pedido #101 por $2,815.98. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, recibimos tu pedido #101 por $2,815.98. — Musa, arte en línea
+   ⚡ Lealtad ← PedidoCreado #101: +28 puntos al cliente 94 (total 28)
+
+▸ Cambiar la fuente de datos tampoco toca la lógica
+   Catálogo actual: memoria (filas reales de Musa, latencia simulada 150 ms)
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li>El otro desacoplamiento: la fuente de datos (parte 3).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el catálogo actual&quot;</b></pre><p class='commit'>Commit de referencia: 04ae0a5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La receta</div><h2>la escena muestra cómo cambiar a SQL Server</h2></div></div>
+<p class="analogia">Cómo cambiar la dieta: una variable de entorno.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -48,5 +48,6 @@ public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus,</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Cambiar la fuente de datos tampoco toca la lógica&quot;);</span><span class="ctx">         Ui.Info($&quot;Catálogo actual: {catalogo.Origen}&quot;);</span><span class="add">+        Ui.Info(&quot;export MUSA_CONN=\&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True\&quot;&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider
+   Inventario       → ILectorCatalogo
+   Notificaciones   → ILectorCatalogo, IEnumerable`1
+   ProgramaLealtad  → (nada)
+   💡 Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.
+
+▸ Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos
+   bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);   ← la única línea nueva
+   ✓ Pedido #101 de la clienta VIP 94 por $2,815.98
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 94: Hola Valentina, recibimos tu pedido #101 por $2,815.98. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, recibimos tu pedido #101 por $2,815.98. — Musa, arte en línea
+   ⚡ Lealtad ← PedidoCreado #101: +28 puntos al cliente 94 (total 28)
+
+▸ Cambiar la fuente de datos tampoco toca la lógica
+   Catálogo actual: memoria (filas reales de Musa, latencia simulada 150 ms)
+   export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot;
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li>La contraseña nunca va en el código: la escena muestra <code>***</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra cómo cambiar a SQL Server&quot;</b></pre><p class='commit'>Commit de referencia: e016bd0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La lección</div><h2>la escena cierra con la nota de MUSA_CONN</h2></div></div>
+<p class="analogia">Cambiar la fuente de datos no toca ninguna escena.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E10_Acoplamiento.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E10_Acoplamiento.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -49,5 +49,6 @@ public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus,</span><span class="ctx">         Ui.Paso(&quot;Cambiar la fuente de datos tampoco toca la lógica&quot;);</span><span class="ctx">         Ui.Info($&quot;Catálogo actual: {catalogo.Origen}&quot;);</span><span class="ctx">         Ui.Info(&quot;export MUSA_CONN=\&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True\&quot;&quot;);</span><span class="add">+        Ui.Nota(&quot;Con esa variable, Program.cs registra CatalogoSqlServer; las 11 escenas corren igual contra la base real.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+  Idea:     Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).
+  Analogía: Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.
+
+▸ ¿De quién depende cada célula? (leído por reflexión de los constructores)
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider
+   Inventario       → ILectorCatalogo
+   Notificaciones   → ILectorCatalogo, IEnumerable`1
+   ProgramaLealtad  → (nada)
+   💡 Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.
+
+▸ Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos
+   bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);   ← la única línea nueva
+   ✓ Pedido #101 de la clienta VIP 94 por $2,815.98
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 94: Hola Valentina, recibimos tu pedido #101 por $2,815.98. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, recibimos tu pedido #101 por $2,815.98. — Musa, arte en línea
+   ⚡ Lealtad ← PedidoCreado #101: +28 puntos al cliente 94 (total 28)
+
+▸ Cambiar la fuente de datos tampoco toca la lógica
+   Catálogo actual: memoria (filas reales de Musa, latencia simulada 150 ms)
+   export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot;
+   💡 Con esa variable, Program.cs registra CatalogoSqlServer; las 11 escenas corren igual contra la base real.
+
+  🎤 Entrevista: ¿Cómo mides o detectas acoplamiento alto?
+     Responde:  Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/14-escena-10-acoplamiento</code> (sin contar comentarios).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena cierra con la nota de MUSA_CONN&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/29-escena-10-acoplamiento</b></pre><p class='commit'>Commit de referencia: 284c236. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>1 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Ventas llama a Lealtad directamente</h3><pre class='diff'><span class='add'>// en ServicioPedidos, un parámetro más en el constructor:
+    ProgramaLealtad lealtad)</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 10</b>
+   ServicioPedidos  → ILectorCatalogo, IRepositorioPedidos, CalculadoraDescuentos, IBusDeEventos, TimeProvider, ProgramaLealtad</pre><p>Compila (con una advertencia por el parámetro sin usar) y la reflexión de la escena lo delata: <code>ServicioPedidos</code> ahora conoce a <code>ProgramaLealtad</code>. Cada requisito nuevo agrandaría ese constructor; con el bus, no cambia.</p></div></section><section class='sec'><h2>La escena 10: acoplamiento y cohesión</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/14-escena-10-acoplamiento</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Escenas/E10_Acoplamiento.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E10_Acoplamiento.cs · escena 10: cada módulo hace una cosa completa y sabe lo mínimo de los demás.
+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
+using Musa.Demo.Datos;       // ILectorCatalogo
+using Musa.Demo.Mensajeria;  // IBusDeEventos, PedidoCreado, los receptores
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus, ProgramaLealtad lealtad,
+                                     ILectorCatalogo catalogo) : IEscena
+{
+    // static: vive en la CLASE, no en cada instancia. La escena es Transient (una nueva cada vez que se elige),
+    // pero el bus es Singleton: sin este candado, elegirla dos veces suscribiría a Lealtad dos veces.
+    private static bool _lealtadConectada;
+
+    public int Numero =&gt; 10;
+    public string Titulo =&gt; &quot;Bajo acoplamiento y alta cohesión&quot;;
+    public string Idea =&gt; &quot;Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).&quot;;
+    public string Analogia =&gt; &quot;Un órgano tiene todo lo que necesita para su función y se comunica con los demás solo por sangre y nervios.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Cómo mides o detectas acoplamiento alto?&quot;,
+        &quot;Un cambio en A obliga a cambiar B, C y D; muchos &#x27;new&#x27; de clases concretas; constructores con 8 dependencias; &quot;
+        + &quot;módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;¿De quién depende cada célula? (leído por reflexión de los constructores)&quot;);
+        foreach (var tipo in new[] { typeof(ServicioPedidos), typeof(Inventario), typeof(Notificaciones), typeof(ProgramaLealtad) })
+        {
+            // Los tipos de lo que pide cada constructor: sus dependencias, leídas del código compilado.
+            var deps = tipo.GetConstructors().Single().GetParameters().Select(p =&gt; p.ParameterType.Name).ToList();
+            Ui.Info($&quot;{tipo.Name,-16} → {(deps.Count == 0 ? &quot;(nada)&quot; : string.Join(&quot;, &quot;, deps))}&quot;);
+        }
+        Ui.Nota(&quot;Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.&quot;);
+
+        Ui.Paso(&quot;Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos&quot;);
+        if (!_lealtadConectada)
+        {
+            bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);
+            _lealtadConectada = true;
+        }
+        Ui.Info(&quot;bus.Suscribir&lt;PedidoCreado&gt;(\&quot;Lealtad\&quot;, lealtad.AlCrearseUnPedido);   ← la única línea nueva&quot;);
+
+        // Una compra de la clienta VIP: el óleo y la vasija de gres.
+        var r = await pedidos.CrearAsync(new SolicitudPedido(94, 1, 1, [(1, 1), (24, 1)]), ct);
+        if (!r.Exito) { Ui.Mal(r.Error!); return; }
+        Ui.Ok($&quot;Pedido #{r.Valor!.PedidoId} de la clienta VIP 94 por {Ui.Dinero(r.Valor.Total)}&quot;);
+        await bus.EsperarInactivoAsync(ct);
+
+        Ui.Paso(&quot;Cambiar la fuente de datos tampoco toca la lógica&quot;);
+        Ui.Info($&quot;Catálogo actual: {catalogo.Origen}&quot;);
+        Ui.Info(&quot;export MUSA_CONN=\&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True\&quot;&quot;);
+        Ui.Nota(&quot;Con esa variable, Program.cs registra CatalogoSqlServer; las 11 escenas corren igual contra la base real.&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente, <code>feature/15-escena-11-composicion</code>, cierra los 11 conceptos: el envío armado con piezas <code>ICargoEnvio</code>, en vez de un árbol de herencia que explota en combinaciones.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/14-escena-10-acoplamiento</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 10</code></td><td>Correr la escena 10.</td></tr><tr><td><code>printf '10\n10\nQ\n' | dotnet run --project src/Musa.Demo</code></td><td>Elegir la escena dos veces desde el menú, sin teclear.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
