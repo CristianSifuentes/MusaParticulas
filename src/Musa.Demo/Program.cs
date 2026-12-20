@@ -33,6 +33,11 @@ servicios.AddSingleton<IBusDeEventos, BusEnMemoria>();
 // AddSingleton(instancia): se registra un objeto ya creado, no un tipo.
 servicios.AddSingleton(TimeProvider.System);
 
+// Una regla por tipo de cliente. La calculadora recibe IEnumerable<IReglaDescuento>: todas las registradas.
+servicios.AddSingleton<IReglaDescuento, DescuentoRegular>();
+servicios.AddSingleton<IReglaDescuento, DescuentoPremium>();
+servicios.AddSingleton<IReglaDescuento, DescuentoCorporativo>();
+
 // Dos registros para el MISMO tipo: quien pida IEnumerable<Notificador> recibe los dos (en este orden).
 servicios.AddSingleton<Notificador, NotificadorEmail>();
 servicios.AddSingleton<Notificador, NotificadorWhatsApp>();
