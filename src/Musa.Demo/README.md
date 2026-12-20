@@ -24,3 +24,5 @@ export MUSA_CONN="Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr
 | 3 | Interfaz vs. clase abstracta | `IReglaDescuento` vs. `Notificador` (Template Method) | `Dominio/Notificador.cs` |
 | 4 | SOLID | VIP agregado sin tocar nada; `PromoMalHecha` viola Liskov | `Escenas/E04_Solid.cs` |
 | 5 | Inyección de dependencias | Singleton / Scoped / Transient con Ids visibles | `Program.cs` |
+| 6 | async/await, WhenAll, cancelación | Carga de los 7 catálogos en serie vs. a la vez | `Escenas/E06_Asincronia.cs` |
+| 7 | Asíncrono vs. paralelo | `Parallel.For` sobre 1 M líneas de detalle (CPU) | `Escenas/E07_Paralelismo.cs` |
