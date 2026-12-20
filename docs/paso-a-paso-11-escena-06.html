@@ -1,0 +1,711 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la señalización celular</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 11 · guía para teclear a mano</p>
+<h1>La señalización<br>celular</h1><p class="sub">escena 6: async/await, Task.WhenAll y la cancelación</p>
+<p class="lead">La rama <code>feature/10-escena-06-asincronia</code> de <code>MusaEvolutivo</code> (1 commit, 1 archivo, 64 líneas) en <b>20 commits</b>: siete lecturas esperadas en fila, las mismas siete a la vez, una lectura cancelada a los 50 ms y los errores que enferman al código asíncrono. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–6</td><td>De la placa al cultivo</td><td>la escena se presenta y entra al menú</td></tr><tr><td>7–11</td><td>Esperar en fila</td><td>siete <code>await</code> seguidos, con cronómetro</td></tr><tr><td>12–14</td><td>Todas a la vez</td><td><code>Task.WhenAll</code>, sin hilos extra, y cuándo no gana</td></tr><tr><td>15–16</td><td>La señal cortada</td><td><code>CancelAfter</code>: primero se cae, después se atrapa</td></tr><tr><td>17–20</td><td>Lo que enferma</td><td><code>.Result</code>, <code>async void</code> y el tratamiento</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 6</b></td><td><b>esperar sin bloquear</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 10</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/21-escena-06-asincronia</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>El laboratorio solo se usa en los pasos 1 a 5. Desde el 6 se corre <code>dotnet run -- --escena 6</code>; los milisegundos de tu máquina serán otros.
+El paso 14 también la corre contra SQL Server (con la contraseña oculta como <code>***</code>).</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El microscopio: se mira la escena antes de que entre al organismo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Lo que la escena ya sabe decir de sí misma.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">El número de la placa</div><h2>E06_Asincronia nace con su número</h2></div></div>
+<p class="analogia">Cada placa de cultivo lleva su número. La escena 6 empieza por el suyo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,9 @@</span><span class="add">+// Escenas/E06_Asincronia.cs · escena 6: esperar sin bloquear (async/await), varias esperas a la vez y cancelar.</span><span class="add">+using Musa.Demo.Datos;    // ILectorCatalogo</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E06_Asincronia</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 6;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E06_Asincronia();
+Ui.Info($&quot;Escena número {escena.Numero}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Escena número 6</pre></div><h3>Por qué así</h3><ul><li>El arranque de siempre: miembro por miembro, desde el laboratorio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E06_Asincronia nace con su número&quot;</b></pre><p class='commit'>Commit de referencia: 926d3b0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El nombre del experimento</div><h2>E06_Asincronia sabe su título</h2></div></div>
+<p class="analogia">async/await, Task.WhenAll y CancellationToken: lo que se va a observar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -6,4 +6,5 @@ namespace Musa.Demo.Escenas;</span><span class="ctx"> public sealed class E06_Asincronia</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 6;</span><span class="add">+    public string Titulo =&gt; &quot;Programación asíncrona: async/await, Task.WhenAll, CancellationToken&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E06_Asincronia();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken</pre></div><h3>Por qué así</h3><ul><li>Las tres aparecen en ese orden en la escena.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E06_Asincronia sabe su título&quot;</b></pre><p class='commit'>Commit de referencia: b2e1237. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">La hipótesis</div><h2>E06_Asincronia dice su idea</h2></div></div>
+<p class="analogia">Mientras se espera la E/S, el hilo queda libre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -7,4 +7,5 @@ public sealed class E06_Asincronia</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 6;</span><span class="ctx">     public string Titulo =&gt; &quot;Programación asíncrona: async/await, Task.WhenAll, CancellationToken&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E06_Asincronia();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+Ui.Info($&quot;Idea: {escena.Idea}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken
+   Idea: Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.</pre></div><h3>Por qué así</h3><ul><li><b>Asincronía</b>: mientras una operación de E/S (red, disco, base) espera, el hilo vuelve al sistema y atiende otra cosa.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E06_Asincronia dice su idea&quot;</b></pre><p class='commit'>Commit de referencia: 367e070. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">La imagen</div><h2>E06_Asincronia trae su analogía</h2></div></div>
+<p class="analogia">La célula manda una señal y sigue viviendo: no se congela esperando la respuesta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -8,4 +8,5 @@ public sealed class E06_Asincronia</span><span class="ctx">     public int Numero =&gt; 6;</span><span class="ctx">     public string Titulo =&gt; &quot;Programación asíncrona: async/await, Task.WhenAll, CancellationToken&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E06_Asincronia();
+Ui.Concepto(escena.Idea, escena.Analogia); // lo mismo que hará Program</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.</pre></div><h3>Por qué así</h3><ul><li>La analogía ya apareció en la parte 4: el bus publica y no espera a los receptores.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E06_Asincronia trae su analogía&quot;</b></pre><p class='commit'>Commit de referencia: 0677892. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La pregunta</div><h2>E06_Asincronia trae su pregunta de entrevista</h2></div></div>
+<p class="analogia">¿Por qué no .Result ni .Wait()?</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -9,4 +9,8 @@ public sealed class E06_Asincronia</span><span class="ctx">     public string Titulo =&gt; &quot;Programación asíncrona: async/await, Task.WhenAll, CancellationToken&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.&quot;;</span><span class="ctx">     public string Analogia =&gt; &quot;La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Por qué no usar .Result o .Wait()?&quot;,</span><span class="add">+        &quot;Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar &quot;</span><span class="add">+        + &quot;deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.&quot;);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E06_Asincronia();
+var (pregunta, respuesta) = escena.Entrevista; // deconstruir la tupla
+Ui.Entrevista(pregunta, respuesta);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li>La respuesta de entrevista: <code>.Result</code> y <code>.Wait()</code> <b>bloquean</b> un hilo; con un <code>SynchronizationContext</code> (UI, ASP.NET clásico) pueden causar <i>deadlock</i>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E06_Asincronia trae su pregunta de entrevista&quot;</b></pre><p class='commit'>Commit de referencia: bd8ef2f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">La célula en el cultivo</div><h2>E06_Asincronia es una IEscena y aparece en el menú</h2></div></div>
+<p class="analogia">Con «: IEscena», la escena 6 entra al menú.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -3,7 +3,7 @@ using Musa.Demo.Datos;    // ILectorCatalogo</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E06_Asincronia</span><span class="add">+public sealed class E06_Asincronia : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 6;</span><span class="ctx">     public string Titulo =&gt; &quot;Programación asíncrona: async/await, Task.WhenAll, CancellationToken&quot;;</span><span class="hunk">@@ -13,4 +13,6 @@ public sealed class E06_Asincronia</span><span class="ctx">         &quot;¿Por qué no usar .Result o .Wait()?&quot;,</span><span class="ctx">         &quot;Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar &quot;</span><span class="ctx">         + &quot;deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li>Desde aquí: <code>dotnet run -- --escena 6</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E06_Asincronia es una IEscena y aparece en el menú&quot;</b></pre><p class='commit'>Commit de referencia: f666500. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">La señal sale</div><h2>la escena anuncia la carga de los 7 catálogos</h2></div></div>
+<p class="analogia">La célula anuncia qué va a pedir y a quién. La escena dice de dónde leerá los 7 catálogos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -3,7 +3,7 @@ using Musa.Demo.Datos;    // ILectorCatalogo</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E06_Asincronia : IEscena</span><span class="add">+public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 6;</span><span class="ctx">     public string Titulo =&gt; &quot;Programación asíncrona: async/await, Task.WhenAll, CancellationToken&quot;;</span><span class="hunk">@@ -14,5 +14,9 @@ public sealed class E06_Asincronia : IEscena</span><span class="ctx">         &quot;Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar &quot;</span><span class="ctx">         + &quot;deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso($&quot;Cargar los 7 catálogos · origen: {catalogo.Origen}&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: memoria (filas reales de Musa, latencia simulada 150 ms)
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li>Interpolación en <code>Ui.Paso($"… {catalogo.Origen}")</code>: con <code>MUSA_CONN</code> dirá SQL Server.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena anuncia la carga de los 7 catálogos&quot;</b></pre><p class='commit'>Commit de referencia: d2d38fa. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">La primera respuesta</div><h2>la escena espera los países y mide cuánto tarda</h2></div></div>
+<p class="analogia">Se manda una señal y se espera su respuesta. Un await: los países, con cronómetro.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -1,4 +1,5 @@</span><span class="ctx"> // Escenas/E06_Asincronia.cs · escena 6: esperar sin bloquear (async/await), varias esperas a la vez y cancelar.</span><span class="add">+using System.Diagnostics; // Stopwatch</span><span class="ctx"> using Musa.Demo.Datos;    // ILectorCatalogo</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="hunk">@@ -14,9 +15,15 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         &quot;Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar &quot;</span><span class="ctx">         + &quot;deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso($&quot;Cargar los 7 catálogos · origen: {catalogo.Origen}&quot;);</span><span class="del">-        return Task.CompletedTask;</span><span class="add">+</span><span class="add">+        // Stopwatch: un cronómetro de alta precisión. StartNew lo crea y lo arranca.</span><span class="add">+        var reloj = Stopwatch.StartNew();</span><span class="add">+        // Cada await ESPERA a que termine la lectura antes de pedir la siguiente: siete esperas en fila.</span><span class="add">+        await catalogo.PaisesAsync(ct);</span><span class="add">+        var tSecuencial = reloj.ElapsedMilliseconds;</span><span class="add">+        Ui.Info($&quot;Uno tras otro (await, await, await…): {tSecuencial,5} ms&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: memoria (filas reales de Musa, latencia simulada 150 ms)
+   Uno tras otro (await, await, await…):   153 ms
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li><code>await catalogo.PaisesAsync(ct)</code>: el método se <b>suspende</b> hasta que llega la respuesta; el hilo queda libre mientras tanto.</li><li><code>Stopwatch.StartNew()</code>: cronómetro de alta precisión. En memoria cada lectura tarda ~150 ms (parte 3).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena espera los países y mide cuánto tarda&quot;</b></pre><p class='commit'>Commit de referencia: 483f13b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Esperar en fila</div><h2>sucursales y empleados, uno tras otro</h2></div></div>
+<p class="analogia">Dos señales más, cada una esperando a la anterior.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -23,6 +23,8 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         var reloj = Stopwatch.StartNew();</span><span class="ctx">         // Cada await ESPERA a que termine la lectura antes de pedir la siguiente: siete esperas en fila.</span><span class="ctx">         await catalogo.PaisesAsync(ct);</span><span class="add">+        await catalogo.SucursalesAsync(ct);</span><span class="add">+        await catalogo.EmpleadosAsync(ct);</span><span class="ctx">         var tSecuencial = reloj.ElapsedMilliseconds;</span><span class="ctx">         Ui.Info($&quot;Uno tras otro (await, await, await…): {tSecuencial,5} ms&quot;);</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: memoria (filas reales de Musa, latencia simulada 150 ms)
+   Uno tras otro (await, await, await…):   454 ms
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li>Cada <code>await</code> espera al anterior: 3 lecturas ≈ 450 ms.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: sucursales y empleados, uno tras otro&quot;</b></pre><p class='commit'>Commit de referencia: 07386f3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La fila se alarga</div><h2>tipos y clientes, en la misma fila</h2></div></div>
+<p class="analogia">Más señales en fila, más espera.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -25,6 +25,8 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         await catalogo.PaisesAsync(ct);</span><span class="ctx">         await catalogo.SucursalesAsync(ct);</span><span class="ctx">         await catalogo.EmpleadosAsync(ct);</span><span class="add">+        await catalogo.TiposClienteAsync(ct);</span><span class="add">+        await catalogo.ClientesAsync(ct);</span><span class="ctx">         var tSecuencial = reloj.ElapsedMilliseconds;</span><span class="ctx">         Ui.Info($&quot;Uno tras otro (await, await, await…): {tSecuencial,5} ms&quot;);</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: memoria (filas reales de Musa, latencia simulada 150 ms)
+   Uno tras otro (await, await, await…):   757 ms
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li>Las lecturas son <b>independientes</b>: ninguna necesita el resultado de otra. Esperarlas en fila es desperdicio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: tipos y clientes, en la misma fila&quot;</b></pre><p class='commit'>Commit de referencia: 4abcb0d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Siete esperas en fila</div><h2>categorías y productos completan la fila</h2></div></div>
+<p class="analogia">La fila completa: los siete catálogos, uno tras otro.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -27,6 +27,8 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         await catalogo.EmpleadosAsync(ct);</span><span class="ctx">         await catalogo.TiposClienteAsync(ct);</span><span class="ctx">         await catalogo.ClientesAsync(ct);</span><span class="add">+        await catalogo.CategoriasAsync(ct);</span><span class="add">+        await catalogo.ProductosAsync(ct);</span><span class="ctx">         var tSecuencial = reloj.ElapsedMilliseconds;</span><span class="ctx">         Ui.Info($&quot;Uno tras otro (await, await, await…): {tSecuencial,5} ms&quot;);</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: memoria (filas reales de Musa, latencia simulada 150 ms)
+   Uno tras otro (await, await, await…):  1060 ms
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li>Este es el tiempo a vencer en el paso 12.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: categorías y productos completan la fila&quot;</b></pre><p class='commit'>Commit de referencia: 5f3ad90. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Todas las señales a la vez</div><h2>los siete catálogos a la vez con Task.WhenAll</h2></div></div>
+<p class="analogia">Una célula puede mandar muchas señales y esperar todas las respuestas juntas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -31,5 +31,16 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         await catalogo.ProductosAsync(ct);</span><span class="ctx">         var tSecuencial = reloj.ElapsedMilliseconds;</span><span class="ctx">         Ui.Info($&quot;Uno tras otro (await, await, await…): {tSecuencial,5} ms&quot;);</span><span class="add">+</span><span class="add">+        reloj.Restart();</span><span class="add">+        // Se ARRANCAN las siete (sin await): cada llamada devuelve su Task ya en marcha.</span><span class="add">+        Task[] tareas =</span><span class="add">+        [</span><span class="add">+            catalogo.PaisesAsync(ct), catalogo.SucursalesAsync(ct), catalogo.EmpleadosAsync(ct),</span><span class="add">+            catalogo.TiposClienteAsync(ct), catalogo.ClientesAsync(ct), catalogo.CategoriasAsync(ct),</span><span class="add">+            catalogo.ProductosAsync(ct),</span><span class="add">+        ];</span><span class="add">+        await Task.WhenAll(tareas); // y se espera a TODAS juntas: el tiempo es el de la más lenta</span><span class="add">+        Ui.Ok($&quot;Todas a la vez (Task.WhenAll):        {reloj.ElapsedMilliseconds,5} ms&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: memoria (filas reales de Musa, latencia simulada 150 ms)
+   Uno tras otro (await, await, await…):  1061 ms
+   ✓ Todas a la vez (Task.WhenAll):          151 ms
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li>Llamar sin <code>await</code> devuelve la <code>Task</code> <b>ya en marcha</b>. Las siete arrancan casi al mismo tiempo.</li><li><code>await Task.WhenAll(tareas)</code> espera a todas; el tiempo total es el de la más lenta, no la suma.</li><li><code>Task[] tareas = [ … ]</code>: una expresión de colección con tareas de tipos distintos (<code>Task&lt;IReadOnlyList&lt;Pais&gt;&gt;</code>, …): todas son <code>Task</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: los siete catálogos a la vez con Task.WhenAll&quot;</b></pre><p class='commit'>Commit de referencia: 4f4be82. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Sin hilos extra</div><h2>la escena aclara que no hay hilos extra</h2></div></div>
+<p class="analogia">La célula no fabricó más células para esperar: solapó las esperas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -42,5 +42,6 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         ];</span><span class="ctx">         await Task.WhenAll(tareas); // y se espera a TODAS juntas: el tiempo es el de la más lenta</span><span class="ctx">         Ui.Ok($&quot;Todas a la vez (Task.WhenAll):        {reloj.ElapsedMilliseconds,5} ms&quot;);</span><span class="add">+        Ui.Nota(&quot;Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: memoria (filas reales de Musa, latencia simulada 150 ms)
+   Uno tras otro (await, await, await…):  1065 ms
+   ✓ Todas a la vez (Task.WhenAll):          151 ms
+   💡 Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li><code>Task.Delay</code> (y una consulta de red) no ocupa un hilo mientras espera. Siete esperas a la vez no son siete hilos. El paralelismo (CPU) es la escena 7.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena aclara que no hay hilos extra&quot;</b></pre><p class='commit'>Commit de referencia: 641d3d6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Cuando no conviene</div><h2>la escena explica cuándo WhenAll no gana</h2></div></div>
+<p class="analogia">A veces la señal es tan rápida que coordinarla cuesta más. La escena lo mide y lo dice.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -43,5 +43,9 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         await Task.WhenAll(tareas); // y se espera a TODAS juntas: el tiempo es el de la más lenta</span><span class="ctx">         Ui.Ok($&quot;Todas a la vez (Task.WhenAll):        {reloj.ElapsedMilliseconds,5} ms&quot;);</span><span class="ctx">         Ui.Nota(&quot;Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.&quot;);</span><span class="add">+        // Medir y decir la verdad: si no hubo ganancia, la escena lo explica en vez de esconderlo.</span><span class="add">+        if (reloj.ElapsedMilliseconds &gt;= tSecuencial)</span><span class="add">+            Ui.Nota(&quot;Aquí no ganó: con una base local cada consulta tarda ~1 ms y abrir 7 conexiones cuesta más. &quot;</span><span class="add">+                  + &quot;WhenAll rinde cuando la espera es grande (red, nube, APIs externas).&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: memoria (filas reales de Musa, latencia simulada 150 ms)
+   Uno tras otro (await, await, await…):  1064 ms
+   ✓ Todas a la vez (Task.WhenAll):          150 ms
+   💡 Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.
+
+<b>$ MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot; dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: SQL Server (base Musa, solo lectura)
+   Uno tras otro (await, await, await…):  2315 ms
+   ✓ Todas a la vez (Task.WhenAll):          148 ms
+   💡 Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li>La guía la corre dos veces. Con SQL Server, en esta corrida <code>WhenAll</code> <b>también ganó</b> (2315 contra 148 ms): la fila pagó abrir la primera conexión siete veces más lenta. La nota solo aparece cuando cada consulta es tan rápida que coordinarlas cuesta más.</li><li>Por eso la escena <b>mide</b> en cada corrida en vez de suponer: el resultado depende de la máquina, la red y si el pool de conexiones ya está caliente.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena explica cuándo WhenAll no gana&quot;</b></pre><p class='commit'>Commit de referencia: b1f3a74. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La señal que nadie espera</div><h2>la escena cancela una lectura a los 50 ms</h2></div></div>
+<p class="analogia">Una señal que se corta a la mitad y nadie la recibe. La escena cancela a los 50 ms… y no se prepara.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -47,5 +47,12 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         if (reloj.ElapsedMilliseconds &gt;= tSecuencial)</span><span class="ctx">             Ui.Nota(&quot;Aquí no ganó: con una base local cada consulta tarda ~1 ms y abrir 7 conexiones cuesta más. &quot;</span><span class="ctx">                   + &quot;WhenAll rinde cuando la espera es grande (red, nube, APIs externas).&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Cancelación: el cliente cierra la página a los 50 ms&quot;);</span><span class="add">+        // Un token ENLAZADO: se cancela si cancelan el de afuera (Ctrl+C) o si vence su propio plazo.</span><span class="add">+        using var limite = CancellationTokenSource.CreateLinkedTokenSource(ct);</span><span class="add">+        limite.CancelAfter(TimeSpan.FromMilliseconds(50));</span><span class="add">+        await catalogo.ProductosAsync(limite.Token);</span><span class="add">+        Ui.Info(&quot;Terminó antes del límite (con SQL Server local puede pasar).&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+   ✓ Todas a la vez (Task.WhenAll):          151 ms
+   💡 Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.
+
+▸ Cancelación: el cliente cierra la página a los 50 ms
+Unhandled exception. System.Threading.Tasks.TaskCanceledException: A task was canceled.</pre></div><h3>Por qué así</h3><ul><li><code>CreateLinkedTokenSource(ct)</code>: se cancela si cancelan el de afuera (Ctrl+C) o si vence su propio plazo.</li><li>Sin <code>try/catch</code>, la <code>TaskCanceledException</code> sube hasta <code>Program</code>, que solo atrapa <b>su</b> cancelación (el filtro <code>when</code> de la parte 1): la app se cae. Mira la salida.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena cancela una lectura a los 50 ms&quot;</b></pre><p class='commit'>Commit de referencia: 1d291c4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La apoptosis ordenada</div><h2>la escena atrapa la cancelación</h2></div></div>
+<p class="analogia">Una célula que muere en orden no daña a las vecinas. La cancelación se atrapa y se informa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -52,7 +52,15 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         // Un token ENLAZADO: se cancela si cancelan el de afuera (Ctrl+C) o si vence su propio plazo.</span><span class="ctx">         using var limite = CancellationTokenSource.CreateLinkedTokenSource(ct);</span><span class="ctx">         limite.CancelAfter(TimeSpan.FromMilliseconds(50));</span><span class="del">-        await catalogo.ProductosAsync(limite.Token);</span><span class="del">-        Ui.Info(&quot;Terminó antes del límite (con SQL Server local puede pasar).&quot;);</span><span class="add">+        try</span><span class="add">+        {</span><span class="add">+            await catalogo.ProductosAsync(limite.Token);</span><span class="add">+            Ui.Info(&quot;Terminó antes del límite (con SQL Server local puede pasar).&quot;);</span><span class="add">+        }</span><span class="add">+        catch (OperationCanceledException)</span><span class="add">+        {</span><span class="add">+            // Cancelar no es un error del programa: es una forma esperada de terminar.</span><span class="add">+            Ui.Ok(&quot;OperationCanceledException: se dejó de esperar y no se gastó más trabajo.&quot;);</span><span class="add">+        }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: memoria (filas reales de Musa, latencia simulada 150 ms)
+   Uno tras otro (await, await, await…):  1060 ms
+   ✓ Todas a la vez (Task.WhenAll):          151 ms
+   💡 Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.
+
+▸ Cancelación: el cliente cierra la página a los 50 ms
+   ✓ OperationCanceledException: se dejó de esperar y no se gastó más trabajo.
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li>Se atrapa <code>OperationCanceledException</code> (la madre de <code>TaskCanceledException</code>): atrapar la clase base cubre las dos.</li><li>Cancelar no es un error: el cliente cerró la página. Se deja de trabajar y se sigue.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: la escena atrapa la cancelación&quot;</b></pre><p class='commit'>Commit de referencia: d875306. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Lo que enferma</div><h2>la escena anuncia los errores comunes</h2></div></div>
+<p class="analogia">La escena termina con un repaso de lo que enferma al código asíncrono.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -62,5 +62,7 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">             // Cancelar no es un error del programa: es una forma esperada de terminar.</span><span class="ctx">             Ui.Ok(&quot;OperationCanceledException: se dejó de esperar y no se gastó más trabajo.&quot;);</span><span class="ctx">         }</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Errores comunes&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: memoria (filas reales de Musa, latencia simulada 150 ms)
+   Uno tras otro (await, await, await…):  1068 ms
+   ✓ Todas a la vez (Task.WhenAll):          151 ms
+   💡 Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.
+
+▸ Cancelación: el cliente cierra la página a los 50 ms
+   ✓ OperationCanceledException: se dejó de esperar y no se gastó más trabajo.
+
+▸ Errores comunes
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li>Se <b>cuentan</b>, no se ejecutan: un deadlock no se muestra bien en consola.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena anuncia los errores comunes&quot;</b></pre><p class='commit'>Commit de referencia: d1f6464. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La fiebre: .Result</div><h2>el primer error, .Result</h2></div></div>
+<p class="analogia">Esperar bloqueando: el hilo queda parado sin hacer nada.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -64,5 +64,6 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         }</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Errores comunes&quot;);</span><span class="add">+        Ui.Mal(&quot;var productos = catalogo.ProductosAsync().Result;   // bloquea un hilo, riesgo de deadlock&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: memoria (filas reales de Musa, latencia simulada 150 ms)
+   Uno tras otro (await, await, await…):  1061 ms
+   ✓ Todas a la vez (Task.WhenAll):          151 ms
+   💡 Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.
+
+▸ Cancelación: el cliente cierra la página a los 50 ms
+   ✓ OperationCanceledException: se dejó de esperar y no se gastó más trabajo.
+
+▸ Errores comunes
+   ✗ var productos = catalogo.ProductosAsync().Result;   // bloquea un hilo, riesgo de deadlock
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li>En la parte 5, <code>.Result</code> era seguro <b>después</b> de <code>WhenAll</code>. Antes de un await, bloquea.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el primer error, .Result&quot;</b></pre><p class='commit'>Commit de referencia: 74bff25. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La señal perdida: async void</div><h2>el segundo error, async void</h2></div></div>
+<p class="analogia">Una señal que nadie puede esperar ni contestar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -65,5 +65,6 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Errores comunes&quot;);</span><span class="ctx">         Ui.Mal(&quot;var productos = catalogo.ProductosAsync().Result;   // bloquea un hilo, riesgo de deadlock&quot;);</span><span class="add">+        Ui.Mal(&quot;async void Guardar() { … }                          // nadie puede esperar ni capturar su excepción&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: memoria (filas reales de Musa, latencia simulada 150 ms)
+   Uno tras otro (await, await, await…):  1061 ms
+   ✓ Todas a la vez (Task.WhenAll):          151 ms
+   💡 Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.
+
+▸ Cancelación: el cliente cierra la página a los 50 ms
+   ✓ OperationCanceledException: se dejó de esperar y no se gastó más trabajo.
+
+▸ Errores comunes
+   ✗ var productos = catalogo.ProductosAsync().Result;   // bloquea un hilo, riesgo de deadlock
+   ✗ async void Guardar() { … }                          // nadie puede esperar ni capturar su excepción
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li><code>async void</code> solo se justifica en manejadores de eventos (<code>button.Click += async (s, e) =&gt; …</code>). En todo lo demás, <code>async Task</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el segundo error, async void&quot;</b></pre><p class='commit'>Commit de referencia: db45a7f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">El tratamiento</div><h2>la forma correcta, await con CancellationToken</h2></div></div>
+<p class="analogia">await de punta a punta, con el token.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E06_Asincronia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E06_Asincronia.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -66,5 +66,6 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         Ui.Paso(&quot;Errores comunes&quot;);</span><span class="ctx">         Ui.Mal(&quot;var productos = catalogo.ProductosAsync().Result;   // bloquea un hilo, riesgo de deadlock&quot;);</span><span class="ctx">         Ui.Mal(&quot;async void Guardar() { … }                          // nadie puede esperar ni capturar su excepción&quot;);</span><span class="add">+        Ui.Ok (&quot;var productos = await catalogo.ProductosAsync(ct);  // await + CancellationToken de punta a punta&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+  Idea:     Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.
+  Analogía: La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.
+
+▸ Cargar los 7 catálogos · origen: memoria (filas reales de Musa, latencia simulada 150 ms)
+   Uno tras otro (await, await, await…):  1062 ms
+   ✓ Todas a la vez (Task.WhenAll):          151 ms
+   💡 Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.
+
+▸ Cancelación: el cliente cierra la página a los 50 ms
+   ✓ OperationCanceledException: se dejó de esperar y no se gastó más trabajo.
+
+▸ Errores comunes
+   ✗ var productos = catalogo.ProductosAsync().Result;   // bloquea un hilo, riesgo de deadlock
+   ✗ async void Guardar() { … }                          // nadie puede esperar ni capturar su excepción
+   ✓ var productos = await catalogo.ProductosAsync(ct);  // await + CancellationToken de punta a punta
+
+  🎤 Entrevista: ¿Por qué no usar .Result o .Wait()?
+     Responde:  Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.</pre></div><h3>Por qué así</h3><ul><li><code>Ui.Ok (</code> con un espacio: el original lo alinea con las dos líneas de arriba. El compilador lo ignora.</li><li>Con este paso la rama queda igual a <code>feature/10-escena-06-asincronia</code> (sin contar comentarios).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E06_Asincronia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la forma correcta, await con CancellationToken&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/21-escena-06-asincronia</b></pre><p class='commit'>Commit de referencia: edc2df9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · async void</h3><pre class='diff'><span class='add'>public async void EjecutarAsync(CancellationToken ct)   // era async Task</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS0738: &#x27;E06_Asincronia&#x27; no implementa el miembro de interfaz &#x27;IEscena.EjecutarAsync(CancellationToken)&#x27;. &#x27;E06_Asincronia.EjecutarAsync(CancellationToken)&#x27; no puede implementar &#x27;IEscena.EjecutarAsync(CancellationToken)&#x27; porque no tiene el tipo de valor devuelto coincidente de &#x27;Task&#x27;.</pre><p><b>CS0738</b>: la interfaz exige devolver <code>Task</code>. Con <code>void</code>, <code>Program</code> no podría esperar la escena ni atrapar sus errores: por eso el compilador no deja cumplir la interfaz así.</p></div><div class='evita'><h3>Experimento 2 · Olvidar el await</h3><pre class='diff'><span class='add'>Task.WhenAll(tareas);   // sin await</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 6</b>
+   ✓ Todas a la vez (Task.WhenAll):            0 ms</pre><p>Compila con la advertencia <b>CS4014</b> (la llamada no se espera) y mide ~0 ms: la escena siguió sin esperar. Las tareas terminan después, cuando ya nadie mira sus resultados ni sus errores.</p></div></section><section class='sec'><h2>La escena 6: esperar sin bloquear</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/10-escena-06-asincronia</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Escenas/E06_Asincronia.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E06_Asincronia.cs · escena 6: esperar sin bloquear (async/await), varias esperas a la vez y cancelar.
+using System.Diagnostics; // Stopwatch
+using Musa.Demo.Datos;    // ILectorCatalogo
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena
+{
+    public int Numero =&gt; 6;
+    public string Titulo =&gt; &quot;Programación asíncrona: async/await, Task.WhenAll, CancellationToken&quot;;
+    public string Idea =&gt; &quot;Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.&quot;;
+    public string Analogia =&gt; &quot;La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Por qué no usar .Result o .Wait()?&quot;,
+        &quot;Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar &quot;
+        + &quot;deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso($&quot;Cargar los 7 catálogos · origen: {catalogo.Origen}&quot;);
+
+        // Stopwatch: un cronómetro de alta precisión. StartNew lo crea y lo arranca.
+        var reloj = Stopwatch.StartNew();
+        // Cada await ESPERA a que termine la lectura antes de pedir la siguiente: siete esperas en fila.
+        await catalogo.PaisesAsync(ct);
+        await catalogo.SucursalesAsync(ct);
+        await catalogo.EmpleadosAsync(ct);
+        await catalogo.TiposClienteAsync(ct);
+        await catalogo.ClientesAsync(ct);
+        await catalogo.CategoriasAsync(ct);
+        await catalogo.ProductosAsync(ct);
+        var tSecuencial = reloj.ElapsedMilliseconds;
+        Ui.Info($&quot;Uno tras otro (await, await, await…): {tSecuencial,5} ms&quot;);
+
+        reloj.Restart();
+        // Se ARRANCAN las siete (sin await): cada llamada devuelve su Task ya en marcha.
+        Task[] tareas =
+        [
+            catalogo.PaisesAsync(ct), catalogo.SucursalesAsync(ct), catalogo.EmpleadosAsync(ct),
+            catalogo.TiposClienteAsync(ct), catalogo.ClientesAsync(ct), catalogo.CategoriasAsync(ct),
+            catalogo.ProductosAsync(ct),
+        ];
+        await Task.WhenAll(tareas); // y se espera a TODAS juntas: el tiempo es el de la más lenta
+        Ui.Ok($&quot;Todas a la vez (Task.WhenAll):        {reloj.ElapsedMilliseconds,5} ms&quot;);
+        Ui.Nota(&quot;Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.&quot;);
+        // Medir y decir la verdad: si no hubo ganancia, la escena lo explica en vez de esconderlo.
+        if (reloj.ElapsedMilliseconds &gt;= tSecuencial)
+            Ui.Nota(&quot;Aquí no ganó: con una base local cada consulta tarda ~1 ms y abrir 7 conexiones cuesta más. &quot;
+                  + &quot;WhenAll rinde cuando la espera es grande (red, nube, APIs externas).&quot;);
+
+        Ui.Paso(&quot;Cancelación: el cliente cierra la página a los 50 ms&quot;);
+        // Un token ENLAZADO: se cancela si cancelan el de afuera (Ctrl+C) o si vence su propio plazo.
+        using var limite = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limite.CancelAfter(TimeSpan.FromMilliseconds(50));
+        try
+        {
+            await catalogo.ProductosAsync(limite.Token);
+            Ui.Info(&quot;Terminó antes del límite (con SQL Server local puede pasar).&quot;);
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancelar no es un error del programa: es una forma esperada de terminar.
+            Ui.Ok(&quot;OperationCanceledException: se dejó de esperar y no se gastó más trabajo.&quot;);
+        }
+
+        Ui.Paso(&quot;Errores comunes&quot;);
+        Ui.Mal(&quot;var productos = catalogo.ProductosAsync().Result;   // bloquea un hilo, riesgo de deadlock&quot;);
+        Ui.Mal(&quot;async void Guardar() { … }                          // nadie puede esperar ni capturar su excepción&quot;);
+        Ui.Ok (&quot;var productos = await catalogo.ProductosAsync(ct);  // await + CancellationToken de punta a punta&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente, <code>feature/11-escena-07-paralelismo</code>, contrasta lo asíncrono (esperar E/S) con lo paralelo (repartir cálculo entre núcleos) usando <code>Parallel.For</code>.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/10-escena-06-asincronia</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 6</code></td><td>Correr la escena 6.</td></tr><tr><td><code>MUSA_CONN="…" dotnet run --project src/Musa.Demo -- --escena 6</code></td><td>La misma escena contra SQL Server local.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>

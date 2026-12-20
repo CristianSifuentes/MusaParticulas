@@ -14,6 +14,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 8 · Receptores y linajes | `feature/07-escena-03-interfaz-vs-abstracta` (1 commits) | `feature/15-escena-03-interfaz-vs-abstracta` | [`docs/paso-a-paso-08-escena-03.pdf`](docs/paso-a-paso-08-escena-03.pdf) · 41 págs. |
 | 9 · La fisiología | `feature/08-escena-04-solid` (1 commits) | `feature/17-escena-04-solid` | [`docs/paso-a-paso-09-escena-04.pdf`](docs/paso-a-paso-09-escena-04.pdf) · 42 págs. |
 | 10 · La nutrición | `feature/09-escena-05-inyeccion` (1 commits) | `feature/19-escena-05-inyeccion` | [`docs/paso-a-paso-10-escena-05.pdf`](docs/paso-a-paso-10-escena-05.pdf) · 46 págs. |
+| 11 · La señalización celular | `feature/10-escena-06-asincronia` (1 commits) | `feature/21-escena-06-asincronia` | [`docs/paso-a-paso-11-escena-06.pdf`](docs/paso-a-paso-11-escena-06.pdf) · 39 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -166,6 +167,18 @@ El paso 13 deja a propósito un rechazo silencioso (la promo no aparece en la sa
 
 Los pasos 3 a 5 registran un marcador por lifetime en `Program.cs` y el laboratorio los compara antes de que exista la escena. Los Id son Guid aleatorios: tu salida tendrá otros valores, con el mismo patrón.
 
+## Parte 11 · La señalización celular (escena 6: async/await, Task.WhenAll y la cancelación)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–6 | De la placa al cultivo | la escena se presenta y entra al menú |
+| 7–11 | Esperar en fila | siete `await` seguidos, con cronómetro |
+| 12–14 | Todas a la vez | `Task.WhenAll`, sin hilos extra, y cuándo no gana |
+| 15–16 | La señal cortada | `CancelAfter`: primero se cae, después se atrapa |
+| 17–20 | Lo que enferma | `.Result`, `async void` y el tratamiento |
+
+El paso 14 corre la escena dos veces (memoria y SQL Server) para comparar: la escena mide en cada corrida si `Task.WhenAll` gana. El paso 15 deja la cancelación sin atrapar y la app se cae; el 16 la atrapa. Los tiempos son reales y varían en cada corrida.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -189,7 +202,9 @@ Los pasos 3 a 5 registran un marcador por lifetime en `Program.cs` y el laborato
 - `feature/17-escena-04-solid`: los 20 pasos de la parte 9.
 - `feature/18-guia-escena-04`: la guía de la parte 9.
 - `feature/19-escena-05-inyeccion`: los 20 pasos de la parte 10.
-- `feature/20-guia-escena-05`: la guía de la parte 10 y este README.
+- `feature/20-guia-escena-05`: la guía de la parte 10.
+- `feature/21-escena-06-asincronia`: los 20 pasos de la parte 11.
+- `feature/22-guia-escena-06`: la guía de la parte 11 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -204,6 +219,7 @@ git log --reverse --oneline --no-merges feature/12-guia-escena-01..feature/13-es
 git log --reverse --oneline --no-merges feature/14-guia-escena-02..feature/15-escena-03-interfaz-vs-abstracta  # parte 8
 git log --reverse --oneline --no-merges feature/16-guia-escena-03..feature/17-escena-04-solid  # parte 9
 git log --reverse --oneline --no-merges feature/18-guia-escena-04..feature/19-escena-05-inyeccion  # parte 10
+git log --reverse --oneline --no-merges feature/20-guia-escena-05..feature/21-escena-06-asincronia  # parte 11
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
