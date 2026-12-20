@@ -28,6 +28,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena
         // Cada mensaje vuelve con un Resultado: la célula acepta o rechaza, y dice por qué.
         Mostrar("AgregarLinea(Óleo Atardecer, 1)", pedido.AgregarLinea(productos[1], 1));
         Mostrar("AgregarLinea(Bloc de Acuarela, -2)", pedido.AgregarLinea(productos[22], -2));
+        Mostrar("AgregarLinea(Bloc de Acuarela, 3)", pedido.AgregarLinea(productos[22], 3));
     }
 
     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.
