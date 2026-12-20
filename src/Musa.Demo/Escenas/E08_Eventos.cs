@@ -18,6 +18,8 @@ public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena
     {
         Ui.Paso("Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia");
         var r = await pedidos.CrearAsync(new SolicitudPedido(6, 5, 5, [(2, 2), (33, 1)]), ct);
+        // Si el caso de uso dice que no, se muestra el motivo y la escena termina: no hay pedido que seguir.
+        if (!r.Exito) { Ui.Mal(r.Error!); return; }
         var pedido = r.Valor!;
     }
 }
