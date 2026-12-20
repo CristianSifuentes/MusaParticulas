@@ -32,7 +32,7 @@ public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscen
             // using var: el scope se libera al final de cada vuelta (y con él, sus servicios Scoped).
             using var scope = fabricaDeScopes.CreateScope();
             var sp = scope.ServiceProvider;
-            Ui.Info($"Petición {peticion}:  Singleton {Ids<OperacionSingleton>(sp)}");
+            Ui.Info($"Petición {peticion}:  Singleton {Ids<OperacionSingleton>(sp)}   Scoped {Ids<OperacionScoped>(sp)}");
         }
         return Task.CompletedTask;
     }
