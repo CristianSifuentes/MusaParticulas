@@ -1,0 +1,704 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la respuesta hormonal</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 13 · guía para teclear a mano</p>
+<h1>La respuesta<br>hormonal</h1><p class="sub">escena 8: el event de C# y el bus de mensajes en un mismo pedido</p>
+<p class="lead">La rama <code>feature/12-escena-08-eventos</code> de <code>MusaEvolutivo</code> (1 commit, 1 archivo, 41 líneas) en <b>20 commits</b>: una venta de punta a punta. El caso de uso publica, Notificaciones e Inventario reaccionan sin que nadie los llame, y el <code>event</code> local del pedido muestra la otra escala de los eventos. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–6</td><td>Del expediente a la glándula</td><td>la escena se presenta y entra al menú</td></tr><tr><td>7–11</td><td>La glándula libera</td><td><code>CrearAsync</code> publica <code>PedidoCreado</code></td></tr><tr><td>12–13</td><td>La sangre y la espera</td><td>el desorden del bus y <code>EsperarInactivoAsync</code></td></tr><tr><td>14–16</td><td>La segunda hormona</td><td><code>EnviarAsync</code> publica <code>PedidoEnviado</code></td></tr><tr><td>17–19</td><td>El órgano diana</td><td>el stock antes y después; nadie se conoce</td></tr><tr><td>20</td><td>La señal local</td><td><code>Pedido.EstadoCambiado</code></td></tr>
+<tr><td><b>=</b></td><td><b>La escena 8</b></td><td><b>eventos en dos escalas</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 12</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/25-escena-08-eventos</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>El laboratorio solo se usa en los pasos 1 a 5. Desde el 6 se corre <code>dotnet run -- --escena 8</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El microscopio: se mira la escena antes de que entre al organismo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Lo que la escena ya sabe decir de sí misma.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">El expediente</div><h2>E08_Eventos nace con su número</h2></div></div>
+<p class="analogia">Cada estudio empieza con su número. La escena 8 empieza por el suyo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,8 @@</span><span class="add">+// Escenas/E08_Eventos.cs · escena 8: el event local de C# y el bus de mensajes, en un mismo pedido.</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E08_Eventos</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 8;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E08_Eventos();
+Ui.Info($&quot;Escena número {escena.Numero}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Escena número 8</pre></div><h3>Por qué así</h3><ul><li>El arranque de siempre, desde el laboratorio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E08_Eventos nace con su número&quot;</b></pre><p class='commit'>Commit de referencia: d1553a4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El nombre del estudio</div><h2>E08_Eventos sabe su título</h2></div></div>
+<p class="analogia">event, delegados y bus: lo que se va a observar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -5,4 +5,5 @@ namespace Musa.Demo.Escenas;</span><span class="ctx"> public sealed class E08_Eventos</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 8;</span><span class="add">+    public string Titulo =&gt; &quot;Programación basada en eventos: event, delegados y bus de mensajes&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E08_Eventos();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   8. Programación basada en eventos: event, delegados y bus de mensajes</pre></div><h3>Por qué así</h3><ul><li>La escena junta dos cosas que ya construiste: el <code>event</code> del pedido (parte 2) y el bus (parte 4).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E08_Eventos sabe su título&quot;</b></pre><p class='commit'>Commit de referencia: 84e5907. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">La idea</div><h2>E08_Eventos dice su idea</h2></div></div>
+<p class="analogia">Quien produce un hecho lo anuncia; quien le interesa reacciona.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -6,4 +6,5 @@ public sealed class E08_Eventos</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 8;</span><span class="ctx">     public string Titulo =&gt; &quot;Programación basada en eventos: event, delegados y bus de mensajes&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E08_Eventos();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+Ui.Info($&quot;Idea: {escena.Idea}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   8. Programación basada en eventos: event, delegados y bus de mensajes
+   Idea: Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.</pre></div><h3>Por qué así</h3><ul><li><b>Programación basada en eventos</b>: el productor anuncia, los interesados reaccionan, y ninguno conoce al otro.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E08_Eventos dice su idea&quot;</b></pre><p class='commit'>Commit de referencia: b331137. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">La imagen</div><h2>E08_Eventos trae su analogía</h2></div></div>
+<p class="analogia">La glándula libera la hormona a la sangre; solo reaccionan las células con el receptor.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -7,4 +7,5 @@ public sealed class E08_Eventos</span><span class="ctx">     public int Numero =&gt; 8;</span><span class="ctx">     public string Titulo =&gt; &quot;Programación basada en eventos: event, delegados y bus de mensajes&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E08_Eventos();
+Ui.Concepto(escena.Idea, escena.Analogia); // lo mismo que hará Program</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.</pre></div><h3>Por qué así</h3><ul><li>La misma imagen de la parte 4, ahora con el caso de uso de la parte 5 como glándula.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E08_Eventos trae su analogía&quot;</b></pre><p class='commit'>Commit de referencia: ccc9439. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La pregunta</div><h2>E08_Eventos trae su pregunta de entrevista</h2></div></div>
+<p class="analogia">¿event de C# o bus de mensajes?</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -8,4 +8,8 @@ public sealed class E08_Eventos</span><span class="ctx">     public string Titulo =&gt; &quot;Programación basada en eventos: event, delegados y bus de mensajes&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.&quot;;</span><span class="ctx">     public string Analogia =&gt; &quot;Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Diferencia entre un event de C# y un bus de mensajes?&quot;,</span><span class="add">+        &quot;El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla &quot;</span><span class="add">+        + &quot;módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.&quot;);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E08_Eventos();
+var (pregunta, respuesta) = escena.Entrevista; // deconstruir la tupla
+Ui.Entrevista(pregunta, respuesta);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>La tabla del final de la guía de la parte 4 responde esta pregunta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E08_Eventos trae su pregunta de entrevista&quot;</b></pre><p class='commit'>Commit de referencia: 2f7a14e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">La glándula en su lugar</div><h2>E08_Eventos es una IEscena y aparece en el menú</h2></div></div>
+<p class="analogia">Con «: IEscena», la escena 8 entra al menú.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -2,7 +2,7 @@</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E08_Eventos</span><span class="add">+public sealed class E08_Eventos : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 8;</span><span class="ctx">     public string Titulo =&gt; &quot;Programación basada en eventos: event, delegados y bus de mensajes&quot;;</span><span class="hunk">@@ -12,4 +12,6 @@ public sealed class E08_Eventos</span><span class="ctx">         &quot;¿Diferencia entre un event de C# y un bus de mensajes?&quot;,</span><span class="ctx">         &quot;El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla &quot;</span><span class="ctx">         + &quot;módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>Desde aquí: <code>dotnet run -- --escena 8</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E08_Eventos es una IEscena y aparece en el menú&quot;</b></pre><p class='commit'>Commit de referencia: b98672d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El estímulo</div><h2>la escena anuncia la venta</h2></div></div>
+<p class="analogia">Todo empieza con un estímulo: una venta. La escena la anuncia.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -13,5 +13,9 @@ public sealed class E08_Eventos : IEscena</span><span class="ctx">         &quot;El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla &quot;</span><span class="ctx">         + &quot;módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>Cuerpo síncrono por ahora: solo anuncia.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena anuncia la venta&quot;</b></pre><p class='commit'>Commit de referencia: a646f7c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">La glándula libera</div><h2>Ventas crea el pedido con ServicioPedidos</h2></div></div>
+<p class="analogia">La glándula recibe el estímulo y libera. El caso de uso crea el pedido y publica PedidoCreado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -1,8 +1,9 @@</span><span class="ctx"> // Escenas/E08_Eventos.cs · escena 8: el event local de C# y el bus de mensajes, en un mismo pedido.</span><span class="add">+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E08_Eventos : IEscena</span><span class="add">+public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 8;</span><span class="ctx">     public string Titulo =&gt; &quot;Programación basada en eventos: event, delegados y bus de mensajes&quot;;</span><span class="hunk">@@ -13,9 +14,10 @@ public sealed class E08_Eventos : IEscena</span><span class="ctx">         &quot;El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla &quot;</span><span class="ctx">         + &quot;módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso(&quot;Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia&quot;);</span><span class="del">-        return Task.CompletedTask;</span><span class="add">+        var r = await pedidos.CrearAsync(new SolicitudPedido(6, 5, 5, [(2, 2), (33, 1)]), ct);</span><span class="add">+        var pedido = r.Valor!;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>La escena no habla con el bus ni con los receptores: llama a <code>ServicioPedidos.CrearAsync</code> (parte 5), que guarda y publica.</li><li><code>r.Valor!</code> sin revisar <code>r.Exito</code> es una apuesta: si el pedido se rechazara, <code>pedido</code> sería <code>null</code>. El paso 9 lo cubre.</li><li>Mira la salida: <b>no hay notificaciones</b>. El bus entrega en otro hilo y la escena no espera; con <code>--escena 8</code> el proceso termina antes de que el corazón del bus alcance a entregar, y la hormona se pierde (el riesgo R4/R19 en miniatura).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Ventas crea el pedido con ServicioPedidos&quot;</b></pre><p class='commit'>Commit de referencia: eb9e6ae. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">El control de calidad</div><h2>si el pedido se rechaza, la escena lo dice y termina</h2></div></div>
+<p class="analogia">Antes de seguir, se confirma que la hormona salió bien.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -18,6 +18,8 @@ public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso(&quot;Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia&quot;);</span><span class="ctx">         var r = await pedidos.CrearAsync(new SolicitudPedido(6, 5, 5, [(2, 2), (33, 1)]), ct);</span><span class="add">+        // Si el caso de uso dice que no, se muestra el motivo y la escena termina: no hay pedido que seguir.</span><span class="add">+        if (!r.Exito) { Ui.Mal(r.Error!); return; }</span><span class="ctx">         var pedido = r.Valor!;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li><code>if (!r.Exito) { Ui.Mal(r.Error!); return; }</code>: la forma corta de una guarda. Después de esa línea, <code>r.Valor</code> existe.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: si el pedido se rechaza, la escena lo dice y termina&quot;</b></pre><p class='commit'>Commit de referencia: 9e3452b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Lo que se ve</div><h2>la escena muestra el pedido guardado</h2></div></div>
+<p class="analogia">Por fuera se ve el resultado: el pedido y su total.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -21,5 +21,7 @@ public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena</span><span class="ctx">         // Si el caso de uso dice que no, se muestra el motivo y la escena termina: no hay pedido que seguir.</span><span class="ctx">         if (!r.Exito) { Ui.Mal(r.Error!); return; }</span><span class="ctx">         var pedido = r.Valor!;</span><span class="add">+</span><span class="add">+        Ui.Ok($&quot;Pedido #{pedido.PedidoId} guardado · total {Ui.Dinero(pedido.Total)}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+   ✓ Pedido #101 guardado · total $873.97
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>Una línea de resultado; el paso 11 la detalla.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el pedido guardado&quot;</b></pre><p class='commit'>Commit de referencia: f83c1c1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">El detalle</div><h2>el pedido muestra subtotal, descuento y total</h2></div></div>
+<p class="analogia">Al microscopio: subtotal, descuento y total.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -22,6 +22,6 @@ public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena</span><span class="ctx">         if (!r.Exito) { Ui.Mal(r.Error!); return; }</span><span class="ctx">         var pedido = r.Valor!;</span><span class="ctx"> </span><span class="del">-        Ui.Ok($&quot;Pedido #{pedido.PedidoId} guardado · total {Ui.Dinero(pedido.Total)}&quot;);</span><span class="add">+        Ui.Ok($&quot;Pedido #{pedido.PedidoId} guardado · subtotal {Ui.Dinero(pedido.Subtotal)} − {Ui.Dinero(pedido.Descuento)} = {Ui.Dinero(pedido.Total)}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+   ✓ Pedido #101 guardado · subtotal $919.97 − $46.00 = $873.97
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>Agustina (cliente 6) es Premium: 5 % sobre 2 acuarelas y una xilografía.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el pedido muestra subtotal, descuento y total&quot;</b></pre><p class='commit'>Commit de referencia: 817ee84. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">La sangre lleva la señal</div><h2>la escena dice que Ventas no esperó</h2></div></div>
+<p class="analogia">La glándula no espera a que la hormona llegue. Ventas publicó y siguió.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -23,5 +23,6 @@ public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena</span><span class="ctx">         var pedido = r.Valor!;</span><span class="ctx"> </span><span class="ctx">         Ui.Ok($&quot;Pedido #{pedido.PedidoId} guardado · subtotal {Ui.Dinero(pedido.Subtotal)} − {Ui.Dinero(pedido.Descuento)} = {Ui.Dinero(pedido.Total)}&quot;);</span><span class="add">+        Ui.Info(&quot;Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+   ✓ Pedido #101 guardado · subtotal $919.97 − $46.00 = $873.97
+   Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>Las notificaciones siguen sin aparecer: quien publica no espera, y si nadie espera, el proceso puede terminar antes de la entrega. Eso <b>es</b> la asincronía del bus: no hay orden ni momento garantizado entre quien publica y quien escucha.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena dice que Ventas no esperó&quot;</b></pre><p class='commit'>Commit de referencia: e494f50. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Esperar la respuesta</div><h2>la escena espera a que circulen las hormonas</h2></div></div>
+<p class="analogia">Para estudiar la respuesta, el investigador espera a que termine. La escena espera a que el bus quede inactivo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -1,9 +1,10 @@</span><span class="ctx"> // Escenas/E08_Eventos.cs · escena 8: el event local de C# y el bus de mensajes, en un mismo pedido.</span><span class="ctx"> using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido</span><span class="add">+using Musa.Demo.Mensajeria;  // IBusDeEventos, Inventario</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena</span><span class="add">+public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 8;</span><span class="ctx">     public string Titulo =&gt; &quot;Programación basada en eventos: event, delegados y bus de mensajes&quot;;</span><span class="hunk">@@ -24,5 +25,6 @@ public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena</span><span class="ctx"> </span><span class="ctx">         Ui.Ok($&quot;Pedido #{pedido.PedidoId} guardado · subtotal {Ui.Dinero(pedido.Subtotal)} − {Ui.Dinero(pedido.Descuento)} = {Ui.Dinero(pedido.Total)}&quot;);</span><span class="ctx">         Ui.Info(&quot;Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…&quot;);</span><span class="add">+        await bus.EsperarInactivoAsync(ct); // la escena sí espera, para que la salida salga en orden</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+   ✓ Pedido #101 guardado · subtotal $919.97 − $46.00 = $873.97
+   Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>Ventas no espera; <b>la escena</b> sí, para que la salida se lea en orden. En producción nadie esperaría: los receptores trabajan a su ritmo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena espera a que circulen las hormonas&quot;</b></pre><p class='commit'>Commit de referencia: 9050722. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">La segunda hormona</div><h2>Ventas envía el pedido</h2></div></div>
+<p class="analogia">Otro estímulo, otra hormona: el pedido sale y se publica PedidoEnviado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -26,5 +26,8 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus) : IE</span><span class="ctx">         Ui.Ok($&quot;Pedido #{pedido.PedidoId} guardado · subtotal {Ui.Dinero(pedido.Subtotal)} − {Ui.Dinero(pedido.Descuento)} = {Ui.Dinero(pedido.Total)}&quot;);</span><span class="ctx">         Ui.Info(&quot;Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…&quot;);</span><span class="ctx">         await bus.EsperarInactivoAsync(ct); // la escena sí espera, para que la salida salga en orden</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Ventas envía el pedido → publica PedidoEnviado&quot;);</span><span class="add">+        await pedidos.EnviarAsync(pedido.PedidoId, ct);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+   ✓ Pedido #101 guardado · subtotal $919.97 − $46.00 = $873.97
+   Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+
+▸ Ventas envía el pedido → publica PedidoEnviado
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>Otra vez sin esperar: la línea de Inventario puede no aparecer (o salir tarde). El paso 15 la espera.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Ventas envía el pedido&quot;</b></pre><p class='commit'>Commit de referencia: d4dbe74. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Esperar otra vez</div><h2>la escena espera también al envío</h2></div></div>
+<p class="analogia">Se espera la segunda respuesta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -29,5 +29,6 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus) : IE</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Ventas envía el pedido → publica PedidoEnviado&quot;);</span><span class="ctx">         await pedidos.EnviarAsync(pedido.PedidoId, ct);</span><span class="add">+        await bus.EsperarInactivoAsync(ct);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+   ✓ Pedido #101 guardado · subtotal $919.97 − $46.00 = $873.97
+   Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+
+▸ Ventas envía el pedido → publica PedidoEnviado
+   ⚡ Inventario ← PedidoEnviado #101: producto 2 −2 → quedan 16
+   💡 Inventario: stock bajo del producto 2 (16).
+   ⚡ Inventario ← PedidoEnviado #101: producto 33 −1 → quedan 336
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>Cada publicación que se quiere mostrar en orden necesita su espera.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena espera también al envío&quot;</b></pre><p class='commit'>Commit de referencia: ded553a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Control otra vez</div><h2>si el envío se rechaza, la escena lo dice y termina</h2></div></div>
+<p class="analogia">También el envío puede fallar: se revisa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -28,7 +28,8 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus) : IE</span><span class="ctx">         await bus.EsperarInactivoAsync(ct); // la escena sí espera, para que la salida salga en orden</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Ventas envía el pedido → publica PedidoEnviado&quot;);</span><span class="del">-        await pedidos.EnviarAsync(pedido.PedidoId, ct);</span><span class="add">+        var envio = await pedidos.EnviarAsync(pedido.PedidoId, ct);</span><span class="add">+        if (!envio.Exito) { Ui.Mal(envio.Error!); return; }</span><span class="ctx">         await bus.EsperarInactivoAsync(ct);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+   ✓ Pedido #101 guardado · subtotal $919.97 − $46.00 = $873.97
+   Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+
+▸ Ventas envía el pedido → publica PedidoEnviado
+   ⚡ Inventario ← PedidoEnviado #101: producto 2 −2 → quedan 16
+   💡 Inventario: stock bajo del producto 2 (16).
+   ⚡ Inventario ← PedidoEnviado #101: producto 33 −1 → quedan 336
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li><code>EnviarAsync</code> devuelve <code>Resultado</code> (sin valor): <code>envio.Error!</code> con el mismo razonamiento.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: si el envío se rechaza, la escena lo dice y termina&quot;</b></pre><p class='commit'>Commit de referencia: 674cd65. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">El órgano diana</div><h2>la escena muestra el stock después del envío</h2></div></div>
+<p class="analogia">Se mide la respuesta en el órgano: cuánto stock queda.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -4,7 +4,8 @@ using Musa.Demo.Mensajeria;  // IBusDeEventos, Inventario</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus) : IEscena</span><span class="add">+// Pide el caso de uso (para vender), el bus (para esperar a que circule todo) e Inventario (para mirar el stock).</span><span class="add">+public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus, Inventario inventario) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 8;</span><span class="ctx">     public string Titulo =&gt; &quot;Programación basada en eventos: event, delegados y bus de mensajes&quot;;</span><span class="hunk">@@ -31,5 +32,7 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus) : IE</span><span class="ctx">         var envio = await pedidos.EnviarAsync(pedido.PedidoId, ct);</span><span class="ctx">         if (!envio.Exito) { Ui.Mal(envio.Error!); return; }</span><span class="ctx">         await bus.EsperarInactivoAsync(ct);</span><span class="add">+</span><span class="add">+        Ui.Info($&quot;Stock de la acuarela (producto 2) después del envío: {await inventario.StockDeAsync(2, ct)}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+   ✓ Pedido #101 guardado · subtotal $919.97 − $46.00 = $873.97
+   Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+
+▸ Ventas envía el pedido → publica PedidoEnviado
+   ⚡ Inventario ← PedidoEnviado #101: producto 2 −2 → quedan 16
+   💡 Inventario: stock bajo del producto 2 (16).
+   ⚡ Inventario ← PedidoEnviado #101: producto 33 −1 → quedan 336
+   Stock de la acuarela (producto 2) después del envío: 16
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>La escena pide <code>Inventario</code>, el mismo Singleton que recibió <code>PedidoEnviado</code> (parte 4).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el stock después del envío&quot;</b></pre><p class='commit'>Commit de referencia: e845621. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Antes y después</div><h2>el stock de antes y de después</h2></div></div>
+<p class="analogia">Una medición sin línea base no dice nada. Se mide antes de vender y después de enviar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -18,6 +18,9 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus, Inve</span><span class="ctx"> </span><span class="ctx">     public async Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="add">+        // Se lee ANTES de vender, para comparar al final.</span><span class="add">+        var stockAntes = await inventario.StockDeAsync(2, ct);</span><span class="add">+</span><span class="ctx">         Ui.Paso(&quot;Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia&quot;);</span><span class="ctx">         var r = await pedidos.CrearAsync(new SolicitudPedido(6, 5, 5, [(2, 2), (33, 1)]), ct);</span><span class="ctx">         // Si el caso de uso dice que no, se muestra el motivo y la escena termina: no hay pedido que seguir.</span><span class="hunk">@@ -33,6 +36,6 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus, Inve</span><span class="ctx">         if (!envio.Exito) { Ui.Mal(envio.Error!); return; }</span><span class="ctx">         await bus.EsperarInactivoAsync(ct);</span><span class="ctx"> </span><span class="del">-        Ui.Info($&quot;Stock de la acuarela (producto 2) después del envío: {await inventario.StockDeAsync(2, ct)}&quot;);</span><span class="add">+        Ui.Info($&quot;Stock de la acuarela (producto 2): {stockAntes} → {await inventario.StockDeAsync(2, ct)}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+   ✓ Pedido #101 guardado · subtotal $919.97 − $46.00 = $873.97
+   Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+
+▸ Ventas envía el pedido → publica PedidoEnviado
+   ⚡ Inventario ← PedidoEnviado #101: producto 2 −2 → quedan 16
+   💡 Inventario: stock bajo del producto 2 (16).
+   ⚡ Inventario ← PedidoEnviado #101: producto 33 −1 → quedan 336
+   Stock de la acuarela (producto 2): 18 → 16
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>La acuarela pasa de 18 a 16: Inventario descontó lo enviado sin que Ventas lo llamara.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el stock de antes y de después&quot;</b></pre><p class='commit'>Commit de referencia: d244d2a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Nadie se conoce</div><h2>la escena recuerda que Ventas no conoce a los receptores</h2></div></div>
+<p class="analogia">La glándula no conoce a sus dianas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -37,5 +37,6 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus, Inve</span><span class="ctx">         await bus.EsperarInactivoAsync(ct);</span><span class="ctx"> </span><span class="ctx">         Ui.Info($&quot;Stock de la acuarela (producto 2): {stockAntes} → {await inventario.StockDeAsync(2, ct)}&quot;);</span><span class="add">+        Ui.Nota(&quot;ServicioPedidos no tiene ninguna referencia a Inventario ni a Notificaciones.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+   ✓ Pedido #101 guardado · subtotal $919.97 − $46.00 = $873.97
+   Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+
+▸ Ventas envía el pedido → publica PedidoEnviado
+   ⚡ Inventario ← PedidoEnviado #101: producto 2 −2 → quedan 16
+   💡 Inventario: stock bajo del producto 2 (16).
+   ⚡ Inventario ← PedidoEnviado #101: producto 33 −1 → quedan 336
+   Stock de la acuarela (producto 2): 18 → 16
+   💡 ServicioPedidos no tiene ninguna referencia a Inventario ni a Notificaciones.
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>Puedes comprobarlo: <code>ServicioPedidos.cs</code> no menciona <code>Inventario</code> ni <code>Notificaciones</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena recuerda que Ventas no conoce a los receptores&quot;</b></pre><p class='commit'>Commit de referencia: 4fbe7d5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La señal local</div><h2>la escena escucha el event local del pedido</h2></div></div>
+<p class="analogia">Además de las hormonas, cada célula tiene señales internas. El event del pedido, suscrito ahí mismo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E08_Eventos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E08_Eventos.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E08_Eventos.cs</span><span class="hunk">@@ -27,6 +27,9 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus, Inve</span><span class="ctx">         if (!r.Exito) { Ui.Mal(r.Error!); return; }</span><span class="ctx">         var pedido = r.Valor!;</span><span class="ctx"> </span><span class="add">+        // event de C#: suscripción local, síncrona, al objeto concreto</span><span class="add">+        pedido.EstadoCambiado += (_, e) =&gt; Ui.Hormona($&quot;event Pedido.EstadoCambiado: {e.Anterior} → {e.Nuevo}&quot;);</span><span class="add">+</span><span class="ctx">         Ui.Ok($&quot;Pedido #{pedido.PedidoId} guardado · subtotal {Ui.Dinero(pedido.Subtotal)} − {Ui.Dinero(pedido.Descuento)} = {Ui.Dinero(pedido.Total)}&quot;);</span><span class="ctx">         Ui.Info(&quot;Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…&quot;);</span><span class="ctx">         await bus.EsperarInactivoAsync(ct); // la escena sí espera, para que la salida salga en orden</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+   ✓ Pedido #101 guardado · subtotal $919.97 − $46.00 = $873.97
+   Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…
+   ⚡ Notificaciones ← PedidoCreado #101
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #101 por $873.97. — Musa, arte en línea
+
+▸ Ventas envía el pedido → publica PedidoEnviado
+   ⚡ event Pedido.EstadoCambiado: EnProceso → Enviado
+   ⚡ Inventario ← PedidoEnviado #101: producto 2 −2 → quedan 16
+   💡 Inventario: stock bajo del producto 2 (16).
+   ⚡ Inventario ← PedidoEnviado #101: producto 33 −1 → quedan 336
+   Stock de la acuarela (producto 2): 18 → 16
+   💡 ServicioPedidos no tiene ninguna referencia a Inventario ni a Notificaciones.
+
+  🎤 Entrevista: ¿Diferencia entre un event de C# y un bus de mensajes?
+     Responde:  El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.</pre></div><h3>Por qué así</h3><ul><li>El <code>event</code> se dispara <b>dentro</b> de <code>pedido.Enviar()</code>, en el mismo hilo y antes de que vuelva. La hormona del bus llega después, en otro hilo.</li><li>Se suscribe después de crear: por eso solo se ve el cambio a Enviado.</li><li>Con este paso la rama queda igual a <code>feature/12-escena-08-eventos</code> (sin contar comentarios).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E08_Eventos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena escucha el event local del pedido&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/25-escena-08-eventos</b></pre><p class='commit'>Commit de referencia: 72e9bf3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Un receptor que se cae</h3><pre class='diff'><span class='add'>// en Inventario.AlEnviarseUnPedido, antes del foreach:
+throw new InvalidOperationException(&quot;el almacén no responde&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+   ✓ Pedido #101 guardado · subtotal $919.97 − $46.00 = $873.97
+   ✗ Inventario falló con PedidoEnviado: el almacén no responde
+   Stock de la acuarela (producto 2): 18 → 18</pre><p>Ventas no se entera: el envío sale bien y el bus informa la falla del receptor (parte 4, paso 8). Pero el stock queda igual y la hormona se perdió para Inventario. Eso es lo que resuelven los reintentos y los mensajes muertos (escenas 27 y 28).</p></div><div class='evita'><h3>Experimento 2 · Disparar el event desde afuera</h3><pre class='diff'><span class='add'>pedido.EstadoCambiado?.Invoke(pedido, null!);</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS0070: El evento &#x27;Pedido.EstadoCambiado&#x27; solo puede aparecer a la izquierda de += o -= (excepto cuando se usa desde dentro del tipo &#x27;Pedido&#x27;)</pre><p><b>CS0070</b>: desde afuera, un <code>event</code> solo admite <code>+=</code> y <code>-=</code>. Dispararlo es privilegio de quien lo declara: nadie puede fingir que el pedido cambió.</p></div></section><section class='sec'><h2>La escena 8: eventos en dos escalas</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/12-escena-08-eventos</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Escenas/E08_Eventos.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E08_Eventos.cs · escena 8: el event local de C# y el bus de mensajes, en un mismo pedido.
+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
+using Musa.Demo.Mensajeria;  // IBusDeEventos, Inventario
+
+namespace Musa.Demo.Escenas;
+
+// Pide el caso de uso (para vender), el bus (para esperar a que circule todo) e Inventario (para mirar el stock).
+public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus, Inventario inventario) : IEscena
+{
+    public int Numero =&gt; 8;
+    public string Titulo =&gt; &quot;Programación basada en eventos: event, delegados y bus de mensajes&quot;;
+    public string Idea =&gt; &quot;Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.&quot;;
+    public string Analogia =&gt; &quot;Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Diferencia entre un event de C# y un bus de mensajes?&quot;,
+        &quot;El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla &quot;
+        + &quot;módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // Se lee ANTES de vender, para comparar al final.
+        var stockAntes = await inventario.StockDeAsync(2, ct);
+
+        Ui.Paso(&quot;Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia&quot;);
+        var r = await pedidos.CrearAsync(new SolicitudPedido(6, 5, 5, [(2, 2), (33, 1)]), ct);
+        // Si el caso de uso dice que no, se muestra el motivo y la escena termina: no hay pedido que seguir.
+        if (!r.Exito) { Ui.Mal(r.Error!); return; }
+        var pedido = r.Valor!;
+
+        // event de C#: suscripción local, síncrona, al objeto concreto
+        pedido.EstadoCambiado += (_, e) =&gt; Ui.Hormona($&quot;event Pedido.EstadoCambiado: {e.Anterior} → {e.Nuevo}&quot;);
+
+        Ui.Ok($&quot;Pedido #{pedido.PedidoId} guardado · subtotal {Ui.Dinero(pedido.Subtotal)} − {Ui.Dinero(pedido.Descuento)} = {Ui.Dinero(pedido.Total)}&quot;);
+        Ui.Info(&quot;Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…&quot;);
+        await bus.EsperarInactivoAsync(ct); // la escena sí espera, para que la salida salga en orden
+
+        Ui.Paso(&quot;Ventas envía el pedido → publica PedidoEnviado&quot;);
+        var envio = await pedidos.EnviarAsync(pedido.PedidoId, ct);
+        if (!envio.Exito) { Ui.Mal(envio.Error!); return; }
+        await bus.EsperarInactivoAsync(ct);
+
+        Ui.Info($&quot;Stock de la acuarela (producto 2): {stockAntes} → {await inventario.StockDeAsync(2, ct)}&quot;);
+        Ui.Nota(&quot;ServicioPedidos no tiene ninguna referencia a Inventario ni a Notificaciones.&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente, <code>feature/13-escena-09-reactiva</code>, trata los eventos como un <b>flujo en el tiempo</b> con Rx.NET: ventas en vivo con <code>Where</code>, <code>Buffer</code> y <code>Scan</code>, y un buscador con <code>Throttle</code>.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/12-escena-08-eventos</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 8</code></td><td>Correr la escena 8.</td></tr><tr><td><code>grep -n Inventario src/Musa.Demo/Aplicacion/ServicioPedidos.cs</code></td><td>Comprobar que Ventas no conoce a Inventario (no imprime nada).</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>

@@ -16,6 +16,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 10 · La nutrición | `feature/09-escena-05-inyeccion` (1 commits) | `feature/19-escena-05-inyeccion` | [`docs/paso-a-paso-10-escena-05.pdf`](docs/paso-a-paso-10-escena-05.pdf) · 46 págs. |
 | 11 · La señalización celular | `feature/10-escena-06-asincronia` (1 commits) | `feature/21-escena-06-asincronia` | [`docs/paso-a-paso-11-escena-06.pdf`](docs/paso-a-paso-11-escena-06.pdf) · 39 págs. |
 | 12 · El tejido muscular | `feature/11-escena-07-paralelismo` (1 commits) | `feature/23-escena-07-paralelismo` | [`docs/paso-a-paso-12-escena-07.pdf`](docs/paso-a-paso-12-escena-07.pdf) · 42 págs. |
+| 13 · La respuesta hormonal | `feature/12-escena-08-eventos` (1 commits) | `feature/25-escena-08-eventos` | [`docs/paso-a-paso-13-escena-08.pdf`](docs/paso-a-paso-13-escena-08.pdf) · 41 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -192,6 +193,19 @@ El paso 14 corre la escena dos veces (memoria y SQL Server) para comparar: la es
 
 Los pasos 12 y 13 dejan a propósito una condición de carrera (`total += …` desde varios hilos) y la escena muestra `Mismo resultado: False`; el paso 14 la corrige con acumuladores locales. Los tiempos y el factor de mejora dependen de tus núcleos.
 
+## Parte 13 · La respuesta hormonal (escena 8: el event de C# y el bus de mensajes en un mismo pedido)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–6 | Del expediente a la glándula | la escena se presenta y entra al menú |
+| 7–11 | La glándula libera | `CrearAsync` publica `PedidoCreado` |
+| 12–13 | La sangre y la espera | el desorden del bus y `EsperarInactivoAsync` |
+| 14–16 | La segunda hormona | `EnviarAsync` publica `PedidoEnviado` |
+| 17–19 | El órgano diana | el stock antes y después; nadie se conoce |
+| 20 | La señal local | `Pedido.EstadoCambiado` |
+
+En los pasos 8, 12 y 14 la escena todavía no espera al bus y la salida de los receptores no aparece: el proceso termina antes de la entrega. Es real y es la lección; los pasos 13 y 15 esperan con .
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -219,7 +233,9 @@ Los pasos 12 y 13 dejan a propósito una condición de carrera (`total += …` d
 - `feature/21-escena-06-asincronia`: los 20 pasos de la parte 11.
 - `feature/22-guia-escena-06`: la guía de la parte 11.
 - `feature/23-escena-07-paralelismo`: los 20 pasos de la parte 12.
-- `feature/24-guia-escena-07`: la guía de la parte 12 y este README.
+- `feature/24-guia-escena-07`: la guía de la parte 12.
+- `feature/25-escena-08-eventos`: los 20 pasos de la parte 13.
+- `feature/26-guia-escena-08`: la guía de la parte 13 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -236,6 +252,7 @@ git log --reverse --oneline --no-merges feature/16-guia-escena-03..feature/17-es
 git log --reverse --oneline --no-merges feature/18-guia-escena-04..feature/19-escena-05-inyeccion  # parte 10
 git log --reverse --oneline --no-merges feature/20-guia-escena-05..feature/21-escena-06-asincronia  # parte 11
 git log --reverse --oneline --no-merges feature/22-guia-escena-06..feature/23-escena-07-paralelismo  # parte 12
+git log --reverse --oneline --no-merges feature/24-guia-escena-07..feature/25-escena-08-eventos  # parte 13
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
