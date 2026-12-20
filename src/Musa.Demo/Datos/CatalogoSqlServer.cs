@@ -19,6 +19,23 @@ public sealed class CatalogoSqlServer(string cadenaConexion)
         "SELECT PaisID, CodigoPais, NombrePais, Continente FROM Paises",
         r => new Pais(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetString(3)), ct);
 
+    // WHERE Activo = 1: lo dado de baja en la base no aparece en el demo.
+    public Task<IReadOnlyList<Sucursal>> SucursalesAsync(CancellationToken ct = default) => Leer(
+        "SELECT SucursalID, NombreSucursal, Ciudad, PaisID FROM Sucursales WHERE Activo = 1",
+        r => new Sucursal(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3)), ct);
+
+    public Task<IReadOnlyList<Empleado>> EmpleadosAsync(CancellationToken ct = default) => Leer(
+        "SELECT EmpleadoID, Nombre, Apellido, SucursalID, Cargo FROM Empleados WHERE Activo = 1",
+        r => new Empleado(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetString(4)), ct);
+
+    public Task<IReadOnlyList<TipoCliente>> TiposClienteAsync(CancellationToken ct = default) => Leer(
+        "SELECT TipoClienteID, NombreTipo FROM TiposCliente",
+        r => new TipoCliente(r.GetInt32(0), r.GetString(1)), ct);
+
+    public Task<IReadOnlyList<Cliente>> ClientesAsync(CancellationToken ct = default) => Leer(
+        "SELECT ClienteID, Nombre, Apellido, PaisID, TipoClienteID FROM Clientes WHERE Activo = 1",
+        r => new Cliente(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetInt32(4)), ct);
+
     // Func<SqlDataReader, T> mapear: una FUNCIÓN como parámetro. Quien llama dice cómo se arma cada fila.
     private async Task<IReadOnlyList<T>> Leer<T>(string sql, Func<SqlDataReader, T> mapear, CancellationToken ct)
     {
