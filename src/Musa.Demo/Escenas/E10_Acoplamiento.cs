@@ -4,7 +4,7 @@ using Musa.Demo.Mensajeria;  // IBusDeEventos, PedidoCreado, los receptores
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E10_Acoplamiento(IBusDeEventos bus, ProgramaLealtad lealtad) : IEscena
+public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus, ProgramaLealtad lealtad) : IEscena
 {
     public int Numero => 10;
     public string Titulo => "Bajo acoplamiento y alta cohesión";
@@ -15,7 +15,7 @@ public sealed class E10_Acoplamiento(IBusDeEventos bus, ProgramaLealtad lealtad)
         "Un cambio en A obliga a cambiar B, C y D; muchos 'new' de clases concretas; constructores con 8 dependencias; "
         + "módulos que se llaman en círculo. Lo bajo con interfaces, eventos y fronteras claras entre módulos.");
 
-    public Task EjecutarAsync(CancellationToken ct)
+    public async Task EjecutarAsync(CancellationToken ct)
     {
         Ui.Paso("¿De quién depende cada célula? (leído por reflexión de los constructores)");
         foreach (var tipo in new[] { typeof(ServicioPedidos), typeof(Inventario), typeof(Notificaciones), typeof(ProgramaLealtad) })
@@ -29,6 +29,9 @@ public sealed class E10_Acoplamiento(IBusDeEventos bus, ProgramaLealtad lealtad)
         Ui.Paso("Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos");
         bus.Suscribir<PedidoCreado>("Lealtad", lealtad.AlCrearseUnPedido);
         Ui.Info("bus.Suscribir<PedidoCreado>(\"Lealtad\", lealtad.AlCrearseUnPedido);   ← la única línea nueva");
-        return Task.CompletedTask;
+
+        // Una compra de la clienta VIP: el óleo y la vasija de gres.
+        var r = await pedidos.CrearAsync(new SolicitudPedido(94, 1, 1, [(1, 1), (24, 1)]), ct);
+        if (!r.Exito) { Ui.Mal(r.Error!); return; }
     }
 }
