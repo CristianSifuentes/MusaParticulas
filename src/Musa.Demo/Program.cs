@@ -5,6 +5,7 @@
 using System.Text;                              // Encoding
 using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
 using Musa.Demo;                                // Ui
+using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
 using Musa.Demo.Escenas;                        // IEscena
 
 // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, "·" puede salir como "?".
@@ -12,6 +13,18 @@ Console.OutputEncoding = Encoding.UTF8;
 
 // ── 1. Registrar ─────────────────────────────────────────────────────────────────────
 var servicios = new ServiceCollection();
+
+// Los PUERTOS se registran con su adaptador. MUSA_CONN elige cuál: sin ella, memoria; con ella, SQL Server.
+// Es el ÚNICO if del proyecto que sabe que existen dos catálogos: nadie más se entera.
+// Singleton: uno solo para toda la app. La fábrica _ => new …() deja claro qué constructor se usa.
+var conexion = Environment.GetEnvironmentVariable("MUSA_CONN");
+if (string.IsNullOrWhiteSpace(conexion))
+    servicios.AddSingleton<ILectorCatalogo>(_ => new CatalogoEnMemoria());
+else
+    servicios.AddSingleton<ILectorCatalogo>(_ => new CatalogoSqlServer(conexion));
+
+// Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).
+servicios.AddSingleton<IRepositorioPedidos, PedidosEnMemoria>();
 
 // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
 // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
@@ -33,7 +46,10 @@ await using var proveedor = servicios.BuildServiceProvider(
 using var cancelar = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancelar.Cancel(); };
 
+// Se pide al contenedor como cualquier consumidor: Program no sabe (ni le importa) qué adaptador llegó.
+var catalogo = proveedor.GetRequiredService<ILectorCatalogo>();
 Ui.Encabezado("Musa · tienda online de arte · demo de código mantenible y evolutivo");
+Ui.Info($"Catálogo: {catalogo.Origen}");
 
 // ── 3. Correr ────────────────────────────────────────────────────────────────────────
 // "args" existe sin declararlo: son los argumentos que van después de "--" en dotnet run.
