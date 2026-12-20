@@ -36,6 +36,14 @@ public sealed class DescuentoCorporativo : IReglaDescuento
     public decimal Calcular(decimal subtotal) => subtotal >= 2000m ? Math.Round(subtotal * 0.10m, 2) : 0m;
 }
 
+/// <summary>Abierto/cerrado: VIP llegó después. Fue una clase nueva + una línea en el registro; nada existente cambió.</summary>
+public sealed class DescuentoVip : IReglaDescuento
+{
+    public int TipoClienteId => 4;
+    public string Descripcion => "VIP: 12 %";
+    public decimal Calcular(decimal subtotal) => Math.Round(subtotal * 0.12m, 2);
+}
+
 // La calculadora RECIBE las reglas (no las crea con new): quien la arme decide cuáles existen.
 /// <summary>Responsabilidad única: solo sabe ELEGIR la regla. Calcular es tarea de cada regla.</summary>
 public sealed class CalculadoraDescuentos(IEnumerable<IReglaDescuento> reglas)
