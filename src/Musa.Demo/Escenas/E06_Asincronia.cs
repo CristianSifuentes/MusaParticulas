@@ -1,4 +1,5 @@
 // Escenas/E06_Asincronia.cs · escena 6: esperar sin bloquear (async/await), varias esperas a la vez y cancelar.
+using System.Diagnostics; // Stopwatch
 using Musa.Demo.Datos;    // ILectorCatalogo
 
 namespace Musa.Demo.Escenas;
@@ -14,9 +15,15 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena
         "Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar "
         + "deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.");
 
-    public Task EjecutarAsync(CancellationToken ct)
+    public async Task EjecutarAsync(CancellationToken ct)
     {
         Ui.Paso($"Cargar los 7 catálogos · origen: {catalogo.Origen}");
-        return Task.CompletedTask;
+
+        // Stopwatch: un cronómetro de alta precisión. StartNew lo crea y lo arranca.
+        var reloj = Stopwatch.StartNew();
+        // Cada await ESPERA a que termine la lectura antes de pedir la siguiente: siete esperas en fila.
+        await catalogo.PaisesAsync(ct);
+        var tSecuencial = reloj.ElapsedMilliseconds;
+        Ui.Info($"Uno tras otro (await, await, await…): {tSecuencial,5} ms");
     }
 }
