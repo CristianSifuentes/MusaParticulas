@@ -14,5 +14,11 @@ public sealed class E04_Solid : IEscena
         "Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al "
         + "cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.");
 
-    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
+    // Sin async hasta que haya algo que esperar (el catálogo, en el paso 12).
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso("S · Responsabilidad única: cada clase tiene UNA razón para cambiar");
+        Ui.Info("Pedido               → cambian las reglas del pedido");
+        return Task.CompletedTask;
+    }
 }
