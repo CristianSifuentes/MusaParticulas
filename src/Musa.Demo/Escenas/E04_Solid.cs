@@ -6,4 +6,5 @@ namespace Musa.Demo.Escenas;
 public sealed class E04_Solid
 {
     public int Numero => 4;
+    public string Titulo => "SOLID en Musa";
 }
