@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con 
 using Musa.Demo;                                // Ui
 using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
 using Musa.Demo.Escenas;                        // IEscena
+using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores
 
 // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, "·" puede salir como "?".
 Console.OutputEncoding = Encoding.UTF8;
@@ -25,6 +26,8 @@ else
 
 // Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).
 servicios.AddSingleton<IRepositorioPedidos, PedidosEnMemoria>();
+// Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.
+servicios.AddSingleton<IBusDeEventos, BusEnMemoria>();
 
 // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
 // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
