@@ -8,6 +8,13 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 2 · Del átomo a la célula | `feature/01-membrana-del-dominio` (6 commits) | `feature/02-membrana-del-dominio` | [`docs/paso-a-paso-02-membrana.pdf`](docs/paso-a-paso-02-membrana.pdf) · 50 págs. |
 | 3 · Los enlaces de la célula | `feature/02-puertos-y-adaptadores` (4 commits) | `feature/04-puertos-y-adaptadores` | [`docs/paso-a-paso-03-puertos.pdf`](docs/paso-a-paso-03-puertos.pdf) · 51 págs. |
 
+Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
+
+| Documento | Qué cuenta |
+|---|---|
+| [`docs/negocio-por-rama.pdf`](docs/negocio-por-rama.pdf) ([.md](docs/negocio-por-rama.md)) | Por qué el negocio pidió cada rama, en qué estación del Plan estratégico FDE v2 ocurrió, qué preguntas surgieron (G1–G13, R1–R21) y qué se descartó |
+| [`docs/tecnica-por-rama.pdf`](docs/tecnica-por-rama.pdf) ([.md](docs/tecnica-por-rama.md)) | Qué conceptos de C#, .NET y arquitectura entraron en cada rama, qué prueba los vigila y por qué el negocio tomó esa decisión |
+
 Cada guía trae, para cada paso, qué teclear en la terminal, el diff exacto, la salida real de compilar y correr, y el porqué de cada decisión. Al final hay experimentos para romperlo a propósito.
 
 ## Parte 1 · De la partícula al átomo
@@ -69,7 +76,8 @@ El laboratorio cambia de plantilla a mitad de camino: primero crea los adaptador
 - `feature/02-membrana-del-dominio`: los 20 pasos de la parte 2.
 - `feature/03-guia-membrana`: la guía de la parte 2.
 - `feature/04-puertos-y-adaptadores`: los 20 pasos de la parte 3.
-- `feature/05-guia-puertos`: la guía de la parte 3 y este README.
+- `feature/05-guia-puertos`: la guía de la parte 3.
+- `feature/06-negocio-y-tecnica`: los dos documentos por rama (negocio y técnica).
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
