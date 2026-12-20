@@ -1,4 +1,6 @@
 // Escenas/E04_Solid.cs · escena 4: los cinco principios SOLID, cada uno con una prueba sobre Musa.
+using System.Reflection;      // ParameterInfo (la reflexión de la parte D)
+using Musa.Demo.Aplicacion;   // ServicioPedidos, para mirar su constructor
 using Musa.Demo.Datos;        // ILectorCatalogo, IRepositorioPedidos
 using Musa.Demo.Dominio;      // Pedido y las reglas
 
@@ -50,5 +52,11 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable<IReglaDescue
             var metodos = i.GetMethods().Where(m => !m.IsSpecialName).Select(m => m.Name).ToList();
             Ui.Info($"{i.Name,-20} {metodos.Count} métodos: {string.Join(", ", metodos)}");
         }
+
+        Ui.Paso("D · Inversión de dependencias: el constructor de ServicioPedidos solo pide abstracciones");
+        // .Single(): debe haber exactamente un constructor (el primario); si hubiera dos, lanzaría.
+        var parametros = typeof(ServicioPedidos).GetConstructors().Single().GetParameters();
+        foreach (var p in parametros)
+            Ui.Info($"{p.ParameterType.Name,-22}");
     }
 }
