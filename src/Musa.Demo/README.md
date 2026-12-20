@@ -14,3 +14,8 @@ Por defecto usa filas **reales** copiadas de la base Musa, guardadas en memoria.
 ```bash
 export MUSA_CONN="Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True"
 ```
+
+## Escenas
+
+| # | Concepto | Qué se ve en Musa | Archivo clave |
+|---|---|---|---|
