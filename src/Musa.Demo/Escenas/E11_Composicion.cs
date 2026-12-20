@@ -43,6 +43,7 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo, CotizadorEnvio cot
             var lineas = cotizador.Cotizar(contexto);
             foreach (var (cargo, monto) in lineas)
                 Ui.Info($"{cargo,-42} {Ui.Dinero(monto),10}");
+            Ui.Ok($"{"Total del envío",-42} {Ui.Dinero(lineas.Sum(l => l.Monto)),10}");
         }
     }
 }
