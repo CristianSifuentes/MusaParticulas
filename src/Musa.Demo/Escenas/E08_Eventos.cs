@@ -22,6 +22,6 @@ public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena
         if (!r.Exito) { Ui.Mal(r.Error!); return; }
         var pedido = r.Valor!;
 
-        Ui.Ok($"Pedido #{pedido.PedidoId} guardado · total {Ui.Dinero(pedido.Total)}");
+        Ui.Ok($"Pedido #{pedido.PedidoId} guardado · subtotal {Ui.Dinero(pedido.Subtotal)} − {Ui.Dinero(pedido.Descuento)} = {Ui.Dinero(pedido.Total)}");
     }
 }
