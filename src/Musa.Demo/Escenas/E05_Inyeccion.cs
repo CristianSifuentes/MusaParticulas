@@ -34,6 +34,7 @@ public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscen
             var sp = scope.ServiceProvider;
             Ui.Info($"Petición {peticion}:  Singleton {Ids<OperacionSingleton>(sp)}   Scoped {Ids<OperacionScoped>(sp)}   Transient {Ids<OperacionTransient>(sp)}");
         }
+        Ui.Nota("Singleton: mismo Id siempre · Scoped: igual dentro de la petición · Transient: nuevo cada vez.");
         return Task.CompletedTask;
     }
 
