@@ -16,4 +16,5 @@ public sealed class ObservadorVentasGrandes : IObserver<VentaEnVivo>
 public sealed class E09_Reactiva
 {
     public int Numero => 9;
+    public string Titulo => "Programación reactiva con Rx.NET";
 }
