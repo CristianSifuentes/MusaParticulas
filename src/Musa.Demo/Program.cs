@@ -33,6 +33,10 @@ servicios.AddSingleton<IBusDeEventos, BusEnMemoria>();
 // Dos registros para el MISMO tipo: quien pida IEnumerable<Notificador> recibe los dos (en este orden).
 servicios.AddSingleton<Notificador, NotificadorEmail>();
 servicios.AddSingleton<Notificador, NotificadorWhatsApp>();
+// Los órganos: clases concretas, sin interfaz. Nadie las reemplaza; solo se conectan al bus (abajo).
+servicios.AddSingleton<Inventario>();
+servicios.AddSingleton<Notificaciones>();
+servicios.AddSingleton<ProgramaLealtad>(); // registrado, pero todavía sin suscribir: lo conecta la escena 10
 
 // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
 // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
