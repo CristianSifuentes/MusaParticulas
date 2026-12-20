@@ -60,6 +60,15 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena
 
         Ui.Paso("Buscador del catálogo: el cliente escribe rápido; buscamos solo cuando hace una pausa");
         var teclas = new Subject<string>();
+        var busquedas = 0;
+        using var buscador = teclas
+            .Select(texto => (texto, resultados: productos.Where(p => p.NombreProducto.Contains(texto, StringComparison.OrdinalIgnoreCase))
+                                                          .Select(p => p.NombreProducto).ToList()))
+            .Subscribe(x =>
+            {
+                busquedas++;
+                Ui.Ok($"Buscar «{x.texto}» → {(x.resultados.Count == 0 ? "sin resultados" : string.Join(", ", x.resultados))}");
+            });
 
         // Lo que teclea el cliente y cuánto espera después de cada tecla.
         var escritura = new (string Texto, int PausaMs)[]
