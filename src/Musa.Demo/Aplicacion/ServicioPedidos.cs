@@ -1,7 +1,30 @@
 // Aplicacion/ServicioPedidos.cs · el CASO DE USO: coordina a los órganos sin hacer el trabajo de ninguno.
+using Musa.Demo.Datos;       // los puertos: ILectorCatalogo, IRepositorioPedidos
+using Musa.Demo.Dominio;     // la célula Pedido, Resultado y las reglas de descuento
+
 namespace Musa.Demo.Aplicacion;
 
 // Lo que llega de afuera (una pantalla, una API): solo datos, ids y cantidades. Un DTO de entrada.
 // No es un Pedido: todavía nadie verificó que el cliente o los productos existan.
 public sealed record SolicitudPedido(int ClienteId, int SucursalId, int EmpleadoId,
                                      IReadOnlyList<(int ProductoId, int Cantidad)> Lineas);
+
+// Constructor primario con un parámetro por renglón: se lee como la lista de lo que el caso de uso necesita.
+// Todo son PUERTOS o piezas del dominio: ninguna clase de infraestructura.
+public sealed class ServicioPedidos(
+    ILectorCatalogo catalogo,
+    IRepositorioPedidos repositorio)
+{
+    // Task<Resultado<Pedido>>: asíncrono (lee el catálogo) y con respuesta de negocio: el pedido, o por qué no.
+    public async Task<Resultado<Pedido>> CrearAsync(SolicitudPedido solicitud, CancellationToken ct = default)
+    {
+        var cliente = (await catalogo.ClientesAsync(ct)).FirstOrDefault(c => c.ClienteId == solicitud.ClienteId);
+        if (cliente is null) return Resultado<Pedido>.Falla($"El cliente {solicitud.ClienteId} no existe.");
+
+        // La célula nace aquí, con su identidad. Desde ahora, ella decide.
+        var pedido = new Pedido(repositorio.SiguienteId(), cliente.ClienteId, solicitud.SucursalId,
+                                solicitud.EmpleadoId, DateTime.Now);
+
+        return Resultado<Pedido>.Ok(pedido);
+    }
+}
