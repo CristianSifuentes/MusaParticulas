@@ -9,8 +9,8 @@ namespace Musa.Demo.Datos;
 /// Solo SELECT: el demo nunca inserta, actualiza ni borra.
 /// Se activa con la variable de entorno MUSA_CONN.
 /// </summary>
-// Todavía no dice ": ILectorCatalogo": no podría cumplirlo hasta tener los 7 catálogos (paso 19).
-public sealed class CatalogoSqlServer(string cadenaConexion)
+// Ahora tiene los 7 catálogos y el Origen: ya puede prometer el puerto completo.
+public sealed class CatalogoSqlServer(string cadenaConexion) : ILectorCatalogo
 {
     public string Origen => "SQL Server (base Musa, solo lectura)";
 
@@ -35,6 +35,16 @@ public sealed class CatalogoSqlServer(string cadenaConexion)
     public Task<IReadOnlyList<Cliente>> ClientesAsync(CancellationToken ct = default) => Leer(
         "SELECT ClienteID, Nombre, Apellido, PaisID, TipoClienteID FROM Clientes WHERE Activo = 1",
         r => new Cliente(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetInt32(4)), ct);
+
+    // Las categorías 9–11 llamadas 'string' son basura de Swagger: se filtran aquí.
+    public Task<IReadOnlyList<Categoria>> CategoriasAsync(CancellationToken ct = default) => Leer(
+        "SELECT CategoriaID, NombreCategoria FROM Categorias WHERE NombreCategoria <> N'string'",
+        r => new Categoria(r.GetInt32(0), r.GetString(1)), ct);
+
+    // GetDecimal: el Precio de la base es DECIMAL; en C# llega como decimal, sin perder centavos.
+    public Task<IReadOnlyList<Producto>> ProductosAsync(CancellationToken ct = default) => Leer(
+        "SELECT ProductoID, CodigoProducto, NombreProducto, CategoriaID, Precio, Stock FROM Productos WHERE Activo = 1",
+        r => new Producto(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetDecimal(4), r.GetInt32(5)), ct);
 
     // Func<SqlDataReader, T> mapear: una FUNCIÓN como parámetro. Quien llama dice cómo se arma cada fila.
     private async Task<IReadOnlyList<T>> Leer<T>(string sql, Func<SqlDataReader, T> mapear, CancellationToken ct)
