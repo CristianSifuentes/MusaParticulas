@@ -43,5 +43,9 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena
         await Task.WhenAll(tareas); // y se espera a TODAS juntas: el tiempo es el de la más lenta
         Ui.Ok($"Todas a la vez (Task.WhenAll):        {reloj.ElapsedMilliseconds,5} ms");
         Ui.Nota("Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.");
+        // Medir y decir la verdad: si no hubo ganancia, la escena lo explica en vez de esconderlo.
+        if (reloj.ElapsedMilliseconds >= tSecuencial)
+            Ui.Nota("Aquí no ganó: con una base local cada consulta tarda ~1 ms y abrir 7 conexiones cuesta más. "
+                  + "WhenAll rinde cuando la espera es grande (red, nube, APIs externas).");
     }
 }
