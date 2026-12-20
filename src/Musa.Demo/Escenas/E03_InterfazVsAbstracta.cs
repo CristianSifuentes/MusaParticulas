@@ -14,5 +14,10 @@ public sealed class E03_InterfazVsAbstracta : IEscena
         "Cuando las implementaciones comparten código o estado y son 'del mismo tipo' (Template Method). "
         + "Si solo necesito un contrato, o una clase debe cumplir varios, uso interfaz. Por defecto: interfaz.");
 
-    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
+    // Sin async mientras no haya nada que esperar: se devuelve una tarea ya terminada al final.
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso("Interfaz IReglaDescuento: solo contrato, cero código compartido");
+        return Task.CompletedTask;
+    }
 }
