@@ -6,6 +6,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 |---|---|---|---|
 | 1 · De la partícula al átomo | `feature/00-cascaron` (4 commits) | `feature/00-particulas` | [`docs/paso-a-paso.pdf`](docs/paso-a-paso.pdf) · 41 págs. |
 | 2 · Del átomo a la célula | `feature/01-membrana-del-dominio` (6 commits) | `feature/02-membrana-del-dominio` | [`docs/paso-a-paso-02-membrana.pdf`](docs/paso-a-paso-02-membrana.pdf) · 50 págs. |
+| 3 · Los enlaces de la célula | `feature/02-puertos-y-adaptadores` (4 commits) | `feature/04-puertos-y-adaptadores` | [`docs/paso-a-paso-03-puertos.pdf`](docs/paso-a-paso-03-puertos.pdf) · 51 págs. |
 
 Cada guía trae, para cada paso, qué teclear en la terminal, el diff exacto, la salida real de compilar y correr, y el porqué de cada decisión. Al final hay experimentos para romperlo a propósito.
 
@@ -44,22 +45,42 @@ Cada guía trae, para cada paso, qué teclear en la terminal, el diff exacto, la
 
 En esta parte `Program.cs` no cambia, así que cada paso se prueba con una **escena de laboratorio** (`--escena 99`) que está en `.git/info/exclude` y nunca se commitea. La guía trae el código del laboratorio y su salida real en cada paso.
 
+## Parte 3 · Los enlaces de la célula (física molecular)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1 | El enlace químico | `ILectorCatalogo`: el puerto nace, en el idioma del dominio |
+| 2–3 | La primera molécula y su energía de activación | `CatalogoEnMemoria` con filas reales y latencia simulada |
+| 4–9 | Geometría, longitud de enlace, niveles cuantizados, valencia, simetría, masa | los 7 catálogos, de a uno, en el puerto y en memoria |
+| 10–12 | Traslación, vibración y rotación | `IRepositorioPedidos`: ids atómicos (`Interlocked`), guardar y recorrer |
+| 13–14 | Van der Waals y el puente de hidrógeno | los dos puertos registrados como Singleton en la raíz de composición |
+| 15 | La espectroscopía | al arrancar, Musa dice de dónde lee su catálogo |
+| 16 | Un reactivo nuevo | el paquete `Microsoft.Data.SqlClient` |
+| 17–19 | Born-Oppenheimer → la molécula se cierra | `CatalogoSqlServer`: solo SELECT, contra la base Musa real |
+| 20 | La isomería | `MUSA_CONN` elige el adaptador: misma fórmula, otra estructura |
+
+El laboratorio cambia de plantilla a mitad de camino: primero crea los adaptadores con `new` y, desde el paso 13, los pide al contenedor por su constructor. Los pasos 17 a 19 leen la base Musa real (necesitan SQL Server y `MUSA_CONN`).
+
 ## Ramas
 
 - `main`: el paso 0.
 - `feature/00-particulas`: los 20 pasos, uno por commit; cada uno compila y corre.
 - `feature/01-guia`: la guía de la parte 1.
 - `feature/02-membrana-del-dominio`: los 20 pasos de la parte 2.
-- `feature/03-guia-membrana`: la guía de la parte 2 y este README.
+- `feature/03-guia-membrana`: la guía de la parte 2.
+- `feature/04-puertos-y-adaptadores`: los 20 pasos de la parte 3.
+- `feature/05-guia-puertos`: la guía de la parte 3 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
 git log --oneline --first-parent develop                       # una línea por rama integrada
 git log --reverse --oneline feature/00-particulas              # parte 1
 git log --reverse --oneline --no-merges feature/01-guia..feature/02-membrana-del-dominio  # parte 2
+git log --reverse --oneline --no-merges feature/03-guia-membrana..feature/04-puertos-y-adaptadores  # parte 3
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
-dotnet run --project src/Musa.Demo -- --escena 1        # «No existe la escena 1»
+dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
+MUSA_CONN="Server=…;Database=Musa;…" dotnet run --project src/Musa.Demo -- --escena 1   # el mismo puerto contra SQL Server
 ```
 
 Quitando los comentarios, el código de cada parte es idéntico al de su rama original, y la salida de la app es la misma byte por byte.

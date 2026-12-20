@@ -1,0 +1,1095 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, los enlaces de la célula</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 3 · guía para teclear a mano</p>
+<h1>Los enlaces<br>de la célula</h1><p class="sub">la física molecular de los puertos y adaptadores</p>
+<p class="lead">La rama <code>feature/02-puertos-y-adaptadores</code> de <code>MusaEvolutivo</code> (4 commits, 6 archivos, 207 líneas) en <b>20 commits</b>: dos puertos y tres adaptadores. La célula de la parte 2 aprende a leer su catálogo sin saber de dónde: en memoria o en la base Musa real, elegido con una variable de entorno. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1</td><td>El enlace químico</td><td><code>ILectorCatalogo</code>: el puerto nace</td></tr><tr><td>2–3</td><td>La primera molécula</td><td><code>CatalogoEnMemoria</code> y su latencia</td></tr><tr><td>4–9</td><td>Geometría, niveles, masa</td><td>los 7 catálogos, de a uno, en el puerto y en memoria</td></tr><tr><td>10–12</td><td>Traslación, vibración, rotación</td><td><code>IRepositorioPedidos</code>: ids atómicos, guardar, recorrer</td></tr><tr><td>13–14</td><td>Van der Waals y puente de H</td><td>registrar los puertos en la raíz de composición</td></tr><tr><td>15</td><td>La espectroscopía</td><td>al arrancar, Musa dice de dónde lee</td></tr><tr><td>16</td><td>Un reactivo nuevo</td><td>el paquete <code>Microsoft.Data.SqlClient</code></td></tr><tr><td>17–19</td><td>Born-Oppenheimer → la molécula se cierra</td><td><code>CatalogoSqlServer</code>: solo SELECT, contra la base real</td></tr><tr><td>20</td><td>La isomería</td><td><code>MUSA_CONN</code> elige el adaptador</td></tr>
+<tr><td><b>=</b></td><td><b>La molécula</b></td><td><b>dos puertos, tres adaptadores</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 2</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/04-puertos-y-adaptadores</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Desde la parte 2 tienes <code>Laboratorio.cs</code> excluido en <code>.git/info/exclude</code>. En esta parte hay <b>tres plantillas</b>, porque
+el laboratorio aprende lo mismo que el resto de Musa: primero crea los adaptadores con <code>new</code> (A), después los pide al contenedor por su
+constructor (B desde el paso 13, C desde el 14). Cambia solo la línea de la clase.</p>
+<p>Los pasos 17 a 19 leen la base Musa real. Necesitan SQL Server corriendo y la variable <code>MUSA_CONN</code> con tu contraseña. La guía la muestra como <code>***</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using System.Diagnostics; // Stopwatch
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El espectrómetro: se mira cómo responde la molécula sin desarmarla.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt;
+        (&quot;¿Cómo probaste el adaptador?&quot;, &quot;Hablándole por su puerto, igual que lo hará el resto del sistema.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask; // por si el cuerpo no espera nada: el método sigue siendo async
+    }
+}
+</span></pre><h3>Plantilla B</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using System.Diagnostics; // Stopwatch
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Escenas;
+
+// El contenedor ve el constructor y entrega lo registrado: la escena no hace new.
+public sealed class Laboratorio(ILectorCatalogo catalogo) : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El espectrómetro: se mira cómo responde la molécula sin desarmarla.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt;
+        (&quot;¿Cómo probaste el adaptador?&quot;, &quot;Hablándole por su puerto, igual que lo hará el resto del sistema.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask; // por si el cuerpo no espera nada: el método sigue siendo async
+    }
+}
+</span></pre><h3>Plantilla C</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using System.Diagnostics; // Stopwatch
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Escenas;
+
+// El contenedor ve el constructor y entrega lo registrado: la escena no hace new.
+public sealed class Laboratorio(ILectorCatalogo catalogo, IRepositorioPedidos pedidos) : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El espectrómetro: se mira cómo responde la molécula sin desarmarla.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt;
+        (&quot;¿Cómo probaste el adaptador?&quot;, &quot;Hablándole por su puerto, igual que lo hará el resto del sistema.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask; // por si el cuerpo no espera nada: el método sigue siendo async
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">El enlace químico</div><h2>ILectorCatalogo nace con Origen y PaisesAsync</h2></div></div>
+<p class="analogia">Un enlace es lo que dos átomos COMPARTEN: ni uno ni otro, el par de electrones en medio. Un puerto es lo que Musa comparte con el mundo de afuera: un contrato, no una clase.</p>
+<h3>Teclea</h3><pre class="term"><b>$ mkdir src/Musa.Demo/Datos</b>
+
+<b>$ # crea src/Musa.Demo/Datos/Contratos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/Contratos.cs | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,19 @@</span><span class="add">+// Datos/Contratos.cs · los PUERTOS: lo que Musa le pide al mundo de afuera, sin saber quién le responde.</span><span class="add">+// Un puerto es una interfaz. Un ADAPTADOR es una clase que la cumple: en memoria, SQL Server, mañana una API.</span><span class="add">+using Musa.Demo.Dominio; // los puertos hablan en el idioma del dominio: Pais, Producto, Pedido…</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Datos;</span><span class="add">+</span><span class="add">+// Segregación de interfaces: quien solo LEE el catálogo (reportes, cotizador) no ve</span><span class="add">+// métodos para guardar pedidos, y quien guarda pedidos no carga con el catálogo.</span><span class="add">+// ✗ Interfaz gorda: IMusaTodo { ProductosAsync(); GuardarPedido(); BorrarCliente(); ... }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Lectura de los 7 catálogos/maestros. Implementaciones: memoria o SQL Server.&lt;/summary&gt;</span><span class="add">+public interface ILectorCatalogo</span><span class="add">+{</span><span class="add">+    // Una propiedad también es parte del contrato: cada adaptador dice de dónde lee.</span><span class="add">+    string Origen { get; }</span><span class="add">+    // Task&lt;…&gt;: la respuesta llega DESPUÉS (es E/S: red, disco). IReadOnlyList: quien la recibe solo lee.</span><span class="add">+    // CancellationToken ct = default: opcional; quien no tiene token, no lo pasa (y no se cancela nunca).</span><span class="add">+    Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default);</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Se ha restaurado ~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj (en 31 ms).
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Un <b>puerto</b> es una interfaz que pertenece a quien la <i>usa</i>, no a quien la cumple. Por eso habla en el idioma del dominio: <code>Pais</code>, no <code>DataRow</code>.</li><li><code>Task&lt;IReadOnlyList&lt;Pais&gt;&gt;</code>: dos promesas en una. <code>Task</code> dice «la respuesta llega después» (es E/S); <code>IReadOnlyList</code> dice «y no la vas a poder modificar».</li><li><code>CancellationToken ct = default</code>: un parámetro opcional. Quien llama puede cancelar una lectura lenta; quien no tiene token, no pasa nada.</li><li>Empieza con <b>un solo</b> catálogo. El puerto crecerá de a uno, junto con su adaptador, y cada paso compila.</li></ul><div class='ojo'><b>Ojo:</b> Todavía no hay nada que probar: una interfaz sola no hace nada, igual que un enlace sin átomos. El laboratorio vuelve en el paso 2.</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Datos/
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ILectorCatalogo nace con Origen y PaisesAsync&quot;</b></pre><p class='commit'>Commit de referencia: fca6e2a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">La primera molécula</div><h2>CatalogoEnMemoria, el primer adaptador, con los países</h2></div></div>
+<p class="analogia">H₂: dos átomos iguales y un enlace. Es la molécula más simple que existe, y ya se comporta distinto que sus átomos sueltos. El primer adaptador: un catálogo en memoria con dos países.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Datos/CatalogoEnMemoria.cs</b>
+
+<b>$ echo &quot;src/Musa.Demo/Escenas/Laboratorio.cs&quot; &gt;&gt; .git/info/exclude   # si no lo hiciste en la parte 2</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoEnMemoria.cs | 35 ++++++++++++++++++++++++++++++++
+ 1 file changed, 35 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoEnMemoria.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,35 @@</span><span class="add">+// Datos/CatalogoEnMemoria.cs · un ADAPTADOR del puerto ILectorCatalogo: lee arreglos en memoria.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Datos;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Catálogo con filas REALES copiadas de la base Musa (IDs, nombres y precios).</span><span class="add">+/// Simula la latencia de una base remota para que lo asíncrono se note.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+// &quot;: ILectorCatalogo&quot; = esta clase PROMETE cumplir el puerto. Si le falta un miembro, no compila.</span><span class="add">+// (TimeSpan latencia): constructor primario; latencia vive en toda la clase.</span><span class="add">+public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="add">+{</span><span class="add">+    // Interpolación con formato: {valor:0} = sin decimales.</span><span class="add">+    public string Origen =&gt; $&quot;memoria (filas reales de Musa, latencia simulada {latencia.TotalMilliseconds:0} ms)&quot;;</span><span class="add">+</span><span class="add">+    // static readonly: UN arreglo para todas las instancias, que nadie puede reemplazar.</span><span class="add">+    // [ … ] es una expresión de colección (C# 12); new(…) sin tipo: el tipo lo dice la declaración (Pais[]).</span><span class="add">+    private static readonly Pais[] Paises =</span><span class="add">+    [</span><span class="add">+        new(1, &quot;AR&quot;, &quot;Argentina&quot;, &quot;América del Sur&quot;),</span><span class="add">+        new(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;),</span><span class="add">+    ];</span><span class="add">+</span><span class="add">+    // Un método de una línea con =&gt; (cuerpo de expresión). Todos los catálogos se leen igual: con Leer.</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default) =&gt; Leer(Paises, ct);</span><span class="add">+</span><span class="add">+    // Espera de E/S simulada: no ocupa ningún hilo mientras &quot;viaja&quot; la consulta.</span><span class="add">+    // &lt;T&gt;: un método genérico sirve para los 7 catálogos. async: puede esperar con await.</span><span class="add">+    private async Task&lt;IReadOnlyList&lt;T&gt;&gt; Leer&lt;T&gt;(T[] filas, CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        await Task.Delay(latencia, ct); // si cancelan el token, Delay lanza y la lectura se aborta</span><span class="add">+        return filas; // un T[] ya es un IReadOnlyList&lt;T&gt;: sale como vista de solo lectura</span><span class="add">+    }</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.FromMilliseconds(150));
+var reloj = Stopwatch.StartNew();
+var paises = await catalogo.PaisesAsync(ct);
+Ui.Info($&quot;{catalogo.Origen}&quot;);
+foreach (var p in paises) Ui.Info($&quot;{p.PaisId} · {p.CodigoPais} · {p.NombrePais} ({p.Continente})&quot;);
+Ui.Info($&quot;Tardó {reloj.ElapsedMilliseconds / 50 * 50} ms (redondeado): la «consulta» viajó.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   memoria (filas reales de Musa, latencia simulada 150 ms)
+   1 · AR · Argentina (América del Sur)
+   2 · CL · Chile (América del Sur)
+   Tardó 150 ms (redondeado): la «consulta» viajó.</pre></div><h3>Por qué así</h3><ul><li><code>: ILectorCatalogo</code> es una <b>promesa</b> que el compilador revisa: si falta un miembro del puerto, no compila (experimento 1).</li><li><code>Leer&lt;T&gt;</code> es un <b>método genérico</b>: el mismo código sirve para los 7 catálogos. Hoy solo lo usa <code>PaisesAsync</code>.</li><li><code>await Task.Delay(latencia, ct)</code> simula la red <b>sin ocupar un hilo</b>: el hilo vuelve al sistema y regresa cuando pasa el tiempo. Eso es lo asíncrono.</li><li>Las filas son <b>reales</b> (copiadas de la base Musa): un demo con datos inventados pierde credibilidad frente a un cliente.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Datos/CatalogoEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: CatalogoEnMemoria, el primer adaptador, con los países&quot;</b></pre><p class='commit'>Commit de referencia: 0e16db6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">La energía de activación</div><h2>un constructor por defecto con 150 ms de latencia</h2></div></div>
+<p class="analogia">Una reacción necesita un empujón inicial para arrancar. El catálogo tiene uno por defecto (150 ms de «viaje») y, si lo pides, ninguno.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/CatalogoEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoEnMemoria.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoEnMemoria.cs</span><span class="hunk">@@ -11,6 +11,9 @@ namespace Musa.Demo.Datos;</span><span class="ctx"> // (TimeSpan latencia): constructor primario; latencia vive en toda la clase.</span><span class="ctx"> public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="ctx"> {</span><span class="add">+    // Encadenar constructores: &quot;: this(…)&quot; llama al primario. Quien no elige latencia recibe 150 ms.</span><span class="add">+    public CatalogoEnMemoria() : this(TimeSpan.FromMilliseconds(150)) { }</span><span class="add">+</span><span class="ctx">     // Interpolación con formato: {valor:0} = sin decimales.</span><span class="ctx">     public string Origen =&gt; $&quot;memoria (filas reales de Musa, latencia simulada {latencia.TotalMilliseconds:0} ms)&quot;;</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var catalogo in new[] { new CatalogoEnMemoria(), new CatalogoEnMemoria(TimeSpan.Zero) })
+{
+    var reloj = Stopwatch.StartNew();
+    await catalogo.PaisesAsync(ct);
+    Ui.Info($&quot;{catalogo.Origen} → {(reloj.ElapsedMilliseconds &gt;= 100 ? &quot;esperó&quot; : &quot;al instante&quot;)}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   memoria (filas reales de Musa, latencia simulada 150 ms) → esperó
+   memoria (filas reales de Musa, latencia simulada 0 ms) → al instante</pre></div><h3>Por qué así</h3><ul><li><code>: this(TimeSpan.FromMilliseconds(150))</code> <b>encadena</b>: el constructor vacío llama al primario. La lógica de construcción vive en un solo lugar.</li><li>Un valor por defecto sensato para la demo (se nota la espera) y una puerta para las pruebas (<code>TimeSpan.Zero</code>, sin esperar).</li><li>Desde aquí, el laboratorio usa <code>TimeSpan.Zero</code>: así las salidas no dependen de la velocidad de tu máquina.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CatalogoEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: un constructor por defecto con 150 ms de latencia&quot;</b></pre><p class='commit'>Commit de referencia: a4e511a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">La geometría molecular</div><h2>el catálogo de sucursales, en el puerto y en memoria</h2></div></div>
+<p class="analogia">Los átomos de una molécula no flotan sueltos: cada uno está a una distancia y un ángulo del otro. Cada sucursal está unida a su país por un id, como una clave foránea.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/Contratos.cs</b>
+
+<b>$ # edita src/Musa.Demo/Datos/CatalogoEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoEnMemoria.cs | 11 +++++++++++
+ src/Musa.Demo/Datos/Contratos.cs         |  1 +
+ 2 files changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoEnMemoria.cs</span><span class="hunk">@@ -25,8 +25,19 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="ctx">         new(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;),</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="add">+    // SucursalId, nombre, ciudad y PaisId: la relación con Pais va por id, como la clave foránea.</span><span class="add">+    private static readonly Sucursal[] Sucursales =</span><span class="add">+    [</span><span class="add">+        new(1, &quot;Sucursal Buenos Aires Centro&quot;, &quot;Buenos Aires&quot;, 1),</span><span class="add">+        new(2, &quot;Sucursal Palermo&quot;, &quot;Buenos Aires&quot;, 1),</span><span class="add">+        new(3, &quot;Sucursal Córdoba&quot;, &quot;Córdoba&quot;, 1),</span><span class="add">+        new(4, &quot;Sucursal Santiago Centro&quot;, &quot;Santiago&quot;, 2),</span><span class="add">+        new(5, &quot;Sucursal Providencia&quot;, &quot;Santiago&quot;, 2),</span><span class="add">+    ];</span><span class="add">+</span><span class="ctx">     // Un método de una línea con =&gt; (cuerpo de expresión). Todos los catálogos se leen igual: con Leer.</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default) =&gt; Leer(Paises, ct);</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default) =&gt; Leer(Sucursales, ct);</span><span class="ctx"> </span><span class="ctx">     // Espera de E/S simulada: no ocupa ningún hilo mientras &quot;viaja&quot; la consulta.</span><span class="ctx">     // &lt;T&gt;: un método genérico sirve para los 7 catálogos. async: puede esperar con await.</span><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="hunk">@@ -16,4 +16,5 @@ public interface ILectorCatalogo</span><span class="ctx">     // Task&lt;…&gt;: la respuesta llega DESPUÉS (es E/S: red, disco). IReadOnlyList: quien la recibe solo lee.</span><span class="ctx">     // CancellationToken ct = default: opcional; quien no tiene token, no lo pasa (y no se cancela nunca).</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorCatalogo catalogo = new CatalogoEnMemoria(TimeSpan.Zero); // la variable es del PUERTO, no de la clase
+var paises = await catalogo.PaisesAsync(ct);
+foreach (var s in await catalogo.SucursalesAsync(ct))
+{
+    var pais = paises.First(p =&gt; p.PaisId == s.PaisId); // seguir el enlace por id, como un JOIN
+    Ui.Info($&quot;{s.NombreSucursal,-30} {s.Ciudad,-13} {pais.NombrePais}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Sucursal Buenos Aires Centro   Buenos Aires  Argentina
+   Sucursal Palermo               Buenos Aires  Argentina
+   Sucursal Córdoba               Córdoba       Argentina
+   Sucursal Santiago Centro       Santiago      Chile
+   Sucursal Providencia           Santiago      Chile</pre></div><h3>Por qué así</h3><ul><li>Agregar un miembro al puerto <b>obliga</b> a todos sus adaptadores a cumplirlo. Hoy hay uno; en el paso 19 habrá dos, y el compilador los vigilará a los dos.</li><li>La relación sucursal → país va por <code>PaisId</code>, no por un objeto <code>Pais</code> adentro. Así los records son planos, como las tablas.</li><li>En el laboratorio la variable es <code>ILectorCatalogo</code>, no <code>CatalogoEnMemoria</code>: se programa contra el puerto.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CatalogoEnMemoria.cs
+ M src/Musa.Demo/Datos/Contratos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el catálogo de sucursales, en el puerto y en memoria&quot;</b></pre><p class='commit'>Commit de referencia: eb71624. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La longitud de enlace</div><h2>el catálogo de empleados</h2></div></div>
+<p class="analogia">Cada enlace tiene su largo: el empleado está unido a una sucursal, que está unida a un país. Una cadena de enlaces es una molécula más grande.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/Contratos.cs</b>
+
+<b>$ # edita src/Musa.Demo/Datos/CatalogoEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoEnMemoria.cs | 10 ++++++++++
+ src/Musa.Demo/Datos/Contratos.cs         |  1 +
+ 2 files changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoEnMemoria.cs</span><span class="hunk">@@ -35,9 +35,19 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="ctx">         new(5, &quot;Sucursal Providencia&quot;, &quot;Santiago&quot;, 2),</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="add">+    private static readonly Empleado[] Empleados =</span><span class="add">+    [</span><span class="add">+        new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente de Sucursal&quot;),</span><span class="add">+        new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;),</span><span class="add">+        new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;),</span><span class="add">+        new(4, &quot;Ana&quot;, &quot;Rodríguez&quot;, 4, &quot;Vendedor Junior&quot;),</span><span class="add">+        new(5, &quot;Luis&quot;, &quot;González&quot;, 5, &quot;Cajero&quot;),</span><span class="add">+    ];</span><span class="add">+</span><span class="ctx">     // Un método de una línea con =&gt; (cuerpo de expresión). Todos los catálogos se leen igual: con Leer.</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default) =&gt; Leer(Paises, ct);</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default) =&gt; Leer(Sucursales, ct);</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default) =&gt; Leer(Empleados, ct);</span><span class="ctx"> </span><span class="ctx">     // Espera de E/S simulada: no ocupa ningún hilo mientras &quot;viaja&quot; la consulta.</span><span class="ctx">     // &lt;T&gt;: un método genérico sirve para los 7 catálogos. async: puede esperar con await.</span><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="hunk">@@ -17,4 +17,5 @@ public interface ILectorCatalogo</span><span class="ctx">     // CancellationToken ct = default: opcional; quien no tiene token, no lo pasa (y no se cancela nunca).</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default);</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorCatalogo catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var sucursales = await catalogo.SucursalesAsync(ct);
+foreach (var e in await catalogo.EmpleadosAsync(ct))
+    Ui.Info($&quot;{e.Nombre + &quot; &quot; + e.Apellido,-16} {e.Cargo,-20} → {sucursales.First(s =&gt; s.SucursalId == e.SucursalId).NombreSucursal}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Carlos García    Gerente de Sucursal  → Sucursal Buenos Aires Centro
+   María López      Jefe de Ventas       → Sucursal Palermo
+   Juan Martínez    Vendedor Senior      → Sucursal Córdoba
+   Ana Rodríguez    Vendedor Junior      → Sucursal Santiago Centro
+   Luis González    Cajero               → Sucursal Providencia</pre></div><h3>Por qué así</h3><ul><li>El mismo ritmo que el paso 4: puerto, arreglo, método. Cuando un cambio se vuelve mecánico, el diseño está funcionando.</li><li>El laboratorio sigue dos enlaces (empleado → sucursal) con <code>First</code>: es un JOIN hecho a mano. Cuando lleguen los casos de uso, eso vivirá ahí y no en el adaptador.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CatalogoEnMemoria.cs
+ M src/Musa.Demo/Datos/Contratos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el catálogo de empleados&quot;</b></pre><p class='commit'>Commit de referencia: d9f04d5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Los niveles de energía cuantizados</div><h2>el catálogo de tipos de cliente</h2></div></div>
+<p class="analogia">Una molécula no puede tener cualquier energía: salta entre niveles discretos. Un cliente tampoco tiene cualquier tipo: Regular, Premium, Corporativo o VIP, y nada en medio.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/Contratos.cs</b>
+
+<b>$ # edita src/Musa.Demo/Datos/CatalogoEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoEnMemoria.cs | 7 +++++++
+ src/Musa.Demo/Datos/Contratos.cs         | 1 +
+ 2 files changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoEnMemoria.cs</span><span class="hunk">@@ -44,10 +44,17 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="ctx">         new(5, &quot;Luis&quot;, &quot;González&quot;, 5, &quot;Cajero&quot;),</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="add">+    // Varios elementos por línea: la colección no exige uno por renglón.</span><span class="add">+    private static readonly TipoCliente[] Tipos =</span><span class="add">+    [</span><span class="add">+        new(1, &quot;Regular&quot;), new(2, &quot;Premium&quot;), new(3, &quot;Corporativo&quot;), new(4, &quot;VIP&quot;),</span><span class="add">+    ];</span><span class="add">+</span><span class="ctx">     // Un método de una línea con =&gt; (cuerpo de expresión). Todos los catálogos se leen igual: con Leer.</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default) =&gt; Leer(Paises, ct);</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default) =&gt; Leer(Sucursales, ct);</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default) =&gt; Leer(Empleados, ct);</span><span class="add">+    public Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default) =&gt; Leer(Tipos, ct);</span><span class="ctx"> </span><span class="ctx">     // Espera de E/S simulada: no ocupa ningún hilo mientras &quot;viaja&quot; la consulta.</span><span class="ctx">     // &lt;T&gt;: un método genérico sirve para los 7 catálogos. async: puede esperar con await.</span><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="hunk">@@ -18,4 +18,5 @@ public interface ILectorCatalogo</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default);</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default);</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorCatalogo catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+foreach (var t in await catalogo.TiposClienteAsync(ct)) Ui.Info($&quot;{t.TipoClienteId} · {t.NombreTipo}&quot;);
+Ui.Nota(&quot;Cuatro niveles y ninguno intermedio: el TipoClienteId 2.5 no existe.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   1 · Regular
+   2 · Premium
+   3 · Corporativo
+   4 · VIP
+   💡 Cuatro niveles y ninguno intermedio: el TipoClienteId 2.5 no existe.</pre></div><h3>Por qué así</h3><ul><li>El arreglo se llama <code>Tipos</code> y el método <code>TiposClienteAsync</code>: el nombre privado puede ser corto; el público, explícito.</li><li>Estos ids (1 a 4) son los mismos que usan las reglas de descuento de la parte 2: el catálogo y el dominio se entienden por id.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CatalogoEnMemoria.cs
+ M src/Musa.Demo/Datos/Contratos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el catálogo de tipos de cliente&quot;</b></pre><p class='commit'>Commit de referencia: 3668f8c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Los electrones de valencia</div><h2>el catálogo de clientes</h2></div></div>
+<p class="analogia">Los electrones de valencia deciden con qué reacciona un átomo. El tipo de cliente decide con qué regla de descuento reacciona cada cliente.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/Contratos.cs</b>
+
+<b>$ # edita src/Musa.Demo/Datos/CatalogoEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoEnMemoria.cs | 11 +++++++++++
+ src/Musa.Demo/Datos/Contratos.cs         |  1 +
+ 2 files changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoEnMemoria.cs</span><span class="hunk">@@ -50,11 +50,22 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="ctx">         new(1, &quot;Regular&quot;), new(2, &quot;Premium&quot;), new(3, &quot;Corporativo&quot;), new(4, &quot;VIP&quot;),</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="add">+    // Cinco clientes reales, uno de cada tipo (y dos Regulares): id, nombre, apellido, PaisId, TipoClienteId.</span><span class="add">+    private static readonly Cliente[] Clientes =</span><span class="add">+    [</span><span class="add">+        new(2, &quot;Florencia&quot;, &quot;López&quot;, 2, 3),</span><span class="add">+        new(6, &quot;Agustina&quot;, &quot;Hernández&quot;, 2, 2),</span><span class="add">+        new(8, &quot;Luciana&quot;, &quot;Sánchez&quot;, 2, 1),</span><span class="add">+        new(16, &quot;Jimena&quot;, &quot;Ramos&quot;, 1, 1),</span><span class="add">+        new(94, &quot;Valentina&quot;, &quot;Castro&quot;, 1, 4),</span><span class="add">+    ];</span><span class="add">+</span><span class="ctx">     // Un método de una línea con =&gt; (cuerpo de expresión). Todos los catálogos se leen igual: con Leer.</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default) =&gt; Leer(Paises, ct);</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default) =&gt; Leer(Sucursales, ct);</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default) =&gt; Leer(Empleados, ct);</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default) =&gt; Leer(Tipos, ct);</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default) =&gt; Leer(Clientes, ct);</span><span class="ctx"> </span><span class="ctx">     // Espera de E/S simulada: no ocupa ningún hilo mientras &quot;viaja&quot; la consulta.</span><span class="ctx">     // &lt;T&gt;: un método genérico sirve para los 7 catálogos. async: puede esperar con await.</span><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="hunk">@@ -19,4 +19,5 @@ public interface ILectorCatalogo</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default);</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default);</span><span class="ctx">     Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorCatalogo catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var tipos = await catalogo.TiposClienteAsync(ct);
+foreach (var c in await catalogo.ClientesAsync(ct))
+    Ui.Info($&quot;{c.ClienteId,3} · {c.NombreCompleto,-20} {tipos.First(t =&gt; t.TipoClienteId == c.TipoClienteId).NombreTipo}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+     2 · Florencia López      Corporativo
+     6 · Agustina Hernández   Premium
+     8 · Luciana Sánchez      Regular
+    16 · Jimena Ramos         Regular
+    94 · Valentina Castro     VIP</pre></div><h3>Por qué así</h3><ul><li><code>NombreCompleto</code> viene del record de la parte 2: el adaptador entrega <code>Cliente</code> del dominio, con su comportamiento, no una fila cruda.</li><li>Valentina Castro (94) es VIP: la usarás en el paso 14 para el primer pedido guardado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CatalogoEnMemoria.cs
+ M src/Musa.Demo/Datos/Contratos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el catálogo de clientes&quot;</b></pre><p class='commit'>Commit de referencia: 4e4a6c3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">La simetría</div><h2>el catálogo de categorías</h2></div></div>
+<p class="analogia">Las moléculas se clasifican por su simetría; el catálogo de Musa, por categorías. Ocho familias en las que cae cada producto.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/Contratos.cs</b>
+
+<b>$ # edita src/Musa.Demo/Datos/CatalogoEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoEnMemoria.cs | 7 +++++++
+ src/Musa.Demo/Datos/Contratos.cs         | 1 +
+ 2 files changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoEnMemoria.cs</span><span class="hunk">@@ -60,12 +60,19 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="ctx">         new(94, &quot;Valentina&quot;, &quot;Castro&quot;, 1, 4),</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="add">+    private static readonly Categoria[] Categorias =</span><span class="add">+    [</span><span class="add">+        new(1, &quot;Pintura&quot;), new(2, &quot;Escultura&quot;), new(3, &quot;Fotografía&quot;), new(4, &quot;Materiales de Arte&quot;),</span><span class="add">+        new(5, &quot;Cerámica&quot;), new(6, &quot;Libros de Arte&quot;), new(7, &quot;Grabado y Serigrafía&quot;), new(8, &quot;Ilustración y Láminas&quot;),</span><span class="add">+    ];</span><span class="add">+</span><span class="ctx">     // Un método de una línea con =&gt; (cuerpo de expresión). Todos los catálogos se leen igual: con Leer.</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default) =&gt; Leer(Paises, ct);</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default) =&gt; Leer(Sucursales, ct);</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default) =&gt; Leer(Empleados, ct);</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default) =&gt; Leer(Tipos, ct);</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default) =&gt; Leer(Clientes, ct);</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default) =&gt; Leer(Categorias, ct);</span><span class="ctx"> </span><span class="ctx">     // Espera de E/S simulada: no ocupa ningún hilo mientras &quot;viaja&quot; la consulta.</span><span class="ctx">     // &lt;T&gt;: un método genérico sirve para los 7 catálogos. async: puede esperar con await.</span><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="hunk">@@ -20,4 +20,5 @@ public interface ILectorCatalogo</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default);</span><span class="ctx">     Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default);</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorCatalogo catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+Ui.Info(string.Join(&quot; · &quot;, (await catalogo.CategoriasAsync(ct)).Select(c =&gt; c.NombreCategoria)));</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Pintura · Escultura · Fotografía · Materiales de Arte · Cerámica · Libros de Arte · Grabado y Serigrafía · Ilustración y Láminas</pre></div><h3>Por qué así</h3><ul><li>La base tiene 11 categorías; 3 se llaman <code>'string'</code> (alguien probó la API con Swagger). En memoria simplemente no están; el adaptador SQL las filtrará en el paso 19.</li><li><code>string.Join(" · ", …)</code> une una lista en un texto con separador.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CatalogoEnMemoria.cs
+ M src/Musa.Demo/Datos/Contratos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el catálogo de categorías&quot;</b></pre><p class='commit'>Commit de referencia: 15c9b87. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La masa molecular</div><h2>el catálogo de productos completa el puerto de lectura</h2></div></div>
+<p class="analogia">Cada molécula tiene su masa; cada producto, su precio y su stock. Con los productos, el catálogo queda completo: siete catálogos, un puerto.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/Contratos.cs</b>
+
+<b>$ # edita src/Musa.Demo/Datos/CatalogoEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoEnMemoria.cs | 19 +++++++++++++++++++
+ src/Musa.Demo/Datos/Contratos.cs         |  1 +
+ 2 files changed, 20 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoEnMemoria.cs</span><span class="hunk">@@ -66,6 +66,24 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="ctx">         new(5, &quot;Cerámica&quot;), new(6, &quot;Libros de Arte&quot;), new(7, &quot;Grabado y Serigrafía&quot;), new(8, &quot;Ilustración y Láminas&quot;),</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="add">+    // 12 de los 39 productos, con sus precios reales. El óleo «original» con stock 399 es un dato</span><span class="add">+    // contradictorio de la base: se copia tal cual. Una pregunta para el cliente no se arregla con un if.</span><span class="add">+    private static readonly Producto[] Productos =</span><span class="add">+    [</span><span class="add">+        new(1, &quot;PINT-001&quot;, &quot;Óleo Atardecer en los Andes&quot;, 1, 2299.99m, 399),</span><span class="add">+        new(2, &quot;PINT-002&quot;, &quot;Acuarela Puerto de Valparaíso&quot;, 1, 389.99m, 18),</span><span class="add">+        new(3, &quot;PINT-003&quot;, &quot;Acrílico Ritmo Urbano&quot;, 1, 599.99m, 142),</span><span class="add">+        new(11, &quot;ESC-003&quot;, &quot;Resina Bailarina&quot;, 2, 89.99m, 427),</span><span class="add">+        new(12, &quot;ESC-004&quot;, &quot;Piedra Pachamama&quot;, 2, 249.99m, 44),</span><span class="add">+        new(15, &quot;FOTO-001&quot;, &quot;Fotografía Salar de Uyuni&quot;, 3, 599.99m, 428),</span><span class="add">+        new(21, &quot;MAT-002&quot;, &quot;Óleos Profesionales 6 Colores&quot;, 4, 14.99m, 63),</span><span class="add">+        new(22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g A4&quot;, 4, 22.99m, 180),</span><span class="add">+        new(24, &quot;CER-001&quot;, &quot;Vasija Ceremonial de Gres&quot;, 5, 899.99m, 23),</span><span class="add">+        new(31, &quot;LIB-003&quot;, &quot;Modos de Ver - John Berger&quot;, 6, 24.99m, 439),</span><span class="add">+        new(33, &quot;GRAB-001&quot;, &quot;Xilografía Selva&quot;, 7, 139.99m, 337),</span><span class="add">+        new(36, &quot;ILUS-001&quot;, &quot;Ilustración Ciudad Neón&quot;, 8, 89.99m, 329),</span><span class="add">+    ];</span><span class="add">+</span><span class="ctx">     // Un método de una línea con =&gt; (cuerpo de expresión). Todos los catálogos se leen igual: con Leer.</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default) =&gt; Leer(Paises, ct);</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default) =&gt; Leer(Sucursales, ct);</span><span class="hunk">@@ -73,6 +91,7 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default) =&gt; Leer(Tipos, ct);</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default) =&gt; Leer(Clientes, ct);</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default) =&gt; Leer(Categorias, ct);</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Producto&gt;&gt; ProductosAsync(CancellationToken ct = default) =&gt; Leer(Productos, ct);</span><span class="ctx"> </span><span class="ctx">     // Espera de E/S simulada: no ocupa ningún hilo mientras &quot;viaja&quot; la consulta.</span><span class="ctx">     // &lt;T&gt;: un método genérico sirve para los 7 catálogos. async: puede esperar con await.</span><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="hunk">@@ -21,4 +21,5 @@ public interface ILectorCatalogo</span><span class="ctx">     Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default);</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default);</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;Producto&gt;&gt; ProductosAsync(CancellationToken ct = default);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorCatalogo catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var categorias = await catalogo.CategoriasAsync(ct);
+foreach (var p in await catalogo.ProductosAsync(ct))
+    Ui.Info($&quot;{p.CodigoProducto,-8} {p.NombreProducto,-32} {Ui.Dinero(p.Precio),10} stock {p.Stock,3} · {categorias.First(c =&gt; c.CategoriaId == p.CategoriaId).NombreCategoria}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   PINT-001 Óleo Atardecer en los Andes       $2,299.99 stock 399 · Pintura
+   PINT-002 Acuarela Puerto de Valparaíso       $389.99 stock  18 · Pintura
+   PINT-003 Acrílico Ritmo Urbano               $599.99 stock 142 · Pintura
+   ESC-003  Resina Bailarina                     $89.99 stock 427 · Escultura
+   ESC-004  Piedra Pachamama                    $249.99 stock  44 · Escultura
+   FOTO-001 Fotografía Salar de Uyuni           $599.99 stock 428 · Fotografía
+   MAT-002  Óleos Profesionales 6 Colores        $14.99 stock  63 · Materiales de Arte
+   MAT-003  Bloc de Acuarela 300 g A4            $22.99 stock 180 · Materiales de Arte
+   CER-001  Vasija Ceremonial de Gres           $899.99 stock  23 · Cerámica
+   LIB-003  Modos de Ver - John Berger           $24.99 stock 439 · Libros de Arte
+   GRAB-001 Xilografía Selva                    $139.99 stock 337 · Grabado y Serigrafía
+   ILUS-001 Ilustración Ciudad Neón              $89.99 stock 329 · Ilustración y Láminas</pre></div><h3>Por qué así</h3><ul><li><code>ILectorCatalogo</code> está completo: <code>Origen</code> y los 7 catálogos. Es exactamente el puerto de la rama original.</li><li>El <b>óleo original con stock 399</b> es un dato contradictorio de la base real. Se copia tal cual: una duda del negocio se le pregunta al cliente (R9), no se «corrige» con un <code>if</code>.</li><li><code>{Ui.Dinero(p.Precio),10}</code>: el <code>,10</code> alinea a la derecha en 10 caracteres, para que los precios queden en columna.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CatalogoEnMemoria.cs
+ M src/Musa.Demo/Datos/Contratos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el catálogo de productos completa el puerto de lectura&quot;</b></pre><p class='commit'>Commit de referencia: 636cb1b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La traslación</div><h2>IRepositorioPedidos y su primer mensaje, SiguienteId</h2></div></div>
+<p class="analogia">La traslación es el movimiento más simple: el centro de masa avanza, siempre hacia adelante. Los ids de pedido también: 101, 102, 103… aunque los pidan mil hilos a la vez.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/Contratos.cs</b>
+
+<b>$ # crea src/Musa.Demo/Datos/PedidosEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/Contratos.cs        |  8 ++++++++
+ src/Musa.Demo/Datos/PedidosEnMemoria.cs | 13 +++++++++++++
+ 2 files changed, 21 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="hunk">@@ -23,3 +23,11 @@ public interface ILectorCatalogo</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default);</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Producto&gt;&gt; ProductosAsync(CancellationToken ct = default);</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+// El otro puerto, separado del de lectura. Pedidos + DetallePedidos: la única &quot;escritura&quot; del demo.</span><span class="add">+/// &lt;summary&gt;Pedidos + DetallePedidos. Siempre en memoria: el demo nunca escribe en la base Musa.&lt;/summary&gt;</span><span class="add">+public interface IRepositorioPedidos</span><span class="add">+{</span><span class="add">+    // Síncrono a propósito: pedir un número no es E/S en ninguna implementación de hoy.</span><span class="add">+    int SiguienteId();</span><span class="add">+}</span><span class="dfile">src/Musa.Demo/Datos/PedidosEnMemoria.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,13 @@</span><span class="add">+// Datos/PedidosEnMemoria.cs · el adaptador de IRepositorioPedidos. El demo NUNCA escribe en la base Musa.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Datos;</span><span class="add">+</span><span class="add">+public sealed class PedidosEnMemoria : IRepositorioPedidos</span><span class="add">+{</span><span class="add">+    private int _ultimoId = 100; // Musa ya tiene 100 pedidos: seguimos desde el 101</span><span class="add">+</span><span class="add">+    // Interlocked.Increment suma 1 y devuelve el nuevo valor en UNA operación atómica:</span><span class="add">+    // dos hilos a la vez nunca reciben el mismo número. (_ultimoId++ son tres pasos: leer, sumar, escribir.)</span><span class="add">+    public int SiguienteId() =&gt; Interlocked.Increment(ref _ultimoId);</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var repo = new PedidosEnMemoria();
+Ui.Info($&quot;Primeros ids: {repo.SiguienteId()}, {repo.SiguienteId()}, {repo.SiguienteId()}&quot;);
+var otro = new PedidosEnMemoria();
+var ids = new System.Collections.Concurrent.ConcurrentBag&lt;int&gt;();
+Parallel.For(0, 1000, _ =&gt; ids.Add(otro.SiguienteId())); // 1000 pedidos a la vez, desde varios hilos
+Ui.Info($&quot;1000 ids pedidos en paralelo → {ids.Distinct().Count()} distintos, del {ids.Min()} al {ids.Max()}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Primeros ids: 101, 102, 103
+   1000 ids pedidos en paralelo → 1000 distintos, del 101 al 1100</pre></div><h3>Por qué así</h3><ul><li><b>Segregación de interfaces</b>: leer el catálogo y guardar pedidos son dos puertos. Un reporte que solo lee nunca verá <code>GuardarAsync</code>.</li><li><code>Interlocked.Increment(ref _ultimoId)</code> es <b>una</b> operación indivisible. <code>_ultimoId++</code> son tres (leer, sumar, escribir) y dos hilos podrían recibir el mismo número.</li><li>El laboratorio lo prueba con <code>Parallel.For</code>: 1000 ids pedidos desde varios hilos, 1000 distintos.</li><li>Empieza en 100 porque la base Musa ya tiene 100 pedidos: los del demo no chocan con los reales.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/Contratos.cs
+?? src/Musa.Demo/Datos/PedidosEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: IRepositorioPedidos y su primer mensaje, SiguienteId&quot;</b></pre><p class='commit'>Commit de referencia: ce53e30. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">La vibración</div><h2>GuardarAsync y Obtener en el repositorio de pedidos</h2></div></div>
+<p class="analogia">Una vibración es ida y vuelta: el enlace se estira y regresa a su lugar. Guardar un pedido y obtenerlo es el mismo viaje de ida y vuelta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/Contratos.cs</b>
+
+<b>$ # edita src/Musa.Demo/Datos/PedidosEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/Contratos.cs        |  4 ++++
+ src/Musa.Demo/Datos/PedidosEnMemoria.cs | 12 ++++++++++++
+ 2 files changed, 16 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="hunk">@@ -30,4 +30,8 @@ public interface IRepositorioPedidos</span><span class="ctx"> {</span><span class="ctx">     // Síncrono a propósito: pedir un número no es E/S en ninguna implementación de hoy.</span><span class="ctx">     int SiguienteId();</span><span class="add">+    // Guardar SÍ es asíncrono: el día que sea una base, habrá que esperar a la red.</span><span class="add">+    Task GuardarAsync(Pedido pedido, CancellationToken ct = default);</span><span class="add">+    // Pedido? : puede no existir. Quien llama está obligado (por Nullable) a revisar el null.</span><span class="add">+    Pedido? Obtener(int pedidoId);</span><span class="ctx"> }</span><span class="dfile">src/Musa.Demo/Datos/PedidosEnMemoria.cs</span><span class="hunk">@@ -1,13 +1,25 @@</span><span class="ctx"> // Datos/PedidosEnMemoria.cs · el adaptador de IRepositorioPedidos. El demo NUNCA escribe en la base Musa.</span><span class="add">+using System.Collections.Concurrent; // ConcurrentDictionary</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="ctx"> </span><span class="ctx"> public sealed class PedidosEnMemoria : IRepositorioPedidos</span><span class="ctx"> {</span><span class="add">+    // ConcurrentDictionary: un diccionario que varios hilos pueden leer y escribir a la vez sin corromperse.</span><span class="add">+    private readonly ConcurrentDictionary&lt;int, Pedido&gt; _pedidos = new();</span><span class="ctx">     private int _ultimoId = 100; // Musa ya tiene 100 pedidos: seguimos desde el 101</span><span class="ctx"> </span><span class="ctx">     // Interlocked.Increment suma 1 y devuelve el nuevo valor en UNA operación atómica:</span><span class="ctx">     // dos hilos a la vez nunca reciben el mismo número. (_ultimoId++ son tres pasos: leer, sumar, escribir.)</span><span class="ctx">     public int SiguienteId() =&gt; Interlocked.Increment(ref _ultimoId);</span><span class="add">+</span><span class="add">+    public Task GuardarAsync(Pedido pedido, CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        _pedidos[pedido.PedidoId] = pedido; // el indexador agrega o reemplaza: guardar dos veces no duplica</span><span class="add">+        return Task.CompletedTask; // la firma es asíncrona, el trabajo no: una tarea que ya terminó</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // GetValueOrDefault: el pedido, o null si no existe (sin lanzar KeyNotFoundException).</span><span class="add">+    public Pedido? Obtener(int pedidoId) =&gt; _pedidos.GetValueOrDefault(pedidoId);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var oleo = new Producto(1, &quot;PINT-001&quot;, &quot;Óleo Atardecer en los Andes&quot;, 1, 2299.99m, 399);
+IRepositorioPedidos repo = new PedidosEnMemoria();
+var pedido = new Pedido(repo.SiguienteId(), clienteId: 2, sucursalId: 1, empleadoId: 1, DateTime.Now);
+pedido.AgregarLinea(oleo, 1);
+await repo.GuardarAsync(pedido, ct);
+var leido = repo.Obtener(pedido.PedidoId);
+Ui.Info($&quot;Guardado #{pedido.PedidoId}; leído #{leido?.PedidoId} por {Ui.Dinero(leido?.Total ?? 0)}&quot;);
+Ui.Info($&quot;¿Es el mismo objeto? {ReferenceEquals(pedido, leido)} (en memoria se guarda la referencia)&quot;);
+Ui.Info($&quot;Obtener(999) → {(repo.Obtener(999) is null ? &quot;null: no existe&quot; : &quot;?&quot;)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Guardado #101; leído #101 por $2,299.99
+   ¿Es el mismo objeto? True (en memoria se guarda la referencia)
+   Obtener(999) → null: no existe</pre></div><h3>Por qué así</h3><ul><li><code>ConcurrentDictionary</code>: varios hilos pueden guardar a la vez sin corromperlo. Un <code>Dictionary</code> común no lo garantiza.</li><li><code>GuardarAsync</code> devuelve <code>Task.CompletedTask</code>: la <b>firma</b> es asíncrona porque mañana será una base; el trabajo de hoy, no.</li><li><code>Pedido?</code> en <code>Obtener</code>: el signo de pregunta obliga a quien llama a pensar en el «no existe».</li><li>En memoria se guarda la <b>referencia</b>: el pedido leído es el mismo objeto. Con una base sería una copia: por eso nadie debe depender de eso.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/Contratos.cs
+ M src/Musa.Demo/Datos/PedidosEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: GuardarAsync y Obtener en el repositorio de pedidos&quot;</b></pre><p class='commit'>Commit de referencia: 330f1e8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">La rotación</div><h2>Todos(), el repositorio completo</h2></div></div>
+<p class="analogia">Una molécula que rota muestra todas sus caras en orden. Todos() recorre los pedidos guardados, siempre ordenados por id.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/Contratos.cs</b>
+
+<b>$ # edita src/Musa.Demo/Datos/PedidosEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/Contratos.cs        | 1 +
+ src/Musa.Demo/Datos/PedidosEnMemoria.cs | 3 +++
+ 2 files changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="hunk">@@ -34,4 +34,5 @@ public interface IRepositorioPedidos</span><span class="ctx">     Task GuardarAsync(Pedido pedido, CancellationToken ct = default);</span><span class="ctx">     // Pedido? : puede no existir. Quien llama está obligado (por Nullable) a revisar el null.</span><span class="ctx">     Pedido? Obtener(int pedidoId);</span><span class="add">+    IReadOnlyList&lt;Pedido&gt; Todos();</span><span class="ctx"> }</span><span class="dfile">src/Musa.Demo/Datos/PedidosEnMemoria.cs</span><span class="hunk">@@ -22,4 +22,7 @@ public sealed class PedidosEnMemoria : IRepositorioPedidos</span><span class="ctx"> </span><span class="ctx">     // GetValueOrDefault: el pedido, o null si no existe (sin lanzar KeyNotFoundException).</span><span class="ctx">     public Pedido? Obtener(int pedidoId) =&gt; _pedidos.GetValueOrDefault(pedidoId);</span><span class="add">+</span><span class="add">+    // El diccionario no tiene orden: se ordena por id y ToList() entrega una COPIA (cambios futuros no la afectan).</span><span class="add">+    public IReadOnlyList&lt;Pedido&gt; Todos() =&gt; _pedidos.Values.OrderBy(p =&gt; p.PedidoId).ToList();</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IRepositorioPedidos repo = new PedidosEnMemoria();
+var ids = new[] { repo.SiguienteId(), repo.SiguienteId(), repo.SiguienteId() };
+foreach (var id in Enumerable.Reverse(ids)) // se guardan al revés…
+    await repo.GuardarAsync(new Pedido(id, 2, 1, 1, DateTime.Now), ct);
+Ui.Info($&quot;Todos() → {string.Join(&quot;, &quot;, repo.Todos().Select(p =&gt; p.PedidoId))}  (…y salen en orden)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Todos() → 101, 102, 103  (…y salen en orden)</pre></div><h3>Por qué así</h3><ul><li><code>IRepositorioPedidos</code> queda completo: <code>SiguienteId</code>, <code>GuardarAsync</code>, <code>Obtener</code> y <code>Todos</code>.</li><li><code>ToList()</code> hace una <b>copia</b>: si mañana se guarda otro pedido, la lista que ya entregaste no cambia bajo los pies de nadie.</li><li><code>Todos()</code> es síncrono a propósito en el original. Si el repositorio pasa a una base, cambiará; los puertos también evolucionan.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/Contratos.cs
+ M src/Musa.Demo/Datos/PedidosEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Todos(), el repositorio completo&quot;</b></pre><p class='commit'>Commit de referencia: 5faf69d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Las fuerzas de van der Waals</div><h2>registrar ILectorCatalogo en la raíz de composición</h2></div></div>
+<p class="analogia">Las moléculas se atraen débilmente, sin enlace: se acercan y se separan sin cambiar. Registrar un adaptador en el contenedor es una unión así: se cambia una línea y nadie más se entera.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -5,6 +5,7 @@</span><span class="ctx"> using System.Text;                              // Encoding</span><span class="ctx"> using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)</span><span class="ctx"> using Musa.Demo;                                // Ui</span><span class="add">+using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores</span><span class="ctx"> using Musa.Demo.Escenas;                        // IEscena</span><span class="ctx"> </span><span class="ctx"> // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.</span><span class="hunk">@@ -13,6 +14,11 @@ Console.OutputEncoding = Encoding.UTF8;</span><span class="ctx"> // ── 1. Registrar ─────────────────────────────────────────────────────────────────────</span><span class="ctx"> var servicios = new ServiceCollection();</span><span class="ctx"> </span><span class="add">+// Los PUERTOS se registran con su adaptador: quien pida ILectorCatalogo recibe un CatalogoEnMemoria.</span><span class="add">+// Singleton: uno solo para toda la app (no guarda nada por petición). La fábrica _ =&gt; new …() elige</span><span class="add">+// el constructor sin parámetros; sin ella, el contenedor tendría que decidir qué hacer con TimeSpan.</span><span class="add">+servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());</span><span class="add">+</span><span class="ctx"> // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la</span><span class="ctx"> // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).</span><span class="ctx"> //   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla B</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Ui.Info($&quot;El contenedor entregó: {catalogo.GetType().Name}&quot;);
+Ui.Info(catalogo.Origen);
+Ui.Info($&quot;Productos: {(await catalogo.ProductosAsync(ct)).Count}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   El contenedor entregó: CatalogoEnMemoria
+   memoria (filas reales de Musa, latencia simulada 150 ms)
+   Productos: 12</pre></div><h3>Por qué así</h3><ul><li>La <b>raíz de composición</b> (Program) es el único lugar que nombra <code>CatalogoEnMemoria</code>. Todo lo demás dice <code>ILectorCatalogo</code>.</li><li>El laboratorio cambia de plantilla: ahora <b>pide</b> el catálogo en su constructor (<code>Laboratorio(ILectorCatalogo catalogo)</code>) y el contenedor se lo da. Ya no hay <code>new</code> en la escena.</li><li><code>AddSingleton</code>: una sola instancia para toda la app. El catálogo no guarda nada por petición, así que compartirlo es seguro.</li><li>La fábrica <code>_ =&gt; new CatalogoEnMemoria()</code> deja claro qué constructor se usa. Sin ella, el contenedor buscaría el que pueda satisfacer, y <code>TimeSpan</code> no está registrado.</li></ul><div class='ojo'><b>Ojo:</b> Si una escena pide algo que nadie registró, <code>ValidateOnBuild</code> (parte 1) detiene la app <b>al arrancar</b>. Lo verás en el experimento 3.</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar ILectorCatalogo en la raíz de composición&quot;</b></pre><p class='commit'>Commit de referencia: 375558d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">El puente de hidrógeno</div><h2>registrar IRepositorioPedidos como Singleton</h2></div></div>
+<p class="analogia">Un puente de hidrógeno es más fuerte que van der Waals: mantiene unidas las moléculas del agua. El repositorio es Singleton porque debe mantener los pedidos entre escenas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -19,6 +19,9 @@ var servicios = new ServiceCollection();</span><span class="ctx"> // el constructor sin parámetros; sin ella, el contenedor tendría que decidir qué hacer con TimeSpan.</span><span class="ctx"> servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());</span><span class="ctx"> </span><span class="add">+// Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).</span><span class="add">+servicios.AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;();</span><span class="add">+</span><span class="ctx"> // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la</span><span class="ctx"> // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).</span><span class="ctx"> //   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla C</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var productos = await catalogo.ProductosAsync(ct);
+var pedido = new Pedido(pedidos.SiguienteId(), clienteId: 94, sucursalId: 1, empleadoId: 1, DateTime.Now);
+pedido.AgregarLinea(productos.First(p =&gt; p.ProductoId == 22), 2); // dos blocs de acuarela
+await pedidos.GuardarAsync(pedido, ct);
+Ui.Info($&quot;Pedido #{pedido.PedidoId} guardado: {pedido.Lineas.Count} línea, total {Ui.Dinero(pedido.Total)}&quot;);
+Ui.Info($&quot;Pedidos en el repositorio: {pedidos.Todos().Count}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Pedido #101 guardado: 1 línea, total $45.98
+   Pedidos en el repositorio: 1</pre></div><h3>Por qué así</h3><ul><li><code>AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;()</code>: la forma corta, porque <code>PedidosEnMemoria</code> tiene un solo constructor sin parámetros.</li><li>Si fuera <b>Scoped</b>, cada escena tendría su propio repositorio vacío: el pedido de la escena 8 no existiría en la 9.</li><li>El laboratorio ya usa los dos puertos juntos: lee productos de uno y guarda el pedido en el otro, sin conocer ninguna clase concreta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar IRepositorioPedidos como Singleton&quot;</b></pre><p class='commit'>Commit de referencia: 96cd584. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La espectroscopía</div><h2>al arrancar, Musa dice de dónde lee su catálogo</h2></div></div>
+<p class="analogia">Cada molécula absorbe luz a su manera y por eso se puede identificar sin abrirla. Al arrancar, Musa dice de dónde lee su catálogo: la firma del adaptador.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -42,7 +42,10 @@ await using var proveedor = servicios.BuildServiceProvider(</span><span class="ctx"> using var cancelar = new CancellationTokenSource();</span><span class="ctx"> Console.CancelKeyPress += (_, e) =&gt; { e.Cancel = true; cancelar.Cancel(); };</span><span class="ctx"> </span><span class="add">+// Se pide al contenedor como cualquier consumidor: Program no sabe (ni le importa) qué adaptador llegó.</span><span class="add">+var catalogo = proveedor.GetRequiredService&lt;ILectorCatalogo&gt;();</span><span class="ctx"> Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);</span><span class="add">+Ui.Info($&quot;Catálogo: {catalogo.Origen}&quot;);</span><span class="ctx"> </span><span class="ctx"> // ── 3. Correr ────────────────────────────────────────────────────────────────────────</span><span class="ctx"> // &quot;args&quot; existe sin declararlo: son los argumentos que van después de &quot;--&quot; en dotnet run.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ Musa · tienda online de arte · demo de código mantenible y evolutivo ═══
+   Catálogo: memoria (filas reales de Musa, latencia simulada 150 ms)
+   ✗ No existe la escena 1.</pre></div><h3>Por qué así</h3><ul><li><code>GetRequiredService&lt;ILectorCatalogo&gt;()</code>: pedir al contenedor directamente. Se hace solo en la raíz de composición; en el resto del código, el constructor.</li><li><code>Origen</code> sirve para la demo: el cliente ve en pantalla si está mirando datos en memoria o su base real.</li><li><code>GetRequiredService</code> lanza si no hay registro; <code>GetService</code> devolvería null. En el arranque se prefiere fallar fuerte.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: al arrancar, Musa dice de dónde lee su catálogo&quot;</b></pre><p class='commit'>Commit de referencia: f235ee4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Un reactivo nuevo</div><h2>el paquete Microsoft.Data.SqlClient</h2></div></div>
+<p class="analogia">Para la siguiente reacción hace falta un reactivo que no estaba en el laboratorio. Para hablar con SQL Server, el paquete Microsoft.Data.SqlClient.</p>
+<h3>Teclea</h3><pre class="term"><b>$ dotnet add src/Musa.Demo package Microsoft.Data.SqlClient --version 6.1.8</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Musa.Demo.csproj | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Musa.Demo.csproj</span><span class="hunk">@@ -15,6 +15,7 @@</span><span class="ctx"> </span><span class="ctx">   &lt;ItemGroup&gt;</span><span class="ctx">     &lt;PackageReference Include=&quot;Microsoft.Extensions.DependencyInjection&quot; Version=&quot;10.0.0&quot; /&gt;</span><span class="add">+    &lt;PackageReference Include=&quot;Microsoft.Data.SqlClient&quot; Version=&quot;6.1.8&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="ctx"> &lt;/Project&gt;</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Se ha restaurado ~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj (en 71 ms).
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li><code>dotnet add package</code> escribe el <code>&lt;PackageReference&gt;</code> en el .csproj y descarga el paquete. La versión fija (<code>6.1.8</code>) hace que todos compilen lo mismo.</li><li><b>Microsoft.Data.SqlClient</b> es el cliente actual de SQL Server; <code>System.Data.SqlClient</code> es el viejo y ya no evoluciona.</li><li>Un commit solo para el paquete: si mañana algo falla al restaurar, se sabe exactamente qué lo trajo.</li></ul><div class='ojo'><b>Ojo:</b> Si <code>dotnet add package</code> no encuentra la red, escribe la línea a mano en el .csproj (está en «El cambio») y corre <code>dotnet restore</code> cuando haya conexión.</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Musa.Demo.csproj
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;build: el paquete Microsoft.Data.SqlClient&quot;</b></pre><p class='commit'>Commit de referencia: 7c4082d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La aproximación de Born-Oppenheimer</div><h2>CatalogoSqlServer nace con los países y su lector genérico</h2></div></div>
+<p class="analogia">Los núcleos son pesados y lentos; los electrones, ligeros y rápidos. Por eso se fija primero el núcleo y después se resuelve la nube. El puerto es el núcleo, fijo desde el paso 9; el adaptador SQL es la nube que se resuelve encima.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Datos/CatalogoSqlServer.cs</b>
+
+<b>$ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot;   # tu cadena, con tu contraseña</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoSqlServer.cs | 37 ++++++++++++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoSqlServer.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,37 @@</span><span class="add">+// Datos/CatalogoSqlServer.cs · OTRO adaptador del mismo puerto: lee la base Musa real.</span><span class="add">+using Microsoft.Data.SqlClient; // SqlConnection, SqlCommand, SqlDataReader (llega con el paquete NuGet)</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Datos;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// La misma membrana (ILectorCatalogo), pero leyendo la base Musa real.</span><span class="add">+/// Solo SELECT: el demo nunca inserta, actualiza ni borra.</span><span class="add">+/// Se activa con la variable de entorno MUSA_CONN.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+// Todavía no dice &quot;: ILectorCatalogo&quot;: no podría cumplirlo hasta tener los 7 catálogos (paso 19).</span><span class="add">+public sealed class CatalogoSqlServer(string cadenaConexion)</span><span class="add">+{</span><span class="add">+    public string Origen =&gt; &quot;SQL Server (base Musa, solo lectura)&quot;;</span><span class="add">+</span><span class="add">+    // Cada catálogo = una consulta + cómo convertir una fila en un record. r.GetInt32(0): la columna 0 como int.</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default) =&gt; Leer(</span><span class="add">+        &quot;SELECT PaisID, CodigoPais, NombrePais, Continente FROM Paises&quot;,</span><span class="add">+        r =&gt; new Pais(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetString(3)), ct);</span><span class="add">+</span><span class="add">+    // Func&lt;SqlDataReader, T&gt; mapear: una FUNCIÓN como parámetro. Quien llama dice cómo se arma cada fila.</span><span class="add">+    private async Task&lt;IReadOnlyList&lt;T&gt;&gt; Leer&lt;T&gt;(string sql, Func&lt;SqlDataReader, T&gt; mapear, CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        // await using: al salir del método se cierra la conexión, aunque haya una excepción.</span><span class="add">+        // Abrir y cerrar en cada lectura es barato: SqlClient reutiliza conexiones (pool).</span><span class="add">+        await using var conexion = new SqlConnection(cadenaConexion);</span><span class="add">+        await conexion.OpenAsync(ct);</span><span class="add">+        await using var comando = new SqlCommand(sql, conexion);</span><span class="add">+        await using var lector = await comando.ExecuteReaderAsync(ct);</span><span class="add">+</span><span class="add">+        var filas = new List&lt;T&gt;();</span><span class="add">+        while (await lector.ReadAsync(ct)) // ReadAsync avanza a la fila siguiente; false cuando no hay más</span><span class="add">+            filas.Add(mapear(lector));</span><span class="add">+        return filas;</span><span class="add">+    }</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var sql = new CatalogoSqlServer(Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;)!);
+Ui.Info(sql.Origen);
+foreach (var p in await sql.PaisesAsync(ct)) Ui.Info($&quot;{p.PaisId,2} · {p.CodigoPais} · {p.NombrePais,-15} {p.Continente}&quot;);</span></pre><pre class="term"><b>$ MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot; dotnet run --project src/Musa.Demo -- --escena 99</b>
+   SQL Server (base Musa, solo lectura)
+    1 · AR · Argentina       América del Sur
+    2 · CL · Chile           América del Sur
+    3 · PE · Perú            América del Sur
+    4 · CO · Colombia        América del Sur
+    5 · MX · México          América del Norte
+    6 · BR · Brasil          América del Sur
+    7 · UY · Uruguay         América del Sur
+    8 · PY · Paraguay        América del Sur
+    9 · BO · Bolivia         América del Sur
+   10 · EC · Ecuador         América del Sur
+   11 · VE · Venezuela       América del Sur
+   12 · PA · Panamá          América Central</pre></div><h3>Por qué así</h3><ul><li>El puerto no cambió ni una línea: el adaptador nuevo se adapta a él, no al revés. Eso es <b>inversión de dependencias</b>.</li><li><code>Func&lt;SqlDataReader, T&gt; mapear</code>: una <b>función como parámetro</b>. <code>Leer</code> sabe abrir, consultar y recorrer; cada catálogo solo dice cómo se arma su record.</li><li><code>await using</code>: la conexión, el comando y el lector se cierran al salir, aunque algo falle. Abrir y cerrar es barato porque SqlClient reutiliza conexiones (pool).</li><li>La clase todavía <b>no</b> dice <code>: ILectorCatalogo</code>: no podría cumplirlo con un solo catálogo. El laboratorio la usa directo.</li></ul><div class='ojo'><b>Ojo:</b> El laboratorio necesita la base Musa corriendo. Si no la tienes, sáltate la prueba: el paso compila igual, y la parte de memoria nunca dependió de SQL Server.</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Datos/CatalogoSqlServer.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: CatalogoSqlServer nace con los países y su lector genérico&quot;</b></pre><p class='commit'>Commit de referencia: b74fbf2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Las colisiones</div><h2>sucursales, empleados, tipos y clientes desde SQL Server</h2></div></div>
+<p class="analogia">Las moléculas chocan y en cada choque se transfiere energía. Cada SELECT es un choque con la base: va, toca las filas y vuelve con datos, sin cambiar nada.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/CatalogoSqlServer.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoSqlServer.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoSqlServer.cs</span><span class="hunk">@@ -19,6 +19,23 @@ public sealed class CatalogoSqlServer(string cadenaConexion)</span><span class="ctx">         &quot;SELECT PaisID, CodigoPais, NombrePais, Continente FROM Paises&quot;,</span><span class="ctx">         r =&gt; new Pais(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetString(3)), ct);</span><span class="ctx"> </span><span class="add">+    // WHERE Activo = 1: lo dado de baja en la base no aparece en el demo.</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default) =&gt; Leer(</span><span class="add">+        &quot;SELECT SucursalID, NombreSucursal, Ciudad, PaisID FROM Sucursales WHERE Activo = 1&quot;,</span><span class="add">+        r =&gt; new Sucursal(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3)), ct);</span><span class="add">+</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default) =&gt; Leer(</span><span class="add">+        &quot;SELECT EmpleadoID, Nombre, Apellido, SucursalID, Cargo FROM Empleados WHERE Activo = 1&quot;,</span><span class="add">+        r =&gt; new Empleado(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetString(4)), ct);</span><span class="add">+</span><span class="add">+    public Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default) =&gt; Leer(</span><span class="add">+        &quot;SELECT TipoClienteID, NombreTipo FROM TiposCliente&quot;,</span><span class="add">+        r =&gt; new TipoCliente(r.GetInt32(0), r.GetString(1)), ct);</span><span class="add">+</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default) =&gt; Leer(</span><span class="add">+        &quot;SELECT ClienteID, Nombre, Apellido, PaisID, TipoClienteID FROM Clientes WHERE Activo = 1&quot;,</span><span class="add">+        r =&gt; new Cliente(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetInt32(4)), ct);</span><span class="add">+</span><span class="ctx">     // Func&lt;SqlDataReader, T&gt; mapear: una FUNCIÓN como parámetro. Quien llama dice cómo se arma cada fila.</span><span class="ctx">     private async Task&lt;IReadOnlyList&lt;T&gt;&gt; Leer&lt;T&gt;(string sql, Func&lt;SqlDataReader, T&gt; mapear, CancellationToken ct)</span><span class="ctx">     {</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var sql = new CatalogoSqlServer(Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;)!);
+Ui.Info($&quot;Sucursales activas: {(await sql.SucursalesAsync(ct)).Count}&quot;);
+Ui.Info($&quot;Empleados activos: {(await sql.EmpleadosAsync(ct)).Count}&quot;);
+Ui.Info($&quot;Tipos de cliente: {string.Join(&quot;, &quot;, (await sql.TiposClienteAsync(ct)).Select(t =&gt; t.NombreTipo))}&quot;);
+var clientes = await sql.ClientesAsync(ct);
+Ui.Info($&quot;Clientes activos: {clientes.Count}; el 94 es {clientes.First(c =&gt; c.ClienteId == 94).NombreCompleto}&quot;);</span></pre><pre class="term"><b>$ MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot; dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Sucursales activas: 20
+   Empleados activos: 40
+   Tipos de cliente: Regular, Premium, Corporativo, VIP
+   Clientes activos: 100; el 94 es Valentina Castro</pre></div><h3>Por qué así</h3><ul><li><code>WHERE Activo = 1</code>: la base tiene bajas lógicas. El adaptador traduce esa regla de la base a «lo que el dominio ve».</li><li>Cada método es una consulta y un mapeo; el resto lo hace <code>Leer</code>. Agregar un catálogo es copiar la forma, no reescribir la conexión.</li><li>Compara con memoria: allí hay 5 clientes, aquí todos los activos de la base.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CatalogoSqlServer.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: sucursales, empleados, tipos y clientes desde SQL Server&quot;</b></pre><p class='commit'>Commit de referencia: 1996760. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La molécula se cierra</div><h2>categorías y productos; CatalogoSqlServer cumple el puerto</h2></div></div>
+<p class="analogia">Cuando todos los electrones de valencia encuentran pareja, la molécula queda estable. Con categorías y productos, el adaptador SQL cumple el puerto completo y por fin puede decir «: ILectorCatalogo».</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/CatalogoSqlServer.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoSqlServer.cs | 14 ++++++++++++--
+ 1 file changed, 12 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoSqlServer.cs</span><span class="hunk">@@ -9,8 +9,8 @@ namespace Musa.Demo.Datos;</span><span class="ctx"> /// Solo SELECT: el demo nunca inserta, actualiza ni borra.</span><span class="ctx"> /// Se activa con la variable de entorno MUSA_CONN.</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="del">-// Todavía no dice &quot;: ILectorCatalogo&quot;: no podría cumplirlo hasta tener los 7 catálogos (paso 19).</span><span class="del">-public sealed class CatalogoSqlServer(string cadenaConexion)</span><span class="add">+// Ahora tiene los 7 catálogos y el Origen: ya puede prometer el puerto completo.</span><span class="add">+public sealed class CatalogoSqlServer(string cadenaConexion) : ILectorCatalogo</span><span class="ctx"> {</span><span class="ctx">     public string Origen =&gt; &quot;SQL Server (base Musa, solo lectura)&quot;;</span><span class="ctx"> </span><span class="hunk">@@ -36,6 +36,16 @@ public sealed class CatalogoSqlServer(string cadenaConexion)</span><span class="ctx">         &quot;SELECT ClienteID, Nombre, Apellido, PaisID, TipoClienteID FROM Clientes WHERE Activo = 1&quot;,</span><span class="ctx">         r =&gt; new Cliente(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetInt32(4)), ct);</span><span class="ctx"> </span><span class="add">+    // Las categorías 9–11 llamadas &#x27;string&#x27; son basura de Swagger: se filtran aquí.</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default) =&gt; Leer(</span><span class="add">+        &quot;SELECT CategoriaID, NombreCategoria FROM Categorias WHERE NombreCategoria &lt;&gt; N&#x27;string&#x27;&quot;,</span><span class="add">+        r =&gt; new Categoria(r.GetInt32(0), r.GetString(1)), ct);</span><span class="add">+</span><span class="add">+    // GetDecimal: el Precio de la base es DECIMAL; en C# llega como decimal, sin perder centavos.</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Producto&gt;&gt; ProductosAsync(CancellationToken ct = default) =&gt; Leer(</span><span class="add">+        &quot;SELECT ProductoID, CodigoProducto, NombreProducto, CategoriaID, Precio, Stock FROM Productos WHERE Activo = 1&quot;,</span><span class="add">+        r =&gt; new Producto(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetDecimal(4), r.GetInt32(5)), ct);</span><span class="add">+</span><span class="ctx">     // Func&lt;SqlDataReader, T&gt; mapear: una FUNCIÓN como parámetro. Quien llama dice cómo se arma cada fila.</span><span class="ctx">     private async Task&lt;IReadOnlyList&lt;T&gt;&gt; Leer&lt;T&gt;(string sql, Func&lt;SqlDataReader, T&gt; mapear, CancellationToken ct)</span><span class="ctx">     {</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorCatalogo[] isomeros = [new CatalogoEnMemoria(TimeSpan.Zero), new CatalogoSqlServer(Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;)!)];
+foreach (var catalogo in isomeros)
+{
+    Ui.Paso(catalogo.Origen);
+    foreach (var (nombre, cuantos) in new[]
+    {
+        (&quot;Países&quot;, (await catalogo.PaisesAsync(ct)).Count), (&quot;Sucursales&quot;, (await catalogo.SucursalesAsync(ct)).Count),
+        (&quot;Empleados&quot;, (await catalogo.EmpleadosAsync(ct)).Count), (&quot;Tipos de cliente&quot;, (await catalogo.TiposClienteAsync(ct)).Count),
+        (&quot;Clientes&quot;, (await catalogo.ClientesAsync(ct)).Count), (&quot;Categorías&quot;, (await catalogo.CategoriasAsync(ct)).Count),
+        (&quot;Productos&quot;, (await catalogo.ProductosAsync(ct)).Count),
+    })
+        Ui.Info($&quot;{nombre,-17} {cuantos,3}&quot;);
+}</span></pre><pre class="term"><b>$ MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot; dotnet run --project src/Musa.Demo -- --escena 99</b>
+▸ memoria (filas reales de Musa, latencia simulada 0 ms)
+   Países              2
+   Sucursales          5
+   Empleados           5
+   Tipos de cliente    4
+   Clientes            5
+   Categorías          8
+   Productos          12
+
+▸ SQL Server (base Musa, solo lectura)
+   Países             12
+   Sucursales         20
+   Empleados          40
+   Tipos de cliente    4
+   Clientes          100
+   Categorías          8
+   Productos          39</pre></div><h3>Por qué así</h3><ul><li><code>: ILectorCatalogo</code> recién ahora: el compilador verifica que estén los 8 miembros. Si te faltara uno, el error diría cuál (experimento 1).</li><li><code>WHERE NombreCategoria &lt;&gt; N'string'</code>: la basura de la base se filtra <b>en el borde</b>, para que nunca llegue al dominio. Es una capa anticorrupción pequeña.</li><li>El laboratorio pone los dos adaptadores en un arreglo de <code>ILectorCatalogo</code> y los recorre igual: <b>misma fórmula, distinta estructura</b>. En química eso se llama isomería.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CatalogoSqlServer.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: categorías y productos; CatalogoSqlServer cumple el puerto&quot;</b></pre><p class='commit'>Commit de referencia: d9f94d5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La isomería</div><h2>MUSA_CONN elige el adaptador en la raíz de composición</h2></div></div>
+<p class="analogia">Dos isómeros tienen la misma fórmula y distinta estructura: el etanol y el éter dimetílico. MUSA_CONN elige el isómero: misma fórmula (el puerto), distinta estructura (memoria o SQL Server). Nadie más se entera.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -14,10 +14,14 @@ Console.OutputEncoding = Encoding.UTF8;</span><span class="ctx"> // ── 1. Registrar ─────────────────────────────────────────────────────────────────────</span><span class="ctx"> var servicios = new ServiceCollection();</span><span class="ctx"> </span><span class="del">-// Los PUERTOS se registran con su adaptador: quien pida ILectorCatalogo recibe un CatalogoEnMemoria.</span><span class="del">-// Singleton: uno solo para toda la app (no guarda nada por petición). La fábrica _ =&gt; new …() elige</span><span class="del">-// el constructor sin parámetros; sin ella, el contenedor tendría que decidir qué hacer con TimeSpan.</span><span class="del">-servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());</span><span class="add">+// Los PUERTOS se registran con su adaptador. MUSA_CONN elige cuál: sin ella, memoria; con ella, SQL Server.</span><span class="add">+// Es el ÚNICO if del proyecto que sabe que existen dos catálogos: nadie más se entera.</span><span class="add">+// Singleton: uno solo para toda la app. La fábrica _ =&gt; new …() deja claro qué constructor se usa.</span><span class="add">+var conexion = Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;);</span><span class="add">+if (string.IsNullOrWhiteSpace(conexion))</span><span class="add">+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());</span><span class="add">+else</span><span class="add">+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoSqlServer(conexion));</span><span class="ctx"> </span><span class="ctx"> // Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).</span><span class="ctx"> servicios.AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;();</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ Musa · tienda online de arte · demo de código mantenible y evolutivo ═══
+   Catálogo: memoria (filas reales de Musa, latencia simulada 150 ms)
+   ✗ No existe la escena 1.
+
+<b>$ MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot; dotnet run --project src/Musa.Demo -- --escena 1</b>
+══ Musa · tienda online de arte · demo de código mantenible y evolutivo ═══
+   Catálogo: SQL Server (base Musa, solo lectura)
+   ✗ No existe la escena 1.</pre></div><h3>Por qué así</h3><ul><li>Un solo <code>if</code> en todo el proyecto sabe que hay dos catálogos, y vive en la raíz de composición. Las escenas, los casos de uso y el laboratorio no cambian.</li><li><code>string.IsNullOrWhiteSpace</code>: una variable vacía o con espacios cuenta como «no definida».</li><li>Con esto la rama queda igual a <code>feature/02-puertos-y-adaptadores</code> de MusaEvolutivo (sin contar comentarios), y la salida es la misma.</li><li>Para cambiar de base a otra API mañana: un adaptador nuevo y una línea aquí. Eso es lo que compra un puerto.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: MUSA_CONN elige el adaptador en la raíz de composición&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/04-puertos-y-adaptadores</b></pre><p class='commit'>Commit de referencia: 2661f41. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>5 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Prometer el puerto y no cumplirlo</h3><pre class='diff'><span class='add'>namespace Musa.Demo.Datos;
+
+// Dice ser un ILectorCatalogo… pero solo trae el Origen.
+public sealed class CatalogoApi : ILectorCatalogo
+{
+    public string Origen =&gt; &quot;una API que todavía no existe&quot;;
+}
+</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS0535: &#x27;CatalogoApi&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.CategoriasAsync(CancellationToken)&#x27;
+error CS0535: &#x27;CatalogoApi&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.ClientesAsync(CancellationToken)&#x27;
+error CS0535: &#x27;CatalogoApi&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.EmpleadosAsync(CancellationToken)&#x27;
+error CS0535: &#x27;CatalogoApi&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.PaisesAsync(CancellationToken)&#x27;
+error CS0535: &#x27;CatalogoApi&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.ProductosAsync(CancellationToken)&#x27;
+error CS0535: &#x27;CatalogoApi&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.SucursalesAsync(CancellationToken)&#x27;
+error CS0535: &#x27;CatalogoApi&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.TiposClienteAsync(CancellationToken)&#x27;</pre><p><code>: ILectorCatalogo</code> es una promesa que el compilador cobra completa: <b>CS0535</b> por cada miembro que falta. Por eso el adaptador SQL esperó hasta el paso 19 para declararla.</p></div><div class='evita'><h3>Experimento 2 · Modificar el catálogo por la ventana</h3><pre class='diff'><span class='add'>var paises = await new CatalogoEnMemoria(TimeSpan.Zero).PaisesAsync(ct);
+paises[0] = new Pais(9, &quot;XX&quot;, &quot;Inventado&quot;, &quot;Ninguno&quot;);</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS0200: No se puede asignar a la propiedad o el indizador &#x27;IReadOnlyList&lt;Pais&gt;.this[int]&#x27; porque es de solo lectura</pre><p><code>IReadOnlyList</code> no tiene <code>set</code> en su indexador: <b>CS0200</b>. Desde el puerto, el catálogo solo se lee.</p></div><div class='evita'><h3>Experimento 3 · …y por la puerta de atrás</h3><pre class='diff'><span class='add'>var paises = await new CatalogoEnMemoria(TimeSpan.Zero).PaisesAsync(ct);
+((Pais[])paises)[0] = new Pais(9, &quot;XX&quot;, &quot;Inventado&quot;, &quot;Ninguno&quot;); // cast al tipo real
+Ui.Info($&quot;Otra instancia lee ahora: {(await new CatalogoEnMemoria(TimeSpan.Zero).PaisesAsync(ct))[0].NombrePais}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Otra instancia lee ahora: Inventado</pre><p>Compila y <b>funciona</b>: el adaptador entrega su arreglo <code>static</code>, y un cast lo vuelve escribible para todas las instancias. <code>IReadOnlyList</code> es una vista, no una garantía. Si eso importara, el adaptador devolvería una copia (<code>filas.ToArray()</code>) o un <code>ReadOnlyCollection</code>. En el demo se acepta: nadie castea los puertos.</p></div><div class='evita'><h3>Experimento 4 · Pedir algo que nadie registró</h3><pre class='diff'><span class='add'>public sealed class Laboratorio(CatalogoSqlServer sql) : IEscena   // pide la CLASE, no el puerto</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+Unhandled exception. System.AggregateException: Some services are not able to be constructed …
+Unable to resolve service for type &#x27;Musa.Demo.Datos.CatalogoSqlServer&#x27; while attempting to activate &#x27;Musa.Demo.Escenas.Laboratorio&#x27;</pre><p>Compila, pero el contenedor no sabe construir <code>CatalogoSqlServer</code> (solo registra el puerto). Con <code>ValidateOnBuild</code> la app falla <b>al arrancar</b>, antes de mostrar nada, y dice exactamente qué falta. Pide el puerto, no la clase.</p></div><div class='evita'><h3>Experimento 5 · Cancelar una lectura lenta</h3><pre class='diff'><span class='add'>using var apuro = CancellationTokenSource.CreateLinkedTokenSource(ct);
+apuro.CancelAfter(TimeSpan.FromMilliseconds(100));
+var lento = new CatalogoEnMemoria(TimeSpan.FromSeconds(5));
+try { await lento.PaisesAsync(apuro.Token); }
+catch (OperationCanceledException) { Ui.Mal(&quot;La lectura se canceló a los 100 ms, sin esperar los 5 s.&quot;); }</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ La lectura se canceló a los 100 ms, sin esperar los 5 s.</pre><p>El token viaja del que llama hasta <code>Task.Delay</code> (o hasta <code>OpenAsync</code> en SQL Server). Cancelar no mata un hilo: le avisa a la espera que deje de esperar.</p></div><h3>Puerto, adaptador y raíz de composición</h3><table>
+<tr><th></th><th>Qué es</th><th>En Musa</th></tr>
+<tr><td><b>Puerto</b></td><td>Interfaz escrita en el idioma de quien la usa.</td><td><code>ILectorCatalogo</code>, <code>IRepositorioPedidos</code></td></tr>
+<tr><td><b>Adaptador</b></td><td>Clase que cumple el puerto hablando con algo concreto.</td><td><code>CatalogoEnMemoria</code>, <code>CatalogoSqlServer</code>, <code>PedidosEnMemoria</code></td></tr>
+<tr><td><b>Raíz de composición</b></td><td>El único lugar que une puertos con adaptadores.</td><td><code>Program.cs</code> y <code>MUSA_CONN</code></td></tr></table></section><section class='sec'><h2>La molécula: dos puertos, tres adaptadores</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/02-puertos-y-adaptadores</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Datos/Contratos.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Datos/Contratos.cs · los PUERTOS: lo que Musa le pide al mundo de afuera, sin saber quién le responde.
+// Un puerto es una interfaz. Un ADAPTADOR es una clase que la cumple: en memoria, SQL Server, mañana una API.
+using Musa.Demo.Dominio; // los puertos hablan en el idioma del dominio: Pais, Producto, Pedido…
+
+namespace Musa.Demo.Datos;
+
+// Segregación de interfaces: quien solo LEE el catálogo (reportes, cotizador) no ve
+// métodos para guardar pedidos, y quien guarda pedidos no carga con el catálogo.
+// ✗ Interfaz gorda: IMusaTodo { ProductosAsync(); GuardarPedido(); BorrarCliente(); ... }
+
+/// &lt;summary&gt;Lectura de los 7 catálogos/maestros. Implementaciones: memoria o SQL Server.&lt;/summary&gt;
+public interface ILectorCatalogo
+{
+    // Una propiedad también es parte del contrato: cada adaptador dice de dónde lee.
+    string Origen { get; }
+    // Task&lt;…&gt;: la respuesta llega DESPUÉS (es E/S: red, disco). IReadOnlyList: quien la recibe solo lee.
+    // CancellationToken ct = default: opcional; quien no tiene token, no lo pasa (y no se cancela nunca).
+    Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Producto&gt;&gt; ProductosAsync(CancellationToken ct = default);
+}
+
+// El otro puerto, separado del de lectura. Pedidos + DetallePedidos: la única &quot;escritura&quot; del demo.
+/// &lt;summary&gt;Pedidos + DetallePedidos. Siempre en memoria: el demo nunca escribe en la base Musa.&lt;/summary&gt;
+public interface IRepositorioPedidos
+{
+    // Síncrono a propósito: pedir un número no es E/S en ninguna implementación de hoy.
+    int SiguienteId();
+    // Guardar SÍ es asíncrono: el día que sea una base, habrá que esperar a la red.
+    Task GuardarAsync(Pedido pedido, CancellationToken ct = default);
+    // Pedido? : puede no existir. Quien llama está obligado (por Nullable) a revisar el null.
+    Pedido? Obtener(int pedidoId);
+    IReadOnlyList&lt;Pedido&gt; Todos();
+}
+</span></pre><h3>src/Musa.Demo/Datos/CatalogoEnMemoria.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Datos/CatalogoEnMemoria.cs · un ADAPTADOR del puerto ILectorCatalogo: lee arreglos en memoria.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Datos;
+
+/// &lt;summary&gt;
+/// Catálogo con filas REALES copiadas de la base Musa (IDs, nombres y precios).
+/// Simula la latencia de una base remota para que lo asíncrono se note.
+/// &lt;/summary&gt;
+// &quot;: ILectorCatalogo&quot; = esta clase PROMETE cumplir el puerto. Si le falta un miembro, no compila.
+// (TimeSpan latencia): constructor primario; latencia vive en toda la clase.
+public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo
+{
+    // Encadenar constructores: &quot;: this(…)&quot; llama al primario. Quien no elige latencia recibe 150 ms.
+    public CatalogoEnMemoria() : this(TimeSpan.FromMilliseconds(150)) { }
+
+    // Interpolación con formato: {valor:0} = sin decimales.
+    public string Origen =&gt; $&quot;memoria (filas reales de Musa, latencia simulada {latencia.TotalMilliseconds:0} ms)&quot;;
+
+    // static readonly: UN arreglo para todas las instancias, que nadie puede reemplazar.
+    // [ … ] es una expresión de colección (C# 12); new(…) sin tipo: el tipo lo dice la declaración (Pais[]).
+    private static readonly Pais[] Paises =
+    [
+        new(1, &quot;AR&quot;, &quot;Argentina&quot;, &quot;América del Sur&quot;),
+        new(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;),
+    ];
+
+    // SucursalId, nombre, ciudad y PaisId: la relación con Pais va por id, como la clave foránea.
+    private static readonly Sucursal[] Sucursales =
+    [
+        new(1, &quot;Sucursal Buenos Aires Centro&quot;, &quot;Buenos Aires&quot;, 1),
+        new(2, &quot;Sucursal Palermo&quot;, &quot;Buenos Aires&quot;, 1),
+        new(3, &quot;Sucursal Córdoba&quot;, &quot;Córdoba&quot;, 1),
+        new(4, &quot;Sucursal Santiago Centro&quot;, &quot;Santiago&quot;, 2),
+        new(5, &quot;Sucursal Providencia&quot;, &quot;Santiago&quot;, 2),
+    ];
+
+    private static readonly Empleado[] Empleados =
+    [
+        new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente de Sucursal&quot;),
+        new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;),
+        new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;),
+        new(4, &quot;Ana&quot;, &quot;Rodríguez&quot;, 4, &quot;Vendedor Junior&quot;),
+        new(5, &quot;Luis&quot;, &quot;González&quot;, 5, &quot;Cajero&quot;),
+    ];
+
+    // Varios elementos por línea: la colección no exige uno por renglón.
+    private static readonly TipoCliente[] Tipos =
+    [
+        new(1, &quot;Regular&quot;), new(2, &quot;Premium&quot;), new(3, &quot;Corporativo&quot;), new(4, &quot;VIP&quot;),
+    ];
+
+    // Cinco clientes reales, uno de cada tipo (y dos Regulares): id, nombre, apellido, PaisId, TipoClienteId.
+    private static readonly Cliente[] Clientes =
+    [
+        new(2, &quot;Florencia&quot;, &quot;López&quot;, 2, 3),
+        new(6, &quot;Agustina&quot;, &quot;Hernández&quot;, 2, 2),
+        new(8, &quot;Luciana&quot;, &quot;Sánchez&quot;, 2, 1),
+        new(16, &quot;Jimena&quot;, &quot;Ramos&quot;, 1, 1),
+        new(94, &quot;Valentina&quot;, &quot;Castro&quot;, 1, 4),
+    ];
+
+    private static readonly Categoria[] Categorias =
+    [
+        new(1, &quot;Pintura&quot;), new(2, &quot;Escultura&quot;), new(3, &quot;Fotografía&quot;), new(4, &quot;Materiales de Arte&quot;),
+        new(5, &quot;Cerámica&quot;), new(6, &quot;Libros de Arte&quot;), new(7, &quot;Grabado y Serigrafía&quot;), new(8, &quot;Ilustración y Láminas&quot;),
+    ];
+
+    // 12 de los 39 productos, con sus precios reales. El óleo «original» con stock 399 es un dato
+    // contradictorio de la base: se copia tal cual. Una pregunta para el cliente no se arregla con un if.
+    private static readonly Producto[] Productos =
+    [
+        new(1, &quot;PINT-001&quot;, &quot;Óleo Atardecer en los Andes&quot;, 1, 2299.99m, 399),
+        new(2, &quot;PINT-002&quot;, &quot;Acuarela Puerto de Valparaíso&quot;, 1, 389.99m, 18),
+        new(3, &quot;PINT-003&quot;, &quot;Acrílico Ritmo Urbano&quot;, 1, 599.99m, 142),
+        new(11, &quot;ESC-003&quot;, &quot;Resina Bailarina&quot;, 2, 89.99m, 427),
+        new(12, &quot;ESC-004&quot;, &quot;Piedra Pachamama&quot;, 2, 249.99m, 44),
+        new(15, &quot;FOTO-001&quot;, &quot;Fotografía Salar de Uyuni&quot;, 3, 599.99m, 428),
+        new(21, &quot;MAT-002&quot;, &quot;Óleos Profesionales 6 Colores&quot;, 4, 14.99m, 63),
+        new(22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g A4&quot;, 4, 22.99m, 180),
+        new(24, &quot;CER-001&quot;, &quot;Vasija Ceremonial de Gres&quot;, 5, 899.99m, 23),
+        new(31, &quot;LIB-003&quot;, &quot;Modos de Ver - John Berger&quot;, 6, 24.99m, 439),
+        new(33, &quot;GRAB-001&quot;, &quot;Xilografía Selva&quot;, 7, 139.99m, 337),
+        new(36, &quot;ILUS-001&quot;, &quot;Ilustración Ciudad Neón&quot;, 8, 89.99m, 329),
+    ];
+
+    // Un método de una línea con =&gt; (cuerpo de expresión). Todos los catálogos se leen igual: con Leer.
+    public Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default) =&gt; Leer(Paises, ct);
+    public Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default) =&gt; Leer(Sucursales, ct);
+    public Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default) =&gt; Leer(Empleados, ct);
+    public Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default) =&gt; Leer(Tipos, ct);
+    public Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default) =&gt; Leer(Clientes, ct);
+    public Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default) =&gt; Leer(Categorias, ct);
+    public Task&lt;IReadOnlyList&lt;Producto&gt;&gt; ProductosAsync(CancellationToken ct = default) =&gt; Leer(Productos, ct);
+
+    // Espera de E/S simulada: no ocupa ningún hilo mientras &quot;viaja&quot; la consulta.
+    // &lt;T&gt;: un método genérico sirve para los 7 catálogos. async: puede esperar con await.
+    private async Task&lt;IReadOnlyList&lt;T&gt;&gt; Leer&lt;T&gt;(T[] filas, CancellationToken ct)
+    {
+        await Task.Delay(latencia, ct); // si cancelan el token, Delay lanza y la lectura se aborta
+        return filas; // un T[] ya es un IReadOnlyList&lt;T&gt;: sale como vista de solo lectura
+    }
+}
+</span></pre><h3>src/Musa.Demo/Datos/PedidosEnMemoria.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Datos/PedidosEnMemoria.cs · el adaptador de IRepositorioPedidos. El demo NUNCA escribe en la base Musa.
+using System.Collections.Concurrent; // ConcurrentDictionary
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Datos;
+
+public sealed class PedidosEnMemoria : IRepositorioPedidos
+{
+    // ConcurrentDictionary: un diccionario que varios hilos pueden leer y escribir a la vez sin corromperse.
+    private readonly ConcurrentDictionary&lt;int, Pedido&gt; _pedidos = new();
+    private int _ultimoId = 100; // Musa ya tiene 100 pedidos: seguimos desde el 101
+
+    // Interlocked.Increment suma 1 y devuelve el nuevo valor en UNA operación atómica:
+    // dos hilos a la vez nunca reciben el mismo número. (_ultimoId++ son tres pasos: leer, sumar, escribir.)
+    public int SiguienteId() =&gt; Interlocked.Increment(ref _ultimoId);
+
+    public Task GuardarAsync(Pedido pedido, CancellationToken ct = default)
+    {
+        _pedidos[pedido.PedidoId] = pedido; // el indexador agrega o reemplaza: guardar dos veces no duplica
+        return Task.CompletedTask; // la firma es asíncrona, el trabajo no: una tarea que ya terminó
+    }
+
+    // GetValueOrDefault: el pedido, o null si no existe (sin lanzar KeyNotFoundException).
+    public Pedido? Obtener(int pedidoId) =&gt; _pedidos.GetValueOrDefault(pedidoId);
+
+    // El diccionario no tiene orden: se ordena por id y ToList() entrega una COPIA (cambios futuros no la afectan).
+    public IReadOnlyList&lt;Pedido&gt; Todos() =&gt; _pedidos.Values.OrderBy(p =&gt; p.PedidoId).ToList();
+}
+</span></pre><h3>src/Musa.Demo/Datos/CatalogoSqlServer.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Datos/CatalogoSqlServer.cs · OTRO adaptador del mismo puerto: lee la base Musa real.
+using Microsoft.Data.SqlClient; // SqlConnection, SqlCommand, SqlDataReader (llega con el paquete NuGet)
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Datos;
+
+/// &lt;summary&gt;
+/// La misma membrana (ILectorCatalogo), pero leyendo la base Musa real.
+/// Solo SELECT: el demo nunca inserta, actualiza ni borra.
+/// Se activa con la variable de entorno MUSA_CONN.
+/// &lt;/summary&gt;
+// Ahora tiene los 7 catálogos y el Origen: ya puede prometer el puerto completo.
+public sealed class CatalogoSqlServer(string cadenaConexion) : ILectorCatalogo
+{
+    public string Origen =&gt; &quot;SQL Server (base Musa, solo lectura)&quot;;
+
+    // Cada catálogo = una consulta + cómo convertir una fila en un record. r.GetInt32(0): la columna 0 como int.
+    public Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default) =&gt; Leer(
+        &quot;SELECT PaisID, CodigoPais, NombrePais, Continente FROM Paises&quot;,
+        r =&gt; new Pais(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetString(3)), ct);
+
+    // WHERE Activo = 1: lo dado de baja en la base no aparece en el demo.
+    public Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default) =&gt; Leer(
+        &quot;SELECT SucursalID, NombreSucursal, Ciudad, PaisID FROM Sucursales WHERE Activo = 1&quot;,
+        r =&gt; new Sucursal(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3)), ct);
+
+    public Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default) =&gt; Leer(
+        &quot;SELECT EmpleadoID, Nombre, Apellido, SucursalID, Cargo FROM Empleados WHERE Activo = 1&quot;,
+        r =&gt; new Empleado(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetString(4)), ct);
+
+    public Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default) =&gt; Leer(
+        &quot;SELECT TipoClienteID, NombreTipo FROM TiposCliente&quot;,
+        r =&gt; new TipoCliente(r.GetInt32(0), r.GetString(1)), ct);
+
+    public Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default) =&gt; Leer(
+        &quot;SELECT ClienteID, Nombre, Apellido, PaisID, TipoClienteID FROM Clientes WHERE Activo = 1&quot;,
+        r =&gt; new Cliente(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetInt32(4)), ct);
+
+    // Las categorías 9–11 llamadas &#x27;string&#x27; son basura de Swagger: se filtran aquí.
+    public Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default) =&gt; Leer(
+        &quot;SELECT CategoriaID, NombreCategoria FROM Categorias WHERE NombreCategoria &lt;&gt; N&#x27;string&#x27;&quot;,
+        r =&gt; new Categoria(r.GetInt32(0), r.GetString(1)), ct);
+
+    // GetDecimal: el Precio de la base es DECIMAL; en C# llega como decimal, sin perder centavos.
+    public Task&lt;IReadOnlyList&lt;Producto&gt;&gt; ProductosAsync(CancellationToken ct = default) =&gt; Leer(
+        &quot;SELECT ProductoID, CodigoProducto, NombreProducto, CategoriaID, Precio, Stock FROM Productos WHERE Activo = 1&quot;,
+        r =&gt; new Producto(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetDecimal(4), r.GetInt32(5)), ct);
+
+    // Func&lt;SqlDataReader, T&gt; mapear: una FUNCIÓN como parámetro. Quien llama dice cómo se arma cada fila.
+    private async Task&lt;IReadOnlyList&lt;T&gt;&gt; Leer&lt;T&gt;(string sql, Func&lt;SqlDataReader, T&gt; mapear, CancellationToken ct)
+    {
+        // await using: al salir del método se cierra la conexión, aunque haya una excepción.
+        // Abrir y cerrar en cada lectura es barato: SqlClient reutiliza conexiones (pool).
+        await using var conexion = new SqlConnection(cadenaConexion);
+        await conexion.OpenAsync(ct);
+        await using var comando = new SqlCommand(sql, conexion);
+        await using var lector = await comando.ExecuteReaderAsync(ct);
+
+        var filas = new List&lt;T&gt;();
+        while (await lector.ReadAsync(ct)) // ReadAsync avanza a la fila siguiente; false cuando no hay más
+            filas.Add(mapear(lector));
+        return filas;
+    }
+}
+</span></pre><h3>src/Musa.Demo/Program.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>﻿// Program.cs · el punto de entrada, escrito con &quot;top-level statements&quot;:
+// no hay &quot;class Program&quot; ni &quot;static void Main&quot;; el compilador los genera por ti
+// y ejecuta estas líneas de arriba a abajo.
+// Además es la RAÍZ DE COMPOSICIÓN: el único lugar del proyecto que conoce clases concretas.
+using System.Text;                              // Encoding
+using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
+using Musa.Demo;                                // Ui
+using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
+using Musa.Demo.Escenas;                        // IEscena
+
+// Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.
+Console.OutputEncoding = Encoding.UTF8;
+
+// ── 1. Registrar ─────────────────────────────────────────────────────────────────────
+var servicios = new ServiceCollection();
+
+// Los PUERTOS se registran con su adaptador. MUSA_CONN elige cuál: sin ella, memoria; con ella, SQL Server.
+// Es el ÚNICO if del proyecto que sabe que existen dos catálogos: nadie más se entera.
+// Singleton: uno solo para toda la app. La fábrica _ =&gt; new …() deja claro qué constructor se usa.
+var conexion = Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;);
+if (string.IsNullOrWhiteSpace(conexion))
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());
+else
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoSqlServer(conexion));
+
+// Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).
+servicios.AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;();
+
+// Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
+// registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
+//   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»
+//   typeof(IEscena).IsAssignableFrom(t)        → «t se puede usar donde se pide un IEscena»
+foreach (var escena in typeof(IEscena).Assembly.GetTypes()
+             .Where(t =&gt; t is { IsClass: true, IsAbstract: false } &amp;&amp; typeof(IEscena).IsAssignableFrom(t)))
+    servicios.AddTransient(typeof(IEscena), escena); // Transient: una instancia nueva cada vez que se pide
+
+// ── 2. Construir ─────────────────────────────────────────────────────────────────────
+// ValidateOnBuild: si una escena pide algo que nadie registró, la app falla AQUÍ, al arrancar,
+// y no a mitad de la demo. ValidateScopes: prohíbe pedir un servicio Scoped desde la raíz
+// (se quedaría vivo para siempre). &quot;await using&quot;: al terminar, el contenedor se libera solo.
+await using var proveedor = servicios.BuildServiceProvider(
+    new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+// Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
+// y en su lugar avisamos al token para que la escena en curso termine ordenada.
+using var cancelar = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) =&gt; { e.Cancel = true; cancelar.Cancel(); };
+
+// Se pide al contenedor como cualquier consumidor: Program no sabe (ni le importa) qué adaptador llegó.
+var catalogo = proveedor.GetRequiredService&lt;ILectorCatalogo&gt;();
+Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);
+Ui.Info($&quot;Catálogo: {catalogo.Origen}&quot;);
+
+// ── 3. Correr ────────────────────────────────────────────────────────────────────────
+// &quot;args&quot; existe sin declararlo: son los argumentos que van después de &quot;--&quot; en dotnet run.
+// dotnet run -- --todas     → las escenas 1 a 11 en orden (el demo tendrá 11 conceptos)
+if (args.Contains(&quot;--todas&quot;))
+{
+    for (var n = 1; n &lt;= 11; n++) await Correr(n);
+    return;
+}
+// dotnet run -- --escena 3  → corre solo esa escena
+if (args.Length == 2 &amp;&amp; args[0] == &quot;--escena&quot; &amp;&amp; int.TryParse(args[1], out var unica))
+{
+    await Correr(unica);
+    return; // en top-level statements, return termina el programa
+}
+
+// dotnet run                → menú interactivo hasta que escribas Q
+while (!cancelar.IsCancellationRequested) // Ctrl+C también corta el menú
+{
+    // Un scope solo para listar: las escenas se piden siempre dentro de un scope.
+    using (var scope = proveedor.CreateScope())
+    {
+        Console.WriteLine();
+        foreach (var e in scope.ServiceProvider.GetServices&lt;IEscena&gt;().OrderBy(e =&gt; e.Numero))
+            Console.WriteLine($&quot;  {e.Numero,2}. {e.Titulo}&quot;); // {valor,2}: alinea a la derecha en 2 espacios
+        Console.WriteLine(&quot;   T. Todas en orden      Q. Salir&quot;);
+    }
+    Console.Write(&quot;\n¿Qué escena? &quot;);
+    var opcion = Console.ReadLine()?.Trim().ToUpperInvariant(); // ?. : si ReadLine da null (fin de la entrada), todo da null
+    if (opcion is null or &quot;Q&quot;) break;                          // patrón «or»: null o &quot;Q&quot; → salir
+    if (opcion == &quot;T&quot;) { for (var n = 1; n &lt;= 11; n++) await Correr(n); continue; }
+    if (int.TryParse(opcion, out var numero)) await Correr(numero);
+}
+
+// Función local: vive dentro de Program y ve a &quot;proveedor&quot;. Se declara al final y se usa desde arriba.
+async Task Correr(int numero)
+{
+    using var scope = proveedor.CreateScope(); // un scope por escena = una &quot;petición&quot;, como en ASP.NET Core
+    var escena = scope.ServiceProvider.GetServices&lt;IEscena&gt;().FirstOrDefault(e =&gt; e.Numero == numero);
+    if (escena is null) { Ui.Mal($&quot;No existe la escena {numero}.&quot;); return; }
+
+    // Siempre el mismo orden: encabezado → idea y analogía → la escena → la pregunta de entrevista.
+    Ui.Encabezado($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+    Ui.Concepto(escena.Idea, escena.Analogia);
+    try
+    {
+        await escena.EjecutarAsync(cancelar.Token);
+    }
+    catch (OperationCanceledException) when (cancelar.IsCancellationRequested) // «when»: solo NUESTRA cancelación
+    {
+        Ui.Mal(&quot;Cancelado por el usuario.&quot;);
+        return; // sin pregunta de entrevista: la escena no terminó
+    }
+    Ui.Entrevista(escena.Entrevista.Pregunta, escena.Entrevista.Respuesta);
+}
+</span></pre><h3>src/Musa.Demo/Musa.Demo.csproj</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>﻿&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
+
+  &lt;PropertyGroup&gt;
+    &lt;!-- Exe: genera un programa que se ejecuta (no una biblioteca para otros proyectos). --&gt;
+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;
+    &lt;!-- La versión de .NET con la que se compila y se ejecuta. --&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;!-- Usings implícitos: System, System.Linq, System.Threading.Tasks… sin escribirlos en cada archivo. --&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;!-- El compilador avisa cuando algo podría ser null: string nunca es null, string? sí puede serlo. --&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;!-- Namespace raíz. Ya era el valor por defecto (el nombre del proyecto); explícito, sobrevive a un renombre. --&gt;
+    &lt;RootNamespace&gt;Musa.Demo&lt;/RootNamespace&gt;
+  &lt;/PropertyGroup&gt;
+
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include=&quot;Microsoft.Extensions.DependencyInjection&quot; Version=&quot;10.0.0&quot; /&gt;
+    &lt;PackageReference Include=&quot;Microsoft.Data.SqlClient&quot; Version=&quot;6.1.8&quot; /&gt;
+  &lt;/ItemGroup&gt;
+
+&lt;/Project&gt;
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>Musa ya sabe de dónde leer y dónde guardar, pero cuando un pedido cambia, nadie más se entera: la hormona de la parte 2 es local.
+La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/03-hormonas</code>, crea el torrente sanguíneo: un bus con <code>Channel</code> donde Ventas
+publica y Inventario, Notificaciones y Lealtad escuchan, sin conocerse.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/02-puertos-y-adaptadores</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet add src/Musa.Demo package X --version N</code></td><td>Agregar un paquete NuGet con versión fija.</td></tr><tr><td><code>export MUSA_CONN="…"</code></td><td>Elegir el adaptador SQL Server para todo el demo.</td></tr><tr><td><code>unset MUSA_CONN</code></td><td>Volver al catálogo en memoria.</td></tr><tr><td><code>git show &lt;hash&gt; -- src/Musa.Demo/Datos</code></td><td>Ver solo lo que un paso cambió en Datos/.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
