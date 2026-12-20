@@ -4,7 +4,9 @@ using Musa.Demo.Dominio; // Pedido, Notificador, CalculadoraDescuentos
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable<Notificador> canales) : IEscena
+// Una declaración larga se parte después de una coma; la segunda línea se alinea con la primera.
+public sealed class E02_Oop(ILectorCatalogo catalogo, CalculadoraDescuentos descuentos,
+                            IEnumerable<Notificador> canales) : IEscena
 {
     public int Numero => 2;
     public string Titulo => "OOP: encapsulamiento, abstracción, herencia, polimorfismo";
@@ -42,7 +44,9 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable<Notificador> c
             .GroupBy(c => c.TipoClienteId).OrderBy(g => g.Key).Select(g => g.First());
         foreach (var cliente in unoPorTipo)
         {
-            Ui.Info($"{cliente.NombreCompleto,-20} {tipos[cliente.TipoClienteId].NombreTipo,-12}");
+            // El MISMO mensaje (Calcular) a reglas distintas: cada una responde a su manera.
+            var regla = descuentos.ReglaPara(cliente.TipoClienteId);
+            Ui.Info($"{cliente.NombreCompleto,-20} {tipos[cliente.TipoClienteId].NombreTipo,-12} {regla.Descripcion,-32}");
         }
     }
 }
