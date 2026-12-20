@@ -78,6 +78,15 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
 
     public Resultado Completar() => Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);
 
+    // Se cancela desde EnProceso o Enviado. «is A or B»: un patrón que compara con varios valores.
+    public Resultado Cancelar()
+    {
+        if (Estado is EstadoPedido.Completado or EstadoPedido.Cancelado)
+            return Resultado.Falla($"No se puede cancelar un pedido {Estado}.");
+        CambiarA(EstadoPedido.Cancelado);
+        return Resultado.Ok();
+    }
+
     // private: la regla «solo se pasa de A a B» se escribe una vez y la usan Enviar y Completar.
     private Resultado Transicion(EstadoPedido desde, EstadoPedido hacia)
     {
