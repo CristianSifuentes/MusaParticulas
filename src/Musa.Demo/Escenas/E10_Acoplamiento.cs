@@ -6,6 +6,10 @@ namespace Musa.Demo.Escenas;
 
 public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus, ProgramaLealtad lealtad) : IEscena
 {
+    // static: vive en la CLASE, no en cada instancia. La escena es Transient (una nueva cada vez que se elige),
+    // pero el bus es Singleton: sin este candado, elegirla dos veces suscribiría a Lealtad dos veces.
+    private static bool _lealtadConectada;
+
     public int Numero => 10;
     public string Titulo => "Bajo acoplamiento y alta cohesión";
     public string Idea => "Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).";
@@ -27,7 +31,11 @@ public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus,
         Ui.Nota("Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.");
 
         Ui.Paso("Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos");
-        bus.Suscribir<PedidoCreado>("Lealtad", lealtad.AlCrearseUnPedido);
+        if (!_lealtadConectada)
+        {
+            bus.Suscribir<PedidoCreado>("Lealtad", lealtad.AlCrearseUnPedido);
+            _lealtadConectada = true;
+        }
         Ui.Info("bus.Suscribir<PedidoCreado>(\"Lealtad\", lealtad.AlCrearseUnPedido);   ← la única línea nueva");
 
         // Una compra de la clienta VIP: el óleo y la vasija de gres.
