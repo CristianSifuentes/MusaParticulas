@@ -62,7 +62,11 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
     private static decimal Paralelo(Producto[] productos)
     {
         var total = 0m;
-        Parallel.For(0, Lineas, i => total += CalcularLinea(i, productos)); // ✗ varios hilos escriben total a la vez
+        var candado = new Lock();
+        Parallel.For(0, Lineas,
+            () => 0m,                                                    // acumulador local de cada hilo
+            (i, _, local) => local + CalcularLinea(i, productos),
+            local => { lock (candado) total += local; });                // se juntan al final, una vez por hilo
         return total;
     }
 }
