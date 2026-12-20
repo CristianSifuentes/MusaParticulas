@@ -1,0 +1,370 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el atlas</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 17 · guía para teclear a mano</p>
+<h1>El<br>atlas</h1><p class="sub">el README del demo, cada afirmación comprobada</p>
+<p class="lead">La rama <code>feature/16-readme</code> de <code>MusaEvolutivo</code> (1 commit, 1 archivo, 41 líneas) en <b>20 commits</b>: el README que el cliente lee primero. Ningún paso compila nada nuevo: cada uno escribe una parte y la comprueba contra el código real. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–3</td><td>Portada, prólogo y alcance</td><td>qué es, para quién y cuánto trae</td></tr><tr><td>4–8</td><td>Cómo abrirlo</td><td>el menú, <code>--todas</code>, <code>--escena 8</code> y <code>MUSA_CONN</code></td></tr><tr><td>9–17</td><td>El índice de láminas</td><td>una fila por escena, con su archivo clave</td></tr><tr><td>18–20</td><td>La anatomía</td><td>las 9 tablas en el código y la foto del precio</td></tr>
+<tr><td><b>=</b></td><td><b>El README</b></td><td><b>la v0.2</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 16</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/33-readme</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Esta parte no tiene laboratorio ni pasos de compilación: es documentación. En su lugar, cada paso tiene un <b>Compruébalo</b>:
+un comando real que demuestra lo que esa parte del README afirma. Un README que miente es peor que no tener README.</p>
+</section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La portada</div><h2>el README del demo nace con su título</h2></div></div>
+<p class="analogia">Todo atlas empieza por su título: qué cuerpo describe. El README empieza diciendo qué es el demo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1 @@</span><span class="add">+# Musa · demo en consola de código mantenible y evolutivo</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ git log --oneline -1 -- src/Musa.Demo</b>
+abfa04a feat: la escena cierra con la idea de la promo de envío</pre></div><h3>Por qué así</h3><ul><li>El README de MusaParticulas (en la raíz) cuenta el proceso de las partes; este es el del <b>demo</b>, y vive junto a su proyecto. En MusaEvolutivo está en la raíz: aquí se movió para que los dos convivan.</li><li>Las rutas de la tabla de escenas (<code>Dominio/Pedido.cs</code>) quedan exactas desde esta carpeta.</li><li>Esta parte no tiene código: cada paso escribe una parte y <b>comprueba</b> lo que afirma corriendo el demo o mirando el código.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el README del demo nace con su título&quot;</b></pre><p class='commit'>Commit de referencia: a1d9350. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El prólogo</div><h2>el README dice para quién es el demo</h2></div></div>
+<p class="analogia">El prólogo dice para quién es el atlas y para qué. El demo es para un cliente: que su tienda crezca sin reescribirse.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -1 +1,3 @@</span><span class="ctx"> # Musa · demo en consola de código mantenible y evolutivo</span><span class="add">+</span><span class="add">+Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>El público manda (estación de Intención del Plan FDE): el README le habla al <b>cliente</b> antes que al programador.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el README dice para quién es el demo&quot;</b></pre><p class='commit'>Commit de referencia: fc3256e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">El alcance</div><h2>9 tablas y 11 conceptos</h2></div></div>
+<p class="analogia">Un atlas dice cuántas láminas trae. 9 tablas, 11 conceptos, una escena por concepto.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -1,3 +1,4 @@</span><span class="ctx"> # Musa · demo en consola de código mantenible y evolutivo</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="add">+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ printf &#x27;Q\n&#x27; | dotnet run --project src/Musa.Demo   # el menú y salir</b>
+   1. Alan Kay: objetos = células que se mandan mensajes
+   2. OOP: encapsulamiento, abstracción, herencia, polimorfismo
+   3. Abstracción: interfaz vs clase abstracta
+   4. SOLID en Musa
+   5. Inyección de dependencias y lifetimes
+   6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken
+   7. Asíncrono vs. paralelo: E/S vs. CPU
+   8. Programación basada en eventos: event, delegados y bus de mensajes
+   9. Programación reactiva con Rx.NET
+  10. Bajo acoplamiento y alta cohesión
+  11. Composición sobre herencia
+   T. Todas en orden      Q. Salir</pre></div><h3>Por qué así</h3><ul><li>Los números de un README se comprueban: el menú lista exactamente 11 escenas (sin el laboratorio, que no se commitea).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: 9 tablas y 11 conceptos&quot;</b></pre><p class='commit'>Commit de referencia: 7d3b49b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Cómo abrirlo</div><h2>cómo abrir el menú interactivo</h2></div></div>
+<p class="analogia">La primera lámina enseña cómo se abre el atlas. El primer comando: el menú interactivo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -2,3 +2,7 @@</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="ctx"> Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena.</span><span class="add">+</span><span class="add">+```bash</span><span class="add">+dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="add">+```</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ printf &#x27;1\nQ\n&#x27; | dotnet run --project src/Musa.Demo   # elegir la 1 y salir</b>
+¿Qué escena? 
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+¿Qué escena?</pre></div><h3>Por qué así</h3><ul><li>Es el modo de una reunión: se elige la escena según la conversación (parte 1).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: cómo abrir el menú interactivo&quot;</b></pre><p class='commit'>Commit de referencia: 2b96825. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Todas las láminas</div><h2>cómo correr las 11 escenas seguidas</h2></div></div>
+<p class="analogia">Para hojear el atlas completo: las 11 escenas seguidas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -5,4 +5,5 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena.</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 11 escenas seguidas</span><span class="ctx"> ```</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas | grep &#x27;^══ [0-9]&#x27;</b>
+══ 1. Alan Kay: objetos = células que se mandan mensajes ═════════════
+══ 2. OOP: encapsulamiento, abstracción, herencia, polimorfismo ══════
+══ 3. Abstracción: interfaz vs clase abstracta ═══════════════════════
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+══ 5. Inyección de dependencias y lifetimes ══════════════════════════
+══ 6. Programación asíncrona: async/await, Task.WhenAll, CancellationToken ═══
+══ 7. Asíncrono vs. paralelo: E/S vs. CPU ════════════════════════════
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+══ 9. Programación reactiva con Rx.NET ═══════════════════════════════
+══ 10. Bajo acoplamiento y alta cohesión ═════════════════════════════
+══ 11. Composición sobre herencia ════════════════════════════════════</pre></div><h3>Por qué así</h3><ul><li>La comprobación cuenta los encabezados de escena que imprime <code>--todas</code>: deben ser 11.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: cómo correr las 11 escenas seguidas&quot;</b></pre><p class='commit'>Commit de referencia: 59f5e85. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Una lámina</div><h2>cómo correr una sola escena</h2></div></div>
+<p class="analogia">Para ir directo a una lámina: el número. El ejemplo es la escena 8.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -6,4 +6,5 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena.</span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --todas   # las 11 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> ```</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 8</b>
+══ 8. Programación basada en eventos: event, delegados y bus de mensajes ═══
+  Idea:     Quien produce un hecho lo anuncia; quien le interesa reacciona. No se conocen entre sí.
+  Analogía: Hormonas: la glándula la libera a la sangre; solo reaccionan las células con el receptor adecuado.
+
+▸ Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia
+   ✓ Pedido #101 guardado · subtotal $919.97 − $46.00 = $873.97
+   Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…
+   ⚡ Notificaciones ← PedidoCreado #101</pre></div><h3>Por qué así</h3><ul><li>El ejemplo es la 8 porque es la que cuenta el sistema completo: venta, bus, Inventario y Notificaciones.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: cómo correr una sola escena&quot;</b></pre><p class='commit'>Commit de referencia: 27b2517. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El material</div><h2>el demo usa filas reales en memoria por defecto</h2></div></div>
+<p class="analogia">Un atlas dice de dónde salieron sus láminas. Las filas son reales, copiadas de la base, en memoria.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -8,3 +8,5 @@ dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --todas   # las 11 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> ```</span><span class="add">+</span><span class="add">+Por defecto usa filas **reales** copiadas de la base Musa, guardadas en memoria. También puede leer la base real (**solo SELECT**: nunca inserta, actualiza ni borra):</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 2 | grep Origen</b>
+   Origen real ahora mismo: memoria (filas reales de Musa, latencia simulada 150 ms)
+
+<b>$ grep -cE &#x27;&quot;(INSERT|UPDATE|DELETE) &#x27; src/Musa.Demo/Datos/CatalogoSqlServer.cs   # sentencias que escriben</b>
+0
+
+<b>$ grep -cE &#x27;&quot;SELECT &#x27; src/Musa.Demo/Datos/CatalogoSqlServer.cs   # sentencias que leen</b>
+7</pre></div><h3>Por qué así</h3><ul><li>«Reales» y «solo SELECT» son promesas que el código cumple: <code>CatalogoEnMemoria</code> (parte 3) y <code>CatalogoSqlServer</code>, con 7 consultas <code>SELECT</code> y ninguna que escriba.</li><li>La búsqueda incluye la comilla de apertura (<code>"SELECT </code>) para contar sentencias y no palabras: el comentario «nunca inserta» no cuenta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el demo usa filas reales en memoria por defecto&quot;</b></pre><p class='commit'>Commit de referencia: c90bf31. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">La lámina real</div><h2>cómo leer la base real con MUSA_CONN</h2></div></div>
+<p class="analogia">Con la base real, el mismo atlas muestra el cuerpo vivo: MUSA_CONN.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -10,3 +10,7 @@ dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> ```</span><span class="ctx"> </span><span class="ctx"> Por defecto usa filas **reales** copiadas de la base Musa, guardadas en memoria. También puede leer la base real (**solo SELECT**: nunca inserta, actualiza ni borra):</span><span class="add">+</span><span class="add">+```bash</span><span class="add">+export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot;</span><span class="add">+```</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot; dotnet run --project src/Musa.Demo -- --escena 2 | grep Origen</b>
+   Origen real ahora mismo: SQL Server (base Musa, solo lectura)</pre></div><h3>Por qué así</h3><ul><li>El README muestra <code>Password=***</code>: un secreto no va en un documento versionado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: cómo leer la base real con MUSA_CONN&quot;</b></pre><p class='commit'>Commit de referencia: 728649a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">El índice</div><h2>la tabla de escenas, con su encabezado</h2></div></div>
+<p class="analogia">El índice de láminas: una tabla con cuatro columnas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -14,3 +14,8 @@ Por defecto usa filas **reales** copiadas de la base Musa, guardadas en memoria.</span><span class="ctx"> ```bash</span><span class="ctx"> export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot;</span><span class="ctx"> ```</span><span class="add">+</span><span class="add">+## Escenas</span><span class="add">+</span><span class="add">+| # | Concepto | Qué se ve en Musa | Archivo clave |</span><span class="add">+|---|---|---|---|</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>La columna «Archivo clave» es la que convierte un README en un mapa: dice dónde mirar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: la tabla de escenas, con su encabezado&quot;</b></pre><p class='commit'>Commit de referencia: 76350b8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Lámina 1</div><h2>la escena 1 en la tabla</h2></div></div>
+<p class="analogia">Alan Kay: células y mensajes.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -19,3 +19,4 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> </span><span class="ctx"> | # | Concepto | Qué se ve en Musa | Archivo clave |</span><span class="ctx"> |---|---|---|---|</span><span class="add">+| 1 | Alan Kay: células y mensajes | `Pedido` acepta o rechaza mensajes (`AgregarLinea`, `Enviar`, `Cancelar`) | `Dominio/Pedido.cs` |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ ls src/Musa.Demo/Dominio/Pedido.cs</b>
+src/Musa.Demo/Dominio/Pedido.cs</pre></div><h3>Por qué así</h3><ul><li>Cada fila se comprueba: el archivo clave existe.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: la escena 1 en la tabla&quot;</b></pre><p class='commit'>Commit de referencia: 7e9b4df. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Láminas 2 y 3</div><h2>las escenas 2 y 3 en la tabla</h2></div></div>
+<p class="analogia">Los cuatro pilares y las dos formas de abstraer.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -20,3 +20,5 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | # | Concepto | Qué se ve en Musa | Archivo clave |</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | 1 | Alan Kay: células y mensajes | `Pedido` acepta o rechaza mensajes (`AgregarLinea`, `Enviar`, `Cancelar`) | `Dominio/Pedido.cs` |</span><span class="add">+| 2 | OOP (4 pilares) | Descuento por `TiposCliente` sin `if`/`switch` | `Dominio/Descuentos.cs` |</span><span class="add">+| 3 | Interfaz vs. clase abstracta | `IReglaDescuento` vs. `Notificador` (Template Method) | `Dominio/Notificador.cs` |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ ls src/Musa.Demo/Dominio/Descuentos.cs src/Musa.Demo/Dominio/Notificador.cs</b>
+src/Musa.Demo/Dominio/Descuentos.cs
+src/Musa.Demo/Dominio/Notificador.cs</pre></div><h3>Por qué así</h3><ul><li>Las dos escenas comparten archivos del dominio de la parte 2.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: las escenas 2 y 3 en la tabla&quot;</b></pre><p class='commit'>Commit de referencia: 478d90c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Lámina 4</div><h2>la escena 4 en la tabla</h2></div></div>
+<p class="analogia">SOLID.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -22,3 +22,4 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 1 | Alan Kay: células y mensajes | `Pedido` acepta o rechaza mensajes (`AgregarLinea`, `Enviar`, `Cancelar`) | `Dominio/Pedido.cs` |</span><span class="ctx"> | 2 | OOP (4 pilares) | Descuento por `TiposCliente` sin `if`/`switch` | `Dominio/Descuentos.cs` |</span><span class="ctx"> | 3 | Interfaz vs. clase abstracta | `IReglaDescuento` vs. `Notificador` (Template Method) | `Dominio/Notificador.cs` |</span><span class="add">+| 4 | SOLID | VIP agregado sin tocar nada; `PromoMalHecha` viola Liskov | `Escenas/E04_Solid.cs` |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ ls src/Musa.Demo/Escenas/E04_Solid.cs</b>
+src/Musa.Demo/Escenas/E04_Solid.cs</pre></div><h3>Por qué así</h3><ul><li>El archivo clave es la escena misma: ahí están las cinco letras.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: la escena 4 en la tabla&quot;</b></pre><p class='commit'>Commit de referencia: 9c2f819. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Lámina 5</div><h2>la escena 5 en la tabla</h2></div></div>
+<p class="analogia">La inyección de dependencias.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -23,3 +23,4 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 2 | OOP (4 pilares) | Descuento por `TiposCliente` sin `if`/`switch` | `Dominio/Descuentos.cs` |</span><span class="ctx"> | 3 | Interfaz vs. clase abstracta | `IReglaDescuento` vs. `Notificador` (Template Method) | `Dominio/Notificador.cs` |</span><span class="ctx"> | 4 | SOLID | VIP agregado sin tocar nada; `PromoMalHecha` viola Liskov | `Escenas/E04_Solid.cs` |</span><span class="add">+| 5 | Inyección de dependencias | Singleton / Scoped / Transient con Ids visibles | `Program.cs` |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -cE &#x27;AddSingleton|AddScoped|AddTransient&#x27; src/Musa.Demo/Program.cs</b>
+27</pre></div><h3>Por qué así</h3><ul><li>Los lifetimes se deciden en <code>Program.cs</code>: la comprobación cuenta sus registros por tipo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: la escena 5 en la tabla&quot;</b></pre><p class='commit'>Commit de referencia: 9377a74. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Láminas 6 y 7</div><h2>las escenas 6 y 7 en la tabla</h2></div></div>
+<p class="analogia">Esperar y calcular.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -24,3 +24,5 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 3 | Interfaz vs. clase abstracta | `IReglaDescuento` vs. `Notificador` (Template Method) | `Dominio/Notificador.cs` |</span><span class="ctx"> | 4 | SOLID | VIP agregado sin tocar nada; `PromoMalHecha` viola Liskov | `Escenas/E04_Solid.cs` |</span><span class="ctx"> | 5 | Inyección de dependencias | Singleton / Scoped / Transient con Ids visibles | `Program.cs` |</span><span class="add">+| 6 | async/await, WhenAll, cancelación | Carga de los 7 catálogos en serie vs. a la vez | `Escenas/E06_Asincronia.cs` |</span><span class="add">+| 7 | Asíncrono vs. paralelo | `Parallel.For` sobre 1 M líneas de detalle (CPU) | `Escenas/E07_Paralelismo.cs` |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ ls src/Musa.Demo/Escenas/E06_Asincronia.cs src/Musa.Demo/Escenas/E07_Paralelismo.cs</b>
+src/Musa.Demo/Escenas/E06_Asincronia.cs
+src/Musa.Demo/Escenas/E07_Paralelismo.cs</pre></div><h3>Por qué así</h3><ul><li>Dos escenas que conviene mostrar juntas: E/S contra CPU.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: las escenas 6 y 7 en la tabla&quot;</b></pre><p class='commit'>Commit de referencia: 545704a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Lámina 8</div><h2>la escena 8 en la tabla</h2></div></div>
+<p class="analogia">Eventos y bus.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -26,3 +26,4 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 5 | Inyección de dependencias | Singleton / Scoped / Transient con Ids visibles | `Program.cs` |</span><span class="ctx"> | 6 | async/await, WhenAll, cancelación | Carga de los 7 catálogos en serie vs. a la vez | `Escenas/E06_Asincronia.cs` |</span><span class="ctx"> | 7 | Asíncrono vs. paralelo | `Parallel.For` sobre 1 M líneas de detalle (CPU) | `Escenas/E07_Paralelismo.cs` |</span><span class="add">+| 8 | Eventos y bus | `PedidoCreado` → Notificaciones, `PedidoEnviado` → Inventario | `Mensajeria/` |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ ls src/Musa.Demo/Mensajeria/</b>
+Bus.cs
+Receptores.cs</pre></div><h3>Por qué así</h3><ul><li>Una carpeta como «archivo clave»: el concepto está repartido entre el bus y los receptores (parte 4).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: la escena 8 en la tabla&quot;</b></pre><p class='commit'>Commit de referencia: 06ac43a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Lámina 9</div><h2>la escena 9 en la tabla</h2></div></div>
+<p class="analogia">Rx.NET.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -27,3 +27,4 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 6 | async/await, WhenAll, cancelación | Carga de los 7 catálogos en serie vs. a la vez | `Escenas/E06_Asincronia.cs` |</span><span class="ctx"> | 7 | Asíncrono vs. paralelo | `Parallel.For` sobre 1 M líneas de detalle (CPU) | `Escenas/E07_Paralelismo.cs` |</span><span class="ctx"> | 8 | Eventos y bus | `PedidoCreado` → Notificaciones, `PedidoEnviado` → Inventario | `Mensajeria/` |</span><span class="add">+| 9 | Rx.NET | Ventas en vivo (`Where`, `Buffer`, `Scan`) y buscador con `Throttle` | `Escenas/E09_Reactiva.cs` |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ ls src/Musa.Demo/Escenas/E09_Reactiva.cs</b>
+src/Musa.Demo/Escenas/E09_Reactiva.cs
+
+<b>$ grep Reactive src/Musa.Demo/Musa.Demo.csproj</b>
+&lt;PackageReference Include=&quot;System.Reactive&quot; Version=&quot;6.0.1&quot; /&gt;</pre></div><h3>Por qué así</h3><ul><li>La única escena con un paquete propio (<code>System.Reactive</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: la escena 9 en la tabla&quot;</b></pre><p class='commit'>Commit de referencia: a54de98. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Láminas 10 y 11</div><h2>las escenas 10 y 11 en la tabla</h2></div></div>
+<p class="analogia">Acoplamiento y composición.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -28,3 +28,5 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 7 | Asíncrono vs. paralelo | `Parallel.For` sobre 1 M líneas de detalle (CPU) | `Escenas/E07_Paralelismo.cs` |</span><span class="ctx"> | 8 | Eventos y bus | `PedidoCreado` → Notificaciones, `PedidoEnviado` → Inventario | `Mensajeria/` |</span><span class="ctx"> | 9 | Rx.NET | Ventas en vivo (`Where`, `Buffer`, `Scan`) y buscador con `Throttle` | `Escenas/E09_Reactiva.cs` |</span><span class="add">+| 10 | Bajo acoplamiento, alta cohesión | Programa de lealtad agregado con 1 línea | `Escenas/E10_Acoplamiento.cs` |</span><span class="add">+| 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ ls src/Musa.Demo/Escenas/E10_Acoplamiento.cs src/Musa.Demo/Dominio/Envio.cs</b>
+src/Musa.Demo/Dominio/Envio.cs
+src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+
+<b>$ grep -c &#x27;ICargoEnvio,&#x27; src/Musa.Demo/Program.cs</b>
+5</pre></div><h3>Por qué así</h3><ul><li>«5 piezas <code>ICargoEnvio</code>»: la comprobación las cuenta en <code>Program.cs</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: las escenas 10 y 11 en la tabla&quot;</b></pre><p class='commit'>Commit de referencia: e9857ba. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La anatomía</div><h2>cómo se relacionan las tablas maestras con el código</h2></div></div>
+<p class="analogia">Al final, el atlas relaciona cada órgano con su función. Las 9 tablas con el código: los 7 catálogos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -30,3 +30,9 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 9 | Rx.NET | Ventas en vivo (`Where`, `Buffer`, `Scan`) y buscador con `Throttle` | `Escenas/E09_Reactiva.cs` |</span><span class="ctx"> | 10 | Bajo acoplamiento, alta cohesión | Programa de lealtad agregado con 1 línea | `Escenas/E10_Acoplamiento.cs` |</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="add">+</span><span class="add">+## Cómo se relacionan las 9 tablas con el código</span><span class="add">+</span><span class="add">+| Tabla | En el código |</span><span class="add">+|---|---|</span><span class="add">+| Paises, Sucursales, Empleados, TiposCliente, Clientes, Categorias, Productos | `record` inmutables, leídos con `ILectorCatalogo` |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -c &#x27;sealed record&#x27; src/Musa.Demo/Dominio/Catalogos.cs</b>
+7</pre></div><h3>Por qué así</h3><ul><li>Siete tablas, siete <code>record</code> y siete métodos en <code>ILectorCatalogo</code> (parte 3).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: cómo se relacionan las tablas maestras con el código&quot;</b></pre><p class='commit'>Commit de referencia: 91d48fb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La célula</div><h2>Pedidos y DetallePedidos son la célula</h2></div></div>
+<p class="analogia">Las dos tablas vivas: Pedidos y DetallePedidos son la célula.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -36,3 +36,4 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | Tabla | En el código |</span><span class="ctx"> |---|---|</span><span class="ctx"> | Paises, Sucursales, Empleados, TiposCliente, Clientes, Categorias, Productos | `record` inmutables, leídos con `ILectorCatalogo` |</span><span class="add">+| Pedidos + DetallePedidos | `Pedido` (la célula) + `DetallePedido`. Viven solo en memoria y siguen desde el #101 |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n &#x27;_ultimoId = 100&#x27; src/Musa.Demo/Datos/PedidosEnMemoria.cs</b>
+11:    private int _ultimoId = 100; // Musa ya tiene 100 pedidos: seguimos desde el 101</pre></div><h3>Por qué así</h3><ul><li>«Desde el #101» se comprueba en <code>PedidosEnMemoria</code>: arranca en 100 y suma antes de entregar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: Pedidos y DetallePedidos son la célula&quot;</b></pre><p class='commit'>Commit de referencia: b14f266. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La nota al pie</div><h2>el precio de cada línea es la foto del momento de la venta</h2></div></div>
+<p class="analogia">La nota que el lector experto busca: el precio guardado es el del momento de la venta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -37,3 +37,5 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> |---|---|</span><span class="ctx"> | Paises, Sucursales, Empleados, TiposCliente, Clientes, Categorias, Productos | `record` inmutables, leídos con `ILectorCatalogo` |</span><span class="ctx"> | Pedidos + DetallePedidos | `Pedido` (la célula) + `DetallePedido`. Viven solo en memoria y siguen desde el #101 |</span><span class="add">+</span><span class="add">+Como en el ejercicio 39, `DetallePedido.PrecioUnitario` guarda el precio **del momento de la venta**, no el `Productos.Precio` actual.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n &#x27;PrecioUnitario&#x27; src/Musa.Demo/Dominio/Pedido.cs | head -3</b>
+8:/// &lt;summary&gt;Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).&lt;/summary&gt;
+9:public sealed record DetallePedido(int ProductoId, string NombreProducto, int Cantidad, decimal PrecioUnitario)
+11:    public decimal Subtotal =&gt; Cantidad * PrecioUnitario;</pre></div><h3>Por qué así</h3><ul><li>La <b>foto</b> (DC5): <code>PrecioUnitario</code> se copia al agregar la línea (parte 2, paso 9).</li><li>Con este paso el README queda igual, byte a byte, al de <code>feature/16-readme</code> de MusaEvolutivo. Es la versión <b>v0.2</b>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el precio de cada línea es la foto del momento de la venta&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/33-readme</b></pre><p class='commit'>Commit de referencia: 0d2b8e7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>El README: la v0.2</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/16-readme</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/README.md</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'># Musa · demo en consola de código mantenible y evolutivo
+
+Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.
+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena.
+
+```bash
+dotnet run --project src/Musa.Demo              # menú interactivo
+dotnet run --project src/Musa.Demo -- --todas   # las 11 escenas seguidas
+dotnet run --project src/Musa.Demo -- --escena 8
+```
+
+Por defecto usa filas **reales** copiadas de la base Musa, guardadas en memoria. También puede leer la base real (**solo SELECT**: nunca inserta, actualiza ni borra):
+
+```bash
+export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot;
+```
+
+## Escenas
+
+| # | Concepto | Qué se ve en Musa | Archivo clave |
+|---|---|---|---|
+| 1 | Alan Kay: células y mensajes | `Pedido` acepta o rechaza mensajes (`AgregarLinea`, `Enviar`, `Cancelar`) | `Dominio/Pedido.cs` |
+| 2 | OOP (4 pilares) | Descuento por `TiposCliente` sin `if`/`switch` | `Dominio/Descuentos.cs` |
+| 3 | Interfaz vs. clase abstracta | `IReglaDescuento` vs. `Notificador` (Template Method) | `Dominio/Notificador.cs` |
+| 4 | SOLID | VIP agregado sin tocar nada; `PromoMalHecha` viola Liskov | `Escenas/E04_Solid.cs` |
+| 5 | Inyección de dependencias | Singleton / Scoped / Transient con Ids visibles | `Program.cs` |
+| 6 | async/await, WhenAll, cancelación | Carga de los 7 catálogos en serie vs. a la vez | `Escenas/E06_Asincronia.cs` |
+| 7 | Asíncrono vs. paralelo | `Parallel.For` sobre 1 M líneas de detalle (CPU) | `Escenas/E07_Paralelismo.cs` |
+| 8 | Eventos y bus | `PedidoCreado` → Notificaciones, `PedidoEnviado` → Inventario | `Mensajeria/` |
+| 9 | Rx.NET | Ventas en vivo (`Where`, `Buffer`, `Scan`) y buscador con `Throttle` | `Escenas/E09_Reactiva.cs` |
+| 10 | Bajo acoplamiento, alta cohesión | Programa de lealtad agregado con 1 línea | `Escenas/E10_Acoplamiento.cs` |
+| 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |
+
+## Cómo se relacionan las 9 tablas con el código
+
+| Tabla | En el código |
+|---|---|
+| Paises, Sucursales, Empleados, TiposCliente, Clientes, Categorias, Productos | `record` inmutables, leídos con `ILectorCatalogo` |
+| Pedidos + DetallePedidos | `Pedido` (la célula) + `DetallePedido`. Viven solo en memoria y siguen desde el #101 |
+
+Como en el ejercicio 39, `DetallePedido.PrecioUnitario` guarda el precio **del momento de la venta**, no el `Productos.Precio` actual.
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>Con el README termina la versión v0.2: la fundación y los 11 conceptos. La rama siguiente de <code>MusaEvolutivo</code>,
+<code>feature/17-escena-12-subdivision</code>, abre la fase B: llega el primer requerimiento real del cliente («ventas por estado») y con él el glosario.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/16-readme</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>printf 'Q\n' | dotnet run --project src/Musa.Demo</code></td><td>Ver el menú sin teclear.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --todas | grep '^══ [0-9]'</code></td><td>Contar las escenas.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>

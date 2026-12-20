@@ -20,6 +20,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 14 · Los ritmos biológicos | `feature/13-escena-09-reactiva` (1 commits) | `feature/27-escena-09-reactiva` | [`docs/paso-a-paso-14-escena-09.pdf`](docs/paso-a-paso-14-escena-09.pdf) · 45 págs. |
 | 15 · Los órganos | `feature/14-escena-10-acoplamiento` (1 commits) | `feature/29-escena-10-acoplamiento` | [`docs/paso-a-paso-15-escena-10.pdf`](docs/paso-a-paso-15-escena-10.pdf) · 42 págs. |
 | 16 · Los organelos | `feature/15-escena-11-composicion` (1 commits) | `feature/31-escena-11-composicion` | [`docs/paso-a-paso-16-escena-11.pdf`](docs/paso-a-paso-16-escena-11.pdf) · 46 págs. |
+| 17 · El atlas | `feature/16-readme` (1 commits) | `feature/33-readme` | [`docs/paso-a-paso-17-readme.pdf`](docs/paso-a-paso-17-readme.pdf) · 24 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -243,6 +244,17 @@ Los pasos 16 y 17 corren además el menú con `printf '10\n10\nQ\n' |` para eleg
 
 Los pasos 1 a 6 registran el cotizador y las cinco piezas de a una; el laboratorio cotiza el mismo óleo de Argentina a Chile y la cotización crece con cada registro. Con esta parte, `--todas` corre las 11 escenas.
 
+## Parte 17 · El atlas (el README del demo, cada afirmación comprobada)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | Portada, prólogo y alcance | qué es, para quién y cuánto trae |
+| 4–8 | Cómo abrirlo | el menú, `--todas`, `--escena 8` y `MUSA_CONN` |
+| 9–17 | El índice de láminas | una fila por escena, con su archivo clave |
+| 18–20 | La anatomía | las 9 tablas en el código y la foto del precio |
+
+Una parte sin código: cada paso escribe una sección del README del demo y la comprueba con un comando real (no hay laboratorio ni compilación). El README vive en `src/Musa.Demo/README.md` porque la raíz ya cuenta el proceso de MusaParticulas. Con esta parte se completa la **v0.2**.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -278,7 +290,9 @@ Los pasos 1 a 6 registran el cotizador y las cinco piezas de a una; el laborator
 - `feature/29-escena-10-acoplamiento`: los 20 pasos de la parte 15.
 - `feature/30-guia-escena-10`: la guía de la parte 15.
 - `feature/31-escena-11-composicion`: los 20 pasos de la parte 16.
-- `feature/32-guia-escena-11`: la guía de la parte 16 y este README.
+- `feature/32-guia-escena-11`: la guía de la parte 16.
+- `feature/33-readme`: los 20 pasos de la parte 17.
+- `feature/34-guia-readme`: la guía de la parte 17 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -299,6 +313,7 @@ git log --reverse --oneline --no-merges feature/24-guia-escena-07..feature/25-es
 git log --reverse --oneline --no-merges fix/readme-parte-13..feature/27-escena-09-reactiva  # parte 14
 git log --reverse --oneline --no-merges feature/28-guia-escena-09..feature/29-escena-10-acoplamiento  # parte 15
 git log --reverse --oneline --no-merges feature/30-guia-escena-10..feature/31-escena-11-composicion  # parte 16
+git log --reverse --oneline --no-merges feature/32-guia-escena-11..feature/33-readme  # parte 17
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
