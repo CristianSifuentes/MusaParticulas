@@ -13,7 +13,8 @@ public sealed record SolicitudPedido(int ClienteId, int SucursalId, int Empleado
 // Todo son PUERTOS o piezas del dominio: ninguna clase de infraestructura.
 public sealed class ServicioPedidos(
     ILectorCatalogo catalogo,
-    IRepositorioPedidos repositorio)
+    IRepositorioPedidos repositorio,
+    TimeProvider reloj)
 {
     // Task<Resultado<Pedido>>: asíncrono (lee el catálogo) y con respuesta de negocio: el pedido, o por qué no.
     public async Task<Resultado<Pedido>> CrearAsync(SolicitudPedido solicitud, CancellationToken ct = default)
@@ -23,7 +24,7 @@ public sealed class ServicioPedidos(
 
         // La célula nace aquí, con su identidad. Desde ahora, ella decide.
         var pedido = new Pedido(repositorio.SiguienteId(), cliente.ClienteId, solicitud.SucursalId,
-                                solicitud.EmpleadoId, DateTime.Now);
+                                solicitud.EmpleadoId, reloj.GetLocalNow().DateTime); // la hora la da el reloj inyectado
 
         return Resultado<Pedido>.Ok(pedido);
     }
