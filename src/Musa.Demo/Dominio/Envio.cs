@@ -23,6 +23,37 @@ public sealed class EnvioBase : ICargoEnvio
     public decimal Calcular(ContextoEnvio c) => 15m;
 }
 
+public sealed class EmbalajeFragil : ICargoEnvio
+{
+    // static readonly: una sola copia para todas las instancias. [1, 2, 5]: expresión de colección.
+    private static readonly int[] Fragiles = [1, 2, 5]; // Pintura, Escultura, Cerámica
+    public string Nombre => "Embalaje frágil (4 %, mín. $10)";
+    public bool Aplica(ContextoEnvio c) => Fragiles.Contains(c.Producto.CategoriaId);
+    public decimal Calcular(ContextoEnvio c) => Math.Max(10m, Math.Round(c.Producto.Precio * 0.04m, 2));
+}
+
+public sealed class SeguroDeObra : ICargoEnvio
+{
+    public string Nombre => "Seguro de obra (1.5 % si vale ≥ $500)";
+    public bool Aplica(ContextoEnvio c) => c.Producto.Precio >= 500m;
+    public decimal Calcular(ContextoEnvio c) => Math.Round(c.Producto.Precio * 0.015m, 2);
+}
+
+public sealed class CertificadoAutenticidad : ICargoEnvio
+{
+    private static readonly int[] Originales = [1, 2, 3]; // Pintura, Escultura, Fotografía
+    public string Nombre => "Certificado de autenticidad";
+    public bool Aplica(ContextoEnvio c) => Originales.Contains(c.Producto.CategoriaId);
+    public decimal Calcular(ContextoEnvio c) => 25m;
+}
+
+public sealed class EnvioInternacional : ICargoEnvio
+{
+    public string Nombre => "Envío internacional";
+    public bool Aplica(ContextoEnvio c) => c.PaisSucursal.PaisId != c.PaisCliente.PaisId;
+    public decimal Calcular(ContextoEnvio c) => 40m;
+}
+
 // El cotizador TIENE cargos (composición) y no sabe cuáles ni cuántos.
 public sealed class CotizadorEnvio(IEnumerable<ICargoEnvio> cargos)
 {
