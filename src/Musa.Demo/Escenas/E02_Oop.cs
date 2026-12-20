@@ -48,5 +48,6 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, CalculadoraDescuentos desc
             var regla = descuentos.ReglaPara(cliente.TipoClienteId);
             Ui.Info($"{cliente.NombreCompleto,-20} {tipos[cliente.TipoClienteId].NombreTipo,-12} {regla.Descripcion,-32} −{Ui.Dinero(regla.Calcular(3000m))}");
         }
+        Ui.Nota("Ningún if/switch por tipo de cliente: cada IReglaDescuento sabe calcular el suyo.");
     }
 }
