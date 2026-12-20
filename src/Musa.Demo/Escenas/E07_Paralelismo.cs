@@ -31,6 +31,11 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
         var secuencial = await Task.Run(() => Secuencial(productos), ct); // Task.Run: saca el cálculo del hilo que llama
         var tSecuencial = reloj.ElapsedMilliseconds;
         Ui.Info($"Secuencial (un núcleo):         {tSecuencial,6} ms · total {Ui.Dinero(secuencial)}");
+
+        reloj.Restart();
+        var paralelo = Paralelo(productos);
+        var tParalelo = reloj.ElapsedMilliseconds;
+        Ui.Ok($"Parallel.For ({Environment.ProcessorCount} núcleos):        {tParalelo,6} ms · total {Ui.Dinero(paralelo)}");
     }
 
     // El trabajo de CPU de UNA línea. static: no usa nada de la instancia, así que cualquier hilo la puede llamar.
@@ -49,6 +54,13 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
     {
         var total = 0m;
         for (var i = 0; i < Lineas; i++) total += CalcularLinea(i, productos);
+        return total;
+    }
+
+    private static decimal Paralelo(Producto[] productos)
+    {
+        var total = 0m;
+        Parallel.For(0, Lineas, i => total += CalcularLinea(i, productos)); // ✗ varios hilos escriben total a la vez
         return total;
     }
 }
