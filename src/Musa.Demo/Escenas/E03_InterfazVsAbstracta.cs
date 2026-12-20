@@ -36,5 +36,6 @@ public sealed class E03_InterfazVsAbstracta(ILectorCatalogo catalogo, IEnumerabl
         Ui.Info("                 Interfaz              Clase abstracta");
         Ui.Info("Estado (campos)  no                    sí");
         Ui.Info("Código común     no (salvo default)    sí (Template Method)");
+        Ui.Info("Herencia         varias por clase      solo una");
     }
 }
