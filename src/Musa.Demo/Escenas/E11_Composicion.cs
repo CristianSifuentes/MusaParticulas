@@ -22,5 +22,8 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo) : IEscena
         var clientes = (await catalogo.ClientesAsync(ct)).ToDictionary(c => c.ClienteId);
         var sucursales = (await catalogo.SucursalesAsync(ct)).ToDictionary(s => s.SucursalId);
         var paises = (await catalogo.PaisesAsync(ct)).ToDictionary(p => p.PaisId);
+
+        Ui.Paso("✗ Con herencia necesitaríamos una clase por combinación");
+        Ui.Mal("EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…");
     }
 }
