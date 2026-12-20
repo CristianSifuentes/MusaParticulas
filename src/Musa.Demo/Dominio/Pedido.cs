@@ -1,0 +1,118 @@
+// Dominio/Pedido.cs · la célula viva de Musa: un pedido y sus líneas (tablas Pedidos + DetallePedidos).
+namespace Musa.Demo.Dominio;
+
+// enum: un conjunto cerrado de valores con nombre. Un pedido está en uno, y solo uno, de estos estados.
+public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }
+
+// Subtotal es una propiedad calculada dentro del record: cantidad × precio, siempre al día.
+/// <summary>Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).</summary>
+public sealed record DetallePedido(int ProductoId, string NombreProducto, int Cantidad, decimal PrecioUnitario)
+{
+    public decimal Subtotal => Cantidad * PrecioUnitario;
+}
+
+// Lo que viaja con el aviso «cambié de estado». ": EventArgs" HEREDA de la clase base de .NET para datos de un evento.
+public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido nuevo) : EventArgs
+{
+    public EstadoPedido Anterior { get; } = anterior;
+    public EstadoPedido Nuevo { get; } = nuevo;
+}
+
+// Constructor primario (C# 12): los parámetros entre paréntesis existen en toda la clase.
+// sealed: nadie hereda de Pedido, así la membrana no se puede saltar con una subclase.
+/// <summary>
+/// La célula de Musa (Alan Kay). El estado vive detrás de la membrana:
+/// nadie escribe Estado, Descuento ni las líneas directamente; solo se envían mensajes
+/// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.
+/// </summary>
+public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido)
+{
+    // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
+    // [] es una colección vacía (C# 12); que es una List lo dice la declaración.
+    private readonly List<DetallePedido> _lineas = [];
+
+    // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).
+    public int PedidoId { get; } = pedidoId;
+    public int ClienteId { get; } = clienteId;
+    public int SucursalId { get; } = sucursalId;
+    public int EmpleadoId { get; } = empleadoId;
+    public DateTime FechaPedido { get; } = fechaPedido;
+
+    // La membrana: todos pueden LEER el estado; solo la propia célula lo cambia (private set).
+    public EstadoPedido Estado { get; private set; } = EstadoPedido.EnProceso;
+    public decimal Descuento { get; private set; }
+    // Hacia afuera, una vista de solo lectura: quien la reciba no puede hacer .Add().
+    public IReadOnlyList<DetallePedido> Lineas => _lineas.AsReadOnly();
+    // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.
+    public decimal Subtotal => _lineas.Sum(l => l.Subtotal);
+    public decimal Total => Subtotal - Descuento;
+
+    // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.
+    // EventHandler<T> es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.
+    /// <summary>Hormona local: avisa a quien esté suscrito, sin saber quién es.</summary>
+    public event EventHandler<EstadoCambiadoEventArgs>? EstadoCambiado;
+
+    // Cada mensaje responde Resultado: la membrana dice «sí» o «no, porque…».
+    public Resultado AgregarLinea(Producto producto, int cantidad)
+    {
+        // Guardas: primero todo lo que hace decir «no»; así el camino feliz queda limpio abajo.
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla($"El pedido ya está {Estado}: no acepta más líneas.");
+        if (cantidad <= 0)
+            return Resultado.Falla($"Cantidad inválida ({cantidad}) para «{producto.NombreProducto}».");
+
+        // ¿Ya había una línea de ese producto? Se suma la cantidad en vez de duplicar la línea.
+        var i = _lineas.FindIndex(l => l.ProductoId == producto.ProductoId);
+        if (i >= 0)
+            _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio
+        else
+            _lineas.Add(new DetallePedido(producto.ProductoId, producto.NombreProducto, cantidad, producto.Precio)); // el precio de HOY queda congelado
+        return Resultado.Ok();
+    }
+
+    public Resultado AplicarDescuento(decimal monto)
+    {
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla("Solo se descuenta un pedido en proceso.");
+        // {monto:N2}: el número con separador de miles y 2 decimales.
+        if (monto < 0 || monto > Subtotal)
+            return Resultado.Falla($"Descuento ${monto:N2} fuera de rango (0 – ${Subtotal:N2}).");
+        Descuento = monto; // solo aquí adentro se puede escribir: private set
+        return Resultado.Ok();
+    }
+
+    // El ciclo de vida: EnProceso → Enviado → Completado.
+    public Resultado Enviar()
+    {
+        if (_lineas.Count == 0) return Resultado.Falla("Un pedido sin líneas no se puede enviar.");
+        return Transicion(EstadoPedido.EnProceso, EstadoPedido.Enviado);
+    }
+
+    public Resultado Completar() => Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);
+
+    // Se cancela desde EnProceso o Enviado. «is A or B»: un patrón que compara con varios valores.
+    public Resultado Cancelar()
+    {
+        if (Estado is EstadoPedido.Completado or EstadoPedido.Cancelado)
+            return Resultado.Falla($"No se puede cancelar un pedido {Estado}.");
+        CambiarA(EstadoPedido.Cancelado);
+        return Resultado.Ok();
+    }
+
+    // private: la regla «solo se pasa de A a B» se escribe una vez y la usan Enviar y Completar.
+    private Resultado Transicion(EstadoPedido desde, EstadoPedido hacia)
+    {
+        if (Estado != desde)
+            return Resultado.Falla($"Solo un pedido {desde} pasa a {hacia} (este está {Estado}).");
+        CambiarA(hacia);
+        return Resultado.Ok();
+    }
+
+    // El ÚNICO lugar que escribe Estado, y por eso el único que avisa.
+    private void CambiarA(EstadoPedido nuevo)
+    {
+        var anterior = Estado;
+        Estado = nuevo;
+        EstadoCambiado?.Invoke(this, new EstadoCambiadoEventArgs(anterior, nuevo)); // ?.: si nadie escucha, no hace nada
+    }
+}
