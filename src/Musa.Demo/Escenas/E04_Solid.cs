@@ -9,4 +9,8 @@ public sealed class E04_Solid
     public string Titulo => "SOLID en Musa";
     public string Idea => "Cinco reglas para que el código cambie en un solo lugar y sin miedo.";
     public string Analogia => "Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).";
+    public (string, string) Entrevista => (
+        "Dame un ejemplo real de violar Liskov.",
+        "Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al "
+        + "cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.");
 }
