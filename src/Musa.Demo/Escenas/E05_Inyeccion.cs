@@ -10,7 +10,7 @@ public sealed class OperacionSingleton : Operacion;
 public sealed class OperacionScoped : Operacion;
 public sealed class OperacionTransient : Operacion;
 
-public sealed class E05_Inyeccion
+public sealed class E05_Inyeccion : IEscena
 {
     public int Numero => 5;
     public string Titulo => "Inyección de dependencias y lifetimes";
@@ -20,4 +20,6 @@ public sealed class E05_Inyeccion
         "¿Qué pasa si un Singleton recibe un servicio Scoped?",
         "Es una 'dependencia cautiva': el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext "
         + "compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.");
+
+    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
 }
