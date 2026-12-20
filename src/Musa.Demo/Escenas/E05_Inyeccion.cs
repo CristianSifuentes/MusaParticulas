@@ -16,4 +16,8 @@ public sealed class E05_Inyeccion
     public string Titulo => "Inyección de dependencias y lifetimes";
     public string Idea => "Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.";
     public string Analogia => "El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.";
+    public (string, string) Entrevista => (
+        "¿Qué pasa si un Singleton recibe un servicio Scoped?",
+        "Es una 'dependencia cautiva': el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext "
+        + "compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.");
 }
