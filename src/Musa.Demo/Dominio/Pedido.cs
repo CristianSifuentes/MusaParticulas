@@ -68,4 +68,28 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
         Descuento = monto; // solo aquí adentro se puede escribir: private set
         return Resultado.Ok();
     }
+
+    // El ciclo de vida: EnProceso → Enviado → Completado.
+    public Resultado Enviar()
+    {
+        if (_lineas.Count == 0) return Resultado.Falla("Un pedido sin líneas no se puede enviar.");
+        return Transicion(EstadoPedido.EnProceso, EstadoPedido.Enviado);
+    }
+
+    public Resultado Completar() => Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);
+
+    // private: la regla «solo se pasa de A a B» se escribe una vez y la usan Enviar y Completar.
+    private Resultado Transicion(EstadoPedido desde, EstadoPedido hacia)
+    {
+        if (Estado != desde)
+            return Resultado.Falla($"Solo un pedido {desde} pasa a {hacia} (este está {Estado}).");
+        CambiarA(hacia);
+        return Resultado.Ok();
+    }
+
+    // El ÚNICO lugar que escribe Estado.
+    private void CambiarA(EstadoPedido nuevo)
+    {
+        Estado = nuevo;
+    }
 }
