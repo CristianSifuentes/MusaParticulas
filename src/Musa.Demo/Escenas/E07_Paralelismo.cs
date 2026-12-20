@@ -36,6 +36,8 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
         var paralelo = Paralelo(productos);
         var tParalelo = reloj.ElapsedMilliseconds;
         Ui.Ok($"Parallel.For ({Environment.ProcessorCount} núcleos):        {tParalelo,6} ms · total {Ui.Dinero(paralelo)}");
+        // Math.Max(1, …): evita dividir por cero si el paralelo tardó menos de 1 ms. :0.0 → un decimal.
+        Ui.Info($"Mismo resultado: {secuencial == paralelo} · {(double)tSecuencial / Math.Max(1, tParalelo):0.0}× más rápido");
     }
 
     // El trabajo de CPU de UNA línea. static: no usa nada de la instancia, así que cualquier hilo la puede llamar.
