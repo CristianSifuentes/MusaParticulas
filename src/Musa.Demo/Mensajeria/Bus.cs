@@ -67,7 +67,9 @@ public sealed class BusEnMemoria : IBusDeEventos
 
             foreach (var (receptor, _, manejar) in copia)
             {
-                await manejar(evento, CancellationToken.None);
+                try { await manejar(evento, CancellationToken.None); }
+                catch (Exception ex) { Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}"); }
+                // Un receptor que falla no tumba a los demás ni al que publicó.
             }
         }
     }
