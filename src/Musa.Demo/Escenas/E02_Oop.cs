@@ -8,4 +8,5 @@ public sealed class E02_Oop
     public int Numero => 2;
     public string Titulo => "OOP: encapsulamiento, abstracción, herencia, polimorfismo";
     public string Idea => "Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.";
+    public string Analogia => "Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.";
 }
