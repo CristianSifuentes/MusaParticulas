@@ -6,4 +6,5 @@ public sealed class E10_Acoplamiento
 {
     public int Numero => 10;
     public string Titulo => "Bajo acoplamiento y alta cohesión";
+    public string Idea => "Cada módulo hace una cosa completa (cohesión) y sabe lo mínimo de los demás (acoplamiento).";
 }
