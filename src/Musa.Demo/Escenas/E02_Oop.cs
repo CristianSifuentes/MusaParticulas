@@ -36,12 +36,13 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable<Notificador> c
             Ui.Info($"{c.GetType().Name,-20} : {c.GetType().BaseType!.Name} · enviados hasta ahora: {c.Enviados}");
 
         Ui.Paso("Polimorfismo: un subtotal de $3,000 y cada TipoCliente responde distinto");
+        var tipos = (await catalogo.TiposClienteAsync(ct)).ToDictionary(t => t.TipoClienteId);
         // LINQ: agrupar por tipo, ordenar por tipo y quedarse con el primer cliente de cada grupo.
         var unoPorTipo = (await catalogo.ClientesAsync(ct))
             .GroupBy(c => c.TipoClienteId).OrderBy(g => g.Key).Select(g => g.First());
         foreach (var cliente in unoPorTipo)
         {
-            Ui.Info($"{cliente.NombreCompleto,-20} tipo {cliente.TipoClienteId}");
+            Ui.Info($"{cliente.NombreCompleto,-20} {tipos[cliente.TipoClienteId].NombreTipo,-12}");
         }
     }
 }
