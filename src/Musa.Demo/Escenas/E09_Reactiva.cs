@@ -65,6 +65,7 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena
         var escritura = new (string Texto, int PausaMs)[]
         {
             ("a", 80), ("ac", 80), ("acu", 80), ("acua", 450),
+            ("v", 80), ("va", 80), ("vas", 80), ("vasi", 450),
         };
         foreach (var (texto, pausa) in escritura)
         {
