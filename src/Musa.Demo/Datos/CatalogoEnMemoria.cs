@@ -25,8 +25,19 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo
         new(2, "CL", "Chile", "América del Sur"),
     ];
 
+    // SucursalId, nombre, ciudad y PaisId: la relación con Pais va por id, como la clave foránea.
+    private static readonly Sucursal[] Sucursales =
+    [
+        new(1, "Sucursal Buenos Aires Centro", "Buenos Aires", 1),
+        new(2, "Sucursal Palermo", "Buenos Aires", 1),
+        new(3, "Sucursal Córdoba", "Córdoba", 1),
+        new(4, "Sucursal Santiago Centro", "Santiago", 2),
+        new(5, "Sucursal Providencia", "Santiago", 2),
+    ];
+
     // Un método de una línea con => (cuerpo de expresión). Todos los catálogos se leen igual: con Leer.
     public Task<IReadOnlyList<Pais>> PaisesAsync(CancellationToken ct = default) => Leer(Paises, ct);
+    public Task<IReadOnlyList<Sucursal>> SucursalesAsync(CancellationToken ct = default) => Leer(Sucursales, ct);
 
     // Espera de E/S simulada: no ocupa ningún hilo mientras "viaja" la consulta.
     // <T>: un método genérico sirve para los 7 catálogos. async: puede esperar con await.

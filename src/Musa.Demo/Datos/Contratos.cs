@@ -16,4 +16,5 @@ public interface ILectorCatalogo
     // Task<…>: la respuesta llega DESPUÉS (es E/S: red, disco). IReadOnlyList: quien la recibe solo lee.
     // CancellationToken ct = default: opcional; quien no tiene token, no lo pasa (y no se cancela nunca).
     Task<IReadOnlyList<Pais>> PaisesAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<Sucursal>> SucursalesAsync(CancellationToken ct = default);
 }
