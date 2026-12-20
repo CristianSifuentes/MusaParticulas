@@ -1,9 +1,10 @@
 // Escenas/E02_Oop.cs · escena 2: los cuatro pilares de la orientación a objetos, sobre el descuento.
+using Musa.Demo.Datos;   // ILectorCatalogo
 using Musa.Demo.Dominio; // Pedido, Notificador, CalculadoraDescuentos
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E02_Oop : IEscena
+public sealed class E02_Oop(ILectorCatalogo catalogo) : IEscena
 {
     public int Numero => 2;
     public string Titulo => "OOP: encapsulamiento, abstracción, herencia, polimorfismo";
@@ -14,5 +15,10 @@ public sealed class E02_Oop : IEscena
         "Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). "
         + "Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.");
 
-    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso("Encapsulamiento: la regla vive dentro del Pedido");
+        // .First(condición): el primer elemento que cumple; lanza si no hay ninguno (el 22 siempre está).
+        var bloc = (await catalogo.ProductosAsync(ct)).First(p => p.ProductoId == 22);
+    }
 }
