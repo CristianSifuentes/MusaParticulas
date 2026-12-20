@@ -34,4 +34,5 @@ public interface IRepositorioPedidos
     Task GuardarAsync(Pedido pedido, CancellationToken ct = default);
     // Pedido? : puede no existir. Quien llama está obligado (por Nullable) a revisar el null.
     Pedido? Obtener(int pedidoId);
+    IReadOnlyList<Pedido> Todos();
 }

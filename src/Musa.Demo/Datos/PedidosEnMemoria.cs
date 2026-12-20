@@ -22,4 +22,7 @@ public sealed class PedidosEnMemoria : IRepositorioPedidos
 
     // GetValueOrDefault: el pedido, o null si no existe (sin lanzar KeyNotFoundException).
     public Pedido? Obtener(int pedidoId) => _pedidos.GetValueOrDefault(pedidoId);
+
+    // El diccionario no tiene orden: se ordena por id y ToList() entrega una COPIA (cambios futuros no la afectan).
+    public IReadOnlyList<Pedido> Todos() => _pedidos.Values.OrderBy(p => p.PedidoId).ToList();
 }
