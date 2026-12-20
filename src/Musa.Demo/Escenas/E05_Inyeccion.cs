@@ -14,4 +14,6 @@ public sealed class E05_Inyeccion
 {
     public int Numero => 5;
     public string Titulo => "Inyección de dependencias y lifetimes";
+    public string Idea => "Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.";
+    public string Analogia => "El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.";
 }
