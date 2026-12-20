@@ -48,6 +48,7 @@ public sealed class ServicioPedidos(
         var d = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));
         if (!d.Exito) return Resultado<Pedido>.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido
 
+        await repositorio.GuardarAsync(pedido, ct); // solo se guarda lo que la célula aceptó entero
         return Resultado<Pedido>.Ok(pedido);
     }
 }
