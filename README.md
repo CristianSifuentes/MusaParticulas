@@ -12,6 +12,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 6 · La teoría celular | `feature/05-escena-01-alan-kay` (1 commits) | `feature/11-escena-01-alan-kay` | [`docs/paso-a-paso-06-escena-01.pdf`](docs/paso-a-paso-06-escena-01.pdf) · 43 págs. |
 | 7 · La anatomía | `feature/06-escena-02-oop` (1 commits) | `feature/13-escena-02-oop` | [`docs/paso-a-paso-07-escena-02.pdf`](docs/paso-a-paso-07-escena-02.pdf) · 41 págs. |
 | 8 · Receptores y linajes | `feature/07-escena-03-interfaz-vs-abstracta` (1 commits) | `feature/15-escena-03-interfaz-vs-abstracta` | [`docs/paso-a-paso-08-escena-03.pdf`](docs/paso-a-paso-08-escena-03.pdf) · 41 págs. |
+| 9 · La fisiología | `feature/08-escena-04-solid` (1 commits) | `feature/17-escena-04-solid` | [`docs/paso-a-paso-09-escena-04.pdf`](docs/paso-a-paso-09-escena-04.pdf) · 42 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -139,6 +140,19 @@ Como en la escena 1, los pasos 1 a 5 usan el laboratorio y desde el 6 se corre `
 
 El cuerpo de la escena empieza sin `async` (no espera nada) y pasa a `async` en el paso 12, cuando lee el catálogo. La línea «A quién avisar» del paso 12 es provisional: el paso 13 la reemplaza.
 
+## Parte 9 · La fisiología (escena 4: los cinco principios SOLID sobre Musa)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–6 | De la historia clínica a la sala | la escena se presenta y entra al menú |
+| 7–10 | Cada órgano, una función | S: una razón para cambiar por clase |
+| 11 | Crecer sin operar | O: las reglas, VIP incluida |
+| 12–15 | Trasplante y rechazo | L: VIP cumple, la promo no (silenciosa y visible) |
+| 16–17 | Receptores específicos | I: los métodos de cada puerto, por reflexión |
+| 18–20 | Funciones, no órganos | D: lo que pide `ServicioPedidos` |
+
+El paso 13 deja a propósito un rechazo silencioso (la promo no aparece en la salida) que el paso 14 hace visible; el 16 muestra `get_Origen` y el 17 lo filtra.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -158,7 +172,9 @@ El cuerpo de la escena empieza sin `async` (no espera nada) y pasa a `async` en 
 - `feature/13-escena-02-oop`: los 20 pasos de la parte 7.
 - `feature/14-guia-escena-02`: la guía de la parte 7.
 - `feature/15-escena-03-interfaz-vs-abstracta`: los 20 pasos de la parte 8.
-- `feature/16-guia-escena-03`: la guía de la parte 8 y este README.
+- `feature/16-guia-escena-03`: la guía de la parte 8.
+- `feature/17-escena-04-solid`: los 20 pasos de la parte 9.
+- `feature/18-guia-escena-04`: la guía de la parte 9 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -171,6 +187,7 @@ git log --reverse --oneline --no-merges feature/08-guia-hormonas..feature/09-cas
 git log --reverse --oneline --no-merges feature/10-guia-caso-de-uso..feature/11-escena-01-alan-kay  # parte 6
 git log --reverse --oneline --no-merges feature/12-guia-escena-01..feature/13-escena-02-oop  # parte 7
 git log --reverse --oneline --no-merges feature/14-guia-escena-02..feature/15-escena-03-interfaz-vs-abstracta  # parte 8
+git log --reverse --oneline --no-merges feature/16-guia-escena-03..feature/17-escena-04-solid  # parte 9
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

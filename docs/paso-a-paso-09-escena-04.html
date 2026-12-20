@@ -1,0 +1,866 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la fisiología</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 9 · guía para teclear a mano</p>
+<h1>La<br>fisiología</h1><p class="sub">escena 4: los cinco principios SOLID sobre Musa</p>
+<p class="lead">La rama <code>feature/08-escena-04-solid</code> de <code>MusaEvolutivo</code> (1 commit, 1 archivo, 57 líneas) en <b>20 commits</b>: una sección por letra de SOLID, cada una con una prueba que corre sobre las clases que ya construiste, incluida la reflexión para mirar interfaces y constructores. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–6</td><td>De la historia clínica a la sala</td><td>la escena se presenta y entra al menú</td></tr><tr><td>7–10</td><td>Cada órgano, una función</td><td>S: una razón para cambiar por clase</td></tr><tr><td>11</td><td>Crecer sin operar</td><td>O: las reglas, VIP incluida</td></tr><tr><td>12–15</td><td>Trasplante y rechazo</td><td>L: VIP cumple, la promo no (silenciosa y visible)</td></tr><tr><td>16–17</td><td>Receptores específicos</td><td>I: los métodos de cada puerto, por reflexión</td></tr><tr><td>18–20</td><td>Funciones, no órganos</td><td>D: lo que pide <code>ServicioPedidos</code></td></tr>
+<tr><td><b>=</b></td><td><b>La escena 4</b></td><td><b>SOLID</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 8</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/17-escena-04-solid</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>El laboratorio solo se usa en los pasos 1 a 5. Desde el 6 se corre <code>dotnet run -- --escena 4</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El microscopio: se mira la escena antes de que entre al organismo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Lo que la escena ya sabe decir de sí misma.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La historia clínica</div><h2>E04_Solid nace con su número</h2></div></div>
+<p class="analogia">Todo paciente empieza con una historia clínica. La escena 4 empieza por su número.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,9 @@</span><span class="add">+// Escenas/E04_Solid.cs · escena 4: los cinco principios SOLID, cada uno con una prueba sobre Musa.</span><span class="add">+using Musa.Demo.Dominio;      // Pedido y las reglas</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E04_Solid</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 4;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E04_Solid();
+Ui.Info($&quot;Escena número {escena.Numero}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Escena número 4</pre></div><h3>Por qué así</h3><ul><li>Mismo arranque que las escenas anteriores: miembro por miembro, desde el laboratorio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E04_Solid nace con su número&quot;</b></pre><p class='commit'>Commit de referencia: ffbf427. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El diagnóstico</div><h2>E04_Solid sabe su título</h2></div></div>
+<p class="analogia">Antes del tratamiento, el nombre de lo que se va a estudiar: SOLID.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -6,4 +6,5 @@ namespace Musa.Demo.Escenas;</span><span class="ctx"> public sealed class E04_Solid</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 4;</span><span class="add">+    public string Titulo =&gt; &quot;SOLID en Musa&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E04_Solid();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   4. SOLID en Musa</pre></div><h3>Por qué así</h3><ul><li>SOLID son cinco principios de Robert C. Martin. La escena tiene una sección por letra.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E04_Solid sabe su título&quot;</b></pre><p class='commit'>Commit de referencia: d1d1328. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">El principio</div><h2>E04_Solid dice su idea</h2></div></div>
+<p class="analogia">La fisiología estudia cómo funciona cada órgano para que el cuerpo cambie sin enfermar. SOLID: cambiar en un solo lugar y sin miedo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -7,4 +7,5 @@ public sealed class E04_Solid</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 4;</span><span class="ctx">     public string Titulo =&gt; &quot;SOLID en Musa&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Cinco reglas para que el código cambie en un solo lugar y sin miedo.&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E04_Solid();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+Ui.Info($&quot;Idea: {escena.Idea}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   4. SOLID en Musa
+   Idea: Cinco reglas para que el código cambie en un solo lugar y sin miedo.</pre></div><h3>Por qué así</h3><ul><li>El objetivo de los cinco es el mismo: que un cambio toque <b>un</b> lugar y no rompa otros.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E04_Solid dice su idea&quot;</b></pre><p class='commit'>Commit de referencia: 27110f3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">La lámina</div><h2>E04_Solid trae su analogía</h2></div></div>
+<p class="analogia">Una lámina con los cinco sistemas: órganos, crecimiento, trasplantes, receptores y funciones.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -8,4 +8,5 @@ public sealed class E04_Solid</span><span class="ctx">     public int Numero =&gt; 4;</span><span class="ctx">     public string Titulo =&gt; &quot;SOLID en Musa&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Cinco reglas para que el código cambie en un solo lugar y sin miedo.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E04_Solid();
+Ui.Concepto(escena.Idea, escena.Analogia); // lo mismo que hará Program</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).</pre></div><h3>Por qué así</h3><ul><li>S órgano, O crecer sin operar, L trasplante compatible, I receptores específicos, D depender de funciones.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E04_Solid trae su analogía&quot;</b></pre><p class='commit'>Commit de referencia: 589cf9a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La pregunta del residente</div><h2>E04_Solid trae su pregunta de entrevista</h2></div></div>
+<p class="analogia">La pregunta que todo jefe de servicio hace: dame un ejemplo real de Liskov.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -9,4 +9,8 @@ public sealed class E04_Solid</span><span class="ctx">     public string Titulo =&gt; &quot;SOLID en Musa&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Cinco reglas para que el código cambie en un solo lugar y sin miedo.&quot;;</span><span class="ctx">     public string Analogia =&gt; &quot;Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Dame un ejemplo real de violar Liskov.&quot;,</span><span class="add">+        &quot;Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al &quot;</span><span class="add">+        + &quot;cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.&quot;);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E04_Solid();
+var (pregunta, respuesta) = escena.Entrevista; // deconstruir la tupla
+Ui.Entrevista(pregunta, respuesta);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li>El ejemplo clásico es <code>Cuadrado : Rectangulo</code>; el de Musa es <code>PromoMalHecha</code>: compila y rompe el contrato.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E04_Solid trae su pregunta de entrevista&quot;</b></pre><p class='commit'>Commit de referencia: f612589. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">El paciente en sala</div><h2>E04_Solid es una IEscena y aparece en el menú</h2></div></div>
+<p class="analogia">El paciente entra a sala: con «: IEscena», la escena 4 aparece en el menú.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -3,7 +3,7 @@ using Musa.Demo.Dominio;      // Pedido y las reglas</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E04_Solid</span><span class="add">+public sealed class E04_Solid : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 4;</span><span class="ctx">     public string Titulo =&gt; &quot;SOLID en Musa&quot;;</span><span class="hunk">@@ -13,4 +13,6 @@ public sealed class E04_Solid</span><span class="ctx">         &quot;Dame un ejemplo real de violar Liskov.&quot;,</span><span class="ctx">         &quot;Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al &quot;</span><span class="ctx">         + &quot;cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li>Desde aquí: <code>dotnet run -- --escena 4</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E04_Solid es una IEscena y aparece en el menú&quot;</b></pre><p class='commit'>Commit de referencia: 738c7a5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El corazón bombea</div><h2>S, Pedido tiene una sola razón para cambiar</h2></div></div>
+<p class="analogia">Cada órgano tiene una función. S: Pedido tiene una razón para cambiar, sus reglas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -14,5 +14,11 @@ public sealed class E04_Solid : IEscena</span><span class="ctx">         &quot;Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al &quot;</span><span class="ctx">         + &quot;cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+    // Sin async hasta que haya algo que esperar (el catálogo, en el paso 12).</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;S · Responsabilidad única: cada clase tiene UNA razón para cambiar&quot;);</span><span class="add">+        Ui.Info(&quot;Pedido               → cambian las reglas del pedido&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li><b>Responsabilidad única</b> no es «hace una sola cosa»: es «tiene <b>una sola razón para cambiar</b>». Pedido cambia si cambian las reglas del pedido; por nada más.</li><li>El cuerpo es síncrono por ahora: solo escribe.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: S, Pedido tiene una sola razón para cambiar&quot;</b></pre><p class='commit'>Commit de referencia: 735ee72. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">El hígado y el riñón</div><h2>S, la calculadora y una regla</h2></div></div>
+<p class="analogia">Dos órganos del dominio, cada uno con su función: elegir la regla y calcular un porcentaje.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -19,6 +19,8 @@ public sealed class E04_Solid : IEscena</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso(&quot;S · Responsabilidad única: cada clase tiene UNA razón para cambiar&quot;);</span><span class="ctx">         Ui.Info(&quot;Pedido               → cambian las reglas del pedido&quot;);</span><span class="add">+        Ui.Info(&quot;CalculadoraDescuentos→ cambia cómo se ELIGE la regla&quot;);</span><span class="add">+        Ui.Info(&quot;DescuentoPremium     → cambia el % Premium&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+   CalculadoraDescuentos→ cambia cómo se ELIGE la regla
+   DescuentoPremium     → cambia el % Premium
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li>Si el negocio cambia el 5 % Premium, cambia <code>DescuentoPremium</code>; si cambia cómo se elige la regla, cambia la calculadora. Nunca las dos por la misma razón.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: S, la calculadora y una regla&quot;</b></pre><p class='commit'>Commit de referencia: ac65063. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La memoria</div><h2>S, el repositorio</h2></div></div>
+<p class="analogia">Guardar es otra función, en otra capa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -21,6 +21,7 @@ public sealed class E04_Solid : IEscena</span><span class="ctx">         Ui.Info(&quot;Pedido               → cambian las reglas del pedido&quot;);</span><span class="ctx">         Ui.Info(&quot;CalculadoraDescuentos→ cambia cómo se ELIGE la regla&quot;);</span><span class="ctx">         Ui.Info(&quot;DescuentoPremium     → cambia el % Premium&quot;);</span><span class="add">+        Ui.Info(&quot;PedidosEnMemoria     → cambia dónde se guarda&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+   CalculadoraDescuentos→ cambia cómo se ELIGE la regla
+   DescuentoPremium     → cambia el % Premium
+   PedidosEnMemoria     → cambia dónde se guarda
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li><code>PedidosEnMemoria</code> cambiaría si los pedidos pasaran a una base; el dominio no se enteraría.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: S, el repositorio&quot;</b></pre><p class='commit'>Commit de referencia: 26aeb52. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">El sistema nervioso</div><h2>S, el caso de uso</h2></div></div>
+<p class="analogia">Coordinar también es una función. El caso de uso cambia si cambia el flujo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -22,6 +22,7 @@ public sealed class E04_Solid : IEscena</span><span class="ctx">         Ui.Info(&quot;CalculadoraDescuentos→ cambia cómo se ELIGE la regla&quot;);</span><span class="ctx">         Ui.Info(&quot;DescuentoPremium     → cambia el % Premium&quot;);</span><span class="ctx">         Ui.Info(&quot;PedidosEnMemoria     → cambia dónde se guarda&quot;);</span><span class="add">+        Ui.Info(&quot;ServicioPedidos      → cambia el flujo del caso de uso&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+   CalculadoraDescuentos→ cambia cómo se ELIGE la regla
+   DescuentoPremium     → cambia el % Premium
+   PedidosEnMemoria     → cambia dónde se guarda
+   ServicioPedidos      → cambia el flujo del caso de uso
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li>Las cinco líneas recorren las capas de las partes 2 a 5: dominio, datos y aplicación.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: S, el caso de uso&quot;</b></pre><p class='commit'>Commit de referencia: 3f413de. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Crecer sin operar</div><h2>O, las reglas registradas, VIP incluida</h2></div></div>
+<p class="analogia">Un niño crece sin que lo operen. O: VIP se agregó con una clase nueva.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -3,7 +3,7 @@ using Musa.Demo.Dominio;      // Pedido y las reglas</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E04_Solid : IEscena</span><span class="add">+public sealed class E04_Solid(IEnumerable&lt;IReglaDescuento&gt; reglas) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 4;</span><span class="ctx">     public string Titulo =&gt; &quot;SOLID en Musa&quot;;</span><span class="hunk">@@ -23,6 +23,10 @@ public sealed class E04_Solid : IEscena</span><span class="ctx">         Ui.Info(&quot;DescuentoPremium     → cambia el % Premium&quot;);</span><span class="ctx">         Ui.Info(&quot;PedidosEnMemoria     → cambia dónde se guarda&quot;);</span><span class="ctx">         Ui.Info(&quot;ServicioPedidos      → cambia el flujo del caso de uso&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores&quot;);</span><span class="add">+        foreach (var r in reglas)</span><span class="add">+            Ui.Info($&quot;tipo {r.TipoClienteId}: {r.Descripcion}&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+   CalculadoraDescuentos→ cambia cómo se ELIGE la regla
+   DescuentoPremium     → cambia el % Premium
+   PedidosEnMemoria     → cambia dónde se guarda
+   ServicioPedidos      → cambia el flujo del caso de uso
+
+▸ O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores
+   tipo 1: Regular: sin descuento
+   tipo 2: Premium: 5 %
+   tipo 3: Corporativo: 10 % desde $2,000
+   tipo 4: VIP: 12 %
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li><b>Abierto/cerrado</b>: abierto a extensión (una regla nueva), cerrado a modificación (ninguna regla existente cambió). Lo probaste en la parte 5, paso 17.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: O, las reglas registradas, VIP incluida&quot;</b></pre><p class='commit'>Commit de referencia: 45e91c2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">El trasplante compatible</div><h2>L, una regla que cumple el contrato</h2></div></div>
+<p class="analogia">Un órgano compatible funciona igual que el original. L: VIP sustituye a cualquier regla sin sorpresas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 18 ++++++++++++++----
+ 1 file changed, 14 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -1,9 +1,10 @@</span><span class="ctx"> // Escenas/E04_Solid.cs · escena 4: los cinco principios SOLID, cada uno con una prueba sobre Musa.</span><span class="add">+using Musa.Demo.Datos;        // ILectorCatalogo, IRepositorioPedidos</span><span class="ctx"> using Musa.Demo.Dominio;      // Pedido y las reglas</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E04_Solid(IEnumerable&lt;IReglaDescuento&gt; reglas) : IEscena</span><span class="add">+public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable&lt;IReglaDescuento&gt; reglas) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 4;</span><span class="ctx">     public string Titulo =&gt; &quot;SOLID en Musa&quot;;</span><span class="hunk">@@ -14,8 +15,7 @@ public sealed class E04_Solid(IEnumerable&lt;IReglaDescuento&gt; reglas) : IEscena</span><span class="ctx">         &quot;Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al &quot;</span><span class="ctx">         + &quot;cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.&quot;);</span><span class="ctx"> </span><span class="del">-    // Sin async hasta que haya algo que esperar (el catálogo, en el paso 12).</span><span class="del">-    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso(&quot;S · Responsabilidad única: cada clase tiene UNA razón para cambiar&quot;);</span><span class="ctx">         Ui.Info(&quot;Pedido               → cambian las reglas del pedido&quot;);</span><span class="hunk">@@ -27,6 +27,16 @@ public sealed class E04_Solid(IEnumerable&lt;IReglaDescuento&gt; reglas) : IEscena</span><span class="ctx">         Ui.Paso(&quot;O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores&quot;);</span><span class="ctx">         foreach (var r in reglas)</span><span class="ctx">             Ui.Info($&quot;tipo {r.TipoClienteId}: {r.Descripcion}&quot;);</span><span class="del">-        return Task.CompletedTask;</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal&quot;);</span><span class="add">+        var piedra = (await catalogo.ProductosAsync(ct)).First(p =&gt; p.ProductoId == 12);</span><span class="add">+        foreach (IReglaDescuento regla in new IReglaDescuento[] { new DescuentoVip() })</span><span class="add">+        {</span><span class="add">+            // Un pedido nuevo por regla: cada una se prueba sobre la misma piedra de $249.99.</span><span class="add">+            var pedido = new Pedido(103, 94, 1, 1, DateTime.Now);</span><span class="add">+            pedido.AgregarLinea(piedra, 1); // $249.99</span><span class="add">+            var r = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));</span><span class="add">+            if (r.Exito) Ui.Ok($&quot;{regla.GetType().Name}: total {Ui.Dinero(pedido.Total)}&quot;);</span><span class="add">+        }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+   CalculadoraDescuentos→ cambia cómo se ELIGE la regla
+   DescuentoPremium     → cambia el % Premium
+   PedidosEnMemoria     → cambia dónde se guarda
+   ServicioPedidos      → cambia el flujo del caso de uso
+
+▸ O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores
+   tipo 1: Regular: sin descuento
+   tipo 2: Premium: 5 %
+   tipo 3: Corporativo: 10 % desde $2,000
+   tipo 4: VIP: 12 %
+
+▸ L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal
+   ✓ DescuentoVip: total $219.99
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li><b>Liskov</b>: cualquier <code>IReglaDescuento</code> debe poder usarse donde se espera una, sin sorpresas. El contrato: 0 ≤ descuento ≤ subtotal.</li><li>Llega el catálogo, y con él el <code>async</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: L, una regla que cumple el contrato&quot;</b></pre><p class='commit'>Commit de referencia: c7ccae3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">El rechazo silencioso</div><h2>L, PromoMalHecha entra a la prueba</h2></div></div>
+<p class="analogia">Un trasplante incompatible que nadie nota. PromoMalHecha entra al arreglo… y no aparece en la salida.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -30,7 +30,8 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable&lt;IReglaDescue</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal&quot;);</span><span class="ctx">         var piedra = (await catalogo.ProductosAsync(ct)).First(p =&gt; p.ProductoId == 12);</span><span class="del">-        foreach (IReglaDescuento regla in new IReglaDescuento[] { new DescuentoVip() })</span><span class="add">+        // Dos reglas que dicen ser IReglaDescuento: una cumple el contrato y la otra no.</span><span class="add">+        foreach (IReglaDescuento regla in new IReglaDescuento[] { new DescuentoVip(), new PromoMalHecha() })</span><span class="ctx">         {</span><span class="ctx">             // Un pedido nuevo por regla: cada una se prueba sobre la misma piedra de $249.99.</span><span class="ctx">             var pedido = new Pedido(103, 94, 1, 1, DateTime.Now);</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+   CalculadoraDescuentos→ cambia cómo se ELIGE la regla
+   DescuentoPremium     → cambia el % Premium
+   PedidosEnMemoria     → cambia dónde se guarda
+   ServicioPedidos      → cambia el flujo del caso de uso
+
+▸ O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores
+   tipo 1: Regular: sin descuento
+   tipo 2: Premium: 5 %
+   tipo 3: Corporativo: 10 % desde $2,000
+   tipo 4: VIP: 12 %
+
+▸ L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal
+   ✓ DescuentoVip: total $219.99
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li>Mira la salida: la promo <b>no aparece</b>. El pedido la rechazó, pero la escena solo imprime cuando hay éxito. Un fallo silencioso es el peor fallo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: L, PromoMalHecha entra a la prueba&quot;</b></pre><p class='commit'>Commit de referencia: 641e2f0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">El rechazo visible</div><h2>L, el rechazo de la promo se muestra</h2></div></div>
+<p class="analogia">El cuerpo rechaza el órgano incompatible y lo muestra con fiebre. La membrana del pedido rechaza la promo, y ahora se ve.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -38,6 +38,7 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable&lt;IReglaDescue</span><span class="ctx">             pedido.AgregarLinea(piedra, 1); // $249.99</span><span class="ctx">             var r = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));</span><span class="ctx">             if (r.Exito) Ui.Ok($&quot;{regla.GetType().Name}: total {Ui.Dinero(pedido.Total)}&quot;);</span><span class="add">+            else Ui.Mal($&quot;{regla.GetType().Name}: {r.Error}&quot;);</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+   CalculadoraDescuentos→ cambia cómo se ELIGE la regla
+   DescuentoPremium     → cambia el % Premium
+   PedidosEnMemoria     → cambia dónde se guarda
+   ServicioPedidos      → cambia el flujo del caso de uso
+
+▸ O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores
+   tipo 1: Regular: sin descuento
+   tipo 2: Premium: 5 %
+   tipo 3: Corporativo: 10 % desde $2,000
+   tipo 4: VIP: 12 %
+
+▸ L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal
+   ✓ DescuentoVip: total $219.99
+   ✗ PromoMalHecha: Descuento $500.00 fuera de rango (0 – $249.99).
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li>El <code>else</code> completa el par: cada <code>Resultado</code> tiene dos caminos y los dos se muestran.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: L, el rechazo de la promo se muestra&quot;</b></pre><p class='commit'>Commit de referencia: fa2f5d1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">El diagnóstico</div><h2>L, la nota sobre PromoMalHecha</h2></div></div>
+<p class="analogia">El informe dice qué pasó y por qué. La nota explica que compilar no es cumplir.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -40,5 +40,6 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable&lt;IReglaDescue</span><span class="ctx">             if (r.Exito) Ui.Ok($&quot;{regla.GetType().Name}: total {Ui.Dinero(pedido.Total)}&quot;);</span><span class="ctx">             else Ui.Mal($&quot;{regla.GetType().Name}: {r.Error}&quot;);</span><span class="ctx">         }</span><span class="add">+        Ui.Nota(&quot;PromoMalHecha compila, pero no es sustituible: la membrana del Pedido la rechaza.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+   CalculadoraDescuentos→ cambia cómo se ELIGE la regla
+   DescuentoPremium     → cambia el % Premium
+   PedidosEnMemoria     → cambia dónde se guarda
+   ServicioPedidos      → cambia el flujo del caso de uso
+
+▸ O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores
+   tipo 1: Regular: sin descuento
+   tipo 2: Premium: 5 %
+   tipo 3: Corporativo: 10 % desde $2,000
+   tipo 4: VIP: 12 %
+
+▸ L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal
+   ✓ DescuentoVip: total $219.99
+   ✗ PromoMalHecha: Descuento $500.00 fuera de rango (0 – $249.99).
+   💡 PromoMalHecha compila, pero no es sustituible: la membrana del Pedido la rechaza.
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li>El compilador revisa la <b>forma</b> (los miembros); el contrato (el rango) lo garantiza el código: la membrana del Pedido.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: L, la nota sobre PromoMalHecha&quot;</b></pre><p class='commit'>Commit de referencia: e8d77aa. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Los receptores</div><h2>I, los métodos de cada puerto, por reflexión</h2></div></div>
+<p class="analogia">Cada célula tiene los receptores que necesita, no todos. I: dos interfaces pequeñas. Primero, todo lo que tienen.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -41,5 +41,13 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable&lt;IReglaDescue</span><span class="ctx">             else Ui.Mal($&quot;{regla.GetType().Name}: {r.Error}&quot;);</span><span class="ctx">         }</span><span class="ctx">         Ui.Nota(&quot;PromoMalHecha compila, pero no es sustituible: la membrana del Pedido la rechaza.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;I · Segregación: dos interfaces pequeñas en vez de una gorda&quot;);</span><span class="add">+        // typeof(T): el tipo como dato. GetMethods(): sus métodos, por reflexión.</span><span class="add">+        foreach (var i in new[] { typeof(ILectorCatalogo), typeof(IRepositorioPedidos) })</span><span class="add">+        {</span><span class="add">+            var metodos = i.GetMethods().Select(m =&gt; m.Name).ToList();</span><span class="add">+            Ui.Info($&quot;{i.Name,-20} {metodos.Count} métodos: {string.Join(&quot;, &quot;, metodos)}&quot;);</span><span class="add">+        }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+   CalculadoraDescuentos→ cambia cómo se ELIGE la regla
+   DescuentoPremium     → cambia el % Premium
+   PedidosEnMemoria     → cambia dónde se guarda
+   ServicioPedidos      → cambia el flujo del caso de uso
+
+▸ O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores
+   tipo 1: Regular: sin descuento
+   tipo 2: Premium: 5 %
+   tipo 3: Corporativo: 10 % desde $2,000
+   tipo 4: VIP: 12 %
+
+▸ L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal
+   ✓ DescuentoVip: total $219.99
+   ✗ PromoMalHecha: Descuento $500.00 fuera de rango (0 – $249.99).
+   💡 PromoMalHecha compila, pero no es sustituible: la membrana del Pedido la rechaza.
+
+▸ I · Segregación: dos interfaces pequeñas en vez de una gorda
+   ILectorCatalogo      8 métodos: get_Origen, PaisesAsync, SucursalesAsync, EmpleadosAsync, TiposClienteAsync, ClientesAsync, CategoriasAsync, ProductosAsync
+   IRepositorioPedidos  4 métodos: SiguienteId, GuardarAsync, Obtener, Todos
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li><code>typeof(ILectorCatalogo).GetMethods()</code> lista los métodos de la interfaz: es <b>reflexión</b>, el código mirándose a sí mismo.</li><li>Aparece <code>get_Origen</code>: una propiedad es, por dentro, un método <code>get_</code>. El paso 17 lo filtra.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: I, los métodos de cada puerto, por reflexión&quot;</b></pre><p class='commit'>Commit de referencia: 8ab379e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Receptores específicos</div><h2>I, sin los métodos especiales de las propiedades</h2></div></div>
+<p class="analogia">Se cuentan solo los receptores verdaderos. IsSpecialName filtra los métodos que generó el compilador.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -46,7 +46,8 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable&lt;IReglaDescue</span><span class="ctx">         // typeof(T): el tipo como dato. GetMethods(): sus métodos, por reflexión.</span><span class="ctx">         foreach (var i in new[] { typeof(ILectorCatalogo), typeof(IRepositorioPedidos) })</span><span class="ctx">         {</span><span class="del">-            var metodos = i.GetMethods().Select(m =&gt; m.Name).ToList();</span><span class="add">+            // IsSpecialName: los get_/set_ que el compilador genera para las propiedades (get_Origen) no cuentan.</span><span class="add">+            var metodos = i.GetMethods().Where(m =&gt; !m.IsSpecialName).Select(m =&gt; m.Name).ToList();</span><span class="ctx">             Ui.Info($&quot;{i.Name,-20} {metodos.Count} métodos: {string.Join(&quot;, &quot;, metodos)}&quot;);</span><span class="ctx">         }</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+   CalculadoraDescuentos→ cambia cómo se ELIGE la regla
+   DescuentoPremium     → cambia el % Premium
+   PedidosEnMemoria     → cambia dónde se guarda
+   ServicioPedidos      → cambia el flujo del caso de uso
+
+▸ O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores
+   tipo 1: Regular: sin descuento
+   tipo 2: Premium: 5 %
+   tipo 3: Corporativo: 10 % desde $2,000
+   tipo 4: VIP: 12 %
+
+▸ L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal
+   ✓ DescuentoVip: total $219.99
+   ✗ PromoMalHecha: Descuento $500.00 fuera de rango (0 – $249.99).
+   💡 PromoMalHecha compila, pero no es sustituible: la membrana del Pedido la rechaza.
+
+▸ I · Segregación: dos interfaces pequeñas en vez de una gorda
+   ILectorCatalogo      7 métodos: PaisesAsync, SucursalesAsync, EmpleadosAsync, TiposClienteAsync, ClientesAsync, CategoriasAsync, ProductosAsync
+   IRepositorioPedidos  4 métodos: SiguienteId, GuardarAsync, Obtener, Todos
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li>Dos interfaces de 7 y 4 métodos. Una gorda tendría 11, y un reporte que solo lee cargaría con <code>GuardarAsync</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: I, sin los métodos especiales de las propiedades&quot;</b></pre><p class='commit'>Commit de referencia: 336c8e7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Las funciones vitales</div><h2>D, los parámetros del constructor de ServicioPedidos</h2></div></div>
+<p class="analogia">El cuerpo necesita funciones: bombear, filtrar. D: ¿qué pide ServicioPedidos en su constructor?</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -1,4 +1,6 @@</span><span class="ctx"> // Escenas/E04_Solid.cs · escena 4: los cinco principios SOLID, cada uno con una prueba sobre Musa.</span><span class="add">+using System.Reflection;      // ParameterInfo (la reflexión de la parte D)</span><span class="add">+using Musa.Demo.Aplicacion;   // ServicioPedidos, para mirar su constructor</span><span class="ctx"> using Musa.Demo.Datos;        // ILectorCatalogo, IRepositorioPedidos</span><span class="ctx"> using Musa.Demo.Dominio;      // Pedido y las reglas</span><span class="ctx"> </span><span class="hunk">@@ -50,5 +52,11 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable&lt;IReglaDescue</span><span class="ctx">             var metodos = i.GetMethods().Where(m =&gt; !m.IsSpecialName).Select(m =&gt; m.Name).ToList();</span><span class="ctx">             Ui.Info($&quot;{i.Name,-20} {metodos.Count} métodos: {string.Join(&quot;, &quot;, metodos)}&quot;);</span><span class="ctx">         }</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;D · Inversión de dependencias: el constructor de ServicioPedidos solo pide abstracciones&quot;);</span><span class="add">+        // .Single(): debe haber exactamente un constructor (el primario); si hubiera dos, lanzaría.</span><span class="add">+        var parametros = typeof(ServicioPedidos).GetConstructors().Single().GetParameters();</span><span class="add">+        foreach (var p in parametros)</span><span class="add">+            Ui.Info($&quot;{p.ParameterType.Name,-22}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+   CalculadoraDescuentos→ cambia cómo se ELIGE la regla
+   DescuentoPremium     → cambia el % Premium
+   PedidosEnMemoria     → cambia dónde se guarda
+   ServicioPedidos      → cambia el flujo del caso de uso
+
+▸ O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores
+   tipo 1: Regular: sin descuento
+   tipo 2: Premium: 5 %
+   tipo 3: Corporativo: 10 % desde $2,000
+   tipo 4: VIP: 12 %
+
+▸ L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal
+   ✓ DescuentoVip: total $219.99
+   ✗ PromoMalHecha: Descuento $500.00 fuera de rango (0 – $249.99).
+   💡 PromoMalHecha compila, pero no es sustituible: la membrana del Pedido la rechaza.
+
+▸ I · Segregación: dos interfaces pequeñas en vez de una gorda
+   ILectorCatalogo      7 métodos: PaisesAsync, SucursalesAsync, EmpleadosAsync, TiposClienteAsync, ClientesAsync, CategoriasAsync, ProductosAsync
+   IRepositorioPedidos  4 métodos: SiguienteId, GuardarAsync, Obtener, Todos
+
+▸ D · Inversión de dependencias: el constructor de ServicioPedidos solo pide abstracciones
+   ILectorCatalogo       
+   IRepositorioPedidos   
+   CalculadoraDescuentos 
+   IBusDeEventos         
+   TimeProvider          
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li><code>GetConstructors().Single()</code>: exactamente un constructor. <code>GetParameters()</code>: lo que pide.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: D, los parámetros del constructor de ServicioPedidos&quot;</b></pre><p class='commit'>Commit de referencia: 1279577. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Función, no órgano</div><h2>D, qué parámetros son abstracciones</h2></div></div>
+<p class="analogia">El cuerpo depende de que alguien bombee, no de un corazón concreto. ¿Cada parámetro es una abstracción?</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -57,6 +57,6 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable&lt;IReglaDescue</span><span class="ctx">         // .Single(): debe haber exactamente un constructor (el primario); si hubiera dos, lanzaría.</span><span class="ctx">         var parametros = typeof(ServicioPedidos).GetConstructors().Single().GetParameters();</span><span class="ctx">         foreach (var p in parametros)</span><span class="del">-            Ui.Info($&quot;{p.ParameterType.Name,-22}&quot;);</span><span class="add">+            Ui.Info($&quot;{p.ParameterType.Name,-22} {(p.ParameterType.IsInterface || p.ParameterType.IsAbstract ? &quot;abstracción ✓&quot; : &quot;clase de dominio/servicio&quot;)}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+   CalculadoraDescuentos→ cambia cómo se ELIGE la regla
+   DescuentoPremium     → cambia el % Premium
+   PedidosEnMemoria     → cambia dónde se guarda
+   ServicioPedidos      → cambia el flujo del caso de uso
+
+▸ O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores
+   tipo 1: Regular: sin descuento
+   tipo 2: Premium: 5 %
+   tipo 3: Corporativo: 10 % desde $2,000
+   tipo 4: VIP: 12 %
+
+▸ L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal
+   ✓ DescuentoVip: total $219.99
+   ✗ PromoMalHecha: Descuento $500.00 fuera de rango (0 – $249.99).
+   💡 PromoMalHecha compila, pero no es sustituible: la membrana del Pedido la rechaza.
+
+▸ I · Segregación: dos interfaces pequeñas en vez de una gorda
+   ILectorCatalogo      7 métodos: PaisesAsync, SucursalesAsync, EmpleadosAsync, TiposClienteAsync, ClientesAsync, CategoriasAsync, ProductosAsync
+   IRepositorioPedidos  4 métodos: SiguienteId, GuardarAsync, Obtener, Todos
+
+▸ D · Inversión de dependencias: el constructor de ServicioPedidos solo pide abstracciones
+   ILectorCatalogo        abstracción ✓
+   IRepositorioPedidos    abstracción ✓
+   CalculadoraDescuentos  clase de dominio/servicio
+   IBusDeEventos          abstracción ✓
+   TimeProvider           abstracción ✓
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li>Cuatro son abstracciones (tres interfaces y <code>TimeProvider</code>, que es una clase abstracta). <code>CalculadoraDescuentos</code> no: es una clase del <b>dominio</b>, y depender del dominio está bien.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: D, qué parámetros son abstracciones&quot;</b></pre><p class='commit'>Commit de referencia: 6147d44. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">El órgano de hoy</div><h2>D, la implementación concreta del catálogo hoy</h2></div></div>
+<p class="analogia">El médico anota qué órgano concreto hay hoy. La escena dice qué catálogo recibió.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E04_Solid.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -58,5 +58,6 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable&lt;IReglaDescue</span><span class="ctx">         var parametros = typeof(ServicioPedidos).GetConstructors().Single().GetParameters();</span><span class="ctx">         foreach (var p in parametros)</span><span class="ctx">             Ui.Info($&quot;{p.ParameterType.Name,-22} {(p.ParameterType.IsInterface || p.ParameterType.IsAbstract ? &quot;abstracción ✓&quot; : &quot;clase de dominio/servicio&quot;)}&quot;);</span><span class="add">+        Ui.Info($&quot;Implementación concreta del catálogo hoy: {catalogo.GetType().Name}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+══ 4. SOLID en Musa ══════════════════════════════════════════════════
+  Idea:     Cinco reglas para que el código cambie en un solo lugar y sin miedo.
+  Analogía: Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).
+
+▸ S · Responsabilidad única: cada clase tiene UNA razón para cambiar
+   Pedido               → cambian las reglas del pedido
+   CalculadoraDescuentos→ cambia cómo se ELIGE la regla
+   DescuentoPremium     → cambia el % Premium
+   PedidosEnMemoria     → cambia dónde se guarda
+   ServicioPedidos      → cambia el flujo del caso de uso
+
+▸ O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores
+   tipo 1: Regular: sin descuento
+   tipo 2: Premium: 5 %
+   tipo 3: Corporativo: 10 % desde $2,000
+   tipo 4: VIP: 12 %
+
+▸ L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal
+   ✓ DescuentoVip: total $219.99
+   ✗ PromoMalHecha: Descuento $500.00 fuera de rango (0 – $249.99).
+   💡 PromoMalHecha compila, pero no es sustituible: la membrana del Pedido la rechaza.
+
+▸ I · Segregación: dos interfaces pequeñas en vez de una gorda
+   ILectorCatalogo      7 métodos: PaisesAsync, SucursalesAsync, EmpleadosAsync, TiposClienteAsync, ClientesAsync, CategoriasAsync, ProductosAsync
+   IRepositorioPedidos  4 métodos: SiguienteId, GuardarAsync, Obtener, Todos
+
+▸ D · Inversión de dependencias: el constructor de ServicioPedidos solo pide abstracciones
+   ILectorCatalogo        abstracción ✓
+   IRepositorioPedidos    abstracción ✓
+   CalculadoraDescuentos  clase de dominio/servicio
+   IBusDeEventos          abstracción ✓
+   TimeProvider           abstracción ✓
+   Implementación concreta del catálogo hoy: CatalogoEnMemoria
+
+  🎤 Entrevista: Dame un ejemplo real de violar Liskov.
+     Responde:  Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/08-escena-04-solid</code> (sin contar comentarios).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: D, la implementación concreta del catálogo hoy&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/17-escena-04-solid</b></pre><p class='commit'>Commit de referencia: fd24b82. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Una interfaz gorda</h3><pre class='diff'><span class='add'>namespace Musa.Demo.Datos;
+
+public interface IMusaTodo : ILectorCatalogo, IRepositorioPedidos { }
+
+public sealed class ReporteDeVentas(IMusaTodo musa)
+{
+    public int Cuantos() =&gt; musa.Todos().Count;
+}
+
+public sealed class SoloLectura : IMusaTodo
+{
+    public string Origen =&gt; &quot;x&quot;;
+}
+</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS0535: &#x27;SoloLectura&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.CategoriasAsync(CancellationToken)&#x27;
+error CS0535: &#x27;SoloLectura&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.ClientesAsync(CancellationToken)&#x27;
+error CS0535: &#x27;SoloLectura&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.EmpleadosAsync(CancellationToken)&#x27;
+error CS0535: &#x27;SoloLectura&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.PaisesAsync(CancellationToken)&#x27;
+error CS0535: &#x27;SoloLectura&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.ProductosAsync(CancellationToken)&#x27;
+error CS0535: &#x27;SoloLectura&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.SucursalesAsync(CancellationToken)&#x27;
+error CS0535: &#x27;SoloLectura&#x27; no implementa el miembro de interfaz &#x27;ILectorCatalogo.TiposClienteAsync(CancellationToken)&#x27;
+error CS0535: &#x27;SoloLectura&#x27; no implementa el miembro de interfaz &#x27;IRepositorioPedidos.GuardarAsync(Pedido, CancellationToken)&#x27;
+error CS0535: &#x27;SoloLectura&#x27; no implementa el miembro de interfaz &#x27;IRepositorioPedidos.Obtener(int)&#x27;
+error CS0535: &#x27;SoloLectura&#x27; no implementa el miembro de interfaz &#x27;IRepositorioPedidos.SiguienteId()&#x27;
+error CS0535: &#x27;SoloLectura&#x27; no implementa el miembro de interfaz &#x27;IRepositorioPedidos.Todos()&#x27;</pre><p>Una clase que solo quería leer debe implementar <b>11</b> miembros (los CS0535 de abajo), incluidos <code>GuardarAsync</code> y <code>SiguienteId</code>. Eso es lo que evita la segregación de interfaces.</p></div><div class='evita'><h3>Experimento 2 · El caso de uso pide una clase concreta</h3><pre class='diff'><span class='add'>// en ServicioPedidos.cs:
+    CatalogoEnMemoria catalogo,   // era ILectorCatalogo</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 4</b>
+System.AggregateException: Some services are not able to be  …
+Unable to resolve service for type &#x27;Musa.Demo.Datos.CatalogoEnMemoria&#x27; while attempting to activate &#x27;Musa.Demo.Aplicacion.ServicioPedidos&#x27;</pre><p>Compila, pero el contenedor no sabe dar un <code>CatalogoEnMemoria</code>: solo registró el puerto. Y aunque lo registraras, <code>MUSA_CONN</code> ya no serviría: el caso de uso quedó atado a la memoria. Eso es lo que la <b>D</b> evita.</p></div></section><section class='sec'><h2>La escena 4: SOLID</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/08-escena-04-solid</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Escenas/E04_Solid.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E04_Solid.cs · escena 4: los cinco principios SOLID, cada uno con una prueba sobre Musa.
+using System.Reflection;      // ParameterInfo (la reflexión de la parte D)
+using Musa.Demo.Aplicacion;   // ServicioPedidos, para mirar su constructor
+using Musa.Demo.Datos;        // ILectorCatalogo, IRepositorioPedidos
+using Musa.Demo.Dominio;      // Pedido y las reglas
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable&lt;IReglaDescuento&gt; reglas) : IEscena
+{
+    public int Numero =&gt; 4;
+    public string Titulo =&gt; &quot;SOLID en Musa&quot;;
+    public string Idea =&gt; &quot;Cinco reglas para que el código cambie en un solo lugar y sin miedo.&quot;;
+    public string Analogia =&gt; &quot;Cada órgano una función (S), crecer sin operar (O), un trasplante compatible funciona igual (L), receptores específicos (I), el cuerpo depende de funciones, no de un órgano concreto (D).&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Dame un ejemplo real de violar Liskov.&quot;,
+        &quot;Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al &quot;
+        + &quot;cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;S · Responsabilidad única: cada clase tiene UNA razón para cambiar&quot;);
+        Ui.Info(&quot;Pedido               → cambian las reglas del pedido&quot;);
+        Ui.Info(&quot;CalculadoraDescuentos→ cambia cómo se ELIGE la regla&quot;);
+        Ui.Info(&quot;DescuentoPremium     → cambia el % Premium&quot;);
+        Ui.Info(&quot;PedidosEnMemoria     → cambia dónde se guarda&quot;);
+        Ui.Info(&quot;ServicioPedidos      → cambia el flujo del caso de uso&quot;);
+
+        Ui.Paso(&quot;O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores&quot;);
+        foreach (var r in reglas)
+            Ui.Info($&quot;tipo {r.TipoClienteId}: {r.Descripcion}&quot;);
+
+        Ui.Paso(&quot;L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal&quot;);
+        var piedra = (await catalogo.ProductosAsync(ct)).First(p =&gt; p.ProductoId == 12);
+        // Dos reglas que dicen ser IReglaDescuento: una cumple el contrato y la otra no.
+        foreach (IReglaDescuento regla in new IReglaDescuento[] { new DescuentoVip(), new PromoMalHecha() })
+        {
+            // Un pedido nuevo por regla: cada una se prueba sobre la misma piedra de $249.99.
+            var pedido = new Pedido(103, 94, 1, 1, DateTime.Now);
+            pedido.AgregarLinea(piedra, 1); // $249.99
+            var r = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));
+            if (r.Exito) Ui.Ok($&quot;{regla.GetType().Name}: total {Ui.Dinero(pedido.Total)}&quot;);
+            else Ui.Mal($&quot;{regla.GetType().Name}: {r.Error}&quot;);
+        }
+        Ui.Nota(&quot;PromoMalHecha compila, pero no es sustituible: la membrana del Pedido la rechaza.&quot;);
+
+        Ui.Paso(&quot;I · Segregación: dos interfaces pequeñas en vez de una gorda&quot;);
+        // typeof(T): el tipo como dato. GetMethods(): sus métodos, por reflexión.
+        foreach (var i in new[] { typeof(ILectorCatalogo), typeof(IRepositorioPedidos) })
+        {
+            // IsSpecialName: los get_/set_ que el compilador genera para las propiedades (get_Origen) no cuentan.
+            var metodos = i.GetMethods().Where(m =&gt; !m.IsSpecialName).Select(m =&gt; m.Name).ToList();
+            Ui.Info($&quot;{i.Name,-20} {metodos.Count} métodos: {string.Join(&quot;, &quot;, metodos)}&quot;);
+        }
+
+        Ui.Paso(&quot;D · Inversión de dependencias: el constructor de ServicioPedidos solo pide abstracciones&quot;);
+        // .Single(): debe haber exactamente un constructor (el primario); si hubiera dos, lanzaría.
+        var parametros = typeof(ServicioPedidos).GetConstructors().Single().GetParameters();
+        foreach (var p in parametros)
+            Ui.Info($&quot;{p.ParameterType.Name,-22} {(p.ParameterType.IsInterface || p.ParameterType.IsAbstract ? &quot;abstracción ✓&quot; : &quot;clase de dominio/servicio&quot;)}&quot;);
+        Ui.Info($&quot;Implementación concreta del catálogo hoy: {catalogo.GetType().Name}&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente, <code>feature/09-escena-05-inyeccion</code>, muestra la inyección de dependencias y sus tres lifetimes (Singleton, Scoped y Transient) con los ids de cada instancia.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/08-escena-04-solid</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 4</code></td><td>Correr la escena 4.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
