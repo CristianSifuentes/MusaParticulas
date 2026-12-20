@@ -42,5 +42,6 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena
         ];
         await Task.WhenAll(tareas); // y se espera a TODAS juntas: el tiempo es el de la más lenta
         Ui.Ok($"Todas a la vez (Task.WhenAll):        {reloj.ElapsedMilliseconds,5} ms");
+        Ui.Nota("Ningún hilo extra: las 7 esperas se solapan. Eso es asincronía, no paralelismo.");
     }
 }
