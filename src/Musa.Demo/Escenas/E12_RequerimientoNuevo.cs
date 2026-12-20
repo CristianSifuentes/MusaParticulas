@@ -83,5 +83,14 @@ public sealed class E12_RequerimientoNuevo(ServicioPedidos pedidos, IBusDeEvento
             Ui.Info($"Ciudad actual de Luciana → {hoy!.CodigoIso} {hoy.Nombre}");
             Ui.Ok($"Pedido #{deLuciana.PedidoId} sigue en {guardada.CodigoIso} {guardada.Nombre}: la venta ocurrió allá");
         }
+
+        // Medir y cerrar: el costo del requerimiento, contado en piezas.
+        Ui.Paso("¿Cuánto código costó este requerimiento?");
+        Ui.Ok("Agregado:   Subdivision, ILectorGeografia, GeografiaEnMemoria, IAgrupadorGeografico (+2 piezas), AnaliticaVentas, esta escena");
+        Ui.Info("Ajustado:   Cliente (+Ciudad), Pedido (+SubdivisionEnvioId), SolicitudPedido, ServicioPedidos (+1 dependencia),");
+        Ui.Info("            PedidoCreado (+campo opcional), los dos catálogos, Program.cs (registros)");
+        Ui.Ok("Sin tocar:  Descuentos, Envío, Notificador, Notificaciones, Inventario, Lealtad, BusEnMemoria y la lógica de las escenas 1–11");
+        Ui.Nota("Ninguna regla de negocio se reescribió. Lo caro no fue el código: fue el glosario y el dato histórico.");
+        Ui.Nota("Con MUSA_CONN la geografía sigue en memoria: la base Musa aún no tiene tabla Subdivisiones y el demo no escribe en ella.");
     }
 }
