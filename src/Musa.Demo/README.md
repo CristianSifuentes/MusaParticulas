@@ -10,3 +10,7 @@ dotnet run --project src/Musa.Demo -- --escena 8
 ```
 
 Por defecto usa filas **reales** copiadas de la base Musa, guardadas en memoria. También puede leer la base real (**solo SELECT**: nunca inserta, actualiza ni borra):
+
+```bash
+export MUSA_CONN="Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True"
+```
