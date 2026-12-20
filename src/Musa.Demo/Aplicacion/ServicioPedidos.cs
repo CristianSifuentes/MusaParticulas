@@ -32,6 +32,8 @@ public sealed class ServicioPedidos(
         {
             var producto = productos.FirstOrDefault(p => p.ProductoId == productoId);
             if (producto is null) return Resultado<Pedido>.Falla($"El producto {productoId} no existe.");
+
+            pedido.AgregarLinea(producto, cantidad); // el caso de uso PIDE; la célula decide
         }
 
         return Resultado<Pedido>.Ok(pedido);
