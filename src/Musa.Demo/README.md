@@ -8,3 +8,5 @@ dotnet run --project src/Musa.Demo              # menú interactivo
 dotnet run --project src/Musa.Demo -- --todas   # las 11 escenas seguidas
 dotnet run --project src/Musa.Demo -- --escena 8
 ```
+
+Por defecto usa filas **reales** copiadas de la base Musa, guardadas en memoria. También puede leer la base real (**solo SELECT**: nunca inserta, actualiza ni borra):
