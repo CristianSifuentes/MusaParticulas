@@ -64,6 +64,9 @@ public sealed class ServicioPedidos(
         if (!r.Exito) return r;  // su «no» sale tal cual
 
         await repositorio.GuardarAsync(pedido, ct);
+        // [.. secuencia]: una lista nueva con las tuplas (ProductoId, Cantidad) de cada línea.
+        await bus.PublicarAsync(new PedidoEnviado(pedido.PedidoId, pedido.ClienteId,
+            [.. pedido.Lineas.Select(l => (l.ProductoId, l.Cantidad))]), ct);
         return Resultado.Ok();
     }
 }
