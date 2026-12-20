@@ -52,6 +52,9 @@ servicios.AddSingleton<Inventario>();
 servicios.AddSingleton<Notificaciones>();
 servicios.AddSingleton<ProgramaLealtad>(); // registrado, pero todavía sin suscribir: lo conecta la escena 10
 
+// Escena 12 · ventas por subdivisión. El ORDEN importa: primero la pieza específica, al final la red de seguridad.
+servicios.AddSingleton<ILectorGeografia, GeografiaEnMemoria>();
+
 // Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.
 servicios.AddSingleton<ICargoEnvio, EnvioBase>();
 servicios.AddSingleton<ICargoEnvio, EmbalajeFragil>();
