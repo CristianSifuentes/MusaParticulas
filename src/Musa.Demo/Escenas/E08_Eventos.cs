@@ -27,6 +27,9 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus, Inve
         if (!r.Exito) { Ui.Mal(r.Error!); return; }
         var pedido = r.Valor!;
 
+        // event de C#: suscripción local, síncrona, al objeto concreto
+        pedido.EstadoCambiado += (_, e) => Ui.Hormona($"event Pedido.EstadoCambiado: {e.Anterior} → {e.Nuevo}");
+
         Ui.Ok($"Pedido #{pedido.PedidoId} guardado · subtotal {Ui.Dinero(pedido.Subtotal)} − {Ui.Dinero(pedido.Descuento)} = {Ui.Dinero(pedido.Total)}");
         Ui.Info("Ventas publicó PedidoCreado y siguió su camino (no esperó a nadie)…");
         await bus.EsperarInactivoAsync(ct); // la escena sí espera, para que la salida salga en orden
