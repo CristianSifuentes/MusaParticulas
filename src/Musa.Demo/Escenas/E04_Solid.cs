@@ -1,9 +1,10 @@
 // Escenas/E04_Solid.cs · escena 4: los cinco principios SOLID, cada uno con una prueba sobre Musa.
+using Musa.Demo.Datos;        // ILectorCatalogo, IRepositorioPedidos
 using Musa.Demo.Dominio;      // Pedido y las reglas
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E04_Solid(IEnumerable<IReglaDescuento> reglas) : IEscena
+public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable<IReglaDescuento> reglas) : IEscena
 {
     public int Numero => 4;
     public string Titulo => "SOLID en Musa";
@@ -14,8 +15,7 @@ public sealed class E04_Solid(IEnumerable<IReglaDescuento> reglas) : IEscena
         "Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al "
         + "cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.");
 
-    // Sin async hasta que haya algo que esperar (el catálogo, en el paso 12).
-    public Task EjecutarAsync(CancellationToken ct)
+    public async Task EjecutarAsync(CancellationToken ct)
     {
         Ui.Paso("S · Responsabilidad única: cada clase tiene UNA razón para cambiar");
         Ui.Info("Pedido               → cambian las reglas del pedido");
@@ -27,6 +27,16 @@ public sealed class E04_Solid(IEnumerable<IReglaDescuento> reglas) : IEscena
         Ui.Paso("O · Abierto/cerrado: VIP se agregó con una clase nueva, sin tocar las anteriores");
         foreach (var r in reglas)
             Ui.Info($"tipo {r.TipoClienteId}: {r.Descripcion}");
-        return Task.CompletedTask;
+
+        Ui.Paso("L · Liskov: toda IReglaDescuento debe cumplir 0 ≤ descuento ≤ subtotal");
+        var piedra = (await catalogo.ProductosAsync(ct)).First(p => p.ProductoId == 12);
+        foreach (IReglaDescuento regla in new IReglaDescuento[] { new DescuentoVip() })
+        {
+            // Un pedido nuevo por regla: cada una se prueba sobre la misma piedra de $249.99.
+            var pedido = new Pedido(103, 94, 1, 1, DateTime.Now);
+            pedido.AgregarLinea(piedra, 1); // $249.99
+            var r = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));
+            if (r.Exito) Ui.Ok($"{regla.GetType().Name}: total {Ui.Dinero(pedido.Total)}");
+        }
     }
 }
