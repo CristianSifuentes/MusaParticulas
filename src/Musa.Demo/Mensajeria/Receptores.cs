@@ -26,6 +26,7 @@ public sealed class Inventario(ILectorCatalogo catalogo)
             // AddOrUpdate devuelve el valor que quedó: si el producto no estaba, 0; si estaba, actual − cantidad.
             var restante = _stock.AddOrUpdate(productoId, 0, (_, actual) => actual - cantidad);
             Ui.Hormona($"Inventario ← PedidoEnviado #{e.PedidoId}: producto {productoId} −{cantidad} → quedan {restante}");
+            if (restante < 20) Ui.Nota($"Inventario: stock bajo del producto {productoId} ({restante})."); // una señal, no un bloqueo
         }
     }
 
