@@ -3,7 +3,7 @@ using Musa.Demo.Dominio; // IReglaDescuento, Notificador
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E03_InterfazVsAbstracta
+public sealed class E03_InterfazVsAbstracta : IEscena
 {
     public int Numero => 3;
     public string Titulo => "Abstracción: interfaz vs clase abstracta";
@@ -13,4 +13,6 @@ public sealed class E03_InterfazVsAbstracta
         "¿Cuándo usarías una clase abstracta en vez de una interfaz?",
         "Cuando las implementaciones comparten código o estado y son 'del mismo tipo' (Template Method). "
         + "Si solo necesito un contrato, o una clase debe cumplir varios, uso interfaz. Por defecto: interfaz.");
+
+    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
 }
