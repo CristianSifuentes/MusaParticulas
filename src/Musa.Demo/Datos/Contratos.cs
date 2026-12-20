@@ -18,4 +18,5 @@ public interface ILectorCatalogo
     Task<IReadOnlyList<Pais>> PaisesAsync(CancellationToken ct = default);
     Task<IReadOnlyList<Sucursal>> SucursalesAsync(CancellationToken ct = default);
     Task<IReadOnlyList<Empleado>> EmpleadosAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<TipoCliente>> TiposClienteAsync(CancellationToken ct = default);
 }

@@ -44,10 +44,17 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo
         new(5, "Luis", "González", 5, "Cajero"),
     ];
 
+    // Varios elementos por línea: la colección no exige uno por renglón.
+    private static readonly TipoCliente[] Tipos =
+    [
+        new(1, "Regular"), new(2, "Premium"), new(3, "Corporativo"), new(4, "VIP"),
+    ];
+
     // Un método de una línea con => (cuerpo de expresión). Todos los catálogos se leen igual: con Leer.
     public Task<IReadOnlyList<Pais>> PaisesAsync(CancellationToken ct = default) => Leer(Paises, ct);
     public Task<IReadOnlyList<Sucursal>> SucursalesAsync(CancellationToken ct = default) => Leer(Sucursales, ct);
     public Task<IReadOnlyList<Empleado>> EmpleadosAsync(CancellationToken ct = default) => Leer(Empleados, ct);
+    public Task<IReadOnlyList<TipoCliente>> TiposClienteAsync(CancellationToken ct = default) => Leer(Tipos, ct);
 
     // Espera de E/S simulada: no ocupa ningún hilo mientras "viaja" la consulta.
     // <T>: un método genérico sirve para los 7 catálogos. async: puede esperar con await.
