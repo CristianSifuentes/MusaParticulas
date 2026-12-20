@@ -53,6 +53,11 @@ foreach (var escena in typeof(IEscena).Assembly.GetTypes()
 await using var proveedor = servicios.BuildServiceProvider(
     new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
 
+// Conectar receptores a las hormonas. Ventas no se entera de quién escucha.
+// El método del receptor se pasa SIN paréntesis: es un grupo de métodos que se convierte en el delegado Func<…>.
+var bus = proveedor.GetRequiredService<IBusDeEventos>();
+bus.Suscribir<PedidoCreado>("Notificaciones", proveedor.GetRequiredService<Notificaciones>().AlCrearseUnPedido);
+
 // Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
 // y en su lugar avisamos al token para que la escena en curso termine ordenada.
 using var cancelar = new CancellationTokenSource();
