@@ -5,4 +5,5 @@ namespace Musa.Demo.Escenas;
 public sealed class E08_Eventos
 {
     public int Numero => 8;
+    public string Titulo => "Programación basada en eventos: event, delegados y bus de mensajes";
 }
