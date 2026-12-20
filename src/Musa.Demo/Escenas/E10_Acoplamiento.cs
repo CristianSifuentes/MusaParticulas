@@ -48,5 +48,6 @@ public sealed class E10_Acoplamiento(ServicioPedidos pedidos, IBusDeEventos bus,
 
         Ui.Paso("Cambiar la fuente de datos tampoco toca la lógica");
         Ui.Info($"Catálogo actual: {catalogo.Origen}");
+        Ui.Info("export MUSA_CONN=\"Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True\"");
     }
 }
