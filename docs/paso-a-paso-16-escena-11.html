@@ -1,0 +1,888 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, los organelos</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 16 · guía para teclear a mano</p>
+<h1>Los<br>organelos</h1><p class="sub">escena 11: composición sobre herencia</p>
+<p class="lead">La rama <code>feature/15-escena-11-composicion</code> de <code>MusaEvolutivo</code> (1 commit, 2 archivos, 51 líneas) en <b>20 commits</b>: las cinco piezas de envío entran al contenedor una por una, y la escena muestra tres envíos reales armados con piezas en vez de con un árbol de herencia. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–6</td><td>De la célula vacía a los cilios</td><td>el cotizador y las cinco piezas, registradas de a una</td></tr><tr><td>7–11</td><td>De la ficha al tejido</td><td>la escena se presenta y entra al menú</td></tr><tr><td>12–14</td><td>El árbol contra los organelos</td><td>la explosión de la herencia y las piezas</td></tr><tr><td>15–19</td><td>Tres células distintas</td><td>cada caso, su contexto y su cotización</td></tr><tr><td>20</td><td>Un organelo nuevo</td><td>la promo de diciembre como pieza</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 11</b></td><td><b>composición</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 15</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/31-escena-11-composicion</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>En los pasos 1 a 6 el laboratorio pide <code>CotizadorEnvio</code> por constructor (plantilla C) y cotiza el mismo óleo de Argentina a Chile:
+la cotización crece con cada pieza registrada. En los 7 a 10 mira la escena desde afuera. Desde el 11 se corre <code>dotnet run -- --escena 11</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El microscopio: se mira la escena antes de que entre al organismo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Lo que la escena ya sabe decir de sí misma.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><h3>Plantilla C</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Escenas;
+
+// El contenedor entrega el cotizador con TODAS las piezas registradas hasta ahora.
+public sealed class Laboratorio(CotizadorEnvio cotizador) : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se agrega un organelo y se mira qué hace la célula.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Cómo cambia la cotización con cada pieza registrada.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La célula vacía</div><h2>registrar CotizadorEnvio, todavía sin piezas</h2></div></div>
+<p class="analogia">Una célula sin organelos no hace nada. Un cotizador sin piezas no cobra nada.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -52,6 +52,9 @@ servicios.AddSingleton&lt;Inventario&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;Notificaciones&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin suscribir: lo conecta la escena 10</span><span class="ctx"> </span><span class="add">+// Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.</span><span class="add">+servicios.AddSingleton&lt;CotizadorEnvio&gt;();</span><span class="add">+</span><span class="ctx"> // Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.</span><span class="ctx"> servicios.AddSingleton&lt;OperacionSingleton&gt;();</span><span class="ctx"> servicios.AddScoped&lt;OperacionScoped&gt;();</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla C</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>// El óleo de $2,299.99 desde Argentina hasta Chile: el mismo caso en los pasos 1 a 6.
+var oleo = new Producto(1, &quot;PINT-001&quot;, &quot;Óleo Atardecer en los Andes&quot;, 1, 2299.99m, 399);
+var argentina = new Pais(1, &quot;AR&quot;, &quot;Argentina&quot;, &quot;América del Sur&quot;);
+var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+var lineas = cotizador.Cotizar(new ContextoEnvio(oleo, argentina, chile));
+foreach (var (cargo, monto) in lineas) Ui.Info($&quot;{cargo,-42} {Ui.Dinero(monto),10}&quot;);
+Ui.Info($&quot;{lineas.Count} cargo(s) · total {Ui.Dinero(lineas.Sum(l =&gt; l.Monto))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   0 cargo(s) · total $0.00</pre></div><h3>Por qué así</h3><ul><li>Un <code>IEnumerable&lt;T&gt;</code> que nadie registró llega <b>vacío</b>, no como error: el contenedor lo permite.</li><li>El laboratorio cotiza el mismo óleo en los pasos 1 a 6; mira cómo crece la cotización con cada pieza.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar CotizadorEnvio, todavía sin piezas&quot;</b></pre><p class='commit'>Commit de referencia: 0342460. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">La membrana base</div><h2>registrar EnvioBase</h2></div></div>
+<p class="analogia">Toda célula tiene membrana. Todo envío tiene su costo base.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -53,6 +53,7 @@ servicios.AddSingleton&lt;Notificaciones&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin suscribir: lo conecta la escena 10</span><span class="ctx"> </span><span class="ctx"> // Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.</span><span class="add">+servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;CotizadorEnvio&gt;();</span><span class="ctx"> </span><span class="ctx"> // Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla C</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>// El óleo de $2,299.99 desde Argentina hasta Chile: el mismo caso en los pasos 1 a 6.
+var oleo = new Producto(1, &quot;PINT-001&quot;, &quot;Óleo Atardecer en los Andes&quot;, 1, 2299.99m, 399);
+var argentina = new Pais(1, &quot;AR&quot;, &quot;Argentina&quot;, &quot;América del Sur&quot;);
+var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+var lineas = cotizador.Cotizar(new ContextoEnvio(oleo, argentina, chile));
+foreach (var (cargo, monto) in lineas) Ui.Info($&quot;{cargo,-42} {Ui.Dinero(monto),10}&quot;);
+Ui.Info($&quot;{lineas.Count} cargo(s) · total {Ui.Dinero(lineas.Sum(l =&gt; l.Monto))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Envío base                                     $15.00
+   1 cargo(s) · total $15.00</pre></div><h3>Por qué así</h3><ul><li><code>servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;()</code>: una línea. <code>CotizadorEnvio</code> no se tocó.</li><li>Cada pieza decide sola si aplica (parte 2). En el laboratorio, el óleo argentino que viaja a Chile.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar EnvioBase&quot;</b></pre><p class='commit'>Commit de referencia: d225805. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">El citoesqueleto</div><h2>registrar EmbalajeFragil</h2></div></div>
+<p class="analogia">Lo frágil necesita estructura. Pintura, escultura y cerámica pagan embalaje.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -54,6 +54,7 @@ servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin susc</span><span class="ctx"> </span><span class="ctx"> // Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();</span><span class="add">+servicios.AddSingleton&lt;ICargoEnvio, EmbalajeFragil&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;CotizadorEnvio&gt;();</span><span class="ctx"> </span><span class="ctx"> // Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla C</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>// El óleo de $2,299.99 desde Argentina hasta Chile: el mismo caso en los pasos 1 a 6.
+var oleo = new Producto(1, &quot;PINT-001&quot;, &quot;Óleo Atardecer en los Andes&quot;, 1, 2299.99m, 399);
+var argentina = new Pais(1, &quot;AR&quot;, &quot;Argentina&quot;, &quot;América del Sur&quot;);
+var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+var lineas = cotizador.Cotizar(new ContextoEnvio(oleo, argentina, chile));
+foreach (var (cargo, monto) in lineas) Ui.Info($&quot;{cargo,-42} {Ui.Dinero(monto),10}&quot;);
+Ui.Info($&quot;{lineas.Count} cargo(s) · total {Ui.Dinero(lineas.Sum(l =&gt; l.Monto))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Envío base                                     $15.00
+   Embalaje frágil (4 %, mín. $10)                $92.00
+   2 cargo(s) · total $107.00</pre></div><h3>Por qué así</h3><ul><li><code>servicios.AddSingleton&lt;ICargoEnvio, EmbalajeFragil&gt;()</code>: una línea. <code>CotizadorEnvio</code> no se tocó.</li><li>Cada pieza decide sola si aplica (parte 2). En el laboratorio, el óleo argentino que viaja a Chile.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar EmbalajeFragil&quot;</b></pre><p class='commit'>Commit de referencia: e9c0b28. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">La pared protectora</div><h2>registrar SeguroDeObra</h2></div></div>
+<p class="analogia">Lo valioso se protege. Las obras caras pagan seguro.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -55,6 +55,7 @@ servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin susc</span><span class="ctx"> // Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EmbalajeFragil&gt;();</span><span class="add">+servicios.AddSingleton&lt;ICargoEnvio, SeguroDeObra&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;CotizadorEnvio&gt;();</span><span class="ctx"> </span><span class="ctx"> // Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla C</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>// El óleo de $2,299.99 desde Argentina hasta Chile: el mismo caso en los pasos 1 a 6.
+var oleo = new Producto(1, &quot;PINT-001&quot;, &quot;Óleo Atardecer en los Andes&quot;, 1, 2299.99m, 399);
+var argentina = new Pais(1, &quot;AR&quot;, &quot;Argentina&quot;, &quot;América del Sur&quot;);
+var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+var lineas = cotizador.Cotizar(new ContextoEnvio(oleo, argentina, chile));
+foreach (var (cargo, monto) in lineas) Ui.Info($&quot;{cargo,-42} {Ui.Dinero(monto),10}&quot;);
+Ui.Info($&quot;{lineas.Count} cargo(s) · total {Ui.Dinero(lineas.Sum(l =&gt; l.Monto))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Envío base                                     $15.00
+   Embalaje frágil (4 %, mín. $10)                $92.00
+   Seguro de obra (1.5 % si vale ≥ $500)          $34.50
+   3 cargo(s) · total $141.50</pre></div><h3>Por qué así</h3><ul><li><code>servicios.AddSingleton&lt;ICargoEnvio, SeguroDeObra&gt;()</code>: una línea. <code>CotizadorEnvio</code> no se tocó.</li><li>Cada pieza decide sola si aplica (parte 2). En el laboratorio, el óleo argentino que viaja a Chile.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar SeguroDeObra&quot;</b></pre><p class='commit'>Commit de referencia: 3cd84b9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">El núcleo y su identidad</div><h2>registrar CertificadoAutenticidad</h2></div></div>
+<p class="analogia">El núcleo guarda la identidad. Las obras originales llevan certificado de autenticidad.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -56,6 +56,7 @@ servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin susc</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EmbalajeFragil&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, SeguroDeObra&gt;();</span><span class="add">+servicios.AddSingleton&lt;ICargoEnvio, CertificadoAutenticidad&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;CotizadorEnvio&gt;();</span><span class="ctx"> </span><span class="ctx"> // Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla C</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>// El óleo de $2,299.99 desde Argentina hasta Chile: el mismo caso en los pasos 1 a 6.
+var oleo = new Producto(1, &quot;PINT-001&quot;, &quot;Óleo Atardecer en los Andes&quot;, 1, 2299.99m, 399);
+var argentina = new Pais(1, &quot;AR&quot;, &quot;Argentina&quot;, &quot;América del Sur&quot;);
+var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+var lineas = cotizador.Cotizar(new ContextoEnvio(oleo, argentina, chile));
+foreach (var (cargo, monto) in lineas) Ui.Info($&quot;{cargo,-42} {Ui.Dinero(monto),10}&quot;);
+Ui.Info($&quot;{lineas.Count} cargo(s) · total {Ui.Dinero(lineas.Sum(l =&gt; l.Monto))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Envío base                                     $15.00
+   Embalaje frágil (4 %, mín. $10)                $92.00
+   Seguro de obra (1.5 % si vale ≥ $500)          $34.50
+   Certificado de autenticidad                    $25.00
+   4 cargo(s) · total $166.50</pre></div><h3>Por qué así</h3><ul><li><code>servicios.AddSingleton&lt;ICargoEnvio, CertificadoAutenticidad&gt;()</code>: una línea. <code>CotizadorEnvio</code> no se tocó.</li><li>Cada pieza decide sola si aplica (parte 2). En el laboratorio, el óleo argentino que viaja a Chile.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar CertificadoAutenticidad&quot;</b></pre><p class='commit'>Commit de referencia: 68b817d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Los cilios para viajar</div><h2>registrar EnvioInternacional</h2></div></div>
+<p class="analogia">Los cilios mueven la célula lejos. Lo que cruza una frontera paga envío internacional.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -57,6 +57,7 @@ servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EmbalajeFragil&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, SeguroDeObra&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, CertificadoAutenticidad&gt;();</span><span class="add">+servicios.AddSingleton&lt;ICargoEnvio, EnvioInternacional&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;CotizadorEnvio&gt;();</span><span class="ctx"> </span><span class="ctx"> // Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla C</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>// El óleo de $2,299.99 desde Argentina hasta Chile: el mismo caso en los pasos 1 a 6.
+var oleo = new Producto(1, &quot;PINT-001&quot;, &quot;Óleo Atardecer en los Andes&quot;, 1, 2299.99m, 399);
+var argentina = new Pais(1, &quot;AR&quot;, &quot;Argentina&quot;, &quot;América del Sur&quot;);
+var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+var lineas = cotizador.Cotizar(new ContextoEnvio(oleo, argentina, chile));
+foreach (var (cargo, monto) in lineas) Ui.Info($&quot;{cargo,-42} {Ui.Dinero(monto),10}&quot;);
+Ui.Info($&quot;{lineas.Count} cargo(s) · total {Ui.Dinero(lineas.Sum(l =&gt; l.Monto))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Envío base                                     $15.00
+   Embalaje frágil (4 %, mín. $10)                $92.00
+   Seguro de obra (1.5 % si vale ≥ $500)          $34.50
+   Certificado de autenticidad                    $25.00
+   Envío internacional                            $40.00
+   5 cargo(s) · total $206.50</pre></div><h3>Por qué así</h3><ul><li><code>servicios.AddSingleton&lt;ICargoEnvio, EnvioInternacional&gt;()</code>: una línea. <code>CotizadorEnvio</code> no se tocó.</li><li>Cada pieza decide sola si aplica (parte 2). En el laboratorio, el óleo argentino que viaja a Chile.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar EnvioInternacional&quot;</b></pre><p class='commit'>Commit de referencia: d96247b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">La ficha de la célula</div><h2>E11_Composicion nace con su número</h2></div></div>
+<p class="analogia">La escena 11 empieza por su número.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,9 @@</span><span class="add">+// Escenas/E11_Composicion.cs · escena 11: el envío se arma juntando piezas, no heredando de un árbol.</span><span class="add">+using Musa.Demo.Dominio; // CotizadorEnvio, ICargoEnvio, ContextoEnvio</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E11_Composicion</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 11;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E11_Composicion();
+Ui.Info($&quot;Escena número {escena.Numero}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Escena número 11</pre></div><h3>Por qué así</h3><ul><li>El arranque de siempre, desde el laboratorio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E11_Composicion nace con su número&quot;</b></pre><p class='commit'>Commit de referencia: defd49f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">El nombre</div><h2>E11_Composicion sabe su título</h2></div></div>
+<p class="analogia">Composición sobre herencia.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -6,4 +6,5 @@ namespace Musa.Demo.Escenas;</span><span class="ctx"> public sealed class E11_Composicion</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 11;</span><span class="add">+    public string Titulo =&gt; &quot;Composición sobre herencia&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E11_Composicion();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   11. Composición sobre herencia</pre></div><h3>Por qué así</h3><ul><li>La parte 2 la construyó en el dominio; esta escena la muestra.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E11_Composicion sabe su título&quot;</b></pre><p class='commit'>Commit de referencia: 1fa275a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La idea y la imagen</div><h2>E11_Composicion dice su idea y su analogía</h2></div></div>
+<p class="analogia">La célula tiene mitocondrias y cilios: no hereda de «célula con mitocondrias y cilios».</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -7,4 +7,6 @@ public sealed class E11_Composicion</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 11;</span><span class="ctx">     public string Titulo =&gt; &quot;Composición sobre herencia&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E11_Composicion();
+Ui.Concepto(escena.Idea, escena.Analogia);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  Idea:     Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.
+  Analogía: Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.</pre></div><h3>Por qué así</h3><ul><li><b>Tiene un</b> (composición) contra <b>es un</b> (herencia).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E11_Composicion dice su idea y su analogía&quot;</b></pre><p class='commit'>Commit de referencia: 6ba6d18. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La pregunta</div><h2>E11_Composicion trae su pregunta de entrevista</h2></div></div>
+<p class="analogia">¿Por qué composición sobre herencia?</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -9,4 +9,8 @@ public sealed class E11_Composicion</span><span class="ctx">     public string Titulo =&gt; &quot;Composición sobre herencia&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.&quot;;</span><span class="ctx">     public string Analogia =&gt; &quot;Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Por qué se dice &#x27;composición sobre herencia&#x27;?&quot;,</span><span class="add">+        &quot;La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). &quot;</span><span class="add">+        + &quot;Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.&quot;);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E11_Composicion();
+var (pregunta, respuesta) = escena.Entrevista;
+Ui.Entrevista(pregunta, respuesta);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  🎤 Entrevista: ¿Por qué se dice &#x27;composición sobre herencia&#x27;?
+     Responde:  La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.</pre></div><h3>Por qué así</h3><ul><li>Heredar solo cuando hay un «es un» real y estable: <code>NotificadorEmail</code> <b>es un</b> <code>Notificador</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E11_Composicion trae su pregunta de entrevista&quot;</b></pre><p class='commit'>Commit de referencia: 8a29dbe. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">La célula en el tejido</div><h2>E11_Composicion es una IEscena y aparece en el menú</h2></div></div>
+<p class="analogia">Con «: IEscena», la escena 11 entra al menú.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -3,7 +3,7 @@ using Musa.Demo.Dominio; // CotizadorEnvio, ICargoEnvio, ContextoEnvio</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E11_Composicion</span><span class="add">+public sealed class E11_Composicion : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 11;</span><span class="ctx">     public string Titulo =&gt; &quot;Composición sobre herencia&quot;;</span><span class="hunk">@@ -13,4 +13,6 @@ public sealed class E11_Composicion</span><span class="ctx">         &quot;¿Por qué se dice &#x27;composición sobre herencia&#x27;?&quot;,</span><span class="ctx">         &quot;La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). &quot;</span><span class="ctx">         + &quot;Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 11</b>
+══ 11. Composición sobre herencia ════════════════════════════════════
+  Idea:     Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.
+  Analogía: Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.
+
+  🎤 Entrevista: ¿Por qué se dice &#x27;composición sobre herencia&#x27;?
+     Responde:  La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.</pre></div><h3>Por qué así</h3><ul><li>Desde aquí: <code>dotnet run -- --escena 11</code>. Con esta escena, <code>--todas</code> corre las 11.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E11_Composicion es una IEscena y aparece en el menú&quot;</b></pre><p class='commit'>Commit de referencia: d76acba. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">El cultivo</div><h2>la escena prepara cuatro catálogos por id</h2></div></div>
+<p class="analogia">Antes del experimento, se prepara el medio: cuatro catálogos como diccionarios.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -1,9 +1,10 @@</span><span class="ctx"> // Escenas/E11_Composicion.cs · escena 11: el envío se arma juntando piezas, no heredando de un árbol.</span><span class="add">+using Musa.Demo.Datos;   // ILectorCatalogo</span><span class="ctx"> using Musa.Demo.Dominio; // CotizadorEnvio, ICargoEnvio, ContextoEnvio</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E11_Composicion : IEscena</span><span class="add">+public sealed class E11_Composicion(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 11;</span><span class="ctx">     public string Titulo =&gt; &quot;Composición sobre herencia&quot;;</span><span class="hunk">@@ -14,5 +15,12 @@ public sealed class E11_Composicion : IEscena</span><span class="ctx">         &quot;La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). &quot;</span><span class="ctx">         + &quot;Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        // Cuatro catálogos como diccionarios por id: cada caso de abajo es (producto, sucursal, cliente).</span><span class="add">+        var productos = (await catalogo.ProductosAsync(ct)).ToDictionary(p =&gt; p.ProductoId);</span><span class="add">+        var clientes = (await catalogo.ClientesAsync(ct)).ToDictionary(c =&gt; c.ClienteId);</span><span class="add">+        var sucursales = (await catalogo.SucursalesAsync(ct)).ToDictionary(s =&gt; s.SucursalId);</span><span class="add">+        var paises = (await catalogo.PaisesAsync(ct)).ToDictionary(p =&gt; p.PaisId);</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 11</b>
+══ 11. Composición sobre herencia ════════════════════════════════════
+  Idea:     Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.
+  Analogía: Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.
+
+  🎤 Entrevista: ¿Por qué se dice &#x27;composición sobre herencia&#x27;?
+     Responde:  La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.</pre></div><h3>Por qué así</h3><ul><li>No se imprime nada todavía: es la preparación. Cada caso usará los cuatro.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena prepara cuatro catálogos por id&quot;</b></pre><p class='commit'>Commit de referencia: 78a80c8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">El árbol que explota</div><h2>la escena muestra la explosión de clases con herencia</h2></div></div>
+<p class="analogia">Si cada combinación fuera una especie, habría miles. La escena muestra el árbol de herencia que no se hizo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -22,5 +22,8 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo) : IEscena</span><span class="ctx">         var clientes = (await catalogo.ClientesAsync(ct)).ToDictionary(c =&gt; c.ClienteId);</span><span class="ctx">         var sucursales = (await catalogo.SucursalesAsync(ct)).ToDictionary(s =&gt; s.SucursalId);</span><span class="ctx">         var paises = (await catalogo.PaisesAsync(ct)).ToDictionary(p =&gt; p.PaisId);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;✗ Con herencia necesitaríamos una clase por combinación&quot;);</span><span class="add">+        Ui.Mal(&quot;EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 11</b>
+══ 11. Composición sobre herencia ════════════════════════════════════
+  Idea:     Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.
+  Analogía: Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.
+
+▸ ✗ Con herencia necesitaríamos una clase por combinación
+   ✗ EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…
+
+  🎤 Entrevista: ¿Por qué se dice &#x27;composición sobre herencia&#x27;?
+     Responde:  La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.</pre></div><h3>Por qué así</h3><ul><li>Con 5 cargos que se combinan libremente habría hasta 2⁵ = 32 clases. Y cada cargo nuevo las duplicaría.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la explosión de clases con herencia&quot;</b></pre><p class='commit'>Commit de referencia: 6da46f0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Los organelos</div><h2>la escena cuenta las piezas de envío</h2></div></div>
+<p class="analogia">Cinco organelos, combinados por la célula. La escena cuenta las piezas registradas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -4,7 +4,7 @@ using Musa.Demo.Dominio; // CotizadorEnvio, ICargoEnvio, ContextoEnvio</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E11_Composicion(ILectorCatalogo catalogo) : IEscena</span><span class="add">+public sealed class E11_Composicion(ILectorCatalogo catalogo, IEnumerable&lt;ICargoEnvio&gt; cargos) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 11;</span><span class="ctx">     public string Titulo =&gt; &quot;Composición sobre herencia&quot;;</span><span class="hunk">@@ -25,5 +25,6 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;✗ Con herencia necesitaríamos una clase por combinación&quot;);</span><span class="ctx">         Ui.Mal(&quot;EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…&quot;);</span><span class="add">+        Ui.Ok($&quot;Con composición: {cargos.Count()} piezas ICargoEnvio que el cotizador combina solo&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 11</b>
+══ 11. Composición sobre herencia ════════════════════════════════════
+  Idea:     Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.
+  Analogía: Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.
+
+▸ ✗ Con herencia necesitaríamos una clase por combinación
+   ✗ EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…
+   ✓ Con composición: 5 piezas ICargoEnvio que el cotizador combina solo
+
+  🎤 Entrevista: ¿Por qué se dice &#x27;composición sobre herencia&#x27;?
+     Responde:  La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.</pre></div><h3>Por qué así</h3><ul><li><code>cargos.Count()</code>: <code>Count()</code> de LINQ recorre la colección; aquí son 5.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena cuenta las piezas de envío&quot;</b></pre><p class='commit'>Commit de referencia: 1c55973. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La primera célula</div><h2>la escena recorre el primer caso</h2></div></div>
+<p class="analogia">Un caso: el óleo de Córdoba para Florencia, en Chile.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -26,5 +26,16 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo, IEnumerable&lt;ICargo</span><span class="ctx">         Ui.Paso(&quot;✗ Con herencia necesitaríamos una clase por combinación&quot;);</span><span class="ctx">         Ui.Mal(&quot;EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…&quot;);</span><span class="ctx">         Ui.Ok($&quot;Con composición: {cargos.Count()} piezas ICargoEnvio que el cotizador combina solo&quot;);</span><span class="add">+</span><span class="add">+        // Un arreglo de tuplas con nombre, con expresión de colección.</span><span class="add">+        (int Producto, int Sucursal, int Cliente)[] casos = [(1, 3, 2)];</span><span class="add">+        foreach (var (productoId, sucursalId, clienteId) in casos)</span><span class="add">+        {</span><span class="add">+            var p = productos[productoId];</span><span class="add">+            var s = sucursales[sucursalId];</span><span class="add">+            var c = clientes[clienteId];</span><span class="add">+</span><span class="add">+            Ui.Paso($&quot;{p.NombreProducto} → {c.NombreCompleto}&quot;);</span><span class="add">+        }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 11</b>
+══ 11. Composición sobre herencia ════════════════════════════════════
+  Idea:     Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.
+  Analogía: Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.
+
+▸ ✗ Con herencia necesitaríamos una clase por combinación
+   ✗ EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…
+   ✓ Con composición: 5 piezas ICargoEnvio que el cotizador combina solo
+
+▸ Óleo Atardecer en los Andes → Florencia López
+
+  🎤 Entrevista: ¿Por qué se dice &#x27;composición sobre herencia&#x27;?
+     Responde:  La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.</pre></div><h3>Por qué así</h3><ul><li><code>(int Producto, int Sucursal, int Cliente)[]</code>: un arreglo de tuplas con nombre; <code>foreach (var (a, b, c) in …)</code> las deconstruye.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena recorre el primer caso&quot;</b></pre><p class='commit'>Commit de referencia: 0617e3f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La ficha completa</div><h2>cada caso muestra precio, sucursal y países</h2></div></div>
+<p class="analogia">La ficha dice todo: precio, origen y destino.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -35,7 +35,7 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo, IEnumerable&lt;ICargo</span><span class="ctx">             var s = sucursales[sucursalId];</span><span class="ctx">             var c = clientes[clienteId];</span><span class="ctx"> </span><span class="del">-            Ui.Paso($&quot;{p.NombreProducto} → {c.NombreCompleto}&quot;);</span><span class="add">+            Ui.Paso($&quot;{p.NombreProducto} ({Ui.Dinero(p.Precio)}) · {s.NombreSucursal} ({paises[s.PaisId].CodigoPais}) → {c.NombreCompleto} ({paises[c.PaisId].CodigoPais})&quot;);</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 11</b>
+══ 11. Composición sobre herencia ════════════════════════════════════
+  Idea:     Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.
+  Analogía: Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.
+
+▸ ✗ Con herencia necesitaríamos una clase por combinación
+   ✗ EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…
+   ✓ Con composición: 5 piezas ICargoEnvio que el cotizador combina solo
+
+▸ Óleo Atardecer en los Andes ($2,299.99) · Sucursal Córdoba (AR) → Florencia López (CL)
+
+  🎤 Entrevista: ¿Por qué se dice &#x27;composición sobre herencia&#x27;?
+     Responde:  La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.</pre></div><h3>Por qué así</h3><ul><li>El país de origen es el de la <b>sucursal</b>; el de destino, el del <b>cliente</b>: con eso se decide si es internacional.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: cada caso muestra precio, sucursal y países&quot;</b></pre><p class='commit'>Commit de referencia: de50630. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Cada organelo aporta</div><h2>el cotizador arma el envío del caso</h2></div></div>
+<p class="analogia">Cada organelo hace su parte. El cotizador pregunta a cada pieza si aplica y cuánto cobra.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -4,7 +4,8 @@ using Musa.Demo.Dominio; // CotizadorEnvio, ICargoEnvio, ContextoEnvio</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E11_Composicion(ILectorCatalogo catalogo, IEnumerable&lt;ICargoEnvio&gt; cargos) : IEscena</span><span class="add">+// El cotizador (que TIENE las piezas) y las piezas mismas, para contarlas.</span><span class="add">+public sealed class E11_Composicion(ILectorCatalogo catalogo, CotizadorEnvio cotizador, IEnumerable&lt;ICargoEnvio&gt; cargos) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 11;</span><span class="ctx">     public string Titulo =&gt; &quot;Composición sobre herencia&quot;;</span><span class="hunk">@@ -34,8 +35,14 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo, IEnumerable&lt;ICargo</span><span class="ctx">             var p = productos[productoId];</span><span class="ctx">             var s = sucursales[sucursalId];</span><span class="ctx">             var c = clientes[clienteId];</span><span class="add">+            // El envío sale del país de la sucursal y llega al país del cliente.</span><span class="add">+            var contexto = new ContextoEnvio(p, paises[s.PaisId], paises[c.PaisId]);</span><span class="ctx"> </span><span class="ctx">             Ui.Paso($&quot;{p.NombreProducto} ({Ui.Dinero(p.Precio)}) · {s.NombreSucursal} ({paises[s.PaisId].CodigoPais}) → {c.NombreCompleto} ({paises[c.PaisId].CodigoPais})&quot;);</span><span class="add">+            // El cotizador no sabe qué piezas hay: les pregunta a todas si aplican y cuánto cobran.</span><span class="add">+            var lineas = cotizador.Cotizar(contexto);</span><span class="add">+            foreach (var (cargo, monto) in lineas)</span><span class="add">+                Ui.Info($&quot;{cargo,-42} {Ui.Dinero(monto),10}&quot;);</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 11</b>
+══ 11. Composición sobre herencia ════════════════════════════════════
+  Idea:     Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.
+  Analogía: Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.
+
+▸ ✗ Con herencia necesitaríamos una clase por combinación
+   ✗ EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…
+   ✓ Con composición: 5 piezas ICargoEnvio que el cotizador combina solo
+
+▸ Óleo Atardecer en los Andes ($2,299.99) · Sucursal Córdoba (AR) → Florencia López (CL)
+   Envío base                                     $15.00
+   Embalaje frágil (4 %, mín. $10)                $92.00
+   Seguro de obra (1.5 % si vale ≥ $500)          $34.50
+   Certificado de autenticidad                    $25.00
+   Envío internacional                            $40.00
+
+  🎤 Entrevista: ¿Por qué se dice &#x27;composición sobre herencia&#x27;?
+     Responde:  La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.</pre></div><h3>Por qué así</h3><ul><li>La escena no sabe qué piezas aplican: lo decide cada <code>ICargoEnvio</code> con el <code>ContextoEnvio</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el cotizador arma el envío del caso&quot;</b></pre><p class='commit'>Commit de referencia: 7d2999a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La suma</div><h2>el total de cada envío</h2></div></div>
+<p class="analogia">La célula es la suma de sus organelos. El total del envío.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -43,6 +43,7 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo, CotizadorEnvio cot</span><span class="ctx">             var lineas = cotizador.Cotizar(contexto);</span><span class="ctx">             foreach (var (cargo, monto) in lineas)</span><span class="ctx">                 Ui.Info($&quot;{cargo,-42} {Ui.Dinero(monto),10}&quot;);</span><span class="add">+            Ui.Ok($&quot;{&quot;Total del envío&quot;,-42} {Ui.Dinero(lineas.Sum(l =&gt; l.Monto)),10}&quot;);</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 11</b>
+══ 11. Composición sobre herencia ════════════════════════════════════
+  Idea:     Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.
+  Analogía: Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.
+
+▸ ✗ Con herencia necesitaríamos una clase por combinación
+   ✗ EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…
+   ✓ Con composición: 5 piezas ICargoEnvio que el cotizador combina solo
+
+▸ Óleo Atardecer en los Andes ($2,299.99) · Sucursal Córdoba (AR) → Florencia López (CL)
+   Envío base                                     $15.00
+   Embalaje frágil (4 %, mín. $10)                $92.00
+   Seguro de obra (1.5 % si vale ≥ $500)          $34.50
+   Certificado de autenticidad                    $25.00
+   Envío internacional                            $40.00
+   ✓ Total del envío                               $206.50
+
+  🎤 Entrevista: ¿Por qué se dice &#x27;composición sobre herencia&#x27;?
+     Responde:  La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.</pre></div><h3>Por qué así</h3><ul><li><code>{"Total del envío",-42}</code>: alinear un texto fijo con el mismo ancho que los cargos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el total de cada envío&quot;</b></pre><p class='commit'>Commit de referencia: 2f2998b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Tres células distintas</div><h2>tres casos: frágil e internacional, local y barato, caro y original</h2></div></div>
+<p class="analogia">Tres casos, tres combinaciones distintas, ninguna clase nueva.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -29,7 +29,7 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo, CotizadorEnvio cot</span><span class="ctx">         Ui.Ok($&quot;Con composición: {cargos.Count()} piezas ICargoEnvio que el cotizador combina solo&quot;);</span><span class="ctx"> </span><span class="ctx">         // Un arreglo de tuplas con nombre, con expresión de colección.</span><span class="del">-        (int Producto, int Sucursal, int Cliente)[] casos = [(1, 3, 2)];</span><span class="add">+        (int Producto, int Sucursal, int Cliente)[] casos = [(1, 3, 2), (22, 4, 8), (24, 1, 94)];</span><span class="ctx">         foreach (var (productoId, sucursalId, clienteId) in casos)</span><span class="ctx">         {</span><span class="ctx">             var p = productos[productoId];</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 11</b>
+══ 11. Composición sobre herencia ════════════════════════════════════
+  Idea:     Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.
+  Analogía: Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.
+
+▸ ✗ Con herencia necesitaríamos una clase por combinación
+   ✗ EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…
+   ✓ Con composición: 5 piezas ICargoEnvio que el cotizador combina solo
+
+▸ Óleo Atardecer en los Andes ($2,299.99) · Sucursal Córdoba (AR) → Florencia López (CL)
+   Envío base                                     $15.00
+   Embalaje frágil (4 %, mín. $10)                $92.00
+   Seguro de obra (1.5 % si vale ≥ $500)          $34.50
+   Certificado de autenticidad                    $25.00
+   Envío internacional                            $40.00
+   ✓ Total del envío                               $206.50
+
+▸ Bloc de Acuarela 300 g A4 ($22.99) · Sucursal Santiago Centro (CL) → Luciana Sánchez (CL)
+   Envío base                                     $15.00
+   ✓ Total del envío                                $15.00
+
+▸ Vasija Ceremonial de Gres ($899.99) · Sucursal Buenos Aires Centro (AR) → Valentina Castro (AR)
+   Envío base                                     $15.00
+   Embalaje frágil (4 %, mín. $10)                $36.00
+   Seguro de obra (1.5 % si vale ≥ $500)          $13.50
+   ✓ Total del envío                                $64.50
+
+  🎤 Entrevista: ¿Por qué se dice &#x27;composición sobre herencia&#x27;?
+     Responde:  La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.</pre></div><h3>Por qué así</h3><ul><li>$206.50, $15.00 y $64.50: estos totales son los que las pruebas de caracterización (escena 14 de MusaEvolutivo) fijarán antes de tocar nada.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: tres casos: frágil e internacional, local y barato, caro y original&quot;</b></pre><p class='commit'>Commit de referencia: 25f2de1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">Un organelo nuevo</div><h2>la escena cierra con la idea de la promo de envío</h2></div></div>
+<p class="analogia">¿Una promo de diciembre? Otro organelo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E11_Composicion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E11_Composicion.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -45,5 +45,6 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo, CotizadorEnvio cot</span><span class="ctx">                 Ui.Info($&quot;{cargo,-42} {Ui.Dinero(monto),10}&quot;);</span><span class="ctx">             Ui.Ok($&quot;{&quot;Total del envío&quot;,-42} {Ui.Dinero(lineas.Sum(l =&gt; l.Monto)),10}&quot;);</span><span class="ctx">         }</span><span class="add">+        Ui.Nota(&quot;¿Promo de envío gratis en diciembre? Otra pieza ICargoEnvio con monto negativo; nada más cambia.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 11</b>
+══ 11. Composición sobre herencia ════════════════════════════════════
+  Idea:     Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.
+  Analogía: Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.
+
+▸ ✗ Con herencia necesitaríamos una clase por combinación
+   ✗ EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…
+   ✓ Con composición: 5 piezas ICargoEnvio que el cotizador combina solo
+
+▸ Óleo Atardecer en los Andes ($2,299.99) · Sucursal Córdoba (AR) → Florencia López (CL)
+   Envío base                                     $15.00
+   Embalaje frágil (4 %, mín. $10)                $92.00
+   Seguro de obra (1.5 % si vale ≥ $500)          $34.50
+   Certificado de autenticidad                    $25.00
+   Envío internacional                            $40.00
+   ✓ Total del envío                               $206.50
+
+▸ Bloc de Acuarela 300 g A4 ($22.99) · Sucursal Santiago Centro (CL) → Luciana Sánchez (CL)
+   Envío base                                     $15.00
+   ✓ Total del envío                                $15.00
+
+▸ Vasija Ceremonial de Gres ($899.99) · Sucursal Buenos Aires Centro (AR) → Valentina Castro (AR)
+   Envío base                                     $15.00
+   Embalaje frágil (4 %, mín. $10)                $36.00
+   Seguro de obra (1.5 % si vale ≥ $500)          $13.50
+   ✓ Total del envío                                $64.50
+   💡 ¿Promo de envío gratis en diciembre? Otra pieza ICargoEnvio con monto negativo; nada más cambia.
+
+  🎤 Entrevista: ¿Por qué se dice &#x27;composición sobre herencia&#x27;?
+     Responde:  La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/15-escena-11-composicion</code> (sin contar comentarios). Los 11 conceptos están completos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E11_Composicion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena cierra con la idea de la promo de envío&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/31-escena-11-composicion</b></pre><p class='commit'>Commit de referencia: abfa04a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>1 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · La promo de diciembre</h3><pre class='diff'><span class='add'>public sealed class PromoEnvioDiciembre : ICargoEnvio { … }   // y en Program.cs:
+servicios.AddSingleton&lt;ICargoEnvio, PromoEnvioDiciembre&gt;();</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 11</b>
+   ✓ Con composición: 6 piezas ICargoEnvio que el cotizador combina solo
+   Promo diciembre: envío base gratis            -$15.00
+   ✓ Total del envío                               $191.50
+   Promo diciembre: envío base gratis            -$15.00
+   ✓ Total del envío                                 $0.00
+   Promo diciembre: envío base gratis            -$15.00
+   ✓ Total del envío                                $49.50
+   💡 ¿Promo de envío gratis en diciembre? Otra pieza ICargoEnvio con monto negativo; nada más cambia.
+     Responde:  La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.</pre><p>La nota de la escena, comprobada: una clase nueva y una línea en <code>Program.cs</code>.</p></div></section><section class='sec'><h2>La escena 11: composición</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/15-escena-11-composicion</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Escenas/E11_Composicion.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E11_Composicion.cs · escena 11: el envío se arma juntando piezas, no heredando de un árbol.
+using Musa.Demo.Datos;   // ILectorCatalogo
+using Musa.Demo.Dominio; // CotizadorEnvio, ICargoEnvio, ContextoEnvio
+
+namespace Musa.Demo.Escenas;
+
+// El cotizador (que TIENE las piezas) y las piezas mismas, para contarlas.
+public sealed class E11_Composicion(ILectorCatalogo catalogo, CotizadorEnvio cotizador, IEnumerable&lt;ICargoEnvio&gt; cargos) : IEscena
+{
+    public int Numero =&gt; 11;
+    public string Titulo =&gt; &quot;Composición sobre herencia&quot;;
+    public string Idea =&gt; &quot;Arma el comportamiento juntando piezas pequeñas, en vez de heredar de un árbol cada vez más profundo.&quot;;
+    public string Analogia =&gt; &quot;Una célula no hereda &#x27;célula-con-mitocondria-y-cilios&#x27;: TIENE mitocondrias y TIENE cilios, y los combina.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Por qué se dice &#x27;composición sobre herencia&#x27;?&quot;,
+        &quot;La herencia acopla al hijo con los detalles del padre y explota en combinaciones (Frágil×Internacional×Asegurado). &quot;
+        + &quot;Componer piezas con una interfaz permite mezclarlas, cambiarlas en ejecución y probarlas solas. Heredo solo si hay un &#x27;es-un&#x27; real y estable.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // Cuatro catálogos como diccionarios por id: cada caso de abajo es (producto, sucursal, cliente).
+        var productos = (await catalogo.ProductosAsync(ct)).ToDictionary(p =&gt; p.ProductoId);
+        var clientes = (await catalogo.ClientesAsync(ct)).ToDictionary(c =&gt; c.ClienteId);
+        var sucursales = (await catalogo.SucursalesAsync(ct)).ToDictionary(s =&gt; s.SucursalId);
+        var paises = (await catalogo.PaisesAsync(ct)).ToDictionary(p =&gt; p.PaisId);
+
+        Ui.Paso(&quot;✗ Con herencia necesitaríamos una clase por combinación&quot;);
+        Ui.Mal(&quot;EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacional → EnvioPinturaFragilInternacionalAsegurado…&quot;);
+        Ui.Ok($&quot;Con composición: {cargos.Count()} piezas ICargoEnvio que el cotizador combina solo&quot;);
+
+        // Un arreglo de tuplas con nombre, con expresión de colección.
+        (int Producto, int Sucursal, int Cliente)[] casos = [(1, 3, 2), (22, 4, 8), (24, 1, 94)];
+        foreach (var (productoId, sucursalId, clienteId) in casos)
+        {
+            var p = productos[productoId];
+            var s = sucursales[sucursalId];
+            var c = clientes[clienteId];
+            // El envío sale del país de la sucursal y llega al país del cliente.
+            var contexto = new ContextoEnvio(p, paises[s.PaisId], paises[c.PaisId]);
+
+            Ui.Paso($&quot;{p.NombreProducto} ({Ui.Dinero(p.Precio)}) · {s.NombreSucursal} ({paises[s.PaisId].CodigoPais}) → {c.NombreCompleto} ({paises[c.PaisId].CodigoPais})&quot;);
+            // El cotizador no sabe qué piezas hay: les pregunta a todas si aplican y cuánto cobran.
+            var lineas = cotizador.Cotizar(contexto);
+            foreach (var (cargo, monto) in lineas)
+                Ui.Info($&quot;{cargo,-42} {Ui.Dinero(monto),10}&quot;);
+            Ui.Ok($&quot;{&quot;Total del envío&quot;,-42} {Ui.Dinero(lineas.Sum(l =&gt; l.Monto)),10}&quot;);
+        }
+        Ui.Nota(&quot;¿Promo de envío gratis en diciembre? Otra pieza ICargoEnvio con monto negativo; nada más cambia.&quot;);
+    }
+}
+</span></pre><h3>src/Musa.Demo/Program.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>﻿// Program.cs · el punto de entrada, escrito con &quot;top-level statements&quot;:
+// no hay &quot;class Program&quot; ni &quot;static void Main&quot;; el compilador los genera por ti
+// y ejecuta estas líneas de arriba a abajo.
+// Además es la RAÍZ DE COMPOSICIÓN: el único lugar del proyecto que conoce clases concretas.
+using System.Text;                              // Encoding
+using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
+using Musa.Demo;                                // Ui
+using Musa.Demo.Aplicacion;                     // ServicioPedidos
+using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
+using Musa.Demo.Dominio;                        // Notificador y sus canales
+using Musa.Demo.Escenas;                        // IEscena
+using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores
+
+// Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.
+Console.OutputEncoding = Encoding.UTF8;
+
+// ── 1. Registrar ─────────────────────────────────────────────────────────────────────
+var servicios = new ServiceCollection();
+
+// Los PUERTOS se registran con su adaptador. MUSA_CONN elige cuál: sin ella, memoria; con ella, SQL Server.
+// Es el ÚNICO if del proyecto que sabe que existen dos catálogos: nadie más se entera.
+// Singleton: uno solo para toda la app. La fábrica _ =&gt; new …() deja claro qué constructor se usa.
+var conexion = Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;);
+if (string.IsNullOrWhiteSpace(conexion))
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());
+else
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoSqlServer(conexion));
+
+// Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).
+servicios.AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;();
+// Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.
+servicios.AddSingleton&lt;IBusDeEventos, BusEnMemoria&gt;();
+// El reloj del sistema, registrado como cualquier dependencia: en las pruebas se cambia por uno fijo.
+// AddSingleton(instancia): se registra un objeto ya creado, no un tipo.
+servicios.AddSingleton(TimeProvider.System);
+
+// Una regla por tipo de cliente. La calculadora recibe IEnumerable&lt;IReglaDescuento&gt;: todas las registradas.
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoRegular&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoPremium&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoCorporativo&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoVip&gt;();      // abierto/cerrado: VIP = una línea más
+// Transient: barata de crear y sin estado propio que compartir; una nueva cada vez que se pide.
+servicios.AddTransient&lt;CalculadoraDescuentos&gt;();
+// Scoped: uno por escena (una «petición»). Si mañana guarda algo por petición, no se mezcla entre escenas.
+servicios.AddScoped&lt;ServicioPedidos&gt;();
+
+// Dos registros para el MISMO tipo: quien pida IEnumerable&lt;Notificador&gt; recibe los dos (en este orden).
+servicios.AddSingleton&lt;Notificador, NotificadorEmail&gt;();
+servicios.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();
+// Los órganos: clases concretas, sin interfaz. Nadie las reemplaza; solo se conectan al bus (abajo).
+servicios.AddSingleton&lt;Inventario&gt;();
+servicios.AddSingleton&lt;Notificaciones&gt;();
+servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin suscribir: lo conecta la escena 10
+
+// Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.
+servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, EmbalajeFragil&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, SeguroDeObra&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, CertificadoAutenticidad&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, EnvioInternacional&gt;();
+servicios.AddSingleton&lt;CotizadorEnvio&gt;();
+
+// Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.
+servicios.AddSingleton&lt;OperacionSingleton&gt;();
+servicios.AddScoped&lt;OperacionScoped&gt;();
+servicios.AddTransient&lt;OperacionTransient&gt;();
+
+// Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
+// registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
+//   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»
+//   typeof(IEscena).IsAssignableFrom(t)        → «t se puede usar donde se pide un IEscena»
+foreach (var escena in typeof(IEscena).Assembly.GetTypes()
+             .Where(t =&gt; t is { IsClass: true, IsAbstract: false } &amp;&amp; typeof(IEscena).IsAssignableFrom(t)))
+    servicios.AddTransient(typeof(IEscena), escena); // Transient: una instancia nueva cada vez que se pide
+
+// ── 2. Construir ─────────────────────────────────────────────────────────────────────
+// ValidateOnBuild: si una escena pide algo que nadie registró, la app falla AQUÍ, al arrancar,
+// y no a mitad de la demo. ValidateScopes: prohíbe pedir un servicio Scoped desde la raíz
+// (se quedaría vivo para siempre). &quot;await using&quot;: al terminar, el contenedor se libera solo.
+await using var proveedor = servicios.BuildServiceProvider(
+    new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+// Conectar receptores a las hormonas. Ventas no se entera de quién escucha.
+// El método del receptor se pasa SIN paréntesis: es un grupo de métodos que se convierte en el delegado Func&lt;…&gt;.
+var bus = proveedor.GetRequiredService&lt;IBusDeEventos&gt;();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, proveedor.GetRequiredService&lt;Notificaciones&gt;().AlCrearseUnPedido);
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, proveedor.GetRequiredService&lt;Inventario&gt;().AlEnviarseUnPedido);
+
+// Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
+// y en su lugar avisamos al token para que la escena en curso termine ordenada.
+using var cancelar = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) =&gt; { e.Cancel = true; cancelar.Cancel(); };
+
+// Se pide al contenedor como cualquier consumidor: Program no sabe (ni le importa) qué adaptador llegó.
+var catalogo = proveedor.GetRequiredService&lt;ILectorCatalogo&gt;();
+Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);
+Ui.Info($&quot;Catálogo: {catalogo.Origen}&quot;);
+
+// ── 3. Correr ────────────────────────────────────────────────────────────────────────
+// &quot;args&quot; existe sin declararlo: son los argumentos que van después de &quot;--&quot; en dotnet run.
+// dotnet run -- --todas     → las escenas 1 a 11 en orden (el demo tendrá 11 conceptos)
+if (args.Contains(&quot;--todas&quot;))
+{
+    for (var n = 1; n &lt;= 11; n++) await Correr(n);
+    return;
+}
+// dotnet run -- --escena 3  → corre solo esa escena
+if (args.Length == 2 &amp;&amp; args[0] == &quot;--escena&quot; &amp;&amp; int.TryParse(args[1], out var unica))
+{
+    await Correr(unica);
+    return; // en top-level statements, return termina el programa
+}
+
+// dotnet run                → menú interactivo hasta que escribas Q
+while (!cancelar.IsCancellationRequested) // Ctrl+C también corta el menú
+{
+    // Un scope solo para listar: las escenas se piden siempre dentro de un scope.
+    using (var scope = proveedor.CreateScope())
+    {
+        Console.WriteLine();
+        foreach (var e in scope.ServiceProvider.GetServices&lt;IEscena&gt;().OrderBy(e =&gt; e.Numero))
+            Console.WriteLine($&quot;  {e.Numero,2}. {e.Titulo}&quot;); // {valor,2}: alinea a la derecha en 2 espacios
+        Console.WriteLine(&quot;   T. Todas en orden      Q. Salir&quot;);
+    }
+    Console.Write(&quot;\n¿Qué escena? &quot;);
+    var opcion = Console.ReadLine()?.Trim().ToUpperInvariant(); // ?. : si ReadLine da null (fin de la entrada), todo da null
+    if (opcion is null or &quot;Q&quot;) break;                          // patrón «or»: null o &quot;Q&quot; → salir
+    if (opcion == &quot;T&quot;) { for (var n = 1; n &lt;= 11; n++) await Correr(n); continue; }
+    if (int.TryParse(opcion, out var numero)) await Correr(numero);
+}
+
+// Función local: vive dentro de Program y ve a &quot;proveedor&quot;. Se declara al final y se usa desde arriba.
+async Task Correr(int numero)
+{
+    using var scope = proveedor.CreateScope(); // un scope por escena = una &quot;petición&quot;, como en ASP.NET Core
+    var escena = scope.ServiceProvider.GetServices&lt;IEscena&gt;().FirstOrDefault(e =&gt; e.Numero == numero);
+    if (escena is null) { Ui.Mal($&quot;No existe la escena {numero}.&quot;); return; }
+
+    // Siempre el mismo orden: encabezado → idea y analogía → la escena → la pregunta de entrevista.
+    Ui.Encabezado($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+    Ui.Concepto(escena.Idea, escena.Analogia);
+    try
+    {
+        await escena.EjecutarAsync(cancelar.Token);
+    }
+    catch (OperationCanceledException) when (cancelar.IsCancellationRequested) // «when»: solo NUESTRA cancelación
+    {
+        Ui.Mal(&quot;Cancelado por el usuario.&quot;);
+        return; // sin pregunta de entrevista: la escena no terminó
+    }
+    Ui.Entrevista(escena.Entrevista.Pregunta, escena.Entrevista.Respuesta);
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>Los 11 conceptos están completos. La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/16-readme</code>, escribe el README del demo y cierra la versión v0.2.
+Después empieza la evolución (escena 12): llega un requerimiento nuevo del cliente.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/15-escena-11-composicion</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 11</code></td><td>Correr la escena 11.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --todas</code></td><td>Las 11 escenas seguidas.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
