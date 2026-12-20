@@ -46,7 +46,7 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, CalculadoraDescuentos desc
         {
             // El MISMO mensaje (Calcular) a reglas distintas: cada una responde a su manera.
             var regla = descuentos.ReglaPara(cliente.TipoClienteId);
-            Ui.Info($"{cliente.NombreCompleto,-20} {tipos[cliente.TipoClienteId].NombreTipo,-12} {regla.Descripcion,-32}");
+            Ui.Info($"{cliente.NombreCompleto,-20} {tipos[cliente.TipoClienteId].NombreTipo,-12} {regla.Descripcion,-32} −{Ui.Dinero(regla.Calcular(3000m))}");
         }
     }
 }
