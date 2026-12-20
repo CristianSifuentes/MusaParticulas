@@ -11,4 +11,7 @@ public interface IEscena
     string Idea { get; }     // el concepto en una frase
     string Analogia { get; } // la imagen que lo hace fácil de recordar
     (string Pregunta, string Respuesta) Entrevista { get; } // tupla con nombres: dos valores sin crear una clase
+
+    // async desde el día uno: Task permite usar await adentro; el CancellationToken permite detenerla (Ctrl+C).
+    Task EjecutarAsync(CancellationToken ct);
 }
