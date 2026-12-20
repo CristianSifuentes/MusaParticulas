@@ -1,4 +1,6 @@
 // Ui.cs · la única voz de la consola: todo lo que se escribe en pantalla pasa por aquí.
+using System.Globalization; // CultureInfo
+
 namespace Musa.Demo; // namespace "de archivo" (C# 10): todo el archivo vive en Musa.Demo, sin llaves extra
 
 /// <summary>Salida de consola con colores. Un solo lugar para el "cómo se ve" (cohesión).</summary>
@@ -24,6 +26,17 @@ public static class Ui // static: no se crea con "new" ni se hereda; solo agrupa
     public static void Mal(string texto) => Escribir(ConsoleColor.Red, $"   ✗ {texto}");
     public static void Hormona(string texto) => Escribir(ConsoleColor.Magenta, $"   ⚡ {texto}");
     public static void Nota(string texto) => Escribir(ConsoleColor.DarkYellow, $"   💡 {texto}");
+
+    // La pregunta de entrevista con la que cierra cada escena, y cómo responderla.
+    public static void Entrevista(string pregunta, string respuesta)
+    {
+        Escribir(ConsoleColor.Yellow, $"\n  🎤 Entrevista: {pregunta}");
+        Escribir(ConsoleColor.DarkYellow, $"     Responde:  {respuesta}");
+    }
+
+    // decimal (no double) para dinero: 0.1 + 0.2 da exactamente 0.3. InvariantCulture: $1,234.56
+    // en cualquier máquina; sin ella, una PC configurada en español de España mostraría $1.234,56.
+    public static string Dinero(decimal monto) => monto.ToString("$#,##0.00", CultureInfo.InvariantCulture);
 
     // private: nadie fuera de Ui escribe en consola por su cuenta.
     private static void Escribir(ConsoleColor color, string texto)
