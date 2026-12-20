@@ -22,3 +22,9 @@ public sealed record Cliente(int ClienteId, string Nombre, string Apellido, int 
 {
     public string NombreCompleto => $"{Nombre} {Apellido}";
 }
+
+public sealed record Categoria(int CategoriaId, string NombreCategoria);
+
+// decimal para dinero, int para stock. Una declaración larga se puede partir después de una coma.
+public sealed record Producto(int ProductoId, string CodigoProducto, string NombreProducto,
+                             int CategoriaId, decimal Precio, int Stock);
