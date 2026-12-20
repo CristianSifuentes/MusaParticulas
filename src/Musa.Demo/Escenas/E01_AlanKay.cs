@@ -32,6 +32,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena
         Mostrar("Enviar()", pedido.Enviar());
         Mostrar("AgregarLinea(Xilografía, 1) después de enviar", pedido.AgregarLinea(productos[33], 1));
         Mostrar("Completar()", pedido.Completar());
+        Mostrar("Cancelar() un pedido completado", pedido.Cancelar());
     }
 
     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.
