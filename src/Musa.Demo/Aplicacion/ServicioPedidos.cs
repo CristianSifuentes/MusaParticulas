@@ -8,7 +8,8 @@ namespace Musa.Demo.Aplicacion;
 // Lo que llega de afuera (una pantalla, una API): solo datos, ids y cantidades. Un DTO de entrada.
 // No es un Pedido: todavía nadie verificó que el cliente o los productos existan.
 public sealed record SolicitudPedido(int ClienteId, int SucursalId, int EmpleadoId,
-                                     IReadOnlyList<(int ProductoId, int Cantidad)> Lineas);
+                                     IReadOnlyList<(int ProductoId, int Cantidad)> Lineas,
+                                     int? SubdivisionEnvioId = null); // dirección de envío, si el cliente la da
 
 /// <summary>
 /// Caso de uso "crear y enviar un pedido". Orquesta, no calcula:
@@ -26,6 +27,7 @@ public sealed class ServicioPedidos(
     IRepositorioPedidos repositorio,
     CalculadoraDescuentos descuentos,
     IBusDeEventos bus,
+    ILectorGeografia geografia,
     TimeProvider reloj)
 {
     // Task<Resultado<Pedido>>: asíncrono (lee el catálogo) y con respuesta de negocio: el pedido, o por qué no.
@@ -40,9 +42,14 @@ public sealed class ServicioPedidos(
         var cliente = clientesTarea.Result.FirstOrDefault(c => c.ClienteId == solicitud.ClienteId); // .Result es seguro: ya terminó
         if (cliente is null) return Resultado<Pedido>.Falla($"El cliente {solicitud.ClienteId} no existe.");
 
+        // Envío explícito o, si no lo hay, la subdivisión de la ciudad del cliente. Se guarda como foto.
+        // ?? : si lo de la izquierda es null, usa lo de la derecha. ?. : si Resolver da null, todo da null.
+        var subdivisionEnvio = solicitud.SubdivisionEnvioId
+                               ?? (await geografia.ResolverAsync(cliente.PaisId, cliente.Ciudad, ct))?.SubdivisionId;
+
         // La célula nace aquí, con su identidad. Desde ahora, ella decide.
         var pedido = new Pedido(repositorio.SiguienteId(), cliente.ClienteId, solicitud.SucursalId,
-                                solicitud.EmpleadoId, reloj.GetLocalNow().DateTime); // la hora la da el reloj inyectado
+                                solicitud.EmpleadoId, reloj.GetLocalNow().DateTime, subdivisionEnvio); // la hora la da el reloj inyectado
 
         // Deconstruir la tupla de cada línea en dos variables.
         foreach (var (productoId, cantidad) in solicitud.Lineas)
@@ -60,7 +67,7 @@ public sealed class ServicioPedidos(
         if (!d.Exito) return Resultado<Pedido>.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido
 
         await repositorio.GuardarAsync(pedido, ct); // solo se guarda lo que la célula aceptó entero
-        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total), ct); // después de guardar
+        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total, pedido.SubdivisionEnvioId), ct); // después de guardar
         return Resultado<Pedido>.Ok(pedido);
     }
 

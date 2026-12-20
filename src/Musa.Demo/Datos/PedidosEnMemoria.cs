@@ -8,7 +8,7 @@ public sealed class PedidosEnMemoria : IRepositorioPedidos
 {
     // ConcurrentDictionary: un diccionario que varios hilos pueden leer y escribir a la vez sin corromperse.
     private readonly ConcurrentDictionary<int, Pedido> _pedidos = new();
-    private int _ultimoId = 100; // Musa ya tiene 100 pedidos: seguimos desde el 101
+    private int _ultimoId = 200; // Musa ya tiene 200 pedidos (MAX(PedidoID)): seguimos desde el 201
 
     // Interlocked.Increment suma 1 y devuelve el nuevo valor en UNA operación atómica:
     // dos hilos a la vez nunca reciben el mismo número. (_ultimoId++ son tres pasos: leer, sumar, escribir.)

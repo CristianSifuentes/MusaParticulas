@@ -22,11 +22,11 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo, IEnumerable<Notificado
     {
         // ToDictionary(p => p.ProductoId): del catálogo a un diccionario por id, para pedir productos[22].
         var productos = (await catalogo.ProductosAsync(ct)).ToDictionary(p => p.ProductoId);
-        var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);
+        var pedido = new Pedido(901, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);
         // La célula avisa cada cambio de estado; la escena escucha desde afuera con +=.
         pedido.EstadoCambiado += (_, e) => Ui.Hormona($"La célula avisa: {e.Anterior} → {e.Nuevo}");
 
-        Ui.Paso("Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)");
+        Ui.Paso("Mensajes a la célula Pedido #901 de práctica (cliente 2, Sucursal Córdoba; no se guarda)");
         // Cada mensaje vuelve con un Resultado: la célula acepta o rechaza, y dice por qué.
         Mostrar("AgregarLinea(Óleo Atardecer, 1)", pedido.AgregarLinea(productos[1], 1));
         Mostrar("AgregarLinea(Bloc de Acuarela, -2)", pedido.AgregarLinea(productos[22], -2));
