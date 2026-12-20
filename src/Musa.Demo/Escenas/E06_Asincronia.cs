@@ -23,6 +23,8 @@ public sealed class E06_Asincronia(ILectorCatalogo catalogo) : IEscena
         var reloj = Stopwatch.StartNew();
         // Cada await ESPERA a que termine la lectura antes de pedir la siguiente: siete esperas en fila.
         await catalogo.PaisesAsync(ct);
+        await catalogo.SucursalesAsync(ct);
+        await catalogo.EmpleadosAsync(ct);
         var tSecuencial = reloj.ElapsedMilliseconds;
         Ui.Info($"Uno tras otro (await, await, await…): {tSecuencial,5} ms");
     }
