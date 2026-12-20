@@ -6,4 +6,5 @@ namespace Musa.Demo.Escenas;
 public sealed class E11_Composicion
 {
     public int Numero => 11;
+    public string Titulo => "Composición sobre herencia";
 }
