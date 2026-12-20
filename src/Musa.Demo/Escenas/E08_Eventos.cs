@@ -21,5 +21,7 @@ public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena
         // Si el caso de uso dice que no, se muestra el motivo y la escena termina: no hay pedido que seguir.
         if (!r.Exito) { Ui.Mal(r.Error!); return; }
         var pedido = r.Valor!;
+
+        Ui.Ok($"Pedido #{pedido.PedidoId} guardado · total {Ui.Dinero(pedido.Total)}");
     }
 }
