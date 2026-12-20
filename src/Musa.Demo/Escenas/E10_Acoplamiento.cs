@@ -28,6 +28,7 @@ public sealed class E10_Acoplamiento(IBusDeEventos bus, ProgramaLealtad lealtad)
 
         Ui.Paso("Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos");
         bus.Suscribir<PedidoCreado>("Lealtad", lealtad.AlCrearseUnPedido);
+        Ui.Info("bus.Suscribir<PedidoCreado>(\"Lealtad\", lealtad.AlCrearseUnPedido);   ← la única línea nueva");
         return Task.CompletedTask;
     }
 }
