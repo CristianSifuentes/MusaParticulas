@@ -1,10 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <!-- Exe: genera un programa que se ejecuta (no una biblioteca para otros proyectos). -->
     <OutputType>Exe</OutputType>
+    <!-- La versión de .NET con la que se compila y se ejecuta. -->
     <TargetFramework>net10.0</TargetFramework>
+    <!-- Usings implícitos: System, System.Linq, System.Threading.Tasks… sin escribirlos en cada archivo. -->
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- El compilador avisa cuando algo podría ser null: string nunca es null, string? sí puede serlo. -->
     <Nullable>enable</Nullable>
+    <!-- Namespace raíz. Ya era el valor por defecto (el nombre del proyecto); explícito, sobrevive a un renombre. -->
+    <RootNamespace>Musa.Demo</RootNamespace>
   </PropertyGroup>
 
 </Project>
