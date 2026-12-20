@@ -5,6 +5,7 @@
 using System.Text;                              // Encoding
 using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
 using Musa.Demo;                                // Ui
+using Musa.Demo.Aplicacion;                     // ServicioPedidos
 using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
 using Musa.Demo.Dominio;                        // Notificador y sus canales
 using Musa.Demo.Escenas;                        // IEscena
@@ -29,6 +30,19 @@ else
 servicios.AddSingleton<IRepositorioPedidos, PedidosEnMemoria>();
 // Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.
 servicios.AddSingleton<IBusDeEventos, BusEnMemoria>();
+// El reloj del sistema, registrado como cualquier dependencia: en las pruebas se cambia por uno fijo.
+// AddSingleton(instancia): se registra un objeto ya creado, no un tipo.
+servicios.AddSingleton(TimeProvider.System);
+
+// Una regla por tipo de cliente. La calculadora recibe IEnumerable<IReglaDescuento>: todas las registradas.
+servicios.AddSingleton<IReglaDescuento, DescuentoRegular>();
+servicios.AddSingleton<IReglaDescuento, DescuentoPremium>();
+servicios.AddSingleton<IReglaDescuento, DescuentoCorporativo>();
+servicios.AddSingleton<IReglaDescuento, DescuentoVip>();      // abierto/cerrado: VIP = una línea más
+// Transient: barata de crear y sin estado propio que compartir; una nueva cada vez que se pide.
+servicios.AddTransient<CalculadoraDescuentos>();
+// Scoped: uno por escena (una «petición»). Si mañana guarda algo por petición, no se mezcla entre escenas.
+servicios.AddScoped<ServicioPedidos>();
 
 // Dos registros para el MISMO tipo: quien pida IEnumerable<Notificador> recibe los dos (en este orden).
 servicios.AddSingleton<Notificador, NotificadorEmail>();

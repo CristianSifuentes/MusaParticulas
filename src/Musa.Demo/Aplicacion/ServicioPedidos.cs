@@ -1,0 +1,81 @@
+// Aplicacion/ServicioPedidos.cs · el CASO DE USO: coordina a los órganos sin hacer el trabajo de ninguno.
+using Musa.Demo.Datos;       // los puertos: ILectorCatalogo, IRepositorioPedidos
+using Musa.Demo.Dominio;     // la célula Pedido, Resultado y las reglas de descuento
+using Musa.Demo.Mensajeria;  // IBusDeEventos y las hormonas
+
+namespace Musa.Demo.Aplicacion;
+
+// Lo que llega de afuera (una pantalla, una API): solo datos, ids y cantidades. Un DTO de entrada.
+// No es un Pedido: todavía nadie verificó que el cliente o los productos existan.
+public sealed record SolicitudPedido(int ClienteId, int SucursalId, int EmpleadoId,
+                                     IReadOnlyList<(int ProductoId, int Cantidad)> Lineas);
+
+/// <summary>
+/// Caso de uso "crear y enviar un pedido". Orquesta, no calcula:
+///   - las reglas del pedido viven en Pedido (la célula),
+///   - el descuento en CalculadoraDescuentos,
+///   - guardar en IRepositorioPedidos,
+///   - avisar a otros en IBusDeEventos.
+/// Depende SOLO de abstracciones (inversión de dependencias): no sabe si el catálogo
+/// es memoria o SQL Server, ni quién escucha sus eventos.
+/// </summary>
+// Constructor primario con un parámetro por renglón: se lee como la lista de lo que el caso de uso necesita.
+// Todo son PUERTOS o piezas del dominio: ninguna clase de infraestructura.
+public sealed class ServicioPedidos(
+    ILectorCatalogo catalogo,
+    IRepositorioPedidos repositorio,
+    CalculadoraDescuentos descuentos,
+    IBusDeEventos bus,
+    TimeProvider reloj)
+{
+    // Task<Resultado<Pedido>>: asíncrono (lee el catálogo) y con respuesta de negocio: el pedido, o por qué no.
+    public async Task<Resultado<Pedido>> CrearAsync(SolicitudPedido solicitud, CancellationToken ct = default)
+    {
+        // Dos lecturas independientes de E/S → en paralelo, sin bloquear hilos.
+        // Se ARRANCAN las dos (sin await) y después se espera a ambas: el tiempo total es el de la más lenta.
+        var clientesTarea = catalogo.ClientesAsync(ct);
+        var productosTarea = catalogo.ProductosAsync(ct);
+        await Task.WhenAll(clientesTarea, productosTarea);
+
+        var cliente = clientesTarea.Result.FirstOrDefault(c => c.ClienteId == solicitud.ClienteId); // .Result es seguro: ya terminó
+        if (cliente is null) return Resultado<Pedido>.Falla($"El cliente {solicitud.ClienteId} no existe.");
+
+        // La célula nace aquí, con su identidad. Desde ahora, ella decide.
+        var pedido = new Pedido(repositorio.SiguienteId(), cliente.ClienteId, solicitud.SucursalId,
+                                solicitud.EmpleadoId, reloj.GetLocalNow().DateTime); // la hora la da el reloj inyectado
+
+        // Deconstruir la tupla de cada línea en dos variables.
+        foreach (var (productoId, cantidad) in solicitud.Lineas)
+        {
+            var producto = productosTarea.Result.FirstOrDefault(p => p.ProductoId == productoId);
+            if (producto is null) return Resultado<Pedido>.Falla($"El producto {productoId} no existe.");
+
+            var r = pedido.AgregarLinea(producto, cantidad); // el caso de uso PIDE; la célula decide
+            if (!r.Exito) return Resultado<Pedido>.Falla(r.Error!); // ! : aquí Error no es null (Exito es false)
+        }
+
+        // La regla la elige la calculadora y la calcula la regla; el caso de uso solo las une.
+        var regla = descuentos.ReglaPara(cliente.TipoClienteId);
+        var d = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));
+        if (!d.Exito) return Resultado<Pedido>.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido
+
+        await repositorio.GuardarAsync(pedido, ct); // solo se guarda lo que la célula aceptó entero
+        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total), ct); // después de guardar
+        return Resultado<Pedido>.Ok(pedido);
+    }
+
+    public async Task<Resultado> EnviarAsync(int pedidoId, CancellationToken ct = default)
+    {
+        var pedido = repositorio.Obtener(pedidoId);
+        if (pedido is null) return Resultado.Falla($"El pedido {pedidoId} no existe.");
+
+        var r = pedido.Enviar(); // la célula decide si puede enviarse
+        if (!r.Exito) return r;  // su «no» sale tal cual
+
+        await repositorio.GuardarAsync(pedido, ct);
+        // [.. secuencia]: una lista nueva con las tuplas (ProductoId, Cantidad) de cada línea.
+        await bus.PublicarAsync(new PedidoEnviado(pedido.PedidoId, pedido.ClienteId,
+            [.. pedido.Lineas.Select(l => (l.ProductoId, l.Cantidad))]), ct);
+        return Resultado.Ok();
+    }
+}
