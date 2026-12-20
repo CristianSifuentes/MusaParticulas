@@ -4,7 +4,8 @@ using Musa.Demo.Dominio; // CotizadorEnvio, ICargoEnvio, ContextoEnvio
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E11_Composicion(ILectorCatalogo catalogo, IEnumerable<ICargoEnvio> cargos) : IEscena
+// El cotizador (que TIENE las piezas) y las piezas mismas, para contarlas.
+public sealed class E11_Composicion(ILectorCatalogo catalogo, CotizadorEnvio cotizador, IEnumerable<ICargoEnvio> cargos) : IEscena
 {
     public int Numero => 11;
     public string Titulo => "Composición sobre herencia";
@@ -34,8 +35,14 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo, IEnumerable<ICargo
             var p = productos[productoId];
             var s = sucursales[sucursalId];
             var c = clientes[clienteId];
+            // El envío sale del país de la sucursal y llega al país del cliente.
+            var contexto = new ContextoEnvio(p, paises[s.PaisId], paises[c.PaisId]);
 
             Ui.Paso($"{p.NombreProducto} ({Ui.Dinero(p.Precio)}) · {s.NombreSucursal} ({paises[s.PaisId].CodigoPais}) → {c.NombreCompleto} ({paises[c.PaisId].CodigoPais})");
+            // El cotizador no sabe qué piezas hay: les pregunta a todas si aplican y cuánto cobran.
+            var lineas = cotizador.Cotizar(contexto);
+            foreach (var (cargo, monto) in lineas)
+                Ui.Info($"{cargo,-42} {Ui.Dinero(monto),10}");
         }
     }
 }
