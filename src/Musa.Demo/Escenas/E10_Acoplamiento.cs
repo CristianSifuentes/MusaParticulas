@@ -1,4 +1,5 @@
 // Escenas/E10_Acoplamiento.cs · escena 10: cada módulo hace una cosa completa y sabe lo mínimo de los demás.
+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
 
 namespace Musa.Demo.Escenas;
 
@@ -16,6 +17,12 @@ public sealed class E10_Acoplamiento : IEscena
     public Task EjecutarAsync(CancellationToken ct)
     {
         Ui.Paso("¿De quién depende cada célula? (leído por reflexión de los constructores)");
+        foreach (var tipo in new[] { typeof(ServicioPedidos) })
+        {
+            // Los tipos de lo que pide cada constructor: sus dependencias, leídas del código compilado.
+            var deps = tipo.GetConstructors().Single().GetParameters().Select(p => p.ParameterType.Name).ToList();
+            Ui.Info($"{tipo.Name,-16} → {(deps.Count == 0 ? "(nada)" : string.Join(", ", deps))}");
+        }
         return Task.CompletedTask;
     }
 }
