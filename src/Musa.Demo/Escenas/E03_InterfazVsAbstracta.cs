@@ -4,7 +4,9 @@ using Musa.Demo.Dominio; // IReglaDescuento, Notificador
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E03_InterfazVsAbstracta(ILectorCatalogo catalogo, IEnumerable<IReglaDescuento> reglas) : IEscena
+// Pide las dos familias: TODAS las reglas (interfaz) y TODOS los canales (clase abstracta).
+public sealed class E03_InterfazVsAbstracta(ILectorCatalogo catalogo, IEnumerable<IReglaDescuento> reglas,
+                                            IEnumerable<Notificador> canales) : IEscena
 {
     public int Numero => 3;
     public string Titulo => "Abstracción: interfaz vs clase abstracta";
@@ -23,6 +25,8 @@ public sealed class E03_InterfazVsAbstracta(ILectorCatalogo catalogo, IEnumerabl
 
         Ui.Paso("Clase abstracta Notificador: el esqueleto Notificar() es común; Enviar() varía");
         var cliente = (await catalogo.ClientesAsync(ct)).First(c => c.ClienteId == 94);
-        Ui.Info($"A quién avisar: {cliente.NombreCompleto} (cliente {cliente.ClienteId})");
+        // Notificar es el MISMO método para todos (no es virtual): cada canal solo cambia su Enviar.
+        foreach (var canal in canales)
+            canal.Notificar(cliente, "tu certificado de autenticidad está listo");
     }
 }
