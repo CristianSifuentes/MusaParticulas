@@ -1,0 +1,35 @@
+// Datos/CatalogoEnMemoria.cs · un ADAPTADOR del puerto ILectorCatalogo: lee arreglos en memoria.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Datos;
+
+/// <summary>
+/// Catálogo con filas REALES copiadas de la base Musa (IDs, nombres y precios).
+/// Simula la latencia de una base remota para que lo asíncrono se note.
+/// </summary>
+// ": ILectorCatalogo" = esta clase PROMETE cumplir el puerto. Si le falta un miembro, no compila.
+// (TimeSpan latencia): constructor primario; latencia vive en toda la clase.
+public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo
+{
+    // Interpolación con formato: {valor:0} = sin decimales.
+    public string Origen => $"memoria (filas reales de Musa, latencia simulada {latencia.TotalMilliseconds:0} ms)";
+
+    // static readonly: UN arreglo para todas las instancias, que nadie puede reemplazar.
+    // [ … ] es una expresión de colección (C# 12); new(…) sin tipo: el tipo lo dice la declaración (Pais[]).
+    private static readonly Pais[] Paises =
+    [
+        new(1, "AR", "Argentina", "América del Sur"),
+        new(2, "CL", "Chile", "América del Sur"),
+    ];
+
+    // Un método de una línea con => (cuerpo de expresión). Todos los catálogos se leen igual: con Leer.
+    public Task<IReadOnlyList<Pais>> PaisesAsync(CancellationToken ct = default) => Leer(Paises, ct);
+
+    // Espera de E/S simulada: no ocupa ningún hilo mientras "viaja" la consulta.
+    // <T>: un método genérico sirve para los 7 catálogos. async: puede esperar con await.
+    private async Task<IReadOnlyList<T>> Leer<T>(T[] filas, CancellationToken ct)
+    {
+        await Task.Delay(latencia, ct); // si cancelan el token, Delay lanza y la lectura se aborta
+        return filas; // un T[] ya es un IReadOnlyList<T>: sale como vista de solo lectura
+    }
+}
