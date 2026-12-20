@@ -46,7 +46,8 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable<IReglaDescue
         // typeof(T): el tipo como dato. GetMethods(): sus métodos, por reflexión.
         foreach (var i in new[] { typeof(ILectorCatalogo), typeof(IRepositorioPedidos) })
         {
-            var metodos = i.GetMethods().Select(m => m.Name).ToList();
+            // IsSpecialName: los get_/set_ que el compilador genera para las propiedades (get_Origen) no cuentan.
+            var metodos = i.GetMethods().Where(m => !m.IsSpecialName).Select(m => m.Name).ToList();
             Ui.Info($"{i.Name,-20} {metodos.Count} métodos: {string.Join(", ", metodos)}");
         }
     }
