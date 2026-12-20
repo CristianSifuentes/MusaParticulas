@@ -60,7 +60,12 @@ public sealed class BusEnMemoria : IBusDeEventos
         // await foreach + ReadAllAsync: espera (sin ocupar un hilo) hasta que haya una hormona, la entrega y vuelve a esperar.
         await foreach (var evento in _cola.Reader.ReadAllAsync())
         {
-            foreach (var (receptor, _, manejar) in _receptores.Where(r => r.Tipo == evento.GetType()))
+            // Se copia bajo el candado y se recorre la COPIA: si alguien se suscribe mientras tanto,
+            // no cambia la lista que estamos recorriendo (eso lanzaría InvalidOperationException).
+            List<(string Receptor, Type Tipo, Func<object, CancellationToken, Task> Manejar)> copia;
+            lock (_candado) copia = [.. _receptores.Where(r => r.Tipo == evento.GetType())]; // [.. x]: una lista nueva con x
+
+            foreach (var (receptor, _, manejar) in copia)
             {
                 await manejar(evento, CancellationToken.None);
             }
