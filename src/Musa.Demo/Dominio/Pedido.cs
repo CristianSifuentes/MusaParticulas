@@ -57,4 +57,15 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
             _lineas.Add(new DetallePedido(producto.ProductoId, producto.NombreProducto, cantidad, producto.Precio)); // el precio de HOY queda congelado
         return Resultado.Ok();
     }
+
+    public Resultado AplicarDescuento(decimal monto)
+    {
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla("Solo se descuenta un pedido en proceso.");
+        // {monto:N2}: el número con separador de miles y 2 decimales.
+        if (monto < 0 || monto > Subtotal)
+            return Resultado.Falla($"Descuento ${monto:N2} fuera de rango (0 – ${Subtotal:N2}).");
+        Descuento = monto; // solo aquí adentro se puede escribir: private set
+        return Resultado.Ok();
+    }
 }
