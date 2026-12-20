@@ -22,7 +22,17 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena
     {
         // ToDictionary(p => p.ProductoId): del catálogo a un diccionario por id, para pedir productos[22].
         var productos = (await catalogo.ProductosAsync(ct)).ToDictionary(p => p.ProductoId);
+        var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);
 
         Ui.Paso("Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)");
+        // Cada mensaje vuelve con un Resultado: la célula acepta o rechaza, y dice por qué.
+        Mostrar("AgregarLinea(Óleo Atardecer, 1)", pedido.AgregarLinea(productos[1], 1));
+    }
+
+    // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.
+    private static void Mostrar(string mensaje, Resultado r)
+    {
+        if (r.Exito) Ui.Ok($"{mensaje} → aceptado");
+        else Ui.Mal($"{mensaje} → rechazado: {r.Error}");
     }
 }
