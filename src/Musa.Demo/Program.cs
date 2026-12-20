@@ -14,10 +14,14 @@ Console.OutputEncoding = Encoding.UTF8;
 // ── 1. Registrar ─────────────────────────────────────────────────────────────────────
 var servicios = new ServiceCollection();
 
-// Los PUERTOS se registran con su adaptador: quien pida ILectorCatalogo recibe un CatalogoEnMemoria.
-// Singleton: uno solo para toda la app (no guarda nada por petición). La fábrica _ => new …() elige
-// el constructor sin parámetros; sin ella, el contenedor tendría que decidir qué hacer con TimeSpan.
-servicios.AddSingleton<ILectorCatalogo>(_ => new CatalogoEnMemoria());
+// Los PUERTOS se registran con su adaptador. MUSA_CONN elige cuál: sin ella, memoria; con ella, SQL Server.
+// Es el ÚNICO if del proyecto que sabe que existen dos catálogos: nadie más se entera.
+// Singleton: uno solo para toda la app. La fábrica _ => new …() deja claro qué constructor se usa.
+var conexion = Environment.GetEnvironmentVariable("MUSA_CONN");
+if (string.IsNullOrWhiteSpace(conexion))
+    servicios.AddSingleton<ILectorCatalogo>(_ => new CatalogoEnMemoria());
+else
+    servicios.AddSingleton<ILectorCatalogo>(_ => new CatalogoSqlServer(conexion));
 
 // Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).
 servicios.AddSingleton<IRepositorioPedidos, PedidosEnMemoria>();
