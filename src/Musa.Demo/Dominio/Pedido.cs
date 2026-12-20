@@ -20,10 +20,23 @@ public sealed record DetallePedido(int ProductoId, string NombreProducto, int Ca
 /// </summary>
 public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido)
 {
+    // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
+    // [] es una colección vacía (C# 12); que es una List lo dice la declaración.
+    private readonly List<DetallePedido> _lineas = [];
+
     // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).
     public int PedidoId { get; } = pedidoId;
     public int ClienteId { get; } = clienteId;
     public int SucursalId { get; } = sucursalId;
     public int EmpleadoId { get; } = empleadoId;
     public DateTime FechaPedido { get; } = fechaPedido;
+
+    // La membrana: todos pueden LEER el estado; solo la propia célula lo cambia (private set).
+    public EstadoPedido Estado { get; private set; } = EstadoPedido.EnProceso;
+    public decimal Descuento { get; private set; }
+    // Hacia afuera, una vista de solo lectura: quien la reciba no puede hacer .Add().
+    public IReadOnlyList<DetallePedido> Lineas => _lineas.AsReadOnly();
+    // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.
+    public decimal Subtotal => _lineas.Sum(l => l.Subtotal);
+    public decimal Total => Subtotal - Descuento;
 }
