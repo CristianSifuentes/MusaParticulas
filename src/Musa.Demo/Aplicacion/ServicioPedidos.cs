@@ -14,6 +14,7 @@ public sealed record SolicitudPedido(int ClienteId, int SucursalId, int Empleado
 public sealed class ServicioPedidos(
     ILectorCatalogo catalogo,
     IRepositorioPedidos repositorio,
+    CalculadoraDescuentos descuentos,
     TimeProvider reloj)
 {
     // Task<Resultado<Pedido>>: asíncrono (lee el catálogo) y con respuesta de negocio: el pedido, o por qué no.
@@ -41,6 +42,10 @@ public sealed class ServicioPedidos(
             var r = pedido.AgregarLinea(producto, cantidad); // el caso de uso PIDE; la célula decide
             if (!r.Exito) return Resultado<Pedido>.Falla(r.Error!); // ! : aquí Error no es null (Exito es false)
         }
+
+        // La regla la elige la calculadora y la calcula la regla; el caso de uso solo las une.
+        var regla = descuentos.ReglaPara(cliente.TipoClienteId);
+        pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));
 
         return Resultado<Pedido>.Ok(pedido);
     }
