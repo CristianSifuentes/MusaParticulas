@@ -44,6 +44,15 @@ public sealed class DescuentoVip : IReglaDescuento
     public decimal Calcular(decimal subtotal) => Math.Round(subtotal * 0.12m, 2);
 }
 
+// Anti-ejemplo a propósito: cumple la INTERFAZ (compila) pero no el CONTRATO. No se registra en ningún lado.
+/// <summary>✗ Viola Liskov: compila, pero rompe el contrato (puede descontar más que el subtotal).</summary>
+public sealed class PromoMalHecha : IReglaDescuento
+{
+    public int TipoClienteId => 4;
+    public string Descripcion => "Promo ✗: $500 fijos";
+    public decimal Calcular(decimal subtotal) => 500m;
+}
+
 // La calculadora RECIBE las reglas (no las crea con new): quien la arme decide cuáles existen.
 /// <summary>Responsabilidad única: solo sabe ELEGIR la regla. Calcular es tarea de cada regla.</summary>
 public sealed class CalculadoraDescuentos(IEnumerable<IReglaDescuento> reglas)
