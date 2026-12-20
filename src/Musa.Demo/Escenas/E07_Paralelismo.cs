@@ -33,7 +33,7 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
         Ui.Info($"Secuencial (un núcleo):         {tSecuencial,6} ms · total {Ui.Dinero(secuencial)}");
 
         reloj.Restart();
-        var paralelo = Paralelo(productos);
+        var paralelo = Paralelo(productos, ct);
         var tParalelo = reloj.ElapsedMilliseconds;
         Ui.Ok($"Parallel.For ({Environment.ProcessorCount} núcleos):        {tParalelo,6} ms · total {Ui.Dinero(paralelo)}");
         // Math.Max(1, …): evita dividir por cero si el paralelo tardó menos de 1 ms. :0.0 → un decimal.
@@ -59,11 +59,11 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
         return total;
     }
 
-    private static decimal Paralelo(Producto[] productos)
+    private static decimal Paralelo(Producto[] productos, CancellationToken ct)
     {
         var total = 0m;
         var candado = new Lock();
-        Parallel.For(0, Lineas,
+        Parallel.For(0, Lineas, new ParallelOptions { CancellationToken = ct },
             () => 0m,                                                    // acumulador local de cada hilo
             (i, _, local) => local + CalcularLinea(i, productos),
             local => { lock (candado) total += local; });                // se juntan al final, una vez por hilo
