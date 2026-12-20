@@ -4,7 +4,8 @@ using Musa.Demo.Mensajeria;  // IBusDeEventos, Inventario
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus) : IEscena
+// Pide el caso de uso (para vender), el bus (para esperar a que circule todo) e Inventario (para mirar el stock).
+public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus, Inventario inventario) : IEscena
 {
     public int Numero => 8;
     public string Titulo => "Programación basada en eventos: event, delegados y bus de mensajes";
@@ -31,5 +32,7 @@ public sealed class E08_Eventos(ServicioPedidos pedidos, IBusDeEventos bus) : IE
         var envio = await pedidos.EnviarAsync(pedido.PedidoId, ct);
         if (!envio.Exito) { Ui.Mal(envio.Error!); return; }
         await bus.EsperarInactivoAsync(ct);
+
+        Ui.Info($"Stock de la acuarela (producto 2) después del envío: {await inventario.StockDeAsync(2, ct)}");
     }
 }
