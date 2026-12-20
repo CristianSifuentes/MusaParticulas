@@ -42,7 +42,10 @@ await using var proveedor = servicios.BuildServiceProvider(
 using var cancelar = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancelar.Cancel(); };
 
+// Se pide al contenedor como cualquier consumidor: Program no sabe (ni le importa) qué adaptador llegó.
+var catalogo = proveedor.GetRequiredService<ILectorCatalogo>();
 Ui.Encabezado("Musa · tienda online de arte · demo de código mantenible y evolutivo");
+Ui.Info($"Catálogo: {catalogo.Origen}");
 
 // ── 3. Correr ────────────────────────────────────────────────────────────────────────
 // "args" existe sin declararlo: son los argumentos que van después de "--" en dotnet run.
