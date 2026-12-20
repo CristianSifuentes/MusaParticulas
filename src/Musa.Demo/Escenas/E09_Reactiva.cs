@@ -85,5 +85,6 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena
             await Task.Delay(pausa, ct);
         }
         teclas.OnCompleted();
+        Ui.Nota($"{escritura.Length} teclas → {busquedas} búsquedas. Throttle ahorró {escritura.Length - busquedas} consultas a la base.");
     }
 }
