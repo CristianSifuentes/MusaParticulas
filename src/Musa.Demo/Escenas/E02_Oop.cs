@@ -34,5 +34,12 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable<Notificador> c
         foreach (var c in canales)
             // GetType(): la clase real. BaseType: de quién hereda. Enviados: una propiedad que la hija no declaró.
             Ui.Info($"{c.GetType().Name,-20} : {c.GetType().BaseType!.Name} · enviados hasta ahora: {c.Enviados}");
+
+        Ui.Paso("Polimorfismo: un subtotal de $3,000 y cada TipoCliente responde distinto");
+        var clientes = await catalogo.ClientesAsync(ct);
+        foreach (var cliente in clientes)
+        {
+            Ui.Info($"{cliente.NombreCompleto,-20} tipo {cliente.TipoClienteId}");
+        }
     }
 }
