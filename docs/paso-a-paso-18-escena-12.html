@@ -1,0 +1,1232 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la adaptación</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 18 · guía para teclear a mano</p>
+<h1>La<br>adaptación</h1><p class="sub">escena 12: llega un requerimiento nuevo (ventas por «estado»)</p>
+<p class="lead">La rama <code>feature/17-escena-12-subdivision</code> de <code>MusaEvolutivo</code> (1 commit, 16 archivos, 293 líneas) en <b>20 commits</b>: el primer requerimiento real del cliente. Antes del código, el glosario; después, el dato histórico, la foto en el pedido, una célula nueva que escucha y una escena que mide cuánto costó. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–2</td><td>El nombre correcto</td><td><code>Subdivision</code> y los agrupadores por composición</td></tr><tr><td>3–6</td><td>Un ambiente nuevo</td><td><code>Cliente.Ciudad</code>, Ecuador y la ciudad desde SQL Server</td></tr><tr><td>7–8</td><td>Un receptor nuevo</td><td><code>ILectorGeografia</code> y el mapeo (país, ciudad)</td></tr><tr><td>9–11</td><td>La foto</td><td>el pedido y la hormona guardan la subdivisión; el caso de uso la resuelve</td></tr><tr><td>12</td><td>Lo que ya existía</td><td>los ids siguen desde el 201</td></tr><tr><td>13–15</td><td>La célula nueva</td><td>Analítica, su registro y <code>--todas</code> sin suponer</td></tr><tr><td>16–20</td><td>La escena 12</td><td>glosario, auditoría, ventas, reporte, foto y costo</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 12</b></td><td><b>un requerimiento que agrega piezas</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 17</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/35-escena-12-subdivision</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Esta parte toca 16 archivos. Los pasos 1 a 14 se prueban en el laboratorio (plantilla A con <code>new</code>; la B pide el bus y Analítica al contenedor).
+El paso 6 lee la base real con <code>MUSA_CONN</code> y el 12 consulta <code>MAX(PedidoID)</code> en tu SQL Server (contraseña oculta como <code>***</code>).
+Desde el paso 15 se corre el demo de verdad.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se observa cómo responde la célula al ambiente nuevo antes de soltarla en el organismo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Cada pieza del requerimiento, sola, antes de juntarlas.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><h3>Plantilla B</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio(IBusDeEventos bus, AnaliticaVentas analitica) : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se observa cómo responde la célula al ambiente nuevo antes de soltarla en el organismo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Cada pieza del requerimiento, sola, antes de juntarlas.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">El nombre correcto</div><h2>Subdivision, el nombre correcto de lo que el cliente llamó «estado»</h2></div></div>
+<p class="analogia">Antes de adaptarse, la célula tiene que reconocer el estímulo. El cliente dijo «estado»; en Chile son regiones y en Ecuador provincias: Subdivision.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Geografia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Geografia.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Geografia.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,8 @@</span><span class="add">+// Dominio/Geografia.cs · el vocabulario nuevo que trajo el requerimiento «ventas por estado».</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+// Glosario (Descubrimiento): el cliente dice &quot;estado&quot;, pero ni Chile ni Ecuador tienen estados.</span><span class="add">+// Chile → Región · Ecuador → Provincia. En el código se llama Subdivision (ISO 3166-2).</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Nivel de país inmediatamente inferior: región en Chile, provincia en Ecuador.&lt;/summary&gt;</span><span class="add">+public sealed record Subdivision(int SubdivisionId, int PaisId, string CodigoIso, string Nombre, string Tipo);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Subdivision[] dos = [new(2, 2, &quot;CL-VS&quot;, &quot;Valparaíso&quot;, &quot;Región&quot;), new(5, 10, &quot;EC-P&quot;, &quot;Pichincha&quot;, &quot;Provincia&quot;)];
+foreach (var s in dos) Ui.Info($&quot;{s.CodigoIso,-6} {s.Tipo} {s.Nombre}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   CL-VS  Región Valparaíso
+   EC-P   Provincia Pichincha</pre></div><h3>Por qué así</h3><ul><li><b>Descubrimiento</b> (Plan FDE): «necesitamos ventas por estado» llegó disfrazado. Ni Chile ni Ecuador tienen estados; el glosario se corrige <b>antes</b> que el código.</li><li>El nombre del código sale del estándar (ISO 3166-2), no de un país: sirve para Chile, Ecuador y mañana Perú.</li><li>Un archivo nuevo en <code>Dominio/</code>: el vocabulario nuevo es del negocio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Geografia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Subdivision, el nombre correcto de lo que el cliente llamó «estado»&quot;</b></pre><p class='commit'>Commit de referencia: d8fef20. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">La respuesta por piezas</div><h2>UbicacionVenta y dos agrupadores: por subdivisión y por país</h2></div></div>
+<p class="analogia">Una célula prueba sus receptores en orden y responde con el primero que encaja. Agrupar por subdivisión, y si no se sabe, por país.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Geografia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Geografia.cs | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Geografia.cs</span><span class="hunk">@@ -6,3 +6,27 @@ namespace Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;Nivel de país inmediatamente inferior: región en Chile, provincia en Ecuador.&lt;/summary&gt;</span><span class="ctx"> public sealed record Subdivision(int SubdivisionId, int PaisId, string CodigoIso, string Nombre, string Tipo);</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Dónde cuenta una venta: el país siempre; la subdivisión solo si la conocemos.&lt;/summary&gt;</span><span class="add">+public sealed record UbicacionVenta(Pais Pais, Subdivision? Subdivision);</span><span class="add">+</span><span class="add">+// Composición: el reporte no decide con if (pais is &quot;EC&quot; or &quot;CL&quot;); prueba piezas en orden</span><span class="add">+// y usa la primera que aplica. &quot;Solo Ecuador y Chile&quot; sale de los DATOS (qué países tienen subdivisiones).</span><span class="add">+public interface IAgrupadorGeografico</span><span class="add">+{</span><span class="add">+    bool Aplica(UbicacionVenta ubicacion);</span><span class="add">+    string Clave(UbicacionVenta ubicacion);</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class AgruparPorSubdivision : IAgrupadorGeografico</span><span class="add">+{</span><span class="add">+    public bool Aplica(UbicacionVenta u) =&gt; u.Subdivision is not null;</span><span class="add">+    // El ! dice «aquí no es null»: Aplica ya lo verificó antes de que alguien llame a Clave.</span><span class="add">+    public string Clave(UbicacionVenta u) =&gt; $&quot;{u.Pais.CodigoPais} · {u.Subdivision!.Tipo} {u.Subdivision.Nombre} ({u.Subdivision.CodigoIso})&quot;;</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class AgruparPorPais : IAgrupadorGeografico</span><span class="add">+{</span><span class="add">+    public bool Aplica(UbicacionVenta u) =&gt; true; // red de seguridad: siempre aplica</span><span class="add">+    public string Clave(UbicacionVenta u) =&gt; $&quot;{u.Pais.CodigoPais} · {u.Pais.NombrePais} (todo el país)&quot;;</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+var argentina = new Pais(1, &quot;AR&quot;, &quot;Argentina&quot;, &quot;América del Sur&quot;);
+IAgrupadorGeografico[] piezas = [new AgruparPorSubdivision(), new AgruparPorPais()]; // el orden importa
+UbicacionVenta[] ventas = [new(chile, new Subdivision(2, 2, &quot;CL-VS&quot;, &quot;Valparaíso&quot;, &quot;Región&quot;)), new(argentina, null)];
+foreach (var u in ventas)
+    Ui.Info(piezas.First(p =&gt; p.Aplica(u)).Clave(u)); // la primera pieza que aplica decide</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   CL · Región Valparaíso (CL-VS)
+   AR · Argentina (todo el país)</pre></div><h3>Por qué así</h3><ul><li>Composición otra vez (escena 11): dos piezas <code>IAgrupadorGeografico</code> y quien agrupa usa <b>la primera que aplica</b>.</li><li><code>AgruparPorPais</code> siempre aplica: es la <b>red de seguridad</b>. Por eso el orden importa (se registrará al final, paso 14).</li><li>No hay ningún <code>if (pais is "CL" or "EC")</code>: un país se reporta por subdivisión si tiene subdivisiones cargadas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Geografia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: UbicacionVenta y dos agrupadores: por subdivisión y por país&quot;</b></pre><p class='commit'>Commit de referencia: 095a37f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Un rasgo nuevo</div><h2>Cliente gana Ciudad, opcional y al final</h2></div></div>
+<p class="analogia">La célula expresa un rasgo nuevo sin perder los viejos. Cliente gana Ciudad, opcional y al final.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Catalogos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Catalogos.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Catalogos.cs</span><span class="hunk">@@ -18,7 +18,9 @@ public sealed record Empleado(int EmpleadoId, string Nombre, string Apellido, in</span><span class="ctx"> public sealed record TipoCliente(int TipoClienteId, string NombreTipo);</span><span class="ctx"> </span><span class="ctx"> // Un record también puede tener cuerpo: aquí, una propiedad calculada a partir de las posicionales.</span><span class="del">-public sealed record Cliente(int ClienteId, string Nombre, string Apellido, int PaisId, int TipoClienteId)</span><span class="add">+// Ciudad llegó con la escena 12: opcional y AL FINAL, así cada new Cliente(…) de siempre sigue compilando.</span><span class="add">+public sealed record Cliente(int ClienteId, string Nombre, string Apellido, int PaisId, int TipoClienteId,</span><span class="add">+                            string? Ciudad = null)</span><span class="ctx"> {</span><span class="ctx">     public string NombreCompleto =&gt; $&quot;{Nombre} {Apellido}&quot;;</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var conCiudad = new Cliente(8, &quot;Luciana&quot;, &quot;Sánchez&quot;, 2, 1, &quot;Concepción&quot;);
+var sinCiudad = new Cliente(94, &quot;Valentina&quot;, &quot;Castro&quot;, 1, 4); // como siempre: compila igual
+Ui.Info($&quot;{conCiudad.NombreCompleto} · {conCiudad.Ciudad}&quot;);
+Ui.Info($&quot;{sinCiudad.NombreCompleto} · {sinCiudad.Ciudad ?? &quot;(sin ciudad)&quot;}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Luciana Sánchez · Concepción
+   Valentina Castro · (sin ciudad)</pre></div><h3>Por qué así</h3><ul><li><b>Campo opcional al final</b> (<code>string? Ciudad = null</code>): la regla de evolución que se repetirá en todo el proyecto (DC8).</li><li>El laboratorio crea un cliente con ciudad y otro como siempre: los dos compilan.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Catalogos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Cliente gana Ciudad, opcional y al final&quot;</b></pre><p class='commit'>Commit de referencia: b86a22d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Un ambiente nuevo</div><h2>Ecuador en el catálogo en memoria, con Quito y Guayaquil</h2></div></div>
+<p class="analogia">Para adaptarse hay que conocer el ambiente: Ecuador entra al catálogo en memoria, con dos sucursales y sus empleados.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/CatalogoEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoEnMemoria.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoEnMemoria.cs</span><span class="hunk">@@ -23,6 +23,7 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="ctx">     [</span><span class="ctx">         new(1, &quot;AR&quot;, &quot;Argentina&quot;, &quot;América del Sur&quot;),</span><span class="ctx">         new(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;),</span><span class="add">+        new(10, &quot;EC&quot;, &quot;Ecuador&quot;, &quot;América del Sur&quot;),</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="ctx">     // SucursalId, nombre, ciudad y PaisId: la relación con Pais va por id, como la clave foránea.</span><span class="hunk">@@ -33,6 +34,8 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="ctx">         new(3, &quot;Sucursal Córdoba&quot;, &quot;Córdoba&quot;, 1),</span><span class="ctx">         new(4, &quot;Sucursal Santiago Centro&quot;, &quot;Santiago&quot;, 2),</span><span class="ctx">         new(5, &quot;Sucursal Providencia&quot;, &quot;Santiago&quot;, 2),</span><span class="add">+        new(17, &quot;Sucursal Quito&quot;, &quot;Quito&quot;, 10),</span><span class="add">+        new(18, &quot;Sucursal Guayaquil&quot;, &quot;Guayaquil&quot;, 10),</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="ctx">     private static readonly Empleado[] Empleados =</span><span class="hunk">@@ -42,6 +45,8 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="ctx">         new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;),</span><span class="ctx">         new(4, &quot;Ana&quot;, &quot;Rodríguez&quot;, 4, &quot;Vendedor Junior&quot;),</span><span class="ctx">         new(5, &quot;Luis&quot;, &quot;González&quot;, 5, &quot;Cajero&quot;),</span><span class="add">+        new(37, &quot;Alejandro&quot;, &quot;Díaz&quot;, 17, &quot;Gerente de Sucursal&quot;),</span><span class="add">+        new(38, &quot;Lucía&quot;, &quot;Cruz&quot;, 18, &quot;Jefe de Ventas&quot;),</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="ctx">     // Varios elementos por línea: la colección no exige uno por renglón.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorCatalogo catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var paises = await catalogo.PaisesAsync(ct);
+foreach (var s in (await catalogo.SucursalesAsync(ct)).Where(s =&gt; s.PaisId == 10))
+    Ui.Info($&quot;{s.NombreSucursal} · {paises.First(p =&gt; p.PaisId == s.PaisId).NombrePais}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Sucursal Quito · Ecuador
+   Sucursal Guayaquil · Ecuador</pre></div><h3>Por qué así</h3><ul><li>Son filas <b>reales</b> de la base Musa (país 10, sucursales 17 y 18): el demo sigue sin inventar datos (DC2).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CatalogoEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Ecuador en el catálogo en memoria, con Quito y Guayaquil&quot;</b></pre><p class='commit'>Commit de referencia: becb3b0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Las células con domicilio</div><h2>los clientes en memoria traen su ciudad</h2></div></div>
+<p class="analogia">Cada célula del cultivo ahora dice dónde vive. Los clientes en memoria traen su ciudad, y llegan cuatro de Chile y Ecuador.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/CatalogoEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoEnMemoria.cs | 14 +++++++++-----
+ 1 file changed, 9 insertions(+), 5 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoEnMemoria.cs</span><span class="hunk">@@ -58,11 +58,15 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="ctx">     // Cinco clientes reales, uno de cada tipo (y dos Regulares): id, nombre, apellido, PaisId, TipoClienteId.</span><span class="ctx">     private static readonly Cliente[] Clientes =</span><span class="ctx">     [</span><span class="del">-        new(2, &quot;Florencia&quot;, &quot;López&quot;, 2, 3),</span><span class="del">-        new(6, &quot;Agustina&quot;, &quot;Hernández&quot;, 2, 2),</span><span class="del">-        new(8, &quot;Luciana&quot;, &quot;Sánchez&quot;, 2, 1),</span><span class="del">-        new(16, &quot;Jimena&quot;, &quot;Ramos&quot;, 1, 1),</span><span class="del">-        new(94, &quot;Valentina&quot;, &quot;Castro&quot;, 1, 4),</span><span class="add">+        new(2, &quot;Florencia&quot;, &quot;López&quot;, 2, 3, &quot;Valparaíso&quot;),</span><span class="add">+        new(6, &quot;Agustina&quot;, &quot;Hernández&quot;, 2, 2, &quot;Antofagasta&quot;),</span><span class="add">+        new(8, &quot;Luciana&quot;, &quot;Sánchez&quot;, 2, 1, &quot;Concepción&quot;),</span><span class="add">+        new(16, &quot;Jimena&quot;, &quot;Ramos&quot;, 1, 1, &quot;Mendoza&quot;),</span><span class="add">+        new(21, &quot;Antonio&quot;, &quot;García&quot;, 2, 1, &quot;Santiago&quot;),</span><span class="add">+        new(33, &quot;Santiago&quot;, &quot;Morales&quot;, 10, 1, &quot;Quito&quot;),</span><span class="add">+        new(42, &quot;Renata&quot;, &quot;López&quot;, 10, 1, &quot;Guayaquil&quot;),</span><span class="add">+        new(71, &quot;Emilio&quot;, &quot;Flores&quot;, 10, 2, &quot;Manta&quot;),</span><span class="add">+        new(94, &quot;Valentina&quot;, &quot;Castro&quot;, 1, 4, &quot;Córdoba&quot;),</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="ctx">     private static readonly Categoria[] Categorias =</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorCatalogo catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+foreach (var c in await catalogo.ClientesAsync(ct)) Ui.Info($&quot;{c.ClienteId,3} · {c.NombreCompleto,-20} país {c.PaisId,2} · {c.Ciudad}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+     2 · Florencia López      país  2 · Valparaíso
+     6 · Agustina Hernández   país  2 · Antofagasta
+     8 · Luciana Sánchez      país  2 · Concepción
+    16 · Jimena Ramos         país  1 · Mendoza
+    21 · Antonio García       país  2 · Santiago
+    33 · Santiago Morales     país 10 · Quito
+    42 · Renata López         país 10 · Guayaquil
+    71 · Emilio Flores        país 10 · Manta
+    94 · Valentina Castro     país  1 · Córdoba</pre></div><h3>Por qué así</h3><ul><li>La ciudad se copia <b>tal cual</b> de la base: texto libre, sin normalizar. Ese es el problema que resuelve el paso 8.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CatalogoEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: los clientes en memoria traen su ciudad&quot;</b></pre><p class='commit'>Commit de referencia: b2436fe. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">El dato real</div><h2>CatalogoSqlServer lee la ciudad del cliente</h2></div></div>
+<p class="analogia">La adaptación se prueba en el ambiente real: SQL Server también lee la ciudad, que en la base puede ser NULL.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/CatalogoSqlServer.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoSqlServer.cs | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoSqlServer.cs</span><span class="hunk">@@ -33,8 +33,10 @@ public sealed class CatalogoSqlServer(string cadenaConexion) : ILectorCatalogo</span><span class="ctx">         r =&gt; new TipoCliente(r.GetInt32(0), r.GetString(1)), ct);</span><span class="ctx"> </span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default) =&gt; Leer(</span><span class="del">-        &quot;SELECT ClienteID, Nombre, Apellido, PaisID, TipoClienteID FROM Clientes WHERE Activo = 1&quot;,</span><span class="del">-        r =&gt; new Cliente(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetInt32(4)), ct);</span><span class="add">+        &quot;SELECT ClienteID, Nombre, Apellido, PaisID, TipoClienteID, Ciudad FROM Clientes WHERE Activo = 1&quot;,</span><span class="add">+        // Ciudad admite NULL en la base: IsDBNull lo revisa antes de leerla como texto.</span><span class="add">+        r =&gt; new Cliente(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetInt32(3), r.GetInt32(4),</span><span class="add">+                         r.IsDBNull(5) ? null : r.GetString(5)), ct);</span><span class="ctx"> </span><span class="ctx">     // Las categorías 9–11 llamadas &#x27;string&#x27; son basura de Swagger: se filtran aquí.</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default) =&gt; Leer(</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var sql = new CatalogoSqlServer(Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;)!);
+var clientes = await sql.ClientesAsync(ct);
+Ui.Info($&quot;{clientes.Count} clientes; {clientes.Count(c =&gt; c.Ciudad is null)} sin ciudad&quot;);
+foreach (var g in clientes.Where(c =&gt; c.Ciudad == &quot;Santiago&quot;).GroupBy(c =&gt; c.PaisId))
+    Ui.Info($&quot;«Santiago» en el país {g.Key}: {g.Count()} cliente(s)&quot;);</span></pre><pre class="term"><b>$ MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot; dotnet run --project src/Musa.Demo -- --escena 99</b>
+   100 clientes; 0 sin ciudad
+   «Santiago» en el país 2: 1 cliente(s)
+   «Santiago» en el país 12: 2 cliente(s)</pre></div><h3>Por qué así</h3><ul><li><code>r.IsDBNull(5) ? null : r.GetString(5)</code>: leer un <code>NULL</code> con <code>GetString</code> lanzaría. El adaptador traduce <code>NULL</code> a <code>null</code>.</li><li>El laboratorio cuenta, en la base real, cuántos clientes no tienen ciudad y en qué países aparece «Santiago».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CatalogoSqlServer.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: CatalogoSqlServer lee la ciudad del cliente&quot;</b></pre><p class='commit'>Commit de referencia: 06c785d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Un receptor nuevo</div><h2>ILectorGeografia y GeografiaEnMemoria con las 7 subdivisiones</h2></div></div>
+<p class="analogia">Un receptor propio en vez de sobrecargar uno viejo: la geografía es un puerto aparte.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Datos/GeografiaEnMemoria.cs</b>
+
+<b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/GeografiaEnMemoria.cs | 36 +++++++++++++++++++++++++++++++
+ src/Musa.Demo/Program.cs                  |  3 +++
+ 2 files changed, 39 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/GeografiaEnMemoria.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,36 @@</span><span class="add">+// Datos/GeografiaEnMemoria.cs · un puerto nuevo y su adaptador en memoria: dónde queda cada ciudad.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Datos;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Segregación de interfaces: la geografía es un contrato aparte; no engordamos ILectorCatalogo</span><span class="add">+/// ni obligamos a quien solo lee productos a conocer subdivisiones.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface ILectorGeografia</span><span class="add">+{</span><span class="add">+    Task&lt;IReadOnlyList&lt;Subdivision&gt;&gt; SubdivisionesAsync(CancellationToken ct = default);</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// v1 en memoria: la base Musa todavía no tiene tabla Subdivisiones y el demo no escribe en ella.</span><span class="add">+/// En producción serían dos tablas: Subdivisiones y MapeoCiudades (PaisID, Ciudad → SubdivisionID).</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class GeografiaEnMemoria : ILectorGeografia</span><span class="add">+{</span><span class="add">+    // &quot;Solo Chile y Ecuador&quot; vive AQUÍ, como filas: Perú se sumaría agregando filas, sin tocar código.</span><span class="add">+    private static readonly Subdivision[] Subdivisiones =</span><span class="add">+    [</span><span class="add">+        new(1, 2, &quot;CL-RM&quot;, &quot;Metropolitana de Santiago&quot;, &quot;Región&quot;),</span><span class="add">+        new(2, 2, &quot;CL-VS&quot;, &quot;Valparaíso&quot;, &quot;Región&quot;),</span><span class="add">+        new(3, 2, &quot;CL-BI&quot;, &quot;Biobío&quot;, &quot;Región&quot;),</span><span class="add">+        new(4, 2, &quot;CL-AN&quot;, &quot;Antofagasta&quot;, &quot;Región&quot;),</span><span class="add">+        new(5, 10, &quot;EC-P&quot;, &quot;Pichincha&quot;, &quot;Provincia&quot;),</span><span class="add">+        new(6, 10, &quot;EC-G&quot;, &quot;Guayas&quot;, &quot;Provincia&quot;),</span><span class="add">+        new(7, 10, &quot;EC-M&quot;, &quot;Manabí&quot;, &quot;Provincia&quot;),</span><span class="add">+    ];</span><span class="add">+</span><span class="add">+    // Task.FromResult&lt;T&gt;: una tarea ya terminada; en memoria no hay nada que esperar.</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Subdivision&gt;&gt; SubdivisionesAsync(CancellationToken ct = default) =&gt;</span><span class="add">+        Task.FromResult&lt;IReadOnlyList&lt;Subdivision&gt;&gt;(Subdivisiones);</span><span class="add">+}</span><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -52,6 +52,9 @@ servicios.AddSingleton&lt;Inventario&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;Notificaciones&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin suscribir: lo conecta la escena 10</span><span class="ctx"> </span><span class="add">+// Escena 12 · ventas por subdivisión. El ORDEN importa: primero la pieza específica, al final la red de seguridad.</span><span class="add">+servicios.AddSingleton&lt;ILectorGeografia, GeografiaEnMemoria&gt;();</span><span class="add">+</span><span class="ctx"> // Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EmbalajeFragil&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorGeografia geo = new GeografiaEnMemoria();
+foreach (var g in (await geo.SubdivisionesAsync(ct)).GroupBy(s =&gt; s.PaisId))
+    Ui.Info($&quot;país {g.Key}: {string.Join(&quot;, &quot;, g.Select(s =&gt; s.CodigoIso))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   país 2: CL-RM, CL-VS, CL-BI, CL-AN
+   país 10: EC-P, EC-G, EC-M</pre></div><h3>Por qué así</h3><ul><li><b>Segregación de interfaces</b>: <code>ILectorCatalogo</code> no engorda; quien solo lee productos no se entera de las subdivisiones.</li><li>Las subdivisiones son <b>filas</b>: «solo Chile y Ecuador» vive en los datos.</li><li>Se registra ya en <code>Program</code> para que el contenedor pueda construir lo que la use.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+?? src/Musa.Demo/Datos/GeografiaEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ILectorGeografia y GeografiaEnMemoria con las 7 subdivisiones&quot;</b></pre><p class='commit'>Commit de referencia: c894082. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">La traducción</div><h2>ResolverAsync traduce (país, ciudad) a subdivisión</h2></div></div>
+<p class="analogia">La célula traduce la señal del ambiente a su propio idioma. Ciudad (texto libre) → subdivisión, por (país, ciudad).</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/GeografiaEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/GeografiaEnMemoria.cs | 35 +++++++++++++++++++++++++++++++
+ 1 file changed, 35 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/GeografiaEnMemoria.cs</span><span class="hunk">@@ -10,6 +10,9 @@ namespace Musa.Demo.Datos;</span><span class="ctx"> public interface ILectorGeografia</span><span class="ctx"> {</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Subdivision&gt;&gt; SubdivisionesAsync(CancellationToken ct = default);</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Traduce la Ciudad (texto libre) a una subdivisión. Null si el país no se reporta por subdivisión.&lt;/summary&gt;</span><span class="add">+    Task&lt;Subdivision?&gt; ResolverAsync(int paisId, string? ciudad, CancellationToken ct = default);</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="hunk">@@ -30,7 +33,39 @@ public sealed class GeografiaEnMemoria : ILectorGeografia</span><span class="ctx">         new(7, 10, &quot;EC-M&quot;, &quot;Manabí&quot;, &quot;Provincia&quot;),</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="add">+    // La llave es (país, ciudad), nunca solo la ciudad: en Musa &quot;Santiago&quot; existe en Chile y en Panamá.</span><span class="add">+    // new(comparador): el diccionario compara las llaves con ComparadorCiudad (abajo), sin distinguir mayúsculas.</span><span class="add">+    private static readonly Dictionary&lt;(int PaisId, string Ciudad), int&gt; MapeoCiudades = new(new ComparadorCiudad())</span><span class="add">+    {</span><span class="add">+        [(2, &quot;Santiago&quot;)] = 1,</span><span class="add">+        [(2, &quot;Valparaíso&quot;)] = 2,</span><span class="add">+        [(2, &quot;Concepción&quot;)] = 3,</span><span class="add">+        [(2, &quot;Antofagasta&quot;)] = 4,</span><span class="add">+        [(10, &quot;Quito&quot;)] = 5,</span><span class="add">+        [(10, &quot;Guayaquil&quot;)] = 6,</span><span class="add">+        [(10, &quot;Manta&quot;)] = 7,</span><span class="add">+    };</span><span class="add">+</span><span class="ctx">     // Task.FromResult&lt;T&gt;: una tarea ya terminada; en memoria no hay nada que esperar.</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Subdivision&gt;&gt; SubdivisionesAsync(CancellationToken ct = default) =&gt;</span><span class="ctx">         Task.FromResult&lt;IReadOnlyList&lt;Subdivision&gt;&gt;(Subdivisiones);</span><span class="add">+</span><span class="add">+    public Task&lt;Subdivision?&gt; ResolverAsync(int paisId, string? ciudad, CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        // Sin ciudad, o (país, ciudad) sin mapeo → null: la venta se reportará por país.</span><span class="add">+        if (string.IsNullOrWhiteSpace(ciudad) || !MapeoCiudades.TryGetValue((paisId, ciudad.Trim()), out var id))</span><span class="add">+            return Task.FromResult&lt;Subdivision?&gt;(null);</span><span class="add">+        return Task.FromResult&lt;Subdivision?&gt;(Subdivisiones.First(s =&gt; s.SubdivisionId == id));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Cómo comparar dos llaves (país, ciudad): mismo país y misma ciudad ignorando mayúsculas.</span><span class="add">+    // GetHashCode debe ser coherente con Equals: si dos llaves son iguales, su hash también.</span><span class="add">+    private sealed class ComparadorCiudad : IEqualityComparer&lt;(int PaisId, string Ciudad)&gt;</span><span class="add">+    {</span><span class="add">+        public bool Equals((int PaisId, string Ciudad) a, (int PaisId, string Ciudad) b) =&gt;</span><span class="add">+            a.PaisId == b.PaisId &amp;&amp; string.Equals(a.Ciudad, b.Ciudad, StringComparison.OrdinalIgnoreCase);</span><span class="add">+</span><span class="add">+        public int GetHashCode((int PaisId, string Ciudad) x) =&gt;</span><span class="add">+            HashCode.Combine(x.PaisId, StringComparer.OrdinalIgnoreCase.GetHashCode(x.Ciudad));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorGeografia geo = new GeografiaEnMemoria();
+foreach (var (pais, ciudad) in new (int, string?)[] { (2, &quot;Concepción&quot;), (2, &quot;  valparaíso &quot;), (12, &quot;Santiago&quot;), (1, &quot;Mendoza&quot;), (2, null) })
+{
+    var s = await geo.ResolverAsync(pais, ciudad, ct);
+    Ui.Info($&quot;({pais}, {ciudad ?? &quot;null&quot;}) → {(s is null ? &quot;sin subdivisión&quot; : $&quot;{s.CodigoIso} {s.Nombre}&quot;)}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   (2, Concepción) → CL-BI Biobío
+   (2,   valparaíso ) → CL-VS Valparaíso
+   (12, Santiago) → sin subdivisión
+   (1, Mendoza) → sin subdivisión
+   (2, null) → sin subdivisión</pre></div><h3>Por qué así</h3><ul><li>La llave es <b>(país, ciudad)</b>: en la base, «Santiago» existe en Chile y en Panamá (lo viste en el paso 6).</li><li><code>IEqualityComparer</code> propio: compara la ciudad sin mayúsculas, y <code>GetHashCode</code> debe ser coherente con <code>Equals</code>.</li><li><code>ciudad.Trim()</code>: los espacios del texto libre no deben impedir el mapeo. Sin mapeo → <code>null</code>: se reporta por país.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/GeografiaEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ResolverAsync traduce (país, ciudad) a subdivisión&quot;</b></pre><p class='commit'>Commit de referencia: 397e9c8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La foto</div><h2>Pedido guarda la subdivisión de envío como foto</h2></div></div>
+<p class="analogia">La célula guarda la huella del momento: si el cliente se muda, la venta no se mueve. El pedido guarda su subdivisión de envío.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -25,7 +25,8 @@ public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido</span><span class="ctx"> /// nadie escribe Estado, Descuento ni las líneas directamente; solo se envían mensajes</span><span class="ctx"> /// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="del">-public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido)</span><span class="add">+public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido,</span><span class="add">+                          int? subdivisionEnvioId = null)</span><span class="ctx"> {</span><span class="ctx">     // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).</span><span class="ctx">     // [] es una colección vacía (C# 12); que es una List lo dice la declaración.</span><span class="hunk">@@ -38,6 +39,12 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">     public int EmpleadoId { get; } = empleadoId;</span><span class="ctx">     public DateTime FechaPedido { get; } = fechaPedido;</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// Foto de dónde se entrega, tomada al crear el pedido (como PrecioUnitario en el Ej. 39).</span><span class="add">+    /// Si el cliente se muda después, la venta histórica NO se mueve con él.</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    public int? SubdivisionEnvioId { get; } = subdivisionEnvioId;</span><span class="add">+</span><span class="ctx">     // La membrana: todos pueden LEER el estado; solo la propia célula lo cambia (private set).</span><span class="ctx">     public EstadoPedido Estado { get; private set; } = EstadoPedido.EnProceso;</span><span class="ctx">     public decimal Descuento { get; private set; }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var pedido = new Pedido(201, 8, 5, 5, DateTime.Now, subdivisionEnvioId: 3);
+var deSiempre = new Pedido(202, 94, 1, 1, DateTime.Now); // sin el argumento nuevo: compila igual
+Ui.Info($&quot;#{pedido.PedidoId} → subdivisión {pedido.SubdivisionEnvioId} · #{deSiempre.PedidoId} → {deSiempre.SubdivisionEnvioId?.ToString() ?? &quot;null&quot;}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #201 → subdivisión 3 · #202 → null</pre></div><h3>Por qué así</h3><ul><li>La <b>foto</b> (DC5): como <code>PrecioUnitario</code>, se toma al crear el pedido y nunca cambia.</li><li>Parámetro opcional al final (<code>int? subdivisionEnvioId = null</code>): los <code>new Pedido(…)</code> de las escenas 1, 2 y 4 compilan sin tocarlos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Pedido guarda la subdivisión de envío como foto&quot;</b></pre><p class='commit'>Commit de referencia: b6800b0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La hormona crece</div><h2>PedidoCreado lleva la subdivisión, opcional y al final</h2></div></div>
+<p class="analogia">Una hormona puede llevar más información sin dejar de ser la misma. PedidoCreado suma la subdivisión, opcional y al final.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -5,7 +5,8 @@ namespace Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="ctx"> // Hormonas de integración: lo que una célula publica para quien quiera escuchar.</span><span class="ctx"> // record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.</span><span class="del">-public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total);</span><span class="add">+// SubdivisionEnvioId llegó con la escena 12: es opcional al final, así los receptores viejos no cambian.</span><span class="add">+public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null);</span><span class="ctx"> // Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:</span><span class="ctx"> // una tupla con nombres (ProductoId, Cantidad) por línea.</span><span class="ctx"> public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Ui.Info(new PedidoCreado(201, 8, 389.99m, 3).ToString());
+Ui.Info(new PedidoCreado(202, 94, 45.98m).ToString()); // la forma vieja sigue valiendo</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   PedidoCreado { PedidoId = 201, ClienteId = 8, Total = 389.99, SubdivisionEnvioId = 3 }
+   PedidoCreado { PedidoId = 202, ClienteId = 94, Total = 45.98, SubdivisionEnvioId =  }</pre></div><h3>Por qué así</h3><ul><li>Las hormonas <b>solo crecen</b>: un campo nuevo va opcional y al final; nunca se renombra ni se quita (DC8). Notificaciones, Inventario y Lealtad no se enteran.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: PedidoCreado lleva la subdivisión, opcional y al final&quot;</b></pre><p class='commit'>Commit de referencia: 06d0c74. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">La foto se toma al crear</div><h2>ServicioPedidos toma la foto de la subdivisión y la publica</h2></div></div>
+<p class="analogia">La huella se graba en el instante. ServicioPedidos resuelve la subdivisión (envío explícito o ciudad del cliente) y la pasa al pedido y a la hormona.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Aplicacion/ServicioPedidos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioPedidos.cs | 13 ++++++++++---
+ 1 file changed, 10 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPedidos.cs</span><span class="hunk">@@ -8,7 +8,8 @@ namespace Musa.Demo.Aplicacion;</span><span class="ctx"> // Lo que llega de afuera (una pantalla, una API): solo datos, ids y cantidades. Un DTO de entrada.</span><span class="ctx"> // No es un Pedido: todavía nadie verificó que el cliente o los productos existan.</span><span class="ctx"> public sealed record SolicitudPedido(int ClienteId, int SucursalId, int EmpleadoId,</span><span class="del">-                                     IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas);</span><span class="add">+                                     IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas,</span><span class="add">+                                     int? SubdivisionEnvioId = null); // dirección de envío, si el cliente la da</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Caso de uso &quot;crear y enviar un pedido&quot;. Orquesta, no calcula:</span><span class="hunk">@@ -26,6 +27,7 @@ public sealed class ServicioPedidos(</span><span class="ctx">     IRepositorioPedidos repositorio,</span><span class="ctx">     CalculadoraDescuentos descuentos,</span><span class="ctx">     IBusDeEventos bus,</span><span class="add">+    ILectorGeografia geografia,</span><span class="ctx">     TimeProvider reloj)</span><span class="ctx"> {</span><span class="ctx">     // Task&lt;Resultado&lt;Pedido&gt;&gt;: asíncrono (lee el catálogo) y con respuesta de negocio: el pedido, o por qué no.</span><span class="hunk">@@ -40,9 +42,14 @@ public sealed class ServicioPedidos(</span><span class="ctx">         var cliente = clientesTarea.Result.FirstOrDefault(c =&gt; c.ClienteId == solicitud.ClienteId); // .Result es seguro: ya terminó</span><span class="ctx">         if (cliente is null) return Resultado&lt;Pedido&gt;.Falla($&quot;El cliente {solicitud.ClienteId} no existe.&quot;);</span><span class="ctx"> </span><span class="add">+        // Envío explícito o, si no lo hay, la subdivisión de la ciudad del cliente. Se guarda como foto.</span><span class="add">+        // ?? : si lo de la izquierda es null, usa lo de la derecha. ?. : si Resolver da null, todo da null.</span><span class="add">+        var subdivisionEnvio = solicitud.SubdivisionEnvioId</span><span class="add">+                               ?? (await geografia.ResolverAsync(cliente.PaisId, cliente.Ciudad, ct))?.SubdivisionId;</span><span class="add">+</span><span class="ctx">         // La célula nace aquí, con su identidad. Desde ahora, ella decide.</span><span class="ctx">         var pedido = new Pedido(repositorio.SiguienteId(), cliente.ClienteId, solicitud.SucursalId,</span><span class="del">-                                solicitud.EmpleadoId, reloj.GetLocalNow().DateTime); // la hora la da el reloj inyectado</span><span class="add">+                                solicitud.EmpleadoId, reloj.GetLocalNow().DateTime, subdivisionEnvio); // la hora la da el reloj inyectado</span><span class="ctx"> </span><span class="ctx">         // Deconstruir la tupla de cada línea en dos variables.</span><span class="ctx">         foreach (var (productoId, cantidad) in solicitud.Lineas)</span><span class="hunk">@@ -60,7 +67,7 @@ public sealed class ServicioPedidos(</span><span class="ctx">         if (!d.Exito) return Resultado&lt;Pedido&gt;.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido</span><span class="ctx"> </span><span class="ctx">         await repositorio.GuardarAsync(pedido, ct); // solo se guarda lo que la célula aceptó entero</span><span class="del">-        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total), ct); // después de guardar</span><span class="add">+        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total, pedido.SubdivisionEnvioId), ct); // después de guardar</span><span class="ctx">         return Resultado&lt;Pedido&gt;.Ok(pedido);</span><span class="ctx">     }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var servicio = new ServicioPedidos(catalogo, new PedidosEnMemoria(),
+    new CalculadoraDescuentos([new DescuentoRegular()]), new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);
+foreach (var s in new SolicitudPedido[] { new(8, 5, 5, [(3, 1)]), new(33, 17, 37, [(15, 2)], SubdivisionEnvioId: 7), new(16, 3, 3, [(22, 3)]) })
+{
+    var p = (await servicio.CrearAsync(s, ct)).Valor!;
+    Ui.Info($&quot;#{p.PedidoId} cliente {p.ClienteId,2} → SubdivisionEnvioId {p.SubdivisionEnvioId?.ToString() ?? &quot;null&quot;}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #101 cliente  8 → SubdivisionEnvioId 3
+   #102 cliente 33 → SubdivisionEnvioId 7
+   #103 cliente 16 → SubdivisionEnvioId null</pre></div><h3>Por qué así</h3><ul><li><code>solicitud.SubdivisionEnvioId ?? (await …ResolverAsync(…))?.SubdivisionId</code>: primero la dirección de envío; si no la dio, la ciudad del cliente; si tampoco, <code>null</code>.</li><li>Es el <b>único</b> caso de uso que cambió, y solo por dónde viaja el dato nuevo: ninguna regla se reescribió.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioPedidos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ServicioPedidos toma la foto de la subdivisión y la publica&quot;</b></pre><p class='commit'>Commit de referencia: 94d779e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Lo que ya existía</div><h2>los pedidos nuevos siguen desde el 201 y los de práctica usan 901–903</h2></div></div>
+<p class="analogia">Al conocer el ambiente real se descubre que ya hay 200 pedidos, no 100. Los nuevos siguen desde el 201 y las escenas de práctica usan 9xx.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/PedidosEnMemoria.cs</b>
+
+<b>$ # edita src/Musa.Demo/Escenas/E01_AlanKay.cs src/Musa.Demo/Escenas/E02_Oop.cs src/Musa.Demo/Escenas/E04_Solid.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/PedidosEnMemoria.cs | 2 +-
+ src/Musa.Demo/Escenas/E01_AlanKay.cs    | 4 ++--
+ src/Musa.Demo/Escenas/E02_Oop.cs        | 2 +-
+ src/Musa.Demo/Escenas/E04_Solid.cs      | 2 +-
+ 4 files changed, 5 insertions(+), 5 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/PedidosEnMemoria.cs</span><span class="hunk">@@ -8,7 +8,7 @@ public sealed class PedidosEnMemoria : IRepositorioPedidos</span><span class="ctx"> {</span><span class="ctx">     // ConcurrentDictionary: un diccionario que varios hilos pueden leer y escribir a la vez sin corromperse.</span><span class="ctx">     private readonly ConcurrentDictionary&lt;int, Pedido&gt; _pedidos = new();</span><span class="del">-    private int _ultimoId = 100; // Musa ya tiene 100 pedidos: seguimos desde el 101</span><span class="add">+    private int _ultimoId = 200; // Musa ya tiene 200 pedidos (MAX(PedidoID)): seguimos desde el 201</span><span class="ctx"> </span><span class="ctx">     // Interlocked.Increment suma 1 y devuelve el nuevo valor en UNA operación atómica:</span><span class="ctx">     // dos hilos a la vez nunca reciben el mismo número. (_ultimoId++ son tres pasos: leer, sumar, escribir.)</span><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -22,11 +22,11 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo, IEnumerable&lt;Notificado</span><span class="ctx">     {</span><span class="ctx">         // ToDictionary(p =&gt; p.ProductoId): del catálogo a un diccionario por id, para pedir productos[22].</span><span class="ctx">         var productos = (await catalogo.ProductosAsync(ct)).ToDictionary(p =&gt; p.ProductoId);</span><span class="del">-        var pedido = new Pedido(101, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);</span><span class="add">+        var pedido = new Pedido(901, clienteId: 2, sucursalId: 3, empleadoId: 3, DateTime.Now);</span><span class="ctx">         // La célula avisa cada cambio de estado; la escena escucha desde afuera con +=.</span><span class="ctx">         pedido.EstadoCambiado += (_, e) =&gt; Ui.Hormona($&quot;La célula avisa: {e.Anterior} → {e.Nuevo}&quot;);</span><span class="ctx"> </span><span class="del">-        Ui.Paso(&quot;Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)&quot;);</span><span class="add">+        Ui.Paso(&quot;Mensajes a la célula Pedido #901 de práctica (cliente 2, Sucursal Córdoba; no se guarda)&quot;);</span><span class="ctx">         // Cada mensaje vuelve con un Resultado: la célula acepta o rechaza, y dice por qué.</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Óleo Atardecer, 1)&quot;, pedido.AgregarLinea(productos[1], 1));</span><span class="ctx">         Mostrar(&quot;AgregarLinea(Bloc de Acuarela, -2)&quot;, pedido.AgregarLinea(productos[22], -2));</span><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -23,7 +23,7 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, CalculadoraDescuentos desc</span><span class="ctx">         // .First(condición): el primer elemento que cumple; lanza si no hay ninguno (el 22 siempre está).</span><span class="ctx">         var bloc = (await catalogo.ProductosAsync(ct)).First(p =&gt; p.ProductoId == 22);</span><span class="ctx">         // Argumentos posicionales: pedido 102, cliente 8 (Luciana), sucursal 4, empleado 4.</span><span class="del">-        var pedido = new Pedido(102, 8, 4, 4, DateTime.Now);</span><span class="add">+        var pedido = new Pedido(902, 8, 4, 4, DateTime.Now);</span><span class="ctx">         pedido.AgregarLinea(bloc, 2);</span><span class="ctx">         // La escena INTENTA romper la regla; la célula la defiende desde adentro.</span><span class="ctx">         var r = pedido.AplicarDescuento(-50m);</span><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -36,7 +36,7 @@ public sealed class E04_Solid(ILectorCatalogo catalogo, IEnumerable&lt;IReglaDescue</span><span class="ctx">         foreach (IReglaDescuento regla in new IReglaDescuento[] { new DescuentoVip(), new PromoMalHecha() })</span><span class="ctx">         {</span><span class="ctx">             // Un pedido nuevo por regla: cada una se prueba sobre la misma piedra de $249.99.</span><span class="del">-            var pedido = new Pedido(103, 94, 1, 1, DateTime.Now);</span><span class="add">+            var pedido = new Pedido(903, 94, 1, 1, DateTime.Now);</span><span class="ctx">             pedido.AgregarLinea(piedra, 1); // $249.99</span><span class="ctx">             var r = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));</span><span class="ctx">             if (r.Exito) Ui.Ok($&quot;{regla.GetType().Name}: total {Ui.Dinero(pedido.Total)}&quot;);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 1 | grep Pedido</b>
+▸ Mensajes a la célula Pedido #901 de práctica (cliente 2, Sucursal Córdoba; no se guarda)
+
+<b>$ docker exec musa-sqlserver sqlcmd … -Q &quot;SELECT MAX(PedidoID) FROM Musa.dbo.Pedidos&quot;</b>
+200</pre></div><h3>Por qué así</h3><ul><li>El dato real corrige un supuesto viejo: la base tiene pedidos hasta el 200. Un id que choca con uno real confundiría los reportes.</li><li>Las escenas 1, 2 y 4 crean pedidos que nunca se guardan: pasan a 901–903, fuera del rango real, y la escena 1 lo dice.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/PedidosEnMemoria.cs
+ M src/Musa.Demo/Escenas/E01_AlanKay.cs
+ M src/Musa.Demo/Escenas/E02_Oop.cs
+ M src/Musa.Demo/Escenas/E04_Solid.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: los pedidos nuevos siguen desde el 201 y los de práctica usan 901–903&quot;</b></pre><p class='commit'>Commit de referencia: af72049. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">La célula nueva</div><h2>AnaliticaVentas, una célula nueva que solo escucha</h2></div></div>
+<p class="analogia">En un tejido aparece un tipo de célula que antes no existía. Analítica escucha PedidoCreado y lleva su propio resumen.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Mensajeria/AnaliticaVentas.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/AnaliticaVentas.cs | 41 +++++++++++++++++++++++++++++
+ 1 file changed, 41 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/AnaliticaVentas.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,41 @@</span><span class="add">+// Mensajeria/AnaliticaVentas.cs · una CÉLULA NUEVA: escucha las ventas y lleva su propio resumen por ubicación.</span><span class="add">+using System.Collections.Concurrent;</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Célula nueva (escena 12): escucha PedidoCreado y mantiene su propio resumen de ventas por ubicación.</span><span class="add">+/// Ventas no sabe que existe; Analítica no modifica pedidos. Solo comparten la hormona.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class AnaliticaVentas(ILectorCatalogo catalogo, ILectorGeografia geografia,</span><span class="add">+                                    IEnumerable&lt;IAgrupadorGeografico&gt; agrupadores)</span><span class="add">+{</span><span class="add">+    // Clave legible («CL · Región Biobío (CL-BI)») → cuántos pedidos y cuánto suman. Una tupla como valor.</span><span class="add">+    private readonly ConcurrentDictionary&lt;string, (int Pedidos, decimal Total)&gt; _ventas = new();</span><span class="add">+</span><span class="add">+    public async Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        var cliente = (await catalogo.ClientesAsync(ct)).First(c =&gt; c.ClienteId == e.ClienteId);</span><span class="add">+        // «is int id»: si el int? tiene valor, lo saca en id; si es null, toma la otra rama.</span><span class="add">+        var subdivision = e.SubdivisionEnvioId is int id</span><span class="add">+            ? (await geografia.SubdivisionesAsync(ct)).FirstOrDefault(s =&gt; s.SubdivisionId == id)</span><span class="add">+            : null;</span><span class="add">+</span><span class="add">+        // Si sabemos a qué subdivisión va, el país es el de esa subdivisión; si no, el del cliente.</span><span class="add">+        var paisId = subdivision?.PaisId ?? cliente.PaisId;</span><span class="add">+        var pais = (await catalogo.PaisesAsync(ct)).First(p =&gt; p.PaisId == paisId);</span><span class="add">+</span><span class="add">+        var ubicacion = new UbicacionVenta(pais, subdivision);</span><span class="add">+        // El primer agrupador que aplica decide la clave: por eso importa el orden de registro.</span><span class="add">+        var clave = agrupadores.First(a =&gt; a.Aplica(ubicacion)).Clave(ubicacion);</span><span class="add">+</span><span class="add">+        _ventas.AddOrUpdate(clave, (1, e.Total), (_, v) =&gt; (v.Pedidos + 1, v.Total + e.Total));</span><span class="add">+        Ui.Hormona($&quot;Analítica ← PedidoCreado #{e.PedidoId}: {clave}&quot;);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Una foto del resumen, ordenada por ubicación: [.. …] copia a una lista nueva.</span><span class="add">+    public IReadOnlyList&lt;(string Ubicacion, int Pedidos, decimal Total)&gt; Resumen() =&gt;</span><span class="add">+        [.. _ventas.OrderBy(v =&gt; v.Key).Select(v =&gt; (v.Key, v.Value.Pedidos, v.Value.Total))];</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var analitica = new AnaliticaVentas(catalogo, new GeografiaEnMemoria(), [new AgruparPorSubdivision(), new AgruparPorPais()]);
+await analitica.AlCrearseUnPedido(new PedidoCreado(201, 8, 599.99m, 3), ct);
+await analitica.AlCrearseUnPedido(new PedidoCreado(202, 16, 68.97m), ct);
+foreach (var (u, n, total) in analitica.Resumen()) Ui.Info($&quot;{u,-45} {n} · {Ui.Dinero(total)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Analítica ← PedidoCreado #201: CL · Región Biobío (CL-BI)
+   ⚡ Analítica ← PedidoCreado #202: AR · Argentina (todo el país)
+   AR · Argentina (todo el país)                 1 · $68.97
+   CL · Región Biobío (CL-BI)                    1 · $599.99</pre></div><h3>Por qué así</h3><ul><li>Una célula <b>nueva</b>, no un método más en Ventas: tiene su propio estado (el resumen) y solo comparte la hormona.</li><li><code>e.SubdivisionEnvioId is int id</code>: un patrón que pregunta y extrae a la vez.</li><li><code>agrupadores.First(a =&gt; a.Aplica(ubicacion))</code>: la composición del paso 2 trabajando.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Mensajeria/AnaliticaVentas.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: AnaliticaVentas, una célula nueva que solo escucha&quot;</b></pre><p class='commit'>Commit de referencia: 441d530. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">El receptor conectado</div><h2>registrar los agrupadores y Analítica, y suscribirla a PedidoCreado</h2></div></div>
+<p class="analogia">La célula nueva gana su receptor: Program registra los agrupadores (en orden) y la conecta a PedidoCreado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -54,6 +54,9 @@ servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin susc</span><span class="ctx"> </span><span class="ctx"> // Escena 12 · ventas por subdivisión. El ORDEN importa: primero la pieza específica, al final la red de seguridad.</span><span class="ctx"> servicios.AddSingleton&lt;ILectorGeografia, GeografiaEnMemoria&gt;();</span><span class="add">+servicios.AddSingleton&lt;IAgrupadorGeografico, AgruparPorSubdivision&gt;();</span><span class="add">+servicios.AddSingleton&lt;IAgrupadorGeografico, AgruparPorPais&gt;();</span><span class="add">+servicios.AddSingleton&lt;AnaliticaVentas&gt;();</span><span class="ctx"> </span><span class="ctx"> // Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();</span><span class="hunk">@@ -88,6 +91,7 @@ await using var proveedor = servicios.BuildServiceProvider(</span><span class="ctx"> var bus = proveedor.GetRequiredService&lt;IBusDeEventos&gt;();</span><span class="ctx"> bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, proveedor.GetRequiredService&lt;Notificaciones&gt;().AlCrearseUnPedido);</span><span class="ctx"> bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, proveedor.GetRequiredService&lt;Inventario&gt;().AlEnviarseUnPedido);</span><span class="add">+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, proveedor.GetRequiredService&lt;AnaliticaVentas&gt;().AlCrearseUnPedido);</span><span class="ctx"> </span><span class="ctx"> // Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,</span><span class="ctx"> // y en su lugar avisamos al token para que la escena en curso termine ordenada.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla B</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>await bus.PublicarAsync(new PedidoCreado(201, 42, 899.99m, 6), ct);
+await bus.EsperarInactivoAsync(ct);
+foreach (var (u, n, total) in analitica.Resumen()) Ui.Info($&quot;{u,-45} {n} · {Ui.Dinero(total)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Notificaciones ← PedidoCreado #201
+   📧 [Email] cliente 42: Hola Renata, recibimos tu pedido #201 por $899.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 42: Hola Renata, recibimos tu pedido #201 por $899.99. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #201: EC · Provincia Guayas (EC-G)
+   EC · Provincia Guayas (EC-G)                  1 · $899.99</pre></div><h3>Por qué así</h3><ul><li>El <b>orden de registro</b> es el orden en que <code>IEnumerable&lt;IAgrupadorGeografico&gt;</code> los entrega: si <code>AgruparPorPais</code> fuera primero, siempre ganaría.</li><li>Una línea de suscripción, como Lealtad en la escena 10: Ventas no cambia.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar los agrupadores y Analítica, y suscribirla a PedidoCreado&quot;</b></pre><p class='commit'>Commit de referencia: 2a153b3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Contar sin suponer</div><h2>--todas recorre las escenas registradas, no de 1 a 11</h2></div></div>
+<p class="analogia">Un organismo que crece no puede contar sus órganos de memoria. --todas y la T recorren las escenas que existen, no «de 1 a 11».</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -103,12 +103,17 @@ var catalogo = proveedor.GetRequiredService&lt;ILectorCatalogo&gt;();</span><span class="ctx"> Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);</span><span class="ctx"> Ui.Info($&quot;Catálogo: {catalogo.Origen}&quot;);</span><span class="ctx"> </span><span class="add">+// Los números de escena que existen de verdad, ordenados: --todas y la T ya no suponen «de 1 a 11».</span><span class="add">+int[] numeros;</span><span class="add">+using (var scope = proveedor.CreateScope())</span><span class="add">+    numeros = [.. scope.ServiceProvider.GetServices&lt;IEscena&gt;().Select(e =&gt; e.Numero).Order()];</span><span class="add">+</span><span class="ctx"> // ── 3. Correr ────────────────────────────────────────────────────────────────────────</span><span class="ctx"> // &quot;args&quot; existe sin declararlo: son los argumentos que van después de &quot;--&quot; en dotnet run.</span><span class="del">-// dotnet run -- --todas     → las escenas 1 a 11 en orden (el demo tendrá 11 conceptos)</span><span class="add">+// dotnet run -- --todas     → todas las escenas registradas, en orden</span><span class="ctx"> if (args.Contains(&quot;--todas&quot;))</span><span class="ctx"> {</span><span class="del">-    for (var n = 1; n &lt;= 11; n++) await Correr(n);</span><span class="add">+    foreach (var n in numeros) await Correr(n);</span><span class="ctx">     return;</span><span class="ctx"> }</span><span class="ctx"> // dotnet run -- --escena 3  → corre solo esa escena</span><span class="hunk">@@ -132,7 +137,7 @@ while (!cancelar.IsCancellationRequested) // Ctrl+C también corta el menú</span><span class="ctx">     Console.Write(&quot;\n¿Qué escena? &quot;);</span><span class="ctx">     var opcion = Console.ReadLine()?.Trim().ToUpperInvariant(); // ?. : si ReadLine da null (fin de la entrada), todo da null</span><span class="ctx">     if (opcion is null or &quot;Q&quot;) break;                          // patrón «or»: null o &quot;Q&quot; → salir</span><span class="del">-    if (opcion == &quot;T&quot;) { for (var n = 1; n &lt;= 11; n++) await Correr(n); continue; }</span><span class="add">+    if (opcion == &quot;T&quot;) { foreach (var n in numeros) await Correr(n); continue; }</span><span class="ctx">     if (int.TryParse(opcion, out var numero)) await Correr(numero);</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+11</pre></div><h3>Por qué así</h3><ul><li><code>for (var n = 1; n &lt;= 11; n++)</code> era un supuesto escondido: la escena 12 no habría corrido con <code>--todas</code>.</li><li><code>[.. …Order()]</code>: los números de las escenas registradas, ordenados, en un arreglo.</li><li>La comprobación cuenta los encabezados de <code>--todas</code>: todavía 11 (la escena 12 llega en el paso 16).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: --todas recorre las escenas registradas, no de 1 a 11&quot;</b></pre><p class='commit'>Commit de referencia: 3dec3eb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La escena 12 nace</div><h2>E12_RequerimientoNuevo nace en el menú</h2></div></div>
+<p class="analogia">La adaptación se cuenta en una escena: número, título, idea, analogía y pregunta, de una vez.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,18 @@</span><span class="add">+// Escenas/E12_RequerimientoNuevo.cs · escena 12: así entra un requerimiento real, del glosario al diff.</span><span class="add">+using Musa.Demo.Dominio;     // Subdivision, Pedido</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E12_RequerimientoNuevo : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 12;</span><span class="add">+    public string Titulo =&gt; &quot;Llega un requerimiento nuevo: ventas por \&quot;estado\&quot; en Chile y Ecuador&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Un buen diseño no evita cambiar código: hace que el cambio sea pequeño, predecible y sin reescribir reglas.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;La célula se adapta sin mutar su ADN: expresa una proteína nueva (el dato) y otra célula gana un receptor (Analítica).&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Cómo sabes si tu arquitectura aguanta un cambio de requerimiento?&quot;,</span><span class="add">+        &quot;Por la forma del diff: si el cambio AGREGA piezas y solo ajusta por dónde viaja el dato nuevo, el diseño funciona. &quot;</span><span class="add">+        + &quot;Si obliga a reescribir reglas o a tocar módulos ajenos, hay acoplamiento. Y antes del código: glosario y definición del negocio.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 12</b>
+══ 12. Llega un requerimiento nuevo: ventas por &quot;estado&quot; en Chile y Ecuador ═══
+  Idea:     Un buen diseño no evita cambiar código: hace que el cambio sea pequeño, predecible y sin reescribir reglas.
+  Analogía: La célula se adapta sin mutar su ADN: expresa una proteína nueva (el dato) y otra célula gana un receptor (Analítica).
+
+  🎤 Entrevista: ¿Cómo sabes si tu arquitectura aguanta un cambio de requerimiento?
+     Responde:  Por la forma del diff: si el cambio AGREGA piezas y solo ajusta por dónde viaja el dato nuevo, el diseño funciona. Si obliga a reescribir reglas o a tocar módulos ajenos, hay acoplamiento. Y antes del código: glosario y definición del negocio.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+12</pre></div><h3>Por qué así</h3><ul><li>A diferencia de las escenas 1–11, aquí la presentación entra en un solo paso: el arranque miembro por miembro ya lo hiciste once veces.</li><li>Fíjate en <code>--todas</code>: ahora cuenta 12, sin tocar <code>Program</code> (gracias al paso 15).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E12_RequerimientoNuevo nace en el menú&quot;</b></pre><p class='commit'>Commit de referencia: 486a3a3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Reconocer el estímulo</div><h2>la escena muestra el glosario de subdivisiones</h2></div></div>
+<p class="analogia">La escena empieza donde empezó el requerimiento: el glosario.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs | 17 +++++++++++++++--
+ 1 file changed, 15 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs</span><span class="hunk">@@ -1,9 +1,10 @@</span><span class="ctx"> // Escenas/E12_RequerimientoNuevo.cs · escena 12: así entra un requerimiento real, del glosario al diff.</span><span class="add">+using Musa.Demo.Datos;       // ILectorCatalogo, ILectorGeografia</span><span class="ctx"> using Musa.Demo.Dominio;     // Subdivision, Pedido</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E12_RequerimientoNuevo : IEscena</span><span class="add">+public sealed class E12_RequerimientoNuevo(ILectorGeografia geografia, ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 12;</span><span class="ctx">     public string Titulo =&gt; &quot;Llega un requerimiento nuevo: ventas por \&quot;estado\&quot; en Chile y Ecuador&quot;;</span><span class="hunk">@@ -14,5 +15,17 @@ public sealed class E12_RequerimientoNuevo : IEscena</span><span class="ctx">         &quot;Por la forma del diff: si el cambio AGREGA piezas y solo ajusta por dónde viaja el dato nuevo, el diseño funciona. &quot;</span><span class="ctx">         + &quot;Si obliga a reescribir reglas o a tocar módulos ajenos, hay acoplamiento. Y antes del código: glosario y definición del negocio.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        var subdivisiones = await geografia.SubdivisionesAsync(ct);</span><span class="add">+        var paises = (await catalogo.PaisesAsync(ct)).ToDictionary(p =&gt; p.PaisId);</span><span class="add">+        var clientes = (await catalogo.ClientesAsync(ct)).ToDictionary(c =&gt; c.ClienteId);</span><span class="add">+</span><span class="add">+        // Estación de Descubrimiento: primero el lenguaje del cliente, después el código.</span><span class="add">+        Ui.Paso(&quot;Descubrimiento · glosario: el cliente dijo \&quot;estado\&quot;&quot;);</span><span class="add">+        foreach (var grupo in subdivisiones.GroupBy(s =&gt; s.PaisId))</span><span class="add">+            Ui.Info($&quot;{paises[grupo.Key].NombrePais,-8} → {grupo.First().Tipo}: {string.Join(&quot;, &quot;, grupo.Select(s =&gt; $&quot;{s.Nombre} ({s.CodigoIso})&quot;))}&quot;);</span><span class="add">+        Ui.Nota(&quot;Ni Chile ni Ecuador tienen estados. En el código: Subdivision (ISO 3166-2).&quot;);</span><span class="add">+        Ui.Nota(&quot;\&quot;Solo Ecuador y Chile\&quot; es DATO, no un if: un país sin subdivisiones cargadas se reporta por país.&quot;);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 12</b>
+══ 12. Llega un requerimiento nuevo: ventas por &quot;estado&quot; en Chile y Ecuador ═══
+  Idea:     Un buen diseño no evita cambiar código: hace que el cambio sea pequeño, predecible y sin reescribir reglas.
+  Analogía: La célula se adapta sin mutar su ADN: expresa una proteína nueva (el dato) y otra célula gana un receptor (Analítica).
+
+▸ Descubrimiento · glosario: el cliente dijo &quot;estado&quot;
+   Chile    → Región: Metropolitana de Santiago (CL-RM), Valparaíso (CL-VS), Biobío (CL-BI), Antofagasta (CL-AN)
+   Ecuador  → Provincia: Pichincha (EC-P), Guayas (EC-G), Manabí (EC-M)
+   💡 Ni Chile ni Ecuador tienen estados. En el código: Subdivision (ISO 3166-2).
+   💡 &quot;Solo Ecuador y Chile&quot; es DATO, no un if: un país sin subdivisiones cargadas se reporta por país.
+
+  🎤 Entrevista: ¿Cómo sabes si tu arquitectura aguanta un cambio de requerimiento?
+     Responde:  Por la forma del diff: si el cambio AGREGA piezas y solo ajusta por dónde viaja el dato nuevo, el diseño funciona. Si obliga a reescribir reglas o a tocar módulos ajenos, hay acoplamiento. Y antes del código: glosario y definición del negocio.</pre></div><h3>Por qué así</h3><ul><li>La primera sección es la estación de <b>Descubrimiento</b>: el lenguaje del cliente, corregido, antes del código.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el glosario de subdivisiones&quot;</b></pre><p class='commit'>Commit de referencia: 4345c17. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Medir el ambiente</div><h2>la escena audita el mapeo de ciudades</h2></div></div>
+<p class="analogia">La escena audita el dato real: cómo se traduce cada ciudad y dónde no alcanza.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs</span><span class="hunk">@@ -27,5 +27,18 @@ public sealed class E12_RequerimientoNuevo(ILectorGeografia geografia, ILectorCa</span><span class="ctx">             Ui.Info($&quot;{paises[grupo.Key].NombrePais,-8} → {grupo.First().Tipo}: {string.Join(&quot;, &quot;, grupo.Select(s =&gt; $&quot;{s.Nombre} ({s.CodigoIso})&quot;))}&quot;);</span><span class="ctx">         Ui.Nota(&quot;Ni Chile ni Ecuador tienen estados. En el código: Subdivision (ISO 3166-2).&quot;);</span><span class="ctx">         Ui.Nota(&quot;\&quot;Solo Ecuador y Chile\&quot; es DATO, no un if: un país sin subdivisiones cargadas se reporta por país.&quot;);</span><span class="add">+</span><span class="add">+        // Estación de Auditoría: el dato real es texto libre; se muestra cómo se traduce y dónde no alcanza.</span><span class="add">+        Ui.Paso(&quot;Dato histórico: Ciudad es texto libre → mapeo (país, ciudad) → subdivisión&quot;);</span><span class="add">+        var muestra = clientes.Values.Where(c =&gt; c.PaisId is 1 or 2 or 10)</span><span class="add">+            .GroupBy(c =&gt; c.PaisId).OrderBy(g =&gt; g.Key).SelectMany(g =&gt; g.Take(4)); // hasta 4 por país</span><span class="add">+        foreach (var c in muestra)</span><span class="add">+        {</span><span class="add">+            var s = await geografia.ResolverAsync(c.PaisId, c.Ciudad, ct);</span><span class="add">+            var destino = s is null ? &quot;sin subdivisión → se reporta por país&quot; : $&quot;{s.CodigoIso} {s.Nombre}&quot;;</span><span class="add">+            Ui.Info($&quot;{c.NombreCompleto,-20} {paises[c.PaisId].CodigoPais}  {c.Ciudad ?? &quot;(sin ciudad)&quot;,-12} → {destino}&quot;);</span><span class="add">+        }</span><span class="add">+        Ui.Nota(&quot;En Musa \&quot;Santiago\&quot; existe en Chile y en Panamá: el mapeo usa (país, ciudad), nunca la ciudad sola.&quot;);</span><span class="add">+        Ui.Nota(&quot;Para los 200 pedidos históricos esto es una APROXIMACIÓN (ciudad actual del cliente), y así se marca.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 12</b>
+══ 12. Llega un requerimiento nuevo: ventas por &quot;estado&quot; en Chile y Ecuador ═══
+  Idea:     Un buen diseño no evita cambiar código: hace que el cambio sea pequeño, predecible y sin reescribir reglas.
+  Analogía: La célula se adapta sin mutar su ADN: expresa una proteína nueva (el dato) y otra célula gana un receptor (Analítica).
+
+▸ Descubrimiento · glosario: el cliente dijo &quot;estado&quot;
+   Chile    → Región: Metropolitana de Santiago (CL-RM), Valparaíso (CL-VS), Biobío (CL-BI), Antofagasta (CL-AN)
+   Ecuador  → Provincia: Pichincha (EC-P), Guayas (EC-G), Manabí (EC-M)
+   💡 Ni Chile ni Ecuador tienen estados. En el código: Subdivision (ISO 3166-2).
+   💡 &quot;Solo Ecuador y Chile&quot; es DATO, no un if: un país sin subdivisiones cargadas se reporta por país.
+
+▸ Dato histórico: Ciudad es texto libre → mapeo (país, ciudad) → subdivisión
+   Jimena Ramos         AR  Mendoza      → sin subdivisión → se reporta por país
+   Valentina Castro     AR  Córdoba      → sin subdivisión → se reporta por país
+   Florencia López      CL  Valparaíso   → CL-VS Valparaíso
+   Agustina Hernández   CL  Antofagasta  → CL-AN Antofagasta
+   Luciana Sánchez      CL  Concepción   → CL-BI Biobío
+   Antonio García       CL  Santiago     → CL-RM Metropolitana de Santiago
+   Santiago Morales     EC  Quito        → EC-P Pichincha
+   Renata López         EC  Guayaquil    → EC-G Guayas
+   Emilio Flores        EC  Manta        → EC-M Manabí
+   💡 En Musa &quot;Santiago&quot; existe en Chile y en Panamá: el mapeo usa (país, ciudad), nunca la ciudad sola.
+   💡 Para los 200 pedidos históricos esto es una APROXIMACIÓN (ciudad actual del cliente), y así se marca.
+
+  🎤 Entrevista: ¿Cómo sabes si tu arquitectura aguanta un cambio de requerimiento?
+     Responde:  Por la forma del diff: si el cambio AGREGA piezas y solo ajusta por dónde viaja el dato nuevo, el diseño funciona. Si obliga a reescribir reglas o a tocar módulos ajenos, hay acoplamiento. Y antes del código: glosario y definición del negocio.</pre></div><h3>Por qué así</h3><ul><li>La estación de <b>Auditoría</b>: el histórico se aproxima con la ciudad <b>actual</b> del cliente, y se dice que es aproximado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena audita el mapeo de ciudades&quot;</b></pre><p class='commit'>Commit de referencia: ec77a58. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La adaptación en acción</div><h2>la escena vende, reporta y prueba que la foto no se mueve</h2></div></div>
+<p class="analogia">Cinco ventas nuevas toman su foto, Analítica arma el reporte y la foto no se mueve cuando Luciana se muda.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs | 45 ++++++++++++++++++++++++-
+ 1 file changed, 44 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs</span><span class="hunk">@@ -1,10 +1,14 @@</span><span class="ctx"> // Escenas/E12_RequerimientoNuevo.cs · escena 12: así entra un requerimiento real, del glosario al diff.</span><span class="add">+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido</span><span class="ctx"> using Musa.Demo.Datos;       // ILectorCatalogo, ILectorGeografia</span><span class="ctx"> using Musa.Demo.Dominio;     // Subdivision, Pedido</span><span class="add">+using Musa.Demo.Mensajeria;  // IBusDeEventos, AnaliticaVentas</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E12_RequerimientoNuevo(ILectorGeografia geografia, ILectorCatalogo catalogo) : IEscena</span><span class="add">+// Cinco dependencias: la escena recorre todo el requerimiento, de la geografía al reporte.</span><span class="add">+public sealed class E12_RequerimientoNuevo(ServicioPedidos pedidos, IBusDeEventos bus, AnaliticaVentas analitica,</span><span class="add">+                                           ILectorGeografia geografia, ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 12;</span><span class="ctx">     public string Titulo =&gt; &quot;Llega un requerimiento nuevo: ventas por \&quot;estado\&quot; en Chile y Ecuador&quot;;</span><span class="hunk">@@ -40,5 +44,44 @@ public sealed class E12_RequerimientoNuevo(ILectorGeografia geografia, ILectorCa</span><span class="ctx">         }</span><span class="ctx">         Ui.Nota(&quot;En Musa \&quot;Santiago\&quot; existe en Chile y en Panamá: el mapeo usa (país, ciudad), nunca la ciudad sola.&quot;);</span><span class="ctx">         Ui.Nota(&quot;Para los 200 pedidos históricos esto es una APROXIMACIÓN (ciudad actual del cliente), y así se marca.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Ventas nuevas: la subdivisión se guarda como foto al crear el pedido&quot;);</span><span class="add">+        SolicitudPedido[] solicitudes =</span><span class="add">+        [</span><span class="add">+            new(8, 5, 5, [(3, 1)]),                             // Luciana, Concepción (CL)</span><span class="add">+            new(42, 18, 38, [(24, 1)]),                         // Renata, Guayaquil (EC)</span><span class="add">+            new(33, 17, 37, [(15, 2)], SubdivisionEnvioId: 7),  // Santiago vive en Quito, pero envía un regalo a Manabí</span><span class="add">+            new(21, 4, 4, [(31, 2)]),                           // Antonio, Santiago (CL)</span><span class="add">+            new(16, 3, 3, [(22, 3)]),                           // Jimena, Mendoza (AR): Argentina no tiene subdivisiones cargadas</span><span class="add">+        ];</span><span class="add">+</span><span class="add">+        Pedido? deLuciana = null;</span><span class="add">+        foreach (var solicitud in solicitudes)</span><span class="add">+        {</span><span class="add">+            var r = await pedidos.CrearAsync(solicitud, ct);</span><span class="add">+            if (!r.Exito) { Ui.Mal($&quot;Cliente {solicitud.ClienteId}: {r.Error}&quot;); continue; }</span><span class="add">+</span><span class="add">+            var p = r.Valor!;</span><span class="add">+            deLuciana ??= p.ClienteId == 8 ? p : null; // ??= : asigna solo si todavía es null</span><span class="add">+            var envio = subdivisiones.FirstOrDefault(s =&gt; s.SubdivisionId == p.SubdivisionEnvioId);</span><span class="add">+            var origen = solicitud.SubdivisionEnvioId is null ? &quot;ciudad del cliente&quot; : &quot;dirección de envío explícita&quot;;</span><span class="add">+            Ui.Ok($&quot;Pedido #{p.PedidoId} · {clientes[p.ClienteId].NombreCompleto,-17} {Ui.Dinero(p.Total),10} · envío: {envio?.CodigoIso ?? &quot;—&quot;} ({origen})&quot;);</span><span class="add">+        }</span><span class="add">+        await bus.EsperarInactivoAsync(ct);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Reporte de Analítica: una célula NUEVA que solo escucha PedidoCreado&quot;);</span><span class="add">+        foreach (var (ubicacion, n, total) in analitica.Resumen())</span><span class="add">+            Ui.Info($&quot;{ubicacion,-52} {n,3} pedidos  {Ui.Dinero(total),12}&quot;);</span><span class="add">+        Ui.Nota(&quot;Si corriste escenas anteriores, sus pedidos también aparecen: Analítica escucha a todo el organismo.&quot;);</span><span class="add">+</span><span class="add">+        if (deLuciana is not null)</span><span class="add">+        {</span><span class="add">+            Ui.Paso(&quot;La foto no se mueve: Luciana se muda de Concepción a Valparaíso&quot;);</span><span class="add">+            var mudada = clientes[8] with { Ciudad = &quot;Valparaíso&quot; };</span><span class="add">+            var hoy = await geografia.ResolverAsync(mudada.PaisId, mudada.Ciudad, ct);</span><span class="add">+            var guardada = subdivisiones.First(s =&gt; s.SubdivisionId == deLuciana.SubdivisionEnvioId);</span><span class="add">+            Ui.Info($&quot;Ciudad actual de Luciana → {hoy!.CodigoIso} {hoy.Nombre}&quot;);</span><span class="add">+            Ui.Ok($&quot;Pedido #{deLuciana.PedidoId} sigue en {guardada.CodigoIso} {guardada.Nombre}: la venta ocurrió allá&quot;);</span><span class="add">+        }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 12</b>
+══ 12. Llega un requerimiento nuevo: ventas por &quot;estado&quot; en Chile y Ecuador ═══
+  Idea:     Un buen diseño no evita cambiar código: hace que el cambio sea pequeño, predecible y sin reescribir reglas.
+  Analogía: La célula se adapta sin mutar su ADN: expresa una proteína nueva (el dato) y otra célula gana un receptor (Analítica).
+
+▸ Descubrimiento · glosario: el cliente dijo &quot;estado&quot;
+   Chile    → Región: Metropolitana de Santiago (CL-RM), Valparaíso (CL-VS), Biobío (CL-BI), Antofagasta (CL-AN)
+   Ecuador  → Provincia: Pichincha (EC-P), Guayas (EC-G), Manabí (EC-M)
+   💡 Ni Chile ni Ecuador tienen estados. En el código: Subdivision (ISO 3166-2).
+   💡 &quot;Solo Ecuador y Chile&quot; es DATO, no un if: un país sin subdivisiones cargadas se reporta por país.
+
+▸ Dato histórico: Ciudad es texto libre → mapeo (país, ciudad) → subdivisión
+   Jimena Ramos         AR  Mendoza      → sin subdivisión → se reporta por país
+   Valentina Castro     AR  Córdoba      → sin subdivisión → se reporta por país
+   Florencia López      CL  Valparaíso   → CL-VS Valparaíso
+   Agustina Hernández   CL  Antofagasta  → CL-AN Antofagasta
+   Luciana Sánchez      CL  Concepción   → CL-BI Biobío
+   Antonio García       CL  Santiago     → CL-RM Metropolitana de Santiago
+   Santiago Morales     EC  Quito        → EC-P Pichincha
+   Renata López         EC  Guayaquil    → EC-G Guayas
+   Emilio Flores        EC  Manta        → EC-M Manabí
+   💡 En Musa &quot;Santiago&quot; existe en Chile y en Panamá: el mapeo usa (país, ciudad), nunca la ciudad sola.
+   💡 Para los 200 pedidos históricos esto es una APROXIMACIÓN (ciudad actual del cliente), y así se marca.
+
+▸ Ventas nuevas: la subdivisión se guarda como foto al crear el pedido
+   ✓ Pedido #201 · Luciana Sánchez      $599.99 · envío: CL-BI (ciudad del cliente)
+   ✓ Pedido #202 · Renata López         $899.99 · envío: EC-G (ciudad del cliente)
+   ⚡ Notificaciones ← PedidoCreado #201
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #201 por $599.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #201 por $599.99. — Musa, arte en línea
+   ✓ Pedido #203 · Santiago Morales   $1,199.98 · envío: EC-M (dirección de envío explícita)
+   ✓ Pedido #204 · Antonio García        $49.98 · envío: CL-RM (ciudad del cliente)
+   ⚡ Analítica ← PedidoCreado #201: CL · Región Biobío (CL-BI)
+   ✓ Pedido #205 · Jimena Ramos          $68.97 · envío: — (ciudad del cliente)
+   ⚡ Notificaciones ← PedidoCreado #202
+   📧 [Email] cliente 42: Hola Renata, recibimos tu pedido #202 por $899.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 42: Hola Renata, recibimos tu pedido #202 por $899.99. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #202: EC · Provincia Guayas (EC-G)
+   ⚡ Notificaciones ← PedidoCreado #203
+   📧 [Email] cliente 33: Hola Santiago, recibimos tu pedido #203 por $1,199.98. — Musa, arte en línea
+   📱 [WhatsApp] cliente 33: Hola Santiago, recibimos tu pedido #203 por $1,199.98. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #203: EC · Provincia Manabí (EC-M)
+   ⚡ Notificaciones ← PedidoCreado #204
+   📧 [Email] cliente 21: Hola Antonio, recibimos tu pedido #204 por $49.98. — Musa, arte en línea
+   📱 [WhatsApp] cliente 21: Hola Antonio, recibimos tu pedido #204 por $49.98. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #204: CL · Región Metropolitana de Santiago (CL-RM)
+   ⚡ Notificaciones ← PedidoCreado #205
+   📧 [Email] cliente 16: Hola Jimena, recibimos tu pedido #205 por $68.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 16: Hola Jimena, recibimos tu pedido #205 por $68.97. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #205: AR · Argentina (todo el país)
+
+▸ Reporte de Analítica: una célula NUEVA que solo escucha PedidoCreado
+   AR · Argentina (todo el país)                          1 pedidos        $68.97
+   CL · Región Biobío (CL-BI)                             1 pedidos       $599.99
+   CL · Región Metropolitana de Santiago (CL-RM)          1 pedidos        $49.98
+   EC · Provincia Guayas (EC-G)                           1 pedidos       $899.99
+   EC · Provincia Manabí (EC-M)                           1 pedidos     $1,199.98
+   💡 Si corriste escenas anteriores, sus pedidos también aparecen: Analítica escucha a todo el organismo.
+
+▸ La foto no se mueve: Luciana se muda de Concepción a Valparaíso
+   Ciudad actual de Luciana → CL-VS Valparaíso
+   ✓ Pedido #201 sigue en CL-BI Biobío: la venta ocurrió allá
+
+  🎤 Entrevista: ¿Cómo sabes si tu arquitectura aguanta un cambio de requerimiento?
+     Responde:  Por la forma del diff: si el cambio AGREGA piezas y solo ajusta por dónde viaja el dato nuevo, el diseño funciona. Si obliga a reescribir reglas o a tocar módulos ajenos, hay acoplamiento. Y antes del código: glosario y definición del negocio.</pre></div><h3>Por qué así</h3><ul><li>Santiago (cliente 33) vive en Quito pero envía a Manabí: la <b>dirección de envío</b> gana sobre la ciudad del cliente.</li><li>Jimena (Mendoza, Argentina) cae en «todo el país»: la red de seguridad.</li><li><code>clientes[8] with { Ciudad = "Valparaíso" }</code>: la mudanza; el pedido sigue en Biobío porque guardó su foto.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena vende, reporta y prueba que la foto no se mueve&quot;</b></pre><p class='commit'>Commit de referencia: 8d41529. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">El costo de la adaptación</div><h2>la escena mide el costo del requerimiento y el README lo documenta</h2></div></div>
+<p class="analogia">Al final se mide cuánto costó adaptarse: piezas agregadas, ajustadas y sin tocar. Y el README lo cuenta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs |  9 +++++++++
+ src/Musa.Demo/README.md                         | 19 ++++++++++++++++---
+ 2 files changed, 25 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs</span><span class="hunk">@@ -83,5 +83,14 @@ public sealed class E12_RequerimientoNuevo(ServicioPedidos pedidos, IBusDeEvento</span><span class="ctx">             Ui.Info($&quot;Ciudad actual de Luciana → {hoy!.CodigoIso} {hoy.Nombre}&quot;);</span><span class="ctx">             Ui.Ok($&quot;Pedido #{deLuciana.PedidoId} sigue en {guardada.CodigoIso} {guardada.Nombre}: la venta ocurrió allá&quot;);</span><span class="ctx">         }</span><span class="add">+</span><span class="add">+        // Medir y cerrar: el costo del requerimiento, contado en piezas.</span><span class="add">+        Ui.Paso(&quot;¿Cuánto código costó este requerimiento?&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   Subdivision, ILectorGeografia, GeografiaEnMemoria, IAgrupadorGeografico (+2 piezas), AnaliticaVentas, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   Cliente (+Ciudad), Pedido (+SubdivisionEnvioId), SolicitudPedido, ServicioPedidos (+1 dependencia),&quot;);</span><span class="add">+        Ui.Info(&quot;            PedidoCreado (+campo opcional), los dos catálogos, Program.cs (registros)&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  Descuentos, Envío, Notificador, Notificaciones, Inventario, Lealtad, BusEnMemoria y la lógica de las escenas 1–11&quot;);</span><span class="add">+        Ui.Nota(&quot;Ninguna regla de negocio se reescribió. Lo caro no fue el código: fue el glosario y el dato histórico.&quot;);</span><span class="add">+        Ui.Nota(&quot;Con MUSA_CONN la geografía sigue en memoria: la base Musa aún no tiene tabla Subdivisiones y el demo no escribe en ella.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -1,11 +1,11 @@</span><span class="ctx"> # Musa · demo en consola de código mantenible y evolutivo</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="del">-Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena.</span><span class="add">+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena, más una escena 12 que muestra cómo entra un requerimiento nuevo.</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 11 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 12 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> ```</span><span class="ctx"> </span><span class="hunk">@@ -30,12 +30,25 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 9 | Rx.NET | Ventas en vivo (`Where`, `Buffer`, `Scan`) y buscador con `Throttle` | `Escenas/E09_Reactiva.cs` |</span><span class="ctx"> | 10 | Bajo acoplamiento, alta cohesión | Programa de lealtad agregado con 1 línea | `Escenas/E10_Acoplamiento.cs` |</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="add">+| 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> </span><span class="ctx"> ## Cómo se relacionan las 9 tablas con el código</span><span class="ctx"> </span><span class="ctx"> | Tabla | En el código |</span><span class="ctx"> |---|---|</span><span class="ctx"> | Paises, Sucursales, Empleados, TiposCliente, Clientes, Categorias, Productos | `record` inmutables, leídos con `ILectorCatalogo` |</span><span class="del">-| Pedidos + DetallePedidos | `Pedido` (la célula) + `DetallePedido`. Viven solo en memoria y siguen desde el #101 |</span><span class="add">+| Pedidos + DetallePedidos | `Pedido` (la célula) + `DetallePedido`. Viven solo en memoria y siguen desde el #201 (Musa ya tiene 200) |</span><span class="ctx"> </span><span class="ctx"> Como en el ejercicio 39, `DetallePedido.PrecioUnitario` guarda el precio **del momento de la venta**, no el `Productos.Precio` actual.</span><span class="add">+</span><span class="add">+## Escena 12: cómo entró el requerimiento &quot;ventas por estado&quot;</span><span class="add">+</span><span class="add">+Primero se aplicaron las estaciones de Intención, Descubrimiento y Auditoría del Plan estratégico FDE v2:</span><span class="add">+</span><span class="add">+- **Glosario.** Ni Chile ni Ecuador tienen estados. Chile se divide en regiones y Ecuador en provincias, así que en el código el concepto se llama `Subdivision` (ISO 3166-2).</span><span class="add">+- **Definición.** ¿La venta cuenta por sucursal, por cliente o por dirección de envío? Las dos sucursales de Chile están en Santiago: por sucursal saldría **una sola región**.</span><span class="add">+- **Datos.** `Ciudad` es texto libre y &quot;Santiago&quot; existe en Chile y en Panamá, por eso el mapeo usa **(país, ciudad)**. El histórico se aproxima con la ciudad actual del cliente y se marca como aproximado.</span><span class="add">+- **Foto.** `Pedido.SubdivisionEnvioId` se guarda al crear el pedido, igual que `PrecioUnitario`. Si el cliente se muda, la venta no se mueve.</span><span class="add">+- **&quot;Solo Ecuador y Chile&quot; es dato.** Un país sin subdivisiones cargadas cae en `AgruparPorPais`. Para sumar Perú se cargan filas; no hay deploy.</span><span class="add">+</span><span class="add">+La geografía vive en memoria (`GeografiaEnMemoria`) porque la base Musa no tiene tabla `Subdivisiones` y el demo nunca escribe en ella.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 12</b>
+══ 12. Llega un requerimiento nuevo: ventas por &quot;estado&quot; en Chile y Ecuador ═══
+  Idea:     Un buen diseño no evita cambiar código: hace que el cambio sea pequeño, predecible y sin reescribir reglas.
+  Analogía: La célula se adapta sin mutar su ADN: expresa una proteína nueva (el dato) y otra célula gana un receptor (Analítica).
+
+▸ Descubrimiento · glosario: el cliente dijo &quot;estado&quot;
+   Chile    → Región: Metropolitana de Santiago (CL-RM), Valparaíso (CL-VS), Biobío (CL-BI), Antofagasta (CL-AN)
+   Ecuador  → Provincia: Pichincha (EC-P), Guayas (EC-G), Manabí (EC-M)
+   💡 Ni Chile ni Ecuador tienen estados. En el código: Subdivision (ISO 3166-2).
+   💡 &quot;Solo Ecuador y Chile&quot; es DATO, no un if: un país sin subdivisiones cargadas se reporta por país.
+
+▸ Dato histórico: Ciudad es texto libre → mapeo (país, ciudad) → subdivisión
+   Jimena Ramos         AR  Mendoza      → sin subdivisión → se reporta por país
+   Valentina Castro     AR  Córdoba      → sin subdivisión → se reporta por país
+   Florencia López      CL  Valparaíso   → CL-VS Valparaíso
+   Agustina Hernández   CL  Antofagasta  → CL-AN Antofagasta
+   Luciana Sánchez      CL  Concepción   → CL-BI Biobío
+   Antonio García       CL  Santiago     → CL-RM Metropolitana de Santiago
+   Santiago Morales     EC  Quito        → EC-P Pichincha
+   Renata López         EC  Guayaquil    → EC-G Guayas
+   Emilio Flores        EC  Manta        → EC-M Manabí
+   💡 En Musa &quot;Santiago&quot; existe en Chile y en Panamá: el mapeo usa (país, ciudad), nunca la ciudad sola.
+   💡 Para los 200 pedidos históricos esto es una APROXIMACIÓN (ciudad actual del cliente), y así se marca.
+
+▸ Ventas nuevas: la subdivisión se guarda como foto al crear el pedido
+   ✓ Pedido #201 · Luciana Sánchez      $599.99 · envío: CL-BI (ciudad del cliente)
+   ✓ Pedido #202 · Renata López         $899.99 · envío: EC-G (ciudad del cliente)
+   ⚡ Notificaciones ← PedidoCreado #201
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #201 por $599.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #201 por $599.99. — Musa, arte en línea
+   ✓ Pedido #203 · Santiago Morales   $1,199.98 · envío: EC-M (dirección de envío explícita)
+   ✓ Pedido #204 · Antonio García        $49.98 · envío: CL-RM (ciudad del cliente)
+   ⚡ Analítica ← PedidoCreado #201: CL · Región Biobío (CL-BI)
+   ✓ Pedido #205 · Jimena Ramos          $68.97 · envío: — (ciudad del cliente)
+   ⚡ Notificaciones ← PedidoCreado #202
+   📧 [Email] cliente 42: Hola Renata, recibimos tu pedido #202 por $899.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 42: Hola Renata, recibimos tu pedido #202 por $899.99. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #202: EC · Provincia Guayas (EC-G)
+   ⚡ Notificaciones ← PedidoCreado #203
+   📧 [Email] cliente 33: Hola Santiago, recibimos tu pedido #203 por $1,199.98. — Musa, arte en línea
+   📱 [WhatsApp] cliente 33: Hola Santiago, recibimos tu pedido #203 por $1,199.98. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #203: EC · Provincia Manabí (EC-M)
+   ⚡ Notificaciones ← PedidoCreado #204
+   📧 [Email] cliente 21: Hola Antonio, recibimos tu pedido #204 por $49.98. — Musa, arte en línea
+   📱 [WhatsApp] cliente 21: Hola Antonio, recibimos tu pedido #204 por $49.98. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #204: CL · Región Metropolitana de Santiago (CL-RM)
+   ⚡ Notificaciones ← PedidoCreado #205
+   📧 [Email] cliente 16: Hola Jimena, recibimos tu pedido #205 por $68.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 16: Hola Jimena, recibimos tu pedido #205 por $68.97. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #205: AR · Argentina (todo el país)
+
+▸ Reporte de Analítica: una célula NUEVA que solo escucha PedidoCreado
+   AR · Argentina (todo el país)                          1 pedidos        $68.97
+   CL · Región Biobío (CL-BI)                             1 pedidos       $599.99
+   CL · Región Metropolitana de Santiago (CL-RM)          1 pedidos        $49.98
+   EC · Provincia Guayas (EC-G)                           1 pedidos       $899.99
+   EC · Provincia Manabí (EC-M)                           1 pedidos     $1,199.98
+   💡 Si corriste escenas anteriores, sus pedidos también aparecen: Analítica escucha a todo el organismo.
+
+▸ La foto no se mueve: Luciana se muda de Concepción a Valparaíso
+   Ciudad actual de Luciana → CL-VS Valparaíso
+   ✓ Pedido #201 sigue en CL-BI Biobío: la venta ocurrió allá
+
+▸ ¿Cuánto código costó este requerimiento?
+   ✓ Agregado:   Subdivision, ILectorGeografia, GeografiaEnMemoria, IAgrupadorGeografico (+2 piezas), AnaliticaVentas, esta escena
+   Ajustado:   Cliente (+Ciudad), Pedido (+SubdivisionEnvioId), SolicitudPedido, ServicioPedidos (+1 dependencia),
+               PedidoCreado (+campo opcional), los dos catálogos, Program.cs (registros)
+   ✓ Sin tocar:  Descuentos, Envío, Notificador, Notificaciones, Inventario, Lealtad, BusEnMemoria y la lógica de las escenas 1–11
+   💡 Ninguna regla de negocio se reescribió. Lo caro no fue el código: fue el glosario y el dato histórico.
+   💡 Con MUSA_CONN la geografía sigue en memoria: la base Musa aún no tiene tabla Subdivisiones y el demo no escribe en ella.
+
+  🎤 Entrevista: ¿Cómo sabes si tu arquitectura aguanta un cambio de requerimiento?
+     Responde:  Por la forma del diff: si el cambio AGREGA piezas y solo ajusta por dónde viaja el dato nuevo, el diseño funciona. Si obliga a reescribir reglas o a tocar módulos ajenos, hay acoplamiento. Y antes del código: glosario y definición del negocio.</pre></div><h3>Por qué así</h3><ul><li>La respuesta de la entrevista, en pantalla: el cambio <b>agregó</b> piezas y <b>ajustó</b> solo por dónde viaja el dato nuevo.</li><li>El README del demo (parte 17) suma la escena 12 y la sección del requerimiento, igual que en MusaEvolutivo.</li><li>Con este paso la rama queda igual a <code>feature/17-escena-12-subdivision</code> (sin contar comentarios).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs
+ M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena mide el costo del requerimiento y el README lo documenta&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/35-escena-12-subdivision</b></pre><p class='commit'>Commit de referencia: b15c2a7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · La red de seguridad primero</h3><pre class='diff'><span class='add'>// en Program.cs, el orden al revés:
+servicios.AddSingleton&lt;IAgrupadorGeografico, AgruparPorPais&gt;();
+servicios.AddSingleton&lt;IAgrupadorGeografico, AgruparPorSubdivision&gt;();</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 12</b>
+   AR · Argentina (todo el país)                          1 pedidos        $68.97
+   CL · Chile (todo el país)                              2 pedidos       $649.97
+   EC · Ecuador (todo el país)                            2 pedidos     $2,099.97</pre><p>Compila, corre y el reporte queda <b>todo por país</b>: <code>AgruparPorPais</code> siempre aplica y, si va primero, ninguna subdivisión llega a contarse. El orden de registro es parte del diseño; por eso el comentario de <code>Program.cs</code> lo dice.</p></div><div class='evita'><h3>Experimento 2 · La ciudad sola como llave</h3><pre class='diff'><span class='add'>// en ResolverAsync, ignorar el país:
+!MapeoCiudades.TryGetValue((2, ciudad.Trim()), out var id)</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   (12, Santiago) → CL-RM</pre><p>Un cliente de Santiago de <b>Panamá</b> termina en la Región Metropolitana de Chile. Por eso la llave es (país, ciudad): el texto libre se repite entre países.</p></div></section><section class='sec'><h2>La escena 12: un requerimiento que agrega piezas</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/17-escena-12-subdivision</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Dominio/Geografia.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Geografia.cs · el vocabulario nuevo que trajo el requerimiento «ventas por estado».
+namespace Musa.Demo.Dominio;
+
+// Glosario (Descubrimiento): el cliente dice &quot;estado&quot;, pero ni Chile ni Ecuador tienen estados.
+// Chile → Región · Ecuador → Provincia. En el código se llama Subdivision (ISO 3166-2).
+
+/// &lt;summary&gt;Nivel de país inmediatamente inferior: región en Chile, provincia en Ecuador.&lt;/summary&gt;
+public sealed record Subdivision(int SubdivisionId, int PaisId, string CodigoIso, string Nombre, string Tipo);
+
+/// &lt;summary&gt;Dónde cuenta una venta: el país siempre; la subdivisión solo si la conocemos.&lt;/summary&gt;
+public sealed record UbicacionVenta(Pais Pais, Subdivision? Subdivision);
+
+// Composición: el reporte no decide con if (pais is &quot;EC&quot; or &quot;CL&quot;); prueba piezas en orden
+// y usa la primera que aplica. &quot;Solo Ecuador y Chile&quot; sale de los DATOS (qué países tienen subdivisiones).
+public interface IAgrupadorGeografico
+{
+    bool Aplica(UbicacionVenta ubicacion);
+    string Clave(UbicacionVenta ubicacion);
+}
+
+public sealed class AgruparPorSubdivision : IAgrupadorGeografico
+{
+    public bool Aplica(UbicacionVenta u) =&gt; u.Subdivision is not null;
+    // El ! dice «aquí no es null»: Aplica ya lo verificó antes de que alguien llame a Clave.
+    public string Clave(UbicacionVenta u) =&gt; $&quot;{u.Pais.CodigoPais} · {u.Subdivision!.Tipo} {u.Subdivision.Nombre} ({u.Subdivision.CodigoIso})&quot;;
+}
+
+public sealed class AgruparPorPais : IAgrupadorGeografico
+{
+    public bool Aplica(UbicacionVenta u) =&gt; true; // red de seguridad: siempre aplica
+    public string Clave(UbicacionVenta u) =&gt; $&quot;{u.Pais.CodigoPais} · {u.Pais.NombrePais} (todo el país)&quot;;
+}
+</span></pre><h3>src/Musa.Demo/Datos/GeografiaEnMemoria.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Datos/GeografiaEnMemoria.cs · un puerto nuevo y su adaptador en memoria: dónde queda cada ciudad.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Datos;
+
+/// &lt;summary&gt;
+/// Segregación de interfaces: la geografía es un contrato aparte; no engordamos ILectorCatalogo
+/// ni obligamos a quien solo lee productos a conocer subdivisiones.
+/// &lt;/summary&gt;
+public interface ILectorGeografia
+{
+    Task&lt;IReadOnlyList&lt;Subdivision&gt;&gt; SubdivisionesAsync(CancellationToken ct = default);
+
+    /// &lt;summary&gt;Traduce la Ciudad (texto libre) a una subdivisión. Null si el país no se reporta por subdivisión.&lt;/summary&gt;
+    Task&lt;Subdivision?&gt; ResolverAsync(int paisId, string? ciudad, CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;
+/// v1 en memoria: la base Musa todavía no tiene tabla Subdivisiones y el demo no escribe en ella.
+/// En producción serían dos tablas: Subdivisiones y MapeoCiudades (PaisID, Ciudad → SubdivisionID).
+/// &lt;/summary&gt;
+public sealed class GeografiaEnMemoria : ILectorGeografia
+{
+    // &quot;Solo Chile y Ecuador&quot; vive AQUÍ, como filas: Perú se sumaría agregando filas, sin tocar código.
+    private static readonly Subdivision[] Subdivisiones =
+    [
+        new(1, 2, &quot;CL-RM&quot;, &quot;Metropolitana de Santiago&quot;, &quot;Región&quot;),
+        new(2, 2, &quot;CL-VS&quot;, &quot;Valparaíso&quot;, &quot;Región&quot;),
+        new(3, 2, &quot;CL-BI&quot;, &quot;Biobío&quot;, &quot;Región&quot;),
+        new(4, 2, &quot;CL-AN&quot;, &quot;Antofagasta&quot;, &quot;Región&quot;),
+        new(5, 10, &quot;EC-P&quot;, &quot;Pichincha&quot;, &quot;Provincia&quot;),
+        new(6, 10, &quot;EC-G&quot;, &quot;Guayas&quot;, &quot;Provincia&quot;),
+        new(7, 10, &quot;EC-M&quot;, &quot;Manabí&quot;, &quot;Provincia&quot;),
+    ];
+
+    // La llave es (país, ciudad), nunca solo la ciudad: en Musa &quot;Santiago&quot; existe en Chile y en Panamá.
+    // new(comparador): el diccionario compara las llaves con ComparadorCiudad (abajo), sin distinguir mayúsculas.
+    private static readonly Dictionary&lt;(int PaisId, string Ciudad), int&gt; MapeoCiudades = new(new ComparadorCiudad())
+    {
+        [(2, &quot;Santiago&quot;)] = 1,
+        [(2, &quot;Valparaíso&quot;)] = 2,
+        [(2, &quot;Concepción&quot;)] = 3,
+        [(2, &quot;Antofagasta&quot;)] = 4,
+        [(10, &quot;Quito&quot;)] = 5,
+        [(10, &quot;Guayaquil&quot;)] = 6,
+        [(10, &quot;Manta&quot;)] = 7,
+    };
+
+    // Task.FromResult&lt;T&gt;: una tarea ya terminada; en memoria no hay nada que esperar.
+    public Task&lt;IReadOnlyList&lt;Subdivision&gt;&gt; SubdivisionesAsync(CancellationToken ct = default) =&gt;
+        Task.FromResult&lt;IReadOnlyList&lt;Subdivision&gt;&gt;(Subdivisiones);
+
+    public Task&lt;Subdivision?&gt; ResolverAsync(int paisId, string? ciudad, CancellationToken ct = default)
+    {
+        // Sin ciudad, o (país, ciudad) sin mapeo → null: la venta se reportará por país.
+        if (string.IsNullOrWhiteSpace(ciudad) || !MapeoCiudades.TryGetValue((paisId, ciudad.Trim()), out var id))
+            return Task.FromResult&lt;Subdivision?&gt;(null);
+        return Task.FromResult&lt;Subdivision?&gt;(Subdivisiones.First(s =&gt; s.SubdivisionId == id));
+    }
+
+    // Cómo comparar dos llaves (país, ciudad): mismo país y misma ciudad ignorando mayúsculas.
+    // GetHashCode debe ser coherente con Equals: si dos llaves son iguales, su hash también.
+    private sealed class ComparadorCiudad : IEqualityComparer&lt;(int PaisId, string Ciudad)&gt;
+    {
+        public bool Equals((int PaisId, string Ciudad) a, (int PaisId, string Ciudad) b) =&gt;
+            a.PaisId == b.PaisId &amp;&amp; string.Equals(a.Ciudad, b.Ciudad, StringComparison.OrdinalIgnoreCase);
+
+        public int GetHashCode((int PaisId, string Ciudad) x) =&gt;
+            HashCode.Combine(x.PaisId, StringComparer.OrdinalIgnoreCase.GetHashCode(x.Ciudad));
+    }
+}
+</span></pre><h3>src/Musa.Demo/Mensajeria/AnaliticaVentas.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Mensajeria/AnaliticaVentas.cs · una CÉLULA NUEVA: escucha las ventas y lleva su propio resumen por ubicación.
+using System.Collections.Concurrent;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Mensajeria;
+
+/// &lt;summary&gt;
+/// Célula nueva (escena 12): escucha PedidoCreado y mantiene su propio resumen de ventas por ubicación.
+/// Ventas no sabe que existe; Analítica no modifica pedidos. Solo comparten la hormona.
+/// &lt;/summary&gt;
+public sealed class AnaliticaVentas(ILectorCatalogo catalogo, ILectorGeografia geografia,
+                                    IEnumerable&lt;IAgrupadorGeografico&gt; agrupadores)
+{
+    // Clave legible («CL · Región Biobío (CL-BI)») → cuántos pedidos y cuánto suman. Una tupla como valor.
+    private readonly ConcurrentDictionary&lt;string, (int Pedidos, decimal Total)&gt; _ventas = new();
+
+    public async Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)
+    {
+        var cliente = (await catalogo.ClientesAsync(ct)).First(c =&gt; c.ClienteId == e.ClienteId);
+        // «is int id»: si el int? tiene valor, lo saca en id; si es null, toma la otra rama.
+        var subdivision = e.SubdivisionEnvioId is int id
+            ? (await geografia.SubdivisionesAsync(ct)).FirstOrDefault(s =&gt; s.SubdivisionId == id)
+            : null;
+
+        // Si sabemos a qué subdivisión va, el país es el de esa subdivisión; si no, el del cliente.
+        var paisId = subdivision?.PaisId ?? cliente.PaisId;
+        var pais = (await catalogo.PaisesAsync(ct)).First(p =&gt; p.PaisId == paisId);
+
+        var ubicacion = new UbicacionVenta(pais, subdivision);
+        // El primer agrupador que aplica decide la clave: por eso importa el orden de registro.
+        var clave = agrupadores.First(a =&gt; a.Aplica(ubicacion)).Clave(ubicacion);
+
+        _ventas.AddOrUpdate(clave, (1, e.Total), (_, v) =&gt; (v.Pedidos + 1, v.Total + e.Total));
+        Ui.Hormona($&quot;Analítica ← PedidoCreado #{e.PedidoId}: {clave}&quot;);
+    }
+
+    // Una foto del resumen, ordenada por ubicación: [.. …] copia a una lista nueva.
+    public IReadOnlyList&lt;(string Ubicacion, int Pedidos, decimal Total)&gt; Resumen() =&gt;
+        [.. _ventas.OrderBy(v =&gt; v.Key).Select(v =&gt; (v.Key, v.Value.Pedidos, v.Value.Total))];
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E12_RequerimientoNuevo.cs · escena 12: así entra un requerimiento real, del glosario al diff.
+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
+using Musa.Demo.Datos;       // ILectorCatalogo, ILectorGeografia
+using Musa.Demo.Dominio;     // Subdivision, Pedido
+using Musa.Demo.Mensajeria;  // IBusDeEventos, AnaliticaVentas
+
+namespace Musa.Demo.Escenas;
+
+// Cinco dependencias: la escena recorre todo el requerimiento, de la geografía al reporte.
+public sealed class E12_RequerimientoNuevo(ServicioPedidos pedidos, IBusDeEventos bus, AnaliticaVentas analitica,
+                                           ILectorGeografia geografia, ILectorCatalogo catalogo) : IEscena
+{
+    public int Numero =&gt; 12;
+    public string Titulo =&gt; &quot;Llega un requerimiento nuevo: ventas por \&quot;estado\&quot; en Chile y Ecuador&quot;;
+    public string Idea =&gt; &quot;Un buen diseño no evita cambiar código: hace que el cambio sea pequeño, predecible y sin reescribir reglas.&quot;;
+    public string Analogia =&gt; &quot;La célula se adapta sin mutar su ADN: expresa una proteína nueva (el dato) y otra célula gana un receptor (Analítica).&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Cómo sabes si tu arquitectura aguanta un cambio de requerimiento?&quot;,
+        &quot;Por la forma del diff: si el cambio AGREGA piezas y solo ajusta por dónde viaja el dato nuevo, el diseño funciona. &quot;
+        + &quot;Si obliga a reescribir reglas o a tocar módulos ajenos, hay acoplamiento. Y antes del código: glosario y definición del negocio.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        var subdivisiones = await geografia.SubdivisionesAsync(ct);
+        var paises = (await catalogo.PaisesAsync(ct)).ToDictionary(p =&gt; p.PaisId);
+        var clientes = (await catalogo.ClientesAsync(ct)).ToDictionary(c =&gt; c.ClienteId);
+
+        // Estación de Descubrimiento: primero el lenguaje del cliente, después el código.
+        Ui.Paso(&quot;Descubrimiento · glosario: el cliente dijo \&quot;estado\&quot;&quot;);
+        foreach (var grupo in subdivisiones.GroupBy(s =&gt; s.PaisId))
+            Ui.Info($&quot;{paises[grupo.Key].NombrePais,-8} → {grupo.First().Tipo}: {string.Join(&quot;, &quot;, grupo.Select(s =&gt; $&quot;{s.Nombre} ({s.CodigoIso})&quot;))}&quot;);
+        Ui.Nota(&quot;Ni Chile ni Ecuador tienen estados. En el código: Subdivision (ISO 3166-2).&quot;);
+        Ui.Nota(&quot;\&quot;Solo Ecuador y Chile\&quot; es DATO, no un if: un país sin subdivisiones cargadas se reporta por país.&quot;);
+
+        // Estación de Auditoría: el dato real es texto libre; se muestra cómo se traduce y dónde no alcanza.
+        Ui.Paso(&quot;Dato histórico: Ciudad es texto libre → mapeo (país, ciudad) → subdivisión&quot;);
+        var muestra = clientes.Values.Where(c =&gt; c.PaisId is 1 or 2 or 10)
+            .GroupBy(c =&gt; c.PaisId).OrderBy(g =&gt; g.Key).SelectMany(g =&gt; g.Take(4)); // hasta 4 por país
+        foreach (var c in muestra)
+        {
+            var s = await geografia.ResolverAsync(c.PaisId, c.Ciudad, ct);
+            var destino = s is null ? &quot;sin subdivisión → se reporta por país&quot; : $&quot;{s.CodigoIso} {s.Nombre}&quot;;
+            Ui.Info($&quot;{c.NombreCompleto,-20} {paises[c.PaisId].CodigoPais}  {c.Ciudad ?? &quot;(sin ciudad)&quot;,-12} → {destino}&quot;);
+        }
+        Ui.Nota(&quot;En Musa \&quot;Santiago\&quot; existe en Chile y en Panamá: el mapeo usa (país, ciudad), nunca la ciudad sola.&quot;);
+        Ui.Nota(&quot;Para los 200 pedidos históricos esto es una APROXIMACIÓN (ciudad actual del cliente), y así se marca.&quot;);
+
+        Ui.Paso(&quot;Ventas nuevas: la subdivisión se guarda como foto al crear el pedido&quot;);
+        SolicitudPedido[] solicitudes =
+        [
+            new(8, 5, 5, [(3, 1)]),                             // Luciana, Concepción (CL)
+            new(42, 18, 38, [(24, 1)]),                         // Renata, Guayaquil (EC)
+            new(33, 17, 37, [(15, 2)], SubdivisionEnvioId: 7),  // Santiago vive en Quito, pero envía un regalo a Manabí
+            new(21, 4, 4, [(31, 2)]),                           // Antonio, Santiago (CL)
+            new(16, 3, 3, [(22, 3)]),                           // Jimena, Mendoza (AR): Argentina no tiene subdivisiones cargadas
+        ];
+
+        Pedido? deLuciana = null;
+        foreach (var solicitud in solicitudes)
+        {
+            var r = await pedidos.CrearAsync(solicitud, ct);
+            if (!r.Exito) { Ui.Mal($&quot;Cliente {solicitud.ClienteId}: {r.Error}&quot;); continue; }
+
+            var p = r.Valor!;
+            deLuciana ??= p.ClienteId == 8 ? p : null; // ??= : asigna solo si todavía es null
+            var envio = subdivisiones.FirstOrDefault(s =&gt; s.SubdivisionId == p.SubdivisionEnvioId);
+            var origen = solicitud.SubdivisionEnvioId is null ? &quot;ciudad del cliente&quot; : &quot;dirección de envío explícita&quot;;
+            Ui.Ok($&quot;Pedido #{p.PedidoId} · {clientes[p.ClienteId].NombreCompleto,-17} {Ui.Dinero(p.Total),10} · envío: {envio?.CodigoIso ?? &quot;—&quot;} ({origen})&quot;);
+        }
+        await bus.EsperarInactivoAsync(ct);
+
+        Ui.Paso(&quot;Reporte de Analítica: una célula NUEVA que solo escucha PedidoCreado&quot;);
+        foreach (var (ubicacion, n, total) in analitica.Resumen())
+            Ui.Info($&quot;{ubicacion,-52} {n,3} pedidos  {Ui.Dinero(total),12}&quot;);
+        Ui.Nota(&quot;Si corriste escenas anteriores, sus pedidos también aparecen: Analítica escucha a todo el organismo.&quot;);
+
+        if (deLuciana is not null)
+        {
+            Ui.Paso(&quot;La foto no se mueve: Luciana se muda de Concepción a Valparaíso&quot;);
+            var mudada = clientes[8] with { Ciudad = &quot;Valparaíso&quot; };
+            var hoy = await geografia.ResolverAsync(mudada.PaisId, mudada.Ciudad, ct);
+            var guardada = subdivisiones.First(s =&gt; s.SubdivisionId == deLuciana.SubdivisionEnvioId);
+            Ui.Info($&quot;Ciudad actual de Luciana → {hoy!.CodigoIso} {hoy.Nombre}&quot;);
+            Ui.Ok($&quot;Pedido #{deLuciana.PedidoId} sigue en {guardada.CodigoIso} {guardada.Nombre}: la venta ocurrió allá&quot;);
+        }
+
+        // Medir y cerrar: el costo del requerimiento, contado en piezas.
+        Ui.Paso(&quot;¿Cuánto código costó este requerimiento?&quot;);
+        Ui.Ok(&quot;Agregado:   Subdivision, ILectorGeografia, GeografiaEnMemoria, IAgrupadorGeografico (+2 piezas), AnaliticaVentas, esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   Cliente (+Ciudad), Pedido (+SubdivisionEnvioId), SolicitudPedido, ServicioPedidos (+1 dependencia),&quot;);
+        Ui.Info(&quot;            PedidoCreado (+campo opcional), los dos catálogos, Program.cs (registros)&quot;);
+        Ui.Ok(&quot;Sin tocar:  Descuentos, Envío, Notificador, Notificaciones, Inventario, Lealtad, BusEnMemoria y la lógica de las escenas 1–11&quot;);
+        Ui.Nota(&quot;Ninguna regla de negocio se reescribió. Lo caro no fue el código: fue el glosario y el dato histórico.&quot;);
+        Ui.Nota(&quot;Con MUSA_CONN la geografía sigue en memoria: la base Musa aún no tiene tabla Subdivisiones y el demo no escribe en ella.&quot;);
+    }
+}
+</span></pre><h3>src/Musa.Demo/Aplicacion/ServicioPedidos.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Aplicacion/ServicioPedidos.cs · el CASO DE USO: coordina a los órganos sin hacer el trabajo de ninguno.
+using Musa.Demo.Datos;       // los puertos: ILectorCatalogo, IRepositorioPedidos
+using Musa.Demo.Dominio;     // la célula Pedido, Resultado y las reglas de descuento
+using Musa.Demo.Mensajeria;  // IBusDeEventos y las hormonas
+
+namespace Musa.Demo.Aplicacion;
+
+// Lo que llega de afuera (una pantalla, una API): solo datos, ids y cantidades. Un DTO de entrada.
+// No es un Pedido: todavía nadie verificó que el cliente o los productos existan.
+public sealed record SolicitudPedido(int ClienteId, int SucursalId, int EmpleadoId,
+                                     IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas,
+                                     int? SubdivisionEnvioId = null); // dirección de envío, si el cliente la da
+
+/// &lt;summary&gt;
+/// Caso de uso &quot;crear y enviar un pedido&quot;. Orquesta, no calcula:
+///   - las reglas del pedido viven en Pedido (la célula),
+///   - el descuento en CalculadoraDescuentos,
+///   - guardar en IRepositorioPedidos,
+///   - avisar a otros en IBusDeEventos.
+/// Depende SOLO de abstracciones (inversión de dependencias): no sabe si el catálogo
+/// es memoria o SQL Server, ni quién escucha sus eventos.
+/// &lt;/summary&gt;
+// Constructor primario con un parámetro por renglón: se lee como la lista de lo que el caso de uso necesita.
+// Todo son PUERTOS o piezas del dominio: ninguna clase de infraestructura.
+public sealed class ServicioPedidos(
+    ILectorCatalogo catalogo,
+    IRepositorioPedidos repositorio,
+    CalculadoraDescuentos descuentos,
+    IBusDeEventos bus,
+    ILectorGeografia geografia,
+    TimeProvider reloj)
+{
+    // Task&lt;Resultado&lt;Pedido&gt;&gt;: asíncrono (lee el catálogo) y con respuesta de negocio: el pedido, o por qué no.
+    public async Task&lt;Resultado&lt;Pedido&gt;&gt; CrearAsync(SolicitudPedido solicitud, CancellationToken ct = default)
+    {
+        // Dos lecturas independientes de E/S → en paralelo, sin bloquear hilos.
+        // Se ARRANCAN las dos (sin await) y después se espera a ambas: el tiempo total es el de la más lenta.
+        var clientesTarea = catalogo.ClientesAsync(ct);
+        var productosTarea = catalogo.ProductosAsync(ct);
+        await Task.WhenAll(clientesTarea, productosTarea);
+
+        var cliente = clientesTarea.Result.FirstOrDefault(c =&gt; c.ClienteId == solicitud.ClienteId); // .Result es seguro: ya terminó
+        if (cliente is null) return Resultado&lt;Pedido&gt;.Falla($&quot;El cliente {solicitud.ClienteId} no existe.&quot;);
+
+        // Envío explícito o, si no lo hay, la subdivisión de la ciudad del cliente. Se guarda como foto.
+        // ?? : si lo de la izquierda es null, usa lo de la derecha. ?. : si Resolver da null, todo da null.
+        var subdivisionEnvio = solicitud.SubdivisionEnvioId
+                               ?? (await geografia.ResolverAsync(cliente.PaisId, cliente.Ciudad, ct))?.SubdivisionId;
+
+        // La célula nace aquí, con su identidad. Desde ahora, ella decide.
+        var pedido = new Pedido(repositorio.SiguienteId(), cliente.ClienteId, solicitud.SucursalId,
+                                solicitud.EmpleadoId, reloj.GetLocalNow().DateTime, subdivisionEnvio); // la hora la da el reloj inyectado
+
+        // Deconstruir la tupla de cada línea en dos variables.
+        foreach (var (productoId, cantidad) in solicitud.Lineas)
+        {
+            var producto = productosTarea.Result.FirstOrDefault(p =&gt; p.ProductoId == productoId);
+            if (producto is null) return Resultado&lt;Pedido&gt;.Falla($&quot;El producto {productoId} no existe.&quot;);
+
+            var r = pedido.AgregarLinea(producto, cantidad); // el caso de uso PIDE; la célula decide
+            if (!r.Exito) return Resultado&lt;Pedido&gt;.Falla(r.Error!); // ! : aquí Error no es null (Exito es false)
+        }
+
+        // La regla la elige la calculadora y la calcula la regla; el caso de uso solo las une.
+        var regla = descuentos.ReglaPara(cliente.TipoClienteId);
+        var d = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));
+        if (!d.Exito) return Resultado&lt;Pedido&gt;.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido
+
+        await repositorio.GuardarAsync(pedido, ct); // solo se guarda lo que la célula aceptó entero
+        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total, pedido.SubdivisionEnvioId), ct); // después de guardar
+        return Resultado&lt;Pedido&gt;.Ok(pedido);
+    }
+
+    public async Task&lt;Resultado&gt; EnviarAsync(int pedidoId, CancellationToken ct = default)
+    {
+        var pedido = repositorio.Obtener(pedidoId);
+        if (pedido is null) return Resultado.Falla($&quot;El pedido {pedidoId} no existe.&quot;);
+
+        var r = pedido.Enviar(); // la célula decide si puede enviarse
+        if (!r.Exito) return r;  // su «no» sale tal cual
+
+        await repositorio.GuardarAsync(pedido, ct);
+        // [.. secuencia]: una lista nueva con las tuplas (ProductoId, Cantidad) de cada línea.
+        await bus.PublicarAsync(new PedidoEnviado(pedido.PedidoId, pedido.ClienteId,
+            [.. pedido.Lineas.Select(l =&gt; (l.ProductoId, l.Cantidad))]), ct);
+        return Resultado.Ok();
+    }
+}
+</span></pre><h3>src/Musa.Demo/Program.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>﻿// Program.cs · el punto de entrada, escrito con &quot;top-level statements&quot;:
+// no hay &quot;class Program&quot; ni &quot;static void Main&quot;; el compilador los genera por ti
+// y ejecuta estas líneas de arriba a abajo.
+// Además es la RAÍZ DE COMPOSICIÓN: el único lugar del proyecto que conoce clases concretas.
+using System.Text;                              // Encoding
+using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
+using Musa.Demo;                                // Ui
+using Musa.Demo.Aplicacion;                     // ServicioPedidos
+using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
+using Musa.Demo.Dominio;                        // Notificador y sus canales
+using Musa.Demo.Escenas;                        // IEscena
+using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores
+
+// Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.
+Console.OutputEncoding = Encoding.UTF8;
+
+// ── 1. Registrar ─────────────────────────────────────────────────────────────────────
+var servicios = new ServiceCollection();
+
+// Los PUERTOS se registran con su adaptador. MUSA_CONN elige cuál: sin ella, memoria; con ella, SQL Server.
+// Es el ÚNICO if del proyecto que sabe que existen dos catálogos: nadie más se entera.
+// Singleton: uno solo para toda la app. La fábrica _ =&gt; new …() deja claro qué constructor se usa.
+var conexion = Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;);
+if (string.IsNullOrWhiteSpace(conexion))
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());
+else
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoSqlServer(conexion));
+
+// Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).
+servicios.AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;();
+// Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.
+servicios.AddSingleton&lt;IBusDeEventos, BusEnMemoria&gt;();
+// El reloj del sistema, registrado como cualquier dependencia: en las pruebas se cambia por uno fijo.
+// AddSingleton(instancia): se registra un objeto ya creado, no un tipo.
+servicios.AddSingleton(TimeProvider.System);
+
+// Una regla por tipo de cliente. La calculadora recibe IEnumerable&lt;IReglaDescuento&gt;: todas las registradas.
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoRegular&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoPremium&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoCorporativo&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoVip&gt;();      // abierto/cerrado: VIP = una línea más
+// Transient: barata de crear y sin estado propio que compartir; una nueva cada vez que se pide.
+servicios.AddTransient&lt;CalculadoraDescuentos&gt;();
+// Scoped: uno por escena (una «petición»). Si mañana guarda algo por petición, no se mezcla entre escenas.
+servicios.AddScoped&lt;ServicioPedidos&gt;();
+
+// Dos registros para el MISMO tipo: quien pida IEnumerable&lt;Notificador&gt; recibe los dos (en este orden).
+servicios.AddSingleton&lt;Notificador, NotificadorEmail&gt;();
+servicios.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();
+// Los órganos: clases concretas, sin interfaz. Nadie las reemplaza; solo se conectan al bus (abajo).
+servicios.AddSingleton&lt;Inventario&gt;();
+servicios.AddSingleton&lt;Notificaciones&gt;();
+servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin suscribir: lo conecta la escena 10
+
+// Escena 12 · ventas por subdivisión. El ORDEN importa: primero la pieza específica, al final la red de seguridad.
+servicios.AddSingleton&lt;ILectorGeografia, GeografiaEnMemoria&gt;();
+servicios.AddSingleton&lt;IAgrupadorGeografico, AgruparPorSubdivision&gt;();
+servicios.AddSingleton&lt;IAgrupadorGeografico, AgruparPorPais&gt;();
+servicios.AddSingleton&lt;AnaliticaVentas&gt;();
+
+// Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.
+servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, EmbalajeFragil&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, SeguroDeObra&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, CertificadoAutenticidad&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, EnvioInternacional&gt;();
+servicios.AddSingleton&lt;CotizadorEnvio&gt;();
+
+// Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.
+servicios.AddSingleton&lt;OperacionSingleton&gt;();
+servicios.AddScoped&lt;OperacionScoped&gt;();
+servicios.AddTransient&lt;OperacionTransient&gt;();
+
+// Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
+// registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
+//   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»
+//   typeof(IEscena).IsAssignableFrom(t)        → «t se puede usar donde se pide un IEscena»
+foreach (var escena in typeof(IEscena).Assembly.GetTypes()
+             .Where(t =&gt; t is { IsClass: true, IsAbstract: false } &amp;&amp; typeof(IEscena).IsAssignableFrom(t)))
+    servicios.AddTransient(typeof(IEscena), escena); // Transient: una instancia nueva cada vez que se pide
+
+// ── 2. Construir ─────────────────────────────────────────────────────────────────────
+// ValidateOnBuild: si una escena pide algo que nadie registró, la app falla AQUÍ, al arrancar,
+// y no a mitad de la demo. ValidateScopes: prohíbe pedir un servicio Scoped desde la raíz
+// (se quedaría vivo para siempre). &quot;await using&quot;: al terminar, el contenedor se libera solo.
+await using var proveedor = servicios.BuildServiceProvider(
+    new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+// Conectar receptores a las hormonas. Ventas no se entera de quién escucha.
+// El método del receptor se pasa SIN paréntesis: es un grupo de métodos que se convierte en el delegado Func&lt;…&gt;.
+var bus = proveedor.GetRequiredService&lt;IBusDeEventos&gt;();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, proveedor.GetRequiredService&lt;Notificaciones&gt;().AlCrearseUnPedido);
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, proveedor.GetRequiredService&lt;Inventario&gt;().AlEnviarseUnPedido);
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, proveedor.GetRequiredService&lt;AnaliticaVentas&gt;().AlCrearseUnPedido);
+
+// Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
+// y en su lugar avisamos al token para que la escena en curso termine ordenada.
+using var cancelar = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) =&gt; { e.Cancel = true; cancelar.Cancel(); };
+
+// Se pide al contenedor como cualquier consumidor: Program no sabe (ni le importa) qué adaptador llegó.
+var catalogo = proveedor.GetRequiredService&lt;ILectorCatalogo&gt;();
+Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);
+Ui.Info($&quot;Catálogo: {catalogo.Origen}&quot;);
+
+// Los números de escena que existen de verdad, ordenados: --todas y la T ya no suponen «de 1 a 11».
+int[] numeros;
+using (var scope = proveedor.CreateScope())
+    numeros = [.. scope.ServiceProvider.GetServices&lt;IEscena&gt;().Select(e =&gt; e.Numero).Order()];
+
+// ── 3. Correr ────────────────────────────────────────────────────────────────────────
+// &quot;args&quot; existe sin declararlo: son los argumentos que van después de &quot;--&quot; en dotnet run.
+// dotnet run -- --todas     → todas las escenas registradas, en orden
+if (args.Contains(&quot;--todas&quot;))
+{
+    foreach (var n in numeros) await Correr(n);
+    return;
+}
+// dotnet run -- --escena 3  → corre solo esa escena
+if (args.Length == 2 &amp;&amp; args[0] == &quot;--escena&quot; &amp;&amp; int.TryParse(args[1], out var unica))
+{
+    await Correr(unica);
+    return; // en top-level statements, return termina el programa
+}
+
+// dotnet run                → menú interactivo hasta que escribas Q
+while (!cancelar.IsCancellationRequested) // Ctrl+C también corta el menú
+{
+    // Un scope solo para listar: las escenas se piden siempre dentro de un scope.
+    using (var scope = proveedor.CreateScope())
+    {
+        Console.WriteLine();
+        foreach (var e in scope.ServiceProvider.GetServices&lt;IEscena&gt;().OrderBy(e =&gt; e.Numero))
+            Console.WriteLine($&quot;  {e.Numero,2}. {e.Titulo}&quot;); // {valor,2}: alinea a la derecha en 2 espacios
+        Console.WriteLine(&quot;   T. Todas en orden      Q. Salir&quot;);
+    }
+    Console.Write(&quot;\n¿Qué escena? &quot;);
+    var opcion = Console.ReadLine()?.Trim().ToUpperInvariant(); // ?. : si ReadLine da null (fin de la entrada), todo da null
+    if (opcion is null or &quot;Q&quot;) break;                          // patrón «or»: null o &quot;Q&quot; → salir
+    if (opcion == &quot;T&quot;) { foreach (var n in numeros) await Correr(n); continue; }
+    if (int.TryParse(opcion, out var numero)) await Correr(numero);
+}
+
+// Función local: vive dentro de Program y ve a &quot;proveedor&quot;. Se declara al final y se usa desde arriba.
+async Task Correr(int numero)
+{
+    using var scope = proveedor.CreateScope(); // un scope por escena = una &quot;petición&quot;, como en ASP.NET Core
+    var escena = scope.ServiceProvider.GetServices&lt;IEscena&gt;().FirstOrDefault(e =&gt; e.Numero == numero);
+    if (escena is null) { Ui.Mal($&quot;No existe la escena {numero}.&quot;); return; }
+
+    // Siempre el mismo orden: encabezado → idea y analogía → la escena → la pregunta de entrevista.
+    Ui.Encabezado($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+    Ui.Concepto(escena.Idea, escena.Analogia);
+    try
+    {
+        await escena.EjecutarAsync(cancelar.Token);
+    }
+    catch (OperationCanceledException) when (cancelar.IsCancellationRequested) // «when»: solo NUESTRA cancelación
+    {
+        Ui.Mal(&quot;Cancelado por el usuario.&quot;);
+        return; // sin pregunta de entrevista: la escena no terminó
+    }
+    Ui.Entrevista(escena.Entrevista.Pregunta, escena.Entrevista.Respuesta);
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente, <code>feature/18-escena-13-organigrama</code>, trae otro pedido del cliente: ver quién reporta a quién por región, con <code>Empleados.JefeID</code> propuesto y recursividad.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/17-escena-12-subdivision</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 12</code></td><td>Correr la escena 12.</td></tr><tr><td><code>git diff --stat feature/34-guia-readme feature/35-escena-12-subdivision</code></td><td>La forma del diff: qué se agregó y qué se ajustó.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>

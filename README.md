@@ -21,6 +21,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 15 · Los órganos | `feature/14-escena-10-acoplamiento` (1 commits) | `feature/29-escena-10-acoplamiento` | [`docs/paso-a-paso-15-escena-10.pdf`](docs/paso-a-paso-15-escena-10.pdf) · 42 págs. |
 | 16 · Los organelos | `feature/15-escena-11-composicion` (1 commits) | `feature/31-escena-11-composicion` | [`docs/paso-a-paso-16-escena-11.pdf`](docs/paso-a-paso-16-escena-11.pdf) · 46 págs. |
 | 17 · El atlas | `feature/16-readme` (1 commits) | `feature/33-readme` | [`docs/paso-a-paso-17-readme.pdf`](docs/paso-a-paso-17-readme.pdf) · 24 págs. |
+| 18 · La adaptación | `feature/17-escena-12-subdivision` (1 commits) | `feature/35-escena-12-subdivision` | [`docs/paso-a-paso-18-escena-12.pdf`](docs/paso-a-paso-18-escena-12.pdf) · 58 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -255,6 +256,20 @@ Los pasos 1 a 6 registran el cotizador y las cinco piezas de a una; el laborator
 
 Una parte sin código: cada paso escribe una sección del README del demo y la comprueba con un comando real (no hay laboratorio ni compilación). El README vive en `src/Musa.Demo/README.md` porque la raíz ya cuenta el proceso de MusaParticulas. Con esta parte se completa la **v0.2**.
 
+## Parte 18 · La adaptación (escena 12: llega un requerimiento nuevo (ventas por «estado»))
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–2 | El nombre correcto | `Subdivision` y los agrupadores por composición |
+| 3–6 | Un ambiente nuevo | `Cliente.Ciudad`, Ecuador y la ciudad desde SQL Server |
+| 7–8 | Un receptor nuevo | `ILectorGeografia` y el mapeo (país, ciudad) |
+| 9–11 | La foto | el pedido y la hormona guardan la subdivisión; el caso de uso la resuelve |
+| 12 | Lo que ya existía | los ids siguen desde el 201 |
+| 13–15 | La célula nueva | Analítica, su registro y `--todas` sin suponer |
+| 16–20 | La escena 12 | glosario, auditoría, ventas, reporte, foto y costo |
+
+La primera parte de la fase B: un requerimiento real («ventas por estado») recorre las estaciones del Plan FDE (glosario, datos, foto, célula nueva) antes de llegar a la escena. El paso 6 lee la base real y el 12 corrige un supuesto viejo (la base tiene 200 pedidos). La escena 12 entra completa en el paso 16 y crece hasta el 20.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -292,7 +307,9 @@ Una parte sin código: cada paso escribe una sección del README del demo y la c
 - `feature/31-escena-11-composicion`: los 20 pasos de la parte 16.
 - `feature/32-guia-escena-11`: la guía de la parte 16.
 - `feature/33-readme`: los 20 pasos de la parte 17.
-- `feature/34-guia-readme`: la guía de la parte 17 y este README.
+- `feature/34-guia-readme`: la guía de la parte 17.
+- `feature/35-escena-12-subdivision`: los 20 pasos de la parte 18.
+- `feature/36-guia-escena-12`: la guía de la parte 18 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -314,6 +331,7 @@ git log --reverse --oneline --no-merges fix/readme-parte-13..feature/27-escena-0
 git log --reverse --oneline --no-merges feature/28-guia-escena-09..feature/29-escena-10-acoplamiento  # parte 15
 git log --reverse --oneline --no-merges feature/30-guia-escena-10..feature/31-escena-11-composicion  # parte 16
 git log --reverse --oneline --no-merges feature/32-guia-escena-11..feature/33-readme  # parte 17
+git log --reverse --oneline --no-merges feature/34-guia-readme..feature/35-escena-12-subdivision  # parte 18
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
