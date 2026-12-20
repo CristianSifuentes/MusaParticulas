@@ -1,0 +1,5 @@
+# Lo que genera "dotnet build": se vuelve a crear en cada compilación, no se versiona.
+bin/
+obj/
+# Archivo que macOS deja en cada carpeta que abres con Finder.
+.DS_Store
