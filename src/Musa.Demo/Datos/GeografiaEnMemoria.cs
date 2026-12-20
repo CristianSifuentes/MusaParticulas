@@ -10,6 +10,9 @@ namespace Musa.Demo.Datos;
 public interface ILectorGeografia
 {
     Task<IReadOnlyList<Subdivision>> SubdivisionesAsync(CancellationToken ct = default);
+
+    /// <summary>Traduce la Ciudad (texto libre) a una subdivisión. Null si el país no se reporta por subdivisión.</summary>
+    Task<Subdivision?> ResolverAsync(int paisId, string? ciudad, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -30,7 +33,39 @@ public sealed class GeografiaEnMemoria : ILectorGeografia
         new(7, 10, "EC-M", "Manabí", "Provincia"),
     ];
 
+    // La llave es (país, ciudad), nunca solo la ciudad: en Musa "Santiago" existe en Chile y en Panamá.
+    // new(comparador): el diccionario compara las llaves con ComparadorCiudad (abajo), sin distinguir mayúsculas.
+    private static readonly Dictionary<(int PaisId, string Ciudad), int> MapeoCiudades = new(new ComparadorCiudad())
+    {
+        [(2, "Santiago")] = 1,
+        [(2, "Valparaíso")] = 2,
+        [(2, "Concepción")] = 3,
+        [(2, "Antofagasta")] = 4,
+        [(10, "Quito")] = 5,
+        [(10, "Guayaquil")] = 6,
+        [(10, "Manta")] = 7,
+    };
+
     // Task.FromResult<T>: una tarea ya terminada; en memoria no hay nada que esperar.
     public Task<IReadOnlyList<Subdivision>> SubdivisionesAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Subdivision>>(Subdivisiones);
+
+    public Task<Subdivision?> ResolverAsync(int paisId, string? ciudad, CancellationToken ct = default)
+    {
+        // Sin ciudad, o (país, ciudad) sin mapeo → null: la venta se reportará por país.
+        if (string.IsNullOrWhiteSpace(ciudad) || !MapeoCiudades.TryGetValue((paisId, ciudad.Trim()), out var id))
+            return Task.FromResult<Subdivision?>(null);
+        return Task.FromResult<Subdivision?>(Subdivisiones.First(s => s.SubdivisionId == id));
+    }
+
+    // Cómo comparar dos llaves (país, ciudad): mismo país y misma ciudad ignorando mayúsculas.
+    // GetHashCode debe ser coherente con Equals: si dos llaves son iguales, su hash también.
+    private sealed class ComparadorCiudad : IEqualityComparer<(int PaisId, string Ciudad)>
+    {
+        public bool Equals((int PaisId, string Ciudad) a, (int PaisId, string Ciudad) b) =>
+            a.PaisId == b.PaisId && string.Equals(a.Ciudad, b.Ciudad, StringComparison.OrdinalIgnoreCase);
+
+        public int GetHashCode((int PaisId, string Ciudad) x) =>
+            HashCode.Combine(x.PaisId, StringComparer.OrdinalIgnoreCase.GetHashCode(x.Ciudad));
+    }
 }
