@@ -4,8 +4,8 @@ using Musa.Demo.Dominio; // Pedido, Resultado, Notificador
 
 namespace Musa.Demo.Escenas;
 
-// Pide el catálogo por constructor: el contenedor se lo entrega (lo registró la parte 3).
-public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena
+// Pide el catálogo y TODOS los canales de aviso: el contenedor entrega los dos Notificador registrados.
+public sealed class E01_AlanKay(ILectorCatalogo catalogo, IEnumerable<Notificador> canales) : IEscena
 {
     public int Numero => 1;
     public string Titulo => "Alan Kay: objetos = células que se mandan mensajes";
@@ -41,6 +41,11 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena
         // Lo que NO compila no se puede mostrar corriendo: se cuenta (y en «Rómpelo» lo pruebas tú).
         Ui.Info("pedido.Estado = EstadoPedido.Cancelado;  → no compila (set privado)");
         Ui.Info($"pedido.Lineas es {pedido.Lineas.GetType().Name}: se puede leer, no se puede hacer .Add()");
+
+        Ui.Paso("Late binding: el MISMO mensaje, distinta respuesta según quién lo recibe");
+        var cliente = (await catalogo.ClientesAsync(ct)).First(c => c.ClienteId == 2);
+        foreach (var canal in canales)
+            canal.Notificar(cliente, "tu obra va en camino");
     }
 
     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.
