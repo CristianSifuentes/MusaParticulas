@@ -9,4 +9,8 @@ public sealed class E02_Oop
     public string Titulo => "OOP: encapsulamiento, abstracción, herencia, polimorfismo";
     public string Idea => "Cuatro herramientas para que cada pieza oculte detalles y se pueda reemplazar.";
     public string Analogia => "Membrana (encapsular), órgano visto por fuera (abstraer), ADN heredado, células distintas ante la misma hormona.";
+    public (string, string) Entrevista => (
+        "¿Diferencia entre encapsulamiento y abstracción?",
+        "Encapsular es ESCONDER el estado y proteger sus reglas (set privado, validación). "
+        + "Abstraer es MOSTRAR solo lo esencial (una interfaz). Uno protege, el otro simplifica.");
 }
