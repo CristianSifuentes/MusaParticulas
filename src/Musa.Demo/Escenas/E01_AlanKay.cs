@@ -1,0 +1,10 @@
+// Escenas/E01_AlanKay.cs · escena 1: los objetos son células que se mandan mensajes (Alan Kay).
+using Musa.Demo.Dominio; // Pedido, Resultado, Notificador
+
+namespace Musa.Demo.Escenas;
+
+// Todavía no dice ": IEscena": primero aprende a presentarse, miembro por miembro.
+public sealed class E01_AlanKay
+{
+    public int Numero => 1;
+}
