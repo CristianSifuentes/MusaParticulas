@@ -45,6 +45,7 @@ public sealed class E07_Paralelismo(ILectorCatalogo catalogo) : IEscena
         Ui.Paso("Errores comunes");
         Ui.Mal("Parallel.ForEach(pedidos, async p => await …)   // async void encubierto: no espera nada");
         Ui.Mal("total += x dentro de Parallel.For              // condición de carrera: usa acumuladores locales");
+        Ui.Mal("await Task.Run(() => db.Query())               // para E/S usa la API async, no un hilo prestado");
     }
 
     // El trabajo de CPU de UNA línea. static: no usa nada de la instancia, así que cualquier hilo la puede llamar.
