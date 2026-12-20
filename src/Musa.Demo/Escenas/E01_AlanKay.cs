@@ -40,6 +40,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena
         Ui.Paso("La membrana también protege desde el compilador");
         // Lo que NO compila no se puede mostrar corriendo: se cuenta (y en «Rómpelo» lo pruebas tú).
         Ui.Info("pedido.Estado = EstadoPedido.Cancelado;  → no compila (set privado)");
+        Ui.Info($"pedido.Lineas es {pedido.Lineas.GetType().Name}: se puede leer, no se puede hacer .Add()");
     }
 
     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.
