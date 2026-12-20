@@ -1,5 +1,6 @@
 // Escenas/E09_Reactiva.cs · escena 9: los eventos como un flujo en el tiempo, con Rx.NET.
 using System.Reactive.Linq;              // Observable.Interval, Where, Select, Buffer, Scan, Throttle…
+using System.Reactive.Subjects;          // Subject<T>: un flujo al que se le empujan valores a mano
 using System.Reactive.Threading.Tasks;   // ToTask: de un IObservable a una Task que se puede esperar
 using Musa.Demo.Datos;                   // ILectorCatalogo
 
@@ -56,5 +57,21 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena
         // Connect: recién ahora arranca el flujo compartido; al salir del using, se desconecta.
         using (ventas.Connect())
             Ui.Ok($"Total acumulado (Scan): {Ui.Dinero(await acumulado)}");
+
+        Ui.Paso("Buscador del catálogo: el cliente escribe rápido; buscamos solo cuando hace una pausa");
+        var teclas = new Subject<string>();
+
+        // Lo que teclea el cliente y cuánto espera después de cada tecla.
+        var escritura = new (string Texto, int PausaMs)[]
+        {
+            ("a", 80), ("ac", 80), ("acu", 80), ("acua", 450),
+        };
+        foreach (var (texto, pausa) in escritura)
+        {
+            Ui.Info($"tecla → «{texto}»");
+            teclas.OnNext(texto); // empujar un valor al flujo
+            await Task.Delay(pausa, ct);
+        }
+        teclas.OnCompleted();
     }
 }
