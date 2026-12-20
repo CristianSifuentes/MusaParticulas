@@ -7,4 +7,5 @@ public sealed class E04_Solid
 {
     public int Numero => 4;
     public string Titulo => "SOLID en Musa";
+    public string Idea => "Cinco reglas para que el código cambie en un solo lugar y sin miedo.";
 }
