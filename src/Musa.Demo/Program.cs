@@ -54,6 +54,9 @@ servicios.AddSingleton<ProgramaLealtad>(); // registrado, pero todavía sin susc
 
 // Escena 12 · ventas por subdivisión. El ORDEN importa: primero la pieza específica, al final la red de seguridad.
 servicios.AddSingleton<ILectorGeografia, GeografiaEnMemoria>();
+servicios.AddSingleton<IAgrupadorGeografico, AgruparPorSubdivision>();
+servicios.AddSingleton<IAgrupadorGeografico, AgruparPorPais>();
+servicios.AddSingleton<AnaliticaVentas>();
 
 // Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.
 servicios.AddSingleton<ICargoEnvio, EnvioBase>();
@@ -88,6 +91,7 @@ await using var proveedor = servicios.BuildServiceProvider(
 var bus = proveedor.GetRequiredService<IBusDeEventos>();
 bus.Suscribir<PedidoCreado>("Notificaciones", proveedor.GetRequiredService<Notificaciones>().AlCrearseUnPedido);
 bus.Suscribir<PedidoEnviado>("Inventario", proveedor.GetRequiredService<Inventario>().AlEnviarseUnPedido);
+bus.Suscribir<PedidoCreado>("Analítica", proveedor.GetRequiredService<AnaliticaVentas>().AlCrearseUnPedido);
 
 // Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
 // y en su lugar avisamos al token para que la escena en curso termine ordenada.
