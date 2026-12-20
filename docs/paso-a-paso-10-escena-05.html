@@ -1,0 +1,841 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la nutrición</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 10 · guía para teclear a mano</p>
+<h1>La<br>nutrición</h1><p class="sub">escena 5: inyección de dependencias y los tres lifetimes</p>
+<p class="lead">La rama <code>feature/09-escena-05-inyeccion</code> de <code>MusaEvolutivo</code> (1 commit, 2 archivos, 54 líneas) en <b>20 commits</b>: tres marcadores con un Id único, registrados como Singleton, Scoped y Transient, y una escena que los pide en dos «peticiones» para ver cuántas instancias crea el contenedor. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–2</td><td>La glucosa y tres azúcares</td><td><code>Operacion</code> y sus tres marcadores</td></tr><tr><td>3–5</td><td>Glucógeno, comida, bocado</td><td>Singleton, Scoped y Transient en <code>Program.cs</code></td></tr><tr><td>6–10</td><td>De la etiqueta al tejido</td><td>la escena se presenta y entra al menú</td></tr><tr><td>11–15</td><td>Dos comidas</td><td>los Id de cada lifetime en dos peticiones</td></tr><tr><td>16–20</td><td>La dieta de Musa</td><td>cómo vive cada pieza y la prueba del Scoped</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 5</b></td><td><b>los tres lifetimes</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 9</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/19-escena-05-inyeccion</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Esta parte usa el laboratorio más que las anteriores: en los pasos 3 a 5 compara cada lifetime apenas se registra (plantilla B, que pide <code>IServiceScopeFactory</code>),
+y en los 6 a 9 mira la escena antes de que sea una <code>IEscena</code>. Desde el paso 10 se corre <code>dotnet run -- --escena 5</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El análisis de sangre: qué llega a la célula y de dónde.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Cuántas instancias crea el contenedor de cada cosa.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><h3>Plantilla B</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Musa.Demo.Escenas;
+
+// IServiceScopeFactory se puede pedir siempre: el contenedor lo registra solo.
+public sealed class Laboratorio(IServiceScopeFactory fabrica) : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;El análisis de sangre: qué llega a la célula y de dónde.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Cuántas instancias crea el contenedor de cada cosa.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La glucosa</div><h2>Operacion, un marcador con un Id único</h2></div></div>
+<p class="analogia">La glucosa es la molécula que todas las células usan, y cada una es única. Operacion es un objeto con un Id que nace con él.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,7 @@</span><span class="add">+// Escenas/E05_Inyeccion.cs · escena 5: inyección de dependencias y los tres tiempos de vida.</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+// Marcadores para ver los tiempos de vida con un Id corto.</span><span class="add">+// Cada instancia nace con su propio Guid; [..8] toma los primeros 8 caracteres (un rango, C# 8).</span><span class="add">+public abstract class Operacion { public string Id { get; } = Guid.NewGuid().ToString()[..8]; }</span><span class="ctx">\ No newline at end of file</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li><code>Guid.NewGuid()</code> genera un identificador único; <code>[..8]</code> es un <b>rango</b> (C# 8): los primeros 8 caracteres.</li><li>El <code>Id</code> se asigna al construir (inicializador de propiedad): cada instancia tiene el suyo y nunca cambia.</li><li>Es <code>abstract</code>: no se crea directamente, solo sus hijas (paso 2).</li></ul><div class='ojo'><b>Ojo:</b> Sin laboratorio: una clase abstracta no se instancia.</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Operacion, un marcador con un Id único&quot;</b></pre><p class='commit'>Commit de referencia: a25ac7c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Tres azúcares</div><h2>tres marcadores, uno por lifetime</h2></div></div>
+<p class="analogia">Glucosa, fructosa y galactosa: la misma fórmula, tres formas. Tres marcadores idénticos que vivirán distinto.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -4,4 +4,8 @@ namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="ctx"> // Marcadores para ver los tiempos de vida con un Id corto.</span><span class="ctx"> // Cada instancia nace con su propio Guid; [..8] toma los primeros 8 caracteres (un rango, C# 8).</span><span class="del">-public abstract class Operacion { public string Id { get; } = Guid.NewGuid().ToString()[..8]; }</span><span class="ctx">\ No newline at end of file</span><span class="add">+public abstract class Operacion { public string Id { get; } = Guid.NewGuid().ToString()[..8]; }</span><span class="add">+// Clases sin cuerpo: «class X : Base;» (C# 12). Solo existen para registrarse con lifetimes distintos.</span><span class="add">+public sealed class OperacionSingleton : Operacion;</span><span class="add">+public sealed class OperacionScoped : Operacion;</span><span class="add">+public sealed class OperacionTransient : Operacion;</span><span class="ctx">\ No newline at end of file</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Operacion[] tres = [new OperacionSingleton(), new OperacionSingleton(), new OperacionTransient()];
+foreach (var o in tres) Ui.Info($&quot;{o.GetType().Name,-20} {o.Id}&quot;);
+Ui.Nota(&quot;Con new, cada objeto es nuevo: el lifetime lo decide el contenedor, no la clase.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   OperacionSingleton   f676970a
+   OperacionSingleton   2a633ba6
+   OperacionTransient   6814ea84
+   💡 Con new, cada objeto es nuevo: el lifetime lo decide el contenedor, no la clase.</pre></div><h3>Por qué así</h3><ul><li><code>public sealed class OperacionScoped : Operacion;</code>: una clase <b>sin cuerpo</b> (C# 12). No agrega nada; solo es un tipo distinto para registrarlo distinto.</li><li>El laboratorio crea dos <code>OperacionSingleton</code> con <code>new</code> y tienen Ids distintos: el nombre no hace a nada Singleton; lo hace el contenedor.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: tres marcadores, uno por lifetime&quot;</b></pre><p class='commit'>Commit de referencia: 01c0023. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">El glucógeno</div><h2>registrar OperacionSingleton</h2></div></div>
+<p class="analogia">El hígado guarda glucógeno para todo el cuerpo: una reserva, siempre la misma. Singleton: una instancia para toda la app.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -52,6 +52,9 @@ servicios.AddSingleton&lt;Inventario&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;Notificaciones&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin suscribir: lo conecta la escena 10</span><span class="ctx"> </span><span class="add">+// Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.</span><span class="add">+servicios.AddSingleton&lt;OperacionSingleton&gt;();</span><span class="add">+</span><span class="ctx"> // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la</span><span class="ctx"> // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).</span><span class="ctx"> //   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla B</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>for (var peticion = 1; peticion &lt;= 2; peticion++)
+{
+    using var scope = fabrica.CreateScope();
+    var x = scope.ServiceProvider.GetRequiredService&lt;OperacionSingleton&gt;();
+    var y = scope.ServiceProvider.GetRequiredService&lt;OperacionSingleton&gt;();
+    Ui.Info($&quot;Petición {peticion}: {x.Id} y {y.Id} → ¿la misma? {ReferenceEquals(x, y)}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Petición 1: bc303fd3 y bc303fd3 → ¿la misma? True
+   Petición 2: bc303fd3 y bc303fd3 → ¿la misma? True</pre></div><h3>Por qué así</h3><ul><li><code>AddSingleton</code>: la primera vez que alguien lo pide se crea, y desde ahí todos reciben <b>esa</b> instancia.</li><li>El laboratorio pide <code>IServiceScopeFactory</code>, que el contenedor registra solo, y crea dos scopes como si fueran dos peticiones.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar OperacionSingleton&quot;</b></pre><p class='commit'>Commit de referencia: b4b6dad. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">La comida del día</div><h2>registrar OperacionScoped</h2></div></div>
+<p class="analogia">Cada comida se reparte entre las células de ese momento. Scoped: una instancia por petición.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -54,6 +54,7 @@ servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin susc</span><span class="ctx"> </span><span class="ctx"> // Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.</span><span class="ctx"> servicios.AddSingleton&lt;OperacionSingleton&gt;();</span><span class="add">+servicios.AddScoped&lt;OperacionScoped&gt;();</span><span class="ctx"> </span><span class="ctx"> // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la</span><span class="ctx"> // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla B</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>for (var peticion = 1; peticion &lt;= 2; peticion++)
+{
+    using var scope = fabrica.CreateScope();
+    var x = scope.ServiceProvider.GetRequiredService&lt;OperacionScoped&gt;();
+    var y = scope.ServiceProvider.GetRequiredService&lt;OperacionScoped&gt;();
+    Ui.Info($&quot;Petición {peticion}: {x.Id} y {y.Id} → ¿la misma? {ReferenceEquals(x, y)}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Petición 1: 026c7ab3 y 026c7ab3 → ¿la misma? True
+   Petición 2: 2978ebb6 y 2978ebb6 → ¿la misma? True</pre></div><h3>Por qué así</h3><ul><li><code>AddScoped</code>: una instancia por <b>scope</b>. En ASP.NET Core cada petición HTTP es un scope; en Musa, cada escena.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar OperacionScoped&quot;</b></pre><p class='commit'>Commit de referencia: cc74158. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">El bocado</div><h2>registrar OperacionTransient</h2></div></div>
+<p class="analogia">Cada bocado es nuevo. Transient: una instancia nueva cada vez que alguien la pide.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -55,6 +55,7 @@ servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin susc</span><span class="ctx"> // Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.</span><span class="ctx"> servicios.AddSingleton&lt;OperacionSingleton&gt;();</span><span class="ctx"> servicios.AddScoped&lt;OperacionScoped&gt;();</span><span class="add">+servicios.AddTransient&lt;OperacionTransient&gt;();</span><span class="ctx"> </span><span class="ctx"> // Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la</span><span class="ctx"> // registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla B</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>for (var peticion = 1; peticion &lt;= 2; peticion++)
+{
+    using var scope = fabrica.CreateScope();
+    var x = scope.ServiceProvider.GetRequiredService&lt;OperacionTransient&gt;();
+    var y = scope.ServiceProvider.GetRequiredService&lt;OperacionTransient&gt;();
+    Ui.Info($&quot;Petición {peticion}: {x.Id} y {y.Id} → ¿la misma? {ReferenceEquals(x, y)}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Petición 1: abedd838 y d27297d8 → ¿la misma? False
+   Petición 2: bb905c30 y 788cad05 → ¿la misma? False</pre></div><h3>Por qué así</h3><ul><li><code>AddTransient</code>: siempre nueva. Es el más seguro (nada se comparte) y el más caro si construir cuesta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: registrar OperacionTransient&quot;</b></pre><p class='commit'>Commit de referencia: 6780457. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">La etiqueta nutricional</div><h2>E05_Inyeccion nace con su número</h2></div></div>
+<p class="analogia">Todo alimento lleva su etiqueta. La escena 5 empieza por su número, en el mismo archivo que los marcadores.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -8,4 +8,9 @@ public abstract class Operacion { public string Id { get; } = Guid.NewGuid().ToS</span><span class="ctx"> // Clases sin cuerpo: «class X : Base;» (C# 12). Solo existen para registrarse con lifetimes distintos.</span><span class="ctx"> public sealed class OperacionSingleton : Operacion;</span><span class="ctx"> public sealed class OperacionScoped : Operacion;</span><span class="del">-public sealed class OperacionTransient : Operacion;</span><span class="ctx">\ No newline at end of file</span><span class="add">+public sealed class OperacionTransient : Operacion;</span><span class="add">+</span><span class="add">+public sealed class E05_Inyeccion</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 5;</span><span class="add">+}</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E05_Inyeccion();
+Ui.Info($&quot;Escena número {escena.Numero}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Escena número 5</pre></div><h3>Por qué así</h3><ul><li>Dos clases en un archivo: los marcadores y la escena. Se aceptan porque los marcadores solo existen para esta escena.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E05_Inyeccion nace con su número&quot;</b></pre><p class='commit'>Commit de referencia: 65cdb28. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El nombre de la dieta</div><h2>E05_Inyeccion sabe su título</h2></div></div>
+<p class="analogia">Inyección de dependencias y lifetimes.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -13,4 +13,5 @@ public sealed class OperacionTransient : Operacion;</span><span class="ctx"> public sealed class E05_Inyeccion</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 5;</span><span class="add">+    public string Titulo =&gt; &quot;Inyección de dependencias y lifetimes&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E05_Inyeccion();
+Ui.Info($&quot;{escena.Numero}. {escena.Titulo}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   5. Inyección de dependencias y lifetimes</pre></div><h3>Por qué así</h3><ul><li>DI y lifetimes: lo que <code>Program</code> viene haciendo desde la parte 1, ahora a la vista.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E05_Inyeccion sabe su título&quot;</b></pre><p class='commit'>Commit de referencia: b7ed4e4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">La idea y la imagen</div><h2>E05_Inyeccion dice su idea y su analogía</h2></div></div>
+<p class="analogia">La célula no fabrica su glucosa: la recibe por la sangre. Las clases no crean sus dependencias: las reciben.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -14,4 +14,6 @@ public sealed class E05_Inyeccion</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 5;</span><span class="ctx">     public string Titulo =&gt; &quot;Inyección de dependencias y lifetimes&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E05_Inyeccion();
+Ui.Concepto(escena.Idea, escena.Analogia);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  Idea:     Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.
+  Analogía: El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.</pre></div><h3>Por qué así</h3><ul><li><b>Inyección de dependencias</b>: una clase declara lo que necesita en su constructor y otro (el contenedor) se lo entrega. Nadie hace <code>new</code> de sus dependencias.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E05_Inyeccion dice su idea y su analogía&quot;</b></pre><p class='commit'>Commit de referencia: 4d2e67b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La pregunta del nutriólogo</div><h2>E05_Inyeccion trae su pregunta de entrevista</h2></div></div>
+<p class="analogia">¿Qué pasa si una reserva de por vida guarda la comida de un día? Se pudre: la dependencia cautiva.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -16,4 +16,8 @@ public sealed class E05_Inyeccion</span><span class="ctx">     public string Titulo =&gt; &quot;Inyección de dependencias y lifetimes&quot;;</span><span class="ctx">     public string Idea =&gt; &quot;Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.&quot;;</span><span class="ctx">     public string Analogia =&gt; &quot;El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Qué pasa si un Singleton recibe un servicio Scoped?&quot;,</span><span class="add">+        &quot;Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext &quot;</span><span class="add">+        + &quot;compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.&quot;);</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var escena = new E05_Inyeccion();
+var (pregunta, respuesta) = escena.Entrevista;
+Ui.Entrevista(pregunta, respuesta);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+  🎤 Entrevista: ¿Qué pasa si un Singleton recibe un servicio Scoped?
+     Responde:  Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.</pre></div><h3>Por qué así</h3><ul><li>La <b>dependencia cautiva</b> la viste en la parte 5 (experimento 1): <code>ValidateScopes</code> la detecta al arrancar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E05_Inyeccion trae su pregunta de entrevista&quot;</b></pre><p class='commit'>Commit de referencia: f686ed9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La célula en el tejido</div><h2>E05_Inyeccion es una IEscena y aparece en el menú</h2></div></div>
+<p class="analogia">Con «: IEscena», la escena 5 entra al menú.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -10,7 +10,7 @@ public sealed class OperacionSingleton : Operacion;</span><span class="ctx"> public sealed class OperacionScoped : Operacion;</span><span class="ctx"> public sealed class OperacionTransient : Operacion;</span><span class="ctx"> </span><span class="del">-public sealed class E05_Inyeccion</span><span class="add">+public sealed class E05_Inyeccion : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 5;</span><span class="ctx">     public string Titulo =&gt; &quot;Inyección de dependencias y lifetimes&quot;;</span><span class="hunk">@@ -20,4 +20,6 @@ public sealed class E05_Inyeccion</span><span class="ctx">         &quot;¿Qué pasa si un Singleton recibe un servicio Scoped?&quot;,</span><span class="ctx">         &quot;Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext &quot;</span><span class="ctx">         + &quot;compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 5</b>
+══ 5. Inyección de dependencias y lifetimes ══════════════════════════
+  Idea:     Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.
+  Analogía: El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.
+
+  🎤 Entrevista: ¿Qué pasa si un Singleton recibe un servicio Scoped?
+     Responde:  Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.</pre></div><h3>Por qué así</h3><ul><li>Desde aquí: <code>dotnet run -- --escena 5</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E05_Inyeccion es una IEscena y aparece en el menú&quot;</b></pre><p class='commit'>Commit de referencia: 4d0f820. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Dos comidas</div><h2>la escena anuncia dos peticiones</h2></div></div>
+<p class="analogia">Para comparar se observan dos comidas seguidas. La escena anuncia dos scopes.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -21,5 +21,10 @@ public sealed class E05_Inyeccion : IEscena</span><span class="ctx">         &quot;Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext &quot;</span><span class="ctx">         + &quot;compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+    // Nada que esperar en toda la escena: no es async y termina con Task.CompletedTask.</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 5</b>
+══ 5. Inyección de dependencias y lifetimes ══════════════════════════
+  Idea:     Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.
+  Analogía: El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.
+
+▸ Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces
+
+  🎤 Entrevista: ¿Qué pasa si un Singleton recibe un servicio Scoped?
+     Responde:  Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.</pre></div><h3>Por qué así</h3><ul><li>Esta escena nunca espera nada: <code>EjecutarAsync</code> no es <code>async</code> y devuelve <code>Task.CompletedTask</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena anuncia dos peticiones&quot;</b></pre><p class='commit'>Commit de referencia: e88d1cb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">El glucógeno de siempre</div><h2>la escena compara el Singleton en dos peticiones</h2></div></div>
+<p class="analogia">En cada comida, la misma reserva. Dos scopes y, en cada uno, dos pedidos del Singleton.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 16 +++++++++++++++-
+ 1 file changed, 15 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -1,4 +1,5 @@</span><span class="ctx"> // Escenas/E05_Inyeccion.cs · escena 5: inyección de dependencias y los tres tiempos de vida.</span><span class="add">+using Microsoft.Extensions.DependencyInjection; // IServiceScopeFactory, CreateScope, GetRequiredService</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="hunk">@@ -10,7 +11,8 @@ public sealed class OperacionSingleton : Operacion;</span><span class="ctx"> public sealed class OperacionScoped : Operacion;</span><span class="ctx"> public sealed class OperacionTransient : Operacion;</span><span class="ctx"> </span><span class="del">-public sealed class E05_Inyeccion : IEscena</span><span class="add">+// IServiceScopeFactory: la fábrica de scopes. La escena crea sus propias «peticiones» para compararlas.</span><span class="add">+public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 5;</span><span class="ctx">     public string Titulo =&gt; &quot;Inyección de dependencias y lifetimes&quot;;</span><span class="hunk">@@ -25,6 +27,18 @@ public sealed class E05_Inyeccion : IEscena</span><span class="ctx">     public Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso(&quot;Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces&quot;);</span><span class="add">+        for (var peticion = 1; peticion &lt;= 2; peticion++)</span><span class="add">+        {</span><span class="add">+            // using var: el scope se libera al final de cada vuelta (y con él, sus servicios Scoped).</span><span class="add">+            using var scope = fabricaDeScopes.CreateScope();</span><span class="add">+            var sp = scope.ServiceProvider;</span><span class="add">+            Ui.Info($&quot;Petición {peticion}:  Singleton {Ids&lt;OperacionSingleton&gt;(sp)}&quot;);</span><span class="add">+        }</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // Pide el mismo servicio DOS veces al mismo proveedor y muestra los dos Id, «a/b».</span><span class="add">+    // where T : Operacion → T puede ser cualquier marcador (y solo un marcador).</span><span class="add">+    private static string Ids&lt;T&gt;(IServiceProvider sp) where T : Operacion =&gt;</span><span class="add">+        $&quot;{sp.GetRequiredService&lt;T&gt;().Id}/{sp.GetRequiredService&lt;T&gt;().Id}&quot;;</span><span class="ctx"> }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 5</b>
+══ 5. Inyección de dependencias y lifetimes ══════════════════════════
+  Idea:     Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.
+  Analogía: El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.
+
+▸ Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces
+   Petición 1:  Singleton 4f1657fc/4f1657fc
+   Petición 2:  Singleton 4f1657fc/4f1657fc
+
+  🎤 Entrevista: ¿Qué pasa si un Singleton recibe un servicio Scoped?
+     Responde:  Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.</pre></div><h3>Por qué así</h3><ul><li><code>fabricaDeScopes.CreateScope()</code> crea una «petición»; <code>using var</code> la cierra al final de cada vuelta del <code>for</code>.</li><li><code>Ids&lt;T&gt;</code> es un método <b>genérico con restricción</b> (<code>where T : Operacion</code>): pide dos veces el mismo tipo y muestra los dos Id.</li><li>Los Id son aleatorios: tu salida tendrá otros, pero el patrón (iguales o distintos) es el mismo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena compara el Singleton en dos peticiones&quot;</b></pre><p class='commit'>Commit de referencia: c6c0a27. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Lo de cada comida</div><h2>la escena compara el Scoped</h2></div></div>
+<p class="analogia">Lo que se sirve en una comida se comparte en esa comida. Scoped: igual dentro, distinto entre peticiones.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -32,7 +32,7 @@ public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscen</span><span class="ctx">             // using var: el scope se libera al final de cada vuelta (y con él, sus servicios Scoped).</span><span class="ctx">             using var scope = fabricaDeScopes.CreateScope();</span><span class="ctx">             var sp = scope.ServiceProvider;</span><span class="del">-            Ui.Info($&quot;Petición {peticion}:  Singleton {Ids&lt;OperacionSingleton&gt;(sp)}&quot;);</span><span class="add">+            Ui.Info($&quot;Petición {peticion}:  Singleton {Ids&lt;OperacionSingleton&gt;(sp)}   Scoped {Ids&lt;OperacionScoped&gt;(sp)}&quot;);</span><span class="ctx">         }</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 5</b>
+══ 5. Inyección de dependencias y lifetimes ══════════════════════════
+  Idea:     Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.
+  Analogía: El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.
+
+▸ Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces
+   Petición 1:  Singleton 8acf92d4/8acf92d4   Scoped ac5dae41/ac5dae41
+   Petición 2:  Singleton 8acf92d4/8acf92d4   Scoped 8a532db5/8a532db5
+
+  🎤 Entrevista: ¿Qué pasa si un Singleton recibe un servicio Scoped?
+     Responde:  Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.</pre></div><h3>Por qué así</h3><ul><li>Mira las dos columnas: Singleton repite en las dos filas; Scoped solo dentro de cada fila.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena compara el Scoped&quot;</b></pre><p class='commit'>Commit de referencia: ba6431b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Cada bocado</div><h2>la escena compara el Transient</h2></div></div>
+<p class="analogia">Cada bocado es distinto. Transient: dos Ids distintos incluso dentro de la misma petición.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -32,7 +32,7 @@ public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscen</span><span class="ctx">             // using var: el scope se libera al final de cada vuelta (y con él, sus servicios Scoped).</span><span class="ctx">             using var scope = fabricaDeScopes.CreateScope();</span><span class="ctx">             var sp = scope.ServiceProvider;</span><span class="del">-            Ui.Info($&quot;Petición {peticion}:  Singleton {Ids&lt;OperacionSingleton&gt;(sp)}   Scoped {Ids&lt;OperacionScoped&gt;(sp)}&quot;);</span><span class="add">+            Ui.Info($&quot;Petición {peticion}:  Singleton {Ids&lt;OperacionSingleton&gt;(sp)}   Scoped {Ids&lt;OperacionScoped&gt;(sp)}   Transient {Ids&lt;OperacionTransient&gt;(sp)}&quot;);</span><span class="ctx">         }</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 5</b>
+══ 5. Inyección de dependencias y lifetimes ══════════════════════════
+  Idea:     Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.
+  Analogía: El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.
+
+▸ Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces
+   Petición 1:  Singleton 9fc3fe9a/9fc3fe9a   Scoped f2445ab4/f2445ab4   Transient 01425dce/958148be
+   Petición 2:  Singleton 9fc3fe9a/9fc3fe9a   Scoped a4d12d8a/a4d12d8a   Transient 61578cd1/1c3aff8f
+
+  🎤 Entrevista: ¿Qué pasa si un Singleton recibe un servicio Scoped?
+     Responde:  Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.</pre></div><h3>Por qué así</h3><ul><li>Con las tres columnas, la tabla dice todo lo que hay que saber de lifetimes.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena compara el Transient&quot;</b></pre><p class='commit'>Commit de referencia: e556890. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La regla</div><h2>la escena resume los tres lifetimes</h2></div></div>
+<p class="analogia">La regla de la dieta, en una línea.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -34,6 +34,7 @@ public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscen</span><span class="ctx">             var sp = scope.ServiceProvider;</span><span class="ctx">             Ui.Info($&quot;Petición {peticion}:  Singleton {Ids&lt;OperacionSingleton&gt;(sp)}   Scoped {Ids&lt;OperacionScoped&gt;(sp)}   Transient {Ids&lt;OperacionTransient&gt;(sp)}&quot;);</span><span class="ctx">         }</span><span class="add">+        Ui.Nota(&quot;Singleton: mismo Id siempre · Scoped: igual dentro de la petición · Transient: nuevo cada vez.&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 5</b>
+══ 5. Inyección de dependencias y lifetimes ══════════════════════════
+  Idea:     Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.
+  Analogía: El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.
+
+▸ Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces
+   Petición 1:  Singleton 1dfe0832/1dfe0832   Scoped 4464cb48/4464cb48   Transient f2ec0ded/eb798e5d
+   Petición 2:  Singleton 1dfe0832/1dfe0832   Scoped 4ce06f21/4ce06f21   Transient 5bbb44b4/a3075b89
+   💡 Singleton: mismo Id siempre · Scoped: igual dentro de la petición · Transient: nuevo cada vez.
+
+  🎤 Entrevista: ¿Qué pasa si un Singleton recibe un servicio Scoped?
+     Responde:  Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.</pre></div><h3>Por qué así</h3><ul><li>Para entrevista: Singleton = una para la app; Scoped = una por petición; Transient = una por pedido.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena resume los tres lifetimes&quot;</b></pre><p class='commit'>Commit de referencia: 19f645c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La dieta de Musa</div><h2>la escena anuncia los registros de Musa</h2></div></div>
+<p class="analogia">Ahora la dieta real: cómo vive cada pieza de Musa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -35,6 +35,8 @@ public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscen</span><span class="ctx">             Ui.Info($&quot;Petición {peticion}:  Singleton {Ids&lt;OperacionSingleton&gt;(sp)}   Scoped {Ids&lt;OperacionScoped&gt;(sp)}   Transient {Ids&lt;OperacionTransient&gt;(sp)}&quot;);</span><span class="ctx">         }</span><span class="ctx">         Ui.Nota(&quot;Singleton: mismo Id siempre · Scoped: igual dentro de la petición · Transient: nuevo cada vez.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Cómo están registrados los servicios de Musa (ver Program.cs)&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 5</b>
+══ 5. Inyección de dependencias y lifetimes ══════════════════════════
+  Idea:     Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.
+  Analogía: El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.
+
+▸ Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces
+   Petición 1:  Singleton fea125c5/fea125c5   Scoped 9a44a13b/9a44a13b   Transient 19bdcb7c/6aec5ac2
+   Petición 2:  Singleton fea125c5/fea125c5   Scoped 772cd091/772cd091   Transient 74024c2b/15563081
+   💡 Singleton: mismo Id siempre · Scoped: igual dentro de la petición · Transient: nuevo cada vez.
+
+▸ Cómo están registrados los servicios de Musa (ver Program.cs)
+
+  🎤 Entrevista: ¿Qué pasa si un Singleton recibe un servicio Scoped?
+     Responde:  Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.</pre></div><h3>Por qué así</h3><ul><li>La escena <b>cuenta</b> los registros; están en <code>Program.cs</code> desde las partes 3 a 5.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena anuncia los registros de Musa&quot;</b></pre><p class='commit'>Commit de referencia: 9702b90. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Lo que se guarda para siempre</div><h2>la escena lista los Singletons de Musa</h2></div></div>
+<p class="analogia">Las reservas: catálogo, repositorio, bus, receptores y reglas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -37,6 +37,7 @@ public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscen</span><span class="ctx">         Ui.Nota(&quot;Singleton: mismo Id siempre · Scoped: igual dentro de la petición · Transient: nuevo cada vez.&quot;);</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Cómo están registrados los servicios de Musa (ver Program.cs)&quot;);</span><span class="add">+        Ui.Info(&quot;Singleton  ILectorCatalogo, IRepositorioPedidos, IBusDeEventos, Inventario, reglas, cargos&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 5</b>
+══ 5. Inyección de dependencias y lifetimes ══════════════════════════
+  Idea:     Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.
+  Analogía: El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.
+
+▸ Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces
+   Petición 1:  Singleton a2c2a08e/a2c2a08e   Scoped c429c365/c429c365   Transient 950acd19/4be80fff
+   Petición 2:  Singleton a2c2a08e/a2c2a08e   Scoped 47b14ad2/47b14ad2   Transient 57314a55/00c4e299
+   💡 Singleton: mismo Id siempre · Scoped: igual dentro de la petición · Transient: nuevo cada vez.
+
+▸ Cómo están registrados los servicios de Musa (ver Program.cs)
+   Singleton  ILectorCatalogo, IRepositorioPedidos, IBusDeEventos, Inventario, reglas, cargos
+
+  🎤 Entrevista: ¿Qué pasa si un Singleton recibe un servicio Scoped?
+     Responde:  Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.</pre></div><h3>Por qué así</h3><ul><li>Son Singleton porque guardan estado que debe durar (pedidos, stock) o porque no tienen estado y compartirlos es gratis (reglas).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena lista los Singletons de Musa&quot;</b></pre><p class='commit'>Commit de referencia: 3ea3dea. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Lo de cada petición</div><h2>la escena explica el Scoped de Musa</h2></div></div>
+<p class="analogia">La comida del día: ServicioPedidos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -38,6 +38,7 @@ public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscen</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Cómo están registrados los servicios de Musa (ver Program.cs)&quot;);</span><span class="ctx">         Ui.Info(&quot;Singleton  ILectorCatalogo, IRepositorioPedidos, IBusDeEventos, Inventario, reglas, cargos&quot;);</span><span class="add">+        Ui.Info(&quot;Scoped     ServicioPedidos     (una unidad de trabajo por petición)&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 5</b>
+══ 5. Inyección de dependencias y lifetimes ══════════════════════════
+  Idea:     Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.
+  Analogía: El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.
+
+▸ Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces
+   Petición 1:  Singleton 6369778c/6369778c   Scoped 79354872/79354872   Transient bd020d5a/95670ba6
+   Petición 2:  Singleton 6369778c/6369778c   Scoped 3eb6d849/3eb6d849   Transient aa002249/60fbf5dd
+   💡 Singleton: mismo Id siempre · Scoped: igual dentro de la petición · Transient: nuevo cada vez.
+
+▸ Cómo están registrados los servicios de Musa (ver Program.cs)
+   Singleton  ILectorCatalogo, IRepositorioPedidos, IBusDeEventos, Inventario, reglas, cargos
+   Scoped     ServicioPedidos     (una unidad de trabajo por petición)
+
+  🎤 Entrevista: ¿Qué pasa si un Singleton recibe un servicio Scoped?
+     Responde:  Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.</pre></div><h3>Por qué así</h3><ul><li>Scoped es el lifetime natural de un caso de uso: en una API, un <code>DbContext</code> también lo es.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena explica el Scoped de Musa&quot;</b></pre><p class='commit'>Commit de referencia: 2e50fe7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Lo que se usa y se tira</div><h2>la escena explica el Transient de Musa</h2></div></div>
+<p class="analogia">El bocado: la calculadora.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -39,6 +39,7 @@ public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscen</span><span class="ctx">         Ui.Paso(&quot;Cómo están registrados los servicios de Musa (ver Program.cs)&quot;);</span><span class="ctx">         Ui.Info(&quot;Singleton  ILectorCatalogo, IRepositorioPedidos, IBusDeEventos, Inventario, reglas, cargos&quot;);</span><span class="ctx">         Ui.Info(&quot;Scoped     ServicioPedidos     (una unidad de trabajo por petición)&quot;);</span><span class="add">+        Ui.Info(&quot;Transient  CalculadoraDescuentos (ligera, sin estado)&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 5</b>
+══ 5. Inyección de dependencias y lifetimes ══════════════════════════
+  Idea:     Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.
+  Analogía: El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.
+
+▸ Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces
+   Petición 1:  Singleton 030e806c/030e806c   Scoped 252e1716/252e1716   Transient 64e4ed04/5c218502
+   Petición 2:  Singleton 030e806c/030e806c   Scoped a044b7ce/a044b7ce   Transient 7551fc17/58c51f79
+   💡 Singleton: mismo Id siempre · Scoped: igual dentro de la petición · Transient: nuevo cada vez.
+
+▸ Cómo están registrados los servicios de Musa (ver Program.cs)
+   Singleton  ILectorCatalogo, IRepositorioPedidos, IBusDeEventos, Inventario, reglas, cargos
+   Scoped     ServicioPedidos     (una unidad de trabajo por petición)
+   Transient  CalculadoraDescuentos (ligera, sin estado)
+
+  🎤 Entrevista: ¿Qué pasa si un Singleton recibe un servicio Scoped?
+     Responde:  Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.</pre></div><h3>Por qué así</h3><ul><li>Transient para lo barato y sin estado: crear una nueva cada vez no cuesta y evita compartir por accidente.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena explica el Transient de Musa&quot;</b></pre><p class='commit'>Commit de referencia: a2e5550. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La prueba</div><h2>la escena prueba que ServicioPedidos es uno por scope</h2></div></div>
+<p class="analogia">Una prueba de laboratorio confirma la dieta: dentro de una petición, ServicioPedidos es el mismo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E05_Inyeccion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E05_Inyeccion.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -1,5 +1,6 @@</span><span class="ctx"> // Escenas/E05_Inyeccion.cs · escena 5: inyección de dependencias y los tres tiempos de vida.</span><span class="ctx"> using Microsoft.Extensions.DependencyInjection; // IServiceScopeFactory, CreateScope, GetRequiredService</span><span class="add">+using Musa.Demo.Aplicacion;                     // ServicioPedidos</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="hunk">@@ -40,6 +41,14 @@ public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscen</span><span class="ctx">         Ui.Info(&quot;Singleton  ILectorCatalogo, IRepositorioPedidos, IBusDeEventos, Inventario, reglas, cargos&quot;);</span><span class="ctx">         Ui.Info(&quot;Scoped     ServicioPedidos     (una unidad de trabajo por petición)&quot;);</span><span class="ctx">         Ui.Info(&quot;Transient  CalculadoraDescuentos (ligera, sin estado)&quot;);</span><span class="add">+</span><span class="add">+        // Un bloque using con llaves: el scope vive solo entre { y }.</span><span class="add">+        using (var scope = fabricaDeScopes.CreateScope())</span><span class="add">+        {</span><span class="add">+            var a = scope.ServiceProvider.GetRequiredService&lt;ServicioPedidos&gt;();</span><span class="add">+            var b = scope.ServiceProvider.GetRequiredService&lt;ServicioPedidos&gt;();</span><span class="add">+            Ui.Ok($&quot;ServicioPedidos dentro del mismo scope: ¿misma instancia? {ReferenceEquals(a, b)}&quot;);</span><span class="add">+        }</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span></pre>
+<div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 5</b>
+══ 5. Inyección de dependencias y lifetimes ══════════════════════════
+  Idea:     Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.
+  Analogía: El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.
+
+▸ Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces
+   Petición 1:  Singleton 3902de3f/3902de3f   Scoped 45623298/45623298   Transient 018a3078/48c70f9f
+   Petición 2:  Singleton 3902de3f/3902de3f   Scoped 1624493b/1624493b   Transient 182d7ba6/2b9396f4
+   💡 Singleton: mismo Id siempre · Scoped: igual dentro de la petición · Transient: nuevo cada vez.
+
+▸ Cómo están registrados los servicios de Musa (ver Program.cs)
+   Singleton  ILectorCatalogo, IRepositorioPedidos, IBusDeEventos, Inventario, reglas, cargos
+   Scoped     ServicioPedidos     (una unidad de trabajo por petición)
+   Transient  CalculadoraDescuentos (ligera, sin estado)
+   ✓ ServicioPedidos dentro del mismo scope: ¿misma instancia? True
+
+  🎤 Entrevista: ¿Qué pasa si un Singleton recibe un servicio Scoped?
+     Responde:  Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.</pre></div><h3>Por qué así</h3><ul><li><code>using (…) { … }</code> con llaves: el scope vive solo dentro del bloque. Es la forma vieja de <code>using var</code>, útil cuando el bloque es corto.</li><li>Con este paso la rama queda igual a <code>feature/09-escena-05-inyeccion</code> (sin contar comentarios).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena prueba que ServicioPedidos es uno por scope&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/19-escena-05-inyeccion</b></pre><p class='commit'>Commit de referencia: 4a9ecef. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Pedir un Scoped desde un Singleton</h3><pre class='diff'><span class='add'>public sealed class Cautivo(OperacionScoped scoped) { … }   // y en Program.cs:
+servicios.AddSingleton&lt;Cautivo&gt;();</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 5</b>
+Cannot consume scoped service &#x27;Musa.Demo.Escenas.OperacionScoped&#x27; from singleton &#x27;Musa.Demo.Escenas.Cautivo&#x27;</pre><p>La pregunta de entrevista de la escena, comprobada: <code>ValidateScopes</code> no deja arrancar una app con una dependencia cautiva.</p></div><div class='evita'><h3>Experimento 2 · Pedir algo sin registrar</h3><pre class='diff'><span class='add'>// en Program.cs, borra:
+servicios.AddTransient&lt;OperacionTransient&gt;();</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 5</b>
+Unhandled exception. System.InvalidOperationException: No service for type &#x27;Musa.Demo.Escenas.OperacionTransient&#x27; has been registered.</pre><p>Esta vez <code>ValidateOnBuild</code> no lo ve: la escena pide <code>OperacionTransient</code> en tiempo de ejecución (<code>GetRequiredService</code>), no en un constructor. El error aparece al correr. Pedir servicios a mano (service locator) esquiva la validación: úsalo solo en la raíz de composición o en una escena que enseña lifetimes.</p></div><h3>Los tres lifetimes</h3><table><tr><th>Lifetime</th><th>Dentro de una petición</th><th>Entre peticiones</th></tr>
+<tr><td>Singleton</td><td>el mismo</td><td>el mismo</td></tr><tr><td>Scoped</td><td>el mismo</td><td>distinto</td></tr><tr><td>Transient</td><td>distinto</td><td>distinto</td></tr></table></section><section class='sec'><h2>La escena 5: los tres lifetimes</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/09-escena-05-inyeccion</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Escenas/E05_Inyeccion.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E05_Inyeccion.cs · escena 5: inyección de dependencias y los tres tiempos de vida.
+using Microsoft.Extensions.DependencyInjection; // IServiceScopeFactory, CreateScope, GetRequiredService
+using Musa.Demo.Aplicacion;                     // ServicioPedidos
+
+namespace Musa.Demo.Escenas;
+
+// Marcadores para ver los tiempos de vida con un Id corto.
+// Cada instancia nace con su propio Guid; [..8] toma los primeros 8 caracteres (un rango, C# 8).
+public abstract class Operacion { public string Id { get; } = Guid.NewGuid().ToString()[..8]; }
+// Clases sin cuerpo: «class X : Base;» (C# 12). Solo existen para registrarse con lifetimes distintos.
+public sealed class OperacionSingleton : Operacion;
+public sealed class OperacionScoped : Operacion;
+public sealed class OperacionTransient : Operacion;
+
+// IServiceScopeFactory: la fábrica de scopes. La escena crea sus propias «peticiones» para compararlas.
+public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscena
+{
+    public int Numero =&gt; 5;
+    public string Titulo =&gt; &quot;Inyección de dependencias y lifetimes&quot;;
+    public string Idea =&gt; &quot;Las clases piden lo que necesitan en el constructor; el contenedor decide qué y cuántas veces crear.&quot;;
+    public string Analogia =&gt; &quot;El torrente sanguíneo reparte nutrientes: la célula no fabrica su glucosa, la recibe.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Qué pasa si un Singleton recibe un servicio Scoped?&quot;,
+        &quot;Es una &#x27;dependencia cautiva&#x27;: el Scoped queda vivo para siempre dentro del Singleton (p. ej. un DbContext &quot;
+        + &quot;compartido entre peticiones). Con ValidateScopes el contenedor lo detecta y lanza excepción.&quot;);
+
+    // Nada que esperar en toda la escena: no es async y termina con Task.CompletedTask.
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces&quot;);
+        for (var peticion = 1; peticion &lt;= 2; peticion++)
+        {
+            // using var: el scope se libera al final de cada vuelta (y con él, sus servicios Scoped).
+            using var scope = fabricaDeScopes.CreateScope();
+            var sp = scope.ServiceProvider;
+            Ui.Info($&quot;Petición {peticion}:  Singleton {Ids&lt;OperacionSingleton&gt;(sp)}   Scoped {Ids&lt;OperacionScoped&gt;(sp)}   Transient {Ids&lt;OperacionTransient&gt;(sp)}&quot;);
+        }
+        Ui.Nota(&quot;Singleton: mismo Id siempre · Scoped: igual dentro de la petición · Transient: nuevo cada vez.&quot;);
+
+        Ui.Paso(&quot;Cómo están registrados los servicios de Musa (ver Program.cs)&quot;);
+        Ui.Info(&quot;Singleton  ILectorCatalogo, IRepositorioPedidos, IBusDeEventos, Inventario, reglas, cargos&quot;);
+        Ui.Info(&quot;Scoped     ServicioPedidos     (una unidad de trabajo por petición)&quot;);
+        Ui.Info(&quot;Transient  CalculadoraDescuentos (ligera, sin estado)&quot;);
+
+        // Un bloque using con llaves: el scope vive solo entre { y }.
+        using (var scope = fabricaDeScopes.CreateScope())
+        {
+            var a = scope.ServiceProvider.GetRequiredService&lt;ServicioPedidos&gt;();
+            var b = scope.ServiceProvider.GetRequiredService&lt;ServicioPedidos&gt;();
+            Ui.Ok($&quot;ServicioPedidos dentro del mismo scope: ¿misma instancia? {ReferenceEquals(a, b)}&quot;);
+        }
+        return Task.CompletedTask;
+    }
+
+    // Pide el mismo servicio DOS veces al mismo proveedor y muestra los dos Id, «a/b».
+    // where T : Operacion → T puede ser cualquier marcador (y solo un marcador).
+    private static string Ids&lt;T&gt;(IServiceProvider sp) where T : Operacion =&gt;
+        $&quot;{sp.GetRequiredService&lt;T&gt;().Id}/{sp.GetRequiredService&lt;T&gt;().Id}&quot;;
+}
+</span></pre><h3>src/Musa.Demo/Program.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>﻿// Program.cs · el punto de entrada, escrito con &quot;top-level statements&quot;:
+// no hay &quot;class Program&quot; ni &quot;static void Main&quot;; el compilador los genera por ti
+// y ejecuta estas líneas de arriba a abajo.
+// Además es la RAÍZ DE COMPOSICIÓN: el único lugar del proyecto que conoce clases concretas.
+using System.Text;                              // Encoding
+using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
+using Musa.Demo;                                // Ui
+using Musa.Demo.Aplicacion;                     // ServicioPedidos
+using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
+using Musa.Demo.Dominio;                        // Notificador y sus canales
+using Musa.Demo.Escenas;                        // IEscena
+using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores
+
+// Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.
+Console.OutputEncoding = Encoding.UTF8;
+
+// ── 1. Registrar ─────────────────────────────────────────────────────────────────────
+var servicios = new ServiceCollection();
+
+// Los PUERTOS se registran con su adaptador. MUSA_CONN elige cuál: sin ella, memoria; con ella, SQL Server.
+// Es el ÚNICO if del proyecto que sabe que existen dos catálogos: nadie más se entera.
+// Singleton: uno solo para toda la app. La fábrica _ =&gt; new …() deja claro qué constructor se usa.
+var conexion = Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;);
+if (string.IsNullOrWhiteSpace(conexion))
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());
+else
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoSqlServer(conexion));
+
+// Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).
+servicios.AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;();
+// Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.
+servicios.AddSingleton&lt;IBusDeEventos, BusEnMemoria&gt;();
+// El reloj del sistema, registrado como cualquier dependencia: en las pruebas se cambia por uno fijo.
+// AddSingleton(instancia): se registra un objeto ya creado, no un tipo.
+servicios.AddSingleton(TimeProvider.System);
+
+// Una regla por tipo de cliente. La calculadora recibe IEnumerable&lt;IReglaDescuento&gt;: todas las registradas.
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoRegular&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoPremium&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoCorporativo&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoVip&gt;();      // abierto/cerrado: VIP = una línea más
+// Transient: barata de crear y sin estado propio que compartir; una nueva cada vez que se pide.
+servicios.AddTransient&lt;CalculadoraDescuentos&gt;();
+// Scoped: uno por escena (una «petición»). Si mañana guarda algo por petición, no se mezcla entre escenas.
+servicios.AddScoped&lt;ServicioPedidos&gt;();
+
+// Dos registros para el MISMO tipo: quien pida IEnumerable&lt;Notificador&gt; recibe los dos (en este orden).
+servicios.AddSingleton&lt;Notificador, NotificadorEmail&gt;();
+servicios.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();
+// Los órganos: clases concretas, sin interfaz. Nadie las reemplaza; solo se conectan al bus (abajo).
+servicios.AddSingleton&lt;Inventario&gt;();
+servicios.AddSingleton&lt;Notificaciones&gt;();
+servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin suscribir: lo conecta la escena 10
+
+// Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.
+servicios.AddSingleton&lt;OperacionSingleton&gt;();
+servicios.AddScoped&lt;OperacionScoped&gt;();
+servicios.AddTransient&lt;OperacionTransient&gt;();
+
+// Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
+// registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
+//   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»
+//   typeof(IEscena).IsAssignableFrom(t)        → «t se puede usar donde se pide un IEscena»
+foreach (var escena in typeof(IEscena).Assembly.GetTypes()
+             .Where(t =&gt; t is { IsClass: true, IsAbstract: false } &amp;&amp; typeof(IEscena).IsAssignableFrom(t)))
+    servicios.AddTransient(typeof(IEscena), escena); // Transient: una instancia nueva cada vez que se pide
+
+// ── 2. Construir ─────────────────────────────────────────────────────────────────────
+// ValidateOnBuild: si una escena pide algo que nadie registró, la app falla AQUÍ, al arrancar,
+// y no a mitad de la demo. ValidateScopes: prohíbe pedir un servicio Scoped desde la raíz
+// (se quedaría vivo para siempre). &quot;await using&quot;: al terminar, el contenedor se libera solo.
+await using var proveedor = servicios.BuildServiceProvider(
+    new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+// Conectar receptores a las hormonas. Ventas no se entera de quién escucha.
+// El método del receptor se pasa SIN paréntesis: es un grupo de métodos que se convierte en el delegado Func&lt;…&gt;.
+var bus = proveedor.GetRequiredService&lt;IBusDeEventos&gt;();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, proveedor.GetRequiredService&lt;Notificaciones&gt;().AlCrearseUnPedido);
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, proveedor.GetRequiredService&lt;Inventario&gt;().AlEnviarseUnPedido);
+
+// Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
+// y en su lugar avisamos al token para que la escena en curso termine ordenada.
+using var cancelar = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) =&gt; { e.Cancel = true; cancelar.Cancel(); };
+
+// Se pide al contenedor como cualquier consumidor: Program no sabe (ni le importa) qué adaptador llegó.
+var catalogo = proveedor.GetRequiredService&lt;ILectorCatalogo&gt;();
+Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);
+Ui.Info($&quot;Catálogo: {catalogo.Origen}&quot;);
+
+// ── 3. Correr ────────────────────────────────────────────────────────────────────────
+// &quot;args&quot; existe sin declararlo: son los argumentos que van después de &quot;--&quot; en dotnet run.
+// dotnet run -- --todas     → las escenas 1 a 11 en orden (el demo tendrá 11 conceptos)
+if (args.Contains(&quot;--todas&quot;))
+{
+    for (var n = 1; n &lt;= 11; n++) await Correr(n);
+    return;
+}
+// dotnet run -- --escena 3  → corre solo esa escena
+if (args.Length == 2 &amp;&amp; args[0] == &quot;--escena&quot; &amp;&amp; int.TryParse(args[1], out var unica))
+{
+    await Correr(unica);
+    return; // en top-level statements, return termina el programa
+}
+
+// dotnet run                → menú interactivo hasta que escribas Q
+while (!cancelar.IsCancellationRequested) // Ctrl+C también corta el menú
+{
+    // Un scope solo para listar: las escenas se piden siempre dentro de un scope.
+    using (var scope = proveedor.CreateScope())
+    {
+        Console.WriteLine();
+        foreach (var e in scope.ServiceProvider.GetServices&lt;IEscena&gt;().OrderBy(e =&gt; e.Numero))
+            Console.WriteLine($&quot;  {e.Numero,2}. {e.Titulo}&quot;); // {valor,2}: alinea a la derecha en 2 espacios
+        Console.WriteLine(&quot;   T. Todas en orden      Q. Salir&quot;);
+    }
+    Console.Write(&quot;\n¿Qué escena? &quot;);
+    var opcion = Console.ReadLine()?.Trim().ToUpperInvariant(); // ?. : si ReadLine da null (fin de la entrada), todo da null
+    if (opcion is null or &quot;Q&quot;) break;                          // patrón «or»: null o &quot;Q&quot; → salir
+    if (opcion == &quot;T&quot;) { for (var n = 1; n &lt;= 11; n++) await Correr(n); continue; }
+    if (int.TryParse(opcion, out var numero)) await Correr(numero);
+}
+
+// Función local: vive dentro de Program y ve a &quot;proveedor&quot;. Se declara al final y se usa desde arriba.
+async Task Correr(int numero)
+{
+    using var scope = proveedor.CreateScope(); // un scope por escena = una &quot;petición&quot;, como en ASP.NET Core
+    var escena = scope.ServiceProvider.GetServices&lt;IEscena&gt;().FirstOrDefault(e =&gt; e.Numero == numero);
+    if (escena is null) { Ui.Mal($&quot;No existe la escena {numero}.&quot;); return; }
+
+    // Siempre el mismo orden: encabezado → idea y analogía → la escena → la pregunta de entrevista.
+    Ui.Encabezado($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+    Ui.Concepto(escena.Idea, escena.Analogia);
+    try
+    {
+        await escena.EjecutarAsync(cancelar.Token);
+    }
+    catch (OperationCanceledException) when (cancelar.IsCancellationRequested) // «when»: solo NUESTRA cancelación
+    {
+        Ui.Mal(&quot;Cancelado por el usuario.&quot;);
+        return; // sin pregunta de entrevista: la escena no terminó
+    }
+    Ui.Entrevista(escena.Entrevista.Pregunta, escena.Entrevista.Respuesta);
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente, <code>feature/10-escena-06-asincronia</code>, muestra <code>async/await</code>, <code>Task.WhenAll</code> y la cancelación con un <code>CancellationToken</code>.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/09-escena-05-inyeccion</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 5</code></td><td>Correr la escena 5 (los Id cambian en cada corrida).</td></tr><tr><td><code>git log --oneline -- src/Musa.Demo/Program.cs</code></td><td>Los pasos que registraron algo.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
