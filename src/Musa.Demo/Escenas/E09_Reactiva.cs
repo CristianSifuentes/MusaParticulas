@@ -62,6 +62,7 @@ public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena
         var teclas = new Subject<string>();
         var busquedas = 0;
         using var buscador = teclas
+            .Throttle(TimeSpan.FromMilliseconds(300)) // solo deja pasar una tecla si después hubo 300 ms de silencio
             .Select(texto => (texto, resultados: productos.Where(p => p.NombreProducto.Contains(texto, StringComparison.OrdinalIgnoreCase))
                                                           .Select(p => p.NombreProducto).ToList()))
             .Subscribe(x =>
