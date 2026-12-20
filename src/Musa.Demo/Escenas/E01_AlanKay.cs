@@ -1,10 +1,11 @@
 // Escenas/E01_AlanKay.cs · escena 1: los objetos son células que se mandan mensajes (Alan Kay).
+using Musa.Demo.Datos;   // ILectorCatalogo
 using Musa.Demo.Dominio; // Pedido, Resultado, Notificador
 
 namespace Musa.Demo.Escenas;
 
-// ": IEscena": desde ahora la reflexión del cascarón la encuentra y aparece en el menú.
-public sealed class E01_AlanKay : IEscena
+// Pide el catálogo por constructor: el contenedor se lo entrega (lo registró la parte 3).
+public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena
 {
     public int Numero => 1;
     public string Titulo => "Alan Kay: objetos = células que se mandan mensajes";
@@ -17,6 +18,11 @@ public sealed class E01_AlanKay : IEscena
         "Que lo importante no son las clases sino la comunicación: estado privado + mensajes + late binding. "
         + "Quien envía no sabe cómo responde el receptor; eso permite cambiar piezas sin romper el sistema.");
 
-    // Por ahora no hace nada: una escena vacía que ya se puede elegir en el menú.
-    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ToDictionary(p => p.ProductoId): del catálogo a un diccionario por id, para pedir productos[22].
+        var productos = (await catalogo.ProductosAsync(ct)).ToDictionary(p => p.ProductoId);
+
+        Ui.Paso("Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)");
+    }
 }
