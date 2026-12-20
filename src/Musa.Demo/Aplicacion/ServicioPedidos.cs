@@ -26,6 +26,14 @@ public sealed class ServicioPedidos(
         var pedido = new Pedido(repositorio.SiguienteId(), cliente.ClienteId, solicitud.SucursalId,
                                 solicitud.EmpleadoId, reloj.GetLocalNow().DateTime); // la hora la da el reloj inyectado
 
+        var productos = await catalogo.ProductosAsync(ct);
+        // Deconstruir la tupla de cada línea en dos variables.
+        foreach (var (productoId, cantidad) in solicitud.Lineas)
+        {
+            var producto = productos.FirstOrDefault(p => p.ProductoId == productoId);
+            if (producto is null) return Resultado<Pedido>.Falla($"El producto {productoId} no existe.");
+        }
+
         return Resultado<Pedido>.Ok(pedido);
     }
 }
