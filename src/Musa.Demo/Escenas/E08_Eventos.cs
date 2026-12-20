@@ -1,8 +1,9 @@
 // Escenas/E08_Eventos.cs · escena 8: el event local de C# y el bus de mensajes, en un mismo pedido.
+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E08_Eventos : IEscena
+public sealed class E08_Eventos(ServicioPedidos pedidos) : IEscena
 {
     public int Numero => 8;
     public string Titulo => "Programación basada en eventos: event, delegados y bus de mensajes";
@@ -13,9 +14,10 @@ public sealed class E08_Eventos : IEscena
         "El event es en memoria y síncrono, dentro de un objeto (Pedido.EstadoCambiado). El bus desacopla "
         + "módulos o servicios con una cola: el que publica no espera, y los receptores pueden fallar o reintentar aparte.");
 
-    public Task EjecutarAsync(CancellationToken ct)
+    public async Task EjecutarAsync(CancellationToken ct)
     {
         Ui.Paso("Ventas crea un pedido: cliente 6 (Premium, Chile) compra 2 acuarelas + 1 xilografía en Providencia");
-        return Task.CompletedTask;
+        var r = await pedidos.CrearAsync(new SolicitudPedido(6, 5, 5, [(2, 2), (33, 1)]), ct);
+        var pedido = r.Valor!;
     }
 }
