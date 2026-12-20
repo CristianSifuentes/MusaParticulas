@@ -19,18 +19,23 @@ public sealed class ServicioPedidos(
     // Task<Resultado<Pedido>>: asíncrono (lee el catálogo) y con respuesta de negocio: el pedido, o por qué no.
     public async Task<Resultado<Pedido>> CrearAsync(SolicitudPedido solicitud, CancellationToken ct = default)
     {
-        var cliente = (await catalogo.ClientesAsync(ct)).FirstOrDefault(c => c.ClienteId == solicitud.ClienteId);
+        // Dos lecturas independientes de E/S → en paralelo, sin bloquear hilos.
+        // Se ARRANCAN las dos (sin await) y después se espera a ambas: el tiempo total es el de la más lenta.
+        var clientesTarea = catalogo.ClientesAsync(ct);
+        var productosTarea = catalogo.ProductosAsync(ct);
+        await Task.WhenAll(clientesTarea, productosTarea);
+
+        var cliente = clientesTarea.Result.FirstOrDefault(c => c.ClienteId == solicitud.ClienteId); // .Result es seguro: ya terminó
         if (cliente is null) return Resultado<Pedido>.Falla($"El cliente {solicitud.ClienteId} no existe.");
 
         // La célula nace aquí, con su identidad. Desde ahora, ella decide.
         var pedido = new Pedido(repositorio.SiguienteId(), cliente.ClienteId, solicitud.SucursalId,
                                 solicitud.EmpleadoId, reloj.GetLocalNow().DateTime); // la hora la da el reloj inyectado
 
-        var productos = await catalogo.ProductosAsync(ct);
         // Deconstruir la tupla de cada línea en dos variables.
         foreach (var (productoId, cantidad) in solicitud.Lineas)
         {
-            var producto = productos.FirstOrDefault(p => p.ProductoId == productoId);
+            var producto = productosTarea.Result.FirstOrDefault(p => p.ProductoId == productoId);
             if (producto is null) return Resultado<Pedido>.Falla($"El producto {productoId} no existe.");
 
             var r = pedido.AgregarLinea(producto, cantidad); // el caso de uso PIDE; la célula decide
