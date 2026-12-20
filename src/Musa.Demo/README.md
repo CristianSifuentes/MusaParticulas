@@ -6,4 +6,5 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena.
 ```bash
 dotnet run --project src/Musa.Demo              # menú interactivo
 dotnet run --project src/Musa.Demo -- --todas   # las 11 escenas seguidas
+dotnet run --project src/Musa.Demo -- --escena 8
 ```
