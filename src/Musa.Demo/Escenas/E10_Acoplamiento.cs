@@ -4,7 +4,7 @@ using Musa.Demo.Mensajeria;  // IBusDeEventos, PedidoCreado, los receptores
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E10_Acoplamiento : IEscena
+public sealed class E10_Acoplamiento(IBusDeEventos bus, ProgramaLealtad lealtad) : IEscena
 {
     public int Numero => 10;
     public string Titulo => "Bajo acoplamiento y alta cohesión";
@@ -27,6 +27,7 @@ public sealed class E10_Acoplamiento : IEscena
         Ui.Nota("Ventas no conoce a Inventario, Notificaciones ni Lealtad: solo publica hechos en el bus.");
 
         Ui.Paso("Llega un requisito nuevo: un programa de puntos. Se agrega SIN tocar ServicioPedidos");
+        bus.Suscribir<PedidoCreado>("Lealtad", lealtad.AlCrearseUnPedido);
         return Task.CompletedTask;
     }
 }
