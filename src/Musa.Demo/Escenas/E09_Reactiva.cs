@@ -1,4 +1,6 @@
 // Escenas/E09_Reactiva.cs · escena 9: los eventos como un flujo en el tiempo, con Rx.NET.
+using System.Reactive.Linq;              // Observable.Interval, Where, Select, Buffer, Scan, Throttle…
+using Musa.Demo.Datos;                   // ILectorCatalogo
 
 namespace Musa.Demo.Escenas;
 
@@ -13,7 +15,7 @@ public sealed class ObservadorVentasGrandes : IObserver<VentaEnVivo>
     public void OnCompleted() => Ui.Info("Observador de ventas grandes: fin del flujo.");
 }
 
-public sealed class E09_Reactiva : IEscena
+public sealed class E09_Reactiva(ILectorCatalogo catalogo) : IEscena
 {
     public int Numero => 9;
     public string Titulo => "Programación reactiva con Rx.NET";
@@ -24,5 +26,14 @@ public sealed class E09_Reactiva : IEscena
         "IEnumerable es pull: yo pido el siguiente. IObservable es push: el flujo me avisa (OnNext/OnError/OnCompleted). "
         + "Rx da operadores con tiempo (Throttle, Buffer) que LINQ no tiene.");
 
-    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        var productos = (await catalogo.ProductosAsync(ct)).Where(p => p.ProductoId < 40).ToArray();
+
+        Ui.Paso("Flujo de ventas en vivo: una venta cada 100 ms");
+        // Interval: un flujo que emite 0, 1, 2… cada 100 ms. Take(15): se corta en 15 (si no, sería infinito).
+        var ventas = Observable.Interval(TimeSpan.FromMilliseconds(100))
+            .Take(15);
+        await ventas.ForEachAsync(i => Ui.Info($"tic {i}"), ct);
+    }
 }
