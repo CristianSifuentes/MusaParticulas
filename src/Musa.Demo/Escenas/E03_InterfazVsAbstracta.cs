@@ -6,4 +6,5 @@ namespace Musa.Demo.Escenas;
 public sealed class E03_InterfazVsAbstracta
 {
     public int Numero => 3;
+    public string Titulo => "Abstracción: interfaz vs clase abstracta";
 }
