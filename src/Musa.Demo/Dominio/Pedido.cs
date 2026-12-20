@@ -11,6 +11,13 @@ public sealed record DetallePedido(int ProductoId, string NombreProducto, int Ca
     public decimal Subtotal => Cantidad * PrecioUnitario;
 }
 
+// Lo que viaja con el aviso «cambié de estado». ": EventArgs" HEREDA de la clase base de .NET para datos de un evento.
+public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido nuevo) : EventArgs
+{
+    public EstadoPedido Anterior { get; } = anterior;
+    public EstadoPedido Nuevo { get; } = nuevo;
+}
+
 // Constructor primario (C# 12): los parámetros entre paréntesis existen en toda la clase.
 // sealed: nadie hereda de Pedido, así la membrana no se puede saltar con una subclase.
 /// <summary>
@@ -39,6 +46,11 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
     // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.
     public decimal Subtotal => _lineas.Sum(l => l.Subtotal);
     public decimal Total => Subtotal - Descuento;
+
+    // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.
+    // EventHandler<T> es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.
+    /// <summary>Hormona local: avisa a quien esté suscrito, sin saber quién es.</summary>
+    public event EventHandler<EstadoCambiadoEventArgs>? EstadoCambiado;
 
     // Cada mensaje responde Resultado: la membrana dice «sí» o «no, porque…».
     public Resultado AgregarLinea(Producto producto, int cantidad)
@@ -96,9 +108,11 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
         return Resultado.Ok();
     }
 
-    // El ÚNICO lugar que escribe Estado.
+    // El ÚNICO lugar que escribe Estado, y por eso el único que avisa.
     private void CambiarA(EstadoPedido nuevo)
     {
+        var anterior = Estado;
         Estado = nuevo;
+        EstadoCambiado?.Invoke(this, new EstadoCambiadoEventArgs(anterior, nuevo)); // ?.: si nadie escucha, no hace nada
     }
 }
