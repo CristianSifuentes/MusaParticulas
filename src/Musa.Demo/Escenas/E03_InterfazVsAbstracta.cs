@@ -34,5 +34,6 @@ public sealed class E03_InterfazVsAbstracta(ILectorCatalogo catalogo, IEnumerabl
         // Una tabla hecha a mano con espacios: Ui solo sabe escribir líneas.
         Ui.Paso("Resumen");
         Ui.Info("                 Interfaz              Clase abstracta");
+        Ui.Info("Estado (campos)  no                    sí");
     }
 }
