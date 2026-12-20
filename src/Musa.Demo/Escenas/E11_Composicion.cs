@@ -35,7 +35,7 @@ public sealed class E11_Composicion(ILectorCatalogo catalogo, IEnumerable<ICargo
             var s = sucursales[sucursalId];
             var c = clientes[clienteId];
 
-            Ui.Paso($"{p.NombreProducto} → {c.NombreCompleto}");
+            Ui.Paso($"{p.NombreProducto} ({Ui.Dinero(p.Precio)}) · {s.NombreSucursal} ({paises[s.PaisId].CodigoPais}) → {c.NombreCompleto} ({paises[c.PaisId].CodigoPais})");
         }
     }
 }
