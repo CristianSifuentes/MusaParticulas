@@ -2,3 +2,7 @@
 
 Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.
 Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena.
+
+```bash
+dotnet run --project src/Musa.Demo              # menú interactivo
+```
