@@ -27,6 +27,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo) : IEscena
         Ui.Paso("Mensajes a la célula Pedido #101 (cliente 2, Sucursal Córdoba)");
         // Cada mensaje vuelve con un Resultado: la célula acepta o rechaza, y dice por qué.
         Mostrar("AgregarLinea(Óleo Atardecer, 1)", pedido.AgregarLinea(productos[1], 1));
+        Mostrar("AgregarLinea(Bloc de Acuarela, -2)", pedido.AgregarLinea(productos[22], -2));
     }
 
     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.
