@@ -46,6 +46,7 @@ public sealed class E01_AlanKay(ILectorCatalogo catalogo, IEnumerable<Notificado
         var cliente = (await catalogo.ClientesAsync(ct)).First(c => c.ClienteId == 2);
         foreach (var canal in canales)
             canal.Notificar(cliente, "tu obra va en camino");
+        Ui.Nota("El código de arriba no sabe si habla con Email o WhatsApp: lo decide el objeto en tiempo de ejecución.");
     }
 
     // Traduce la respuesta de la célula a la consola: ✓ aceptado o ✗ rechazado con su motivo.
