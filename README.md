@@ -204,7 +204,7 @@ Los pasos 12 y 13 dejan a propósito una condición de carrera (`total += …` d
 | 17–19 | El órgano diana | el stock antes y después; nadie se conoce |
 | 20 | La señal local | `Pedido.EstadoCambiado` |
 
-En los pasos 8, 12 y 14 la escena todavía no espera al bus y la salida de los receptores no aparece: el proceso termina antes de la entrega. Es real y es la lección; los pasos 13 y 15 esperan con .
+En los pasos 8, 12 y 14 la escena todavía no espera al bus y la salida de los receptores no aparece: el proceso termina antes de la entrega. Es real y es la lección; los pasos 13 y 15 esperan con `EsperarInactivoAsync`.
 
 ## Ramas
 
