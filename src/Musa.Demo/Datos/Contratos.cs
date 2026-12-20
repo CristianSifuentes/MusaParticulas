@@ -21,4 +21,5 @@ public interface ILectorCatalogo
     Task<IReadOnlyList<TipoCliente>> TiposClienteAsync(CancellationToken ct = default);
     Task<IReadOnlyList<Cliente>> ClientesAsync(CancellationToken ct = default);
     Task<IReadOnlyList<Categoria>> CategoriasAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<Producto>> ProductosAsync(CancellationToken ct = default);
 }

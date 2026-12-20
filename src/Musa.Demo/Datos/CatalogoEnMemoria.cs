@@ -66,6 +66,24 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo
         new(5, "Cerámica"), new(6, "Libros de Arte"), new(7, "Grabado y Serigrafía"), new(8, "Ilustración y Láminas"),
     ];
 
+    // 12 de los 39 productos, con sus precios reales. El óleo «original» con stock 399 es un dato
+    // contradictorio de la base: se copia tal cual. Una pregunta para el cliente no se arregla con un if.
+    private static readonly Producto[] Productos =
+    [
+        new(1, "PINT-001", "Óleo Atardecer en los Andes", 1, 2299.99m, 399),
+        new(2, "PINT-002", "Acuarela Puerto de Valparaíso", 1, 389.99m, 18),
+        new(3, "PINT-003", "Acrílico Ritmo Urbano", 1, 599.99m, 142),
+        new(11, "ESC-003", "Resina Bailarina", 2, 89.99m, 427),
+        new(12, "ESC-004", "Piedra Pachamama", 2, 249.99m, 44),
+        new(15, "FOTO-001", "Fotografía Salar de Uyuni", 3, 599.99m, 428),
+        new(21, "MAT-002", "Óleos Profesionales 6 Colores", 4, 14.99m, 63),
+        new(22, "MAT-003", "Bloc de Acuarela 300 g A4", 4, 22.99m, 180),
+        new(24, "CER-001", "Vasija Ceremonial de Gres", 5, 899.99m, 23),
+        new(31, "LIB-003", "Modos de Ver - John Berger", 6, 24.99m, 439),
+        new(33, "GRAB-001", "Xilografía Selva", 7, 139.99m, 337),
+        new(36, "ILUS-001", "Ilustración Ciudad Neón", 8, 89.99m, 329),
+    ];
+
     // Un método de una línea con => (cuerpo de expresión). Todos los catálogos se leen igual: con Leer.
     public Task<IReadOnlyList<Pais>> PaisesAsync(CancellationToken ct = default) => Leer(Paises, ct);
     public Task<IReadOnlyList<Sucursal>> SucursalesAsync(CancellationToken ct = default) => Leer(Sucursales, ct);
@@ -73,6 +91,7 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo
     public Task<IReadOnlyList<TipoCliente>> TiposClienteAsync(CancellationToken ct = default) => Leer(Tipos, ct);
     public Task<IReadOnlyList<Cliente>> ClientesAsync(CancellationToken ct = default) => Leer(Clientes, ct);
     public Task<IReadOnlyList<Categoria>> CategoriasAsync(CancellationToken ct = default) => Leer(Categorias, ct);
+    public Task<IReadOnlyList<Producto>> ProductosAsync(CancellationToken ct = default) => Leer(Productos, ct);
 
     // Espera de E/S simulada: no ocupa ningún hilo mientras "viaja" la consulta.
     // <T>: un método genérico sirve para los 7 catálogos. async: puede esperar con await.
