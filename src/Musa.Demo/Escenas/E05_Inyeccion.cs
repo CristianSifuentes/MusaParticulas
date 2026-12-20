@@ -1,4 +1,5 @@
 // Escenas/E05_Inyeccion.cs · escena 5: inyección de dependencias y los tres tiempos de vida.
+using Microsoft.Extensions.DependencyInjection; // IServiceScopeFactory, CreateScope, GetRequiredService
 
 namespace Musa.Demo.Escenas;
 
@@ -10,7 +11,8 @@ public sealed class OperacionSingleton : Operacion;
 public sealed class OperacionScoped : Operacion;
 public sealed class OperacionTransient : Operacion;
 
-public sealed class E05_Inyeccion : IEscena
+// IServiceScopeFactory: la fábrica de scopes. La escena crea sus propias «peticiones» para compararlas.
+public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscena
 {
     public int Numero => 5;
     public string Titulo => "Inyección de dependencias y lifetimes";
@@ -25,6 +27,18 @@ public sealed class E05_Inyeccion : IEscena
     public Task EjecutarAsync(CancellationToken ct)
     {
         Ui.Paso("Dos scopes (piensa: dos peticiones HTTP); en cada uno pedimos cada servicio dos veces");
+        for (var peticion = 1; peticion <= 2; peticion++)
+        {
+            // using var: el scope se libera al final de cada vuelta (y con él, sus servicios Scoped).
+            using var scope = fabricaDeScopes.CreateScope();
+            var sp = scope.ServiceProvider;
+            Ui.Info($"Petición {peticion}:  Singleton {Ids<OperacionSingleton>(sp)}");
+        }
         return Task.CompletedTask;
     }
+
+    // Pide el mismo servicio DOS veces al mismo proveedor y muestra los dos Id, «a/b».
+    // where T : Operacion → T puede ser cualquier marcador (y solo un marcador).
+    private static string Ids<T>(IServiceProvider sp) where T : Operacion =>
+        $"{sp.GetRequiredService<T>().Id}/{sp.GetRequiredService<T>().Id}";
 }
