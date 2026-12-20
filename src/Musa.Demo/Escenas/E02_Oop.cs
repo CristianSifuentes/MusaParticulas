@@ -32,6 +32,7 @@ public sealed class E02_Oop(ILectorCatalogo catalogo, IEnumerable<Notificador> c
 
         Ui.Paso("Herencia: NotificadorEmail y NotificadorWhatsApp heredan Notificar() y el contador");
         foreach (var c in canales)
-            Ui.Info($"{c.GetType().Name,-20} : {c.GetType().BaseType!.Name}");
+            // GetType(): la clase real. BaseType: de quién hereda. Enviados: una propiedad que la hija no declaró.
+            Ui.Info($"{c.GetType().Name,-20} : {c.GetType().BaseType!.Name} · enviados hasta ahora: {c.Enviados}");
     }
 }
