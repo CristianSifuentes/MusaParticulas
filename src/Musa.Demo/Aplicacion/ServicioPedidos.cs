@@ -45,7 +45,8 @@ public sealed class ServicioPedidos(
 
         // La regla la elige la calculadora y la calcula la regla; el caso de uso solo las une.
         var regla = descuentos.ReglaPara(cliente.TipoClienteId);
-        pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));
+        var d = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));
+        if (!d.Exito) return Resultado<Pedido>.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido
 
         return Resultado<Pedido>.Ok(pedido);
     }
