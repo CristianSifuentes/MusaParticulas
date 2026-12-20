@@ -37,6 +37,7 @@ public sealed class E05_Inyeccion(IServiceScopeFactory fabricaDeScopes) : IEscen
         Ui.Nota("Singleton: mismo Id siempre · Scoped: igual dentro de la petición · Transient: nuevo cada vez.");
 
         Ui.Paso("Cómo están registrados los servicios de Musa (ver Program.cs)");
+        Ui.Info("Singleton  ILectorCatalogo, IRepositorioPedidos, IBusDeEventos, Inventario, reglas, cargos");
         return Task.CompletedTask;
     }
 
