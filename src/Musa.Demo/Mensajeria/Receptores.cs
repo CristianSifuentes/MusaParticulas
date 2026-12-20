@@ -1,15 +1,21 @@
 // Mensajeria/Receptores.cs · los ÓRGANOS que reaccionan a las hormonas. Ninguno conoce a Ventas.
 using System.Collections.Concurrent;
+using Musa.Demo.Datos;   // ILectorCatalogo
+using Musa.Demo.Dominio; // Notificador, Cliente
 
 namespace Musa.Demo.Mensajeria;
 
 /// <summary>Célula Notificaciones: escucha hormonas y avisa al cliente por el canal que toque.</summary>
-public sealed class Notificaciones
+// Pide lo que necesita por constructor: el catálogo (para saber quién es el cliente) y TODOS los canales registrados.
+public sealed class Notificaciones(ILectorCatalogo catalogo, IEnumerable<Notificador> canales)
 {
-    public Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)
+    public async Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)
     {
+        // La hormona trae el id, no el cliente entero: el receptor busca lo que le falta.
+        var cliente = (await catalogo.ClientesAsync(ct)).First(c => c.ClienteId == e.ClienteId);
         Ui.Hormona($"Notificaciones ← PedidoCreado #{e.PedidoId}");
-        return Task.CompletedTask;
+        foreach (var canal in canales) // late binding: cada canal responde a su manera
+            canal.Notificar(cliente, $"recibimos tu pedido #{e.PedidoId} por {Ui.Dinero(e.Total)}");
     }
 }
 
