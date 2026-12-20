@@ -3,7 +3,7 @@ using Musa.Demo.Dominio;      // Pedido y las reglas
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E04_Solid
+public sealed class E04_Solid : IEscena
 {
     public int Numero => 4;
     public string Titulo => "SOLID en Musa";
@@ -13,4 +13,6 @@ public sealed class E04_Solid
         "Dame un ejemplo real de violar Liskov.",
         "Una subclase que compila pero rompe el contrato del padre: Cuadrado : Rectangulo que cambia el alto al "
         + "cambiar el ancho, o aquí una regla de descuento que devuelve más que el subtotal.");
+
+    public Task EjecutarAsync(CancellationToken ct) => Task.CompletedTask;
 }
