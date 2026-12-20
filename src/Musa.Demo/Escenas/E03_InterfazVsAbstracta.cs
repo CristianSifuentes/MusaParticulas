@@ -3,7 +3,7 @@ using Musa.Demo.Dominio; // IReglaDescuento, Notificador
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E03_InterfazVsAbstracta : IEscena
+public sealed class E03_InterfazVsAbstracta(IEnumerable<IReglaDescuento> reglas) : IEscena
 {
     public int Numero => 3;
     public string Titulo => "Abstracción: interfaz vs clase abstracta";
@@ -18,6 +18,8 @@ public sealed class E03_InterfazVsAbstracta : IEscena
     public Task EjecutarAsync(CancellationToken ct)
     {
         Ui.Paso("Interfaz IReglaDescuento: solo contrato, cero código compartido");
+        foreach (var r in reglas)
+            Ui.Info($"{r.GetType().Name,-22}");
         return Task.CompletedTask;
     }
 }
