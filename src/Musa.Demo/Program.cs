@@ -57,6 +57,7 @@ servicios.AddSingleton<ICargoEnvio, EnvioBase>();
 servicios.AddSingleton<ICargoEnvio, EmbalajeFragil>();
 servicios.AddSingleton<ICargoEnvio, SeguroDeObra>();
 servicios.AddSingleton<ICargoEnvio, CertificadoAutenticidad>();
+servicios.AddSingleton<ICargoEnvio, EnvioInternacional>();
 servicios.AddSingleton<CotizadorEnvio>();
 
 // Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.
