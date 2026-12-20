@@ -1,10 +1,15 @@
 # MusaParticulas
 
-El cascarón de **Musa** (la rama `feature/00-cascaron` de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)), reconstruido en **20 commits pensados para teclearse a mano**, de lo más pequeño a lo completo: del vacío a un átomo.
+Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo), reconstruidas **de 20 commits en 20 commits** y pensadas para teclearse a mano, de lo más pequeño a lo completo.
 
-📄 **La guía:** [`docs/paso-a-paso.pdf`](docs/paso-a-paso.pdf). Para cada paso trae qué teclear en la terminal, el diff exacto, la salida real de compilar y correr, y el porqué de cada decisión. Al final hay 5 experimentos para romperlo a propósito.
+| Parte | Rama original | Aquí | Guía |
+|---|---|---|---|
+| 1 · De la partícula al átomo | `feature/00-cascaron` (4 commits) | `feature/00-particulas` | [`docs/paso-a-paso.pdf`](docs/paso-a-paso.pdf) · 41 págs. |
+| 2 · Del átomo a la célula | `feature/01-membrana-del-dominio` (6 commits) | `feature/02-membrana-del-dominio` | [`docs/paso-a-paso-02-membrana.pdf`](docs/paso-a-paso-02-membrana.pdf) · 50 págs. |
 
-## De la partícula al átomo
+Cada guía trae, para cada paso, qué teclear en la terminal, el diff exacto, la salida real de compilar y correr, y el porqué de cada decisión. Al final hay experimentos para romperlo a propósito.
+
+## Parte 1 · De la partícula al átomo
 
 | Paso | Nivel físico | En el código |
 |---|---|---|
@@ -22,18 +27,39 @@ El cascarón de **Musa** (la rama `feature/00-cascaron` de [MusaEvolutivo](https
 | 17–19 | Electrón, muón y tau | `--escena n`, `--todas`, el menú |
 | 20 | Bosones W y Z | Ctrl+C cancela en orden |
 
+## Parte 2 · Del átomo a la célula
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–2 | Hidrógeno e isótopo | `Resultado` y `Resultado<T>`: una regla que no se cumple responde, no lanza |
+| 3–5 | La tabla periódica | las 7 tablas maestras como records inmutables |
+| 6 | Los estados de la materia | `EstadoPedido` y `DetallePedido` |
+| 7–8 | Membrana y citoplasma | `Pedido`: identidad fija y estado con `private set` |
+| 9–12 | Endocitosis… apoptosis | los mensajes: `AgregarLinea`, `AplicarDescuento`, `Enviar`, `Completar`, `Cancelar` |
+| 13 | La señal química | el evento `EstadoCambiado` (la primera hormona, local) |
+| 14–16 | Las enzimas | reglas de descuento (polimorfismo), la calculadora y VIP (abierto/cerrado) |
+| 17 | Una mutación | `PromoMalHecha`: cumple la interfaz y rompe el contrato (Liskov) |
+| 18–19 | Moléculas compuestas | cargos de envío: composición sobre herencia |
+| 20 | El ADN | `Notificador`: clase abstracta, herencia y Template Method |
+
+En esta parte `Program.cs` no cambia, así que cada paso se prueba con una **escena de laboratorio** (`--escena 99`) que está en `.git/info/exclude` y nunca se commitea. La guía trae el código del laboratorio y su salida real en cada paso.
+
 ## Ramas
 
 - `main`: el paso 0.
 - `feature/00-particulas`: los 20 pasos, uno por commit; cada uno compila y corre.
-- `feature/01-guia`: esta guía.
-- `develop`: las dos integradas.
+- `feature/01-guia`: la guía de la parte 1.
+- `feature/02-membrana-del-dominio`: los 20 pasos de la parte 2.
+- `feature/03-guia-membrana`: la guía de la parte 2 y este README.
+- `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
-git log --reverse --oneline feature/00-particulas      # los 20 pasos
+git log --oneline --first-parent develop                       # una línea por rama integrada
+git log --reverse --oneline feature/00-particulas              # parte 1
+git log --reverse --oneline --no-merges feature/01-guia..feature/02-membrana-del-dominio  # parte 2
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «No existe la escena 1»
 ```
 
-Quitando los comentarios, el código final es idéntico al de `feature/00-cascaron`, y la salida es la misma byte por byte.
+Quitando los comentarios, el código de cada parte es idéntico al de su rama original, y la salida de la app es la misma byte por byte.
