@@ -9,4 +9,8 @@ public sealed class E06_Asincronia
     public string Titulo => "Programación asíncrona: async/await, Task.WhenAll, CancellationToken";
     public string Idea => "Mientras esperas E/S (base de datos, red), el hilo queda libre para otra cosa.";
     public string Analogia => "La célula manda una señal y sigue viviendo; no se congela esperando la respuesta.";
+    public (string, string) Entrevista => (
+        "¿Por qué no usar .Result o .Wait()?",
+        "Bloquean un hilo esperando E/S (desperdicio) y en contextos con SynchronizationContext pueden causar "
+        + "deadlock. Se usa await de punta a punta; y nunca async void salvo en manejadores de eventos.");
 }
