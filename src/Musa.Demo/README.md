@@ -23,3 +23,4 @@ export MUSA_CONN="Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr
 | 2 | OOP (4 pilares) | Descuento por `TiposCliente` sin `if`/`switch` | `Dominio/Descuentos.cs` |
 | 3 | Interfaz vs. clase abstracta | `IReglaDescuento` vs. `Notificador` (Template Method) | `Dominio/Notificador.cs` |
 | 4 | SOLID | VIP agregado sin tocar nada; `PromoMalHecha` viola Liskov | `Escenas/E04_Solid.cs` |
+| 5 | Inyección de dependencias | Singleton / Scoped / Transient con Ids visibles | `Program.cs` |
