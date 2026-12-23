@@ -40,5 +40,39 @@ public sealed class E13_Organigrama(ILectorCatalogo catalogo, ILectorOrganigrama
                      .GroupBy(e => $"{e.Nombre} {e.Apellido}").Where(g => g.Count() > 1))
             Ui.Info($"{g.Key,-16} {string.Join(" · ", g.Select(e => $"#{e.EmpleadoId} {e.Cargo}"))}");
         Ui.Nota("¿Misma persona con dos puestos o error de carga? Lo decide el negocio. Por eso el árbol usa IDs, nunca nombres.");
+
+        var r = Organigrama.Crear(empleados, relaciones);
+        if (!r.Exito) { Ui.Mal(r.Error!); return; }
+        var arbol = r.Valor!;
+
+        Ui.Paso("Recursión 1 · dibujar el árbol (no sabe cuántos niveles hay)");
+        foreach (var raiz in arbol.Raices)
+        {
+            Ui.Info(Etiqueta(raiz));
+            Dibujar(arbol, raiz.EmpleadoId, "");
+        }
+
+        Ui.Paso("Recursión 2 · descendientes y niveles de María López #2");
+        foreach (var (e, nivel) in arbol.Recorrer(2).Skip(1))
+            Ui.Info($"nivel +{nivel}  {Etiqueta(e)}");
+        Ui.Ok($"{arbol.Descendientes(2).Count()} personas reportan (directa o indirectamente) a María #2");
+
+        Ui.Paso("Hacia arriba no hace falta recursión: un while que sube por los jefes");
+        foreach (var id in new[] { 22, 18, 5 })
+            Ui.Info($"#{id,-3} {arbol.Ruta(id)}");
     }
+
+    // RECURSIÓN de presentación: el prefijo crece por nivel ("│  " si quedan hermanos, "   " si no).
+    private static void Dibujar(Organigrama arbol, int jefeId, string prefijo)
+    {
+        var hijos = arbol.Subordinados(jefeId).ToList();
+        for (var i = 0; i < hijos.Count; i++)
+        {
+            var ultimo = i == hijos.Count - 1;
+            Ui.Info($"{prefijo}{(ultimo ? "└─ " : "├─ ")}{Etiqueta(hijos[i])}");
+            Dibujar(arbol, hijos[i].EmpleadoId, prefijo + (ultimo ? "   " : "│  "));
+        }
+    }
+
+    private static string Etiqueta(Empleado e) => $"{e.Nombre} {e.Apellido} #{e.EmpleadoId} · {e.Cargo}";
 }
