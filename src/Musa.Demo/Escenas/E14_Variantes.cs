@@ -1,12 +1,15 @@
 // Escenas/E14_Variantes.cs · escena 14: llega la variante, y la tienda sigue vendiendo lo de siempre.
 using System.Text.RegularExpressions; // [GeneratedRegex]
+using Musa.Demo.Aplicacion;           // ServicioPedidos, SolicitudPedido
 using Musa.Demo.Datos;                // ILectorCatalogo, ILectorVariantes, VariantesEnMemoria
 using Musa.Demo.Dominio;              // Pedido, Variante
+using Musa.Demo.Mensajeria;           // IBusDeEventos, Inventario
 
 namespace Musa.Demo.Escenas;
 
 // partial: el generador de regex escribe la otra mitad de la clase al compilar.
-public sealed partial class E14_Variantes(ILectorCatalogo catalogo, ILectorVariantes variantes) : IEscena
+public sealed partial class E14_Variantes(ILectorCatalogo catalogo, ILectorVariantes variantes, ServicioPedidos pedidos,
+                                          IBusDeEventos bus, Inventario inventario) : IEscena
 {
     public int Numero => 14;
     public string Titulo => "Llega la variante: vender formatos y ediciones sin reescribir la tienda";
@@ -45,5 +48,34 @@ public sealed partial class E14_Variantes(ILectorCatalogo catalogo, ILectorVaria
         }
         Ui.Nota("Dato real de Musa: el óleo «original» tiene stock 399 y la categoría dice \"obras originales\". "
                 + "Es una pregunta para el cliente (Descubrimiento), no un if en el código.");
+
+        Ui.Paso("La membrana del Pedido acepta el mensaje viejo y el nuevo");
+        var bloc = productos.Single(p => p.ProductoId == 22);
+        var porId = todas.ToDictionary(v => v.VarianteId);
+        var pedido = new Pedido(905, 6, 5, 5, DateTime.Now);
+        pedido.AgregarLinea(bloc, 1);           // como en las escenas 1 y 2
+        pedido.AgregarLinea(porId[22], 1);      // la misma variante, mensaje nuevo → la misma línea
+        pedido.AgregarLinea(porId[1001], 1);    // un formato que antes no existía → otra línea
+        foreach (var l in pedido.Lineas)
+            Ui.Ok($"producto #{l.ProductoId} · variante #{l.VarianteId,-5} {l.Descripcion,-42} ×{l.Cantidad} {Ui.Dinero(l.PrecioUnitario),10}");
+        Ui.Nota("Antes las líneas se juntaban por ProductoId: el A4 y el A3 habrían sido UNA línea con el precio equivocado.");
+        Ui.Nota("La primera línea conserva el nombre viejo («… A4»): la foto es la del mensaje que la creó. Al contraer, el producto deja de llevar el formato en el nombre.");
+
+        Ui.Paso("El caso de uso completo: venta → hormona → inventario por variante");
+        int[] vigiladas = [22, 1001, 1003];
+        var antes = new Dictionary<int, int>();
+        foreach (var id in vigiladas) antes[id] = await inventario.StockDeAsync(id, ct);
+
+        var r = await pedidos.CrearAsync(new SolicitudPedido(6, 5, 5, [(22, 1), (1001, 1), (1003, 1)]), ct);
+        if (!r.Exito) { Ui.Mal(r.Error!); return; }
+        await bus.EsperarInactivoAsync(ct);
+        var envio = await pedidos.EnviarAsync(r.Valor!.PedidoId, ct);
+        if (!envio.Exito) { Ui.Mal(envio.Error!); return; }
+        await bus.EsperarInactivoAsync(ct); // que Inventario termine de descontar antes de mirar el stock
+
+        Ui.Ok($"Pedido #{r.Valor.PedidoId} · {r.Valor.Lineas.Count} líneas · total {Ui.Dinero(r.Valor.Total)}");
+        foreach (var id in vigiladas)
+            Ui.Info($"stock variante #{id,-5} {porId[id].Descripcion,-52} {antes[id]} → {await inventario.StockDeAsync(id, ct)}");
+        Ui.Nota("PedidoEnviado trae Lineas (como siempre) y Variantes (nuevo, opcional al final). Un receptor viejo no se entera.");
     }
 }
