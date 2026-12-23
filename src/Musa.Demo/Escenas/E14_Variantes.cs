@@ -77,5 +77,19 @@ public sealed partial class E14_Variantes(ILectorCatalogo catalogo, ILectorVaria
         foreach (var id in vigiladas)
             Ui.Info($"stock variante #{id,-5} {porId[id].Descripcion,-52} {antes[id]} → {await inventario.StockDeAsync(id, ct)}");
         Ui.Nota("PedidoEnviado trae Lineas (como siempre) y Variantes (nuevo, opcional al final). Un receptor viejo no se entera.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Variante, ILectorVariantes, VariantesEnMemoria, AgregarLinea(Variante), PedidoEnviado.Variantes, esta escena");
+        Ui.Info("Ajustado:   DetallePedido (+VarianteId, Descripcion), ServicioPedidos (resuelve variantes), Inventario (stock por variante), 1 línea en Program.cs");
+        Ui.Ok("Sin tocar:  Producto, ILectorCatalogo, CatalogoSqlServer, Descuentos, Envío, Notificaciones, Lealtad, Analítica, BusEnMemoria y las escenas 1–13");
+        Ui.Ok("Las pruebas de caracterización escritas ANTES del cambio siguen en verde: dotnet test");
+
+        Ui.Paso("La base, en dos despliegues (expandir y contraer): nunca se deja de vender");
+        Ui.Info("1. Crear Variantes (VarianteID, ProductoID FK, SKU único, Atributos, Precio, Stock, Activo)");
+        Ui.Info("2. Rellenar una variante por producto con VarianteID = ProductoID; el contador sigue en 1001");
+        Ui.Info("3. DetallePedidos.VarianteID que acepta nulos + FK, rellenada con ProductoID");
+        Ui.Info("4. Desplegar este código: precio y stock se leen de Variantes");
+        Ui.Info("5. Contraer: VarianteID NOT NULL, UNIQUE (PedidoID, VarianteID) en lugar de (PedidoID, ProductoID), quitar Productos.Precio y Stock");
+        Ui.Nota("Lo que NO resuelve: una foto numerada 7/25 no es una variante, es un EJEMPLAR. Queda en \"después\", escrito.");
     }
 }
