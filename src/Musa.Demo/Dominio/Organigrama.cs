@@ -42,6 +42,19 @@ public sealed class Organigrama
             jefeDe[r.EmpleadoId] = r.JefeId;
         }
 
+        // Ciclos: desde cada empleado subimos por los jefes; si repetimos a alguien, no es un árbol.
+        foreach (var inicio in jefeDe.Keys)
+        {
+            var camino = new List<int>();
+            // Un for que SUBE: empieza en el empleado y pasa a su jefe mientras haya uno (actual is int a).
+            for (int? actual = inicio; actual is int a; actual = jefeDe.GetValueOrDefault(a))
+            {
+                if (camino.Contains(a))
+                    return Resultado<Organigrama>.Falla($"Ciclo: {string.Join(" → ", camino.Append(a).Select(id => $"#{id}"))}");
+                camino.Add(a);
+            }
+        }
+
         return Resultado<Organigrama>.Ok(new Organigrama(porId, jefeDe));
     }
 
