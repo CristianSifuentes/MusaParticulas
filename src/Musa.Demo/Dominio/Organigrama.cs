@@ -95,4 +95,8 @@ public sealed class Organigrama
             actual = _jefeDe.GetValueOrDefault(jefe);
         }
     }
+
+    // Ancestros sube del jefe a la raíz; Reverse lo deja de la raíz hacia abajo y Append me pone al final.
+    public string Ruta(int empleadoId) =>
+        string.Join(" > ", Ancestros(empleadoId).Reverse().Append(_empleados[empleadoId]).Select(e => $"{e.Nombre} #{e.EmpleadoId}"));
 }
