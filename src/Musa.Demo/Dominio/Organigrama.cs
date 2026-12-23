@@ -99,4 +99,9 @@ public sealed class Organigrama
     // Ancestros sube del jefe a la raíz; Reverse lo deja de la raíz hacia abajo y Append me pone al final.
     public string Ruta(int empleadoId) =>
         string.Join(" > ", Ancestros(empleadoId).Reverse().Append(_empleados[empleadoId]).Select(e => $"{e.Nombre} #{e.EmpleadoId}"));
+
+    /// <summary>RECURSIÓN que devuelve un valor: lo mío + lo de cada subárbol. Las ventas "suben" por el árbol.</summary>
+    // Func<int, decimal>: el organigrama no sabe de pedidos; quien llama le dice cuánto vendió cada id.
+    public decimal SumarRama(int empleadoId, Func<int, decimal> propioDe) =>
+        propioDe(empleadoId) + Subordinados(empleadoId).Sum(h => SumarRama(h.EmpleadoId, propioDe));
 }
