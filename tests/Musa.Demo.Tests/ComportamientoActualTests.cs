@@ -35,4 +35,27 @@ public class ComportamientoActualTests
         Assert.True(pedido.Completar().Exito);
         Assert.False(pedido.Cancelar().Exito);
     }
+
+    [Fact] // Escena 2: dos blocs de acuarela
+    public async Task Dos_blocs_suman_lo_mismo_que_en_la_escena_2()
+    {
+        var pedido = new Pedido(902, 8, 4, 4, Fecha);
+        pedido.AgregarLinea(await ProductoAsync(22), 2);
+
+        Assert.Equal(45.98m, pedido.Subtotal); // el número que imprime la escena 2, no uno calculado aquí
+    }
+
+    [Fact] // Escena 1: la misma pieza dos veces es UNA línea con más cantidad
+    public async Task Agregar_la_misma_pieza_dos_veces_acumula_cantidad()
+    {
+        var pedido = new Pedido(903, 1, 1, 1, Fecha);
+        var bloc = await ProductoAsync(22);
+        pedido.AgregarLinea(bloc, 1);
+        pedido.AgregarLinea(bloc, 3);
+
+        // Assert.Single: comprueba que hay exactamente un elemento y lo devuelve.
+        var linea = Assert.Single(pedido.Lineas);
+        Assert.Equal(4, linea.Cantidad);
+        Assert.Equal(bloc.Precio, linea.PrecioUnitario);
+    }
 }
