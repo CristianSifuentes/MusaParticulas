@@ -10,6 +10,9 @@ public interface ILectorOrganigrama
 {
     /// <summary>Lo que sería la columna Empleados.JefeID.</summary>
     Task<IReadOnlyList<RelacionJefe>> RelacionesAsync(CancellationToken ct = default);
+
+    /// <summary>Puestos que el organigrama necesita y que hoy no existen en Musa.</summary>
+    Task<IReadOnlyList<Empleado>> PuestosNuevosAsync(CancellationToken ct = default);
 }
 
 /// <summary>
@@ -21,6 +24,11 @@ public sealed class OrganigramaEnMemoria : ILectorOrganigrama
 {
     // public const: la escena la usa por nombre; un 1001 suelto en el código no diría nada.
     public const int DireccionRegional = 1001;
+
+    private static readonly Empleado[] PuestosNuevos =
+    [
+        new(DireccionRegional, "Elena", "Paredes", 1, "Directora Regional"), // sede: Buenos Aires Centro
+    ];
 
     private static readonly RelacionJefe[] Relaciones =
     [
@@ -46,4 +54,7 @@ public sealed class OrganigramaEnMemoria : ILectorOrganigrama
 
     public Task<IReadOnlyList<RelacionJefe>> RelacionesAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<RelacionJefe>>(Relaciones);
+
+    public Task<IReadOnlyList<Empleado>> PuestosNuevosAsync(CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<Empleado>>(PuestosNuevos);
 }
