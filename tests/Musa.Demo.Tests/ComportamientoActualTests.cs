@@ -58,4 +58,27 @@ public class ComportamientoActualTests
         Assert.Equal(4, linea.Cantidad);
         Assert.Equal(bloc.Precio, linea.PrecioUnitario);
     }
+
+    // [Theory] + [InlineData]: la MISMA prueba con varios datos; cada InlineData es un caso.
+    [Theory] // Escena 4 · Liskov: toda regla registrada cumple 0 ≤ descuento ≤ subtotal
+    [InlineData(0)]
+    [InlineData(45.98)]
+    [InlineData(1999.99)]
+    [InlineData(2000)]
+    [InlineData(3000)]
+    public void Toda_regla_de_descuento_respeta_su_contrato(decimal subtotal)
+    {
+        IReglaDescuento[] reglas = [new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()];
+
+        Assert.All(reglas, r => Assert.InRange(r.Calcular(subtotal), 0m, subtotal));
+    }
+
+    [Fact] // Escena 4: la promo mal hecha compila, pero la célula la rechaza
+    public async Task La_promo_que_viola_Liskov_es_rechazada_por_el_pedido()
+    {
+        var pedido = new Pedido(904, 1, 1, 1, Fecha);
+        pedido.AgregarLinea(await ProductoAsync(12), 1); // Piedra Pachamama $249.99
+
+        Assert.False(pedido.AplicarDescuento(new PromoMalHecha().Calcular(pedido.Subtotal)).Exito);
+    }
 }
