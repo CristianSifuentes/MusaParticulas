@@ -1,0 +1,1363 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el linaje</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 19 · guía para teclear a mano</p>
+<h1>El<br>linaje</h1><p class="sub">escena 13: organigrama y recursividad</p>
+<p class="lead">La rama <code>feature/18-escena-13-organigrama</code> de <code>MusaEvolutivo</code> (1 commit, 6 archivos, 304 líneas) en <b>20 commits</b>: un organigrama que Musa no tiene (<code>Empleados.JefeID</code> propuesto), una célula que solo existe si es un árbol válido, recursión donde hay ramas, un <code>while</code> donde hay una cadena, y el puente con la CTE recursiva de SQL. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1</td><td>La célula y su madre</td><td><code>RelacionJefe</code>: la futura columna</td></tr><tr><td>2–4</td><td>El tejido y sus reglas</td><td><code>Crear</code> sin validar; la FK y el CHECK</td></tr><tr><td>5–8</td><td>Bajar por el linaje</td><td>raíces, subordinados, <code>Recorrer</code> y <code>Descendientes</code></td></tr><tr><td>9</td><td>Sin círculos</td><td>la guardia de ciclos</td></tr><tr><td>10–12</td><td>Subir y sumar</td><td><code>Ancestros</code> con <code>while</code>, <code>Ruta</code> y <code>SumarRama</code></td></tr><tr><td>13–15</td><td>El tejido real</td><td>siete empleados, el puerto y la Dirección Regional</td></tr><tr><td>16–20</td><td>La escena 13</td><td>descubrimiento, árbol, ventas por rama, ciclos y SQL</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 13</b></td><td><b>el organigrama</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 18</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/37-escena-13-organigrama</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 a 15 se prueban en el laboratorio (plantilla A, todo con <code>new</code>). Del 2 al 12 se usa un árbol chico de cinco personas reales de Musa:
+Carlos #1 → María #2 → { Juan #3 → Juan #23 ; María #22 }. Los pasos 2 y 8 muestran un agujero a propósito (<code>Exito = True</code> donde no debería);
+el paso siguiente lo cierra. Desde el paso 16 se corre <code>dotnet run -- --escena 13</code>.</p>
+<p><b>Runtime:</b> el proyecto apunta a <code>net10.0</code>. Si en tu máquina solo está el runtime de .NET 11, corre antes <code>export DOTNET_ROLL_FORWARD=Major</code> (así se capturaron estas salidas); si no, verás «You must install or update .NET».</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se sigue el linaje de una célula antes de mirar el tejido completo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Cada recorrido del árbol, solo, antes de la escena.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La célula y su madre</div><h2>RelacionJefe, una fila de la futura Empleados.JefeID</h2></div></div>
+<p class="analogia">En un linaje cada célula solo sabe quién es su madre. Una RelacionJefe solo sabe quién es el jefe directo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Organigrama.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Organigrama.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,8 @@</span><span class="add">+// Dominio/Organigrama.cs · el organigrama que Musa todavía no tiene: Empleados.JefeID propuesto.</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+// Musa no tiene jerarquías: ninguna tabla tiene una FK hacia sí misma. La propuesta es Empleados.JefeID → Empleados.EmpleadoID.</span><span class="add">+// Es una &quot;lista de adyacencia&quot;: cada fila solo sabe quién es su jefe DIRECTO; el árbol aparece al preguntar recursivamente.</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Una fila de la futura columna Empleados.JefeID. JefeId null = raíz del árbol.&lt;/summary&gt;</span><span class="add">+public sealed record RelacionJefe(int EmpleadoId, int? JefeId);</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>RelacionJefe[] filas = [new(1, null), new(2, 1), new(22, 2)];
+foreach (var f in filas)
+    Ui.Info(f.JefeId is int jefe ? $&quot;#{f.EmpleadoId} reporta a #{jefe}&quot; : $&quot;#{f.EmpleadoId} no tiene jefe: es la raíz&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #1 no tiene jefe: es la raíz
+   #2 reporta a #1
+   #22 reporta a #2</pre></div><h3>Por qué así</h3><ul><li><b>Descubrimiento</b> (Plan FDE): Musa no tiene jerarquías. Ninguna tabla tiene una FK hacia sí misma; la propuesta es <code>Empleados.JefeID</code>.</li><li>Un <code>record</code> de dos campos: es exactamente lo que sería la columna. <code>int?</code> porque la raíz no tiene jefe.</li><li><code>f.JefeId is int jefe</code>: el patrón pregunta si el <code>int?</code> tiene valor y lo saca en una variable, todo a la vez.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: RelacionJefe, una fila de la futura Empleados.JefeID&quot;</b></pre><p class='commit'>Commit de referencia: 10c5d75. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El tejido sin control</div><h2>Organigrama nace con Crear, todavía sin validar</h2></div></div>
+<p class="analogia">El tejido se arma con las filas que llegan, sin revisar nada. Funciona… y acepta un jefe que no existe.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Organigrama.cs | 36 +++++++++++++++++++++++++++++++++++-
+ 1 file changed, 35 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Organigrama.cs</span><span class="hunk">@@ -5,4 +5,38 @@ namespace Musa.Demo.Dominio;</span><span class="ctx"> // Es una &quot;lista de adyacencia&quot;: cada fila solo sabe quién es su jefe DIRECTO; el árbol aparece al preguntar recursivamente.</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;Una fila de la futura columna Empleados.JefeID. JefeId null = raíz del árbol.&lt;/summary&gt;</span><span class="del">-public sealed record RelacionJefe(int EmpleadoId, int? JefeId);</span><span class="ctx">\ No newline at end of file</span><span class="add">+public sealed record RelacionJefe(int EmpleadoId, int? JefeId);</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Célula que protege su invariante: si existe, es un árbol válido (jefes que existen, nadie es su propio jefe, sin ciclos).</span><span class="add">+/// Por eso los recorridos recursivos pueden confiar en que terminan.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class Organigrama</span><span class="add">+{</span><span class="add">+    // Por id: cada empleado, y el id de su jefe directo (null si es raíz).</span><span class="add">+    private readonly IReadOnlyDictionary&lt;int, Empleado&gt; _empleados;</span><span class="add">+    private readonly IReadOnlyDictionary&lt;int, int?&gt; _jefeDe;</span><span class="add">+</span><span class="add">+    // Constructor PRIVADO: la única puerta de entrada es Crear, que valida antes de construir.</span><span class="add">+    private Organigrama(IReadOnlyDictionary&lt;int, Empleado&gt; empleados, IReadOnlyDictionary&lt;int, int?&gt; jefeDe)</span><span class="add">+    {</span><span class="add">+        _empleados = empleados;</span><span class="add">+        _jefeDe = jefeDe;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    public static Resultado&lt;Organigrama&gt; Crear(IEnumerable&lt;Empleado&gt; empleados, IEnumerable&lt;RelacionJefe&gt; relaciones)</span><span class="add">+    {</span><span class="add">+        var porId = empleados.ToDictionary(e =&gt; e.EmpleadoId);</span><span class="add">+        var jefeDe = new Dictionary&lt;int, int?&gt;();</span><span class="add">+</span><span class="add">+        foreach (var r in relaciones)</span><span class="add">+        {</span><span class="add">+            jefeDe[r.EmpleadoId] = r.JefeId;</span><span class="add">+        }</span><span class="add">+</span><span class="add">+        return Resultado&lt;Organigrama&gt;.Ok(new Organigrama(porId, jefeDe));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Un indexador: arbol[22] se lee como un arreglo, pero busca en el diccionario.</span><span class="add">+    public Empleado this[int empleadoId] =&gt; _empleados[empleadoId];</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Empleado[] gente =
+[
+    new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente de Sucursal&quot;), new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;),
+    new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;), new(22, &quot;María&quot;, &quot;López&quot;, 2, &quot;Vendedor Junior&quot;),
+    new(23, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Cajero&quot;),
+];
+RelacionJefe[] filas = [new(1, null), new(2, 1), new(22, 2), new(3, 2), new(23, 3)];
+var arbol = Organigrama.Crear(gente, filas).Valor!;
+Ui.Info($&quot;#22 es {arbol[22].Nombre} {arbol[22].Apellido} · {arbol[22].Cargo}&quot;);
+var mal = Organigrama.Crear(gente, [.. filas, new RelacionJefe(23, 999)]);
+Ui.Mal($&quot;Un jefe #999 que no existe: Exito = {mal.Exito}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #22 es María López · Vendedor Junior
+   ✗ Un jefe #999 que no existe: Exito = True</pre></div><h3>Por qué así</h3><ul><li><b>Constructor privado + método de fábrica</b>: la única forma de obtener un <code>Organigrama</code> es <code>Crear</code>, que devuelve un <code>Resultado</code>.</li><li>El indexador <code>this[int]</code> deja escribir <code>arbol[22]</code> como si fuera un arreglo.</li><li>El laboratorio muestra el agujero: un jefe <b>#999</b> que no existe pasa sin quejarse (<code>Exito = True</code>). Se cierra en el paso siguiente.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Organigrama nace con Crear, todavía sin validar&quot;</b></pre><p class='commit'>Commit de referencia: 71dbd3e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">La FK</div><h2>Crear rechaza empleados y jefes que no existen (la FK)</h2></div></div>
+<p class="analogia">Una célula no puede descender de una madre que no existe. Crear rechaza empleados y jefes inexistentes.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Organigrama.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Organigrama.cs</span><span class="hunk">@@ -31,6 +31,9 @@ public sealed class Organigrama</span><span class="ctx"> </span><span class="ctx">         foreach (var r in relaciones)</span><span class="ctx">         {</span><span class="add">+            if (!porId.ContainsKey(r.EmpleadoId)) return Resultado&lt;Organigrama&gt;.Falla($&quot;El empleado #{r.EmpleadoId} no existe.&quot;);</span><span class="add">+            // «r.JefeId is int j»: si hay jefe, lo saca en j; la raíz (null) no entra a esta validación.</span><span class="add">+            if (r.JefeId is int j &amp;&amp; !porId.ContainsKey(j)) return Resultado&lt;Organigrama&gt;.Falla($&quot;El jefe #{j} de #{r.EmpleadoId} no existe (sería la FK).&quot;);</span><span class="ctx">             jefeDe[r.EmpleadoId] = r.JefeId;</span><span class="ctx">         }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Empleado[] gente =
+[
+    new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente de Sucursal&quot;), new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;),
+    new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;), new(22, &quot;María&quot;, &quot;López&quot;, 2, &quot;Vendedor Junior&quot;),
+    new(23, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Cajero&quot;),
+];
+RelacionJefe[] filas = [new(1, null), new(2, 1), new(22, 2), new(3, 2), new(23, 3)];
+var mal = Organigrama.Crear(gente, [.. filas, new RelacionJefe(23, 999)]);
+Ui.Mal($&quot;Exito = {mal.Exito} · {mal.Error}&quot;);
+var fantasma = Organigrama.Crear(gente, [.. filas, new RelacionJefe(777, 1)]);
+Ui.Mal($&quot;Exito = {fantasma.Exito} · {fantasma.Error}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ Exito = False · El jefe #999 de #23 no existe (sería la FK).
+   ✗ Exito = False · El empleado #777 no existe.</pre></div><h3>Por qué así</h3><ul><li>Cada regla tiene su equivalente en la base: esta sería la <b>FOREIGN KEY</b>. El dominio la cumple aunque la base todavía no tenga la columna.</li><li><code>r.JefeId is int j &amp;&amp; …</code>: la raíz (<code>null</code>) no entra a la validación del jefe.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: Crear rechaza empleados y jefes que no existen (la FK)&quot;</b></pre><p class='commit'>Commit de referencia: 4c53889. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">El CHECK</div><h2>Crear rechaza a quien es su propio jefe (el CHECK)</h2></div></div>
+<p class="analogia">Una célula no es su propia madre. Nadie se reporta a sí mismo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Organigrama.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Organigrama.cs</span><span class="hunk">@@ -34,6 +34,7 @@ public sealed class Organigrama</span><span class="ctx">             if (!porId.ContainsKey(r.EmpleadoId)) return Resultado&lt;Organigrama&gt;.Falla($&quot;El empleado #{r.EmpleadoId} no existe.&quot;);</span><span class="ctx">             // «r.JefeId is int j»: si hay jefe, lo saca en j; la raíz (null) no entra a esta validación.</span><span class="ctx">             if (r.JefeId is int j &amp;&amp; !porId.ContainsKey(j)) return Resultado&lt;Organigrama&gt;.Falla($&quot;El jefe #{j} de #{r.EmpleadoId} no existe (sería la FK).&quot;);</span><span class="add">+            if (r.JefeId == r.EmpleadoId) return Resultado&lt;Organigrama&gt;.Falla($&quot;#{r.EmpleadoId} es su propio jefe (sería un CHECK).&quot;);</span><span class="ctx">             jefeDe[r.EmpleadoId] = r.JefeId;</span><span class="ctx">         }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Empleado[] gente =
+[
+    new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente de Sucursal&quot;), new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;),
+    new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;), new(22, &quot;María&quot;, &quot;López&quot;, 2, &quot;Vendedor Junior&quot;),
+    new(23, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Cajero&quot;),
+];
+RelacionJefe[] filas = [new(1, null), new(2, 1), new(22, 2), new(3, 2), new(23, 3)];
+var mal = Organigrama.Crear(gente, [.. filas, new RelacionJefe(3, 3)]);
+Ui.Mal($&quot;Exito = {mal.Exito} · {mal.Error}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ Exito = False · #3 es su propio jefe (sería un CHECK).</pre></div><h3>Por qué así</h3><ul><li>Comparar un <code>int?</code> con un <code>int</code> con <code>==</code> es seguro: si el <code>int?</code> es <code>null</code>, da <code>false</code>.</li><li>Ojo: esta regla atrapa el ciclo más corto (de uno). Los ciclos largos siguen pasando; se ven en el paso 8.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: Crear rechaza a quien es su propio jefe (el CHECK)&quot;</b></pre><p class='commit'>Commit de referencia: 416837a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La primera célula</div><h2>Organigrama sabe cuáles son sus raíces</h2></div></div>
+<p class="analogia">Todo linaje empieza en alguien sin madre. Raices: quien no tiene jefe.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Organigrama.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Organigrama.cs</span><span class="hunk">@@ -43,4 +43,7 @@ public sealed class Organigrama</span><span class="ctx"> </span><span class="ctx">     // Un indexador: arbol[22] se lee como un arreglo, pero busca en el diccionario.</span><span class="ctx">     public Empleado this[int empleadoId] =&gt; _empleados[empleadoId];</span><span class="add">+</span><span class="add">+    // Raíz = quien no tiene jefe. Puede haber más de una (un bosque); aquí habrá una sola.</span><span class="add">+    public IEnumerable&lt;Empleado&gt; Raices =&gt; _jefeDe.Where(r =&gt; r.Value is null).Select(r =&gt; _empleados[r.Key]);</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Empleado[] gente =
+[
+    new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente de Sucursal&quot;), new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;),
+    new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;), new(22, &quot;María&quot;, &quot;López&quot;, 2, &quot;Vendedor Junior&quot;),
+    new(23, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Cajero&quot;),
+];
+RelacionJefe[] filas = [new(1, null), new(2, 1), new(22, 2), new(3, 2), new(23, 3)];
+var arbol = Organigrama.Crear(gente, filas).Valor!;
+foreach (var e in arbol.Raices) Ui.Info($&quot;Raíz: {e.Nombre} {e.Apellido} #{e.EmpleadoId}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Raíz: Carlos García #1</pre></div><h3>Por qué así</h3><ul><li>Una propiedad calculada con LINQ: no guarda nada, filtra <code>_jefeDe</code> cada vez que se pide.</li><li>Puede haber más de una raíz (un bosque). En el organigrama de Musa habrá una sola: la Dirección Regional.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Organigrama sabe cuáles son sus raíces&quot;</b></pre><p class='commit'>Commit de referencia: 269660c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Las hijas</div><h2>Subordinados, el índice de jefe a subordinados</h2></div></div>
+<p class="analogia">La pregunta que hace crecer el tejido: «¿y tus hijas?». Subordinados directos con un ILookup.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Organigrama.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Organigrama.cs</span><span class="hunk">@@ -16,12 +16,16 @@ public sealed class Organigrama</span><span class="ctx">     // Por id: cada empleado, y el id de su jefe directo (null si es raíz).</span><span class="ctx">     private readonly IReadOnlyDictionary&lt;int, Empleado&gt; _empleados;</span><span class="ctx">     private readonly IReadOnlyDictionary&lt;int, int?&gt; _jefeDe;</span><span class="add">+    // El mismo dato al revés: de un jefe a sus subordinados directos. Un ILookup devuelve vacío (nunca lanza) si no hay.</span><span class="add">+    private readonly ILookup&lt;int, int&gt; _subordinados;</span><span class="ctx"> </span><span class="ctx">     // Constructor PRIVADO: la única puerta de entrada es Crear, que valida antes de construir.</span><span class="ctx">     private Organigrama(IReadOnlyDictionary&lt;int, Empleado&gt; empleados, IReadOnlyDictionary&lt;int, int?&gt; jefeDe)</span><span class="ctx">     {</span><span class="ctx">         _empleados = empleados;</span><span class="ctx">         _jefeDe = jefeDe;</span><span class="add">+        // Solo las filas con jefe; r.Value!.Value: el int? ya se sabe no nulo (lo filtró el Where).</span><span class="add">+        _subordinados = jefeDe.Where(r =&gt; r.Value is not null).ToLookup(r =&gt; r.Value!.Value, r =&gt; r.Key);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     public static Resultado&lt;Organigrama&gt; Crear(IEnumerable&lt;Empleado&gt; empleados, IEnumerable&lt;RelacionJefe&gt; relaciones)</span><span class="hunk">@@ -46,4 +50,7 @@ public sealed class Organigrama</span><span class="ctx"> </span><span class="ctx">     // Raíz = quien no tiene jefe. Puede haber más de una (un bosque); aquí habrá una sola.</span><span class="ctx">     public IEnumerable&lt;Empleado&gt; Raices =&gt; _jefeDe.Where(r =&gt; r.Value is null).Select(r =&gt; _empleados[r.Key]);</span><span class="add">+</span><span class="add">+    // Order(): el lookup guarda el orden de carga; ordenar por id hace que el resultado no dependa de cómo llegaron las filas.</span><span class="add">+    public IEnumerable&lt;Empleado&gt; Subordinados(int jefeId) =&gt; _subordinados[jefeId].Order().Select(id =&gt; _empleados[id]);</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Empleado[] gente =
+[
+    new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente de Sucursal&quot;), new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;),
+    new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;), new(22, &quot;María&quot;, &quot;López&quot;, 2, &quot;Vendedor Junior&quot;),
+    new(23, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Cajero&quot;),
+];
+RelacionJefe[] filas = [new(1, null), new(2, 1), new(22, 2), new(3, 2), new(23, 3)];
+var arbol = Organigrama.Crear(gente, filas).Valor!;
+foreach (var jefe in new[] { 1, 2, 3, 22 })
+    Ui.Info($&quot;#{jefe,-2} → [{string.Join(&quot;, &quot;, arbol.Subordinados(jefe).Select(e =&gt; $&quot;#{e.EmpleadoId}&quot;))}]&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #1  → [#2]
+   #2  → [#3, #22]
+   #3  → [#23]
+   #22 → []</pre></div><h3>Por qué así</h3><ul><li>Las filas dicen «mi jefe es X»; para bajar por el árbol hace falta lo contrario, «los de X son…». <code>ToLookup</code> invierte la relación una vez.</li><li>Un <code>ILookup</code> devuelve una colección vacía para una llave que no existe: <code>Subordinados(22)</code> no lanza, da <code>[]</code>.</li><li><code>Order()</code>: el resultado no depende del orden en que llegaron las filas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Subordinados, el índice de jefe a subordinados&quot;</b></pre><p class='commit'>Commit de referencia: 2b0290e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El linaje completo</div><h2>Recorrer, la primera recursión (con su nivel)</h2></div></div>
+<p class="analogia">Preguntar «¿y tus hijas?» una y otra vez hasta que nadie tenga hijas. La primera recursión.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Organigrama.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Organigrama.cs</span><span class="hunk">@@ -53,4 +53,17 @@ public sealed class Organigrama</span><span class="ctx"> </span><span class="ctx">     // Order(): el lookup guarda el orden de carga; ordenar por id hace que el resultado no dependa de cómo llegaron las filas.</span><span class="ctx">     public IEnumerable&lt;Empleado&gt; Subordinados(int jefeId) =&gt; _subordinados[jefeId].Order().Select(id =&gt; _empleados[id]);</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// RECURSIÓN sobre un árbol: yo, y luego el recorrido de cada subordinado.</span><span class="add">+    /// Caso base implícito: quien no tiene subordinados no entra al foreach.</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    public IEnumerable&lt;(Empleado Empleado, int Nivel)&gt; Recorrer(int empleadoId, int nivel = 0)</span><span class="add">+    {</span><span class="add">+        // yield return: entrega un elemento y se pausa hasta que quien recorre pida el siguiente.</span><span class="add">+        yield return (_empleados[empleadoId], nivel);</span><span class="add">+        foreach (var hijo in Subordinados(empleadoId))</span><span class="add">+            foreach (var x in Recorrer(hijo.EmpleadoId, nivel + 1))</span><span class="add">+                yield return x;</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Empleado[] gente =
+[
+    new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente de Sucursal&quot;), new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;),
+    new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;), new(22, &quot;María&quot;, &quot;López&quot;, 2, &quot;Vendedor Junior&quot;),
+    new(23, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Cajero&quot;),
+];
+RelacionJefe[] filas = [new(1, null), new(2, 1), new(22, 2), new(3, 2), new(23, 3)];
+var arbol = Organigrama.Crear(gente, filas).Valor!;
+foreach (var (e, nivel) in arbol.Recorrer(1))
+    Ui.Info($&quot;{new string(&#x27; &#x27;, nivel * 3)}{e.Nombre} #{e.EmpleadoId} · {e.Cargo} (nivel {nivel})&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Carlos #1 · Gerente de Sucursal (nivel 0)
+      María #2 · Jefe de Ventas (nivel 1)
+         Juan #3 · Vendedor Senior (nivel 2)
+            Juan #23 · Cajero (nivel 3)
+         María #22 · Vendedor Junior (nivel 2)</pre></div><h3>Por qué así</h3><ul><li><b>Recursión</b>: <code>Recorrer</code> se llama a sí mismo para cada hijo. No sabe cuántos niveles hay; no le hace falta.</li><li>El <b>caso base</b> es implícito: quien no tiene subordinados no entra al <code>foreach</code> y la llamada termina.</li><li><code>yield return</code> entrega de a uno: el recorrido es perezoso, como un cursor.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Recorrer, la primera recursión (con su nivel)&quot;</b></pre><p class='commit'>Commit de referencia: 48d79e2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">La descendencia</div><h2>Descendientes, el recorrido sin el primero</h2></div></div>
+<p class="analogia">Toda la descendencia de una célula, sin ella misma. Y un tejido enfermo: un ciclo que nadie detectó.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Organigrama.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Organigrama.cs</span><span class="hunk">@@ -66,4 +66,7 @@ public sealed class Organigrama</span><span class="ctx">             foreach (var x in Recorrer(hijo.EmpleadoId, nivel + 1))</span><span class="ctx">                 yield return x;</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // Skip(1): el primero del recorrido soy yo; los descendientes son el resto.</span><span class="add">+    public IEnumerable&lt;Empleado&gt; Descendientes(int empleadoId) =&gt; Recorrer(empleadoId).Skip(1).Select(x =&gt; x.Empleado);</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Empleado[] gente =
+[
+    new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente de Sucursal&quot;), new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;),
+    new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;), new(22, &quot;María&quot;, &quot;López&quot;, 2, &quot;Vendedor Junior&quot;),
+    new(23, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Cajero&quot;),
+];
+RelacionJefe[] filas = [new(1, null), new(2, 1), new(22, 2), new(3, 2), new(23, 3)];
+var arbol = Organigrama.Crear(gente, filas).Valor!;
+Ui.Ok($&quot;Reportan a María #2: {string.Join(&quot;, &quot;, arbol.Descendientes(2).Select(e =&gt; $&quot;#{e.EmpleadoId}&quot;))}&quot;);
+// La raíz pasa a reportarle a #23: Carlos → María → Juan → Juan → Carlos…
+var ciclo = Organigrama.Crear(gente, filas.Select(f =&gt; f.EmpleadoId == 1 ? f with { JefeId = 23 } : f));
+Ui.Mal($&quot;Un ciclo: Exito = {ciclo.Exito} · raíces: {ciclo.Valor!.Raices.Count()}&quot;);
+Ui.Nota(&quot;No se llama a Recorrer sobre ese árbol: no terminaría.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ Reportan a María #2: #3, #23, #22
+   ✗ Un ciclo: Exito = True · raíces: 0
+   💡 No se llama a Recorrer sobre ese árbol: no terminaría.</pre></div><h3>Por qué así</h3><ul><li><code>Descendientes</code> reutiliza <code>Recorrer</code>: el primero que entrega soy yo, así que <code>Skip(1)</code>.</li><li>El laboratorio muestra el agujero que queda: si la raíz le reporta a #23, <code>Crear</code> acepta un <b>ciclo</b> y el árbol se queda sin raíces.</li><li>Sobre ese árbol, <code>Recorrer</code> nunca terminaría. Por eso no se llama.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Descendientes, el recorrido sin el primero&quot;</b></pre><p class='commit'>Commit de referencia: bcafb94. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">El linaje sin círculos</div><h2>Crear rechaza los ciclos subiendo por los jefes</h2></div></div>
+<p class="analogia">Un linaje no puede volver sobre sí mismo. Crear sube desde cada empleado y rechaza el que repite a alguien.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Organigrama.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Organigrama.cs</span><span class="hunk">@@ -42,6 +42,19 @@ public sealed class Organigrama</span><span class="ctx">             jefeDe[r.EmpleadoId] = r.JefeId;</span><span class="ctx">         }</span><span class="ctx"> </span><span class="add">+        // Ciclos: desde cada empleado subimos por los jefes; si repetimos a alguien, no es un árbol.</span><span class="add">+        foreach (var inicio in jefeDe.Keys)</span><span class="add">+        {</span><span class="add">+            var camino = new List&lt;int&gt;();</span><span class="add">+            // Un for que SUBE: empieza en el empleado y pasa a su jefe mientras haya uno (actual is int a).</span><span class="add">+            for (int? actual = inicio; actual is int a; actual = jefeDe.GetValueOrDefault(a))</span><span class="add">+            {</span><span class="add">+                if (camino.Contains(a))</span><span class="add">+                    return Resultado&lt;Organigrama&gt;.Falla($&quot;Ciclo: {string.Join(&quot; → &quot;, camino.Append(a).Select(id =&gt; $&quot;#{id}&quot;))}&quot;);</span><span class="add">+                camino.Add(a);</span><span class="add">+            }</span><span class="add">+        }</span><span class="add">+</span><span class="ctx">         return Resultado&lt;Organigrama&gt;.Ok(new Organigrama(porId, jefeDe));</span><span class="ctx">     }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Empleado[] gente =
+[
+    new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente de Sucursal&quot;), new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;),
+    new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;), new(22, &quot;María&quot;, &quot;López&quot;, 2, &quot;Vendedor Junior&quot;),
+    new(23, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Cajero&quot;),
+];
+RelacionJefe[] filas = [new(1, null), new(2, 1), new(22, 2), new(3, 2), new(23, 3)];
+var ciclo = Organigrama.Crear(gente, filas.Select(f =&gt; f.EmpleadoId == 1 ? f with { JefeId = 23 } : f));
+Ui.Mal($&quot;Exito = {ciclo.Exito} · {ciclo.Error}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ Exito = False · Ciclo: #1 → #23 → #3 → #2 → #1</pre></div><h3>Por qué así</h3><ul><li>La guardia que hace segura la recursión: si <code>Crear</code> devolvió un árbol, <b>no tiene ciclos</b> y <code>Recorrer</code> termina.</li><li><code>for (int? actual = inicio; actual is int a; actual = …)</code>: un <code>for</code> que no cuenta, sino que sube de jefe en jefe.</li><li>Un <code>StackOverflowException</code> no se puede atrapar en .NET: tumba el proceso. Por eso la defensa va <b>antes</b>, al crear.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: Crear rechaza los ciclos subiendo por los jefes&quot;</b></pre><p class='commit'>Commit de referencia: 16c0bef. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Hacia la madre</div><h2>Ancestros, la subida con un while (sin recursión)</h2></div></div>
+<p class="analogia">Para subir no hay ramas: cada célula tiene una sola madre. Un while basta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Organigrama.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Organigrama.cs</span><span class="hunk">@@ -82,4 +82,17 @@ public sealed class Organigrama</span><span class="ctx"> </span><span class="ctx">     // Skip(1): el primero del recorrido soy yo; los descendientes son el resto.</span><span class="ctx">     public IEnumerable&lt;Empleado&gt; Descendientes(int empleadoId) =&gt; Recorrer(empleadoId).Skip(1).Select(x =&gt; x.Empleado);</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// SIN recursión: hacia arriba no hay ramas, es una cadena. Un ciclo while basta y no gasta pila.</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    public IEnumerable&lt;Empleado&gt; Ancestros(int empleadoId)</span><span class="add">+    {</span><span class="add">+        var actual = _jefeDe.GetValueOrDefault(empleadoId);</span><span class="add">+        while (actual is int jefe)</span><span class="add">+        {</span><span class="add">+            yield return _empleados[jefe];</span><span class="add">+            actual = _jefeDe.GetValueOrDefault(jefe);</span><span class="add">+        }</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Empleado[] gente =
+[
+    new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente de Sucursal&quot;), new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;),
+    new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;), new(22, &quot;María&quot;, &quot;López&quot;, 2, &quot;Vendedor Junior&quot;),
+    new(23, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Cajero&quot;),
+];
+RelacionJefe[] filas = [new(1, null), new(2, 1), new(22, 2), new(3, 2), new(23, 3)];
+var arbol = Organigrama.Crear(gente, filas).Valor!;
+foreach (var id in new[] { 23, 22, 1 })
+    Ui.Info($&quot;#{id,-2} ← [{string.Join(&quot; ← &quot;, arbol.Ancestros(id).Select(e =&gt; $&quot;#{e.EmpleadoId}&quot;))}]&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #23 ← [#3 ← #2 ← #1]
+   #22 ← [#2 ← #1]
+   #1  ← []</pre></div><h3>Por qué así</h3><ul><li><b>Recursión donde hay ramas; un ciclo donde hay una cadena.</b> Hacia arriba cada uno tiene un solo jefe: un <code>while</code> y nada de pila.</li><li>La misma pregunta que hará la entrevista de la escena: ¿cuándo recursión y cuándo un ciclo?</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Ancestros, la subida con un while (sin recursión)&quot;</b></pre><p class='commit'>Commit de referencia: b2cfc7a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">El árbol genealógico</div><h2>Ruta, de la raíz hasta el empleado</h2></div></div>
+<p class="analogia">La ruta de una célula desde la primera: de la raíz hasta ella.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Organigrama.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Organigrama.cs</span><span class="hunk">@@ -95,4 +95,8 @@ public sealed class Organigrama</span><span class="ctx">             actual = _jefeDe.GetValueOrDefault(jefe);</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // Ancestros sube del jefe a la raíz; Reverse lo deja de la raíz hacia abajo y Append me pone al final.</span><span class="add">+    public string Ruta(int empleadoId) =&gt;</span><span class="add">+        string.Join(&quot; &gt; &quot;, Ancestros(empleadoId).Reverse().Append(_empleados[empleadoId]).Select(e =&gt; $&quot;{e.Nombre} #{e.EmpleadoId}&quot;));</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Empleado[] gente =
+[
+    new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente de Sucursal&quot;), new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;),
+    new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;), new(22, &quot;María&quot;, &quot;López&quot;, 2, &quot;Vendedor Junior&quot;),
+    new(23, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Cajero&quot;),
+];
+RelacionJefe[] filas = [new(1, null), new(2, 1), new(22, 2), new(3, 2), new(23, 3)];
+var arbol = Organigrama.Crear(gente, filas).Valor!;
+foreach (var id in new[] { 23, 22, 1 }) Ui.Info(arbol.Ruta(id));</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Carlos #1 &gt; María #2 &gt; Juan #3 &gt; Juan #23
+   Carlos #1 &gt; María #2 &gt; María #22
+   Carlos #1</pre></div><h3>Por qué así</h3><ul><li><code>Reverse()</code> y <code>Append()</code> son de LINQ: no cambian nada, devuelven una secuencia nueva.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Ruta, de la raíz hasta el empleado&quot;</b></pre><p class='commit'>Commit de referencia: 5c327c4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Lo que hereda el tejido</div><h2>SumarRama, una recursión que devuelve un valor</h2></div></div>
+<p class="analogia">Lo que produce cada célula sube por el linaje. SumarRama: lo propio más lo de cada subárbol.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Organigrama.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Organigrama.cs</span><span class="hunk">@@ -99,4 +99,9 @@ public sealed class Organigrama</span><span class="ctx">     // Ancestros sube del jefe a la raíz; Reverse lo deja de la raíz hacia abajo y Append me pone al final.</span><span class="ctx">     public string Ruta(int empleadoId) =&gt;</span><span class="ctx">         string.Join(&quot; &gt; &quot;, Ancestros(empleadoId).Reverse().Append(_empleados[empleadoId]).Select(e =&gt; $&quot;{e.Nombre} #{e.EmpleadoId}&quot;));</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;RECURSIÓN que devuelve un valor: lo mío + lo de cada subárbol. Las ventas &quot;suben&quot; por el árbol.&lt;/summary&gt;</span><span class="add">+    // Func&lt;int, decimal&gt;: el organigrama no sabe de pedidos; quien llama le dice cuánto vendió cada id.</span><span class="add">+    public decimal SumarRama(int empleadoId, Func&lt;int, decimal&gt; propioDe) =&gt;</span><span class="add">+        propioDe(empleadoId) + Subordinados(empleadoId).Sum(h =&gt; SumarRama(h.EmpleadoId, propioDe));</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Empleado[] gente =
+[
+    new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente de Sucursal&quot;), new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;),
+    new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;), new(22, &quot;María&quot;, &quot;López&quot;, 2, &quot;Vendedor Junior&quot;),
+    new(23, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Cajero&quot;),
+];
+RelacionJefe[] filas = [new(1, null), new(2, 1), new(22, 2), new(3, 2), new(23, 3)];
+var arbol = Organigrama.Crear(gente, filas).Valor!;
+var propias = new Dictionary&lt;int, decimal&gt; { [22] = 68.97m, [23] = 2299.99m, [3] = 120.00m };
+decimal PropioDe(int id) =&gt; propias.GetValueOrDefault(id);
+foreach (var id in new[] { 1, 2, 3, 22 })
+    Ui.Info($&quot;#{id,-2} propio {Ui.Dinero(PropioDe(id)),10}   rama {Ui.Dinero(arbol.SumarRama(id, PropioDe)),10}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #1  propio      $0.00   rama  $2,488.96
+   #2  propio      $0.00   rama  $2,488.96
+   #3  propio    $120.00   rama  $2,419.99
+   #22 propio     $68.97   rama     $68.97</pre></div><h3>Por qué así</h3><ul><li>Segunda forma de recursión: en vez de entregar elementos, <b>devuelve un valor</b> que se suma al subir.</li><li><code>Func&lt;int, decimal&gt;</code>: quien llama decide qué es «lo propio». El dominio del organigrama no depende de pedidos.</li><li>En el laboratorio María #2 no vende nada, pero su rama suma lo de #3, #22 y #23. Con este paso <code>Organigrama.cs</code> está completo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: SumarRama, una recursión que devuelve un valor&quot;</b></pre><p class='commit'>Commit de referencia: d57b863. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Las células que faltaban</div><h2>siete empleados reales más en el catálogo en memoria</h2></div></div>
+<p class="analogia">Para armar el tejido real faltan células que ya existen en Musa: siete empleados con los mismos nombres y otros ids.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/CatalogoEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CatalogoEnMemoria.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CatalogoEnMemoria.cs</span><span class="hunk">@@ -45,6 +45,14 @@ public sealed class CatalogoEnMemoria(TimeSpan latencia) : ILectorCatalogo</span><span class="ctx">         new(3, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Vendedor Senior&quot;),</span><span class="ctx">         new(4, &quot;Ana&quot;, &quot;Rodríguez&quot;, 4, &quot;Vendedor Junior&quot;),</span><span class="ctx">         new(5, &quot;Luis&quot;, &quot;González&quot;, 5, &quot;Cajero&quot;),</span><span class="add">+        // Escena 13: empleados REALES de Musa que el organigrama necesita (mismos nombres, otros EmpleadoID).</span><span class="add">+        new(17, &quot;Alejandro&quot;, &quot;Díaz&quot;, 17, &quot;Cajero&quot;),</span><span class="add">+        new(18, &quot;Lucía&quot;, &quot;Cruz&quot;, 18, &quot;Asesor de Cliente&quot;),</span><span class="add">+        new(21, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Vendedor Senior&quot;),</span><span class="add">+        new(22, &quot;María&quot;, &quot;López&quot;, 2, &quot;Vendedor Junior&quot;),</span><span class="add">+        new(23, &quot;Juan&quot;, &quot;Martínez&quot;, 3, &quot;Cajero&quot;),</span><span class="add">+        new(24, &quot;Ana&quot;, &quot;Rodríguez&quot;, 4, &quot;Asesor de Cliente&quot;),</span><span class="add">+        new(25, &quot;Luis&quot;, &quot;González&quot;, 5, &quot;Gerente de Sucursal&quot;),</span><span class="ctx">         new(37, &quot;Alejandro&quot;, &quot;Díaz&quot;, 17, &quot;Gerente de Sucursal&quot;),</span><span class="ctx">         new(38, &quot;Lucía&quot;, &quot;Cruz&quot;, 18, &quot;Jefe de Ventas&quot;),</span><span class="ctx">     ];</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorCatalogo catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var empleados = await catalogo.EmpleadosAsync(ct);
+Ui.Info($&quot;{empleados.Count} empleados en memoria&quot;);
+foreach (var g in empleados.GroupBy(e =&gt; $&quot;{e.Nombre} {e.Apellido}&quot;).Where(g =&gt; g.Count() &gt; 1))
+    Ui.Info($&quot;{g.Key,-16} {string.Join(&quot; · &quot;, g.Select(e =&gt; $&quot;#{e.EmpleadoId} {e.Cargo}&quot;))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   14 empleados en memoria
+   Carlos García    #1 Gerente de Sucursal · #21 Vendedor Senior
+   María López      #2 Jefe de Ventas · #22 Vendedor Junior
+   Juan Martínez    #3 Vendedor Senior · #23 Cajero
+   Ana Rodríguez    #4 Vendedor Junior · #24 Asesor de Cliente
+   Luis González    #5 Cajero · #25 Gerente de Sucursal
+   Alejandro Díaz   #17 Cajero · #37 Gerente de Sucursal
+   Lucía Cruz       #18 Asesor de Cliente · #38 Jefe de Ventas</pre></div><h3>Por qué así</h3><ul><li>Son filas <b>reales</b> de la base Musa (DC2): el demo sigue sin inventar datos.</li><li><b>Auditoría</b> (Plan FDE): siete nombres aparecen dos veces con cargos distintos. ¿Misma persona o error de carga? Lo decide el negocio; el árbol usa ids.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CatalogoEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: siete empleados reales más en el catálogo en memoria&quot;</b></pre><p class='commit'>Commit de referencia: 0ae214e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Un receptor nuevo</div><h2>ILectorOrganigrama y OrganigramaEnMemoria con las relaciones</h2></div></div>
+<p class="analogia">El linaje llega por su propio receptor: un puerto para el organigrama, con las 15 filas propuestas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Datos/OrganigramaEnMemoria.cs</b>
+
+<b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/OrganigramaEnMemoria.cs | 49 +++++++++++++++++++++++++++++
+ src/Musa.Demo/Program.cs                    |  3 ++
+ 2 files changed, 52 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/OrganigramaEnMemoria.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,49 @@</span><span class="add">+// Datos/OrganigramaEnMemoria.cs · un puerto nuevo y su adaptador en memoria: quién reporta a quién.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Datos;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Contrato aparte (segregación de interfaces): quien lee productos no tiene por qué saber del organigrama.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface ILectorOrganigrama</span><span class="add">+{</span><span class="add">+    /// &lt;summary&gt;Lo que sería la columna Empleados.JefeID.&lt;/summary&gt;</span><span class="add">+    Task&lt;IReadOnlyList&lt;RelacionJefe&gt;&gt; RelacionesAsync(CancellationToken ct = default);</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// v1 en memoria: Musa no tiene Empleados.JefeID y el demo no escribe en la base.</span><span class="add">+/// Empleados REALES de Argentina, Chile y Ecuador; solo la Dirección Regional es nueva.</span><span class="add">+/// Por sucursal hay 2 empleados (árbol de 1 nivel), así que el árbol se arma a nivel REGIONAL.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class OrganigramaEnMemoria : ILectorOrganigrama</span><span class="add">+{</span><span class="add">+    // public const: la escena la usa por nombre; un 1001 suelto en el código no diría nada.</span><span class="add">+    public const int DireccionRegional = 1001;</span><span class="add">+</span><span class="add">+    private static readonly RelacionJefe[] Relaciones =</span><span class="add">+    [</span><span class="add">+        new(DireccionRegional, null),</span><span class="add">+        // Argentina: la rama más profunda</span><span class="add">+        new(1, DireccionRegional),  // Carlos García · Gerente de Sucursal (BA Centro)</span><span class="add">+        new(2, 1),                  // María López · Jefe de Ventas (Palermo)</span><span class="add">+        new(21, 2),                 // Carlos García · Vendedor Senior (BA Centro)</span><span class="add">+        new(22, 21),                // María López · Vendedor Junior (Palermo)</span><span class="add">+        new(3, 2),                  // Juan Martínez · Vendedor Senior (Córdoba)</span><span class="add">+        new(23, 3),                 // Juan Martínez · Cajero (Córdoba)</span><span class="add">+        // Chile</span><span class="add">+        new(25, DireccionRegional), // Luis González · Gerente de Sucursal (Providencia)</span><span class="add">+        new(4, 25),                 // Ana Rodríguez · Vendedor Junior (Santiago Centro)</span><span class="add">+        new(24, 25),                // Ana Rodríguez · Asesor de Cliente (Santiago Centro)</span><span class="add">+        new(5, 25),                 // Luis González · Cajero (Providencia)</span><span class="add">+        // Ecuador</span><span class="add">+        new(37, DireccionRegional), // Alejandro Díaz · Gerente de Sucursal (Quito)</span><span class="add">+        new(38, 37),                // Lucía Cruz · Jefe de Ventas (Guayaquil)</span><span class="add">+        new(18, 38),                // Lucía Cruz · Asesor de Cliente (Guayaquil)</span><span class="add">+        new(17, 37),                // Alejandro Díaz · Cajero (Quito)</span><span class="add">+    ];</span><span class="add">+</span><span class="add">+    public Task&lt;IReadOnlyList&lt;RelacionJefe&gt;&gt; RelacionesAsync(CancellationToken ct = default) =&gt;</span><span class="add">+        Task.FromResult&lt;IReadOnlyList&lt;RelacionJefe&gt;&gt;(Relaciones);</span><span class="add">+}</span><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -58,6 +58,9 @@ servicios.AddSingleton&lt;IAgrupadorGeografico, AgruparPorSubdivision&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;IAgrupadorGeografico, AgruparPorPais&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;AnaliticaVentas&gt;();</span><span class="ctx"> </span><span class="add">+// Escena 13 · organigrama (Empleados.JefeID propuesto, en memoria).</span><span class="add">+servicios.AddSingleton&lt;ILectorOrganigrama, OrganigramaEnMemoria&gt;();</span><span class="add">+</span><span class="ctx"> // Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EmbalajeFragil&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorCatalogo catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+ILectorOrganigrama organigrama = new OrganigramaEnMemoria();
+var relaciones = await organigrama.RelacionesAsync(ct);
+Ui.Info($&quot;{relaciones.Count} filas de Empleados.JefeID propuestas&quot;);
+var r = Organigrama.Crear(await catalogo.EmpleadosAsync(ct), relaciones);
+if (r.Exito) Ui.Ok(&quot;Árbol válido&quot;); else Ui.Mal(r.Error!);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   15 filas de Empleados.JefeID propuestas
+   ✗ El empleado #1001 no existe.</pre></div><h3>Por qué así</h3><ul><li><b>Segregación de interfaces</b>, como la geografía de la escena 12: quien lee productos no se entera del organigrama.</li><li>El laboratorio arma el árbol con los empleados del catálogo… y <code>Crear</code> lo rechaza: <b>#1001 no existe</b>. La validación del paso 3 trabajando.</li><li>Se registra ya en <code>Program</code> para que el contenedor pueda construir lo que lo use.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+?? src/Musa.Demo/Datos/OrganigramaEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ILectorOrganigrama y OrganigramaEnMemoria con las relaciones&quot;</b></pre><p class='commit'>Commit de referencia: 9e27b80. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La célula madre</div><h2>la Dirección Regional, el puesto nuevo que el árbol necesita</h2></div></div>
+<p class="analogia">Al linaje le faltaba su origen: la Dirección Regional, un puesto que hoy no existe en Musa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/OrganigramaEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/OrganigramaEnMemoria.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/OrganigramaEnMemoria.cs</span><span class="hunk">@@ -10,6 +10,9 @@ public interface ILectorOrganigrama</span><span class="ctx"> {</span><span class="ctx">     /// &lt;summary&gt;Lo que sería la columna Empleados.JefeID.&lt;/summary&gt;</span><span class="ctx">     Task&lt;IReadOnlyList&lt;RelacionJefe&gt;&gt; RelacionesAsync(CancellationToken ct = default);</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Puestos que el organigrama necesita y que hoy no existen en Musa.&lt;/summary&gt;</span><span class="add">+    Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; PuestosNuevosAsync(CancellationToken ct = default);</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="hunk">@@ -22,6 +25,11 @@ public sealed class OrganigramaEnMemoria : ILectorOrganigrama</span><span class="ctx">     // public const: la escena la usa por nombre; un 1001 suelto en el código no diría nada.</span><span class="ctx">     public const int DireccionRegional = 1001;</span><span class="ctx"> </span><span class="add">+    private static readonly Empleado[] PuestosNuevos =</span><span class="add">+    [</span><span class="add">+        new(DireccionRegional, &quot;Elena&quot;, &quot;Paredes&quot;, 1, &quot;Directora Regional&quot;), // sede: Buenos Aires Centro</span><span class="add">+    ];</span><span class="add">+</span><span class="ctx">     private static readonly RelacionJefe[] Relaciones =</span><span class="ctx">     [</span><span class="ctx">         new(DireccionRegional, null),</span><span class="hunk">@@ -46,4 +54,7 @@ public sealed class OrganigramaEnMemoria : ILectorOrganigrama</span><span class="ctx"> </span><span class="ctx">     public Task&lt;IReadOnlyList&lt;RelacionJefe&gt;&gt; RelacionesAsync(CancellationToken ct = default) =&gt;</span><span class="ctx">         Task.FromResult&lt;IReadOnlyList&lt;RelacionJefe&gt;&gt;(Relaciones);</span><span class="add">+</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; PuestosNuevosAsync(CancellationToken ct = default) =&gt;</span><span class="add">+        Task.FromResult&lt;IReadOnlyList&lt;Empleado&gt;&gt;(PuestosNuevos);</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>ILectorCatalogo catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+ILectorOrganigrama organigrama = new OrganigramaEnMemoria();
+var empleados = (await catalogo.EmpleadosAsync(ct)).Concat(await organigrama.PuestosNuevosAsync(ct));
+var arbol = Organigrama.Crear(empleados, await organigrama.RelacionesAsync(ct)).Valor!;
+foreach (var (e, nivel) in arbol.Recorrer(OrganigramaEnMemoria.DireccionRegional))
+    Ui.Info($&quot;{new string(&#x27; &#x27;, nivel * 3)}{e.Nombre} {e.Apellido} #{e.EmpleadoId} · {e.Cargo}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Elena Paredes #1001 · Directora Regional
+      Carlos García #1 · Gerente de Sucursal
+         María López #2 · Jefe de Ventas
+            Juan Martínez #3 · Vendedor Senior
+               Juan Martínez #23 · Cajero
+            Carlos García #21 · Vendedor Senior
+               María López #22 · Vendedor Junior
+      Luis González #25 · Gerente de Sucursal
+         Ana Rodríguez #4 · Vendedor Junior
+         Luis González #5 · Cajero
+         Ana Rodríguez #24 · Asesor de Cliente
+      Alejandro Díaz #37 · Gerente de Sucursal
+         Alejandro Díaz #17 · Cajero
+         Lucía Cruz #38 · Jefe de Ventas
+            Lucía Cruz #18 · Asesor de Cliente</pre></div><h3>Por qué así</h3><ul><li>El puesto nuevo no se mete en <code>CatalogoEnMemoria</code>: <b>no existe en la base</b>. Vive en el adaptador del organigrama y se dice que es nuevo.</li><li>Ahora sí, el árbol completo: cuatro niveles en Argentina, dos en Chile y tres en Ecuador.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/OrganigramaEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la Dirección Regional, el puesto nuevo que el árbol necesita&quot;</b></pre><p class='commit'>Commit de referencia: 17e9c03. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La escena 13 nace</div><h2>E13_Organigrama nace en el menú</h2></div></div>
+<p class="analogia">El linaje se cuenta en una escena: número, título, idea, analogía y pregunta, de una vez.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E13_Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E13_Organigrama.cs | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E13_Organigrama.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,18 @@</span><span class="add">+// Escenas/E13_Organigrama.cs · escena 13: un organigrama que Musa no tiene, recorrido con recursividad.</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E13_Organigrama : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 13;</span><span class="add">+    public string Titulo =&gt; &quot;Organigrama: jefes, empleados y recursividad&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Un árbol es un nodo más sus subárboles: una función que se llama a sí misma lo recorre sin saber cuántos niveles tiene.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Linaje celular: cada célula solo sabe cuál es su madre; el tejido completo aparece al preguntar \&quot;¿y tus hijas?\&quot; una y otra vez.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Cuándo usas recursión y cuándo un ciclo?&quot;,</span><span class="add">+        &quot;Recursión cuando la estructura es recursiva (un árbol: cada subárbol es un árbol). Un ciclo cuando es una cadena &quot;</span><span class="add">+        + &quot;(subir a los jefes es una línea). Siempre con caso base y guardia de ciclos: en .NET un StackOverflow no se puede &quot;</span><span class="add">+        + &quot;atrapar y tumba el proceso; en SQL la CTE recursiva se corta con MAXRECURSION (100 por defecto).&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 13</b>
+══ 13. Organigrama: jefes, empleados y recursividad ══════════════════
+  Idea:     Un árbol es un nodo más sus subárboles: una función que se llama a sí misma lo recorre sin saber cuántos niveles tiene.
+  Analogía: Linaje celular: cada célula solo sabe cuál es su madre; el tejido completo aparece al preguntar &quot;¿y tus hijas?&quot; una y otra vez.
+
+  🎤 Entrevista: ¿Cuándo usas recursión y cuándo un ciclo?
+     Responde:  Recursión cuando la estructura es recursiva (un árbol: cada subárbol es un árbol). Un ciclo cuando es una cadena (subir a los jefes es una línea). Siempre con caso base y guardia de ciclos: en .NET un StackOverflow no se puede atrapar y tumba el proceso; en SQL la CTE recursiva se corta con MAXRECURSION (100 por defecto).
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+13</pre></div><h3>Por qué así</h3><ul><li>Como en la escena 12, la presentación entra en un solo paso.</li><li><code>--todas</code> cuenta 13 sin tocar <code>Program</code>: recorre las escenas registradas (parte 18, paso 15).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E13_Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E13_Organigrama nace en el menú&quot;</b></pre><p class='commit'>Commit de referencia: 992c7e9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Reconocer el tejido</div><h2>la escena carga en paralelo y muestra el descubrimiento y la auditoría</h2></div></div>
+<p class="analogia">Antes de recorrer, se mira qué hay: el dato que falta y los nombres repetidos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E13_Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E13_Organigrama.cs | 30 ++++++++++++++++++++++++++++--
+ 1 file changed, 28 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E13_Organigrama.cs</span><span class="hunk">@@ -1,8 +1,10 @@</span><span class="ctx"> // Escenas/E13_Organigrama.cs · escena 13: un organigrama que Musa no tiene, recorrido con recursividad.</span><span class="add">+using Musa.Demo.Datos;       // ILectorCatalogo, ILectorOrganigrama, OrganigramaEnMemoria</span><span class="add">+using Musa.Demo.Dominio;     // Organigrama, RelacionJefe, Empleado</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E13_Organigrama : IEscena</span><span class="add">+public sealed class E13_Organigrama(ILectorCatalogo catalogo, ILectorOrganigrama organigrama) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 13;</span><span class="ctx">     public string Titulo =&gt; &quot;Organigrama: jefes, empleados y recursividad&quot;;</span><span class="hunk">@@ -14,5 +16,29 @@ public sealed class E13_Organigrama : IEscena</span><span class="ctx">         + &quot;(subir a los jefes es una línea). Siempre con caso base y guardia de ciclos: en .NET un StackOverflow no se puede &quot;</span><span class="ctx">         + &quot;atrapar y tumba el proceso; en SQL la CTE recursiva se corta con MAXRECURSION (100 por defecto).&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        // Las tres lecturas no dependen entre sí: se lanzan juntas y Task.WhenAll espera a las tres.</span><span class="add">+        var empleadosTarea = catalogo.EmpleadosAsync(ct);</span><span class="add">+        var nuevosTarea = organigrama.PuestosNuevosAsync(ct);</span><span class="add">+        var relacionesTarea = organigrama.RelacionesAsync(ct);</span><span class="add">+        await Task.WhenAll(empleadosTarea, nuevosTarea, relacionesTarea);</span><span class="add">+        // Después de WhenAll, .Result ya no bloquea: las tareas terminaron.</span><span class="add">+        var empleados = empleadosTarea.Result.Concat(nuevosTarea.Result).ToList();</span><span class="add">+        var relaciones = relacionesTarea.Result;</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Descubrimiento: el dato que falta&quot;);</span><span class="add">+        Ui.Info(&quot;Musa no tiene jerarquías: ninguna tabla se apunta a sí misma. Propuesta: Empleados.JefeID → Empleados.EmpleadoID.&quot;);</span><span class="add">+        Ui.Info($&quot;Por sucursal hay 2 empleados (1 nivel). Para que haya árbol se arma REGIONAL: AR + CL + EC, {relaciones.Count} filas.&quot;);</span><span class="add">+        foreach (var n in nuevosTarea.Result)</span><span class="add">+            Ui.Info($&quot;Puesto nuevo (no existe en Musa): #{n.EmpleadoId} {n.Nombre} {n.Apellido} · {n.Cargo}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Auditoría: mismo nombre, distinto EmpleadoID&quot;);</span><span class="add">+        // Un HashSet para preguntar «¿está en el árbol?» en O(1).</span><span class="add">+        var enArbol = relaciones.Select(r =&gt; r.EmpleadoId).ToHashSet();</span><span class="add">+        foreach (var g in empleados.Where(e =&gt; enArbol.Contains(e.EmpleadoId))</span><span class="add">+                     .GroupBy(e =&gt; $&quot;{e.Nombre} {e.Apellido}&quot;).Where(g =&gt; g.Count() &gt; 1))</span><span class="add">+            Ui.Info($&quot;{g.Key,-16} {string.Join(&quot; · &quot;, g.Select(e =&gt; $&quot;#{e.EmpleadoId} {e.Cargo}&quot;))}&quot;);</span><span class="add">+        Ui.Nota(&quot;¿Misma persona con dos puestos o error de carga? Lo decide el negocio. Por eso el árbol usa IDs, nunca nombres.&quot;);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 13</b>
+══ 13. Organigrama: jefes, empleados y recursividad ══════════════════
+  Idea:     Un árbol es un nodo más sus subárboles: una función que se llama a sí misma lo recorre sin saber cuántos niveles tiene.
+  Analogía: Linaje celular: cada célula solo sabe cuál es su madre; el tejido completo aparece al preguntar &quot;¿y tus hijas?&quot; una y otra vez.
+
+▸ Descubrimiento: el dato que falta
+   Musa no tiene jerarquías: ninguna tabla se apunta a sí misma. Propuesta: Empleados.JefeID → Empleados.EmpleadoID.
+   Por sucursal hay 2 empleados (1 nivel). Para que haya árbol se arma REGIONAL: AR + CL + EC, 15 filas.
+   Puesto nuevo (no existe en Musa): #1001 Elena Paredes · Directora Regional
+
+▸ Auditoría: mismo nombre, distinto EmpleadoID
+   Carlos García    #1 Gerente de Sucursal · #21 Vendedor Senior
+   María López      #2 Jefe de Ventas · #22 Vendedor Junior
+   Juan Martínez    #3 Vendedor Senior · #23 Cajero
+   Ana Rodríguez    #4 Vendedor Junior · #24 Asesor de Cliente
+   Luis González    #5 Cajero · #25 Gerente de Sucursal
+   Alejandro Díaz   #17 Cajero · #37 Gerente de Sucursal
+   Lucía Cruz       #18 Asesor de Cliente · #38 Jefe de Ventas
+   💡 ¿Misma persona con dos puestos o error de carga? Lo decide el negocio. Por eso el árbol usa IDs, nunca nombres.
+
+  🎤 Entrevista: ¿Cuándo usas recursión y cuándo un ciclo?
+     Responde:  Recursión cuando la estructura es recursiva (un árbol: cada subárbol es un árbol). Un ciclo cuando es una cadena (subir a los jefes es una línea). Siempre con caso base y guardia de ciclos: en .NET un StackOverflow no se puede atrapar y tumba el proceso; en SQL la CTE recursiva se corta con MAXRECURSION (100 por defecto).</pre></div><h3>Por qué así</h3><ul><li>Tres lecturas independientes: se lanzan juntas y <code>Task.WhenAll</code> espera a las tres (escena 6).</li><li><b>Descubrimiento</b> y <b>Auditoría</b>, en pantalla: la escena cuenta el requerimiento en el orden del Plan FDE.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E13_Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena carga en paralelo y muestra el descubrimiento y la auditoría&quot;</b></pre><p class='commit'>Commit de referencia: d6adb1e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">El linaje dibujado</div><h2>la escena dibuja el árbol, los descendientes y las rutas</h2></div></div>
+<p class="analogia">El árbol completo sin saber cuántos niveles tiene, la descendencia de María y la ruta hacia arriba.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E13_Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E13_Organigrama.cs | 34 ++++++++++++++++++++++++++++++++
+ 1 file changed, 34 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E13_Organigrama.cs</span><span class="hunk">@@ -40,5 +40,39 @@ public sealed class E13_Organigrama(ILectorCatalogo catalogo, ILectorOrganigrama</span><span class="ctx">                      .GroupBy(e =&gt; $&quot;{e.Nombre} {e.Apellido}&quot;).Where(g =&gt; g.Count() &gt; 1))</span><span class="ctx">             Ui.Info($&quot;{g.Key,-16} {string.Join(&quot; · &quot;, g.Select(e =&gt; $&quot;#{e.EmpleadoId} {e.Cargo}&quot;))}&quot;);</span><span class="ctx">         Ui.Nota(&quot;¿Misma persona con dos puestos o error de carga? Lo decide el negocio. Por eso el árbol usa IDs, nunca nombres.&quot;);</span><span class="add">+</span><span class="add">+        var r = Organigrama.Crear(empleados, relaciones);</span><span class="add">+        if (!r.Exito) { Ui.Mal(r.Error!); return; }</span><span class="add">+        var arbol = r.Valor!;</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Recursión 1 · dibujar el árbol (no sabe cuántos niveles hay)&quot;);</span><span class="add">+        foreach (var raiz in arbol.Raices)</span><span class="add">+        {</span><span class="add">+            Ui.Info(Etiqueta(raiz));</span><span class="add">+            Dibujar(arbol, raiz.EmpleadoId, &quot;&quot;);</span><span class="add">+        }</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Recursión 2 · descendientes y niveles de María López #2&quot;);</span><span class="add">+        foreach (var (e, nivel) in arbol.Recorrer(2).Skip(1))</span><span class="add">+            Ui.Info($&quot;nivel +{nivel}  {Etiqueta(e)}&quot;);</span><span class="add">+        Ui.Ok($&quot;{arbol.Descendientes(2).Count()} personas reportan (directa o indirectamente) a María #2&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Hacia arriba no hace falta recursión: un while que sube por los jefes&quot;);</span><span class="add">+        foreach (var id in new[] { 22, 18, 5 })</span><span class="add">+            Ui.Info($&quot;#{id,-3} {arbol.Ruta(id)}&quot;);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // RECURSIÓN de presentación: el prefijo crece por nivel (&quot;│  &quot; si quedan hermanos, &quot;   &quot; si no).</span><span class="add">+    private static void Dibujar(Organigrama arbol, int jefeId, string prefijo)</span><span class="add">+    {</span><span class="add">+        var hijos = arbol.Subordinados(jefeId).ToList();</span><span class="add">+        for (var i = 0; i &lt; hijos.Count; i++)</span><span class="add">+        {</span><span class="add">+            var ultimo = i == hijos.Count - 1;</span><span class="add">+            Ui.Info($&quot;{prefijo}{(ultimo ? &quot;└─ &quot; : &quot;├─ &quot;)}{Etiqueta(hijos[i])}&quot;);</span><span class="add">+            Dibujar(arbol, hijos[i].EmpleadoId, prefijo + (ultimo ? &quot;   &quot; : &quot;│  &quot;));</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    private static string Etiqueta(Empleado e) =&gt; $&quot;{e.Nombre} {e.Apellido} #{e.EmpleadoId} · {e.Cargo}&quot;;</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 13</b>
+══ 13. Organigrama: jefes, empleados y recursividad ══════════════════
+  Idea:     Un árbol es un nodo más sus subárboles: una función que se llama a sí misma lo recorre sin saber cuántos niveles tiene.
+  Analogía: Linaje celular: cada célula solo sabe cuál es su madre; el tejido completo aparece al preguntar &quot;¿y tus hijas?&quot; una y otra vez.
+
+▸ Descubrimiento: el dato que falta
+   Musa no tiene jerarquías: ninguna tabla se apunta a sí misma. Propuesta: Empleados.JefeID → Empleados.EmpleadoID.
+   Por sucursal hay 2 empleados (1 nivel). Para que haya árbol se arma REGIONAL: AR + CL + EC, 15 filas.
+   Puesto nuevo (no existe en Musa): #1001 Elena Paredes · Directora Regional
+
+▸ Auditoría: mismo nombre, distinto EmpleadoID
+   Carlos García    #1 Gerente de Sucursal · #21 Vendedor Senior
+   María López      #2 Jefe de Ventas · #22 Vendedor Junior
+   Juan Martínez    #3 Vendedor Senior · #23 Cajero
+   Ana Rodríguez    #4 Vendedor Junior · #24 Asesor de Cliente
+   Luis González    #5 Cajero · #25 Gerente de Sucursal
+   Alejandro Díaz   #17 Cajero · #37 Gerente de Sucursal
+   Lucía Cruz       #18 Asesor de Cliente · #38 Jefe de Ventas
+   💡 ¿Misma persona con dos puestos o error de carga? Lo decide el negocio. Por eso el árbol usa IDs, nunca nombres.
+
+▸ Recursión 1 · dibujar el árbol (no sabe cuántos niveles hay)
+   Elena Paredes #1001 · Directora Regional
+   ├─ Carlos García #1 · Gerente de Sucursal
+   │  └─ María López #2 · Jefe de Ventas
+   │     ├─ Juan Martínez #3 · Vendedor Senior
+   │     │  └─ Juan Martínez #23 · Cajero
+   │     └─ Carlos García #21 · Vendedor Senior
+   │        └─ María López #22 · Vendedor Junior
+   ├─ Luis González #25 · Gerente de Sucursal
+   │  ├─ Ana Rodríguez #4 · Vendedor Junior
+   │  ├─ Luis González #5 · Cajero
+   │  └─ Ana Rodríguez #24 · Asesor de Cliente
+   └─ Alejandro Díaz #37 · Gerente de Sucursal
+      ├─ Alejandro Díaz #17 · Cajero
+      └─ Lucía Cruz #38 · Jefe de Ventas
+         └─ Lucía Cruz #18 · Asesor de Cliente
+
+▸ Recursión 2 · descendientes y niveles de María López #2
+   nivel +1  Juan Martínez #3 · Vendedor Senior
+   nivel +2  Juan Martínez #23 · Cajero
+   nivel +1  Carlos García #21 · Vendedor Senior
+   nivel +2  María López #22 · Vendedor Junior
+   ✓ 4 personas reportan (directa o indirectamente) a María #2
+
+▸ Hacia arriba no hace falta recursión: un while que sube por los jefes
+   #22  Elena #1001 &gt; Carlos #1 &gt; María #2 &gt; Carlos #21 &gt; María #22
+   #18  Elena #1001 &gt; Alejandro #37 &gt; Lucía #38 &gt; Lucía #18
+   #5   Elena #1001 &gt; Luis #25 &gt; Luis #5
+
+  🎤 Entrevista: ¿Cuándo usas recursión y cuándo un ciclo?
+     Responde:  Recursión cuando la estructura es recursiva (un árbol: cada subárbol es un árbol). Un ciclo cuando es una cadena (subir a los jefes es una línea). Siempre con caso base y guardia de ciclos: en .NET un StackOverflow no se puede atrapar y tumba el proceso; en SQL la CTE recursiva se corta con MAXRECURSION (100 por defecto).</pre></div><h3>Por qué así</h3><ul><li><code>Dibujar</code> es recursión de presentación: pasa el prefijo (<code>"│  "</code> o <code>"   "</code>) al nivel siguiente.</li><li>Las tres formas juntas: <code>Dibujar</code> y <code>Recorrer</code> bajan con recursión; <code>Ruta</code> sube con un <code>while</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E13_Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena dibuja el árbol, los descendientes y las rutas&quot;</b></pre><p class='commit'>Commit de referencia: 05ba855. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Lo que sube por el linaje</div><h2>la escena suma las ventas por rama</h2></div></div>
+<p class="analogia">Cinco ventas reales y la suma por rama: los gerentes no venden, pero su rama sí.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E13_Organigrama.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E13_Organigrama.cs | 37 +++++++++++++++++++++++++++++++-
+ 1 file changed, 36 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E13_Organigrama.cs</span><span class="hunk">@@ -1,10 +1,14 @@</span><span class="ctx"> // Escenas/E13_Organigrama.cs · escena 13: un organigrama que Musa no tiene, recorrido con recursividad.</span><span class="add">+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido</span><span class="ctx"> using Musa.Demo.Datos;       // ILectorCatalogo, ILectorOrganigrama, OrganigramaEnMemoria</span><span class="ctx"> using Musa.Demo.Dominio;     // Organigrama, RelacionJefe, Empleado</span><span class="add">+using Musa.Demo.Mensajeria;  // IBusDeEventos</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E13_Organigrama(ILectorCatalogo catalogo, ILectorOrganigrama organigrama) : IEscena</span><span class="add">+// Cuatro dependencias: los empleados, el organigrama propuesto, y pedidos + bus para las ventas por rama.</span><span class="add">+public sealed class E13_Organigrama(ILectorCatalogo catalogo, ILectorOrganigrama organigrama,</span><span class="add">+                                    ServicioPedidos pedidos, IBusDeEventos bus) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 13;</span><span class="ctx">     public string Titulo =&gt; &quot;Organigrama: jefes, empleados y recursividad&quot;;</span><span class="hunk">@@ -60,6 +64,37 @@ public sealed class E13_Organigrama(ILectorCatalogo catalogo, ILectorOrganigrama</span><span class="ctx">         Ui.Paso(&quot;Hacia arriba no hace falta recursión: un while que sube por los jefes&quot;);</span><span class="ctx">         foreach (var id in new[] { 22, 18, 5 })</span><span class="ctx">             Ui.Info($&quot;#{id,-3} {arbol.Ruta(id)}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Recursión 3 · ventas por rama: lo propio + lo de cada subárbol&quot;);</span><span class="add">+        SolicitudPedido[] solicitudes =</span><span class="add">+        [</span><span class="add">+            new(94, 3, 23, [(1, 1)]),   // Valentina (VIP) compra en Córdoba, la atiende Juan #23</span><span class="add">+            new(16, 2, 22, [(22, 3)]),  // Jimena compra en Palermo, la atiende María #22</span><span class="add">+            new(21, 4, 4, [(3, 1)]),    // Antonio, Santiago Centro, Ana #4</span><span class="add">+            new(2, 5, 5, [(12, 2)]),    // Florencia, Providencia, Luis #5</span><span class="add">+            new(42, 18, 18, [(24, 1)]), // Renata, Guayaquil, Lucía #18</span><span class="add">+        ];</span><span class="add">+        var creados = new List&lt;Pedido&gt;();</span><span class="add">+        foreach (var s in solicitudes)</span><span class="add">+        {</span><span class="add">+            var p = await pedidos.CrearAsync(s, ct);</span><span class="add">+            if (p.Exito) creados.Add(p.Valor!); else Ui.Mal(p.Error!);</span><span class="add">+        }</span><span class="add">+        await bus.EsperarInactivoAsync(ct); // que los receptores terminen antes de seguir imprimiendo</span><span class="add">+</span><span class="add">+        // Lo que vendió cada empleado en esta escena; una función local se lo entrega a SumarRama.</span><span class="add">+        var propias = creados.GroupBy(p =&gt; p.EmpleadoId).ToDictionary(g =&gt; g.Key, g =&gt; g.Sum(p =&gt; p.Total));</span><span class="add">+        decimal PropioDe(int id) =&gt; propias.GetValueOrDefault(id);</span><span class="add">+</span><span class="add">+        foreach (var id in new[] { OrganigramaEnMemoria.DireccionRegional, 1, 2, 3, 25, 37 })</span><span class="add">+        {</span><span class="add">+            var e = arbol[id];</span><span class="add">+            Ui.Info($&quot;{Etiqueta(e),-52} propio {Ui.Dinero(PropioDe(id)),10}   rama {Ui.Dinero(arbol.SumarRama(id, PropioDe)),10}&quot;);</span><span class="add">+        }</span><span class="add">+        var totalRaiz = arbol.SumarRama(OrganigramaEnMemoria.DireccionRegional, PropioDe);</span><span class="add">+        if (totalRaiz == creados.Sum(p =&gt; p.Total))</span><span class="add">+            Ui.Ok($&quot;La rama de la raíz suma {Ui.Dinero(totalRaiz)} = total de los {creados.Count} pedidos: nada se pierde ni se cuenta dos veces&quot;);</span><span class="add">+        Ui.Nota(&quot;Solo cuentan los pedidos de esta escena. Los gerentes no venden directo, pero su rama sí.&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // RECURSIÓN de presentación: el prefijo crece por nivel (&quot;│  &quot; si quedan hermanos, &quot;   &quot; si no).</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 13</b>
+══ 13. Organigrama: jefes, empleados y recursividad ══════════════════
+  Idea:     Un árbol es un nodo más sus subárboles: una función que se llama a sí misma lo recorre sin saber cuántos niveles tiene.
+  Analogía: Linaje celular: cada célula solo sabe cuál es su madre; el tejido completo aparece al preguntar &quot;¿y tus hijas?&quot; una y otra vez.
+
+▸ Descubrimiento: el dato que falta
+   Musa no tiene jerarquías: ninguna tabla se apunta a sí misma. Propuesta: Empleados.JefeID → Empleados.EmpleadoID.
+   Por sucursal hay 2 empleados (1 nivel). Para que haya árbol se arma REGIONAL: AR + CL + EC, 15 filas.
+   Puesto nuevo (no existe en Musa): #1001 Elena Paredes · Directora Regional
+
+▸ Auditoría: mismo nombre, distinto EmpleadoID
+   Carlos García    #1 Gerente de Sucursal · #21 Vendedor Senior
+   María López      #2 Jefe de Ventas · #22 Vendedor Junior
+   Juan Martínez    #3 Vendedor Senior · #23 Cajero
+   Ana Rodríguez    #4 Vendedor Junior · #24 Asesor de Cliente
+   Luis González    #5 Cajero · #25 Gerente de Sucursal
+   Alejandro Díaz   #17 Cajero · #37 Gerente de Sucursal
+   Lucía Cruz       #18 Asesor de Cliente · #38 Jefe de Ventas
+   💡 ¿Misma persona con dos puestos o error de carga? Lo decide el negocio. Por eso el árbol usa IDs, nunca nombres.
+
+▸ Recursión 1 · dibujar el árbol (no sabe cuántos niveles hay)
+   Elena Paredes #1001 · Directora Regional
+   ├─ Carlos García #1 · Gerente de Sucursal
+   │  └─ María López #2 · Jefe de Ventas
+   │     ├─ Juan Martínez #3 · Vendedor Senior
+   │     │  └─ Juan Martínez #23 · Cajero
+   │     └─ Carlos García #21 · Vendedor Senior
+   │        └─ María López #22 · Vendedor Junior
+   ├─ Luis González #25 · Gerente de Sucursal
+   │  ├─ Ana Rodríguez #4 · Vendedor Junior
+   │  ├─ Luis González #5 · Cajero
+   │  └─ Ana Rodríguez #24 · Asesor de Cliente
+   └─ Alejandro Díaz #37 · Gerente de Sucursal
+      ├─ Alejandro Díaz #17 · Cajero
+      └─ Lucía Cruz #38 · Jefe de Ventas
+         └─ Lucía Cruz #18 · Asesor de Cliente
+
+▸ Recursión 2 · descendientes y niveles de María López #2
+   nivel +1  Juan Martínez #3 · Vendedor Senior
+   nivel +2  Juan Martínez #23 · Cajero
+   nivel +1  Carlos García #21 · Vendedor Senior
+   nivel +2  María López #22 · Vendedor Junior
+   ✓ 4 personas reportan (directa o indirectamente) a María #2
+
+▸ Hacia arriba no hace falta recursión: un while que sube por los jefes
+   #22  Elena #1001 &gt; Carlos #1 &gt; María #2 &gt; Carlos #21 &gt; María #22
+   #18  Elena #1001 &gt; Alejandro #37 &gt; Lucía #38 &gt; Lucía #18
+   #5   Elena #1001 &gt; Luis #25 &gt; Luis #5
+
+▸ Recursión 3 · ventas por rama: lo propio + lo de cada subárbol
+   ⚡ Notificaciones ← PedidoCreado #201
+   📧 [Email] cliente 94: Hola Valentina, recibimos tu pedido #201 por $2,023.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, recibimos tu pedido #201 por $2,023.99. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #201: AR · Argentina (todo el país)
+   ⚡ Notificaciones ← PedidoCreado #202
+   📧 [Email] cliente 16: Hola Jimena, recibimos tu pedido #202 por $68.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 16: Hola Jimena, recibimos tu pedido #202 por $68.97. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #202: AR · Argentina (todo el país)
+   ⚡ Notificaciones ← PedidoCreado #203
+   📧 [Email] cliente 21: Hola Antonio, recibimos tu pedido #203 por $599.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 21: Hola Antonio, recibimos tu pedido #203 por $599.99. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #203: CL · Región Metropolitana de Santiago (CL-RM)
+   ⚡ Notificaciones ← PedidoCreado #204
+   📧 [Email] cliente 2: Hola Florencia, recibimos tu pedido #204 por $499.98. — Musa, arte en línea
+   📱 [WhatsApp] cliente 2: Hola Florencia, recibimos tu pedido #204 por $499.98. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #204: CL · Región Valparaíso (CL-VS)
+   ⚡ Notificaciones ← PedidoCreado #205
+   📧 [Email] cliente 42: Hola Renata, recibimos tu pedido #205 por $899.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 42: Hola Renata, recibimos tu pedido #205 por $899.99. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #205: EC · Provincia Guayas (EC-G)
+   Elena Paredes #1001 · Directora Regional             propio      $0.00   rama  $4,092.92
+   Carlos García #1 · Gerente de Sucursal               propio      $0.00   rama  $2,092.96
+   María López #2 · Jefe de Ventas                      propio      $0.00   rama  $2,092.96
+   Juan Martínez #3 · Vendedor Senior                   propio      $0.00   rama  $2,023.99
+   Luis González #25 · Gerente de Sucursal              propio      $0.00   rama  $1,099.97
+   Alejandro Díaz #37 · Gerente de Sucursal             propio      $0.00   rama    $899.99
+   ✓ La rama de la raíz suma $4,092.92 = total de los 5 pedidos: nada se pierde ni se cuenta dos veces
+   💡 Solo cuentan los pedidos de esta escena. Los gerentes no venden directo, pero su rama sí.
+
+  🎤 Entrevista: ¿Cuándo usas recursión y cuándo un ciclo?
+     Responde:  Recursión cuando la estructura es recursiva (un árbol: cada subárbol es un árbol). Un ciclo cuando es una cadena (subir a los jefes es una línea). Siempre con caso base y guardia de ciclos: en .NET un StackOverflow no se puede atrapar y tumba el proceso; en SQL la CTE recursiva se corta con MAXRECURSION (100 por defecto).</pre></div><h3>Por qué así</h3><ul><li>La escena crea pedidos con el <code>ServicioPedidos</code> de siempre: las hormonas viajan y las escenas 1–12 no cambian.</li><li><code>decimal PropioDe(int id)</code>: una <b>función local</b> que se pasa como <code>Func</code> a <code>SumarRama</code>.</li><li>La comprobación final: la rama de la raíz suma <b>exactamente</b> el total de los pedidos. Nada se pierde ni se cuenta dos veces.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E13_Organigrama.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena suma las ventas por rama&quot;</b></pre><p class='commit'>Commit de referencia: a529bc1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">El tejido sano</div><h2>la escena rechaza ciclos, tiende el puente a SQL y mide el costo</h2></div></div>
+<p class="analogia">Datos sucios rechazados, el puente a la CTE recursiva de SQL y el costo del cambio. Y el README lo cuenta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E13_Organigrama.cs</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E13_Organigrama.cs | 23 +++++++++++++++++++++++
+ src/Musa.Demo/README.md                  | 16 ++++++++++++++--
+ 2 files changed, 37 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E13_Organigrama.cs</span><span class="hunk">@@ -95,6 +95,29 @@ public sealed class E13_Organigrama(ILectorCatalogo catalogo, ILectorOrganigrama</span><span class="ctx">         if (totalRaiz == creados.Sum(p =&gt; p.Total))</span><span class="ctx">             Ui.Ok($&quot;La rama de la raíz suma {Ui.Dinero(totalRaiz)} = total de los {creados.Count} pedidos: nada se pierde ni se cuenta dos veces&quot;);</span><span class="ctx">         Ui.Nota(&quot;Solo cuentan los pedidos de esta escena. Los gerentes no venden directo, pero su rama sí.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Datos sucios: alguien carga un ciclo&quot;);</span><span class="add">+        // with: una copia del record con un solo campo distinto. La raíz pasa a reportarle a #22: un círculo.</span><span class="add">+        var conCiclo = relaciones.Select(x =&gt; x.EmpleadoId == OrganigramaEnMemoria.DireccionRegional ? x with { JefeId = 22 } : x);</span><span class="add">+        var malo = Organigrama.Crear(empleados, conCiclo);</span><span class="add">+        Ui.Mal($&quot;Rechazado. {malo.Error}&quot;);</span><span class="add">+        var propio = Organigrama.Crear(empleados, relaciones.Append(new RelacionJefe(4, 4)));</span><span class="add">+        Ui.Mal($&quot;Rechazado. {propio.Error}&quot;);</span><span class="add">+        Ui.Nota(&quot;Sin esta guardia, Recorrer() no termina: StackOverflowException, que en .NET NO se puede atrapar.&quot;);</span><span class="add">+        Ui.Nota(&quot;La célula valida al nacer; por eso los recorridos recursivos pueden confiar en que terminan.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Puente a SQL: las mismas piezas en una CTE recursiva&quot;);</span><span class="add">+        Ui.Info(&quot;Caso base (la raíz, JefeId null)         ↔  miembro ANCLA (WHERE JefeID IS NULL)&quot;);</span><span class="add">+        Ui.Info(&quot;Llamada a Subordinados(id)               ↔  miembro RECURSIVO (UNION ALL + JOIN por JefeID)&quot;);</span><span class="add">+        Ui.Info(&quot;Parámetro nivel + 1                      ↔  columna Nivel + 1&quot;);</span><span class="add">+        Ui.Info(&quot;Guardia de ciclos                        ↔  OPTION (MAXRECURSION n)&quot;);</span><span class="add">+        Ui.Nota(&quot;Escribir la CTE completa queda como práctica en SQLDeep (pide agregar JefeID con un script aparte).&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;¿Cuánto código costó?&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   RelacionJefe, Organigrama, ILectorOrganigrama, OrganigramaEnMemoria, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   CatalogoEnMemoria (+7 empleados reales de Musa), Program.cs (1 registro)&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  Empleado, Pedido, ServicioPedidos, bus, analítica y las escenas 1–12&quot;);</span><span class="add">+        Ui.Nota(&quot;JefeId no entró al record Empleado: el organigrama es otra pregunta (cohesión). En la base sí sería una columna.&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // RECURSIÓN de presentación: el prefijo crece por nivel (&quot;│  &quot; si quedan hermanos, &quot;   &quot; si no).</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -1,11 +1,11 @@</span><span class="ctx"> # Musa · demo en consola de código mantenible y evolutivo</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="del">-Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena, más una escena 12 que muestra cómo entra un requerimiento nuevo.</span><span class="add">+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo y la 13 recorre un organigrama con recursividad.</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 12 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 13 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> ```</span><span class="ctx"> </span><span class="hunk">@@ -31,6 +31,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 10 | Bajo acoplamiento, alta cohesión | Programa de lealtad agregado con 1 línea | `Escenas/E10_Acoplamiento.cs` |</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="add">+| 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="ctx"> </span><span class="ctx"> ## Cómo se relacionan las 9 tablas con el código</span><span class="ctx"> </span><span class="hunk">@@ -52,3 +53,14 @@ Primero se aplicaron las estaciones de Intención, Descubrimiento y Auditoría d</span><span class="ctx"> - **&quot;Solo Ecuador y Chile&quot; es dato.** Un país sin subdivisiones cargadas cae en `AgruparPorPais`. Para sumar Perú se cargan filas; no hay deploy.</span><span class="ctx"> </span><span class="ctx"> La geografía vive en memoria (`GeografiaEnMemoria`) porque la base Musa no tiene tabla `Subdivisiones` y el demo nunca escribe en ella.</span><span class="add">+</span><span class="add">+## Escena 13: organigrama y recursividad</span><span class="add">+</span><span class="add">+- **El dato que falta.** Musa no tiene jerarquías: ninguna tabla tiene una FK hacia sí misma. La propuesta es `Empleados.JefeID → Empleados.EmpleadoID`, una lista de adyacencia donde cada fila solo conoce a su jefe directo.</span><span class="add">+- **Árbol regional.** Cada sucursal tiene 2 empleados, así que por sucursal el árbol tendría un solo nivel. Se arma con los empleados reales de Argentina, Chile y Ecuador, más un puesto nuevo, la Dirección Regional (#1001), que no existe en Musa.</span><span class="add">+- **Auditoría.** Siete nombres aparecen con dos `EmpleadoID` y dos cargos distintos, por ejemplo Carlos García #1 Gerente y #21 Vendedor Senior. El árbol usa IDs, nunca nombres.</span><span class="add">+- **Recursión donde hay ramas** (dibujar, descendientes, `SumarRama`). **Un `while` donde hay una cadena** (`Ancestros`, `Ruta`).</span><span class="add">+- **Invariante.** `Organigrama.Crear` rechaza jefes inexistentes (la FK), a quien se reporta a sí mismo (un CHECK) y los ciclos. Sin esa guardia la recursión no termina, y un `StackOverflowException` no se puede atrapar en .NET.</span><span class="add">+- **Puente a SQL.** Caso base ↔ miembro ancla, llamada recursiva ↔ miembro recursivo, `nivel + 1` ↔ columna `Nivel`, guardia ↔ `MAXRECURSION`. La CTE completa queda como práctica en SQLDeep.</span><span class="add">+</span><span class="add">+`OrganigramaEnMemoria` vive en memoria aunque se use `MUSA_CONN`: la base no tiene `JefeID` y el demo nunca escribe en ella.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 13</b>
+══ 13. Organigrama: jefes, empleados y recursividad ══════════════════
+  Idea:     Un árbol es un nodo más sus subárboles: una función que se llama a sí misma lo recorre sin saber cuántos niveles tiene.
+  Analogía: Linaje celular: cada célula solo sabe cuál es su madre; el tejido completo aparece al preguntar &quot;¿y tus hijas?&quot; una y otra vez.
+
+▸ Descubrimiento: el dato que falta
+   Musa no tiene jerarquías: ninguna tabla se apunta a sí misma. Propuesta: Empleados.JefeID → Empleados.EmpleadoID.
+   Por sucursal hay 2 empleados (1 nivel). Para que haya árbol se arma REGIONAL: AR + CL + EC, 15 filas.
+   Puesto nuevo (no existe en Musa): #1001 Elena Paredes · Directora Regional
+
+▸ Auditoría: mismo nombre, distinto EmpleadoID
+   Carlos García    #1 Gerente de Sucursal · #21 Vendedor Senior
+   María López      #2 Jefe de Ventas · #22 Vendedor Junior
+   Juan Martínez    #3 Vendedor Senior · #23 Cajero
+   Ana Rodríguez    #4 Vendedor Junior · #24 Asesor de Cliente
+   Luis González    #5 Cajero · #25 Gerente de Sucursal
+   Alejandro Díaz   #17 Cajero · #37 Gerente de Sucursal
+   Lucía Cruz       #18 Asesor de Cliente · #38 Jefe de Ventas
+   💡 ¿Misma persona con dos puestos o error de carga? Lo decide el negocio. Por eso el árbol usa IDs, nunca nombres.
+
+▸ Recursión 1 · dibujar el árbol (no sabe cuántos niveles hay)
+   Elena Paredes #1001 · Directora Regional
+   ├─ Carlos García #1 · Gerente de Sucursal
+   │  └─ María López #2 · Jefe de Ventas
+   │     ├─ Juan Martínez #3 · Vendedor Senior
+   │     │  └─ Juan Martínez #23 · Cajero
+   │     └─ Carlos García #21 · Vendedor Senior
+   │        └─ María López #22 · Vendedor Junior
+   ├─ Luis González #25 · Gerente de Sucursal
+   │  ├─ Ana Rodríguez #4 · Vendedor Junior
+   │  ├─ Luis González #5 · Cajero
+   │  └─ Ana Rodríguez #24 · Asesor de Cliente
+   └─ Alejandro Díaz #37 · Gerente de Sucursal
+      ├─ Alejandro Díaz #17 · Cajero
+      └─ Lucía Cruz #38 · Jefe de Ventas
+         └─ Lucía Cruz #18 · Asesor de Cliente
+
+▸ Recursión 2 · descendientes y niveles de María López #2
+   nivel +1  Juan Martínez #3 · Vendedor Senior
+   nivel +2  Juan Martínez #23 · Cajero
+   nivel +1  Carlos García #21 · Vendedor Senior
+   nivel +2  María López #22 · Vendedor Junior
+   ✓ 4 personas reportan (directa o indirectamente) a María #2
+
+▸ Hacia arriba no hace falta recursión: un while que sube por los jefes
+   #22  Elena #1001 &gt; Carlos #1 &gt; María #2 &gt; Carlos #21 &gt; María #22
+   #18  Elena #1001 &gt; Alejandro #37 &gt; Lucía #38 &gt; Lucía #18
+   #5   Elena #1001 &gt; Luis #25 &gt; Luis #5
+
+▸ Recursión 3 · ventas por rama: lo propio + lo de cada subárbol
+   ⚡ Notificaciones ← PedidoCreado #201
+   📧 [Email] cliente 94: Hola Valentina, recibimos tu pedido #201 por $2,023.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, recibimos tu pedido #201 por $2,023.99. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #201: AR · Argentina (todo el país)
+   ⚡ Notificaciones ← PedidoCreado #202
+   📧 [Email] cliente 16: Hola Jimena, recibimos tu pedido #202 por $68.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 16: Hola Jimena, recibimos tu pedido #202 por $68.97. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #202: AR · Argentina (todo el país)
+   ⚡ Notificaciones ← PedidoCreado #203
+   📧 [Email] cliente 21: Hola Antonio, recibimos tu pedido #203 por $599.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 21: Hola Antonio, recibimos tu pedido #203 por $599.99. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #203: CL · Región Metropolitana de Santiago (CL-RM)
+   ⚡ Notificaciones ← PedidoCreado #204
+   📧 [Email] cliente 2: Hola Florencia, recibimos tu pedido #204 por $499.98. — Musa, arte en línea
+   📱 [WhatsApp] cliente 2: Hola Florencia, recibimos tu pedido #204 por $499.98. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #204: CL · Región Valparaíso (CL-VS)
+   ⚡ Notificaciones ← PedidoCreado #205
+   📧 [Email] cliente 42: Hola Renata, recibimos tu pedido #205 por $899.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 42: Hola Renata, recibimos tu pedido #205 por $899.99. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #205: EC · Provincia Guayas (EC-G)
+   Elena Paredes #1001 · Directora Regional             propio      $0.00   rama  $4,092.92
+   Carlos García #1 · Gerente de Sucursal               propio      $0.00   rama  $2,092.96
+   María López #2 · Jefe de Ventas                      propio      $0.00   rama  $2,092.96
+   Juan Martínez #3 · Vendedor Senior                   propio      $0.00   rama  $2,023.99
+   Luis González #25 · Gerente de Sucursal              propio      $0.00   rama  $1,099.97
+   Alejandro Díaz #37 · Gerente de Sucursal             propio      $0.00   rama    $899.99
+   ✓ La rama de la raíz suma $4,092.92 = total de los 5 pedidos: nada se pierde ni se cuenta dos veces
+   💡 Solo cuentan los pedidos de esta escena. Los gerentes no venden directo, pero su rama sí.
+
+▸ Datos sucios: alguien carga un ciclo
+   ✗ Rechazado. Ciclo: #1001 → #22 → #21 → #2 → #1 → #1001
+   ✗ Rechazado. #4 es su propio jefe (sería un CHECK).
+   💡 Sin esta guardia, Recorrer() no termina: StackOverflowException, que en .NET NO se puede atrapar.
+   💡 La célula valida al nacer; por eso los recorridos recursivos pueden confiar en que terminan.
+
+▸ Puente a SQL: las mismas piezas en una CTE recursiva
+   Caso base (la raíz, JefeId null)         ↔  miembro ANCLA (WHERE JefeID IS NULL)
+   Llamada a Subordinados(id)               ↔  miembro RECURSIVO (UNION ALL + JOIN por JefeID)
+   Parámetro nivel + 1                      ↔  columna Nivel + 1
+   Guardia de ciclos                        ↔  OPTION (MAXRECURSION n)
+   💡 Escribir la CTE completa queda como práctica en SQLDeep (pide agregar JefeID con un script aparte).
+
+▸ ¿Cuánto código costó?
+   ✓ Agregado:   RelacionJefe, Organigrama, ILectorOrganigrama, OrganigramaEnMemoria, esta escena
+   Ajustado:   CatalogoEnMemoria (+7 empleados reales de Musa), Program.cs (1 registro)
+   ✓ Sin tocar:  Empleado, Pedido, ServicioPedidos, bus, analítica y las escenas 1–12
+   💡 JefeId no entró al record Empleado: el organigrama es otra pregunta (cohesión). En la base sí sería una columna.
+
+  🎤 Entrevista: ¿Cuándo usas recursión y cuándo un ciclo?
+     Responde:  Recursión cuando la estructura es recursiva (un árbol: cada subárbol es un árbol). Un ciclo cuando es una cadena (subir a los jefes es una línea). Siempre con caso base y guardia de ciclos: en .NET un StackOverflow no se puede atrapar y tumba el proceso; en SQL la CTE recursiva se corta con MAXRECURSION (100 por defecto).</pre></div><h3>Por qué así</h3><ul><li><code>x with { JefeId = 22 }</code>: un ciclo cargado a propósito, y <code>Crear</code> lo rechaza con el camino completo.</li><li><b>Puente a SQL</b>: caso base ↔ miembro ancla, llamada recursiva ↔ miembro recursivo, guardia ↔ <code>MAXRECURSION</code>. Practícalo en SQLDeep (ejercicios 81 en adelante).</li><li>Con este paso la rama queda igual a <code>feature/18-escena-13-organigrama</code> (sin contar comentarios).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E13_Organigrama.cs
+ M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena rechaza ciclos, tiende el puente a SQL y mide el costo&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/37-escena-13-organigrama</b></pre><p class='commit'>Commit de referencia: 4202a8f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Apagar la guardia de ciclos</h3><pre class='diff'><span class='add'>// en Organigrama.Crear, que el foreach de los ciclos no recorra nada:
+foreach (var inicio in jefeDe.Keys.Take(0)) // guardia apagada
+
+// y en el laboratorio, el ciclo del paso 8 más un recorrido:
+var ciclo = Organigrama.Crear(gente, filas.Select(f =&gt; f.EmpleadoId == 1 ? f with { JefeId = 23 } : f));
+Ui.Info($&quot;Exito = {ciclo.Exito}&quot;);
+Ui.Info($&quot;Descendientes de #1: {ciclo.Valor!.Descendientes(1).Count()}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+Exito = True
+Stack overflow.
+Repeated 37319 times:</pre><p><code>Crear</code> acepta el ciclo y <code>Descendientes</code> llama a <code>Recorrer</code> sin fin: el proceso muere con <b>Stack overflow</b>. No hay <code>try/catch</code> que lo salve: en .NET un desbordamiento de pila no se puede atrapar. Por eso la guardia vive en <code>Crear</code>, antes de que exista el árbol.</p></div><div class='evita'><h3>Experimento 2 · Sin ordenar los subordinados</h3><pre class='diff'><span class='add'>// en Subordinados, sin Order():
+public IEnumerable&lt;Empleado&gt; Subordinados(int jefeId) =&gt; _subordinados[jefeId].Select(id =&gt; _empleados[id]);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 13</b>
+▸ Recursión 1 · dibujar el árbol (no sabe cuántos niveles hay)
+   Elena Paredes #1001 · Directora Regional
+   ├─ Carlos García #1 · Gerente de Sucursal
+   │  └─ María López #2 · Jefe de Ventas
+   │     ├─ Carlos García #21 · Vendedor Senior
+   │     │  └─ María López #22 · Vendedor Junior
+   │     └─ Juan Martínez #3 · Vendedor Senior
+   │        └─ Juan Martínez #23 · Cajero
+   ├─ Luis González #25 · Gerente de Sucursal
+   │  ├─ Ana Rodríguez #4 · Vendedor Junior
+   │  ├─ Ana Rodríguez #24 · Asesor de Cliente
+   │  └─ Luis González #5 · Cajero
+   └─ Alejandro Díaz #37 · Gerente de Sucursal
+      ├─ Lucía Cruz #38 · Jefe de Ventas
+      │  └─ Lucía Cruz #18 · Asesor de Cliente
+      └─ Alejandro Díaz #17 · Cajero</pre><p>El árbol se dibuja en el orden en que se <b>cargaron</b> las filas: bajo María #2 aparece primero Carlos #21 y después Juan #3. Funciona, pero el resultado depende del orden de los datos. <code>Order()</code> lo vuelve determinista, igual que un <code>ORDER BY</code>: sin él, SQL tampoco promete nada.</p></div></section><section class='sec'><h2>La escena 13: el organigrama</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/18-escena-13-organigrama</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Dominio/Organigrama.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Organigrama.cs · el organigrama que Musa todavía no tiene: Empleados.JefeID propuesto.
+namespace Musa.Demo.Dominio;
+
+// Musa no tiene jerarquías: ninguna tabla tiene una FK hacia sí misma. La propuesta es Empleados.JefeID → Empleados.EmpleadoID.
+// Es una &quot;lista de adyacencia&quot;: cada fila solo sabe quién es su jefe DIRECTO; el árbol aparece al preguntar recursivamente.
+
+/// &lt;summary&gt;Una fila de la futura columna Empleados.JefeID. JefeId null = raíz del árbol.&lt;/summary&gt;
+public sealed record RelacionJefe(int EmpleadoId, int? JefeId);
+
+/// &lt;summary&gt;
+/// Célula que protege su invariante: si existe, es un árbol válido (jefes que existen, nadie es su propio jefe, sin ciclos).
+/// Por eso los recorridos recursivos pueden confiar en que terminan.
+/// &lt;/summary&gt;
+public sealed class Organigrama
+{
+    // Por id: cada empleado, y el id de su jefe directo (null si es raíz).
+    private readonly IReadOnlyDictionary&lt;int, Empleado&gt; _empleados;
+    private readonly IReadOnlyDictionary&lt;int, int?&gt; _jefeDe;
+    // El mismo dato al revés: de un jefe a sus subordinados directos. Un ILookup devuelve vacío (nunca lanza) si no hay.
+    private readonly ILookup&lt;int, int&gt; _subordinados;
+
+    // Constructor PRIVADO: la única puerta de entrada es Crear, que valida antes de construir.
+    private Organigrama(IReadOnlyDictionary&lt;int, Empleado&gt; empleados, IReadOnlyDictionary&lt;int, int?&gt; jefeDe)
+    {
+        _empleados = empleados;
+        _jefeDe = jefeDe;
+        // Solo las filas con jefe; r.Value!.Value: el int? ya se sabe no nulo (lo filtró el Where).
+        _subordinados = jefeDe.Where(r =&gt; r.Value is not null).ToLookup(r =&gt; r.Value!.Value, r =&gt; r.Key);
+    }
+
+    public static Resultado&lt;Organigrama&gt; Crear(IEnumerable&lt;Empleado&gt; empleados, IEnumerable&lt;RelacionJefe&gt; relaciones)
+    {
+        var porId = empleados.ToDictionary(e =&gt; e.EmpleadoId);
+        var jefeDe = new Dictionary&lt;int, int?&gt;();
+
+        foreach (var r in relaciones)
+        {
+            if (!porId.ContainsKey(r.EmpleadoId)) return Resultado&lt;Organigrama&gt;.Falla($&quot;El empleado #{r.EmpleadoId} no existe.&quot;);
+            // «r.JefeId is int j»: si hay jefe, lo saca en j; la raíz (null) no entra a esta validación.
+            if (r.JefeId is int j &amp;&amp; !porId.ContainsKey(j)) return Resultado&lt;Organigrama&gt;.Falla($&quot;El jefe #{j} de #{r.EmpleadoId} no existe (sería la FK).&quot;);
+            if (r.JefeId == r.EmpleadoId) return Resultado&lt;Organigrama&gt;.Falla($&quot;#{r.EmpleadoId} es su propio jefe (sería un CHECK).&quot;);
+            jefeDe[r.EmpleadoId] = r.JefeId;
+        }
+
+        // Ciclos: desde cada empleado subimos por los jefes; si repetimos a alguien, no es un árbol.
+        foreach (var inicio in jefeDe.Keys)
+        {
+            var camino = new List&lt;int&gt;();
+            // Un for que SUBE: empieza en el empleado y pasa a su jefe mientras haya uno (actual is int a).
+            for (int? actual = inicio; actual is int a; actual = jefeDe.GetValueOrDefault(a))
+            {
+                if (camino.Contains(a))
+                    return Resultado&lt;Organigrama&gt;.Falla($&quot;Ciclo: {string.Join(&quot; → &quot;, camino.Append(a).Select(id =&gt; $&quot;#{id}&quot;))}&quot;);
+                camino.Add(a);
+            }
+        }
+
+        return Resultado&lt;Organigrama&gt;.Ok(new Organigrama(porId, jefeDe));
+    }
+
+    // Un indexador: arbol[22] se lee como un arreglo, pero busca en el diccionario.
+    public Empleado this[int empleadoId] =&gt; _empleados[empleadoId];
+
+    // Raíz = quien no tiene jefe. Puede haber más de una (un bosque); aquí habrá una sola.
+    public IEnumerable&lt;Empleado&gt; Raices =&gt; _jefeDe.Where(r =&gt; r.Value is null).Select(r =&gt; _empleados[r.Key]);
+
+    // Order(): el lookup guarda el orden de carga; ordenar por id hace que el resultado no dependa de cómo llegaron las filas.
+    public IEnumerable&lt;Empleado&gt; Subordinados(int jefeId) =&gt; _subordinados[jefeId].Order().Select(id =&gt; _empleados[id]);
+
+    /// &lt;summary&gt;
+    /// RECURSIÓN sobre un árbol: yo, y luego el recorrido de cada subordinado.
+    /// Caso base implícito: quien no tiene subordinados no entra al foreach.
+    /// &lt;/summary&gt;
+    public IEnumerable&lt;(Empleado Empleado, int Nivel)&gt; Recorrer(int empleadoId, int nivel = 0)
+    {
+        // yield return: entrega un elemento y se pausa hasta que quien recorre pida el siguiente.
+        yield return (_empleados[empleadoId], nivel);
+        foreach (var hijo in Subordinados(empleadoId))
+            foreach (var x in Recorrer(hijo.EmpleadoId, nivel + 1))
+                yield return x;
+    }
+
+    // Skip(1): el primero del recorrido soy yo; los descendientes son el resto.
+    public IEnumerable&lt;Empleado&gt; Descendientes(int empleadoId) =&gt; Recorrer(empleadoId).Skip(1).Select(x =&gt; x.Empleado);
+
+    /// &lt;summary&gt;
+    /// SIN recursión: hacia arriba no hay ramas, es una cadena. Un ciclo while basta y no gasta pila.
+    /// &lt;/summary&gt;
+    public IEnumerable&lt;Empleado&gt; Ancestros(int empleadoId)
+    {
+        var actual = _jefeDe.GetValueOrDefault(empleadoId);
+        while (actual is int jefe)
+        {
+            yield return _empleados[jefe];
+            actual = _jefeDe.GetValueOrDefault(jefe);
+        }
+    }
+
+    // Ancestros sube del jefe a la raíz; Reverse lo deja de la raíz hacia abajo y Append me pone al final.
+    public string Ruta(int empleadoId) =&gt;
+        string.Join(&quot; &gt; &quot;, Ancestros(empleadoId).Reverse().Append(_empleados[empleadoId]).Select(e =&gt; $&quot;{e.Nombre} #{e.EmpleadoId}&quot;));
+
+    /// &lt;summary&gt;RECURSIÓN que devuelve un valor: lo mío + lo de cada subárbol. Las ventas &quot;suben&quot; por el árbol.&lt;/summary&gt;
+    // Func&lt;int, decimal&gt;: el organigrama no sabe de pedidos; quien llama le dice cuánto vendió cada id.
+    public decimal SumarRama(int empleadoId, Func&lt;int, decimal&gt; propioDe) =&gt;
+        propioDe(empleadoId) + Subordinados(empleadoId).Sum(h =&gt; SumarRama(h.EmpleadoId, propioDe));
+}
+</span></pre><h3>src/Musa.Demo/Datos/OrganigramaEnMemoria.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Datos/OrganigramaEnMemoria.cs · un puerto nuevo y su adaptador en memoria: quién reporta a quién.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Datos;
+
+/// &lt;summary&gt;
+/// Contrato aparte (segregación de interfaces): quien lee productos no tiene por qué saber del organigrama.
+/// &lt;/summary&gt;
+public interface ILectorOrganigrama
+{
+    /// &lt;summary&gt;Lo que sería la columna Empleados.JefeID.&lt;/summary&gt;
+    Task&lt;IReadOnlyList&lt;RelacionJefe&gt;&gt; RelacionesAsync(CancellationToken ct = default);
+
+    /// &lt;summary&gt;Puestos que el organigrama necesita y que hoy no existen en Musa.&lt;/summary&gt;
+    Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; PuestosNuevosAsync(CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;
+/// v1 en memoria: Musa no tiene Empleados.JefeID y el demo no escribe en la base.
+/// Empleados REALES de Argentina, Chile y Ecuador; solo la Dirección Regional es nueva.
+/// Por sucursal hay 2 empleados (árbol de 1 nivel), así que el árbol se arma a nivel REGIONAL.
+/// &lt;/summary&gt;
+public sealed class OrganigramaEnMemoria : ILectorOrganigrama
+{
+    // public const: la escena la usa por nombre; un 1001 suelto en el código no diría nada.
+    public const int DireccionRegional = 1001;
+
+    private static readonly Empleado[] PuestosNuevos =
+    [
+        new(DireccionRegional, &quot;Elena&quot;, &quot;Paredes&quot;, 1, &quot;Directora Regional&quot;), // sede: Buenos Aires Centro
+    ];
+
+    private static readonly RelacionJefe[] Relaciones =
+    [
+        new(DireccionRegional, null),
+        // Argentina: la rama más profunda
+        new(1, DireccionRegional),  // Carlos García · Gerente de Sucursal (BA Centro)
+        new(2, 1),                  // María López · Jefe de Ventas (Palermo)
+        new(21, 2),                 // Carlos García · Vendedor Senior (BA Centro)
+        new(22, 21),                // María López · Vendedor Junior (Palermo)
+        new(3, 2),                  // Juan Martínez · Vendedor Senior (Córdoba)
+        new(23, 3),                 // Juan Martínez · Cajero (Córdoba)
+        // Chile
+        new(25, DireccionRegional), // Luis González · Gerente de Sucursal (Providencia)
+        new(4, 25),                 // Ana Rodríguez · Vendedor Junior (Santiago Centro)
+        new(24, 25),                // Ana Rodríguez · Asesor de Cliente (Santiago Centro)
+        new(5, 25),                 // Luis González · Cajero (Providencia)
+        // Ecuador
+        new(37, DireccionRegional), // Alejandro Díaz · Gerente de Sucursal (Quito)
+        new(38, 37),                // Lucía Cruz · Jefe de Ventas (Guayaquil)
+        new(18, 38),                // Lucía Cruz · Asesor de Cliente (Guayaquil)
+        new(17, 37),                // Alejandro Díaz · Cajero (Quito)
+    ];
+
+    public Task&lt;IReadOnlyList&lt;RelacionJefe&gt;&gt; RelacionesAsync(CancellationToken ct = default) =&gt;
+        Task.FromResult&lt;IReadOnlyList&lt;RelacionJefe&gt;&gt;(Relaciones);
+
+    public Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; PuestosNuevosAsync(CancellationToken ct = default) =&gt;
+        Task.FromResult&lt;IReadOnlyList&lt;Empleado&gt;&gt;(PuestosNuevos);
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E13_Organigrama.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E13_Organigrama.cs · escena 13: un organigrama que Musa no tiene, recorrido con recursividad.
+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
+using Musa.Demo.Datos;       // ILectorCatalogo, ILectorOrganigrama, OrganigramaEnMemoria
+using Musa.Demo.Dominio;     // Organigrama, RelacionJefe, Empleado
+using Musa.Demo.Mensajeria;  // IBusDeEventos
+
+namespace Musa.Demo.Escenas;
+
+// Cuatro dependencias: los empleados, el organigrama propuesto, y pedidos + bus para las ventas por rama.
+public sealed class E13_Organigrama(ILectorCatalogo catalogo, ILectorOrganigrama organigrama,
+                                    ServicioPedidos pedidos, IBusDeEventos bus) : IEscena
+{
+    public int Numero =&gt; 13;
+    public string Titulo =&gt; &quot;Organigrama: jefes, empleados y recursividad&quot;;
+    public string Idea =&gt; &quot;Un árbol es un nodo más sus subárboles: una función que se llama a sí misma lo recorre sin saber cuántos niveles tiene.&quot;;
+    public string Analogia =&gt; &quot;Linaje celular: cada célula solo sabe cuál es su madre; el tejido completo aparece al preguntar \&quot;¿y tus hijas?\&quot; una y otra vez.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Cuándo usas recursión y cuándo un ciclo?&quot;,
+        &quot;Recursión cuando la estructura es recursiva (un árbol: cada subárbol es un árbol). Un ciclo cuando es una cadena &quot;
+        + &quot;(subir a los jefes es una línea). Siempre con caso base y guardia de ciclos: en .NET un StackOverflow no se puede &quot;
+        + &quot;atrapar y tumba el proceso; en SQL la CTE recursiva se corta con MAXRECURSION (100 por defecto).&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // Las tres lecturas no dependen entre sí: se lanzan juntas y Task.WhenAll espera a las tres.
+        var empleadosTarea = catalogo.EmpleadosAsync(ct);
+        var nuevosTarea = organigrama.PuestosNuevosAsync(ct);
+        var relacionesTarea = organigrama.RelacionesAsync(ct);
+        await Task.WhenAll(empleadosTarea, nuevosTarea, relacionesTarea);
+        // Después de WhenAll, .Result ya no bloquea: las tareas terminaron.
+        var empleados = empleadosTarea.Result.Concat(nuevosTarea.Result).ToList();
+        var relaciones = relacionesTarea.Result;
+
+        Ui.Paso(&quot;Descubrimiento: el dato que falta&quot;);
+        Ui.Info(&quot;Musa no tiene jerarquías: ninguna tabla se apunta a sí misma. Propuesta: Empleados.JefeID → Empleados.EmpleadoID.&quot;);
+        Ui.Info($&quot;Por sucursal hay 2 empleados (1 nivel). Para que haya árbol se arma REGIONAL: AR + CL + EC, {relaciones.Count} filas.&quot;);
+        foreach (var n in nuevosTarea.Result)
+            Ui.Info($&quot;Puesto nuevo (no existe en Musa): #{n.EmpleadoId} {n.Nombre} {n.Apellido} · {n.Cargo}&quot;);
+
+        Ui.Paso(&quot;Auditoría: mismo nombre, distinto EmpleadoID&quot;);
+        // Un HashSet para preguntar «¿está en el árbol?» en O(1).
+        var enArbol = relaciones.Select(r =&gt; r.EmpleadoId).ToHashSet();
+        foreach (var g in empleados.Where(e =&gt; enArbol.Contains(e.EmpleadoId))
+                     .GroupBy(e =&gt; $&quot;{e.Nombre} {e.Apellido}&quot;).Where(g =&gt; g.Count() &gt; 1))
+            Ui.Info($&quot;{g.Key,-16} {string.Join(&quot; · &quot;, g.Select(e =&gt; $&quot;#{e.EmpleadoId} {e.Cargo}&quot;))}&quot;);
+        Ui.Nota(&quot;¿Misma persona con dos puestos o error de carga? Lo decide el negocio. Por eso el árbol usa IDs, nunca nombres.&quot;);
+
+        var r = Organigrama.Crear(empleados, relaciones);
+        if (!r.Exito) { Ui.Mal(r.Error!); return; }
+        var arbol = r.Valor!;
+
+        Ui.Paso(&quot;Recursión 1 · dibujar el árbol (no sabe cuántos niveles hay)&quot;);
+        foreach (var raiz in arbol.Raices)
+        {
+            Ui.Info(Etiqueta(raiz));
+            Dibujar(arbol, raiz.EmpleadoId, &quot;&quot;);
+        }
+
+        Ui.Paso(&quot;Recursión 2 · descendientes y niveles de María López #2&quot;);
+        foreach (var (e, nivel) in arbol.Recorrer(2).Skip(1))
+            Ui.Info($&quot;nivel +{nivel}  {Etiqueta(e)}&quot;);
+        Ui.Ok($&quot;{arbol.Descendientes(2).Count()} personas reportan (directa o indirectamente) a María #2&quot;);
+
+        Ui.Paso(&quot;Hacia arriba no hace falta recursión: un while que sube por los jefes&quot;);
+        foreach (var id in new[] { 22, 18, 5 })
+            Ui.Info($&quot;#{id,-3} {arbol.Ruta(id)}&quot;);
+
+        Ui.Paso(&quot;Recursión 3 · ventas por rama: lo propio + lo de cada subárbol&quot;);
+        SolicitudPedido[] solicitudes =
+        [
+            new(94, 3, 23, [(1, 1)]),   // Valentina (VIP) compra en Córdoba, la atiende Juan #23
+            new(16, 2, 22, [(22, 3)]),  // Jimena compra en Palermo, la atiende María #22
+            new(21, 4, 4, [(3, 1)]),    // Antonio, Santiago Centro, Ana #4
+            new(2, 5, 5, [(12, 2)]),    // Florencia, Providencia, Luis #5
+            new(42, 18, 18, [(24, 1)]), // Renata, Guayaquil, Lucía #18
+        ];
+        var creados = new List&lt;Pedido&gt;();
+        foreach (var s in solicitudes)
+        {
+            var p = await pedidos.CrearAsync(s, ct);
+            if (p.Exito) creados.Add(p.Valor!); else Ui.Mal(p.Error!);
+        }
+        await bus.EsperarInactivoAsync(ct); // que los receptores terminen antes de seguir imprimiendo
+
+        // Lo que vendió cada empleado en esta escena; una función local se lo entrega a SumarRama.
+        var propias = creados.GroupBy(p =&gt; p.EmpleadoId).ToDictionary(g =&gt; g.Key, g =&gt; g.Sum(p =&gt; p.Total));
+        decimal PropioDe(int id) =&gt; propias.GetValueOrDefault(id);
+
+        foreach (var id in new[] { OrganigramaEnMemoria.DireccionRegional, 1, 2, 3, 25, 37 })
+        {
+            var e = arbol[id];
+            Ui.Info($&quot;{Etiqueta(e),-52} propio {Ui.Dinero(PropioDe(id)),10}   rama {Ui.Dinero(arbol.SumarRama(id, PropioDe)),10}&quot;);
+        }
+        var totalRaiz = arbol.SumarRama(OrganigramaEnMemoria.DireccionRegional, PropioDe);
+        if (totalRaiz == creados.Sum(p =&gt; p.Total))
+            Ui.Ok($&quot;La rama de la raíz suma {Ui.Dinero(totalRaiz)} = total de los {creados.Count} pedidos: nada se pierde ni se cuenta dos veces&quot;);
+        Ui.Nota(&quot;Solo cuentan los pedidos de esta escena. Los gerentes no venden directo, pero su rama sí.&quot;);
+
+        Ui.Paso(&quot;Datos sucios: alguien carga un ciclo&quot;);
+        // with: una copia del record con un solo campo distinto. La raíz pasa a reportarle a #22: un círculo.
+        var conCiclo = relaciones.Select(x =&gt; x.EmpleadoId == OrganigramaEnMemoria.DireccionRegional ? x with { JefeId = 22 } : x);
+        var malo = Organigrama.Crear(empleados, conCiclo);
+        Ui.Mal($&quot;Rechazado. {malo.Error}&quot;);
+        var propio = Organigrama.Crear(empleados, relaciones.Append(new RelacionJefe(4, 4)));
+        Ui.Mal($&quot;Rechazado. {propio.Error}&quot;);
+        Ui.Nota(&quot;Sin esta guardia, Recorrer() no termina: StackOverflowException, que en .NET NO se puede atrapar.&quot;);
+        Ui.Nota(&quot;La célula valida al nacer; por eso los recorridos recursivos pueden confiar en que terminan.&quot;);
+
+        Ui.Paso(&quot;Puente a SQL: las mismas piezas en una CTE recursiva&quot;);
+        Ui.Info(&quot;Caso base (la raíz, JefeId null)         ↔  miembro ANCLA (WHERE JefeID IS NULL)&quot;);
+        Ui.Info(&quot;Llamada a Subordinados(id)               ↔  miembro RECURSIVO (UNION ALL + JOIN por JefeID)&quot;);
+        Ui.Info(&quot;Parámetro nivel + 1                      ↔  columna Nivel + 1&quot;);
+        Ui.Info(&quot;Guardia de ciclos                        ↔  OPTION (MAXRECURSION n)&quot;);
+        Ui.Nota(&quot;Escribir la CTE completa queda como práctica en SQLDeep (pide agregar JefeID con un script aparte).&quot;);
+
+        Ui.Paso(&quot;¿Cuánto código costó?&quot;);
+        Ui.Ok(&quot;Agregado:   RelacionJefe, Organigrama, ILectorOrganigrama, OrganigramaEnMemoria, esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   CatalogoEnMemoria (+7 empleados reales de Musa), Program.cs (1 registro)&quot;);
+        Ui.Ok(&quot;Sin tocar:  Empleado, Pedido, ServicioPedidos, bus, analítica y las escenas 1–12&quot;);
+        Ui.Nota(&quot;JefeId no entró al record Empleado: el organigrama es otra pregunta (cohesión). En la base sí sería una columna.&quot;);
+    }
+
+    // RECURSIÓN de presentación: el prefijo crece por nivel (&quot;│  &quot; si quedan hermanos, &quot;   &quot; si no).
+    private static void Dibujar(Organigrama arbol, int jefeId, string prefijo)
+    {
+        var hijos = arbol.Subordinados(jefeId).ToList();
+        for (var i = 0; i &lt; hijos.Count; i++)
+        {
+            var ultimo = i == hijos.Count - 1;
+            Ui.Info($&quot;{prefijo}{(ultimo ? &quot;└─ &quot; : &quot;├─ &quot;)}{Etiqueta(hijos[i])}&quot;);
+            Dibujar(arbol, hijos[i].EmpleadoId, prefijo + (ultimo ? &quot;   &quot; : &quot;│  &quot;));
+        }
+    }
+
+    private static string Etiqueta(Empleado e) =&gt; $&quot;{e.Nombre} {e.Apellido} #{e.EmpleadoId} · {e.Cargo}&quot;;
+}
+</span></pre><h3>src/Musa.Demo/Program.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>﻿// Program.cs · el punto de entrada, escrito con &quot;top-level statements&quot;:
+// no hay &quot;class Program&quot; ni &quot;static void Main&quot;; el compilador los genera por ti
+// y ejecuta estas líneas de arriba a abajo.
+// Además es la RAÍZ DE COMPOSICIÓN: el único lugar del proyecto que conoce clases concretas.
+using System.Text;                              // Encoding
+using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
+using Musa.Demo;                                // Ui
+using Musa.Demo.Aplicacion;                     // ServicioPedidos
+using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
+using Musa.Demo.Dominio;                        // Notificador y sus canales
+using Musa.Demo.Escenas;                        // IEscena
+using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores
+
+// Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.
+Console.OutputEncoding = Encoding.UTF8;
+
+// ── 1. Registrar ─────────────────────────────────────────────────────────────────────
+var servicios = new ServiceCollection();
+
+// Los PUERTOS se registran con su adaptador. MUSA_CONN elige cuál: sin ella, memoria; con ella, SQL Server.
+// Es el ÚNICO if del proyecto que sabe que existen dos catálogos: nadie más se entera.
+// Singleton: uno solo para toda la app. La fábrica _ =&gt; new …() deja claro qué constructor se usa.
+var conexion = Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;);
+if (string.IsNullOrWhiteSpace(conexion))
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());
+else
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoSqlServer(conexion));
+
+// Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).
+servicios.AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;();
+// Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.
+servicios.AddSingleton&lt;IBusDeEventos, BusEnMemoria&gt;();
+// El reloj del sistema, registrado como cualquier dependencia: en las pruebas se cambia por uno fijo.
+// AddSingleton(instancia): se registra un objeto ya creado, no un tipo.
+servicios.AddSingleton(TimeProvider.System);
+
+// Una regla por tipo de cliente. La calculadora recibe IEnumerable&lt;IReglaDescuento&gt;: todas las registradas.
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoRegular&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoPremium&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoCorporativo&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoVip&gt;();      // abierto/cerrado: VIP = una línea más
+// Transient: barata de crear y sin estado propio que compartir; una nueva cada vez que se pide.
+servicios.AddTransient&lt;CalculadoraDescuentos&gt;();
+// Scoped: uno por escena (una «petición»). Si mañana guarda algo por petición, no se mezcla entre escenas.
+servicios.AddScoped&lt;ServicioPedidos&gt;();
+
+// Dos registros para el MISMO tipo: quien pida IEnumerable&lt;Notificador&gt; recibe los dos (en este orden).
+servicios.AddSingleton&lt;Notificador, NotificadorEmail&gt;();
+servicios.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();
+// Los órganos: clases concretas, sin interfaz. Nadie las reemplaza; solo se conectan al bus (abajo).
+servicios.AddSingleton&lt;Inventario&gt;();
+servicios.AddSingleton&lt;Notificaciones&gt;();
+servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin suscribir: lo conecta la escena 10
+
+// Escena 12 · ventas por subdivisión. El ORDEN importa: primero la pieza específica, al final la red de seguridad.
+servicios.AddSingleton&lt;ILectorGeografia, GeografiaEnMemoria&gt;();
+servicios.AddSingleton&lt;IAgrupadorGeografico, AgruparPorSubdivision&gt;();
+servicios.AddSingleton&lt;IAgrupadorGeografico, AgruparPorPais&gt;();
+servicios.AddSingleton&lt;AnaliticaVentas&gt;();
+
+// Escena 13 · organigrama (Empleados.JefeID propuesto, en memoria).
+servicios.AddSingleton&lt;ILectorOrganigrama, OrganigramaEnMemoria&gt;();
+
+// Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.
+servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, EmbalajeFragil&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, SeguroDeObra&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, CertificadoAutenticidad&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, EnvioInternacional&gt;();
+servicios.AddSingleton&lt;CotizadorEnvio&gt;();
+
+// Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.
+servicios.AddSingleton&lt;OperacionSingleton&gt;();
+servicios.AddScoped&lt;OperacionScoped&gt;();
+servicios.AddTransient&lt;OperacionTransient&gt;();
+
+// Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
+// registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
+//   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»
+//   typeof(IEscena).IsAssignableFrom(t)        → «t se puede usar donde se pide un IEscena»
+foreach (var escena in typeof(IEscena).Assembly.GetTypes()
+             .Where(t =&gt; t is { IsClass: true, IsAbstract: false } &amp;&amp; typeof(IEscena).IsAssignableFrom(t)))
+    servicios.AddTransient(typeof(IEscena), escena); // Transient: una instancia nueva cada vez que se pide
+
+// ── 2. Construir ─────────────────────────────────────────────────────────────────────
+// ValidateOnBuild: si una escena pide algo que nadie registró, la app falla AQUÍ, al arrancar,
+// y no a mitad de la demo. ValidateScopes: prohíbe pedir un servicio Scoped desde la raíz
+// (se quedaría vivo para siempre). &quot;await using&quot;: al terminar, el contenedor se libera solo.
+await using var proveedor = servicios.BuildServiceProvider(
+    new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+// Conectar receptores a las hormonas. Ventas no se entera de quién escucha.
+// El método del receptor se pasa SIN paréntesis: es un grupo de métodos que se convierte en el delegado Func&lt;…&gt;.
+var bus = proveedor.GetRequiredService&lt;IBusDeEventos&gt;();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, proveedor.GetRequiredService&lt;Notificaciones&gt;().AlCrearseUnPedido);
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, proveedor.GetRequiredService&lt;Inventario&gt;().AlEnviarseUnPedido);
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, proveedor.GetRequiredService&lt;AnaliticaVentas&gt;().AlCrearseUnPedido);
+
+// Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
+// y en su lugar avisamos al token para que la escena en curso termine ordenada.
+using var cancelar = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) =&gt; { e.Cancel = true; cancelar.Cancel(); };
+
+// Se pide al contenedor como cualquier consumidor: Program no sabe (ni le importa) qué adaptador llegó.
+var catalogo = proveedor.GetRequiredService&lt;ILectorCatalogo&gt;();
+Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);
+Ui.Info($&quot;Catálogo: {catalogo.Origen}&quot;);
+
+// Los números de escena que existen de verdad, ordenados: --todas y la T ya no suponen «de 1 a 11».
+int[] numeros;
+using (var scope = proveedor.CreateScope())
+    numeros = [.. scope.ServiceProvider.GetServices&lt;IEscena&gt;().Select(e =&gt; e.Numero).Order()];
+
+// ── 3. Correr ────────────────────────────────────────────────────────────────────────
+// &quot;args&quot; existe sin declararlo: son los argumentos que van después de &quot;--&quot; en dotnet run.
+// dotnet run -- --todas     → todas las escenas registradas, en orden
+if (args.Contains(&quot;--todas&quot;))
+{
+    foreach (var n in numeros) await Correr(n);
+    return;
+}
+// dotnet run -- --escena 3  → corre solo esa escena
+if (args.Length == 2 &amp;&amp; args[0] == &quot;--escena&quot; &amp;&amp; int.TryParse(args[1], out var unica))
+{
+    await Correr(unica);
+    return; // en top-level statements, return termina el programa
+}
+
+// dotnet run                → menú interactivo hasta que escribas Q
+while (!cancelar.IsCancellationRequested) // Ctrl+C también corta el menú
+{
+    // Un scope solo para listar: las escenas se piden siempre dentro de un scope.
+    using (var scope = proveedor.CreateScope())
+    {
+        Console.WriteLine();
+        foreach (var e in scope.ServiceProvider.GetServices&lt;IEscena&gt;().OrderBy(e =&gt; e.Numero))
+            Console.WriteLine($&quot;  {e.Numero,2}. {e.Titulo}&quot;); // {valor,2}: alinea a la derecha en 2 espacios
+        Console.WriteLine(&quot;   T. Todas en orden      Q. Salir&quot;);
+    }
+    Console.Write(&quot;\n¿Qué escena? &quot;);
+    var opcion = Console.ReadLine()?.Trim().ToUpperInvariant(); // ?. : si ReadLine da null (fin de la entrada), todo da null
+    if (opcion is null or &quot;Q&quot;) break;                          // patrón «or»: null o &quot;Q&quot; → salir
+    if (opcion == &quot;T&quot;) { foreach (var n in numeros) await Correr(n); continue; }
+    if (int.TryParse(opcion, out var numero)) await Correr(numero);
+}
+
+// Función local: vive dentro de Program y ve a &quot;proveedor&quot;. Se declara al final y se usa desde arriba.
+async Task Correr(int numero)
+{
+    using var scope = proveedor.CreateScope(); // un scope por escena = una &quot;petición&quot;, como en ASP.NET Core
+    var escena = scope.ServiceProvider.GetServices&lt;IEscena&gt;().FirstOrDefault(e =&gt; e.Numero == numero);
+    if (escena is null) { Ui.Mal($&quot;No existe la escena {numero}.&quot;); return; }
+
+    // Siempre el mismo orden: encabezado → idea y analogía → la escena → la pregunta de entrevista.
+    Ui.Encabezado($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+    Ui.Concepto(escena.Idea, escena.Analogia);
+    try
+    {
+        await escena.EjecutarAsync(cancelar.Token);
+    }
+    catch (OperationCanceledException) when (cancelar.IsCancellationRequested) // «when»: solo NUESTRA cancelación
+    {
+        Ui.Mal(&quot;Cancelado por el usuario.&quot;);
+        return; // sin pregunta de entrevista: la escena no terminó
+    }
+    Ui.Entrevista(escena.Entrevista.Pregunta, escena.Entrevista.Respuesta);
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/19-escena-14-variante</code>, introduce variantes (formatos, ediciones y mañana tallas) sin dejar de vender lo que ya se vende.
+Antes, como práctica, escribe en SQLDeep la CTE recursiva del organigrama: agrega <code>JefeID</code> con un script aparte y compara su salida con la de <code>Recorrer</code>.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/18-escena-13-organigrama</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet run --project src/Musa.Demo -- --escena 13</code></td><td>Correr la escena 13.</td></tr><tr><td><code>git diff --stat feature/36-guia-escena-12 feature/37-escena-13-organigrama</code></td><td>La forma del diff: qué se agregó y qué se ajustó.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
