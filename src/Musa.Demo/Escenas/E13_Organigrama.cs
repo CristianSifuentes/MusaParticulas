@@ -95,6 +95,29 @@ public sealed class E13_Organigrama(ILectorCatalogo catalogo, ILectorOrganigrama
         if (totalRaiz == creados.Sum(p => p.Total))
             Ui.Ok($"La rama de la raíz suma {Ui.Dinero(totalRaiz)} = total de los {creados.Count} pedidos: nada se pierde ni se cuenta dos veces");
         Ui.Nota("Solo cuentan los pedidos de esta escena. Los gerentes no venden directo, pero su rama sí.");
+
+        Ui.Paso("Datos sucios: alguien carga un ciclo");
+        // with: una copia del record con un solo campo distinto. La raíz pasa a reportarle a #22: un círculo.
+        var conCiclo = relaciones.Select(x => x.EmpleadoId == OrganigramaEnMemoria.DireccionRegional ? x with { JefeId = 22 } : x);
+        var malo = Organigrama.Crear(empleados, conCiclo);
+        Ui.Mal($"Rechazado. {malo.Error}");
+        var propio = Organigrama.Crear(empleados, relaciones.Append(new RelacionJefe(4, 4)));
+        Ui.Mal($"Rechazado. {propio.Error}");
+        Ui.Nota("Sin esta guardia, Recorrer() no termina: StackOverflowException, que en .NET NO se puede atrapar.");
+        Ui.Nota("La célula valida al nacer; por eso los recorridos recursivos pueden confiar en que terminan.");
+
+        Ui.Paso("Puente a SQL: las mismas piezas en una CTE recursiva");
+        Ui.Info("Caso base (la raíz, JefeId null)         ↔  miembro ANCLA (WHERE JefeID IS NULL)");
+        Ui.Info("Llamada a Subordinados(id)               ↔  miembro RECURSIVO (UNION ALL + JOIN por JefeID)");
+        Ui.Info("Parámetro nivel + 1                      ↔  columna Nivel + 1");
+        Ui.Info("Guardia de ciclos                        ↔  OPTION (MAXRECURSION n)");
+        Ui.Nota("Escribir la CTE completa queda como práctica en SQLDeep (pide agregar JefeID con un script aparte).");
+
+        Ui.Paso("¿Cuánto código costó?");
+        Ui.Ok("Agregado:   RelacionJefe, Organigrama, ILectorOrganigrama, OrganigramaEnMemoria, esta escena");
+        Ui.Info("Ajustado:   CatalogoEnMemoria (+7 empleados reales de Musa), Program.cs (1 registro)");
+        Ui.Ok("Sin tocar:  Empleado, Pedido, ServicioPedidos, bus, analítica y las escenas 1–12");
+        Ui.Nota("JefeId no entró al record Empleado: el organigrama es otra pregunta (cohesión). En la base sí sería una columna.");
     }
 
     // RECURSIÓN de presentación: el prefijo crece por nivel ("│  " si quedan hermanos, "   " si no).
