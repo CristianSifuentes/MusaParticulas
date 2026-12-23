@@ -16,12 +16,16 @@ public sealed class Organigrama
     // Por id: cada empleado, y el id de su jefe directo (null si es raíz).
     private readonly IReadOnlyDictionary<int, Empleado> _empleados;
     private readonly IReadOnlyDictionary<int, int?> _jefeDe;
+    // El mismo dato al revés: de un jefe a sus subordinados directos. Un ILookup devuelve vacío (nunca lanza) si no hay.
+    private readonly ILookup<int, int> _subordinados;
 
     // Constructor PRIVADO: la única puerta de entrada es Crear, que valida antes de construir.
     private Organigrama(IReadOnlyDictionary<int, Empleado> empleados, IReadOnlyDictionary<int, int?> jefeDe)
     {
         _empleados = empleados;
         _jefeDe = jefeDe;
+        // Solo las filas con jefe; r.Value!.Value: el int? ya se sabe no nulo (lo filtró el Where).
+        _subordinados = jefeDe.Where(r => r.Value is not null).ToLookup(r => r.Value!.Value, r => r.Key);
     }
 
     public static Resultado<Organigrama> Crear(IEnumerable<Empleado> empleados, IEnumerable<RelacionJefe> relaciones)
@@ -46,4 +50,7 @@ public sealed class Organigrama
 
     // Raíz = quien no tiene jefe. Puede haber más de una (un bosque); aquí habrá una sola.
     public IEnumerable<Empleado> Raices => _jefeDe.Where(r => r.Value is null).Select(r => _empleados[r.Key]);
+
+    // Order(): el lookup guarda el orden de carga; ordenar por id hace que el resultado no dependa de cómo llegaron las filas.
+    public IEnumerable<Empleado> Subordinados(int jefeId) => _subordinados[jefeId].Order().Select(id => _empleados[id]);
 }
