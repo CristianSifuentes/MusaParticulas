@@ -45,7 +45,10 @@ public sealed class VariantesEnMemoria(ILectorCatalogo catalogo) : ILectorVarian
     public async Task<IReadOnlyList<Variante>> VariantesAsync(CancellationToken ct = default)
     {
         var productos = await catalogo.ProductosAsync(ct);
-        var explicitas = Explicitas.ToList();
+        var existentes = productos.Select(p => p.ProductoId).ToHashSet();
+
+        // La FK en código: una variante cuyo producto no está en el catálogo (inactivo, o fuera de la muestra en memoria) no se ofrece.
+        var explicitas = Explicitas.Where(v => existentes.Contains(v.ProductoId)).ToList();
         // Los productos que ya tienen variantes explícitas no reciben además la única.
         var conVariantes = explicitas.Select(v => v.ProductoId).ToHashSet();
 
