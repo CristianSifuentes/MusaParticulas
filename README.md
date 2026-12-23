@@ -22,6 +22,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 16 · Los organelos | `feature/15-escena-11-composicion` (1 commits) | `feature/31-escena-11-composicion` | [`docs/paso-a-paso-16-escena-11.pdf`](docs/paso-a-paso-16-escena-11.pdf) · 46 págs. |
 | 17 · El atlas | `feature/16-readme` (1 commits) | `feature/33-readme` | [`docs/paso-a-paso-17-readme.pdf`](docs/paso-a-paso-17-readme.pdf) · 24 págs. |
 | 18 · La adaptación | `feature/17-escena-12-subdivision` (1 commits) | `feature/35-escena-12-subdivision` | [`docs/paso-a-paso-18-escena-12.pdf`](docs/paso-a-paso-18-escena-12.pdf) · 58 págs. |
+| 19 · El linaje | `feature/18-escena-13-organigrama` (1 commits) | `feature/37-escena-13-organigrama` | [`docs/paso-a-paso-19-escena-13.pdf`](docs/paso-a-paso-19-escena-13.pdf) · 58 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -270,6 +271,20 @@ Una parte sin código: cada paso escribe una sección del README del demo y la c
 
 La primera parte de la fase B: un requerimiento real («ventas por estado») recorre las estaciones del Plan FDE (glosario, datos, foto, célula nueva) antes de llegar a la escena. El paso 6 lee la base real y el 12 corrige un supuesto viejo (la base tiene 200 pedidos). La escena 12 entra completa en el paso 16 y crece hasta el 20.
 
+## Parte 19 · El linaje (escena 13: organigrama y recursividad)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1 | La célula y su madre | `RelacionJefe`: la futura columna |
+| 2–4 | El tejido y sus reglas | `Crear` sin validar; la FK y el CHECK |
+| 5–8 | Bajar por el linaje | raíces, subordinados, `Recorrer` y `Descendientes` |
+| 9 | Sin círculos | la guardia de ciclos |
+| 10–12 | Subir y sumar | `Ancestros` con `while`, `Ruta` y `SumarRama` |
+| 13–15 | El tejido real | siete empleados, el puerto y la Dirección Regional |
+| 16–20 | La escena 13 | descubrimiento, árbol, ventas por rama, ciclos y SQL |
+
+Los pasos 1 a 12 construyen `Organigrama.cs` probándolo en el laboratorio con un árbol chico de cinco personas; los pasos 2 y 8 muestran agujeros (un jefe que no existe, un ciclo) que se cierran en los pasos 3 y 9. La escena 13 entra completa en el paso 16 y crece hasta el 20.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -309,7 +324,9 @@ La primera parte de la fase B: un requerimiento real («ventas por estado») rec
 - `feature/33-readme`: los 20 pasos de la parte 17.
 - `feature/34-guia-readme`: la guía de la parte 17.
 - `feature/35-escena-12-subdivision`: los 20 pasos de la parte 18.
-- `feature/36-guia-escena-12`: la guía de la parte 18 y este README.
+- `feature/36-guia-escena-12`: la guía de la parte 18.
+- `feature/37-escena-13-organigrama`: los 20 pasos de la parte 19.
+- `feature/38-guia-escena-13`: la guía de la parte 19 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -332,6 +349,7 @@ git log --reverse --oneline --no-merges feature/28-guia-escena-09..feature/29-es
 git log --reverse --oneline --no-merges feature/30-guia-escena-10..feature/31-escena-11-composicion  # parte 16
 git log --reverse --oneline --no-merges feature/32-guia-escena-11..feature/33-readme  # parte 17
 git log --reverse --oneline --no-merges feature/34-guia-readme..feature/35-escena-12-subdivision  # parte 18
+git log --reverse --oneline --no-merges feature/36-guia-escena-12..feature/37-escena-13-organigrama  # parte 19
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
