@@ -6,3 +6,37 @@ namespace Musa.Demo.Dominio;
 
 /// <summary>Una fila de la futura columna Empleados.JefeID. JefeId null = raíz del árbol.</summary>
 public sealed record RelacionJefe(int EmpleadoId, int? JefeId);
+
+/// <summary>
+/// Célula que protege su invariante: si existe, es un árbol válido (jefes que existen, nadie es su propio jefe, sin ciclos).
+/// Por eso los recorridos recursivos pueden confiar en que terminan.
+/// </summary>
+public sealed class Organigrama
+{
+    // Por id: cada empleado, y el id de su jefe directo (null si es raíz).
+    private readonly IReadOnlyDictionary<int, Empleado> _empleados;
+    private readonly IReadOnlyDictionary<int, int?> _jefeDe;
+
+    // Constructor PRIVADO: la única puerta de entrada es Crear, que valida antes de construir.
+    private Organigrama(IReadOnlyDictionary<int, Empleado> empleados, IReadOnlyDictionary<int, int?> jefeDe)
+    {
+        _empleados = empleados;
+        _jefeDe = jefeDe;
+    }
+
+    public static Resultado<Organigrama> Crear(IEnumerable<Empleado> empleados, IEnumerable<RelacionJefe> relaciones)
+    {
+        var porId = empleados.ToDictionary(e => e.EmpleadoId);
+        var jefeDe = new Dictionary<int, int?>();
+
+        foreach (var r in relaciones)
+        {
+            jefeDe[r.EmpleadoId] = r.JefeId;
+        }
+
+        return Resultado<Organigrama>.Ok(new Organigrama(porId, jefeDe));
+    }
+
+    // Un indexador: arbol[22] se lee como un arreglo, pero busca en el diccionario.
+    public Empleado this[int empleadoId] => _empleados[empleadoId];
+}
