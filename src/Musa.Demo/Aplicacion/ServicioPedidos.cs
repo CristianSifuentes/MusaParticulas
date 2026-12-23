@@ -1,5 +1,5 @@
 // Aplicacion/ServicioPedidos.cs · el CASO DE USO: coordina a los órganos sin hacer el trabajo de ninguno.
-using Musa.Demo.Datos;       // los puertos: ILectorCatalogo, IRepositorioPedidos
+using Musa.Demo.Datos;       // los puertos: ILectorCatalogo, ILectorVariantes, IRepositorioPedidos
 using Musa.Demo.Dominio;     // la célula Pedido, Resultado y las reglas de descuento
 using Musa.Demo.Mensajeria;  // IBusDeEventos y las hormonas
 
@@ -7,8 +7,10 @@ namespace Musa.Demo.Aplicacion;
 
 // Lo que llega de afuera (una pantalla, una API): solo datos, ids y cantidades. Un DTO de entrada.
 // No es un Pedido: todavía nadie verificó que el cliente o los productos existan.
+// Escena 14: cada línea pide una VARIANTE. Para los productos de siempre el id de su variante única es el mismo
+// ProductoId, así que las solicitudes de las escenas 8, 10 y 12 no cambiaron ni un número.
 public sealed record SolicitudPedido(int ClienteId, int SucursalId, int EmpleadoId,
-                                     IReadOnlyList<(int ProductoId, int Cantidad)> Lineas,
+                                     IReadOnlyList<(int VarianteId, int Cantidad)> Lineas,
                                      int? SubdivisionEnvioId = null); // dirección de envío, si el cliente la da
 
 /// <summary>
@@ -24,6 +26,7 @@ public sealed record SolicitudPedido(int ClienteId, int SucursalId, int Empleado
 // Todo son PUERTOS o piezas del dominio: ninguna clase de infraestructura.
 public sealed class ServicioPedidos(
     ILectorCatalogo catalogo,
+    ILectorVariantes variantes,
     IRepositorioPedidos repositorio,
     CalculadoraDescuentos descuentos,
     IBusDeEventos bus,
@@ -36,8 +39,8 @@ public sealed class ServicioPedidos(
         // Dos lecturas independientes de E/S → en paralelo, sin bloquear hilos.
         // Se ARRANCAN las dos (sin await) y después se espera a ambas: el tiempo total es el de la más lenta.
         var clientesTarea = catalogo.ClientesAsync(ct);
-        var productosTarea = catalogo.ProductosAsync(ct);
-        await Task.WhenAll(clientesTarea, productosTarea);
+        var variantesTarea = variantes.VariantesAsync(ct);
+        await Task.WhenAll(clientesTarea, variantesTarea);
 
         var cliente = clientesTarea.Result.FirstOrDefault(c => c.ClienteId == solicitud.ClienteId); // .Result es seguro: ya terminó
         if (cliente is null) return Resultado<Pedido>.Falla($"El cliente {solicitud.ClienteId} no existe.");
@@ -52,12 +55,12 @@ public sealed class ServicioPedidos(
                                 solicitud.EmpleadoId, reloj.GetLocalNow().DateTime, subdivisionEnvio); // la hora la da el reloj inyectado
 
         // Deconstruir la tupla de cada línea en dos variables.
-        foreach (var (productoId, cantidad) in solicitud.Lineas)
+        foreach (var (varianteId, cantidad) in solicitud.Lineas)
         {
-            var producto = productosTarea.Result.FirstOrDefault(p => p.ProductoId == productoId);
-            if (producto is null) return Resultado<Pedido>.Falla($"El producto {productoId} no existe.");
+            var variante = variantesTarea.Result.FirstOrDefault(v => v.VarianteId == varianteId);
+            if (variante is null) return Resultado<Pedido>.Falla($"La variante {varianteId} no existe.");
 
-            var r = pedido.AgregarLinea(producto, cantidad); // el caso de uso PIDE; la célula decide
+            var r = pedido.AgregarLinea(variante, cantidad); // el caso de uso PIDE; la célula decide
             if (!r.Exito) return Resultado<Pedido>.Falla(r.Error!); // ! : aquí Error no es null (Exito es false)
         }
 
@@ -80,9 +83,10 @@ public sealed class ServicioPedidos(
         if (!r.Exito) return r;  // su «no» sale tal cual
 
         await repositorio.GuardarAsync(pedido, ct);
-        // [.. secuencia]: una lista nueva con las tuplas (ProductoId, Cantidad) de cada línea.
+        // [.. secuencia]: una lista nueva con las tuplas de cada línea. Dos listas: la vieja y la nueva.
         await bus.PublicarAsync(new PedidoEnviado(pedido.PedidoId, pedido.ClienteId,
-            [.. pedido.Lineas.Select(l => (l.ProductoId, l.Cantidad))]), ct);
+            [.. pedido.Lineas.Select(l => (l.ProductoId, l.Cantidad))],          // lo que los receptores viejos ya leían
+            [.. pedido.Lineas.Select(l => (l.VarianteId, l.Cantidad))]), ct);    // lo nuevo, agregado al final
         return Resultado.Ok();
     }
 }
