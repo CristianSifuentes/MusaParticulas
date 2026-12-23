@@ -58,6 +58,9 @@ servicios.AddSingleton<IAgrupadorGeografico, AgruparPorSubdivision>();
 servicios.AddSingleton<IAgrupadorGeografico, AgruparPorPais>();
 servicios.AddSingleton<AnaliticaVentas>();
 
+// Escena 13 · organigrama (Empleados.JefeID propuesto, en memoria).
+servicios.AddSingleton<ILectorOrganigrama, OrganigramaEnMemoria>();
+
 // Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.
 servicios.AddSingleton<ICargoEnvio, EnvioBase>();
 servicios.AddSingleton<ICargoEnvio, EmbalajeFragil>();
