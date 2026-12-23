@@ -81,4 +81,19 @@ public class ComportamientoActualTests
 
         Assert.False(pedido.AplicarDescuento(new PromoMalHecha().Calcular(pedido.Subtotal)).Exito);
     }
+
+    [Fact] // Escena 8: el caso de uso completo, con descuento Premium
+    public async Task Crear_pedido_da_el_mismo_total_que_la_escena_8()
+    {
+        var servicio = new ServicioPedidos(Catalogo, new PedidosEnMemoria(),
+            new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),
+            new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);
+
+        var r = await servicio.CrearAsync(new SolicitudPedido(6, 5, 5, [(2, 2), (33, 1)]));
+
+        Assert.True(r.Exito, r.Error); // el segundo argumento es el mensaje si falla: el «no, porque…» de la célula
+        Assert.Equal(201, r.Valor!.PedidoId);
+        Assert.Equal(919.97m, r.Valor.Subtotal);
+        Assert.Equal(873.97m, r.Valor.Total);
+    }
 }
