@@ -53,4 +53,17 @@ public sealed class Organigrama
 
     // Order(): el lookup guarda el orden de carga; ordenar por id hace que el resultado no dependa de cómo llegaron las filas.
     public IEnumerable<Empleado> Subordinados(int jefeId) => _subordinados[jefeId].Order().Select(id => _empleados[id]);
+
+    /// <summary>
+    /// RECURSIÓN sobre un árbol: yo, y luego el recorrido de cada subordinado.
+    /// Caso base implícito: quien no tiene subordinados no entra al foreach.
+    /// </summary>
+    public IEnumerable<(Empleado Empleado, int Nivel)> Recorrer(int empleadoId, int nivel = 0)
+    {
+        // yield return: entrega un elemento y se pausa hasta que quien recorre pida el siguiente.
+        yield return (_empleados[empleadoId], nivel);
+        foreach (var hijo in Subordinados(empleadoId))
+            foreach (var x in Recorrer(hijo.EmpleadoId, nivel + 1))
+                yield return x;
+    }
 }
