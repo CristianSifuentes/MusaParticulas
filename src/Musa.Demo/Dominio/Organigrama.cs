@@ -31,6 +31,9 @@ public sealed class Organigrama
 
         foreach (var r in relaciones)
         {
+            if (!porId.ContainsKey(r.EmpleadoId)) return Resultado<Organigrama>.Falla($"El empleado #{r.EmpleadoId} no existe.");
+            // «r.JefeId is int j»: si hay jefe, lo saca en j; la raíz (null) no entra a esta validación.
+            if (r.JefeId is int j && !porId.ContainsKey(j)) return Resultado<Organigrama>.Falla($"El jefe #{j} de #{r.EmpleadoId} no existe (sería la FK).");
             jefeDe[r.EmpleadoId] = r.JefeId;
         }
 
