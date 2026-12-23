@@ -1,32 +1,39 @@
 // Mensajeria/Receptores.cs · los ÓRGANOS que reaccionan a las hormonas. Ninguno conoce a Ventas.
 using System.Collections.Concurrent;
-using Musa.Demo.Datos;   // ILectorCatalogo
+using Musa.Demo.Datos;   // ILectorCatalogo, ILectorVariantes
 using Musa.Demo.Dominio; // Notificador, Cliente
 
 namespace Musa.Demo.Mensajeria;
 
-/// <summary>Célula Inventario: dueña del stock. Ventas nunca la llama; solo escucha la hormona PedidoEnviado.</summary>
-public sealed class Inventario(ILectorCatalogo catalogo)
+/// <summary>
+/// Célula Inventario: dueña del stock. Ventas nunca la llama; solo escucha la hormona PedidoEnviado.
+/// Escena 14: el stock es por VARIANTE (el A4 y el A3 se agotan por separado). Como la variante única hereda
+/// el id del producto, StockDeAsync(2) sigue respondiendo lo mismo que antes para los productos de siempre.
+/// </summary>
+public sealed class Inventario(ILectorVariantes variantes)
 {
-    // Su propia copia del stock: producto → unidades. El catálogo solo se lee una vez, para arrancar.
+    // Su propia copia del stock: variante → unidades. El catálogo solo se lee una vez, para arrancar.
     private readonly ConcurrentDictionary<int, int> _stock = new();
 
-    public async Task<int> StockDeAsync(int productoId, CancellationToken ct = default)
+    public async Task<int> StockDeAsync(int varianteId, CancellationToken ct = default)
     {
         await CargarSiHaceFaltaAsync(ct);
-        return _stock.GetValueOrDefault(productoId); // 0 si el producto no está
+        return _stock.GetValueOrDefault(varianteId); // 0 si la variante no está
     }
 
     // El órgano diana de PedidoEnviado: descuenta lo que salió.
     public async Task AlEnviarseUnPedido(PedidoEnviado e, CancellationToken ct)
     {
         await CargarSiHaceFaltaAsync(ct);
-        foreach (var (productoId, cantidad) in e.Lineas) // deconstruir la tupla en dos variables
+        // Lector tolerante: si el evento trae variantes las usa; si es un evento viejo, cada producto es su variante única.
+        // (VarianteId: l.ProductoId, l.Cantidad): una tupla nueva que RENOMBRA el primer campo, para que ambas ramas del ?? coincidan.
+        var lineas = e.Variantes ?? [.. e.Lineas.Select(l => (VarianteId: l.ProductoId, l.Cantidad))];
+        foreach (var (varianteId, cantidad) in lineas) // deconstruir la tupla en dos variables
         {
-            // AddOrUpdate devuelve el valor que quedó: si el producto no estaba, 0; si estaba, actual − cantidad.
-            var restante = _stock.AddOrUpdate(productoId, 0, (_, actual) => actual - cantidad);
-            Ui.Hormona($"Inventario ← PedidoEnviado #{e.PedidoId}: producto {productoId} −{cantidad} → quedan {restante}");
-            if (restante < 20) Ui.Nota($"Inventario: stock bajo del producto {productoId} ({restante})."); // una señal, no un bloqueo
+            // AddOrUpdate devuelve el valor que quedó: si la variante no estaba, 0; si estaba, actual − cantidad.
+            var restante = _stock.AddOrUpdate(varianteId, 0, (_, actual) => actual - cantidad);
+            Ui.Hormona($"Inventario ← PedidoEnviado #{e.PedidoId}: variante {varianteId} −{cantidad} → quedan {restante}");
+            if (restante < 20) Ui.Nota($"Inventario: stock bajo de la variante {varianteId} ({restante})."); // una señal, no un bloqueo
         }
     }
 
@@ -34,8 +41,8 @@ public sealed class Inventario(ILectorCatalogo catalogo)
     private async Task CargarSiHaceFaltaAsync(CancellationToken ct)
     {
         if (!_stock.IsEmpty) return;
-        foreach (var p in await catalogo.ProductosAsync(ct))
-            _stock.TryAdd(p.ProductoId, p.Stock);
+        foreach (var v in await variantes.VariantesAsync(ct))
+            _stock.TryAdd(v.VarianteId, v.Stock);
     }
 }
 

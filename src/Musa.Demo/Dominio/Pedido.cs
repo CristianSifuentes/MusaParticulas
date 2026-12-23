@@ -5,8 +5,12 @@ namespace Musa.Demo.Dominio;
 public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }
 
 // Subtotal es una propiedad calculada dentro del record: cantidad × precio, siempre al día.
-/// <summary>Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).</summary>
-public sealed record DetallePedido(int ProductoId, string NombreProducto, int Cantidad, decimal PrecioUnitario)
+/// <summary>
+/// Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).
+/// Escena 14: la línea es de una VARIANTE. Descripcion es la foto de la variante vendida;
+/// ProductoId se conserva a propósito para que "ventas por producto" no necesite un join.
+/// </summary>
+public sealed record DetallePedido(int ProductoId, int VarianteId, string Descripcion, int Cantidad, decimal PrecioUnitario)
 {
     public decimal Subtotal => Cantidad * PrecioUnitario;
 }
@@ -60,20 +64,26 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
     public event EventHandler<EstadoCambiadoEventArgs>? EstadoCambiado;
 
     // Cada mensaje responde Resultado: la membrana dice «sí» o «no, porque…».
-    public Resultado AgregarLinea(Producto producto, int cantidad)
+    /// <summary>El mensaje de siempre. La membrana lo traduce a la variante única: quien lo envía no cambia.</summary>
+    // Una sobrecarga: mismo nombre, otro tipo de parámetro. C# elige cuál según lo que le pases.
+    public Resultado AgregarLinea(Producto producto, int cantidad) => AgregarLinea(Variante.Unica(producto), cantidad);
+
+    public Resultado AgregarLinea(Variante variante, int cantidad)
     {
         // Guardas: primero todo lo que hace decir «no»; así el camino feliz queda limpio abajo.
         if (Estado != EstadoPedido.EnProceso)
             return Resultado.Falla($"El pedido ya está {Estado}: no acepta más líneas.");
         if (cantidad <= 0)
-            return Resultado.Falla($"Cantidad inválida ({cantidad}) para «{producto.NombreProducto}».");
+            return Resultado.Falla($"Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».");
 
-        // ¿Ya había una línea de ese producto? Se suma la cantidad en vez de duplicar la línea.
-        var i = _lineas.FindIndex(l => l.ProductoId == producto.ProductoId);
+        // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.
+        // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.
+        var i = _lineas.FindIndex(l => l.VarianteId == variante.VarianteId);
         if (i >= 0)
             _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio
         else
-            _lineas.Add(new DetallePedido(producto.ProductoId, producto.NombreProducto, cantidad, producto.Precio)); // el precio de HOY queda congelado
+            _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, variante.Descripcion,
+                                          cantidad, variante.Precio)); // el precio de HOY queda congelado
         return Resultado.Ok();
     }
 
