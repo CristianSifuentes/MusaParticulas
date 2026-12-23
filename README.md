@@ -23,6 +23,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 17 · El atlas | `feature/16-readme` (1 commits) | `feature/33-readme` | [`docs/paso-a-paso-17-readme.pdf`](docs/paso-a-paso-17-readme.pdf) · 24 págs. |
 | 18 · La adaptación | `feature/17-escena-12-subdivision` (1 commits) | `feature/35-escena-12-subdivision` | [`docs/paso-a-paso-18-escena-12.pdf`](docs/paso-a-paso-18-escena-12.pdf) · 58 págs. |
 | 19 · El linaje | `feature/18-escena-13-organigrama` (1 commits) | `feature/37-escena-13-organigrama` | [`docs/paso-a-paso-19-escena-13.pdf`](docs/paso-a-paso-19-escena-13.pdf) · 58 págs. |
+| 20 · Las isoformas | `feature/19-escena-14-variante` (2 commits) | `feature/39-escena-14-variante` | [`docs/paso-a-paso-20-escena-14.pdf`](docs/paso-a-paso-20-escena-14.pdf) · 65 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -285,6 +286,19 @@ La primera parte de la fase B: un requerimiento real («ventas por estado») rec
 
 Los pasos 1 a 12 construyen `Organigrama.cs` probándolo en el laboratorio con un árbol chico de cinco personas; los pasos 2 y 8 muestran agujeros (un jefe que no existe, un ciclo) que se cierran en los pasos 3 y 9. La escena 13 entra completa en el paso 16 y crece hasta el 20.
 
+## Parte 20 · Las isoformas (escena 14: llega la variante (y las primeras pruebas))
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–6 | Antes de mutar, el registro | el proyecto de pruebas y 14 pruebas de caracterización |
+| 7–9 | Un gen, varias isoformas | `Variante` y el catálogo de variantes, sin huérfanas |
+| 10–11 | La línea es de una isoforma | `AgregarLinea(Variante)`; juntar por variante |
+| 12–14 | La hormona y los órganos | `PedidoEnviado.Variantes`, el inventario y el caso de uso |
+| 15–16 | Lo nuevo, fijado | 8 pruebas: líneas, foto, invariantes, inventario |
+| 17–20 | La escena 14 | auditoría, expansión, membrana, venta y migración |
+
+La primera parte con pruebas: los pasos 1 a 6 tienden la red de seguridad (14 pruebas de caracterización) antes de tocar el dominio, y desde ahí casi cada paso corre `dotnet test`. Los pasos 8 y 10 muestran agujeros reales (variantes huérfanas, el A4 y el A3 en una línea) que se cierran en el 9 y el 11. La escena 14 entra en el paso 17.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -326,7 +340,9 @@ Los pasos 1 a 12 construyen `Organigrama.cs` probándolo en el laboratorio con u
 - `feature/35-escena-12-subdivision`: los 20 pasos de la parte 18.
 - `feature/36-guia-escena-12`: la guía de la parte 18.
 - `feature/37-escena-13-organigrama`: los 20 pasos de la parte 19.
-- `feature/38-guia-escena-13`: la guía de la parte 19 y este README.
+- `feature/38-guia-escena-13`: la guía de la parte 19.
+- `feature/39-escena-14-variante`: los 20 pasos de la parte 20.
+- `feature/40-guia-escena-14`: la guía de la parte 20 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -350,6 +366,7 @@ git log --reverse --oneline --no-merges feature/30-guia-escena-10..feature/31-es
 git log --reverse --oneline --no-merges feature/32-guia-escena-11..feature/33-readme  # parte 17
 git log --reverse --oneline --no-merges feature/34-guia-readme..feature/35-escena-12-subdivision  # parte 18
 git log --reverse --oneline --no-merges feature/36-guia-escena-12..feature/37-escena-13-organigrama  # parte 19
+git log --reverse --oneline --no-merges feature/38-guia-escena-13..feature/39-escena-14-variante  # parte 20
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
