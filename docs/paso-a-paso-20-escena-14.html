@@ -1,0 +1,1341 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, las isoformas</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 20 · guía para teclear a mano</p>
+<h1>Las<br>isoformas</h1><p class="sub">escena 14: llega la variante (y las primeras pruebas)</p>
+<p class="lead">La rama <code>feature/19-escena-14-variante</code> de <code>MusaEvolutivo</code> (2 commits, 13 archivos, 513 líneas) en <b>20 commits</b>: primero se fija con pruebas lo que el demo ya hace, y después el producto deja de ser lo que se vende. La variante única hereda el id del producto, así que nada de lo anterior cambia ni un número. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–6</td><td>Antes de mutar, el registro</td><td>el proyecto de pruebas y 14 pruebas de caracterización</td></tr><tr><td>7–9</td><td>Un gen, varias isoformas</td><td><code>Variante</code> y el catálogo de variantes, sin huérfanas</td></tr><tr><td>10–11</td><td>La línea es de una isoforma</td><td><code>AgregarLinea(Variante)</code>; juntar por variante</td></tr><tr><td>12–14</td><td>La hormona y los órganos</td><td><code>PedidoEnviado.Variantes</code>, el inventario y el caso de uso</td></tr><tr><td>15–16</td><td>Lo nuevo, fijado</td><td>8 pruebas: líneas, foto, invariantes, inventario</td></tr><tr><td>17–20</td><td>La escena 14</td><td>auditoría, expansión, membrana, venta y migración</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 14</b></td><td><b>la variante</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 19</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/39-escena-14-variante</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Esta parte estrena <code>tests/Musa.Demo.Tests</code>: muchos pasos se comprueban con <code>dotnet test</code> (se muestra solo el resumen).
+Los pasos 7 a 14 usan además el laboratorio (plantilla A, todo con <code>new</code>). Los pasos 8 y 10 muestran un agujero a propósito; el paso siguiente lo cierra.
+Desde el paso 17 se corre <code>dotnet run -- --escena 14</code>.</p>
+<p><b>Runtime:</b> el proyecto apunta a <code>net10.0</code>. Si en tu máquina solo está el runtime de .NET 11, corre antes <code>export DOTNET_ROLL_FORWARD=Major</code> (así se capturaron estas salidas).</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se mira cada isoforma sola antes de soltarla en el organismo.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Cada pieza de la variante, y que lo viejo siga igual.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Antes de mutar, el registro</div><h2>el proyecto de pruebas Musa.Demo.Tests, todavía vacío</h2></div></div>
+<p class="analogia">Antes de tocar el genoma se registra cómo se comporta la célula hoy. Nace el proyecto de pruebas, todavía vacío.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj</b>
+
+<b>$ # edita MusaDemo.slnx</b></pre>
+<h3>El cambio</h3><p class='commit'>MusaDemo.slnx                                |  3 +++
+ tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj | 25 +++++++++++++++++++++++++
+ 2 files changed, 28 insertions(+)</p><pre class="diff"><span class="dfile">MusaDemo.slnx</span><span class="hunk">@@ -2,4 +2,7 @@</span><span class="ctx">   &lt;Folder Name=&quot;/src/&quot;&gt;</span><span class="ctx">     &lt;Project Path=&quot;src/Musa.Demo/Musa.Demo.csproj&quot; /&gt;</span><span class="ctx">   &lt;/Folder&gt;</span><span class="add">+  &lt;Folder Name=&quot;/tests/&quot;&gt;</span><span class="add">+    &lt;Project Path=&quot;tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj&quot; /&gt;</span><span class="add">+  &lt;/Folder&gt;</span><span class="ctx"> &lt;/Solution&gt;</span><span class="dfile">tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,25 @@</span><span class="add">+&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;</span><span class="add">+</span><span class="add">+  &lt;PropertyGroup&gt;</span><span class="add">+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;</span><span class="add">+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;</span><span class="add">+    &lt;Nullable&gt;enable&lt;/Nullable&gt;</span><span class="add">+    &lt;IsPackable&gt;false&lt;/IsPackable&gt;</span><span class="add">+  &lt;/PropertyGroup&gt;</span><span class="add">+</span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;PackageReference Include=&quot;coverlet.collector&quot; Version=&quot;6.0.4&quot; /&gt;</span><span class="add">+    &lt;PackageReference Include=&quot;Microsoft.NET.Test.Sdk&quot; Version=&quot;17.14.1&quot; /&gt;</span><span class="add">+    &lt;PackageReference Include=&quot;xunit&quot; Version=&quot;2.9.3&quot; /&gt;</span><span class="add">+    &lt;PackageReference Include=&quot;xunit.runner.visualstudio&quot; Version=&quot;3.1.4&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;Using Include=&quot;Xunit&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;ProjectReference Include=&quot;..\..\src\Musa.Demo\Musa.Demo.csproj&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="add">+&lt;/Project&gt;</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Se ha restaurado ~/MusaParticulas/tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj (en 203 ms).
+  1 de 2 proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+No hay ninguna prueba disponible en ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll. Asegúrese de que los detectores y ejecutores de pruebas están registrados y de que la configuración de versión de la plataforma y de Framework es correcta y vuelva a intentarlo.</pre></div><h3>Por qué así</h3><ul><li>La escena 14 es el primer cambio que <b>toca el corazón</b> del dominio (la línea del pedido). Antes de cambiarlo, se fija lo que ya hace.</li><li>Un proyecto aparte en <code>tests/</code>, que <b>referencia</b> a <code>Musa.Demo</code>: las pruebas ven las clases públicas; el demo no sabe que existen.</li><li><code>&lt;Using Include="Xunit" /&gt;</code>: un <code>using</code> global; ningún archivo de prueba lo tiene que escribir.</li><li>Lo creas con <code>dotnet new xunit -o tests/Musa.Demo.Tests</code> y <code>dotnet sln add</code>, o lo tecleas: queda igual al de MusaEvolutivo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M MusaDemo.slnx
+?? tests/
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;chore: el proyecto de pruebas Musa.Demo.Tests, todavía vacío&quot;</b></pre><p class='commit'>Commit de referencia: f81a321. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">La membrana, fijada</div><h2>la membrana del Pedido (escena 1), fijada</h2></div></div>
+<p class="analogia">La primera huella: la membrana del Pedido acepta lo válido y rechaza lo que rompe sus reglas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/ComportamientoActualTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/ComportamientoActualTests.cs | 38 ++++++++++++++++++++++
+ 1 file changed, 38 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/ComportamientoActualTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,38 @@</span><span class="add">+// tests/Musa.Demo.Tests/ComportamientoActualTests.cs · la red de seguridad: lo que el demo YA hace, fijado antes de cambiarlo.</span><span class="add">+using Musa.Demo.Aplicacion;</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Funciones de aptitud del comportamiento ACTUAL (pruebas de caracterización).</span><span class="add">+/// Se escribieron ANTES de introducir Variante y fijan lo que el demo ya hacía:</span><span class="add">+/// si alguna se pone roja después de un cambio, el cambio rompió algo que ya funcionaba.</span><span class="add">+/// Los números salen de la salida real de las escenas, no de cálculos hechos aquí.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class ComportamientoActualTests</span><span class="add">+{</span><span class="add">+    // Latencia cero: el catálogo en memoria responde al instante en las pruebas.</span><span class="add">+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);</span><span class="add">+    // Una fecha fija: una prueba que depende de DateTime.Now no se puede repetir.</span><span class="add">+    private static readonly DateTime Fecha = new(2026, 12, 19);</span><span class="add">+</span><span class="add">+    private static async Task&lt;Producto&gt; ProductoAsync(int id) =&gt;</span><span class="add">+        (await Catalogo.ProductosAsync()).Single(p =&gt; p.ProductoId == id);</span><span class="add">+</span><span class="add">+    // [Fact]: una prueba sin parámetros. El nombre dice QUÉ se espera, en el idioma del negocio.</span><span class="add">+    [Fact] // Escena 1: la membrana rechaza los mensajes que rompen las reglas</span><span class="add">+    public async Task Pedido_rechaza_mensajes_invalidos()</span><span class="add">+    {</span><span class="add">+        var pedido = new Pedido(901, 1, 1, 1, Fecha);</span><span class="add">+</span><span class="add">+        Assert.True(pedido.AgregarLinea(await ProductoAsync(1), 1).Exito);</span><span class="add">+        Assert.False(pedido.AgregarLinea(await ProductoAsync(22), -2).Exito);</span><span class="add">+        Assert.True(pedido.Enviar().Exito);</span><span class="add">+        Assert.False(pedido.AgregarLinea(await ProductoAsync(33), 1).Exito);</span><span class="add">+        Assert.True(pedido.Completar().Exito);</span><span class="add">+        Assert.False(pedido.Cancelar().Exito);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:     1, Omitido:     0, Total:     1, Duración: 20 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Una <b>prueba de caracterización</b> no dice cómo debería ser el sistema: fija cómo <b>es hoy</b>. Si se pone roja después de un cambio, el cambio rompió algo.</li><li><code>Fecha</code> fija y catálogo con latencia cero: una prueba tiene que dar lo mismo cada vez.</li><li>Arrange · Act · Assert: preparar, actuar, comprobar. Las líneas en blanco los separan.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/ComportamientoActualTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: la membrana del Pedido (escena 1), fijada&quot;</b></pre><p class='commit'>Commit de referencia: 55c9495. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Los números de siempre</div><h2>dos blocs suman 45.98 y la misma pieza acumula cantidad</h2></div></div>
+<p class="analogia">Las huellas con números: dos blocs suman 45.98, y la misma pieza dos veces es una sola línea.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/ComportamientoActualTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/ComportamientoActualTests.cs | 23 ++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/ComportamientoActualTests.cs</span><span class="hunk">@@ -35,4 +35,27 @@ public class ComportamientoActualTests</span><span class="ctx">         Assert.True(pedido.Completar().Exito);</span><span class="ctx">         Assert.False(pedido.Cancelar().Exito);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Escena 2: dos blocs de acuarela</span><span class="add">+    public async Task Dos_blocs_suman_lo_mismo_que_en_la_escena_2()</span><span class="add">+    {</span><span class="add">+        var pedido = new Pedido(902, 8, 4, 4, Fecha);</span><span class="add">+        pedido.AgregarLinea(await ProductoAsync(22), 2);</span><span class="add">+</span><span class="add">+        Assert.Equal(45.98m, pedido.Subtotal); // el número que imprime la escena 2, no uno calculado aquí</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Escena 1: la misma pieza dos veces es UNA línea con más cantidad</span><span class="add">+    public async Task Agregar_la_misma_pieza_dos_veces_acumula_cantidad()</span><span class="add">+    {</span><span class="add">+        var pedido = new Pedido(903, 1, 1, 1, Fecha);</span><span class="add">+        var bloc = await ProductoAsync(22);</span><span class="add">+        pedido.AgregarLinea(bloc, 1);</span><span class="add">+        pedido.AgregarLinea(bloc, 3);</span><span class="add">+</span><span class="add">+        // Assert.Single: comprueba que hay exactamente un elemento y lo devuelve.</span><span class="add">+        var linea = Assert.Single(pedido.Lineas);</span><span class="add">+        Assert.Equal(4, linea.Cantidad);</span><span class="add">+        Assert.Equal(bloc.Precio, linea.PrecioUnitario);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:     3, Omitido:     0, Total:     3, Duración: 35 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>45.98</b> no se calcula en la prueba: es lo que imprime la escena 2. Así la prueba fija el comportamiento, no una fórmula.</li><li>«La misma pieza dos veces es una línea»: es justo la regla que la variante va a tocar. Fijarla ahora es lo que hace seguro el paso 11.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/ComportamientoActualTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: dos blocs suman 45.98 y la misma pieza acumula cantidad&quot;</b></pre><p class='commit'>Commit de referencia: e713367. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Liskov, fijado</div><h2>el contrato de Liskov de los descuentos (escena 4)</h2></div></div>
+<p class="analogia">Toda regla de descuento cumple su contrato; la promo mal hecha la rechaza la célula.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/ComportamientoActualTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/ComportamientoActualTests.cs | 23 ++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/ComportamientoActualTests.cs</span><span class="hunk">@@ -58,4 +58,27 @@ public class ComportamientoActualTests</span><span class="ctx">         Assert.Equal(4, linea.Cantidad);</span><span class="ctx">         Assert.Equal(bloc.Precio, linea.PrecioUnitario);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // [Theory] + [InlineData]: la MISMA prueba con varios datos; cada InlineData es un caso.</span><span class="add">+    [Theory] // Escena 4 · Liskov: toda regla registrada cumple 0 ≤ descuento ≤ subtotal</span><span class="add">+    [InlineData(0)]</span><span class="add">+    [InlineData(45.98)]</span><span class="add">+    [InlineData(1999.99)]</span><span class="add">+    [InlineData(2000)]</span><span class="add">+    [InlineData(3000)]</span><span class="add">+    public void Toda_regla_de_descuento_respeta_su_contrato(decimal subtotal)</span><span class="add">+    {</span><span class="add">+        IReglaDescuento[] reglas = [new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()];</span><span class="add">+</span><span class="add">+        Assert.All(reglas, r =&gt; Assert.InRange(r.Calcular(subtotal), 0m, subtotal));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Escena 4: la promo mal hecha compila, pero la célula la rechaza</span><span class="add">+    public async Task La_promo_que_viola_Liskov_es_rechazada_por_el_pedido()</span><span class="add">+    {</span><span class="add">+        var pedido = new Pedido(904, 1, 1, 1, Fecha);</span><span class="add">+        pedido.AgregarLinea(await ProductoAsync(12), 1); // Piedra Pachamama $249.99</span><span class="add">+</span><span class="add">+        Assert.False(pedido.AplicarDescuento(new PromoMalHecha().Calcular(pedido.Subtotal)).Exito);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:     9, Omitido:     0, Total:     9, Duración: 19 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>[Theory]</code> + <code>[InlineData]</code>: la misma prueba con cinco datos. En el resumen cuenta como <b>cinco</b> pruebas.</li><li><code>Assert.All</code> + <code>Assert.InRange</code>: cada regla, con cada subtotal, devuelve un descuento entre 0 y el subtotal.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/ComportamientoActualTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el contrato de Liskov de los descuentos (escena 4)&quot;</b></pre><p class='commit'>Commit de referencia: 13ae935. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">El caso de uso, fijado</div><h2>el caso de uso da el 873.97 de la escena 8</h2></div></div>
+<p class="analogia">La huella completa: crear un pedido de punta a punta da el 873.97 de la escena 8.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/ComportamientoActualTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/ComportamientoActualTests.cs | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/ComportamientoActualTests.cs</span><span class="hunk">@@ -81,4 +81,19 @@ public class ComportamientoActualTests</span><span class="ctx"> </span><span class="ctx">         Assert.False(pedido.AplicarDescuento(new PromoMalHecha().Calcular(pedido.Subtotal)).Exito);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Escena 8: el caso de uso completo, con descuento Premium</span><span class="add">+    public async Task Crear_pedido_da_el_mismo_total_que_la_escena_8()</span><span class="add">+    {</span><span class="add">+        var servicio = new ServicioPedidos(Catalogo, new PedidosEnMemoria(),</span><span class="add">+            new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),</span><span class="add">+            new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);</span><span class="add">+</span><span class="add">+        var r = await servicio.CrearAsync(new SolicitudPedido(6, 5, 5, [(2, 2), (33, 1)]));</span><span class="add">+</span><span class="add">+        Assert.True(r.Exito, r.Error); // el segundo argumento es el mensaje si falla: el «no, porque…» de la célula</span><span class="add">+        Assert.Equal(201, r.Valor!.PedidoId);</span><span class="add">+        Assert.Equal(919.97m, r.Valor.Subtotal);</span><span class="add">+        Assert.Equal(873.97m, r.Valor.Total);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    10, Omitido:     0, Total:    10, Duración: 25 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La prueba arma el <code>ServicioPedidos</code> con <code>new</code>: los puertos permiten probar el caso de uso sin base y sin el contenedor.</li><li>Esta es la prueba cuyo <b>armado</b> cambiará en el paso 14 (el servicio pedirá variantes). Sus <code>Assert</code> no van a cambiar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/ComportamientoActualTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el caso de uso da el 873.97 de la escena 8&quot;</b></pre><p class='commit'>Commit de referencia: 316f9cb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Envíos y organigrama, fijados</div><h2>los envíos de la escena 11 y el organigrama sin ciclos</h2></div></div>
+<p class="analogia">Las últimas huellas: los tres envíos de la escena 11 y el organigrama que rechaza ciclos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/ComportamientoActualTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/ComportamientoActualTests.cs | 28 ++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/ComportamientoActualTests.cs</span><span class="hunk">@@ -96,4 +96,32 @@ public class ComportamientoActualTests</span><span class="ctx">         Assert.Equal(919.97m, r.Valor.Subtotal);</span><span class="ctx">         Assert.Equal(873.97m, r.Valor.Total);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Theory] // Escena 11: las mismas cotizaciones de envío</span><span class="add">+    [InlineData(1, 3, 2, 206.50)]</span><span class="add">+    [InlineData(22, 4, 8, 15.00)]</span><span class="add">+    [InlineData(24, 1, 94, 64.50)]</span><span class="add">+    public async Task Cotizar_envio_da_lo_mismo_que_la_escena_11(int productoId, int sucursalId, int clienteId, decimal esperado)</span><span class="add">+    {</span><span class="add">+        var sucursal = (await Catalogo.SucursalesAsync()).Single(s =&gt; s.SucursalId == sucursalId);</span><span class="add">+        var cliente = (await Catalogo.ClientesAsync()).Single(c =&gt; c.ClienteId == clienteId);</span><span class="add">+        var paises = (await Catalogo.PaisesAsync()).ToDictionary(p =&gt; p.PaisId);</span><span class="add">+        var cotizador = new CotizadorEnvio([new EnvioBase(), new EmbalajeFragil(), new SeguroDeObra(),</span><span class="add">+                                            new CertificadoAutenticidad(), new EnvioInternacional()]);</span><span class="add">+</span><span class="add">+        var lineas = cotizador.Cotizar(new ContextoEnvio(await ProductoAsync(productoId), paises[sucursal.PaisId], paises[cliente.PaisId]));</span><span class="add">+</span><span class="add">+        Assert.Equal(esperado, lineas.Sum(l =&gt; l.Monto));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Escena 13: un ciclo nunca llega a ser un Organigrama</span><span class="add">+    public void El_organigrama_rechaza_ciclos()</span><span class="add">+    {</span><span class="add">+        Empleado[] empleados = [new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente&quot;), new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;)];</span><span class="add">+</span><span class="add">+        var r = Organigrama.Crear(empleados, [new RelacionJefe(1, 2), new RelacionJefe(2, 1)]);</span><span class="add">+</span><span class="add">+        Assert.False(r.Exito);</span><span class="add">+        Assert.StartsWith(&quot;Ciclo&quot;, r.Error);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    14, Omitido:     0, Total:    14, Duración: 58 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>14 pruebas</b> en verde: la red de seguridad está tendida. Desde aquí, cada paso del cambio vuelve a correr <code>dotnet test</code>.</li><li>En MusaEvolutivo esto fue un commit propio (<code>test: funciones de aptitud del comportamiento actual</code>), <b>antes</b> del commit de la escena 14.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/ComportamientoActualTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: los envíos de la escena 11 y el organigrama sin ciclos&quot;</b></pre><p class='commit'>Commit de referencia: 6015dca. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Un gen, varias isoformas</div><h2>Variante, lo que se vende (la única hereda el id del producto)</h2></div></div>
+<p class="analogia">El producto es el gen; la variante, la isoforma que se expresa. La pieza única es la isoforma que hereda el id.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Variante.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Variante.cs | 29 +++++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Variante.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,29 @@</span><span class="add">+// Dominio/Variante.cs · el producto es la idea; la variante es lo que se vende.</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+// Escena 14 · &quot;El producto es la idea; la variante es lo que se vende&quot;.</span><span class="add">+// Un gen (Producto: título, técnica, categoría) puede expresarse en una o varias isoformas (Variante: A4 o A3,</span><span class="add">+// original o lámina). El precio y el stock pertenecen a la variante, porque el A3 cuesta y se agota distinto que el A4.</span><span class="add">+//</span><span class="add">+// Regla de migración: la variante POR DEFECTO hereda el id del producto (variante 22 = producto 22).</span><span class="add">+// Así todo lo que hoy usa un ProductoId (escenas 1–13, inventario, los pedidos 1–200) sigue siendo válido sin traducir nada.</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Una fila de la futura tabla Variantes. Lo que entra al carrito.&lt;/summary&gt;</span><span class="add">+// Atributos como diccionario: hoy «formato» o «edición»; mañana «talla» o «color», sin agregar columnas.</span><span class="add">+public sealed record Variante(int VarianteId, int ProductoId, string Sku, string NombreProducto,</span><span class="add">+                              IReadOnlyDictionary&lt;string, string&gt; Atributos, decimal Precio, int Stock)</span><span class="add">+{</span><span class="add">+    // Un solo diccionario vacío compartido: todas las variantes únicas apuntan a él.</span><span class="add">+    public static readonly IReadOnlyDictionary&lt;string, string&gt; SinAtributos = new Dictionary&lt;string, string&gt;();</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;La isoforma única: un producto que se vende tal cual, como hasta hoy.&lt;/summary&gt;</span><span class="add">+    public static Variante Unica(Producto p) =&gt;</span><span class="add">+        new(p.ProductoId, p.ProductoId, p.CodigoProducto, p.NombreProducto, SinAtributos, p.Precio, p.Stock);</span><span class="add">+</span><span class="add">+    public bool HeredaElId =&gt; VarianteId == ProductoId;</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Lo que se guarda en el detalle como foto: si mañana &quot;A3&quot; se llama &quot;Grande&quot;, la venta de ayer no cambia.&lt;/summary&gt;</span><span class="add">+    public string Descripcion =&gt; Atributos.Count == 0</span><span class="add">+        ? NombreProducto</span><span class="add">+        : $&quot;{NombreProducto} ({string.Join(&quot;, &quot;, Atributos.Select(a =&gt; $&quot;{a.Key}: {a.Value}&quot;))})&quot;;</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var bloc = (await catalogo.ProductosAsync(ct)).Single(p =&gt; p.ProductoId == 22);
+var unica = Variante.Unica(bloc);
+var a3 = new Variante(1001, 22, &quot;MAT-003-A3&quot;, &quot;Bloc de Acuarela 300 g&quot;, new Dictionary&lt;string, string&gt; { [&quot;formato&quot;] = &quot;A3&quot; }, 34.99m, 60);
+foreach (var v in new[] { unica, a3 })
+    Ui.Info($&quot;#{v.VarianteId,-5} hereda el id: {v.HeredaElId,-5} · {v.Sku,-11} · {v.Descripcion,-40} {Ui.Dinero(v.Precio)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #22    hereda el id: True  · MAT-003     · Bloc de Acuarela 300 g A4                $22.99
+   #1001  hereda el id: False · MAT-003-A3  · Bloc de Acuarela 300 g (formato: A3)     $34.99</pre></div><h3>Por qué así</h3><ul><li><b>La decisión clave</b>: <code>Variante.Unica(p)</code> tiene <code>VarianteId == ProductoId</code>. Todo lo que hoy usa un <code>ProductoId</code> sigue valiendo.</li><li><code>Atributos</code> como diccionario: «formato», «edición», mañana «talla». Ninguna columna nueva por cada línea de negocio.</li><li><code>Descripcion</code> es la <b>foto</b> que guardará el pedido: si mañana «A3» se llama «Grande», la venta de ayer no cambia.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Variante.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Variante, lo que se vende (la única hereda el id del producto)&quot;</b></pre><p class='commit'>Commit de referencia: f1b649e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">El catálogo de isoformas</div><h2>ILectorVariantes y VariantesEnMemoria, registradas en Program</h2></div></div>
+<p class="analogia">Cada gen recibe sus isoformas: las explícitas como datos y una única para el resto. Pero una nace de un gen que no está.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Datos/VariantesEnMemoria.cs</b>
+
+<b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/VariantesEnMemoria.cs | 56 +++++++++++++++++++++++++++++++
+ src/Musa.Demo/Program.cs                  |  3 ++
+ 2 files changed, 59 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/VariantesEnMemoria.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,56 @@</span><span class="add">+// Datos/VariantesEnMemoria.cs · un puerto nuevo y su adaptador en memoria: la futura tabla Variantes.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Datos;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Lectura de variantes (futura tabla Variantes). Interfaz NUEVA y aparte: ILectorCatalogo no se tocó,</span><span class="add">+/// y quien solo lista el catálogo (reportes, Rx, cotizador) no carga con variantes (segregación de interfaces).</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface ILectorVariantes</span><span class="add">+{</span><span class="add">+    Task&lt;IReadOnlyList&lt;Variante&gt;&gt; VariantesAsync(CancellationToken ct = default);</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Expandir sin romper: las variantes explícitas se cargan como DATOS y todo producto sin variantes</span><span class="add">+/// recibe su variante única (el &quot;relleno&quot; de la migración, hecho en código). Vive en memoria aunque se use</span><span class="add">+/// MUSA_CONN, porque la base Musa no tiene tabla Variantes y el demo nunca escribe en ella.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class VariantesEnMemoria(ILectorCatalogo catalogo) : ILectorVariantes</span><span class="add">+{</span><span class="add">+    /// &lt;summary&gt;Primera variante nueva. Las 1–999 quedan para las que heredan el id del producto.&lt;/summary&gt;</span><span class="add">+    public const int PrimeraNueva = 1001;</span><span class="add">+</span><span class="add">+    // Un atajo para escribir un diccionario de un solo atributo en una línea.</span><span class="add">+    private static Dictionary&lt;string, string&gt; Atributo(string clave, string valor) =&gt; new() { [clave] = valor };</span><span class="add">+</span><span class="add">+    // Precios y stock de las variantes NUEVAS son de ejemplo: en un caso real los fija el cliente.</span><span class="add">+    private static readonly Variante[] Explicitas =</span><span class="add">+    [</span><span class="add">+        // El bloc ya escondía su formato en el nombre (&quot;… A4&quot;). El A4 conserva el id 22: es el que se vende desde siempre.</span><span class="add">+        new(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Atributo(&quot;formato&quot;, &quot;A4&quot;), 22.99m, 180),</span><span class="add">+        new(1001, 22, &quot;MAT-003-A3&quot;, &quot;Bloc de Acuarela 300 g&quot;, Atributo(&quot;formato&quot;, &quot;A3&quot;), 34.99m, 60),</span><span class="add">+</span><span class="add">+        // El lienzo, igual: &quot;50x70&quot; era una variante escrita en el nombre.</span><span class="add">+        new(23, 23, &quot;MAT-004&quot;, &quot;Lienzo con Bastidor&quot;, Atributo(&quot;medida&quot;, &quot;50x70&quot;), 24.99m, 274),</span><span class="add">+        new(1002, 23, &quot;MAT-004-70100&quot;, &quot;Lienzo con Bastidor&quot;, Atributo(&quot;medida&quot;, &quot;70x100&quot;), 39.99m, 90),</span><span class="add">+</span><span class="add">+        // Arte: la misma obra como original y como reproducción. El stock 399 del &quot;original&quot; viene tal cual de Musa</span><span class="add">+        // y contradice &quot;obras originales&quot;: es una pregunta para el cliente, no algo que el código decida.</span><span class="add">+        new(1, 1, &quot;PINT-001&quot;, &quot;Óleo Atardecer en los Andes&quot;, Atributo(&quot;edición&quot;, &quot;original&quot;), 2299.99m, 399),</span><span class="add">+        new(1003, 1, &quot;PINT-001-GIC-A3&quot;, &quot;Óleo Atardecer en los Andes&quot;, Atributo(&quot;edición&quot;, &quot;lámina giclée A3&quot;), 89.99m, 50),</span><span class="add">+    ];</span><span class="add">+</span><span class="add">+    public async Task&lt;IReadOnlyList&lt;Variante&gt;&gt; VariantesAsync(CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        var productos = await catalogo.ProductosAsync(ct);</span><span class="add">+        var explicitas = Explicitas.ToList();</span><span class="add">+        // Los productos que ya tienen variantes explícitas no reciben además la única.</span><span class="add">+        var conVariantes = explicitas.Select(v =&gt; v.ProductoId).ToHashSet();</span><span class="add">+</span><span class="add">+        // Explícitas + una única por cada producto restante, ordenadas por producto y luego por variante.</span><span class="add">+        return [.. explicitas.Concat(productos.Where(p =&gt; !conVariantes.Contains(p.ProductoId)).Select(Variante.Unica))</span><span class="add">+                             .OrderBy(v =&gt; v.ProductoId).ThenBy(v =&gt; v.VarianteId)];</span><span class="add">+    }</span><span class="add">+}</span><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -61,6 +61,9 @@ servicios.AddSingleton&lt;AnaliticaVentas&gt;();</span><span class="ctx"> // Escena 13 · organigrama (Empleados.JefeID propuesto, en memoria).</span><span class="ctx"> servicios.AddSingleton&lt;ILectorOrganigrama, OrganigramaEnMemoria&gt;();</span><span class="ctx"> </span><span class="add">+// Escena 14 · variantes (futura tabla Variantes, en memoria). Una línea: lo demás las recibe por constructor.</span><span class="add">+servicios.AddSingleton&lt;ILectorVariantes, VariantesEnMemoria&gt;();</span><span class="add">+</span><span class="ctx"> // Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EmbalajeFragil&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var productos = (await catalogo.ProductosAsync(ct)).Select(p =&gt; p.ProductoId).ToHashSet();
+var todas = await new VariantesEnMemoria(catalogo).VariantesAsync(ct);
+Ui.Info($&quot;{productos.Count} productos → {todas.Count} variantes&quot;);
+foreach (var v in todas.Where(v =&gt; !v.HeredaElId || v.Atributos.Count &gt; 0))
+    if (productos.Contains(v.ProductoId)) Ui.Ok($&quot;#{v.VarianteId,-5} {v.Descripcion}&quot;);
+    else Ui.Mal($&quot;#{v.VarianteId,-5} {v.Descripcion} ← huérfana: el producto {v.ProductoId} no está en el catálogo&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   12 productos → 16 variantes
+   ✓ #1     Óleo Atardecer en los Andes (edición: original)
+   ✓ #1003  Óleo Atardecer en los Andes (edición: lámina giclée A3)
+   ✓ #22    Bloc de Acuarela 300 g (formato: A4)
+   ✓ #1001  Bloc de Acuarela 300 g (formato: A3)
+   ✗ #23    Lienzo con Bastidor (medida: 50x70) ← huérfana: el producto 23 no está en el catálogo
+   ✗ #1002  Lienzo con Bastidor (medida: 70x100) ← huérfana: el producto 23 no está en el catálogo</pre></div><h3>Por qué así</h3><ul><li><b>Segregación de interfaces</b> otra vez: <code>ILectorCatalogo</code> no se tocó; quien solo lista productos no carga con variantes.</li><li>El «relleno» de la migración (<code>VarianteID = ProductoID</code>) se hace en código: <code>Select(Variante.Unica)</code>.</li><li>El laboratorio muestra el agujero: las variantes del <b>lienzo #23</b> aparecen, pero el producto 23 no está en el catálogo en memoria. Variantes huérfanas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+?? src/Musa.Demo/Datos/VariantesEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ILectorVariantes y VariantesEnMemoria, registradas en Program&quot;</b></pre><p class='commit'>Commit de referencia: bf3f915. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Sin isoformas huérfanas</div><h2>ninguna variante huérfana (la FK en código)</h2></div></div>
+<p class="analogia">Una isoforma sin gen no se expresa. La FK, en código: solo se ofrecen variantes de productos que existen.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/VariantesEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/VariantesEnMemoria.cs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/VariantesEnMemoria.cs</span><span class="hunk">@@ -45,7 +45,10 @@ public sealed class VariantesEnMemoria(ILectorCatalogo catalogo) : ILectorVarian</span><span class="ctx">     public async Task&lt;IReadOnlyList&lt;Variante&gt;&gt; VariantesAsync(CancellationToken ct = default)</span><span class="ctx">     {</span><span class="ctx">         var productos = await catalogo.ProductosAsync(ct);</span><span class="del">-        var explicitas = Explicitas.ToList();</span><span class="add">+        var existentes = productos.Select(p =&gt; p.ProductoId).ToHashSet();</span><span class="add">+</span><span class="add">+        // La FK en código: una variante cuyo producto no está en el catálogo (inactivo, o fuera de la muestra en memoria) no se ofrece.</span><span class="add">+        var explicitas = Explicitas.Where(v =&gt; existentes.Contains(v.ProductoId)).ToList();</span><span class="ctx">         // Los productos que ya tienen variantes explícitas no reciben además la única.</span><span class="ctx">         var conVariantes = explicitas.Select(v =&gt; v.ProductoId).ToHashSet();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var productos = (await catalogo.ProductosAsync(ct)).Select(p =&gt; p.ProductoId).ToHashSet();
+var todas = await new VariantesEnMemoria(catalogo).VariantesAsync(ct);
+Ui.Info($&quot;{productos.Count} productos → {todas.Count} variantes&quot;);
+foreach (var v in todas.Where(v =&gt; !v.HeredaElId || v.Atributos.Count &gt; 0))
+    if (productos.Contains(v.ProductoId)) Ui.Ok($&quot;#{v.VarianteId,-5} {v.Descripcion}&quot;);
+    else Ui.Mal($&quot;#{v.VarianteId,-5} {v.Descripcion} ← huérfana: el producto {v.ProductoId} no está en el catálogo&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   12 productos → 14 variantes
+   ✓ #1     Óleo Atardecer en los Andes (edición: original)
+   ✓ #1003  Óleo Atardecer en los Andes (edición: lámina giclée A3)
+   ✓ #22    Bloc de Acuarela 300 g (formato: A4)
+   ✓ #1001  Bloc de Acuarela 300 g (formato: A3)</pre></div><h3>Por qué así</h3><ul><li>Es el error <b>real</b> de la primera versión en MusaEvolutivo: la escena lo mostró y quedó una prueba (paso 16) para que no vuelva a pasar.</li><li>La FK de la futura tabla <code>Variantes</code>, cumplida por el adaptador mientras la tabla no existe.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/VariantesEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: ninguna variante huérfana (la FK en código)&quot;</b></pre><p class='commit'>Commit de referencia: e3d9b84. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La línea es de una isoforma</div><h2>DetallePedido y Pedido.AgregarLinea hablan de variantes</h2></div></div>
+<p class="analogia">La membrana aprende un mensaje nuevo sin olvidar el viejo. Pero todavía junta las líneas por producto.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 21 +++++++++++++++------
+ 1 file changed, 15 insertions(+), 6 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -5,8 +5,12 @@ namespace Musa.Demo.Dominio;</span><span class="ctx"> public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }</span><span class="ctx"> </span><span class="ctx"> // Subtotal es una propiedad calculada dentro del record: cantidad × precio, siempre al día.</span><span class="del">-/// &lt;summary&gt;Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).&lt;/summary&gt;</span><span class="del">-public sealed record DetallePedido(int ProductoId, string NombreProducto, int Cantidad, decimal PrecioUnitario)</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).</span><span class="add">+/// Escena 14: la línea es de una VARIANTE. Descripcion es la foto de la variante vendida;</span><span class="add">+/// ProductoId se conserva a propósito para que &quot;ventas por producto&quot; no necesite un join.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed record DetallePedido(int ProductoId, int VarianteId, string Descripcion, int Cantidad, decimal PrecioUnitario)</span><span class="ctx"> {</span><span class="ctx">     public decimal Subtotal =&gt; Cantidad * PrecioUnitario;</span><span class="ctx"> }</span><span class="hunk">@@ -60,20 +64,25 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">     public event EventHandler&lt;EstadoCambiadoEventArgs&gt;? EstadoCambiado;</span><span class="ctx"> </span><span class="ctx">     // Cada mensaje responde Resultado: la membrana dice «sí» o «no, porque…».</span><span class="del">-    public Resultado AgregarLinea(Producto producto, int cantidad)</span><span class="add">+    /// &lt;summary&gt;El mensaje de siempre. La membrana lo traduce a la variante única: quien lo envía no cambia.&lt;/summary&gt;</span><span class="add">+    // Una sobrecarga: mismo nombre, otro tipo de parámetro. C# elige cuál según lo que le pases.</span><span class="add">+    public Resultado AgregarLinea(Producto producto, int cantidad) =&gt; AgregarLinea(Variante.Unica(producto), cantidad);</span><span class="add">+</span><span class="add">+    public Resultado AgregarLinea(Variante variante, int cantidad)</span><span class="ctx">     {</span><span class="ctx">         // Guardas: primero todo lo que hace decir «no»; así el camino feliz queda limpio abajo.</span><span class="ctx">         if (Estado != EstadoPedido.EnProceso)</span><span class="ctx">             return Resultado.Falla($&quot;El pedido ya está {Estado}: no acepta más líneas.&quot;);</span><span class="ctx">         if (cantidad &lt;= 0)</span><span class="del">-            return Resultado.Falla($&quot;Cantidad inválida ({cantidad}) para «{producto.NombreProducto}».&quot;);</span><span class="add">+            return Resultado.Falla($&quot;Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».&quot;);</span><span class="ctx"> </span><span class="ctx">         // ¿Ya había una línea de ese producto? Se suma la cantidad en vez de duplicar la línea.</span><span class="del">-        var i = _lineas.FindIndex(l =&gt; l.ProductoId == producto.ProductoId);</span><span class="add">+        var i = _lineas.FindIndex(l =&gt; l.ProductoId == variante.ProductoId);</span><span class="ctx">         if (i &gt;= 0)</span><span class="ctx">             _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio</span><span class="ctx">         else</span><span class="del">-            _lineas.Add(new DetallePedido(producto.ProductoId, producto.NombreProducto, cantidad, producto.Precio)); // el precio de HOY queda congelado</span><span class="add">+            _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, variante.Descripcion,</span><span class="add">+                                          cantidad, variante.Precio)); // el precio de HOY queda congelado</span><span class="ctx">         return Resultado.Ok();</span><span class="ctx">     }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var bloc = (await catalogo.ProductosAsync(ct)).Single(p =&gt; p.ProductoId == 22);
+var porId = (await new VariantesEnMemoria(catalogo).VariantesAsync(ct)).ToDictionary(v =&gt; v.VarianteId);
+var pedido = new Pedido(905, 6, 5, 5, DateTime.Now);
+pedido.AgregarLinea(bloc, 1);          // el mensaje de siempre: el A4
+pedido.AgregarLinea(porId[1001], 1);   // el A3, que antes no existía
+foreach (var l in pedido.Lineas)
+    Ui.Info($&quot;producto #{l.ProductoId} · variante #{l.VarianteId,-5} {l.Descripcion,-36} ×{l.Cantidad} {Ui.Dinero(l.PrecioUnitario),10}&quot;);
+Ui.Info($&quot;{pedido.Lineas.Count} línea(s) · subtotal {Ui.Dinero(pedido.Subtotal)} (A4 $22.99 + A3 $34.99 = $57.98)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   producto #22 · variante #22    Bloc de Acuarela 300 g A4            ×2     $22.99
+   1 línea(s) · subtotal $45.98 (A4 $22.99 + A3 $34.99 = $57.98)</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    14, Omitido:     0, Total:    14, Duración: 62 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>AgregarLinea(Producto)</code> <b>sigue existiendo</b>: se traduce a <code>AgregarLinea(Variante.Unica(producto))</code>. Las escenas 1–13 no cambian.</li><li><code>DetallePedido</code> gana <code>VarianteId</code> y <code>Descripcion</code>; <code>ProductoId</code> se queda para que «ventas por producto» no necesite un join.</li><li>El laboratorio muestra el agujero: el A4 y el A3 terminan en <b>una</b> línea, ×2 y al precio del A4. Y <code>dotnet test</code> sigue en verde: las pruebas viejas protegen lo viejo, no lo nuevo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: DetallePedido y Pedido.AgregarLinea hablan de variantes&quot;</b></pre><p class='commit'>Commit de referencia: 3a6ae06. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Cada isoforma, su línea</div><h2>las líneas se juntan por variante, no por producto</h2></div></div>
+<p class="analogia">Dos isoformas del mismo gen son dos proteínas distintas. Las líneas se juntan por VarianteId.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -76,8 +76,9 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">         if (cantidad &lt;= 0)</span><span class="ctx">             return Resultado.Falla($&quot;Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».&quot;);</span><span class="ctx"> </span><span class="del">-        // ¿Ya había una línea de ese producto? Se suma la cantidad en vez de duplicar la línea.</span><span class="del">-        var i = _lineas.FindIndex(l =&gt; l.ProductoId == variante.ProductoId);</span><span class="add">+        // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.</span><span class="add">+        // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.</span><span class="add">+        var i = _lineas.FindIndex(l =&gt; l.VarianteId == variante.VarianteId);</span><span class="ctx">         if (i &gt;= 0)</span><span class="ctx">             _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio</span><span class="ctx">         else</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var bloc = (await catalogo.ProductosAsync(ct)).Single(p =&gt; p.ProductoId == 22);
+var porId = (await new VariantesEnMemoria(catalogo).VariantesAsync(ct)).ToDictionary(v =&gt; v.VarianteId);
+var pedido = new Pedido(905, 6, 5, 5, DateTime.Now);
+pedido.AgregarLinea(bloc, 1);          // el mensaje de siempre: el A4
+pedido.AgregarLinea(porId[1001], 1);   // el A3, que antes no existía
+foreach (var l in pedido.Lineas)
+    Ui.Info($&quot;producto #{l.ProductoId} · variante #{l.VarianteId,-5} {l.Descripcion,-36} ×{l.Cantidad} {Ui.Dinero(l.PrecioUnitario),10}&quot;);
+Ui.Info($&quot;{pedido.Lineas.Count} línea(s) · subtotal {Ui.Dinero(pedido.Subtotal)} (A4 $22.99 + A3 $34.99 = $57.98)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   producto #22 · variante #22    Bloc de Acuarela 300 g A4            ×1     $22.99
+   producto #22 · variante #1001  Bloc de Acuarela 300 g (formato: A3) ×1     $34.99
+   2 línea(s) · subtotal $57.98 (A4 $22.99 + A3 $34.99 = $57.98)</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    14, Omitido:     0, Total:    14, Duración: 32 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Una línea de código, y el subtotal correcto: $57.98.</li><li>La prueba del paso 3 («la misma pieza acumula cantidad») sigue verde: el mismo producto sin variantes es la misma variante única.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: las líneas se juntan por variante, no por producto&quot;</b></pre><p class='commit'>Commit de referencia: 1dfb112. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">La hormona crece</div><h2>PedidoEnviado lleva Variantes, opcional y al final</h2></div></div>
+<p class="analogia">Una hormona puede llevar más información sin dejar de ser la misma. PedidoEnviado gana Variantes, opcional y al final.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -9,7 +9,12 @@ namespace Musa.Demo.Mensajeria;</span><span class="ctx"> public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null);</span><span class="ctx"> // Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:</span><span class="ctx"> // una tupla con nombres (ProductoId, Cantidad) por línea.</span><span class="del">-public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas);</span><span class="add">+</span><span class="add">+// Variantes llegó con la escena 14, con la misma regla: se AGREGA un campo opcional al final; Lineas no se renombra ni se quita.</span><span class="add">+// Un receptor viejo sigue leyendo Lineas (por producto); uno nuevo lee Variantes. En un bus real (JSON) agregar es</span><span class="add">+// compatible, renombrar o quitar no lo es.</span><span class="add">+public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas,</span><span class="add">+                                   IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt;? Variantes = null);</span><span class="ctx"> </span><span class="ctx"> // El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.</span><span class="ctx"> public interface IBusDeEventos</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>PedidoEnviado[] eventos = [new(1, 6, [(22, 2)]), new(2, 6, [(22, 2)], [(22, 1), (1001, 1)])];
+foreach (var e in eventos)
+    Ui.Info($&quot;#{e.PedidoId} Lineas: {string.Join(&quot;, &quot;, e.Lineas)} · Variantes: {(e.Variantes is null ? &quot;null (evento viejo)&quot; : string.Join(&quot;, &quot;, e.Variantes))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #1 Lineas: (22, 2) · Variantes: null (evento viejo)
+   #2 Lineas: (22, 2) · Variantes: (22, 1), (1001, 1)</pre></div><h3>Por qué así</h3><ul><li>La regla de las hormonas (escena 12): <b>agregar</b> un campo opcional al final es compatible; renombrar o quitar, no.</li><li>El laboratorio arma un evento viejo (sin <code>Variantes</code>) y uno nuevo: los dos compilan.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: PedidoEnviado lleva Variantes, opcional y al final&quot;</b></pre><p class='commit'>Commit de referencia: 0cff7e9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">El órgano que entiende las dos</div><h2>Inventario cuenta por variante y entiende el evento viejo</h2></div></div>
+<p class="analogia">El inventario cuenta por isoforma y entiende la hormona vieja y la nueva: un lector tolerante.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Receptores.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Receptores.cs | 33 ++++++++++++++++++++-------------
+ 1 file changed, 20 insertions(+), 13 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Receptores.cs</span><span class="hunk">@@ -1,32 +1,39 @@</span><span class="ctx"> // Mensajeria/Receptores.cs · los ÓRGANOS que reaccionan a las hormonas. Ninguno conoce a Ventas.</span><span class="ctx"> using System.Collections.Concurrent;</span><span class="del">-using Musa.Demo.Datos;   // ILectorCatalogo</span><span class="add">+using Musa.Demo.Datos;   // ILectorCatalogo, ILectorVariantes</span><span class="ctx"> using Musa.Demo.Dominio; // Notificador, Cliente</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="del">-/// &lt;summary&gt;Célula Inventario: dueña del stock. Ventas nunca la llama; solo escucha la hormona PedidoEnviado.&lt;/summary&gt;</span><span class="del">-public sealed class Inventario(ILectorCatalogo catalogo)</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Célula Inventario: dueña del stock. Ventas nunca la llama; solo escucha la hormona PedidoEnviado.</span><span class="add">+/// Escena 14: el stock es por VARIANTE (el A4 y el A3 se agotan por separado). Como la variante única hereda</span><span class="add">+/// el id del producto, StockDeAsync(2) sigue respondiendo lo mismo que antes para los productos de siempre.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class Inventario(ILectorVariantes variantes)</span><span class="ctx"> {</span><span class="del">-    // Su propia copia del stock: producto → unidades. El catálogo solo se lee una vez, para arrancar.</span><span class="add">+    // Su propia copia del stock: variante → unidades. El catálogo solo se lee una vez, para arrancar.</span><span class="ctx">     private readonly ConcurrentDictionary&lt;int, int&gt; _stock = new();</span><span class="ctx"> </span><span class="del">-    public async Task&lt;int&gt; StockDeAsync(int productoId, CancellationToken ct = default)</span><span class="add">+    public async Task&lt;int&gt; StockDeAsync(int varianteId, CancellationToken ct = default)</span><span class="ctx">     {</span><span class="ctx">         await CargarSiHaceFaltaAsync(ct);</span><span class="del">-        return _stock.GetValueOrDefault(productoId); // 0 si el producto no está</span><span class="add">+        return _stock.GetValueOrDefault(varianteId); // 0 si la variante no está</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // El órgano diana de PedidoEnviado: descuenta lo que salió.</span><span class="ctx">     public async Task AlEnviarseUnPedido(PedidoEnviado e, CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         await CargarSiHaceFaltaAsync(ct);</span><span class="del">-        foreach (var (productoId, cantidad) in e.Lineas) // deconstruir la tupla en dos variables</span><span class="add">+        // Lector tolerante: si el evento trae variantes las usa; si es un evento viejo, cada producto es su variante única.</span><span class="add">+        // (VarianteId: l.ProductoId, l.Cantidad): una tupla nueva que RENOMBRA el primer campo, para que ambas ramas del ?? coincidan.</span><span class="add">+        var lineas = e.Variantes ?? [.. e.Lineas.Select(l =&gt; (VarianteId: l.ProductoId, l.Cantidad))];</span><span class="add">+        foreach (var (varianteId, cantidad) in lineas) // deconstruir la tupla en dos variables</span><span class="ctx">         {</span><span class="del">-            // AddOrUpdate devuelve el valor que quedó: si el producto no estaba, 0; si estaba, actual − cantidad.</span><span class="del">-            var restante = _stock.AddOrUpdate(productoId, 0, (_, actual) =&gt; actual - cantidad);</span><span class="del">-            Ui.Hormona($&quot;Inventario ← PedidoEnviado #{e.PedidoId}: producto {productoId} −{cantidad} → quedan {restante}&quot;);</span><span class="del">-            if (restante &lt; 20) Ui.Nota($&quot;Inventario: stock bajo del producto {productoId} ({restante}).&quot;); // una señal, no un bloqueo</span><span class="add">+            // AddOrUpdate devuelve el valor que quedó: si la variante no estaba, 0; si estaba, actual − cantidad.</span><span class="add">+            var restante = _stock.AddOrUpdate(varianteId, 0, (_, actual) =&gt; actual - cantidad);</span><span class="add">+            Ui.Hormona($&quot;Inventario ← PedidoEnviado #{e.PedidoId}: variante {varianteId} −{cantidad} → quedan {restante}&quot;);</span><span class="add">+            if (restante &lt; 20) Ui.Nota($&quot;Inventario: stock bajo de la variante {varianteId} ({restante}).&quot;); // una señal, no un bloqueo</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> </span><span class="hunk">@@ -34,8 +41,8 @@ public sealed class Inventario(ILectorCatalogo catalogo)</span><span class="ctx">     private async Task CargarSiHaceFaltaAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         if (!_stock.IsEmpty) return;</span><span class="del">-        foreach (var p in await catalogo.ProductosAsync(ct))</span><span class="del">-            _stock.TryAdd(p.ProductoId, p.Stock);</span><span class="add">+        foreach (var v in await variantes.VariantesAsync(ct))</span><span class="add">+            _stock.TryAdd(v.VarianteId, v.Stock);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var inventario = new Inventario(new VariantesEnMemoria(new CatalogoEnMemoria(TimeSpan.Zero)));
+Ui.Info($&quot;antes:   variante 22 = {await inventario.StockDeAsync(22, ct)} · variante 1001 = {await inventario.StockDeAsync(1001, ct)}&quot;);
+await inventario.AlEnviarseUnPedido(new PedidoEnviado(1, 6, [(22, 2)]), ct);                       // un evento viejo
+await inventario.AlEnviarseUnPedido(new PedidoEnviado(2, 6, [(22, 2)], [(22, 1), (1001, 1)]), ct); // un evento nuevo
+Ui.Info($&quot;después: variante 22 = {await inventario.StockDeAsync(22, ct)} · variante 1001 = {await inventario.StockDeAsync(1001, ct)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   antes:   variante 22 = 180 · variante 1001 = 60
+   ⚡ Inventario ← PedidoEnviado #1: variante 22 −2 → quedan 178
+   ⚡ Inventario ← PedidoEnviado #2: variante 22 −1 → quedan 177
+   ⚡ Inventario ← PedidoEnviado #2: variante 1001 −1 → quedan 59
+   después: variante 22 = 177 · variante 1001 = 59</pre></div><h3>Por qué así</h3><ul><li><b>Lector tolerante</b>: <code>e.Variantes ?? [… e.Lineas …]</code>. Si el evento es viejo, cada producto es su variante única.</li><li>El stock del A4 y del A3 se agotan por separado. Y <code>StockDeAsync(2)</code> responde lo mismo que antes: la variante 2 es el producto 2.</li><li>En el laboratorio: el evento viejo descuenta 2 del A4; el nuevo, 1 del A4 y 1 del A3.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Receptores.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Inventario cuenta por variante y entiende el evento viejo&quot;</b></pre><p class='commit'>Commit de referencia: 9166edc. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">El caso de uso pide isoformas</div><h2>ServicioPedidos resuelve variantes y publica las dos listas</h2></div></div>
+<p class="analogia">El caso de uso pide variantes y publica las dos listas. La prueba del paso 5 cambia su armado, no su expectativa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Aplicacion/ServicioPedidos.cs</b>
+
+<b>$ # edita tests/Musa.Demo.Tests/ComportamientoActualTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioPedidos.cs        | 24 +++++++++++++---------
+ tests/Musa.Demo.Tests/ComportamientoActualTests.cs |  3 ++-
+ 2 files changed, 16 insertions(+), 11 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPedidos.cs</span><span class="hunk">@@ -1,5 +1,5 @@</span><span class="ctx"> // Aplicacion/ServicioPedidos.cs · el CASO DE USO: coordina a los órganos sin hacer el trabajo de ninguno.</span><span class="del">-using Musa.Demo.Datos;       // los puertos: ILectorCatalogo, IRepositorioPedidos</span><span class="add">+using Musa.Demo.Datos;       // los puertos: ILectorCatalogo, ILectorVariantes, IRepositorioPedidos</span><span class="ctx"> using Musa.Demo.Dominio;     // la célula Pedido, Resultado y las reglas de descuento</span><span class="ctx"> using Musa.Demo.Mensajeria;  // IBusDeEventos y las hormonas</span><span class="ctx"> </span><span class="hunk">@@ -7,8 +7,10 @@ namespace Musa.Demo.Aplicacion;</span><span class="ctx"> </span><span class="ctx"> // Lo que llega de afuera (una pantalla, una API): solo datos, ids y cantidades. Un DTO de entrada.</span><span class="ctx"> // No es un Pedido: todavía nadie verificó que el cliente o los productos existan.</span><span class="add">+// Escena 14: cada línea pide una VARIANTE. Para los productos de siempre el id de su variante única es el mismo</span><span class="add">+// ProductoId, así que las solicitudes de las escenas 8, 10 y 12 no cambiaron ni un número.</span><span class="ctx"> public sealed record SolicitudPedido(int ClienteId, int SucursalId, int EmpleadoId,</span><span class="del">-                                     IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas,</span><span class="add">+                                     IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt; Lineas,</span><span class="ctx">                                      int? SubdivisionEnvioId = null); // dirección de envío, si el cliente la da</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="hunk">@@ -24,6 +26,7 @@ public sealed record SolicitudPedido(int ClienteId, int SucursalId, int Empleado</span><span class="ctx"> // Todo son PUERTOS o piezas del dominio: ninguna clase de infraestructura.</span><span class="ctx"> public sealed class ServicioPedidos(</span><span class="ctx">     ILectorCatalogo catalogo,</span><span class="add">+    ILectorVariantes variantes,</span><span class="ctx">     IRepositorioPedidos repositorio,</span><span class="ctx">     CalculadoraDescuentos descuentos,</span><span class="ctx">     IBusDeEventos bus,</span><span class="hunk">@@ -36,8 +39,8 @@ public sealed class ServicioPedidos(</span><span class="ctx">         // Dos lecturas independientes de E/S → en paralelo, sin bloquear hilos.</span><span class="ctx">         // Se ARRANCAN las dos (sin await) y después se espera a ambas: el tiempo total es el de la más lenta.</span><span class="ctx">         var clientesTarea = catalogo.ClientesAsync(ct);</span><span class="del">-        var productosTarea = catalogo.ProductosAsync(ct);</span><span class="del">-        await Task.WhenAll(clientesTarea, productosTarea);</span><span class="add">+        var variantesTarea = variantes.VariantesAsync(ct);</span><span class="add">+        await Task.WhenAll(clientesTarea, variantesTarea);</span><span class="ctx"> </span><span class="ctx">         var cliente = clientesTarea.Result.FirstOrDefault(c =&gt; c.ClienteId == solicitud.ClienteId); // .Result es seguro: ya terminó</span><span class="ctx">         if (cliente is null) return Resultado&lt;Pedido&gt;.Falla($&quot;El cliente {solicitud.ClienteId} no existe.&quot;);</span><span class="hunk">@@ -52,12 +55,12 @@ public sealed class ServicioPedidos(</span><span class="ctx">                                 solicitud.EmpleadoId, reloj.GetLocalNow().DateTime, subdivisionEnvio); // la hora la da el reloj inyectado</span><span class="ctx"> </span><span class="ctx">         // Deconstruir la tupla de cada línea en dos variables.</span><span class="del">-        foreach (var (productoId, cantidad) in solicitud.Lineas)</span><span class="add">+        foreach (var (varianteId, cantidad) in solicitud.Lineas)</span><span class="ctx">         {</span><span class="del">-            var producto = productosTarea.Result.FirstOrDefault(p =&gt; p.ProductoId == productoId);</span><span class="del">-            if (producto is null) return Resultado&lt;Pedido&gt;.Falla($&quot;El producto {productoId} no existe.&quot;);</span><span class="add">+            var variante = variantesTarea.Result.FirstOrDefault(v =&gt; v.VarianteId == varianteId);</span><span class="add">+            if (variante is null) return Resultado&lt;Pedido&gt;.Falla($&quot;La variante {varianteId} no existe.&quot;);</span><span class="ctx"> </span><span class="del">-            var r = pedido.AgregarLinea(producto, cantidad); // el caso de uso PIDE; la célula decide</span><span class="add">+            var r = pedido.AgregarLinea(variante, cantidad); // el caso de uso PIDE; la célula decide</span><span class="ctx">             if (!r.Exito) return Resultado&lt;Pedido&gt;.Falla(r.Error!); // ! : aquí Error no es null (Exito es false)</span><span class="ctx">         }</span><span class="ctx"> </span><span class="hunk">@@ -80,9 +83,10 @@ public sealed class ServicioPedidos(</span><span class="ctx">         if (!r.Exito) return r;  // su «no» sale tal cual</span><span class="ctx"> </span><span class="ctx">         await repositorio.GuardarAsync(pedido, ct);</span><span class="del">-        // [.. secuencia]: una lista nueva con las tuplas (ProductoId, Cantidad) de cada línea.</span><span class="add">+        // [.. secuencia]: una lista nueva con las tuplas de cada línea. Dos listas: la vieja y la nueva.</span><span class="ctx">         await bus.PublicarAsync(new PedidoEnviado(pedido.PedidoId, pedido.ClienteId,</span><span class="del">-            [.. pedido.Lineas.Select(l =&gt; (l.ProductoId, l.Cantidad))]), ct);</span><span class="add">+            [.. pedido.Lineas.Select(l =&gt; (l.ProductoId, l.Cantidad))],          // lo que los receptores viejos ya leían</span><span class="add">+            [.. pedido.Lineas.Select(l =&gt; (l.VarianteId, l.Cantidad))]), ct);    // lo nuevo, agregado al final</span><span class="ctx">         return Resultado.Ok();</span><span class="ctx">     }</span><span class="ctx"> }</span><span class="dfile">tests/Musa.Demo.Tests/ComportamientoActualTests.cs</span><span class="hunk">@@ -85,7 +85,8 @@ public class ComportamientoActualTests</span><span class="ctx">     [Fact] // Escena 8: el caso de uso completo, con descuento Premium</span><span class="ctx">     public async Task Crear_pedido_da_el_mismo_total_que_la_escena_8()</span><span class="ctx">     {</span><span class="del">-        var servicio = new ServicioPedidos(Catalogo, new PedidosEnMemoria(),</span><span class="add">+        // Escena 14 cambió el ARMADO (el servicio ahora recibe ILectorVariantes), no la expectativa: los Assert son los de antes.</span><span class="add">+        var servicio = new ServicioPedidos(Catalogo, new VariantesEnMemoria(Catalogo), new PedidosEnMemoria(),</span><span class="ctx">             new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),</span><span class="ctx">             new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var servicio = new ServicioPedidos(catalogo, new VariantesEnMemoria(catalogo), new PedidosEnMemoria(),
+    new CalculadoraDescuentos([new DescuentoRegular()]), new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);
+var r = await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(22, 1), (1001, 1)]), ct);
+foreach (var l in r.Valor!.Lineas) Ui.Ok($&quot;variante #{l.VarianteId,-5} {l.Descripcion,-36} {Ui.Dinero(l.PrecioUnitario),10}&quot;);
+var mal = await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(9999, 1)]), ct);
+Ui.Mal(mal.Error!);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ variante #22    Bloc de Acuarela 300 g (formato: A4)     $22.99
+   ✓ variante #1001  Bloc de Acuarela 300 g (formato: A3)     $34.99
+   ✗ La variante 9999 no existe.</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    14, Omitido:     0, Total:    14, Duración: 30 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Las solicitudes de las escenas 8, 10 y 12 no cambian ni un número: para los productos de siempre, el id de la variante es el del producto.</li><li><b>La prueba del paso 5 cambia su armado</b> (el servicio recibe <code>ILectorVariantes</code>), <b>no sus Assert</b>: 873.97 sigue siendo 873.97.</li><li><code>dotnet test</code>: las 14 en verde. Es el momento que justifica los pasos 1 a 6.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioPedidos.cs
+ M tests/Musa.Demo.Tests/ComportamientoActualTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ServicioPedidos resuelve variantes y publica las dos listas&quot;</b></pre><p class='commit'>Commit de referencia: 1679df0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Lo nuevo, fijado</div><h2>lo nuevo de la variante (líneas y foto)</h2></div></div>
+<p class="analogia">Las huellas de las isoformas: el mensaje viejo, dos formatos, la misma línea y la foto.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/VarianteTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/VarianteTests.cs | 63 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 63 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/VarianteTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,63 @@</span><span class="add">+// tests/Musa.Demo.Tests/VarianteTests.cs · lo nuevo funciona Y lo viejo sigue significando lo mismo.</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Funciones de aptitud de la escena 14: lo nuevo funciona Y lo viejo sigue significando lo mismo.&lt;/summary&gt;</span><span class="add">+public class VarianteTests</span><span class="add">+{</span><span class="add">+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);</span><span class="add">+    private static readonly VariantesEnMemoria Variantes = new(Catalogo);</span><span class="add">+    private static readonly DateTime Fecha = new(2026, 12, 19);</span><span class="add">+</span><span class="add">+    private static async Task&lt;Variante&gt; VarianteAsync(int id) =&gt;</span><span class="add">+        (await Variantes.VariantesAsync()).Single(v =&gt; v.VarianteId == id);</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task El_mensaje_viejo_produce_una_linea_cuya_variante_hereda_el_id()</span><span class="add">+    {</span><span class="add">+        var oleo = (await Catalogo.ProductosAsync()).Single(p =&gt; p.ProductoId == 1);</span><span class="add">+        var pedido = new Pedido(901, 1, 1, 1, Fecha);</span><span class="add">+</span><span class="add">+        pedido.AgregarLinea(oleo, 1);</span><span class="add">+</span><span class="add">+        var linea = Assert.Single(pedido.Lineas);</span><span class="add">+        Assert.Equal(1, linea.VarianteId);</span><span class="add">+        Assert.Equal(oleo.Precio, linea.PrecioUnitario);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task Dos_formatos_del_mismo_producto_son_dos_lineas()</span><span class="add">+    {</span><span class="add">+        var pedido = new Pedido(902, 1, 1, 1, Fecha);</span><span class="add">+</span><span class="add">+        pedido.AgregarLinea(await VarianteAsync(22), 1);   // A4</span><span class="add">+        pedido.AgregarLinea(await VarianteAsync(1001), 1); // A3</span><span class="add">+</span><span class="add">+        Assert.Equal(2, pedido.Lineas.Count);              // antes se habrían fusionado en una</span><span class="add">+        Assert.All(pedido.Lineas, l =&gt; Assert.Equal(22, l.ProductoId));</span><span class="add">+        Assert.Equal(22.99m + 34.99m, pedido.Subtotal);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task Mensaje_viejo_y_variante_heredada_son_la_misma_linea()</span><span class="add">+    {</span><span class="add">+        var bloc = (await Catalogo.ProductosAsync()).Single(p =&gt; p.ProductoId == 22);</span><span class="add">+        var pedido = new Pedido(903, 1, 1, 1, Fecha);</span><span class="add">+</span><span class="add">+        pedido.AgregarLinea(bloc, 1);                    // como en las escenas 1 y 2</span><span class="add">+        pedido.AgregarLinea(await VarianteAsync(22), 2); // como en la escena 14</span><span class="add">+</span><span class="add">+        Assert.Equal(3, Assert.Single(pedido.Lineas).Cantidad);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task La_linea_guarda_la_foto_de_la_variante()</span><span class="add">+    {</span><span class="add">+        var pedido = new Pedido(904, 1, 1, 1, Fecha);</span><span class="add">+        pedido.AgregarLinea(await VarianteAsync(1003), 1);</span><span class="add">+</span><span class="add">+        Assert.Equal(&quot;Óleo Atardecer en los Andes (edición: lámina giclée A3)&quot;, Assert.Single(pedido.Lineas).Descripcion);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    18, Omitido:     0, Total:    18, Duración: 27 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La prueba <code>Dos_formatos_del_mismo_producto_son_dos_lineas</code> habría atrapado el agujero del paso 10.</li><li><code>Mensaje_viejo_y_variante_heredada_son_la_misma_linea</code>: el mensaje de la escena 1 y el de la escena 14 caen en la misma línea.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/VarianteTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: lo nuevo de la variante (líneas y foto)&quot;</b></pre><p class='commit'>Commit de referencia: 1c0ec8d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Las invariantes de las isoformas</div><h2>invariantes de datos, inventario por variante y el caso de uso</h2></div></div>
+<p class="analogia">Lo que la futura tabla nunca puede romper, y el inventario y el caso de uso por variante.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/VarianteTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/VarianteTests.cs | 53 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 53 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/VarianteTests.cs</span><span class="hunk">@@ -1,6 +1,8 @@</span><span class="ctx"> // tests/Musa.Demo.Tests/VarianteTests.cs · lo nuevo funciona Y lo viejo sigue significando lo mismo.</span><span class="add">+using Musa.Demo.Aplicacion;</span><span class="ctx"> using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Tests;</span><span class="ctx"> </span><span class="hunk">@@ -60,4 +62,55 @@ public class VarianteTests</span><span class="ctx"> </span><span class="ctx">         Assert.Equal(&quot;Óleo Atardecer en los Andes (edición: lámina giclée A3)&quot;, Assert.Single(pedido.Lineas).Descripcion);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Invariantes de datos: lo que la futura tabla Variantes nunca puede romper</span><span class="add">+    public async Task El_catalogo_de_variantes_respeta_sus_invariantes()</span><span class="add">+    {</span><span class="add">+        var productos = await Catalogo.ProductosAsync();</span><span class="add">+        var variantes = await Variantes.VariantesAsync();</span><span class="add">+</span><span class="add">+        Assert.All(productos, p =&gt; Assert.Contains(variantes, v =&gt; v.ProductoId == p.ProductoId)); // todo producto se puede vender</span><span class="add">+        Assert.All(variantes, v =&gt; Assert.Contains(productos, p =&gt; p.ProductoId == v.ProductoId)); // la FK: ninguna variante huérfana</span><span class="add">+        Assert.Equal(variantes.Count, variantes.Select(v =&gt; v.VarianteId).Distinct().Count());     // id único</span><span class="add">+        Assert.Equal(variantes.Count, variantes.Select(v =&gt; v.Sku).Distinct().Count());            // SKU único</span><span class="add">+        Assert.All(variantes.Where(v =&gt; !v.HeredaElId), v =&gt; Assert.True(v.VarianteId &gt;= VariantesEnMemoria.PrimeraNueva));</span><span class="add">+        Assert.All(productos, p =&gt; Assert.Contains(variantes, v =&gt; v.VarianteId == p.ProductoId)); // el id viejo sigue vivo</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task Inventario_descuenta_por_variante()</span><span class="add">+    {</span><span class="add">+        var inventario = new Inventario(Variantes);</span><span class="add">+        var a4 = await inventario.StockDeAsync(22);</span><span class="add">+        var a3 = await inventario.StockDeAsync(1001);</span><span class="add">+</span><span class="add">+        await inventario.AlEnviarseUnPedido(new PedidoEnviado(1, 1, [(22, 2)], [(22, 1), (1001, 1)]), default);</span><span class="add">+</span><span class="add">+        Assert.Equal(a4 - 1, await inventario.StockDeAsync(22));</span><span class="add">+        Assert.Equal(a3 - 1, await inventario.StockDeAsync(1001));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Lector tolerante: un evento publicado antes de la escena 14 (sin Variantes) se sigue entendiendo</span><span class="add">+    public async Task Inventario_entiende_el_evento_viejo()</span><span class="add">+    {</span><span class="add">+        var inventario = new Inventario(Variantes);</span><span class="add">+        var antes = await inventario.StockDeAsync(2);</span><span class="add">+</span><span class="add">+        await inventario.AlEnviarseUnPedido(new PedidoEnviado(1, 1, [(2, 2)]), default);</span><span class="add">+</span><span class="add">+        Assert.Equal(antes - 2, await inventario.StockDeAsync(2));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task El_caso_de_uso_vende_una_variante_nueva_al_precio_de_la_variante()</span><span class="add">+    {</span><span class="add">+        var servicio = new ServicioPedidos(Catalogo, Variantes, new PedidosEnMemoria(),</span><span class="add">+            new CalculadoraDescuentos([new DescuentoRegular()]), new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);</span><span class="add">+</span><span class="add">+        var r = await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(1001, 2)]));</span><span class="add">+</span><span class="add">+        Assert.True(r.Exito, r.Error);</span><span class="add">+        Assert.Equal(2 * 34.99m, r.Valor!.Subtotal);</span><span class="add">+        Assert.False((await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(9999, 1)]))).Exito);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    22, Omitido:     0, Total:    22, Duración: 29 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Invariantes de datos</b>: todo producto se puede vender, ninguna variante huérfana (paso 9), id y SKU únicos, y el id viejo sigue vivo.</li><li><code>Inventario_entiende_el_evento_viejo</code>: el lector tolerante del paso 13, fijado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/VarianteTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: invariantes de datos, inventario por variante y el caso de uso&quot;</b></pre><p class='commit'>Commit de referencia: 1aacf50. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La escena 14 nace</div><h2>E14_Variantes nace en el menú</h2></div></div>
+<p class="analogia">Las isoformas se cuentan en una escena: número, título, idea, analogía y pregunta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E14_Variantes.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E14_Variantes.cs | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E14_Variantes.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,18 @@</span><span class="add">+// Escenas/E14_Variantes.cs · escena 14: llega la variante, y la tienda sigue vendiendo lo de siempre.</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E14_Variantes : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 14;</span><span class="add">+    public string Titulo =&gt; &quot;Llega la variante: vender formatos y ediciones sin reescribir la tienda&quot;;</span><span class="add">+    public string Idea =&gt; &quot;El producto es la idea; la variante es lo que se vende. El caso viejo pasa a ser el caso más simple del modelo nuevo.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Un gen, varias isoformas: el mismo gen (producto) se expresa como proteínas distintas (A4, A3, original, lámina) sin mutar el genoma.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Vendes piezas únicas y mañana quieren tallas. ¿Por qué no una columna Talla en Productos?&quot;,</span><span class="add">+        &quot;Porque la talla es UN atributo de UNA línea de negocio; lo que se vende es la variante, con su precio, stock y SKU. &quot;</span><span class="add">+        + &quot;La pieza única es una variante que hereda el id del producto: pedidos, escenas e inventario no cambian, &quot;</span><span class="add">+        + &quot;y la base migra con expandir y contraer sin dejar de vender. Antes de tocar nada, fijo lo actual con pruebas.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 14</b>
+══ 14. Llega la variante: vender formatos y ediciones sin reescribir la tienda ═══
+  Idea:     El producto es la idea; la variante es lo que se vende. El caso viejo pasa a ser el caso más simple del modelo nuevo.
+  Analogía: Un gen, varias isoformas: el mismo gen (producto) se expresa como proteínas distintas (A4, A3, original, lámina) sin mutar el genoma.
+
+  🎤 Entrevista: Vendes piezas únicas y mañana quieren tallas. ¿Por qué no una columna Talla en Productos?
+     Responde:  Porque la talla es UN atributo de UNA línea de negocio; lo que se vende es la variante, con su precio, stock y SKU. La pieza única es una variante que hereda el id del producto: pedidos, escenas e inventario no cambian, y la base migra con expandir y contraer sin dejar de vender. Antes de tocar nada, fijo lo actual con pruebas.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+14</pre></div><h3>Por qué así</h3><ul><li>Como en las escenas 12 y 13, la presentación entra en un solo paso.</li><li><code>--todas</code> cuenta 14 sin tocar <code>Program</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E14_Variantes.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E14_Variantes nace en el menú&quot;</b></pre><p class='commit'>Commit de referencia: 39e6db6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La auditoría de los genes</div><h2>la escena audita los nombres y expande el catálogo</h2></div></div>
+<p class="analogia">La escena encuentra las variantes escondidas en el nombre y muestra el catálogo expandido.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E14_Variantes.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E14_Variantes.cs | 35 ++++++++++++++++++++++++++++++++--
+ 1 file changed, 33 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E14_Variantes.cs</span><span class="hunk">@@ -1,8 +1,12 @@</span><span class="ctx"> // Escenas/E14_Variantes.cs · escena 14: llega la variante, y la tienda sigue vendiendo lo de siempre.</span><span class="add">+using System.Text.RegularExpressions; // [GeneratedRegex]</span><span class="add">+using Musa.Demo.Datos;                // ILectorCatalogo, ILectorVariantes, VariantesEnMemoria</span><span class="add">+using Musa.Demo.Dominio;              // Pedido, Variante</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E14_Variantes : IEscena</span><span class="add">+// partial: el generador de regex escribe la otra mitad de la clase al compilar.</span><span class="add">+public sealed partial class E14_Variantes(ILectorCatalogo catalogo, ILectorVariantes variantes) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 14;</span><span class="ctx">     public string Titulo =&gt; &quot;Llega la variante: vender formatos y ediciones sin reescribir la tienda&quot;;</span><span class="hunk">@@ -14,5 +18,32 @@ public sealed class E14_Variantes : IEscena</span><span class="ctx">         + &quot;La pieza única es una variante que hereda el id del producto: pedidos, escenas e inventario no cambian, &quot;</span><span class="ctx">         + &quot;y la base migra con expandir y contraer sin dejar de vender. Antes de tocar nada, fijo lo actual con pruebas.&quot;);</span><span class="ctx"> </span><span class="del">-    public Task EjecutarAsync(CancellationToken ct) =&gt; Task.CompletedTask;</span><span class="add">+    // [GeneratedRegex]: el patrón se compila a C# al construir el proyecto, no al ejecutar. Formatos (A4), medidas (50x70),</span><span class="add">+    // packs (x20) y juegos (12 Colores): las variantes que Musa escondía en el nombre.</span><span class="add">+    [GeneratedRegex(@&quot;\b(A\d|\d+x\d+|x\d+|\d+ Colores)\b&quot;)]</span><span class="add">+    private static partial Regex VarianteEscondida();</span><span class="add">+</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        var productos = await catalogo.ProductosAsync(ct);</span><span class="add">+        var todas = await variantes.VariantesAsync(ct);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Auditoría · Musa ya escondía variantes en el NOMBRE del producto&quot;);</span><span class="add">+        foreach (var p in productos.Where(p =&gt; VarianteEscondida().IsMatch(p.NombreProducto)))</span><span class="add">+            Ui.Info($&quot;#{p.ProductoId,-3} {p.NombreProducto,-34} ← «{VarianteEscondida().Match(p.NombreProducto).Value}» es un atributo, no parte del nombre&quot;);</span><span class="add">+        Ui.Nota(&quot;Hoy, para vender el bloc en A3, habría que dar de alta OTRO producto con otro nombre.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso($&quot;Expandir · {productos.Count} productos → {todas.Count} variantes&quot;);</span><span class="add">+        Ui.Info($&quot;{todas.Count(v =&gt; v.HeredaElId)} variantes heredan el id de su producto (lo de siempre) · &quot;</span><span class="add">+                + $&quot;{todas.Count(v =&gt; !v.HeredaElId)} son nuevas, desde la #{VariantesEnMemoria.PrimeraNueva}&quot;);</span><span class="add">+        // Solo los productos con más de una variante: ahí está lo nuevo.</span><span class="add">+        foreach (var grupo in todas.GroupBy(v =&gt; v.ProductoId).Where(g =&gt; g.Count() &gt; 1))</span><span class="add">+        {</span><span class="add">+            Ui.Info($&quot;Producto #{grupo.Key}:&quot;);</span><span class="add">+            foreach (var v in grupo)</span><span class="add">+                Ui.Info($&quot;   variante #{v.VarianteId,-5} {v.Sku,-16} {v.Descripcion,-52} {Ui.Dinero(v.Precio),10} · stock {v.Stock}&quot;);</span><span class="add">+        }</span><span class="add">+        Ui.Nota(&quot;Dato real de Musa: el óleo «original» tiene stock 399 y la categoría dice \&quot;obras originales\&quot;. &quot;</span><span class="add">+                + &quot;Es una pregunta para el cliente (Descubrimiento), no un if en el código.&quot;);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 14</b>
+══ 14. Llega la variante: vender formatos y ediciones sin reescribir la tienda ═══
+  Idea:     El producto es la idea; la variante es lo que se vende. El caso viejo pasa a ser el caso más simple del modelo nuevo.
+  Analogía: Un gen, varias isoformas: el mismo gen (producto) se expresa como proteínas distintas (A4, A3, original, lámina) sin mutar el genoma.
+
+▸ Auditoría · Musa ya escondía variantes en el NOMBRE del producto
+   #21  Óleos Profesionales 6 Colores      ← «6 Colores» es un atributo, no parte del nombre
+   #22  Bloc de Acuarela 300 g A4          ← «A4» es un atributo, no parte del nombre
+   💡 Hoy, para vender el bloc en A3, habría que dar de alta OTRO producto con otro nombre.
+
+▸ Expandir · 12 productos → 14 variantes
+   12 variantes heredan el id de su producto (lo de siempre) · 2 son nuevas, desde la #1001
+   Producto #1:
+      variante #1     PINT-001         Óleo Atardecer en los Andes (edición: original)       $2,299.99 · stock 399
+      variante #1003  PINT-001-GIC-A3  Óleo Atardecer en los Andes (edición: lámina giclée A3)     $89.99 · stock 50
+   Producto #22:
+      variante #22    MAT-003          Bloc de Acuarela 300 g (formato: A4)                     $22.99 · stock 180
+      variante #1001  MAT-003-A3       Bloc de Acuarela 300 g (formato: A3)                     $34.99 · stock 60
+   💡 Dato real de Musa: el óleo «original» tiene stock 399 y la categoría dice &quot;obras originales&quot;. Es una pregunta para el cliente (Descubrimiento), no un if en el código.
+
+  🎤 Entrevista: Vendes piezas únicas y mañana quieren tallas. ¿Por qué no una columna Talla en Productos?
+     Responde:  Porque la talla es UN atributo de UNA línea de negocio; lo que se vende es la variante, con su precio, stock y SKU. La pieza única es una variante que hereda el id del producto: pedidos, escenas e inventario no cambian, y la base migra con expandir y contraer sin dejar de vender. Antes de tocar nada, fijo lo actual con pruebas.</pre></div><h3>Por qué así</h3><ul><li><code>[GeneratedRegex]</code> + <code>partial</code>: el patrón se convierte en C# al compilar; por eso la clase pasa a ser <code>partial</code>.</li><li><b>Auditoría</b> (Plan FDE): «A4», «50x70», «x20», «12 Colores» eran variantes escritas en el nombre.</li><li>El stock 399 del óleo «original» es una <b>pregunta para el cliente</b>, no un <code>if</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E14_Variantes.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena audita los nombres y expande el catálogo&quot;</b></pre><p class='commit'>Commit de referencia: a3d789f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Las isoformas en acción</div><h2>la escena prueba la membrana y el caso de uso por variante</h2></div></div>
+<p class="analogia">El mensaje viejo y el nuevo en el mismo pedido, y una venta real que baja el stock por variante.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E14_Variantes.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E14_Variantes.cs | 34 +++++++++++++++++++++++++++++++++-
+ 1 file changed, 33 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E14_Variantes.cs</span><span class="hunk">@@ -1,12 +1,15 @@</span><span class="ctx"> // Escenas/E14_Variantes.cs · escena 14: llega la variante, y la tienda sigue vendiendo lo de siempre.</span><span class="ctx"> using System.Text.RegularExpressions; // [GeneratedRegex]</span><span class="add">+using Musa.Demo.Aplicacion;           // ServicioPedidos, SolicitudPedido</span><span class="ctx"> using Musa.Demo.Datos;                // ILectorCatalogo, ILectorVariantes, VariantesEnMemoria</span><span class="ctx"> using Musa.Demo.Dominio;              // Pedido, Variante</span><span class="add">+using Musa.Demo.Mensajeria;           // IBusDeEventos, Inventario</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="ctx"> // partial: el generador de regex escribe la otra mitad de la clase al compilar.</span><span class="del">-public sealed partial class E14_Variantes(ILectorCatalogo catalogo, ILectorVariantes variantes) : IEscena</span><span class="add">+public sealed partial class E14_Variantes(ILectorCatalogo catalogo, ILectorVariantes variantes, ServicioPedidos pedidos,</span><span class="add">+                                          IBusDeEventos bus, Inventario inventario) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 14;</span><span class="ctx">     public string Titulo =&gt; &quot;Llega la variante: vender formatos y ediciones sin reescribir la tienda&quot;;</span><span class="hunk">@@ -45,5 +48,34 @@ public sealed partial class E14_Variantes(ILectorCatalogo catalogo, ILectorVaria</span><span class="ctx">         }</span><span class="ctx">         Ui.Nota(&quot;Dato real de Musa: el óleo «original» tiene stock 399 y la categoría dice \&quot;obras originales\&quot;. &quot;</span><span class="ctx">                 + &quot;Es una pregunta para el cliente (Descubrimiento), no un if en el código.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La membrana del Pedido acepta el mensaje viejo y el nuevo&quot;);</span><span class="add">+        var bloc = productos.Single(p =&gt; p.ProductoId == 22);</span><span class="add">+        var porId = todas.ToDictionary(v =&gt; v.VarianteId);</span><span class="add">+        var pedido = new Pedido(905, 6, 5, 5, DateTime.Now);</span><span class="add">+        pedido.AgregarLinea(bloc, 1);           // como en las escenas 1 y 2</span><span class="add">+        pedido.AgregarLinea(porId[22], 1);      // la misma variante, mensaje nuevo → la misma línea</span><span class="add">+        pedido.AgregarLinea(porId[1001], 1);    // un formato que antes no existía → otra línea</span><span class="add">+        foreach (var l in pedido.Lineas)</span><span class="add">+            Ui.Ok($&quot;producto #{l.ProductoId} · variante #{l.VarianteId,-5} {l.Descripcion,-42} ×{l.Cantidad} {Ui.Dinero(l.PrecioUnitario),10}&quot;);</span><span class="add">+        Ui.Nota(&quot;Antes las líneas se juntaban por ProductoId: el A4 y el A3 habrían sido UNA línea con el precio equivocado.&quot;);</span><span class="add">+        Ui.Nota(&quot;La primera línea conserva el nombre viejo («… A4»): la foto es la del mensaje que la creó. Al contraer, el producto deja de llevar el formato en el nombre.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;El caso de uso completo: venta → hormona → inventario por variante&quot;);</span><span class="add">+        int[] vigiladas = [22, 1001, 1003];</span><span class="add">+        var antes = new Dictionary&lt;int, int&gt;();</span><span class="add">+        foreach (var id in vigiladas) antes[id] = await inventario.StockDeAsync(id, ct);</span><span class="add">+</span><span class="add">+        var r = await pedidos.CrearAsync(new SolicitudPedido(6, 5, 5, [(22, 1), (1001, 1), (1003, 1)]), ct);</span><span class="add">+        if (!r.Exito) { Ui.Mal(r.Error!); return; }</span><span class="add">+        await bus.EsperarInactivoAsync(ct);</span><span class="add">+        var envio = await pedidos.EnviarAsync(r.Valor!.PedidoId, ct);</span><span class="add">+        if (!envio.Exito) { Ui.Mal(envio.Error!); return; }</span><span class="add">+        await bus.EsperarInactivoAsync(ct); // que Inventario termine de descontar antes de mirar el stock</span><span class="add">+</span><span class="add">+        Ui.Ok($&quot;Pedido #{r.Valor.PedidoId} · {r.Valor.Lineas.Count} líneas · total {Ui.Dinero(r.Valor.Total)}&quot;);</span><span class="add">+        foreach (var id in vigiladas)</span><span class="add">+            Ui.Info($&quot;stock variante #{id,-5} {porId[id].Descripcion,-52} {antes[id]} → {await inventario.StockDeAsync(id, ct)}&quot;);</span><span class="add">+        Ui.Nota(&quot;PedidoEnviado trae Lineas (como siempre) y Variantes (nuevo, opcional al final). Un receptor viejo no se entera.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 14</b>
+══ 14. Llega la variante: vender formatos y ediciones sin reescribir la tienda ═══
+  Idea:     El producto es la idea; la variante es lo que se vende. El caso viejo pasa a ser el caso más simple del modelo nuevo.
+  Analogía: Un gen, varias isoformas: el mismo gen (producto) se expresa como proteínas distintas (A4, A3, original, lámina) sin mutar el genoma.
+
+▸ Auditoría · Musa ya escondía variantes en el NOMBRE del producto
+   #21  Óleos Profesionales 6 Colores      ← «6 Colores» es un atributo, no parte del nombre
+   #22  Bloc de Acuarela 300 g A4          ← «A4» es un atributo, no parte del nombre
+   💡 Hoy, para vender el bloc en A3, habría que dar de alta OTRO producto con otro nombre.
+
+▸ Expandir · 12 productos → 14 variantes
+   12 variantes heredan el id de su producto (lo de siempre) · 2 son nuevas, desde la #1001
+   Producto #1:
+      variante #1     PINT-001         Óleo Atardecer en los Andes (edición: original)       $2,299.99 · stock 399
+      variante #1003  PINT-001-GIC-A3  Óleo Atardecer en los Andes (edición: lámina giclée A3)     $89.99 · stock 50
+   Producto #22:
+      variante #22    MAT-003          Bloc de Acuarela 300 g (formato: A4)                     $22.99 · stock 180
+      variante #1001  MAT-003-A3       Bloc de Acuarela 300 g (formato: A3)                     $34.99 · stock 60
+   💡 Dato real de Musa: el óleo «original» tiene stock 399 y la categoría dice &quot;obras originales&quot;. Es una pregunta para el cliente (Descubrimiento), no un if en el código.
+
+▸ La membrana del Pedido acepta el mensaje viejo y el nuevo
+   ✓ producto #22 · variante #22    Bloc de Acuarela 300 g A4                  ×2     $22.99
+   ✓ producto #22 · variante #1001  Bloc de Acuarela 300 g (formato: A3)       ×1     $34.99
+   💡 Antes las líneas se juntaban por ProductoId: el A4 y el A3 habrían sido UNA línea con el precio equivocado.
+   💡 La primera línea conserva el nombre viejo («… A4»): la foto es la del mensaje que la creó. Al contraer, el producto deja de llevar el formato en el nombre.
+
+▸ El caso de uso completo: venta → hormona → inventario por variante
+   ⚡ Notificaciones ← PedidoCreado #201
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #201 por $140.57. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #201 por $140.57. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #201: CL · Región Antofagasta (CL-AN)
+   ⚡ Inventario ← PedidoEnviado #201: variante 22 −1 → quedan 179
+   ⚡ Inventario ← PedidoEnviado #201: variante 1001 −1 → quedan 59
+   ⚡ Inventario ← PedidoEnviado #201: variante 1003 −1 → quedan 49
+   ✓ Pedido #201 · 3 líneas · total $140.57
+   stock variante #22    Bloc de Acuarela 300 g (formato: A4)                 180 → 179
+   stock variante #1001  Bloc de Acuarela 300 g (formato: A3)                 60 → 59
+   stock variante #1003  Óleo Atardecer en los Andes (edición: lámina giclée A3) 50 → 49
+   💡 PedidoEnviado trae Lineas (como siempre) y Variantes (nuevo, opcional al final). Un receptor viejo no se entera.
+
+  🎤 Entrevista: Vendes piezas únicas y mañana quieren tallas. ¿Por qué no una columna Talla en Productos?
+     Responde:  Porque la talla es UN atributo de UNA línea de negocio; lo que se vende es la variante, con su precio, stock y SKU. La pieza única es una variante que hereda el id del producto: pedidos, escenas e inventario no cambian, y la base migra con expandir y contraer sin dejar de vender. Antes de tocar nada, fijo lo actual con pruebas.</pre></div><h3>Por qué así</h3><ul><li>Tres mensajes, dos líneas: el viejo y el nuevo para el A4 se juntan; el A3 va aparte.</li><li>La venta real pasa por el caso de uso, el bus y el inventario: el A4, el A3 y la lámina bajan una unidad cada uno.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E14_Variantes.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena prueba la membrana y el caso de uso por variante&quot;</b></pre><p class='commit'>Commit de referencia: 79dfb90. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">El genoma sin mutar</div><h2>la escena muestra la forma del diff y la migración expandir/contraer</h2></div></div>
+<p class="analogia">La forma del diff, la migración en dos despliegues y lo que queda fuera. Y el README lo cuenta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E14_Variantes.cs</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E14_Variantes.cs | 14 ++++++++++++++
+ src/Musa.Demo/README.md                | 27 +++++++++++++++++++++++++--
+ 2 files changed, 39 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E14_Variantes.cs</span><span class="hunk">@@ -77,5 +77,19 @@ public sealed partial class E14_Variantes(ILectorCatalogo catalogo, ILectorVaria</span><span class="ctx">         foreach (var id in vigiladas)</span><span class="ctx">             Ui.Info($&quot;stock variante #{id,-5} {porId[id].Descripcion,-52} {antes[id]} → {await inventario.StockDeAsync(id, ct)}&quot;);</span><span class="ctx">         Ui.Nota(&quot;PedidoEnviado trae Lineas (como siempre) y Variantes (nuevo, opcional al final). Un receptor viejo no se entera.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   Variante, ILectorVariantes, VariantesEnMemoria, AgregarLinea(Variante), PedidoEnviado.Variantes, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   DetallePedido (+VarianteId, Descripcion), ServicioPedidos (resuelve variantes), Inventario (stock por variante), 1 línea en Program.cs&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  Producto, ILectorCatalogo, CatalogoSqlServer, Descuentos, Envío, Notificaciones, Lealtad, Analítica, BusEnMemoria y las escenas 1–13&quot;);</span><span class="add">+        Ui.Ok(&quot;Las pruebas de caracterización escritas ANTES del cambio siguen en verde: dotnet test&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La base, en dos despliegues (expandir y contraer): nunca se deja de vender&quot;);</span><span class="add">+        Ui.Info(&quot;1. Crear Variantes (VarianteID, ProductoID FK, SKU único, Atributos, Precio, Stock, Activo)&quot;);</span><span class="add">+        Ui.Info(&quot;2. Rellenar una variante por producto con VarianteID = ProductoID; el contador sigue en 1001&quot;);</span><span class="add">+        Ui.Info(&quot;3. DetallePedidos.VarianteID que acepta nulos + FK, rellenada con ProductoID&quot;);</span><span class="add">+        Ui.Info(&quot;4. Desplegar este código: precio y stock se leen de Variantes&quot;);</span><span class="add">+        Ui.Info(&quot;5. Contraer: VarianteID NOT NULL, UNIQUE (PedidoID, VarianteID) en lugar de (PedidoID, ProductoID), quitar Productos.Precio y Stock&quot;);</span><span class="add">+        Ui.Nota(&quot;Lo que NO resuelve: una foto numerada 7/25 no es una variante, es un EJEMPLAR. Queda en \&quot;después\&quot;, escrito.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -1,12 +1,13 @@</span><span class="ctx"> # Musa · demo en consola de código mantenible y evolutivo</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="del">-Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo y la 13 recorre un organigrama con recursividad.</span><span class="add">+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad y la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende.</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 13 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 14 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="add">+dotnet test                                     # funciones de aptitud: lo que ya funcionaba sigue funcionando</span><span class="ctx"> ```</span><span class="ctx"> </span><span class="ctx"> Por defecto usa filas **reales** copiadas de la base Musa, guardadas en memoria. También puede leer la base real (**solo SELECT**: nunca inserta, actualiza ni borra):</span><span class="hunk">@@ -32,6 +33,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 14 | **Llega la variante** | El producto es la idea, la variante es lo que se vende: A4/A3, original/lámina. La pieza única hereda el id del producto; nada de lo anterior cambia | `Dominio/Variante.cs` |</span><span class="ctx"> </span><span class="ctx"> ## Cómo se relacionan las 9 tablas con el código</span><span class="ctx"> </span><span class="hunk">@@ -39,6 +41,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> |---|---|</span><span class="ctx"> | Paises, Sucursales, Empleados, TiposCliente, Clientes, Categorias, Productos | `record` inmutables, leídos con `ILectorCatalogo` |</span><span class="ctx"> | Pedidos + DetallePedidos | `Pedido` (la célula) + `DetallePedido`. Viven solo en memoria y siguen desde el #201 (Musa ya tiene 200) |</span><span class="add">+| *Variantes* (propuesta) | `Variante` + `ILectorVariantes`. En memoria: la base aún no tiene la tabla (escena 14) |</span><span class="ctx"> </span><span class="ctx"> Como en el ejercicio 39, `DetallePedido.PrecioUnitario` guarda el precio **del momento de la venta**, no el `Productos.Precio` actual.</span><span class="ctx"> </span><span class="hunk">@@ -64,3 +67,23 @@ La geografía vive en memoria (`GeografiaEnMemoria`) porque la base Musa no tien</span><span class="ctx"> - **Puente a SQL.** Caso base ↔ miembro ancla, llamada recursiva ↔ miembro recursivo, `nivel + 1` ↔ columna `Nivel`, guardia ↔ `MAXRECURSION`. La CTE completa queda como práctica en SQLDeep.</span><span class="ctx"> </span><span class="ctx"> `OrganigramaEnMemoria` vive en memoria aunque se use `MUSA_CONN`: la base no tiene `JefeID` y el demo nunca escribe en ella.</span><span class="add">+</span><span class="add">+## Escena 14: llega la variante</span><span class="add">+</span><span class="add">+La pregunta de fondo: si mañana Musa quiere vender como Farfetch (tallas, marcas, temporadas) **sin dejar de vender arte**, ¿qué tan preparado está el código para cambiar de forma controlada?</span><span class="add">+</span><span class="add">+- **Auditoría.** Musa ya escondía variantes en el nombre: «Bloc de Acuarela 300 g **A4**», «Lienzo con Bastidor **50x70**», «Postales Ilustradas **x20**». Además, `UQ_Detalle_Pedido_Producto` y `Pedido.AgregarLinea` juntaban por producto: el A4 y el A3 no podían ir en el mismo pedido.</span><span class="add">+- **Pregunta para el cliente.** El «Óleo Atardecer en los Andes», firmado, tiene stock 399 y la categoría dice &quot;obras originales&quot;. ¿Originales o reproducciones? Si son ambas, son **variantes de la misma obra**. Lo decide el cliente, no un `if`.</span><span class="add">+- **La decisión clave.** La variante por defecto **hereda el id del producto** (variante 22 = producto 22). Por eso las escenas 1–13, el inventario y los pedidos 1–200 no cambian ni un número.</span><span class="add">+- **La membrana.** `Pedido.AgregarLinea(Producto)` sigue existiendo y se traduce a `AgregarLinea(Variante.Unica(producto))`.</span><span class="add">+- **El evento.** `PedidoEnviado` gana `Variantes` como campo opcional al final; `Lineas` no se renombra ni se quita. `Inventario` es un lector tolerante: entiende el evento viejo y el nuevo.</span><span class="add">+- **La base**, en dos despliegues (expandir y contraer): crear `Variantes` → rellenar con `VarianteID = ProductoID` → `DetallePedidos.VarianteID` con nulos → desplegar el código → `NOT NULL` y `UNIQUE (PedidoID, VarianteID)`, quitar `Productos.Precio` y `Stock`.</span><span class="add">+- **Fuera de alcance, escrito.** Una foto numerada 7/25 no es una variante sino un *ejemplar*. Los atributos como JSON o como tabla `VarianteAtributos` es una decisión abierta.</span><span class="add">+</span><span class="add">+### Cómo se hizo el cambio (el orden importa)</span><span class="add">+</span><span class="add">+1. `tests/Musa.Demo.Tests/ComportamientoActualTests.cs`: 14 pruebas de caracterización escritas **antes** de tocar el dominio, con los números reales de las escenas (45.98, 873.97, 206.50…).</span><span class="add">+2. El cambio. Solo una de esas pruebas cambió su **armado** (el servicio recibe `ILectorVariantes`); ninguna expectativa cambió.</span><span class="add">+3. `VarianteTests.cs`: lo nuevo (dos formatos = dos líneas, foto de la variante, inventario por variante, evento viejo) y las invariantes de datos (id y SKU únicos, ninguna variante huérfana, el id viejo sigue vivo).</span><span class="add">+</span><span class="add">+La invariante «ninguna variante huérfana» no es teórica: la primera versión creaba variantes del lienzo #23, que no está en la muestra en memoria. La escena lo mostró y la prueba quedó para que no vuelva a pasar.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 14</b>
+══ 14. Llega la variante: vender formatos y ediciones sin reescribir la tienda ═══
+  Idea:     El producto es la idea; la variante es lo que se vende. El caso viejo pasa a ser el caso más simple del modelo nuevo.
+  Analogía: Un gen, varias isoformas: el mismo gen (producto) se expresa como proteínas distintas (A4, A3, original, lámina) sin mutar el genoma.
+
+▸ Auditoría · Musa ya escondía variantes en el NOMBRE del producto
+   #21  Óleos Profesionales 6 Colores      ← «6 Colores» es un atributo, no parte del nombre
+   #22  Bloc de Acuarela 300 g A4          ← «A4» es un atributo, no parte del nombre
+   💡 Hoy, para vender el bloc en A3, habría que dar de alta OTRO producto con otro nombre.
+
+▸ Expandir · 12 productos → 14 variantes
+   12 variantes heredan el id de su producto (lo de siempre) · 2 son nuevas, desde la #1001
+   Producto #1:
+      variante #1     PINT-001         Óleo Atardecer en los Andes (edición: original)       $2,299.99 · stock 399
+      variante #1003  PINT-001-GIC-A3  Óleo Atardecer en los Andes (edición: lámina giclée A3)     $89.99 · stock 50
+   Producto #22:
+      variante #22    MAT-003          Bloc de Acuarela 300 g (formato: A4)                     $22.99 · stock 180
+      variante #1001  MAT-003-A3       Bloc de Acuarela 300 g (formato: A3)                     $34.99 · stock 60
+   💡 Dato real de Musa: el óleo «original» tiene stock 399 y la categoría dice &quot;obras originales&quot;. Es una pregunta para el cliente (Descubrimiento), no un if en el código.
+
+▸ La membrana del Pedido acepta el mensaje viejo y el nuevo
+   ✓ producto #22 · variante #22    Bloc de Acuarela 300 g A4                  ×2     $22.99
+   ✓ producto #22 · variante #1001  Bloc de Acuarela 300 g (formato: A3)       ×1     $34.99
+   💡 Antes las líneas se juntaban por ProductoId: el A4 y el A3 habrían sido UNA línea con el precio equivocado.
+   💡 La primera línea conserva el nombre viejo («… A4»): la foto es la del mensaje que la creó. Al contraer, el producto deja de llevar el formato en el nombre.
+
+▸ El caso de uso completo: venta → hormona → inventario por variante
+   ⚡ Notificaciones ← PedidoCreado #201
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #201 por $140.57. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #201 por $140.57. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #201: CL · Región Antofagasta (CL-AN)
+   ⚡ Inventario ← PedidoEnviado #201: variante 22 −1 → quedan 179
+   ⚡ Inventario ← PedidoEnviado #201: variante 1001 −1 → quedan 59
+   ⚡ Inventario ← PedidoEnviado #201: variante 1003 −1 → quedan 49
+   ✓ Pedido #201 · 3 líneas · total $140.57
+   stock variante #22    Bloc de Acuarela 300 g (formato: A4)                 180 → 179
+   stock variante #1001  Bloc de Acuarela 300 g (formato: A3)                 60 → 59
+   stock variante #1003  Óleo Atardecer en los Andes (edición: lámina giclée A3) 50 → 49
+   💡 PedidoEnviado trae Lineas (como siempre) y Variantes (nuevo, opcional al final). Un receptor viejo no se entera.
+
+▸ La forma del diff
+   ✓ Agregado:   Variante, ILectorVariantes, VariantesEnMemoria, AgregarLinea(Variante), PedidoEnviado.Variantes, esta escena
+   Ajustado:   DetallePedido (+VarianteId, Descripcion), ServicioPedidos (resuelve variantes), Inventario (stock por variante), 1 línea en Program.cs
+   ✓ Sin tocar:  Producto, ILectorCatalogo, CatalogoSqlServer, Descuentos, Envío, Notificaciones, Lealtad, Analítica, BusEnMemoria y las escenas 1–13
+   ✓ Las pruebas de caracterización escritas ANTES del cambio siguen en verde: dotnet test
+
+▸ La base, en dos despliegues (expandir y contraer): nunca se deja de vender
+   1. Crear Variantes (VarianteID, ProductoID FK, SKU único, Atributos, Precio, Stock, Activo)
+   2. Rellenar una variante por producto con VarianteID = ProductoID; el contador sigue en 1001
+   3. DetallePedidos.VarianteID que acepta nulos + FK, rellenada con ProductoID
+   4. Desplegar este código: precio y stock se leen de Variantes
+   5. Contraer: VarianteID NOT NULL, UNIQUE (PedidoID, VarianteID) en lugar de (PedidoID, ProductoID), quitar Productos.Precio y Stock
+   💡 Lo que NO resuelve: una foto numerada 7/25 no es una variante, es un EJEMPLAR. Queda en &quot;después&quot;, escrito.
+
+  🎤 Entrevista: Vendes piezas únicas y mañana quieren tallas. ¿Por qué no una columna Talla en Productos?
+     Responde:  Porque la talla es UN atributo de UNA línea de negocio; lo que se vende es la variante, con su precio, stock y SKU. La pieza única es una variante que hereda el id del producto: pedidos, escenas e inventario no cambian, y la base migra con expandir y contraer sin dejar de vender. Antes de tocar nada, fijo lo actual con pruebas.
+
+<b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    22, Omitido:     0, Total:    22, Duración: 31 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Expandir y contraer</b>: la base cambia en dos despliegues y la tienda nunca deja de vender.</li><li>Lo que no resuelve queda <b>escrito</b>: una foto numerada 7/25 es un <i>ejemplar</i>, no una variante (escena 18).</li><li>Con este paso la rama queda igual a <code>feature/19-escena-14-variante</code> (sin contar comentarios), con las 22 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E14_Variantes.cs
+ M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff y la migración expandir/contraer&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/39-escena-14-variante</b></pre><p class='commit'>Commit de referencia: 2bf7cf4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Renombrar Lineas en la hormona</h3><pre class='diff'><span class='add'>// en Mensajeria/Bus.cs, un nombre «más claro»:
+public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Productos,
+                                   IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt;? Variantes = null);</span></pre><pre class="term"><b>$ dotnet build</b>
+error CS1061: &quot;PedidoEnviado&quot; no contiene una definición para &quot;Lineas&quot; ni un método de extensión accesible &quot;Lineas&quot; que acepte un primer argumento del tipo &quot;PedidoEnviado&quot; (¿falta alguna directiva using o una referencia de ensamblado?)
+error CS8130: No se puede inferir el tipo de variable de desconstrucción con tipo implícito &#x27;cantidad&#x27;.
+error CS8130: No se puede inferir el tipo de variable de desconstrucción con tipo implícito &#x27;varianteId&#x27;.</pre><p>No compila: cada receptor y cada prueba que leía <code>Lineas</code> se rompe a la vez. En memoria lo avisa el compilador; en un bus real (JSON entre procesos) nadie avisa y el receptor viejo recibe un campo vacío. Por eso la regla es <b>agregar al final, nunca renombrar ni quitar</b>.</p></div><div class='evita'><h3>Experimento 2 · Volver a juntar por producto</h3><pre class='diff'><span class='add'>// en Pedido.AgregarLinea, la condición de antes:
+var i = _lineas.FindIndex(l =&gt; l.ProductoId == variante.ProductoId);</span></pre><pre class="term"><b>$ dotnet test</b>
+Con error Musa.Demo.Tests.VarianteTests.Dos_formatos_del_mismo_producto_son_dos_lineas [1 ms]
+Con error! - Con error:     1, Superado:    21, Omitido:     0, Total:    22, Duración: 35 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.12]     Musa.Demo.Tests.VarianteTests.Dos_formatos_del_mismo_producto_son_dos_lineas [FAIL]</pre><p>Compila y las escenas corren, pero <code>dotnet test</code> se pone rojo: la prueba de dos formatos (paso 15) atrapa el agujero del paso 10. Las 14 pruebas viejas siguen verdes: protegen lo de antes; lo nuevo necesita sus propias pruebas.</p></div></section><section class='sec'><h2>La escena 14: la variante</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/19-escena-14-variante</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Dominio/Variante.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Variante.cs · el producto es la idea; la variante es lo que se vende.
+namespace Musa.Demo.Dominio;
+
+// Escena 14 · &quot;El producto es la idea; la variante es lo que se vende&quot;.
+// Un gen (Producto: título, técnica, categoría) puede expresarse en una o varias isoformas (Variante: A4 o A3,
+// original o lámina). El precio y el stock pertenecen a la variante, porque el A3 cuesta y se agota distinto que el A4.
+//
+// Regla de migración: la variante POR DEFECTO hereda el id del producto (variante 22 = producto 22).
+// Así todo lo que hoy usa un ProductoId (escenas 1–13, inventario, los pedidos 1–200) sigue siendo válido sin traducir nada.
+
+/// &lt;summary&gt;Una fila de la futura tabla Variantes. Lo que entra al carrito.&lt;/summary&gt;
+// Atributos como diccionario: hoy «formato» o «edición»; mañana «talla» o «color», sin agregar columnas.
+public sealed record Variante(int VarianteId, int ProductoId, string Sku, string NombreProducto,
+                              IReadOnlyDictionary&lt;string, string&gt; Atributos, decimal Precio, int Stock)
+{
+    // Un solo diccionario vacío compartido: todas las variantes únicas apuntan a él.
+    public static readonly IReadOnlyDictionary&lt;string, string&gt; SinAtributos = new Dictionary&lt;string, string&gt;();
+
+    /// &lt;summary&gt;La isoforma única: un producto que se vende tal cual, como hasta hoy.&lt;/summary&gt;
+    public static Variante Unica(Producto p) =&gt;
+        new(p.ProductoId, p.ProductoId, p.CodigoProducto, p.NombreProducto, SinAtributos, p.Precio, p.Stock);
+
+    public bool HeredaElId =&gt; VarianteId == ProductoId;
+
+    /// &lt;summary&gt;Lo que se guarda en el detalle como foto: si mañana &quot;A3&quot; se llama &quot;Grande&quot;, la venta de ayer no cambia.&lt;/summary&gt;
+    public string Descripcion =&gt; Atributos.Count == 0
+        ? NombreProducto
+        : $&quot;{NombreProducto} ({string.Join(&quot;, &quot;, Atributos.Select(a =&gt; $&quot;{a.Key}: {a.Value}&quot;))})&quot;;
+}
+</span></pre><h3>src/Musa.Demo/Datos/VariantesEnMemoria.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Datos/VariantesEnMemoria.cs · un puerto nuevo y su adaptador en memoria: la futura tabla Variantes.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Datos;
+
+/// &lt;summary&gt;
+/// Lectura de variantes (futura tabla Variantes). Interfaz NUEVA y aparte: ILectorCatalogo no se tocó,
+/// y quien solo lista el catálogo (reportes, Rx, cotizador) no carga con variantes (segregación de interfaces).
+/// &lt;/summary&gt;
+public interface ILectorVariantes
+{
+    Task&lt;IReadOnlyList&lt;Variante&gt;&gt; VariantesAsync(CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;
+/// Expandir sin romper: las variantes explícitas se cargan como DATOS y todo producto sin variantes
+/// recibe su variante única (el &quot;relleno&quot; de la migración, hecho en código). Vive en memoria aunque se use
+/// MUSA_CONN, porque la base Musa no tiene tabla Variantes y el demo nunca escribe en ella.
+/// &lt;/summary&gt;
+public sealed class VariantesEnMemoria(ILectorCatalogo catalogo) : ILectorVariantes
+{
+    /// &lt;summary&gt;Primera variante nueva. Las 1–999 quedan para las que heredan el id del producto.&lt;/summary&gt;
+    public const int PrimeraNueva = 1001;
+
+    // Un atajo para escribir un diccionario de un solo atributo en una línea.
+    private static Dictionary&lt;string, string&gt; Atributo(string clave, string valor) =&gt; new() { [clave] = valor };
+
+    // Precios y stock de las variantes NUEVAS son de ejemplo: en un caso real los fija el cliente.
+    private static readonly Variante[] Explicitas =
+    [
+        // El bloc ya escondía su formato en el nombre (&quot;… A4&quot;). El A4 conserva el id 22: es el que se vende desde siempre.
+        new(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Atributo(&quot;formato&quot;, &quot;A4&quot;), 22.99m, 180),
+        new(1001, 22, &quot;MAT-003-A3&quot;, &quot;Bloc de Acuarela 300 g&quot;, Atributo(&quot;formato&quot;, &quot;A3&quot;), 34.99m, 60),
+
+        // El lienzo, igual: &quot;50x70&quot; era una variante escrita en el nombre.
+        new(23, 23, &quot;MAT-004&quot;, &quot;Lienzo con Bastidor&quot;, Atributo(&quot;medida&quot;, &quot;50x70&quot;), 24.99m, 274),
+        new(1002, 23, &quot;MAT-004-70100&quot;, &quot;Lienzo con Bastidor&quot;, Atributo(&quot;medida&quot;, &quot;70x100&quot;), 39.99m, 90),
+
+        // Arte: la misma obra como original y como reproducción. El stock 399 del &quot;original&quot; viene tal cual de Musa
+        // y contradice &quot;obras originales&quot;: es una pregunta para el cliente, no algo que el código decida.
+        new(1, 1, &quot;PINT-001&quot;, &quot;Óleo Atardecer en los Andes&quot;, Atributo(&quot;edición&quot;, &quot;original&quot;), 2299.99m, 399),
+        new(1003, 1, &quot;PINT-001-GIC-A3&quot;, &quot;Óleo Atardecer en los Andes&quot;, Atributo(&quot;edición&quot;, &quot;lámina giclée A3&quot;), 89.99m, 50),
+    ];
+
+    public async Task&lt;IReadOnlyList&lt;Variante&gt;&gt; VariantesAsync(CancellationToken ct = default)
+    {
+        var productos = await catalogo.ProductosAsync(ct);
+        var existentes = productos.Select(p =&gt; p.ProductoId).ToHashSet();
+
+        // La FK en código: una variante cuyo producto no está en el catálogo (inactivo, o fuera de la muestra en memoria) no se ofrece.
+        var explicitas = Explicitas.Where(v =&gt; existentes.Contains(v.ProductoId)).ToList();
+        // Los productos que ya tienen variantes explícitas no reciben además la única.
+        var conVariantes = explicitas.Select(v =&gt; v.ProductoId).ToHashSet();
+
+        // Explícitas + una única por cada producto restante, ordenadas por producto y luego por variante.
+        return [.. explicitas.Concat(productos.Where(p =&gt; !conVariantes.Contains(p.ProductoId)).Select(Variante.Unica))
+                             .OrderBy(v =&gt; v.ProductoId).ThenBy(v =&gt; v.VarianteId)];
+    }
+}
+</span></pre><h3>src/Musa.Demo/Dominio/Pedido.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Pedido.cs · la célula viva de Musa: un pedido y sus líneas (tablas Pedidos + DetallePedidos).
+namespace Musa.Demo.Dominio;
+
+// enum: un conjunto cerrado de valores con nombre. Un pedido está en uno, y solo uno, de estos estados.
+public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }
+
+// Subtotal es una propiedad calculada dentro del record: cantidad × precio, siempre al día.
+/// &lt;summary&gt;
+/// Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).
+/// Escena 14: la línea es de una VARIANTE. Descripcion es la foto de la variante vendida;
+/// ProductoId se conserva a propósito para que &quot;ventas por producto&quot; no necesite un join.
+/// &lt;/summary&gt;
+public sealed record DetallePedido(int ProductoId, int VarianteId, string Descripcion, int Cantidad, decimal PrecioUnitario)
+{
+    public decimal Subtotal =&gt; Cantidad * PrecioUnitario;
+}
+
+// Lo que viaja con el aviso «cambié de estado». &quot;: EventArgs&quot; HEREDA de la clase base de .NET para datos de un evento.
+public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido nuevo) : EventArgs
+{
+    public EstadoPedido Anterior { get; } = anterior;
+    public EstadoPedido Nuevo { get; } = nuevo;
+}
+
+// Constructor primario (C# 12): los parámetros entre paréntesis existen en toda la clase.
+// sealed: nadie hereda de Pedido, así la membrana no se puede saltar con una subclase.
+/// &lt;summary&gt;
+/// La célula de Musa (Alan Kay). El estado vive detrás de la membrana:
+/// nadie escribe Estado, Descuento ni las líneas directamente; solo se envían mensajes
+/// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.
+/// &lt;/summary&gt;
+public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido,
+                          int? subdivisionEnvioId = null)
+{
+    // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
+    // [] es una colección vacía (C# 12); que es una List lo dice la declaración.
+    private readonly List&lt;DetallePedido&gt; _lineas = [];
+
+    // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).
+    public int PedidoId { get; } = pedidoId;
+    public int ClienteId { get; } = clienteId;
+    public int SucursalId { get; } = sucursalId;
+    public int EmpleadoId { get; } = empleadoId;
+    public DateTime FechaPedido { get; } = fechaPedido;
+
+    /// &lt;summary&gt;
+    /// Foto de dónde se entrega, tomada al crear el pedido (como PrecioUnitario en el Ej. 39).
+    /// Si el cliente se muda después, la venta histórica NO se mueve con él.
+    /// &lt;/summary&gt;
+    public int? SubdivisionEnvioId { get; } = subdivisionEnvioId;
+
+    // La membrana: todos pueden LEER el estado; solo la propia célula lo cambia (private set).
+    public EstadoPedido Estado { get; private set; } = EstadoPedido.EnProceso;
+    public decimal Descuento { get; private set; }
+    // Hacia afuera, una vista de solo lectura: quien la reciba no puede hacer .Add().
+    public IReadOnlyList&lt;DetallePedido&gt; Lineas =&gt; _lineas.AsReadOnly();
+    // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.
+    public decimal Subtotal =&gt; _lineas.Sum(l =&gt; l.Subtotal);
+    public decimal Total =&gt; Subtotal - Descuento;
+
+    // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.
+    // EventHandler&lt;T&gt; es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.
+    /// &lt;summary&gt;Hormona local: avisa a quien esté suscrito, sin saber quién es.&lt;/summary&gt;
+    public event EventHandler&lt;EstadoCambiadoEventArgs&gt;? EstadoCambiado;
+
+    // Cada mensaje responde Resultado: la membrana dice «sí» o «no, porque…».
+    /// &lt;summary&gt;El mensaje de siempre. La membrana lo traduce a la variante única: quien lo envía no cambia.&lt;/summary&gt;
+    // Una sobrecarga: mismo nombre, otro tipo de parámetro. C# elige cuál según lo que le pases.
+    public Resultado AgregarLinea(Producto producto, int cantidad) =&gt; AgregarLinea(Variante.Unica(producto), cantidad);
+
+    public Resultado AgregarLinea(Variante variante, int cantidad)
+    {
+        // Guardas: primero todo lo que hace decir «no»; así el camino feliz queda limpio abajo.
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla($&quot;El pedido ya está {Estado}: no acepta más líneas.&quot;);
+        if (cantidad &lt;= 0)
+            return Resultado.Falla($&quot;Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».&quot;);
+
+        // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.
+        // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.
+        var i = _lineas.FindIndex(l =&gt; l.VarianteId == variante.VarianteId);
+        if (i &gt;= 0)
+            _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio
+        else
+            _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, variante.Descripcion,
+                                          cantidad, variante.Precio)); // el precio de HOY queda congelado
+        return Resultado.Ok();
+    }
+
+    public Resultado AplicarDescuento(decimal monto)
+    {
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla(&quot;Solo se descuenta un pedido en proceso.&quot;);
+        // {monto:N2}: el número con separador de miles y 2 decimales.
+        if (monto &lt; 0 || monto &gt; Subtotal)
+            return Resultado.Falla($&quot;Descuento ${monto:N2} fuera de rango (0 – ${Subtotal:N2}).&quot;);
+        Descuento = monto; // solo aquí adentro se puede escribir: private set
+        return Resultado.Ok();
+    }
+
+    // El ciclo de vida: EnProceso → Enviado → Completado.
+    public Resultado Enviar()
+    {
+        if (_lineas.Count == 0) return Resultado.Falla(&quot;Un pedido sin líneas no se puede enviar.&quot;);
+        return Transicion(EstadoPedido.EnProceso, EstadoPedido.Enviado);
+    }
+
+    public Resultado Completar() =&gt; Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);
+
+    // Se cancela desde EnProceso o Enviado. «is A or B»: un patrón que compara con varios valores.
+    public Resultado Cancelar()
+    {
+        if (Estado is EstadoPedido.Completado or EstadoPedido.Cancelado)
+            return Resultado.Falla($&quot;No se puede cancelar un pedido {Estado}.&quot;);
+        CambiarA(EstadoPedido.Cancelado);
+        return Resultado.Ok();
+    }
+
+    // private: la regla «solo se pasa de A a B» se escribe una vez y la usan Enviar y Completar.
+    private Resultado Transicion(EstadoPedido desde, EstadoPedido hacia)
+    {
+        if (Estado != desde)
+            return Resultado.Falla($&quot;Solo un pedido {desde} pasa a {hacia} (este está {Estado}).&quot;);
+        CambiarA(hacia);
+        return Resultado.Ok();
+    }
+
+    // El ÚNICO lugar que escribe Estado, y por eso el único que avisa.
+    private void CambiarA(EstadoPedido nuevo)
+    {
+        var anterior = Estado;
+        Estado = nuevo;
+        EstadoCambiado?.Invoke(this, new EstadoCambiadoEventArgs(anterior, nuevo)); // ?.: si nadie escucha, no hace nada
+    }
+}
+</span></pre><h3>src/Musa.Demo/Aplicacion/ServicioPedidos.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Aplicacion/ServicioPedidos.cs · el CASO DE USO: coordina a los órganos sin hacer el trabajo de ninguno.
+using Musa.Demo.Datos;       // los puertos: ILectorCatalogo, ILectorVariantes, IRepositorioPedidos
+using Musa.Demo.Dominio;     // la célula Pedido, Resultado y las reglas de descuento
+using Musa.Demo.Mensajeria;  // IBusDeEventos y las hormonas
+
+namespace Musa.Demo.Aplicacion;
+
+// Lo que llega de afuera (una pantalla, una API): solo datos, ids y cantidades. Un DTO de entrada.
+// No es un Pedido: todavía nadie verificó que el cliente o los productos existan.
+// Escena 14: cada línea pide una VARIANTE. Para los productos de siempre el id de su variante única es el mismo
+// ProductoId, así que las solicitudes de las escenas 8, 10 y 12 no cambiaron ni un número.
+public sealed record SolicitudPedido(int ClienteId, int SucursalId, int EmpleadoId,
+                                     IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt; Lineas,
+                                     int? SubdivisionEnvioId = null); // dirección de envío, si el cliente la da
+
+/// &lt;summary&gt;
+/// Caso de uso &quot;crear y enviar un pedido&quot;. Orquesta, no calcula:
+///   - las reglas del pedido viven en Pedido (la célula),
+///   - el descuento en CalculadoraDescuentos,
+///   - guardar en IRepositorioPedidos,
+///   - avisar a otros en IBusDeEventos.
+/// Depende SOLO de abstracciones (inversión de dependencias): no sabe si el catálogo
+/// es memoria o SQL Server, ni quién escucha sus eventos.
+/// &lt;/summary&gt;
+// Constructor primario con un parámetro por renglón: se lee como la lista de lo que el caso de uso necesita.
+// Todo son PUERTOS o piezas del dominio: ninguna clase de infraestructura.
+public sealed class ServicioPedidos(
+    ILectorCatalogo catalogo,
+    ILectorVariantes variantes,
+    IRepositorioPedidos repositorio,
+    CalculadoraDescuentos descuentos,
+    IBusDeEventos bus,
+    ILectorGeografia geografia,
+    TimeProvider reloj)
+{
+    // Task&lt;Resultado&lt;Pedido&gt;&gt;: asíncrono (lee el catálogo) y con respuesta de negocio: el pedido, o por qué no.
+    public async Task&lt;Resultado&lt;Pedido&gt;&gt; CrearAsync(SolicitudPedido solicitud, CancellationToken ct = default)
+    {
+        // Dos lecturas independientes de E/S → en paralelo, sin bloquear hilos.
+        // Se ARRANCAN las dos (sin await) y después se espera a ambas: el tiempo total es el de la más lenta.
+        var clientesTarea = catalogo.ClientesAsync(ct);
+        var variantesTarea = variantes.VariantesAsync(ct);
+        await Task.WhenAll(clientesTarea, variantesTarea);
+
+        var cliente = clientesTarea.Result.FirstOrDefault(c =&gt; c.ClienteId == solicitud.ClienteId); // .Result es seguro: ya terminó
+        if (cliente is null) return Resultado&lt;Pedido&gt;.Falla($&quot;El cliente {solicitud.ClienteId} no existe.&quot;);
+
+        // Envío explícito o, si no lo hay, la subdivisión de la ciudad del cliente. Se guarda como foto.
+        // ?? : si lo de la izquierda es null, usa lo de la derecha. ?. : si Resolver da null, todo da null.
+        var subdivisionEnvio = solicitud.SubdivisionEnvioId
+                               ?? (await geografia.ResolverAsync(cliente.PaisId, cliente.Ciudad, ct))?.SubdivisionId;
+
+        // La célula nace aquí, con su identidad. Desde ahora, ella decide.
+        var pedido = new Pedido(repositorio.SiguienteId(), cliente.ClienteId, solicitud.SucursalId,
+                                solicitud.EmpleadoId, reloj.GetLocalNow().DateTime, subdivisionEnvio); // la hora la da el reloj inyectado
+
+        // Deconstruir la tupla de cada línea en dos variables.
+        foreach (var (varianteId, cantidad) in solicitud.Lineas)
+        {
+            var variante = variantesTarea.Result.FirstOrDefault(v =&gt; v.VarianteId == varianteId);
+            if (variante is null) return Resultado&lt;Pedido&gt;.Falla($&quot;La variante {varianteId} no existe.&quot;);
+
+            var r = pedido.AgregarLinea(variante, cantidad); // el caso de uso PIDE; la célula decide
+            if (!r.Exito) return Resultado&lt;Pedido&gt;.Falla(r.Error!); // ! : aquí Error no es null (Exito es false)
+        }
+
+        // La regla la elige la calculadora y la calcula la regla; el caso de uso solo las une.
+        var regla = descuentos.ReglaPara(cliente.TipoClienteId);
+        var d = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));
+        if (!d.Exito) return Resultado&lt;Pedido&gt;.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido
+
+        await repositorio.GuardarAsync(pedido, ct); // solo se guarda lo que la célula aceptó entero
+        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total, pedido.SubdivisionEnvioId), ct); // después de guardar
+        return Resultado&lt;Pedido&gt;.Ok(pedido);
+    }
+
+    public async Task&lt;Resultado&gt; EnviarAsync(int pedidoId, CancellationToken ct = default)
+    {
+        var pedido = repositorio.Obtener(pedidoId);
+        if (pedido is null) return Resultado.Falla($&quot;El pedido {pedidoId} no existe.&quot;);
+
+        var r = pedido.Enviar(); // la célula decide si puede enviarse
+        if (!r.Exito) return r;  // su «no» sale tal cual
+
+        await repositorio.GuardarAsync(pedido, ct);
+        // [.. secuencia]: una lista nueva con las tuplas de cada línea. Dos listas: la vieja y la nueva.
+        await bus.PublicarAsync(new PedidoEnviado(pedido.PedidoId, pedido.ClienteId,
+            [.. pedido.Lineas.Select(l =&gt; (l.ProductoId, l.Cantidad))],          // lo que los receptores viejos ya leían
+            [.. pedido.Lineas.Select(l =&gt; (l.VarianteId, l.Cantidad))]), ct);    // lo nuevo, agregado al final
+        return Resultado.Ok();
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/ComportamientoActualTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/ComportamientoActualTests.cs · la red de seguridad: lo que el demo YA hace, fijado antes de cambiarlo.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Funciones de aptitud del comportamiento ACTUAL (pruebas de caracterización).
+/// Se escribieron ANTES de introducir Variante y fijan lo que el demo ya hacía:
+/// si alguna se pone roja después de un cambio, el cambio rompió algo que ya funcionaba.
+/// Los números salen de la salida real de las escenas, no de cálculos hechos aquí.
+/// &lt;/summary&gt;
+public class ComportamientoActualTests
+{
+    // Latencia cero: el catálogo en memoria responde al instante en las pruebas.
+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);
+    // Una fecha fija: una prueba que depende de DateTime.Now no se puede repetir.
+    private static readonly DateTime Fecha = new(2026, 12, 19);
+
+    private static async Task&lt;Producto&gt; ProductoAsync(int id) =&gt;
+        (await Catalogo.ProductosAsync()).Single(p =&gt; p.ProductoId == id);
+
+    // [Fact]: una prueba sin parámetros. El nombre dice QUÉ se espera, en el idioma del negocio.
+    [Fact] // Escena 1: la membrana rechaza los mensajes que rompen las reglas
+    public async Task Pedido_rechaza_mensajes_invalidos()
+    {
+        var pedido = new Pedido(901, 1, 1, 1, Fecha);
+
+        Assert.True(pedido.AgregarLinea(await ProductoAsync(1), 1).Exito);
+        Assert.False(pedido.AgregarLinea(await ProductoAsync(22), -2).Exito);
+        Assert.True(pedido.Enviar().Exito);
+        Assert.False(pedido.AgregarLinea(await ProductoAsync(33), 1).Exito);
+        Assert.True(pedido.Completar().Exito);
+        Assert.False(pedido.Cancelar().Exito);
+    }
+
+    [Fact] // Escena 2: dos blocs de acuarela
+    public async Task Dos_blocs_suman_lo_mismo_que_en_la_escena_2()
+    {
+        var pedido = new Pedido(902, 8, 4, 4, Fecha);
+        pedido.AgregarLinea(await ProductoAsync(22), 2);
+
+        Assert.Equal(45.98m, pedido.Subtotal); // el número que imprime la escena 2, no uno calculado aquí
+    }
+
+    [Fact] // Escena 1: la misma pieza dos veces es UNA línea con más cantidad
+    public async Task Agregar_la_misma_pieza_dos_veces_acumula_cantidad()
+    {
+        var pedido = new Pedido(903, 1, 1, 1, Fecha);
+        var bloc = await ProductoAsync(22);
+        pedido.AgregarLinea(bloc, 1);
+        pedido.AgregarLinea(bloc, 3);
+
+        // Assert.Single: comprueba que hay exactamente un elemento y lo devuelve.
+        var linea = Assert.Single(pedido.Lineas);
+        Assert.Equal(4, linea.Cantidad);
+        Assert.Equal(bloc.Precio, linea.PrecioUnitario);
+    }
+
+    // [Theory] + [InlineData]: la MISMA prueba con varios datos; cada InlineData es un caso.
+    [Theory] // Escena 4 · Liskov: toda regla registrada cumple 0 ≤ descuento ≤ subtotal
+    [InlineData(0)]
+    [InlineData(45.98)]
+    [InlineData(1999.99)]
+    [InlineData(2000)]
+    [InlineData(3000)]
+    public void Toda_regla_de_descuento_respeta_su_contrato(decimal subtotal)
+    {
+        IReglaDescuento[] reglas = [new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()];
+
+        Assert.All(reglas, r =&gt; Assert.InRange(r.Calcular(subtotal), 0m, subtotal));
+    }
+
+    [Fact] // Escena 4: la promo mal hecha compila, pero la célula la rechaza
+    public async Task La_promo_que_viola_Liskov_es_rechazada_por_el_pedido()
+    {
+        var pedido = new Pedido(904, 1, 1, 1, Fecha);
+        pedido.AgregarLinea(await ProductoAsync(12), 1); // Piedra Pachamama $249.99
+
+        Assert.False(pedido.AplicarDescuento(new PromoMalHecha().Calcular(pedido.Subtotal)).Exito);
+    }
+
+    [Fact] // Escena 8: el caso de uso completo, con descuento Premium
+    public async Task Crear_pedido_da_el_mismo_total_que_la_escena_8()
+    {
+        // Escena 14 cambió el ARMADO (el servicio ahora recibe ILectorVariantes), no la expectativa: los Assert son los de antes.
+        var servicio = new ServicioPedidos(Catalogo, new VariantesEnMemoria(Catalogo), new PedidosEnMemoria(),
+            new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),
+            new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);
+
+        var r = await servicio.CrearAsync(new SolicitudPedido(6, 5, 5, [(2, 2), (33, 1)]));
+
+        Assert.True(r.Exito, r.Error); // el segundo argumento es el mensaje si falla: el «no, porque…» de la célula
+        Assert.Equal(201, r.Valor!.PedidoId);
+        Assert.Equal(919.97m, r.Valor.Subtotal);
+        Assert.Equal(873.97m, r.Valor.Total);
+    }
+
+    [Theory] // Escena 11: las mismas cotizaciones de envío
+    [InlineData(1, 3, 2, 206.50)]
+    [InlineData(22, 4, 8, 15.00)]
+    [InlineData(24, 1, 94, 64.50)]
+    public async Task Cotizar_envio_da_lo_mismo_que_la_escena_11(int productoId, int sucursalId, int clienteId, decimal esperado)
+    {
+        var sucursal = (await Catalogo.SucursalesAsync()).Single(s =&gt; s.SucursalId == sucursalId);
+        var cliente = (await Catalogo.ClientesAsync()).Single(c =&gt; c.ClienteId == clienteId);
+        var paises = (await Catalogo.PaisesAsync()).ToDictionary(p =&gt; p.PaisId);
+        var cotizador = new CotizadorEnvio([new EnvioBase(), new EmbalajeFragil(), new SeguroDeObra(),
+                                            new CertificadoAutenticidad(), new EnvioInternacional()]);
+
+        var lineas = cotizador.Cotizar(new ContextoEnvio(await ProductoAsync(productoId), paises[sucursal.PaisId], paises[cliente.PaisId]));
+
+        Assert.Equal(esperado, lineas.Sum(l =&gt; l.Monto));
+    }
+
+    [Fact] // Escena 13: un ciclo nunca llega a ser un Organigrama
+    public void El_organigrama_rechaza_ciclos()
+    {
+        Empleado[] empleados = [new(1, &quot;Carlos&quot;, &quot;García&quot;, 1, &quot;Gerente&quot;), new(2, &quot;María&quot;, &quot;López&quot;, 2, &quot;Jefe de Ventas&quot;)];
+
+        var r = Organigrama.Crear(empleados, [new RelacionJefe(1, 2), new RelacionJefe(2, 1)]);
+
+        Assert.False(r.Exito);
+        Assert.StartsWith(&quot;Ciclo&quot;, r.Error);
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/VarianteTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/VarianteTests.cs · lo nuevo funciona Y lo viejo sigue significando lo mismo.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;Funciones de aptitud de la escena 14: lo nuevo funciona Y lo viejo sigue significando lo mismo.&lt;/summary&gt;
+public class VarianteTests
+{
+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);
+    private static readonly VariantesEnMemoria Variantes = new(Catalogo);
+    private static readonly DateTime Fecha = new(2026, 12, 19);
+
+    private static async Task&lt;Variante&gt; VarianteAsync(int id) =&gt;
+        (await Variantes.VariantesAsync()).Single(v =&gt; v.VarianteId == id);
+
+    [Fact]
+    public async Task El_mensaje_viejo_produce_una_linea_cuya_variante_hereda_el_id()
+    {
+        var oleo = (await Catalogo.ProductosAsync()).Single(p =&gt; p.ProductoId == 1);
+        var pedido = new Pedido(901, 1, 1, 1, Fecha);
+
+        pedido.AgregarLinea(oleo, 1);
+
+        var linea = Assert.Single(pedido.Lineas);
+        Assert.Equal(1, linea.VarianteId);
+        Assert.Equal(oleo.Precio, linea.PrecioUnitario);
+    }
+
+    [Fact]
+    public async Task Dos_formatos_del_mismo_producto_son_dos_lineas()
+    {
+        var pedido = new Pedido(902, 1, 1, 1, Fecha);
+
+        pedido.AgregarLinea(await VarianteAsync(22), 1);   // A4
+        pedido.AgregarLinea(await VarianteAsync(1001), 1); // A3
+
+        Assert.Equal(2, pedido.Lineas.Count);              // antes se habrían fusionado en una
+        Assert.All(pedido.Lineas, l =&gt; Assert.Equal(22, l.ProductoId));
+        Assert.Equal(22.99m + 34.99m, pedido.Subtotal);
+    }
+
+    [Fact]
+    public async Task Mensaje_viejo_y_variante_heredada_son_la_misma_linea()
+    {
+        var bloc = (await Catalogo.ProductosAsync()).Single(p =&gt; p.ProductoId == 22);
+        var pedido = new Pedido(903, 1, 1, 1, Fecha);
+
+        pedido.AgregarLinea(bloc, 1);                    // como en las escenas 1 y 2
+        pedido.AgregarLinea(await VarianteAsync(22), 2); // como en la escena 14
+
+        Assert.Equal(3, Assert.Single(pedido.Lineas).Cantidad);
+    }
+
+    [Fact]
+    public async Task La_linea_guarda_la_foto_de_la_variante()
+    {
+        var pedido = new Pedido(904, 1, 1, 1, Fecha);
+        pedido.AgregarLinea(await VarianteAsync(1003), 1);
+
+        Assert.Equal(&quot;Óleo Atardecer en los Andes (edición: lámina giclée A3)&quot;, Assert.Single(pedido.Lineas).Descripcion);
+    }
+
+    [Fact] // Invariantes de datos: lo que la futura tabla Variantes nunca puede romper
+    public async Task El_catalogo_de_variantes_respeta_sus_invariantes()
+    {
+        var productos = await Catalogo.ProductosAsync();
+        var variantes = await Variantes.VariantesAsync();
+
+        Assert.All(productos, p =&gt; Assert.Contains(variantes, v =&gt; v.ProductoId == p.ProductoId)); // todo producto se puede vender
+        Assert.All(variantes, v =&gt; Assert.Contains(productos, p =&gt; p.ProductoId == v.ProductoId)); // la FK: ninguna variante huérfana
+        Assert.Equal(variantes.Count, variantes.Select(v =&gt; v.VarianteId).Distinct().Count());     // id único
+        Assert.Equal(variantes.Count, variantes.Select(v =&gt; v.Sku).Distinct().Count());            // SKU único
+        Assert.All(variantes.Where(v =&gt; !v.HeredaElId), v =&gt; Assert.True(v.VarianteId &gt;= VariantesEnMemoria.PrimeraNueva));
+        Assert.All(productos, p =&gt; Assert.Contains(variantes, v =&gt; v.VarianteId == p.ProductoId)); // el id viejo sigue vivo
+    }
+
+    [Fact]
+    public async Task Inventario_descuenta_por_variante()
+    {
+        var inventario = new Inventario(Variantes);
+        var a4 = await inventario.StockDeAsync(22);
+        var a3 = await inventario.StockDeAsync(1001);
+
+        await inventario.AlEnviarseUnPedido(new PedidoEnviado(1, 1, [(22, 2)], [(22, 1), (1001, 1)]), default);
+
+        Assert.Equal(a4 - 1, await inventario.StockDeAsync(22));
+        Assert.Equal(a3 - 1, await inventario.StockDeAsync(1001));
+    }
+
+    [Fact] // Lector tolerante: un evento publicado antes de la escena 14 (sin Variantes) se sigue entendiendo
+    public async Task Inventario_entiende_el_evento_viejo()
+    {
+        var inventario = new Inventario(Variantes);
+        var antes = await inventario.StockDeAsync(2);
+
+        await inventario.AlEnviarseUnPedido(new PedidoEnviado(1, 1, [(2, 2)]), default);
+
+        Assert.Equal(antes - 2, await inventario.StockDeAsync(2));
+    }
+
+    [Fact]
+    public async Task El_caso_de_uso_vende_una_variante_nueva_al_precio_de_la_variante()
+    {
+        var servicio = new ServicioPedidos(Catalogo, Variantes, new PedidosEnMemoria(),
+            new CalculadoraDescuentos([new DescuentoRegular()]), new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);
+
+        var r = await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(1001, 2)]));
+
+        Assert.True(r.Exito, r.Error);
+        Assert.Equal(2 * 34.99m, r.Valor!.Subtotal);
+        Assert.False((await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(9999, 1)]))).Exito);
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E14_Variantes.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E14_Variantes.cs · escena 14: llega la variante, y la tienda sigue vendiendo lo de siempre.
+using System.Text.RegularExpressions; // [GeneratedRegex]
+using Musa.Demo.Aplicacion;           // ServicioPedidos, SolicitudPedido
+using Musa.Demo.Datos;                // ILectorCatalogo, ILectorVariantes, VariantesEnMemoria
+using Musa.Demo.Dominio;              // Pedido, Variante
+using Musa.Demo.Mensajeria;           // IBusDeEventos, Inventario
+
+namespace Musa.Demo.Escenas;
+
+// partial: el generador de regex escribe la otra mitad de la clase al compilar.
+public sealed partial class E14_Variantes(ILectorCatalogo catalogo, ILectorVariantes variantes, ServicioPedidos pedidos,
+                                          IBusDeEventos bus, Inventario inventario) : IEscena
+{
+    public int Numero =&gt; 14;
+    public string Titulo =&gt; &quot;Llega la variante: vender formatos y ediciones sin reescribir la tienda&quot;;
+    public string Idea =&gt; &quot;El producto es la idea; la variante es lo que se vende. El caso viejo pasa a ser el caso más simple del modelo nuevo.&quot;;
+    public string Analogia =&gt; &quot;Un gen, varias isoformas: el mismo gen (producto) se expresa como proteínas distintas (A4, A3, original, lámina) sin mutar el genoma.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Vendes piezas únicas y mañana quieren tallas. ¿Por qué no una columna Talla en Productos?&quot;,
+        &quot;Porque la talla es UN atributo de UNA línea de negocio; lo que se vende es la variante, con su precio, stock y SKU. &quot;
+        + &quot;La pieza única es una variante que hereda el id del producto: pedidos, escenas e inventario no cambian, &quot;
+        + &quot;y la base migra con expandir y contraer sin dejar de vender. Antes de tocar nada, fijo lo actual con pruebas.&quot;);
+
+    // [GeneratedRegex]: el patrón se compila a C# al construir el proyecto, no al ejecutar. Formatos (A4), medidas (50x70),
+    // packs (x20) y juegos (12 Colores): las variantes que Musa escondía en el nombre.
+    [GeneratedRegex(@&quot;\b(A\d|\d+x\d+|x\d+|\d+ Colores)\b&quot;)]
+    private static partial Regex VarianteEscondida();
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        var productos = await catalogo.ProductosAsync(ct);
+        var todas = await variantes.VariantesAsync(ct);
+
+        Ui.Paso(&quot;Auditoría · Musa ya escondía variantes en el NOMBRE del producto&quot;);
+        foreach (var p in productos.Where(p =&gt; VarianteEscondida().IsMatch(p.NombreProducto)))
+            Ui.Info($&quot;#{p.ProductoId,-3} {p.NombreProducto,-34} ← «{VarianteEscondida().Match(p.NombreProducto).Value}» es un atributo, no parte del nombre&quot;);
+        Ui.Nota(&quot;Hoy, para vender el bloc en A3, habría que dar de alta OTRO producto con otro nombre.&quot;);
+
+        Ui.Paso($&quot;Expandir · {productos.Count} productos → {todas.Count} variantes&quot;);
+        Ui.Info($&quot;{todas.Count(v =&gt; v.HeredaElId)} variantes heredan el id de su producto (lo de siempre) · &quot;
+                + $&quot;{todas.Count(v =&gt; !v.HeredaElId)} son nuevas, desde la #{VariantesEnMemoria.PrimeraNueva}&quot;);
+        // Solo los productos con más de una variante: ahí está lo nuevo.
+        foreach (var grupo in todas.GroupBy(v =&gt; v.ProductoId).Where(g =&gt; g.Count() &gt; 1))
+        {
+            Ui.Info($&quot;Producto #{grupo.Key}:&quot;);
+            foreach (var v in grupo)
+                Ui.Info($&quot;   variante #{v.VarianteId,-5} {v.Sku,-16} {v.Descripcion,-52} {Ui.Dinero(v.Precio),10} · stock {v.Stock}&quot;);
+        }
+        Ui.Nota(&quot;Dato real de Musa: el óleo «original» tiene stock 399 y la categoría dice \&quot;obras originales\&quot;. &quot;
+                + &quot;Es una pregunta para el cliente (Descubrimiento), no un if en el código.&quot;);
+
+        Ui.Paso(&quot;La membrana del Pedido acepta el mensaje viejo y el nuevo&quot;);
+        var bloc = productos.Single(p =&gt; p.ProductoId == 22);
+        var porId = todas.ToDictionary(v =&gt; v.VarianteId);
+        var pedido = new Pedido(905, 6, 5, 5, DateTime.Now);
+        pedido.AgregarLinea(bloc, 1);           // como en las escenas 1 y 2
+        pedido.AgregarLinea(porId[22], 1);      // la misma variante, mensaje nuevo → la misma línea
+        pedido.AgregarLinea(porId[1001], 1);    // un formato que antes no existía → otra línea
+        foreach (var l in pedido.Lineas)
+            Ui.Ok($&quot;producto #{l.ProductoId} · variante #{l.VarianteId,-5} {l.Descripcion,-42} ×{l.Cantidad} {Ui.Dinero(l.PrecioUnitario),10}&quot;);
+        Ui.Nota(&quot;Antes las líneas se juntaban por ProductoId: el A4 y el A3 habrían sido UNA línea con el precio equivocado.&quot;);
+        Ui.Nota(&quot;La primera línea conserva el nombre viejo («… A4»): la foto es la del mensaje que la creó. Al contraer, el producto deja de llevar el formato en el nombre.&quot;);
+
+        Ui.Paso(&quot;El caso de uso completo: venta → hormona → inventario por variante&quot;);
+        int[] vigiladas = [22, 1001, 1003];
+        var antes = new Dictionary&lt;int, int&gt;();
+        foreach (var id in vigiladas) antes[id] = await inventario.StockDeAsync(id, ct);
+
+        var r = await pedidos.CrearAsync(new SolicitudPedido(6, 5, 5, [(22, 1), (1001, 1), (1003, 1)]), ct);
+        if (!r.Exito) { Ui.Mal(r.Error!); return; }
+        await bus.EsperarInactivoAsync(ct);
+        var envio = await pedidos.EnviarAsync(r.Valor!.PedidoId, ct);
+        if (!envio.Exito) { Ui.Mal(envio.Error!); return; }
+        await bus.EsperarInactivoAsync(ct); // que Inventario termine de descontar antes de mirar el stock
+
+        Ui.Ok($&quot;Pedido #{r.Valor.PedidoId} · {r.Valor.Lineas.Count} líneas · total {Ui.Dinero(r.Valor.Total)}&quot;);
+        foreach (var id in vigiladas)
+            Ui.Info($&quot;stock variante #{id,-5} {porId[id].Descripcion,-52} {antes[id]} → {await inventario.StockDeAsync(id, ct)}&quot;);
+        Ui.Nota(&quot;PedidoEnviado trae Lineas (como siempre) y Variantes (nuevo, opcional al final). Un receptor viejo no se entera.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   Variante, ILectorVariantes, VariantesEnMemoria, AgregarLinea(Variante), PedidoEnviado.Variantes, esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   DetallePedido (+VarianteId, Descripcion), ServicioPedidos (resuelve variantes), Inventario (stock por variante), 1 línea en Program.cs&quot;);
+        Ui.Ok(&quot;Sin tocar:  Producto, ILectorCatalogo, CatalogoSqlServer, Descuentos, Envío, Notificaciones, Lealtad, Analítica, BusEnMemoria y las escenas 1–13&quot;);
+        Ui.Ok(&quot;Las pruebas de caracterización escritas ANTES del cambio siguen en verde: dotnet test&quot;);
+
+        Ui.Paso(&quot;La base, en dos despliegues (expandir y contraer): nunca se deja de vender&quot;);
+        Ui.Info(&quot;1. Crear Variantes (VarianteID, ProductoID FK, SKU único, Atributos, Precio, Stock, Activo)&quot;);
+        Ui.Info(&quot;2. Rellenar una variante por producto con VarianteID = ProductoID; el contador sigue en 1001&quot;);
+        Ui.Info(&quot;3. DetallePedidos.VarianteID que acepta nulos + FK, rellenada con ProductoID&quot;);
+        Ui.Info(&quot;4. Desplegar este código: precio y stock se leen de Variantes&quot;);
+        Ui.Info(&quot;5. Contraer: VarianteID NOT NULL, UNIQUE (PedidoID, VarianteID) en lugar de (PedidoID, ProductoID), quitar Productos.Precio y Stock&quot;);
+        Ui.Nota(&quot;Lo que NO resuelve: una foto numerada 7/25 no es una variante, es un EJEMPLAR. Queda en \&quot;después\&quot;, escrito.&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/20-architecture-md</code>, escribe el <code>ARCHITECTURE.md</code> del demo (anexo I del Plan FDE):
+propósito, qué no es, decisiones con sus opciones descartadas, riesgos y funciones de aptitud. Las 22 pruebas de esta parte son las primeras de esa lista.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/19-escena-14-variante</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test</code></td><td>Correr las funciones de aptitud (22 pruebas).</td></tr><tr><td><code>dotnet test --filter VarianteTests</code></td><td>Solo las pruebas de la variante.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 14</code></td><td>Correr la escena 14.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
