@@ -1,10 +1,14 @@
 // Escenas/E13_Organigrama.cs · escena 13: un organigrama que Musa no tiene, recorrido con recursividad.
+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
 using Musa.Demo.Datos;       // ILectorCatalogo, ILectorOrganigrama, OrganigramaEnMemoria
 using Musa.Demo.Dominio;     // Organigrama, RelacionJefe, Empleado
+using Musa.Demo.Mensajeria;  // IBusDeEventos
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E13_Organigrama(ILectorCatalogo catalogo, ILectorOrganigrama organigrama) : IEscena
+// Cuatro dependencias: los empleados, el organigrama propuesto, y pedidos + bus para las ventas por rama.
+public sealed class E13_Organigrama(ILectorCatalogo catalogo, ILectorOrganigrama organigrama,
+                                    ServicioPedidos pedidos, IBusDeEventos bus) : IEscena
 {
     public int Numero => 13;
     public string Titulo => "Organigrama: jefes, empleados y recursividad";
@@ -60,6 +64,37 @@ public sealed class E13_Organigrama(ILectorCatalogo catalogo, ILectorOrganigrama
         Ui.Paso("Hacia arriba no hace falta recursión: un while que sube por los jefes");
         foreach (var id in new[] { 22, 18, 5 })
             Ui.Info($"#{id,-3} {arbol.Ruta(id)}");
+
+        Ui.Paso("Recursión 3 · ventas por rama: lo propio + lo de cada subárbol");
+        SolicitudPedido[] solicitudes =
+        [
+            new(94, 3, 23, [(1, 1)]),   // Valentina (VIP) compra en Córdoba, la atiende Juan #23
+            new(16, 2, 22, [(22, 3)]),  // Jimena compra en Palermo, la atiende María #22
+            new(21, 4, 4, [(3, 1)]),    // Antonio, Santiago Centro, Ana #4
+            new(2, 5, 5, [(12, 2)]),    // Florencia, Providencia, Luis #5
+            new(42, 18, 18, [(24, 1)]), // Renata, Guayaquil, Lucía #18
+        ];
+        var creados = new List<Pedido>();
+        foreach (var s in solicitudes)
+        {
+            var p = await pedidos.CrearAsync(s, ct);
+            if (p.Exito) creados.Add(p.Valor!); else Ui.Mal(p.Error!);
+        }
+        await bus.EsperarInactivoAsync(ct); // que los receptores terminen antes de seguir imprimiendo
+
+        // Lo que vendió cada empleado en esta escena; una función local se lo entrega a SumarRama.
+        var propias = creados.GroupBy(p => p.EmpleadoId).ToDictionary(g => g.Key, g => g.Sum(p => p.Total));
+        decimal PropioDe(int id) => propias.GetValueOrDefault(id);
+
+        foreach (var id in new[] { OrganigramaEnMemoria.DireccionRegional, 1, 2, 3, 25, 37 })
+        {
+            var e = arbol[id];
+            Ui.Info($"{Etiqueta(e),-52} propio {Ui.Dinero(PropioDe(id)),10}   rama {Ui.Dinero(arbol.SumarRama(id, PropioDe)),10}");
+        }
+        var totalRaiz = arbol.SumarRama(OrganigramaEnMemoria.DireccionRegional, PropioDe);
+        if (totalRaiz == creados.Sum(p => p.Total))
+            Ui.Ok($"La rama de la raíz suma {Ui.Dinero(totalRaiz)} = total de los {creados.Count} pedidos: nada se pierde ni se cuenta dos veces");
+        Ui.Nota("Solo cuentan los pedidos de esta escena. Los gerentes no venden directo, pero su rama sí.");
     }
 
     // RECURSIÓN de presentación: el prefijo crece por nivel ("│  " si quedan hermanos, "   " si no).
