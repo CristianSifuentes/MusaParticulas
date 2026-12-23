@@ -82,4 +82,17 @@ public sealed class Organigrama
 
     // Skip(1): el primero del recorrido soy yo; los descendientes son el resto.
     public IEnumerable<Empleado> Descendientes(int empleadoId) => Recorrer(empleadoId).Skip(1).Select(x => x.Empleado);
+
+    /// <summary>
+    /// SIN recursión: hacia arriba no hay ramas, es una cadena. Un ciclo while basta y no gasta pila.
+    /// </summary>
+    public IEnumerable<Empleado> Ancestros(int empleadoId)
+    {
+        var actual = _jefeDe.GetValueOrDefault(empleadoId);
+        while (actual is int jefe)
+        {
+            yield return _empleados[jefe];
+            actual = _jefeDe.GetValueOrDefault(jefe);
+        }
+    }
 }
