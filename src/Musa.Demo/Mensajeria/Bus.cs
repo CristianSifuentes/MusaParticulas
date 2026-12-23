@@ -9,7 +9,12 @@ namespace Musa.Demo.Mensajeria;
 public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null);
 // Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:
 // una tupla con nombres (ProductoId, Cantidad) por línea.
-public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList<(int ProductoId, int Cantidad)> Lineas);
+
+// Variantes llegó con la escena 14, con la misma regla: se AGREGA un campo opcional al final; Lineas no se renombra ni se quita.
+// Un receptor viejo sigue leyendo Lineas (por producto); uno nuevo lee Variantes. En un bus real (JSON) agregar es
+// compatible, renombrar o quitar no lo es.
+public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList<(int ProductoId, int Cantidad)> Lineas,
+                                   IReadOnlyList<(int VarianteId, int Cantidad)>? Variantes = null);
 
 // El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.
 public interface IBusDeEventos
