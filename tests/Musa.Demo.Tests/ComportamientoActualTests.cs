@@ -1,0 +1,38 @@
+// tests/Musa.Demo.Tests/ComportamientoActualTests.cs · la red de seguridad: lo que el demo YA hace, fijado antes de cambiarlo.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Tests;
+
+/// <summary>
+/// Funciones de aptitud del comportamiento ACTUAL (pruebas de caracterización).
+/// Se escribieron ANTES de introducir Variante y fijan lo que el demo ya hacía:
+/// si alguna se pone roja después de un cambio, el cambio rompió algo que ya funcionaba.
+/// Los números salen de la salida real de las escenas, no de cálculos hechos aquí.
+/// </summary>
+public class ComportamientoActualTests
+{
+    // Latencia cero: el catálogo en memoria responde al instante en las pruebas.
+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);
+    // Una fecha fija: una prueba que depende de DateTime.Now no se puede repetir.
+    private static readonly DateTime Fecha = new(2026, 12, 19);
+
+    private static async Task<Producto> ProductoAsync(int id) =>
+        (await Catalogo.ProductosAsync()).Single(p => p.ProductoId == id);
+
+    // [Fact]: una prueba sin parámetros. El nombre dice QUÉ se espera, en el idioma del negocio.
+    [Fact] // Escena 1: la membrana rechaza los mensajes que rompen las reglas
+    public async Task Pedido_rechaza_mensajes_invalidos()
+    {
+        var pedido = new Pedido(901, 1, 1, 1, Fecha);
+
+        Assert.True(pedido.AgregarLinea(await ProductoAsync(1), 1).Exito);
+        Assert.False(pedido.AgregarLinea(await ProductoAsync(22), -2).Exito);
+        Assert.True(pedido.Enviar().Exito);
+        Assert.False(pedido.AgregarLinea(await ProductoAsync(33), 1).Exito);
+        Assert.True(pedido.Completar().Exito);
+        Assert.False(pedido.Cancelar().Exito);
+    }
+}
