@@ -43,4 +43,7 @@ public sealed class Organigrama
 
     // Un indexador: arbol[22] se lee como un arreglo, pero busca en el diccionario.
     public Empleado this[int empleadoId] => _empleados[empleadoId];
+
+    // Raíz = quien no tiene jefe. Puede haber más de una (un bosque); aquí habrá una sola.
+    public IEnumerable<Empleado> Raices => _jefeDe.Where(r => r.Value is null).Select(r => _empleados[r.Key]);
 }
