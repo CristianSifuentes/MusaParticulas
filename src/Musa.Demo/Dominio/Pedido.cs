@@ -76,8 +76,9 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
         if (cantidad <= 0)
             return Resultado.Falla($"Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».");
 
-        // ¿Ya había una línea de ese producto? Se suma la cantidad en vez de duplicar la línea.
-        var i = _lineas.FindIndex(l => l.ProductoId == variante.ProductoId);
+        // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.
+        // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.
+        var i = _lineas.FindIndex(l => l.VarianteId == variante.VarianteId);
         if (i >= 0)
             _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio
         else
