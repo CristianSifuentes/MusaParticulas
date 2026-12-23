@@ -66,4 +66,7 @@ public sealed class Organigrama
             foreach (var x in Recorrer(hijo.EmpleadoId, nivel + 1))
                 yield return x;
     }
+
+    // Skip(1): el primero del recorrido soy yo; los descendientes son el resto.
+    public IEnumerable<Empleado> Descendientes(int empleadoId) => Recorrer(empleadoId).Skip(1).Select(x => x.Empleado);
 }
