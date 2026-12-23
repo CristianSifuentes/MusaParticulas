@@ -96,4 +96,32 @@ public class ComportamientoActualTests
         Assert.Equal(919.97m, r.Valor.Subtotal);
         Assert.Equal(873.97m, r.Valor.Total);
     }
+
+    [Theory] // Escena 11: las mismas cotizaciones de envío
+    [InlineData(1, 3, 2, 206.50)]
+    [InlineData(22, 4, 8, 15.00)]
+    [InlineData(24, 1, 94, 64.50)]
+    public async Task Cotizar_envio_da_lo_mismo_que_la_escena_11(int productoId, int sucursalId, int clienteId, decimal esperado)
+    {
+        var sucursal = (await Catalogo.SucursalesAsync()).Single(s => s.SucursalId == sucursalId);
+        var cliente = (await Catalogo.ClientesAsync()).Single(c => c.ClienteId == clienteId);
+        var paises = (await Catalogo.PaisesAsync()).ToDictionary(p => p.PaisId);
+        var cotizador = new CotizadorEnvio([new EnvioBase(), new EmbalajeFragil(), new SeguroDeObra(),
+                                            new CertificadoAutenticidad(), new EnvioInternacional()]);
+
+        var lineas = cotizador.Cotizar(new ContextoEnvio(await ProductoAsync(productoId), paises[sucursal.PaisId], paises[cliente.PaisId]));
+
+        Assert.Equal(esperado, lineas.Sum(l => l.Monto));
+    }
+
+    [Fact] // Escena 13: un ciclo nunca llega a ser un Organigrama
+    public void El_organigrama_rechaza_ciclos()
+    {
+        Empleado[] empleados = [new(1, "Carlos", "García", 1, "Gerente"), new(2, "María", "López", 2, "Jefe de Ventas")];
+
+        var r = Organigrama.Crear(empleados, [new RelacionJefe(1, 2), new RelacionJefe(2, 1)]);
+
+        Assert.False(r.Exito);
+        Assert.StartsWith("Ciclo", r.Error);
+    }
 }
