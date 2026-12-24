@@ -1,5 +1,6 @@
 // tests/Musa.Demo.Tests/NucleoLimpioTests.cs · una prueba para la ARQUITECTURA, no para el negocio.
 using System.Reflection;
+using System.Reflection.Emit; // OpCodes: la tabla de instrucciones del IL
 using Musa.Demo.Dominio;
 
 namespace Musa.Demo.Tests;
@@ -69,4 +70,20 @@ public class NucleoLimpioTests
         if (t.HasElementType) foreach (var e in Expandir(t.GetElementType()!)) yield return e;
         if (t.IsGenericType) foreach (var g in t.GetGenericArguments().SelectMany(Expandir)) yield return g;
     }
+
+    // Cada instrucción del IL tiene un código de 1 o 2 bytes; esta tabla traduce el código a la instrucción (con su tipo de operando).
+    private static readonly Dictionary<short, OpCode> OpCodesPorValor = typeof(OpCodes)
+        .GetFields(BindingFlags.Public | BindingFlags.Static).Select(f => (OpCode)f.GetValue(null)!)
+        .ToDictionary(o => o.Value);
+
+    // Cuántos bytes ocupa el operando de cada instrucción: para saltar al inicio de la siguiente.
+    private static int TamañoOperando(OperandType tipo, byte[] il, int i) => tipo switch
+    {
+        OperandType.InlineNone => 0,
+        OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar => 1,
+        OperandType.InlineVar => 2,
+        OperandType.InlineI8 or OperandType.InlineR => 8,
+        OperandType.InlineSwitch => 4 + 4 * BitConverter.ToInt32(il, i), // cuántos destinos + 4 bytes por destino
+        _ => 4,
+    };
 }
