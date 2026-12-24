@@ -1,11 +1,13 @@
 // tests/Musa.Demo.Tests/NotificadorTests.cs · lo que ve el cliente, fijado antes de sacar la consola del dominio.
 using Musa.Demo.Dominio;
+using Musa.Demo.Salida;
 
 namespace Musa.Demo.Tests;
 
 /// <summary>
 /// Caracterización de los avisos (escenas 2, 3 y 8): el texto exacto que ve el cliente y el contador heredado.
-/// Se escribió ANTES de sacar la consola del dominio (R1). Después del cambio, estas expectativas no deben moverse.
+/// Se escribió ANTES de sacar la consola del dominio (R1). El cambio solo tocó el ARMADO (cada canal recibe su pasarela);
+/// las expectativas son las mismas.
 /// </summary>
 // [Collection]: las pruebas de esta colección no corren a la vez que otras de la misma colección (abajo, el porqué).
 [Collection(nameof(ConsolaCompartida))]
@@ -19,7 +21,7 @@ public class NotificadorTests
         // Hoy los notificadores ESCRIBEN en la consola: la única forma de ver qué dijeron es capturarla.
         var salida = Capturar(() =>
         {
-            new NotificadorEmail().Notificar(Valentina, "tu certificado de autenticidad está listo");
+            new NotificadorEmail(new EmailEnConsola()).Notificar(Valentina, "tu certificado de autenticidad está listo");
             new NotificadorWhatsApp().Notificar(Valentina, "tu certificado de autenticidad está listo");
         });
 
@@ -30,7 +32,7 @@ public class NotificadorTests
     [Fact]
     public void Cada_canal_lleva_su_propio_contador()
     {
-        var email = new NotificadorEmail();
+        var email = new NotificadorEmail(new EmailEnConsola());
         Capturar(() => { email.Notificar(Valentina, "uno"); email.Notificar(Valentina, "dos"); });
 
         Assert.Equal(2, email.Enviados);

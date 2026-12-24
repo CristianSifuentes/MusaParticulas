@@ -37,11 +37,11 @@ public interface IPasarelaEmail { void Enviar(int clienteId, string texto); }
 public interface IPasarelaWhatsApp { void Enviar(int clienteId, string texto); }
 
 // ": Notificador" = HEREDA: recibe Notificar, Enviados y _enviados, y debe completar lo abstracto con override.
-public sealed class NotificadorEmail : Notificador
+// Recibe su puerto por constructor. El Template Method no cambió: Notificar arma el texto, Enviar lo entrega.
+public sealed class NotificadorEmail(IPasarelaEmail pasarela) : Notificador
 {
     public override string Canal => "Email";
-    protected override void Enviar(Cliente cliente, string texto) =>
-        Ui.Info($"📧 [{Canal}] cliente {cliente.ClienteId}: {texto}");
+    protected override void Enviar(Cliente cliente, string texto) => pasarela.Enviar(cliente.ClienteId, texto);
 }
 
 public sealed class NotificadorWhatsApp : Notificador
