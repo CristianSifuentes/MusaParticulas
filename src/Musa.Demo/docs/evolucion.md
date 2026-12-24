@@ -64,3 +64,11 @@ Hoy todo vive en un proceso y el bus es un `Channel` en memoria. Fuera del proce
 | `EsperarInactivoAsync` sabe cuándo terminó todo | No existe "inactivo": las pruebas esperan un resultado con tiempo límite |
 
 **Lo que ya está listo:** `IBusDeEventos` es un puerto (cambiar a RabbitMQ, Azure Service Bus o Kafka es otro adaptador); las hormonas son `record` inmutables que solo crecen (DC8) y los receptores son tolerantes; cada receptor falla aislado; los contratos grabados y el proveedor simulado de la escena 15 sirven igual para eventos; Rx (escena 9) ya procesa flujos con ventanas y `Throttle`; la reserva atómica y su compensación (escena 18) son el patrón de una saga pequeña.
+
+**Lo que falta, en orden (tamaño justo):**
+
+1. **Sobre + idempotencia** (DC21, DC22): `EventoId` en cada hormona y una bandeja de entrada por receptor. Es código pequeño y se prueba en proceso, entregando cada evento dos veces.
+2. **Bandeja de salida** (DC23): el evento se guarda con el pedido y un publicador lo envía después.
+3. **Reintentos y cola de mensajes muertos** (R19).
+4. **Recién entonces un broker**, y gestionado (DC24), cuando un receptor viva en otro proceso. Probado con **Testcontainers** (el repositorio ya usa Docker para SQL Server); en la nube, **LocalStack** o **Azurite** permiten ensayar sin costo.
+5. **Contratos de eventos** en AsyncAPI, con eventos grabados de la versión anterior (DC25).
