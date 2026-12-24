@@ -31,4 +31,9 @@ public sealed class ServicioEjemplares(IRegistroReservas reservas, TimeProvider 
         }
         return Resultado<Ejemplar>.Falla($"«{variante.Descripcion}» está agotada: todos sus ejemplares están apartados o vendidos.");
     }
+
+    /// <summary>Al enviarse el pedido, el apartado se vuelve venta: deja de vencer.</summary>
+    // EjemplarId!.Value: el Where de antes garantiza que no es null.
+    public bool ConfirmarVenta(Pedido pedido) =>
+        pedido.Lineas.Where(l => l.EjemplarId is not null).All(l => reservas.Confirmar(l.EjemplarId!.Value, pedido.PedidoId));
 }
