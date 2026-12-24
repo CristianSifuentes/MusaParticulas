@@ -8,3 +8,13 @@
 El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataforma** (tres partes: comprador, vendedor y Musa, que cobra comisión y servicios). Antes de construir: estación de Intención, ¿quién paga y por qué?
 
 **Regla:** cada paso generaliza de forma que lo actual sea el caso más simple.
+
+| Escena | Paso | El caso de hoy | Riesgo que cierra |
+|---|---|---|---|
+| 16 ✓ | `Dinero` con moneda (hecha; falta la conversión) | una sola moneda | R7 |
+| 17 ✓ | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor (hecha; faltan el estado por sub-pedido y las liquidaciones) | un pedido con un solo sub-pedido | R16 (pendiente) |
+| 18 ✓ | **Ejemplar** y reserva (hecha; falta pasar la reserva a la base) | variante fungible = contador | R3 |
+| 19 | **Creador** (artista, marca, editorial). Se adelanta: es el puente con la red social | autor dentro del nombre | — |
+| 20 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |
+| 21 | **Negociación** como célula nueva | cero rondas = precio de lista | — |
+| 22 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |
