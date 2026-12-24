@@ -1,0 +1,52 @@
+// Escenas/E20_Idempotencia.cs · escena 20: el mismo hecho dos veces, un solo efecto.
+using Musa.Demo.Datos;       // ILectorCatalogo, ILectorVariantes, ILectorGeografia
+using Musa.Demo.Mensajeria;  // BusEnMemoria, BandejaDeEntrada, Inventario, AnaliticaVentas
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E20_Idempotencia(ILectorCatalogo catalogo, ILectorVariantes variantes, ILectorGeografia geografia,
+                                     IEnumerable<Dominio.IAgrupadorGeografico> agrupadores) : IEscena
+{
+    public int Numero => 20;
+    public string Titulo => "Receptores idempotentes: el mismo hecho dos veces, un solo efecto (R18)";
+    public string Idea => "Fuera del proceso, los eventos llegan «al menos una vez». Cada receptor recuerda qué hechos ya procesó y no los repite.";
+    public string Analogia => "Desensibilización: una célula que ya respondió a una hormona no reacciona igual al mismo estímulo repetido.";
+    public (string, string) Entrevista => (
+        "Tu broker entrega «al menos una vez». ¿Cómo evitas descontar el stock dos veces?",
+        "Cada evento trae un id que nace con él; cada consumidor tiene una bandeja de entrada con los ids que ya procesó, guardada "
+        + "en la misma transacción que su efecto. Deduplico por identidad, no por contenido: dos pedidos iguales son dos hechos. "
+        + "Si el manejador falla, el id se olvida para poder reintentar. No confío en un «exactamente una vez» del broker.");
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso("El problema: el mismo PedidoEnviado y el mismo PedidoCreado, entregados dos veces");
+        var (stockSin, pedidosSin) = await Entregar(null, ct);
+        Ui.Mal($"Sin bandeja:  stock de la acuarela 18 → {stockSin} (descontó 4, no 2) · Analítica cuenta {pedidosSin} pedidos, no 1");
+
+        var propia = new BandejaDeEntrada();
+        var (stockCon, pedidosCon) = await Entregar(propia, ct);
+        Ui.Ok($"Con bandeja:  stock de la acuarela 18 → {stockCon} · Analítica cuenta {pedidosCon} pedido");
+        Ui.Info($"La bandeja recuerda {propia.Procesados("Inventario")} hecho de Inventario y {propia.Procesados("Analítica")} de Analítica");
+        Ui.Nota("Hoy, en proceso, no pasa: cada evento llega una vez. Con un broker sí pasa, y por eso se resuelve ANTES de conectarlo.");
+    }
+
+    // Un bus propio, con o sin bandeja, y receptores propios: la escena no toca el estado del demo.
+    private async Task<(int Stock, int Pedidos)> Entregar(BandejaDeEntrada? bandeja, CancellationToken ct)
+    {
+        var bus = new BusEnMemoria(bandeja);
+        var inventario = new Inventario(variantes);
+        var analitica = new AnaliticaVentas(catalogo, geografia, agrupadores);
+        bus.Suscribir<PedidoEnviado>("Inventario", inventario.AlEnviarseUnPedido);
+        bus.Suscribir<PedidoCreado>("Analítica", analitica.AlCrearseUnPedido);
+
+        var creado = new PedidoCreado(201, 6, 873.97m);
+        var enviado = new PedidoEnviado(201, 6, [(2, 2)], [(2, 2)]);
+        for (var i = 0; i < 2; i++)
+        {
+            await bus.PublicarAsync(creado, ct);
+            await bus.PublicarAsync(enviado, ct);
+        }
+        await bus.EsperarInactivoAsync(ct);
+        return (await inventario.StockDeAsync(2, ct), analitica.Resumen().Sum(r => r.Pedidos));
+    }
+}
