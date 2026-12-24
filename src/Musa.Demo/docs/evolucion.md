@@ -18,3 +18,5 @@ El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataform
 | 20 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |
 | 21 | **Negociación** como célula nueva | cero rondas = precio de lista | — |
 | 22 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |
+
+Contextos destino (módulos de un monolito, como en D9; mitosis solo si un equipo lo justifica): **Catálogo · Vendedores · Comercial · Pedidos · Pagos y liquidaciones · Logística · Curación**. Cada uno escribe solo en sus tablas; los demás se enteran por hormonas. Pagos, búsqueda y traducciones se **compran** antes de construirse.
