@@ -1,0 +1,1238 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el sitio de unión</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 26 · guía para teclear a mano</p>
+<h1>El sitio<br>de unión</h1><p class="sub">escena 18: ejemplar y reserva atómica (mitiga R3)</p>
+<p class="lead">La rama <code>feature/25-escena-18-ejemplar</code> de <code>MusaEvolutivo</code> (1 commit, 11 archivos, 408 líneas) en <b>20 commits</b>: una obra única nunca se vende dos veces. El ejemplar dice cuál (la 3/5, no «una de 5»), la reserva es atómica (entre 200 a la vez, gana uno), vence si el carrito se abandona y se libera si el pedido la rechaza. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–2</td><td>Cuál, no cuántas</td><td><code>Ejemplar</code> y <code>Variante.PorEjemplar</code></td></tr><tr><td>3–6</td><td>La membrana</td><td>refactor de la moneda; lo único no se cuenta ni se repite</td></tr><tr><td>7–10</td><td>El sitio de unión</td><td>reserva atómica, vencimiento con CAS, confirmar, liberar y el reloj</td></tr><tr><td>11–14</td><td>El caso de uso</td><td><code>ServicioEjemplares</code>, la compensación y el registro en <code>Program</code></td></tr><tr><td>15–17</td><td>Lo nuevo, fijado</td><td>11 pruebas con carreras: 79 en verde</td></tr><tr><td>18–20</td><td>La escena 18</td><td>auditoría, la carrera de 200, el carrito abandonado y la atomicidad en SQL</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 18</b></td><td><b>el ejemplar</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 25</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/51-escena-18-ejemplar</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 a 13 se prueban en el laboratorio (plantilla A). Tres de ellos (5, 7 y 11) muestran un agujero a propósito que el paso siguiente cierra.
+Desde el 14 corre <code>dotnet test</code> y desde el 18, <code>dotnet run -- --escena 18</code>. La carrera de la escena 19 cambia en cada corrida: la reserva ingenua
+puede tener 1 o muchos ganadores (por eso se prueba con cientos).</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se prueba el sitio de unión con una molécula a la vez, antes de soltar doscientas.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Quién gana cada ejemplar, y cuándo lo suelta.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Cuál, no cuántas</div><h2>Ejemplar, la unidad física (edición numerada u obra única)</h2></div></div>
+<p class="analogia">Un número dice cuántas moléculas quedan; un ejemplar dice cuál. La 3/5, firmada, no es «una de 5».</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Ejemplar.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Ejemplar.cs | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Ejemplar.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,20 @@</span><span class="add">+// Dominio/Ejemplar.cs · la unidad física: no «una de 5», sino la 3/5.</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+// Escena 18 · un contador no es una cosa. &quot;Stock 1&quot; dice cuántas quedan; un EJEMPLAR dice cuál: la foto 3/5, firmada,</span><span class="add">+// con su propio certificado. En el arte, la unidad física importa: no se vende &quot;una de 5&quot;, se vende la 3/5.</span><span class="add">+//</span><span class="add">+// Caso más simple: las variantes de siempre son FUNGIBLES (cualquier unidad sirve) y se siguen contando con un número.</span><span class="add">+// Solo una variante marcada PorEjemplar se vende ejemplar por ejemplar.</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Una unidad física concreta de una variante que se vende por ejemplar.&lt;/summary&gt;</span><span class="add">+public sealed record Ejemplar(int EjemplarId, int VarianteId, string Numeracion)</span><span class="add">+{</span><span class="add">+    /// &lt;summary&gt;Los ejemplares de una edición numerada: 1/N … N/N, con ids consecutivos.&lt;/summary&gt;</span><span class="add">+    // Enumerable.Range(1, tirada): 1, 2, …, tirada. Cada número se vuelve un ejemplar con su numeración.</span><span class="add">+    public static IReadOnlyList&lt;Ejemplar&gt; Edicion(int primerId, int varianteId, int tirada) =&gt;</span><span class="add">+        [.. Enumerable.Range(1, tirada).Select(n =&gt; new Ejemplar(primerId + n - 1, varianteId, $&quot;{n}/{tirada}&quot;))];</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Una obra única: un solo ejemplar.&lt;/summary&gt;</span><span class="add">+    public static Ejemplar Unico(int ejemplarId, int varianteId) =&gt; new(ejemplarId, varianteId, &quot;pieza única&quot;);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var edicion = Ejemplar.Edicion(5101, 1005, 5);
+var unica = Ejemplar.Unico(5001, 1006);
+Ui.Info($&quot;edición de 5: {string.Join(&quot;, &quot;, edicion.Select(e =&gt; $&quot;#{e.EjemplarId} {e.Numeracion}&quot;))}&quot;);
+Ui.Info($&quot;obra única:   #{unica.EjemplarId} {unica.Numeracion}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   edición de 5: #5101 1/5, #5102 2/5, #5103 3/5, #5104 4/5, #5105 5/5
+   obra única:   #5001 pieza única</pre></div><h3>Por qué así</h3><ul><li>En el arte la unidad física importa: no se vende «una de 5», se vende <b>la 3/5</b>, con su certificado.</li><li><b>Caso más simple</b>: lo de siempre sigue siendo fungible y se cuenta con <code>Stock</code>. El ejemplar es solo para lo que lo necesita.</li><li>Sin caracterización nueva: las 68 pruebas anteriores cubren lo que este cambio toca.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Ejemplar.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Ejemplar, la unidad física (edición numerada u obra única)&quot;</b></pre><p class='commit'>Commit de referencia: 1a4a135. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Qué se cuenta y qué no</div><h2>Variante.PorEjemplar, opcional y al final (por defecto, fungible)</h2></div></div>
+<p class="analogia">La variante dice si se vende por ejemplar, opcional y al final. Todo lo de hoy es fungible.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Variante.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Variante.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Variante.cs</span><span class="hunk">@@ -13,10 +13,12 @@ namespace Musa.Demo.Dominio;</span><span class="ctx"> /// &lt;remarks&gt;</span><span class="ctx"> /// Escena 16: Moneda llegó opcional y al final; todas las variantes de hoy están en la moneda base.</span><span class="ctx"> /// Escena 17: VendedorId, con la misma regla; todas las variantes de hoy son de Musa (vendedor #1).</span><span class="add">+/// Escena 18: PorEjemplar, con la misma regla; todas las variantes de hoy son fungibles (se cuentan con Stock).</span><span class="ctx"> /// &lt;/remarks&gt;</span><span class="ctx"> public sealed record Variante(int VarianteId, int ProductoId, string Sku, string NombreProducto,</span><span class="ctx">                               IReadOnlyDictionary&lt;string, string&gt; Atributos, decimal Precio, int Stock,</span><span class="del">-                              string Moneda = Dinero.MonedaBase, int VendedorId = Vendedor.MusaId)</span><span class="add">+                              string Moneda = Dinero.MonedaBase, int VendedorId = Vendedor.MusaId,</span><span class="add">+                              bool PorEjemplar = false)</span><span class="ctx"> {</span><span class="ctx">     // Un solo diccionario vacío compartido: todas las variantes únicas apuntan a él.</span><span class="ctx">     public static readonly IReadOnlyDictionary&lt;string, string&gt; SinAtributos = new Dictionary&lt;string, string&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var acuarela = new Variante(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);
+var todas = await new VariantesEnMemoria(new CatalogoEnMemoria(TimeSpan.Zero)).VariantesAsync(ct);
+Ui.Info($&quot;{todas.Count} variantes de siempre: {todas.Count(v =&gt; v.PorEjemplar)} por ejemplar (todas fungibles)&quot;);
+Ui.Info($&quot;{acuarela.Descripcion}: por ejemplar = {acuarela.PorEjemplar}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   14 variantes de siempre: 0 por ejemplar (todas fungibles)
+   Acuarela Puerto de Valparaíso (edición: original): por ejemplar = True</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    68, Omitido:     0, Total:    68, Duración: 212 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Tercera vez la misma regla (moneda, vendedor y ahora ejemplar): un campo opcional al final no rompe ningún <code>new Variante(…)</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Variante.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Variante.PorEjemplar, opcional y al final (por defecto, fungible)&quot;</b></pre><p class='commit'>Commit de referencia: 878fb67. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Una regla en un solo lugar</div><h2>la regla de la moneda en un solo lugar (MonedaDistinta)</h2></div></div>
+<p class="analogia">Antes de crecer, la membrana ordena lo que ya sabe: la regla de la moneda pasa a un método propio.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -96,9 +96,8 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">         if (cantidad &lt;= 0)</span><span class="ctx">             return Resultado.Falla($&quot;Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».&quot;);</span><span class="ctx">         // Regla de NEGOCIO (no un bug): responde Resultado. Mezclar monedas en un pedido exigiría un tipo de cambio.</span><span class="del">-        if (variante.Moneda != Moneda)</span><span class="del">-            return Resultado.Falla($&quot;«{variante.Descripcion}» está en {variante.Moneda} y el pedido en {Moneda}: &quot;</span><span class="del">-                                   + &quot;no se mezclan monedas sin un tipo de cambio.&quot;);</span><span class="add">+        // «is { } distinta»: si MonedaDistinta devolvió algo (no null), lo saca en «distinta» y lo devuelve.</span><span class="add">+        if (MonedaDistinta(variante) is { } distinta) return distinta;</span><span class="ctx"> </span><span class="ctx">         // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.</span><span class="ctx">         // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.</span><span class="hunk">@@ -111,6 +110,12 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">         return Resultado.Ok();</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    // La regla de la moneda, en un solo lugar: la usan AgregarLinea y (desde el paso 5) AgregarEjemplar.</span><span class="add">+    private Resultado? MonedaDistinta(Variante variante) =&gt; variante.Moneda == Moneda</span><span class="add">+        ? null</span><span class="add">+        : Resultado.Falla($&quot;«{variante.Descripcion}» está en {variante.Moneda} y el pedido en {Moneda}: &quot;</span><span class="add">+                          + &quot;no se mezclan monedas sin un tipo de cambio.&quot;);</span><span class="add">+</span><span class="ctx">     public Resultado AplicarDescuento(decimal monto)</span><span class="ctx">     {</span><span class="ctx">         if (Estado != EstadoPedido.EnProceso)</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    68, Omitido:     0, Total:    68, Duración: 213 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Refactorizar antes de agregar</b>: <code>AgregarEjemplar</code> (paso 5) va a necesitar la misma regla. Copiarla sería tener dos lugares que mantener.</li><li><code>Resultado?</code> y el patrón <code>is { } distinta</code>: «si hay una falla, devuélvela».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: la regla de la moneda en un solo lugar (MonedaDistinta)&quot;</b></pre><p class='commit'>Commit de referencia: 6cdce54. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">No se cuenta lo que es único</div><h2>AgregarLinea rechaza lo que se vende por ejemplar</h2></div></div>
+<p class="analogia">Lo que se vende por ejemplar no puede entrar como «×1»: cada unidad es una obra distinta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -95,6 +95,8 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">             return Resultado.Falla($&quot;El pedido ya está {Estado}: no acepta más líneas.&quot;);</span><span class="ctx">         if (cantidad &lt;= 0)</span><span class="ctx">             return Resultado.Falla($&quot;Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».&quot;);</span><span class="add">+        if (variante.PorEjemplar)</span><span class="add">+            return Resultado.Falla($&quot;«{variante.Descripcion}» se vende por ejemplar: cada unidad es una obra distinta (AgregarEjemplar).&quot;);</span><span class="ctx">         // Regla de NEGOCIO (no un bug): responde Resultado. Mezclar monedas en un pedido exigiría un tipo de cambio.</span><span class="ctx">         // «is { } distinta»: si MonedaDistinta devolvió algo (no null), lo saca en «distinta» y lo devuelve.</span><span class="ctx">         if (MonedaDistinta(variante) is { } distinta) return distinta;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var acuarela = new Variante(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);
+var pedido = new Pedido(909, 8, 4, 4, DateTime.Now);
+Ui.Mal($&quot;AgregarLinea(acuarela, 1) → {pedido.AgregarLinea(acuarela, 1).Error}&quot;);
+var bloc = Variante.Unica(new Producto(22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g A4&quot;, 4, 22.99m, 180));
+Ui.Ok($&quot;AgregarLinea(bloc, 2)     → {(pedido.AgregarLinea(bloc, 2).Exito ? &quot;aceptada: lo fungible no cambia&quot; : &quot;no&quot;)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ AgregarLinea(acuarela, 1) → «Acuarela Puerto de Valparaíso (edición: original)» se vende por ejemplar: cada unidad es una obra distinta (AgregarEjemplar).
+   ✓ AgregarLinea(bloc, 2)     → aceptada: lo fungible no cambia</pre></div><h3>Por qué así</h3><ul><li>Sin esta guarda, <code>AgregarLinea(acuarela, 1)</code> vendería «una acuarela» sin decir cuál.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: AgregarLinea rechaza lo que se vende por ejemplar&quot;</b></pre><p class='commit'>Commit de referencia: a2fa772. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">El mensaje del ejemplar</div><h2>DetallePedido.EjemplarId y Pedido.AgregarEjemplar</h2></div></div>
+<p class="analogia">La membrana aprende un mensaje nuevo: agregar un ejemplar concreto. Pero acepta la misma 3/5 dos veces.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 26 ++++++++++++++++++++++++--
+ 1 file changed, 24 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -10,9 +10,10 @@ public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }</span><span class="ctx"> /// Escena 14: la línea es de una VARIANTE. Descripcion es la foto de la variante vendida;</span><span class="ctx"> /// ProductoId se conserva a propósito para que &quot;ventas por producto&quot; no necesite un join.</span><span class="ctx"> /// Escena 17: VendedorId es foto de quién vendió la línea (opcional y al final: las de siempre son de Musa).</span><span class="add">+/// Escena 18: EjemplarId dice QUÉ unidad física se vendió (nulo en las líneas fungibles de siempre).</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public sealed record DetallePedido(int ProductoId, int VarianteId, string Descripcion, int Cantidad, decimal PrecioUnitario,</span><span class="del">-                                   int VendedorId = Vendedor.MusaId)</span><span class="add">+                                   int VendedorId = Vendedor.MusaId, int? EjemplarId = null)</span><span class="ctx"> {</span><span class="ctx">     public decimal Subtotal =&gt; Cantidad * PrecioUnitario;</span><span class="ctx"> }</span><span class="hunk">@@ -103,7 +104,8 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx"> </span><span class="ctx">         // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.</span><span class="ctx">         // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.</span><span class="del">-        var i = _lineas.FindIndex(l =&gt; l.VarianteId == variante.VarianteId);</span><span class="add">+        // «&amp;&amp; l.EjemplarId is null»: una línea de ejemplar nunca acumula cantidad; las fungibles sí.</span><span class="add">+        var i = _lineas.FindIndex(l =&gt; l.VarianteId == variante.VarianteId &amp;&amp; l.EjemplarId is null);</span><span class="ctx">         if (i &gt;= 0)</span><span class="ctx">             _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio</span><span class="ctx">         else</span><span class="hunk">@@ -112,6 +114,26 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">         return Resultado.Ok();</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// Escena 18 · un ejemplar concreto: siempre una línea propia, cantidad 1, nunca dos veces el mismo.</span><span class="add">+    /// Que nadie MÁS lo tenga no lo puede saber el pedido: eso lo garantiza la reserva (ServicioEjemplares).</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    public Resultado AgregarEjemplar(Variante variante, Ejemplar ejemplar)</span><span class="add">+    {</span><span class="add">+        if (Estado != EstadoPedido.EnProceso)</span><span class="add">+            return Resultado.Falla($&quot;El pedido ya está {Estado}: no acepta más líneas.&quot;);</span><span class="add">+        if (!variante.PorEjemplar)</span><span class="add">+            return Resultado.Falla($&quot;«{variante.Descripcion}» no se vende por ejemplar: usa AgregarLinea.&quot;);</span><span class="add">+        if (ejemplar.VarianteId != variante.VarianteId)</span><span class="add">+            return Resultado.Falla($&quot;El ejemplar {ejemplar.Numeracion} no es de «{variante.Descripcion}».&quot;);</span><span class="add">+        if (MonedaDistinta(variante) is { } distinta) return distinta;</span><span class="add">+</span><span class="add">+        // La descripción lleva la numeración: «… · 3/5». Es la foto de QUÉ obra se vendió.</span><span class="add">+        _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, $&quot;{variante.Descripcion} · {ejemplar.Numeracion}&quot;,</span><span class="add">+                                      1, variante.Precio, variante.VendedorId, ejemplar.EjemplarId));</span><span class="add">+        return Resultado.Ok();</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     // La regla de la moneda, en un solo lugar: la usan AgregarLinea y (desde el paso 5) AgregarEjemplar.</span><span class="ctx">     private Resultado? MonedaDistinta(Variante variante) =&gt; variante.Moneda == Moneda</span><span class="ctx">         ? null</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var foto = new Variante(1005, 15, &quot;FOTO-001-ED5&quot;, &quot;Fotografía Salar de Uyuni&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;numerada de 5, firmada&quot; }, 599.99m, 5, PorEjemplar: true);
+var acuarela = new Variante(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);
+var edicion = Ejemplar.Edicion(5101, foto.VarianteId, 5);
+var pedido = new Pedido(909, 8, 4, 4, DateTime.Now);
+foreach (var (variante, ejemplar) in new[] { (foto, edicion[2]), (foto, edicion[2]), (acuarela, edicion[0]) })
+{
+    var r = pedido.AgregarEjemplar(variante, ejemplar);
+    Ui.Info($&quot;AgregarEjemplar({variante.NombreProducto.Split(&#x27; &#x27;)[0]}, {ejemplar.Numeracion}) → {(r.Exito ? &quot;aceptado&quot; : r.Error)}&quot;);
+}
+Ui.Info($&quot;líneas del pedido: {string.Join(&quot; | &quot;, pedido.Lineas.Select(l =&gt; l.Descripcion))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   AgregarEjemplar(Fotografía, 3/5) → aceptado
+   AgregarEjemplar(Fotografía, 3/5) → aceptado
+   AgregarEjemplar(Acuarela, 1/5) → El ejemplar 1/5 no es de «Acuarela Puerto de Valparaíso (edición: original)».
+   líneas del pedido: Fotografía Salar de Uyuni (edición: numerada de 5, firmada) · 3/5 | Fotografía Salar de Uyuni (edición: numerada de 5, firmada) · 3/5</pre></div><h3>Por qué así</h3><ul><li>La línea de un ejemplar <b>nunca acumula cantidad</b>: el <code>FindIndex</code> de <code>AgregarLinea</code> ahora ignora las líneas con ejemplar.</li><li><b>El agujero</b>: la 3/5 entra <b>dos veces</b> al mismo pedido. La guarda de variante sí funciona (la 1/5 de la foto no entra como acuarela).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: DetallePedido.EjemplarId y Pedido.AgregarEjemplar&quot;</b></pre><p class='commit'>Commit de referencia: 8f84179. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Una molécula, un sitio</div><h2>el mismo ejemplar no entra dos veces al pedido</h2></div></div>
+<p class="analogia">El pedido no acepta dos veces el mismo ejemplar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -127,6 +127,8 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">         if (ejemplar.VarianteId != variante.VarianteId)</span><span class="ctx">             return Resultado.Falla($&quot;El ejemplar {ejemplar.Numeracion} no es de «{variante.Descripcion}».&quot;);</span><span class="ctx">         if (MonedaDistinta(variante) is { } distinta) return distinta;</span><span class="add">+        if (_lineas.Any(l =&gt; l.EjemplarId == ejemplar.EjemplarId))</span><span class="add">+            return Resultado.Falla($&quot;El ejemplar {ejemplar.Numeracion} ya está en este pedido.&quot;);</span><span class="ctx"> </span><span class="ctx">         // La descripción lleva la numeración: «… · 3/5». Es la foto de QUÉ obra se vendió.</span><span class="ctx">         _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, $&quot;{variante.Descripcion} · {ejemplar.Numeracion}&quot;,</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var foto = new Variante(1005, 15, &quot;FOTO-001-ED5&quot;, &quot;Fotografía Salar de Uyuni&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;numerada de 5, firmada&quot; }, 599.99m, 5, PorEjemplar: true);
+var acuarela = new Variante(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);
+var edicion = Ejemplar.Edicion(5101, foto.VarianteId, 5);
+var pedido = new Pedido(909, 8, 4, 4, DateTime.Now);
+foreach (var (variante, ejemplar) in new[] { (foto, edicion[2]), (foto, edicion[2]), (acuarela, edicion[0]) })
+{
+    var r = pedido.AgregarEjemplar(variante, ejemplar);
+    Ui.Info($&quot;AgregarEjemplar({variante.NombreProducto.Split(&#x27; &#x27;)[0]}, {ejemplar.Numeracion}) → {(r.Exito ? &quot;aceptado&quot; : r.Error)}&quot;);
+}
+Ui.Info($&quot;líneas del pedido: {string.Join(&quot; | &quot;, pedido.Lineas.Select(l =&gt; l.Descripcion))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   AgregarEjemplar(Fotografía, 3/5) → aceptado
+   AgregarEjemplar(Fotografía, 3/5) → El ejemplar 3/5 ya está en este pedido.
+   AgregarEjemplar(Acuarela, 1/5) → El ejemplar 1/5 no es de «Acuarela Puerto de Valparaíso (edición: original)».
+   líneas del pedido: Fotografía Salar de Uyuni (edición: numerada de 5, firmada) · 3/5</pre></div><h3>Por qué así</h3><ul><li>El pedido sabe lo que tiene <b>él</b>. Que <b>nadie más</b> tenga la 3/5 no lo puede saber: eso es la reserva (paso 7).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: el mismo ejemplar no entra dos veces al pedido&quot;</b></pre><p class='commit'>Commit de referencia: 4e9f588. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El sitio de unión</div><h2>IRegistroReservas y ReservasEnMemoria (atómica)</h2></div></div>
+<p class="analogia">Quién tiene apartado cada ejemplar, decidido de forma atómica. Pero una reserva, una vez tomada, nunca se suelta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Datos/ReservasEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/ReservasEnMemoria.cs | 36 ++++++++++++++++++++++++++++++++
+ 1 file changed, 36 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/ReservasEnMemoria.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,36 @@</span><span class="add">+// Datos/ReservasEnMemoria.cs · quién tiene apartado cada ejemplar, decidido de forma ATÓMICA.</span><span class="add">+using System.Collections.Concurrent;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Datos;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Quién tiene apartado cada ejemplar. La operación clave es ATÓMICA: entre muchos que lo intentan a la vez, gana uno.</span><span class="add">+/// En SQL Server sería un UPDATE condicional (&quot;… SET PedidoID = @p WHERE EjemplarID = @e AND libre&quot;) que solo vale si</span><span class="add">+/// @@ROWCOUNT = 1, o un índice UNIQUE sobre las reservas activas: la base decide, no un &quot;if&quot; leído antes.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface IRegistroReservas</span><span class="add">+{</span><span class="add">+    bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora);</span><span class="add">+    int? ApartadoPor(int ejemplarId, DateTimeOffset ahora);</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class ReservasEnMemoria : IRegistroReservas</span><span class="add">+{</span><span class="add">+    // ejemplar → (quién lo tiene, hasta cuándo). ConcurrentDictionary: sus operaciones son atómicas aunque lleguen de muchos hilos.</span><span class="add">+    private readonly ConcurrentDictionary&lt;int, (int PedidoId, DateTimeOffset Vence)&gt; _reservas = new();</span><span class="add">+</span><span class="add">+    public bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora)</span><span class="add">+    {</span><span class="add">+        // while (true): si el estado cambió entre dos pasos (otro hilo liberó o reservó), se vuelve a mirar desde el principio.</span><span class="add">+        while (true)</span><span class="add">+        {</span><span class="add">+            if (_reservas.TryAdd(ejemplarId, (pedidoId, vence))) return true;                 // estaba libre: gané</span><span class="add">+            if (!_reservas.TryGetValue(ejemplarId, out var actual)) continue;                 // se liberó entre medio: reintento</span><span class="add">+            if (actual.PedidoId == pedidoId) return true;                                     // ya era mío</span><span class="add">+            return false;                                                                     // es de otro, para siempre</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    public int? ApartadoPor(int ejemplarId, DateTimeOffset ahora) =&gt;</span><span class="add">+        _reservas.TryGetValue(ejemplarId, out var r) &amp;&amp; r.Vence &gt; ahora ? r.PedidoId : null;</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var t0 = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+string Quien(int? p) =&gt; p is int id ? $&quot;#{id}&quot; : &quot;nadie&quot;;
+var reservas = new ReservasEnMemoria();
+Ui.Info($&quot;12:00 #910 aparta la 5001 (vence 12:15): {reservas.IntentarReservar(5001, 910, t0.AddMinutes(15), t0)}&quot;);
+Ui.Info($&quot;12:05 #911 la intenta:                    {reservas.IntentarReservar(5001, 911, t0.AddMinutes(20), t0.AddMinutes(5))}&quot;);
+Ui.Info($&quot;12:16 ¿quién la tiene?                    {Quien(reservas.ApartadoPor(5001, t0.AddMinutes(16)))}&quot;);
+Ui.Info($&quot;12:16 #911 la intenta de nuevo:           {reservas.IntentarReservar(5001, 911, t0.AddMinutes(31), t0.AddMinutes(16))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   12:00 #910 aparta la 5001 (vence 12:15): True
+   12:05 #911 la intenta:                    False
+   12:16 ¿quién la tiene?                    nadie
+   12:16 #911 la intenta de nuevo:           False</pre></div><h3>Por qué así</h3><ul><li><code>ConcurrentDictionary.TryAdd</code> es <b>atómico</b>: si 200 hilos lo intentan a la vez, exactamente uno recibe <code>true</code>.</li><li>En SQL sería un <code>UPDATE … WHERE libre</code> con <code>@@ROWCOUNT = 1</code>: <b>la base decide</b>, no un <code>if</code> leído antes.</li><li><b>El agujero</b>: a las 12:16 la reserva ya venció (<code>ApartadoPor</code> dice «nadie») y aun así #911 no la puede tomar. Un carrito abandonado bloquea la obra para siempre.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Datos/ReservasEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: IRegistroReservas y ReservasEnMemoria (atómica)&quot;</b></pre><p class='commit'>Commit de referencia: 0e68ecd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">La reserva vence</div><h2>una reserva vencida se puede volver a tomar (compare-and-set)</h2></div></div>
+<p class="analogia">Si el carrito se abandona, la molécula se suelta a los 15 minutos y otro la puede tomar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/ReservasEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/ReservasEnMemoria.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/ReservasEnMemoria.cs</span><span class="hunk">@@ -27,7 +27,9 @@ public sealed class ReservasEnMemoria : IRegistroReservas</span><span class="ctx">             if (_reservas.TryAdd(ejemplarId, (pedidoId, vence))) return true;                 // estaba libre: gané</span><span class="ctx">             if (!_reservas.TryGetValue(ejemplarId, out var actual)) continue;                 // se liberó entre medio: reintento</span><span class="ctx">             if (actual.PedidoId == pedidoId) return true;                                     // ya era mío</span><span class="del">-            return false;                                                                     // es de otro, para siempre</span><span class="add">+            if (actual.Vence &gt; ahora) return false;                                           // es de otro y sigue vigente</span><span class="add">+            // TryUpdate(clave, nuevo, esperado): solo escribe si el valor SIGUE siendo «actual». Si otro ganó antes, falla.</span><span class="add">+            if (_reservas.TryUpdate(ejemplarId, (pedidoId, vence), actual)) return true;      // venció: compito por ella (CAS)</span><span class="ctx">         }</span><span class="ctx">     }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var t0 = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+string Quien(int? p) =&gt; p is int id ? $&quot;#{id}&quot; : &quot;nadie&quot;;
+var reservas = new ReservasEnMemoria();
+Ui.Info($&quot;12:00 #910 aparta la 5001 (vence 12:15): {reservas.IntentarReservar(5001, 910, t0.AddMinutes(15), t0)}&quot;);
+Ui.Info($&quot;12:05 #911 la intenta:                    {reservas.IntentarReservar(5001, 911, t0.AddMinutes(20), t0.AddMinutes(5))}&quot;);
+Ui.Info($&quot;12:16 ¿quién la tiene?                    {Quien(reservas.ApartadoPor(5001, t0.AddMinutes(16)))}&quot;);
+Ui.Info($&quot;12:16 #911 la intenta de nuevo:           {reservas.IntentarReservar(5001, 911, t0.AddMinutes(31), t0.AddMinutes(16))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   12:00 #910 aparta la 5001 (vence 12:15): True
+   12:05 #911 la intenta:                    False
+   12:16 ¿quién la tiene?                    nadie
+   12:16 #911 la intenta de nuevo:           True</pre></div><h3>Por qué así</h3><ul><li><code>TryUpdate(clave, nuevo, esperado)</code> es <b>compare-and-set</b>: «cámbiala a la mía solo si sigue siendo la vencida que vi». Si dos la ven vencida, gana uno.</li><li>El <code>while (true)</code> reintenta cuando el estado cambió entre dos pasos: es el patrón de los algoritmos sin candados.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/ReservasEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: una reserva vencida se puede volver a tomar (compare-and-set)&quot;</b></pre><p class='commit'>Commit de referencia: ea3e08a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Vendida o soltada</div><h2>confirmar y liberar una reserva</h2></div></div>
+<p class="analogia">La reserva se confirma (vendida: ya no vence) o se libera. Solo quien la tiene puede hacer cualquiera de las dos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/ReservasEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/ReservasEnMemoria.cs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/ReservasEnMemoria.cs</span><span class="hunk">@@ -11,6 +11,8 @@ namespace Musa.Demo.Datos;</span><span class="ctx"> public interface IRegistroReservas</span><span class="ctx"> {</span><span class="ctx">     bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora);</span><span class="add">+    bool Confirmar(int ejemplarId, int pedidoId);</span><span class="add">+    void Liberar(int ejemplarId, int pedidoId);</span><span class="ctx">     int? ApartadoPor(int ejemplarId, DateTimeOffset ahora);</span><span class="ctx"> }</span><span class="ctx"> </span><span class="hunk">@@ -33,6 +35,18 @@ public sealed class ReservasEnMemoria : IRegistroReservas</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    // Vendido: la reserva pasa a vencer «nunca» (DateTimeOffset.MaxValue). Solo quien la tiene la puede confirmar.</span><span class="add">+    public bool Confirmar(int ejemplarId, int pedidoId) =&gt;</span><span class="add">+        _reservas.TryGetValue(ejemplarId, out var actual) &amp;&amp; actual.PedidoId == pedidoId</span><span class="add">+        &amp;&amp; _reservas.TryUpdate(ejemplarId, (pedidoId, DateTimeOffset.MaxValue), actual);      // vendido: ya no vence</span><span class="add">+</span><span class="add">+    public void Liberar(int ejemplarId, int pedidoId)</span><span class="add">+    {</span><span class="add">+        // TryRemove con el par (clave, valor): solo quita si sigue siendo la reserva de ESTE pedido.</span><span class="add">+        if (_reservas.TryGetValue(ejemplarId, out var actual) &amp;&amp; actual.PedidoId == pedidoId)</span><span class="add">+            _reservas.TryRemove(new KeyValuePair&lt;int, (int, DateTimeOffset)&gt;(ejemplarId, actual));</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     public int? ApartadoPor(int ejemplarId, DateTimeOffset ahora) =&gt;</span><span class="ctx">         _reservas.TryGetValue(ejemplarId, out var r) &amp;&amp; r.Vence &gt; ahora ? r.PedidoId : null;</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var t0 = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+string Quien(int? p) =&gt; p is int id ? $&quot;#{id}&quot; : &quot;nadie&quot;;
+var reservas = new ReservasEnMemoria();
+reservas.IntentarReservar(5001, 910, t0.AddMinutes(15), t0);
+Ui.Info($&quot;#911 confirma lo que no es suyo: {reservas.Confirmar(5001, 911)}&quot;);
+Ui.Info($&quot;#910 confirma la venta:          {reservas.Confirmar(5001, 910)}&quot;);
+Ui.Info($&quot;un año después, ¿quién la tiene? {Quien(reservas.ApartadoPor(5001, t0.AddDays(365)))}&quot;);
+reservas.Liberar(5001, 911);
+Ui.Info($&quot;#911 intenta liberarla:          sigue de {Quien(reservas.ApartadoPor(5001, t0))}&quot;);
+reservas.Liberar(5001, 910);
+Ui.Info($&quot;#910 la libera:                  {Quien(reservas.ApartadoPor(5001, t0))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #911 confirma lo que no es suyo: False
+   #910 confirma la venta:          True
+   un año después, ¿quién la tiene? #910
+   #911 intenta liberarla:          sigue de #910
+   #910 la libera:                  nadie</pre></div><h3>Por qué así</h3><ul><li><code>DateTimeOffset.MaxValue</code>: «vence nunca». Una venta confirmada sale de la competencia para siempre.</li><li><code>TryRemove(KeyValuePair)</code>: quita solo si el valor sigue siendo el de <b>este</b> pedido. Nadie libera lo de otro.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/ReservasEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: confirmar y liberar una reserva&quot;</b></pre><p class='commit'>Commit de referencia: 38976d7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">El reloj de mentira</div><h2>RelojManual, un TimeProvider que se avanza a mano</h2></div></div>
+<p class="analogia">Para ver vencer una reserva no hay que esperar 15 minutos: un TimeProvider que avanza cuando se le pide.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Salida/RelojManual.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/RelojManual.cs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/RelojManual.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,14 @@</span><span class="add">+// Salida/RelojManual.cs · un reloj que solo avanza cuando se lo pide.</span><span class="add">+namespace Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Un reloj que solo avanza cuando se lo pide. Gracias a que todo usa TimeProvider inyectado, &quot;pasaron 16 minutos&quot;</span><span class="add">+/// se simula en un instante, en la escena y en las pruebas.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+// TimeProvider es la abstracción del reloj en .NET 8+: TimeProvider.System es el real; este, uno de mentira.</span><span class="add">+public sealed class RelojManual(DateTimeOffset inicio) : TimeProvider</span><span class="add">+{</span><span class="add">+    private DateTimeOffset _ahora = inicio;</span><span class="add">+    public override DateTimeOffset GetUtcNow() =&gt; _ahora;</span><span class="add">+    public void Avanzar(TimeSpan cuanto) =&gt; _ahora += cuanto;</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var reloj = new RelojManual(new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero));
+Ui.Info($&quot;ahora: {reloj.GetUtcNow():HH:mm}&quot;);
+reloj.Avanzar(TimeSpan.FromMinutes(16));
+Ui.Info($&quot;después de Avanzar(16 min): {reloj.GetUtcNow():HH:mm} (sin esperar ni un milisegundo)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ahora: 12:00
+   después de Avanzar(16 min): 12:16 (sin esperar ni un milisegundo)</pre></div><h3>Por qué así</h3><ul><li><code>TimeProvider</code> (.NET 8+) es la abstracción del reloj. <code>ServicioPedidos</code> ya lo recibía desde la parte 9; ahora se aprovecha.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Salida/RelojManual.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: RelojManual, un TimeProvider que se avanza a mano&quot;</b></pre><p class='commit'>Commit de referencia: 139ac2a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Apartar para un pedido</div><h2>ServicioEjemplares.Apartar</h2></div></div>
+<p class="analogia">El caso de uso une las dos garantías: nadie más lo tiene (la reserva) y el pedido lo acepta (la membrana). Pero si el pedido lo rechaza…</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Aplicacion/ServicioEjemplares.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioEjemplares.cs | 33 ++++++++++++++++++++++++++
+ 1 file changed, 33 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioEjemplares.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,33 @@</span><span class="add">+// Aplicacion/ServicioEjemplares.cs · el caso de uso: apartar un ejemplar para un pedido.</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Aplicacion;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Caso de uso &quot;apartar un ejemplar para un pedido&quot;. Orquesta dos garantías distintas:</span><span class="add">+///   - que NADIE MÁS lo tenga: el registro de reservas, atómico (la base, en producción);</span><span class="add">+///   - que el PEDIDO lo acepte: la membrana del Pedido (estado, moneda, que no esté repetido).</span><span class="add">+/// Si el pedido lo rechaza después de reservar, la reserva se libera (compensación): nunca queda un ejemplar huérfano.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class ServicioEjemplares(IRegistroReservas reservas, TimeProvider reloj)</span><span class="add">+{</span><span class="add">+    public static readonly TimeSpan DuracionReserva = TimeSpan.FromMinutes(15);</span><span class="add">+</span><span class="add">+    public Resultado&lt;Ejemplar&gt; Apartar(Pedido pedido, Variante variante, IEnumerable&lt;Ejemplar&gt; ejemplares)</span><span class="add">+    {</span><span class="add">+        var ahora = reloj.GetUtcNow();</span><span class="add">+        // Se prueba ejemplar por ejemplar: el primero que se logra reservar es el que se lleva el pedido.</span><span class="add">+        foreach (var ejemplar in ejemplares.Where(e =&gt; e.VarianteId == variante.VarianteId))</span><span class="add">+        {</span><span class="add">+            if (!reservas.IntentarReservar(ejemplar.EjemplarId, pedido.PedidoId, ahora + DuracionReserva, ahora))</span><span class="add">+                continue;</span><span class="add">+</span><span class="add">+            var r = pedido.AgregarEjemplar(variante, ejemplar);</span><span class="add">+            if (r.Exito) return Resultado&lt;Ejemplar&gt;.Ok(ejemplar);</span><span class="add">+</span><span class="add">+            return Resultado&lt;Ejemplar&gt;.Falla(r.Error!);</span><span class="add">+        }</span><span class="add">+        return Resultado&lt;Ejemplar&gt;.Falla($&quot;«{variante.Descripcion}» está agotada: todos sus ejemplares están apartados o vendidos.&quot;);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var acuarela = new Variante(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);
+var reservas = new ReservasEnMemoria();
+var servicio = new ServicioEjemplares(reservas, new RelojManual(new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero)));
+var unica = Ejemplar.Unico(5001, acuarela.VarianteId);
+var enPesos = servicio.Apartar(new Pedido(910, 2, 4, 4, DateTime.Now, moneda: &quot;CLP&quot;), acuarela, [unica]);
+Ui.Mal($&quot;pedido #910 en CLP: {enPesos.Error}&quot;);
+var enDolares = servicio.Apartar(new Pedido(911, 8, 4, 4, DateTime.Now), acuarela, [unica]);
+Ui.Info($&quot;pedido #911 en USD: {(enDolares.Exito ? $&quot;apartada la {enDolares.Valor!.Numeracion}&quot; : enDolares.Error)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ pedido #910 en CLP: «Acuarela Puerto de Valparaíso (edición: original)» está en USD y el pedido en CLP: no se mezclan monedas sin un tipo de cambio.
+   pedido #911 en USD: «Acuarela Puerto de Valparaíso (edición: original)» está agotada: todos sus ejemplares están apartados o vendidos.</pre></div><h3>Por qué así</h3><ul><li>Dos garantías distintas en dos lugares distintos: la <b>reserva</b> (concurrencia) y la <b>membrana</b> (reglas del pedido).</li><li><b>El agujero</b>: el pedido en CLP rechaza la acuarela (moneda) pero la reserva <b>quedó tomada</b>. El pedido en USD encuentra la obra «agotada».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Aplicacion/ServicioEjemplares.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ServicioEjemplares.Apartar&quot;</b></pre><p class='commit'>Commit de referencia: a1f4af4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">La compensación</div><h2>si el pedido rechaza el ejemplar, la reserva se libera</h2></div></div>
+<p class="analogia">Si el pedido rechaza el ejemplar después de reservarlo, la reserva se libera: nunca queda un ejemplar huérfano.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Aplicacion/ServicioEjemplares.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioEjemplares.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioEjemplares.cs</span><span class="hunk">@@ -26,6 +26,7 @@ public sealed class ServicioEjemplares(IRegistroReservas reservas, TimeProvider</span><span class="ctx">             var r = pedido.AgregarEjemplar(variante, ejemplar);</span><span class="ctx">             if (r.Exito) return Resultado&lt;Ejemplar&gt;.Ok(ejemplar);</span><span class="ctx"> </span><span class="add">+            reservas.Liberar(ejemplar.EjemplarId, pedido.PedidoId); // compensación</span><span class="ctx">             return Resultado&lt;Ejemplar&gt;.Falla(r.Error!);</span><span class="ctx">         }</span><span class="ctx">         return Resultado&lt;Ejemplar&gt;.Falla($&quot;«{variante.Descripcion}» está agotada: todos sus ejemplares están apartados o vendidos.&quot;);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var acuarela = new Variante(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);
+var reservas = new ReservasEnMemoria();
+var servicio = new ServicioEjemplares(reservas, new RelojManual(new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero)));
+var unica = Ejemplar.Unico(5001, acuarela.VarianteId);
+var enPesos = servicio.Apartar(new Pedido(910, 2, 4, 4, DateTime.Now, moneda: &quot;CLP&quot;), acuarela, [unica]);
+Ui.Mal($&quot;pedido #910 en CLP: {enPesos.Error}&quot;);
+var enDolares = servicio.Apartar(new Pedido(911, 8, 4, 4, DateTime.Now), acuarela, [unica]);
+Ui.Info($&quot;pedido #911 en USD: {(enDolares.Exito ? $&quot;apartada la {enDolares.Valor!.Numeracion}&quot; : enDolares.Error)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ pedido #910 en CLP: «Acuarela Puerto de Valparaíso (edición: original)» está en USD y el pedido en CLP: no se mezclan monedas sin un tipo de cambio.
+   pedido #911 en USD: apartada la pieza única</pre></div><h3>Por qué así</h3><ul><li>Una <b>compensación</b>: deshacer el paso anterior cuando el siguiente falla. Es el mismo patrón que una saga, en pequeño.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioEjemplares.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: si el pedido rechaza el ejemplar, la reserva se libera&quot;</b></pre><p class='commit'>Commit de referencia: 9d5a348. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">La venta confirmada</div><h2>ServicioEjemplares.ConfirmarVenta</h2></div></div>
+<p class="analogia">Al enviarse el pedido, cada ejemplar apartado se vuelve venta y deja de vencer.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Aplicacion/ServicioEjemplares.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioEjemplares.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioEjemplares.cs</span><span class="hunk">@@ -31,4 +31,9 @@ public sealed class ServicioEjemplares(IRegistroReservas reservas, TimeProvider</span><span class="ctx">         }</span><span class="ctx">         return Resultado&lt;Ejemplar&gt;.Falla($&quot;«{variante.Descripcion}» está agotada: todos sus ejemplares están apartados o vendidos.&quot;);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Al enviarse el pedido, el apartado se vuelve venta: deja de vencer.&lt;/summary&gt;</span><span class="add">+    // EjemplarId!.Value: el Where de antes garantiza que no es null.</span><span class="add">+    public bool ConfirmarVenta(Pedido pedido) =&gt;</span><span class="add">+        pedido.Lineas.Where(l =&gt; l.EjemplarId is not null).All(l =&gt; reservas.Confirmar(l.EjemplarId!.Value, pedido.PedidoId));</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var acuarela = new Variante(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);
+var reloj = new RelojManual(new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero));
+var servicio = new ServicioEjemplares(new ReservasEnMemoria(), reloj);
+var unica = Ejemplar.Unico(5001, acuarela.VarianteId);
+var comprador = new Pedido(910, 8, 4, 4, DateTime.Now);
+servicio.Apartar(comprador, acuarela, [unica]);
+Ui.Ok($&quot;#910 confirma la venta: {servicio.ConfirmarVenta(comprador)}&quot;);
+reloj.Avanzar(TimeSpan.FromDays(365));
+var otro = servicio.Apartar(new Pedido(911, 8, 4, 4, DateTime.Now), acuarela, [unica]);
+Ui.Info($&quot;un año después, #911: {(otro.Exito ? &quot;la apartó&quot; : otro.Error)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ #910 confirma la venta: True
+   un año después, #911: «Acuarela Puerto de Valparaíso (edición: original)» está agotada: todos sus ejemplares están apartados o vendidos.</pre></div><h3>Por qué así</h3><ul><li><code>All</code> sobre las líneas con ejemplar: confirma cada una y devuelve <code>true</code> solo si todas se confirmaron.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioEjemplares.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ServicioEjemplares.ConfirmarVenta&quot;</b></pre><p class='commit'>Commit de referencia: 280847c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Conectar el sitio</div><h2>Program registra el registro de reservas y ServicioEjemplares</h2></div></div>
+<p class="analogia">La raíz de composición registra un único registro de reservas para todos, y el caso de uso.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -69,6 +69,10 @@ servicios.AddSingleton&lt;ILectorOrganigrama, OrganigramaEnMemoria&gt;();</span><span class="ctx"> // Escena 14 · variantes (futura tabla Variantes, en memoria). Una línea: lo demás las recibe por constructor.</span><span class="ctx"> servicios.AddSingleton&lt;ILectorVariantes, VariantesEnMemoria&gt;();</span><span class="ctx"> </span><span class="add">+// Escena 18 · ejemplares. La reserva es atómica: entre muchos compradores a la vez, gana uno.</span><span class="add">+servicios.AddSingleton&lt;IRegistroReservas, ReservasEnMemoria&gt;(); // Singleton: UN registro para todos, o no hay competencia que ganar</span><span class="add">+servicios.AddScoped&lt;ServicioEjemplares&gt;();</span><span class="add">+</span><span class="ctx"> // Escena 17 · vendedores. Musa es el #1; todo lo que existe le pertenece.</span><span class="ctx"> servicios.AddSingleton&lt;ILectorVendedores, VendedoresEnMemoria&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+17
+
+<b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    68, Omitido:     0, Total:    68, Duración: 213 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Si el registro fuera <code>Scoped</code> o <code>Transient</code>, cada comprador tendría el suyo y <b>todos</b> ganarían: el lifetime es parte de la corrección (escena 5).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Program registra el registro de reservas y ServicioEjemplares&quot;</b></pre><p class='commit'>Commit de referencia: 7932de2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Lo nuevo, fijado (1)</div><h2>la membrana del pedido con ejemplares</h2></div></div>
+<p class="analogia">Las pruebas de la membrana: lo de siempre es fungible, lo único no se cuenta, un ejemplar no se repite.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/EjemplarTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/EjemplarTests.cs | 58 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 58 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/EjemplarTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,58 @@</span><span class="add">+// tests/Musa.Demo.Tests/EjemplarTests.cs · una obra única nunca está en dos pedidos activos.</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Funciones de aptitud de la escena 18. La invariante más delicada del arte:</span><span class="add">+/// una obra única nunca está en dos pedidos activos, ni siquiera con muchos compradores a la vez.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class EjemplarTests</span><span class="add">+{</span><span class="add">+    // Ejemplos (no son datos de Musa): una acuarela original única y una foto en edición de 5.</span><span class="add">+    private static readonly Variante Acuarela = new(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,</span><span class="add">+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);</span><span class="add">+    private static readonly Variante Foto = new(1005, 15, &quot;FOTO-001-ED5&quot;, &quot;Fotografía Salar de Uyuni&quot;,</span><span class="add">+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;numerada de 5, firmada&quot; }, 599.99m, 5, PorEjemplar: true);</span><span class="add">+    private static readonly IReadOnlyList&lt;Ejemplar&gt; EdicionDe5 = Ejemplar.Edicion(5101, 1005, 5);</span><span class="add">+</span><span class="add">+    private static Pedido NuevoPedido(int id, string moneda = Dinero.MonedaBase) =&gt;</span><span class="add">+        new(id, 8, 4, 4, new DateTime(2026, 12, 19), moneda: moneda);</span><span class="add">+</span><span class="add">+    [Fact] // Caso más simple: lo de siempre es fungible</span><span class="add">+    public async Task Las_variantes_de_siempre_no_se_venden_por_ejemplar() =&gt;</span><span class="add">+        Assert.All(await new VariantesEnMemoria(new CatalogoEnMemoria(TimeSpan.Zero)).VariantesAsync(), v =&gt; Assert.False(v.PorEjemplar));</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Una_variante_por_ejemplar_no_se_vende_como_contador()</span><span class="add">+    {</span><span class="add">+        var r = NuevoPedido(1).AgregarLinea(Acuarela, 1);</span><span class="add">+</span><span class="add">+        Assert.False(r.Exito);</span><span class="add">+        Assert.Contains(&quot;se vende por ejemplar&quot;, r.Error);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void El_mismo_ejemplar_no_entra_dos_veces_y_no_se_mezcla_con_otra_variante()</span><span class="add">+    {</span><span class="add">+        var pedido = NuevoPedido(2);</span><span class="add">+</span><span class="add">+        Assert.True(pedido.AgregarEjemplar(Foto, EdicionDe5[2]).Exito);</span><span class="add">+        Assert.False(pedido.AgregarEjemplar(Foto, EdicionDe5[2]).Exito);</span><span class="add">+        Assert.False(pedido.AgregarEjemplar(Acuarela, EdicionDe5[0]).Exito);</span><span class="add">+        Assert.Equal(&quot;Fotografía Salar de Uyuni (edición: numerada de 5, firmada) · 3/5&quot;, Assert.Single(pedido.Lineas).Descripcion);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Dos_ejemplares_de_la_misma_edicion_son_dos_lineas_de_cantidad_1()</span><span class="add">+    {</span><span class="add">+        var pedido = NuevoPedido(3);</span><span class="add">+        pedido.AgregarEjemplar(Foto, EdicionDe5[0]);</span><span class="add">+        pedido.AgregarEjemplar(Foto, EdicionDe5[1]);</span><span class="add">+</span><span class="add">+        Assert.Equal(2, pedido.Lineas.Count);</span><span class="add">+        Assert.All(pedido.Lineas, l =&gt; Assert.Equal(1, l.Cantidad));</span><span class="add">+        Assert.Equal([5101, 5102], pedido.Lineas.Select(l =&gt; l.EjemplarId!.Value));</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    72, Omitido:     0, Total:    72, Duración: 258 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>El_mismo_ejemplar_no_entra_dos_veces…</code> habría atrapado el agujero del paso 5.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/EjemplarTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: la membrana del pedido con ejemplares&quot;</b></pre><p class='commit'>Commit de referencia: 5d3baa5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La carrera, fijada</div><h2>las carreras de 2, 50 y 200 compradores</h2></div></div>
+<p class="analogia">Dos, cincuenta y doscientos compradores a la vez por la obra única: gana exactamente uno. Una edición de 5: cinco ganadores distintos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/EjemplarTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/EjemplarTests.cs | 35 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 35 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/EjemplarTests.cs</span><span class="hunk">@@ -1,6 +1,8 @@</span><span class="ctx"> // tests/Musa.Demo.Tests/EjemplarTests.cs · una obra única nunca está en dos pedidos activos.</span><span class="add">+using Musa.Demo.Aplicacion;</span><span class="ctx"> using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Salida;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Tests;</span><span class="ctx"> </span><span class="hunk">@@ -10,11 +12,14 @@ namespace Musa.Demo.Tests;</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public class EjemplarTests</span><span class="ctx"> {</span><span class="add">+    private static readonly DateTimeOffset Inicio = new(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);</span><span class="add">+</span><span class="ctx">     // Ejemplos (no son datos de Musa): una acuarela original única y una foto en edición de 5.</span><span class="ctx">     private static readonly Variante Acuarela = new(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,</span><span class="ctx">         new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);</span><span class="ctx">     private static readonly Variante Foto = new(1005, 15, &quot;FOTO-001-ED5&quot;, &quot;Fotografía Salar de Uyuni&quot;,</span><span class="ctx">         new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;numerada de 5, firmada&quot; }, 599.99m, 5, PorEjemplar: true);</span><span class="add">+    private static readonly Ejemplar Unica = Ejemplar.Unico(5001, 1006);</span><span class="ctx">     private static readonly IReadOnlyList&lt;Ejemplar&gt; EdicionDe5 = Ejemplar.Edicion(5101, 1005, 5);</span><span class="ctx"> </span><span class="ctx">     private static Pedido NuevoPedido(int id, string moneda = Dinero.MonedaBase) =&gt;</span><span class="hunk">@@ -55,4 +60,34 @@ public class EjemplarTests</span><span class="ctx">         Assert.All(pedido.Lineas, l =&gt; Assert.Equal(1, l.Cantidad));</span><span class="ctx">         Assert.Equal([5101, 5102], pedido.Lineas.Select(l =&gt; l.EjemplarId!.Value));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Theory] // La carrera: muchos compradores a la vez por la obra única. Gana exactamente uno.</span><span class="add">+    [InlineData(2)]</span><span class="add">+    [InlineData(50)]</span><span class="add">+    [InlineData(200)]</span><span class="add">+    public async Task Una_obra_unica_la_aparta_un_solo_comprador(int compradores)</span><span class="add">+    {</span><span class="add">+        var servicio = new ServicioEjemplares(new ReservasEnMemoria(), new RelojManual(Inicio));</span><span class="add">+        var pedidos = Enumerable.Range(1, compradores).Select(i =&gt; NuevoPedido(i)).ToList();</span><span class="add">+</span><span class="add">+        // Task.Run: cada comprador en un hilo del pool, todos a la vez. Task.WhenAll espera a que terminen.</span><span class="add">+        var resultados = await Task.WhenAll(pedidos.Select(p =&gt; Task.Run(() =&gt; servicio.Apartar(p, Acuarela, [Unica]))));</span><span class="add">+</span><span class="add">+        Assert.Equal(1, resultados.Count(r =&gt; r.Exito));</span><span class="add">+        Assert.Equal(1, pedidos.Count(p =&gt; p.Lineas.Count == 1));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Una edición de 5 con 50 compradores: 5 ganadores, cada uno con un ejemplar distinto</span><span class="add">+    public async Task Una_edicion_de_5_tiene_exactamente_5_ganadores_distintos()</span><span class="add">+    {</span><span class="add">+        var servicio = new ServicioEjemplares(new ReservasEnMemoria(), new RelojManual(Inicio));</span><span class="add">+        var pedidos = Enumerable.Range(1, 50).Select(i =&gt; NuevoPedido(i)).ToList();</span><span class="add">+</span><span class="add">+        var resultados = await Task.WhenAll(pedidos.Select(p =&gt; Task.Run(() =&gt; servicio.Apartar(p, Foto, EdicionDe5))));</span><span class="add">+</span><span class="add">+        var ganadores = resultados.Where(r =&gt; r.Exito).Select(r =&gt; r.Valor!.EjemplarId).ToList();</span><span class="add">+        Assert.Equal(5, ganadores.Count);</span><span class="add">+        Assert.Equal(5, ganadores.Distinct().Count());</span><span class="add">+        Assert.All(resultados.Where(r =&gt; !r.Exito), r =&gt; Assert.Contains(&quot;agotada&quot;, r.Error));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    76, Omitido:     0, Total:    76, Duración: 239 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Una prueba de <b>concurrencia</b>: <code>Task.Run</code> lanza cada comprador en un hilo y <code>Task.WhenAll</code> los espera a todos.</li><li>Es la función de aptitud «una obra única nunca está en dos pedidos activos», que el ARCHITECTURE.md tenía en ✗ desde la parte 21.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/EjemplarTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: las carreras de 2, 50 y 200 compradores&quot;</b></pre><p class='commit'>Commit de referencia: a7bb91a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">El tiempo, fijado</div><h2>vencimiento, venta confirmada y compensación</h2></div></div>
+<p class="analogia">La reserva vence, la venta no, y la compensación libera.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/EjemplarTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/EjemplarTests.cs | 41 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 41 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/EjemplarTests.cs</span><span class="hunk">@@ -90,4 +90,45 @@ public class EjemplarTests</span><span class="ctx">         Assert.Equal(5, ganadores.Distinct().Count());</span><span class="ctx">         Assert.All(resultados.Where(r =&gt; !r.Exito), r =&gt; Assert.Contains(&quot;agotada&quot;, r.Error));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Carrito abandonado: la reserva vence a los 15 minutos y otro la puede apartar</span><span class="add">+    public void Una_reserva_vencida_se_puede_volver_a_apartar()</span><span class="add">+    {</span><span class="add">+        var reloj = new RelojManual(Inicio);</span><span class="add">+        var servicio = new ServicioEjemplares(new ReservasEnMemoria(), reloj);</span><span class="add">+</span><span class="add">+        Assert.True(servicio.Apartar(NuevoPedido(1), Acuarela, [Unica]).Exito);</span><span class="add">+        reloj.Avanzar(TimeSpan.FromMinutes(14));</span><span class="add">+        Assert.False(servicio.Apartar(NuevoPedido(2), Acuarela, [Unica]).Exito);</span><span class="add">+        reloj.Avanzar(TimeSpan.FromMinutes(2));</span><span class="add">+        Assert.True(servicio.Apartar(NuevoPedido(3), Acuarela, [Unica]).Exito);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Vendida no vence: confirmar la venta la saca de la competencia para siempre</span><span class="add">+    public void Una_venta_confirmada_no_vence()</span><span class="add">+    {</span><span class="add">+        var reloj = new RelojManual(Inicio);</span><span class="add">+        var servicio = new ServicioEjemplares(new ReservasEnMemoria(), reloj);</span><span class="add">+        var comprador = NuevoPedido(1);</span><span class="add">+</span><span class="add">+        servicio.Apartar(comprador, Acuarela, [Unica]);</span><span class="add">+        Assert.True(servicio.ConfirmarVenta(comprador));</span><span class="add">+        reloj.Avanzar(TimeSpan.FromDays(365));</span><span class="add">+</span><span class="add">+        Assert.False(servicio.Apartar(NuevoPedido(2), Acuarela, [Unica]).Exito);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Compensación: si el pedido rechaza el ejemplar, la reserva se libera</span><span class="add">+    public void Si_el_pedido_lo_rechaza_la_reserva_se_libera()</span><span class="add">+    {</span><span class="add">+        var reservas = new ReservasEnMemoria();</span><span class="add">+        var servicio = new ServicioEjemplares(reservas, new RelojManual(Inicio));</span><span class="add">+</span><span class="add">+        var enPesos = servicio.Apartar(NuevoPedido(1, &quot;CLP&quot;), Acuarela, [Unica]);</span><span class="add">+</span><span class="add">+        Assert.False(enPesos.Exito);</span><span class="add">+        Assert.Contains(&quot;no se mezclan monedas&quot;, enPesos.Error);</span><span class="add">+        Assert.Null(reservas.ApartadoPor(Unica.EjemplarId, Inicio));</span><span class="add">+        Assert.True(servicio.Apartar(NuevoPedido(2), Acuarela, [Unica]).Exito);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    79, Omitido:     0, Total:    79, Duración: 210 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con <code>RelojManual</code>, «un año después» es una línea de prueba. Sin un reloj inyectado, esta prueba tardaría 15 minutos (o un año).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/EjemplarTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: vencimiento, venta confirmada y compensación&quot;</b></pre><p class='commit'>Commit de referencia: a7fc859. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La escena 18 nace</div><h2>E18_Ejemplar nace con la auditoría, los ejemplares y la membrana</h2></div></div>
+<p class="analogia">La escena empieza por la auditoría: hoy todo se cuenta con un número. Y muestra la membrana con ejemplares.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E18_Ejemplar.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E18_Ejemplar.cs | 45 +++++++++++++++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E18_Ejemplar.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,45 @@</span><span class="add">+// Escenas/E18_Ejemplar.cs · escena 18: una obra única nunca se vende dos veces.</span><span class="add">+using Musa.Demo.Dominio;             // Ejemplar, Pedido, Variante</span><span class="add">+using Musa.Demo.Mensajeria;          // Inventario</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E18_Ejemplar(Inventario inventario) : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 18;</span><span class="add">+    public string Titulo =&gt; &quot;Ejemplar y reserva: una obra única nunca se vende dos veces&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Un contador dice cuántas quedan; un ejemplar dice cuál. Y apartarlo tiene que ser atómico: entre muchos a la vez, gana uno.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Un receptor y una sola molécula: muchas hormonas compiten, pero el sitio de unión admite una. Las demás siguen de largo.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Dos personas compran la misma obra única en el mismo segundo. ¿Cómo evitas venderla dos veces?&quot;,</span><span class="add">+        &quot;No con un if que lee y luego escribe: entre la lectura y la escritura entra el otro. La reserva es una operación atómica &quot;</span><span class="add">+        + &quot;(compare-and-set en memoria; en SQL, UPDATE condicional con @@ROWCOUNT = 1 o un índice UNIQUE). Vence si el carrito se &quot;</span><span class="add">+        + &quot;abandona, se confirma al vender y, si el pedido la rechaza, se libera. Y lo pruebo con cientos de compradores concurrentes.&quot;);</span><span class="add">+</span><span class="add">+    // Ejemplos (no son datos de Musa): una acuarela original única y una foto en edición de 5, firmada.</span><span class="add">+    private static readonly Variante Acuarela = new(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,</span><span class="add">+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);</span><span class="add">+    private static readonly Variante Foto = new(1005, 15, &quot;FOTO-001-ED5&quot;, &quot;Fotografía Salar de Uyuni&quot;,</span><span class="add">+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;numerada de 5, firmada&quot; }, 599.99m, 5, PorEjemplar: true);</span><span class="add">+</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Auditoría · hoy todo se cuenta con un número&quot;);</span><span class="add">+        Ui.Info($&quot;Inventario: la acuarela (variante 2) tiene stock {await inventario.StockDeAsync(2, ct)}. ¿Cuál de las {await inventario.StockDeAsync(2, ct)} se lleva el cliente? El número no lo sabe.&quot;);</span><span class="add">+        Ui.Nota(&quot;Para un bloc de acuarela da igual cuál. Para una foto firmada 3/5 o un original, NO: cada unidad es una obra distinta.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Ejemplares (EJEMPLO, no datos de Musa)&quot;);</span><span class="add">+        var edicion = Ejemplar.Edicion(5101, Foto.VarianteId, 5);</span><span class="add">+        var unica = Ejemplar.Unico(5001, Acuarela.VarianteId);</span><span class="add">+        Ui.Info($&quot;{Foto.Descripcion}: {string.Join(&quot;, &quot;, edicion.Select(e =&gt; e.Numeracion))}&quot;);</span><span class="add">+        Ui.Info($&quot;{Acuarela.Descripcion}: {unica.Numeracion}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La membrana del Pedido&quot;);</span><span class="add">+        var p = new Pedido(909, 8, 4, 4, DateTime.Now);</span><span class="add">+        Ui.Mal($&quot;AgregarLinea(foto, 1)        → {p.AgregarLinea(Foto, 1).Error}&quot;);</span><span class="add">+        p.AgregarEjemplar(Foto, edicion[2]);</span><span class="add">+        Ui.Ok($&quot;AgregarEjemplar(foto, 3/5)   → {p.Lineas[0].Descripcion}&quot;);</span><span class="add">+        Ui.Mal($&quot;AgregarEjemplar(foto, 3/5)   → {p.AgregarEjemplar(Foto, edicion[2]).Error}&quot;);</span><span class="add">+        Ui.Nota(&quot;El pedido sabe que no tiene la 3/5 dos veces. Que NADIE MÁS la tenga no lo puede saber él: eso es la reserva.&quot;);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 18</b>
+══ 18. Ejemplar y reserva: una obra única nunca se vende dos veces ═══
+  Idea:     Un contador dice cuántas quedan; un ejemplar dice cuál. Y apartarlo tiene que ser atómico: entre muchos a la vez, gana uno.
+  Analogía: Un receptor y una sola molécula: muchas hormonas compiten, pero el sitio de unión admite una. Las demás siguen de largo.
+
+▸ Auditoría · hoy todo se cuenta con un número
+   Inventario: la acuarela (variante 2) tiene stock 18. ¿Cuál de las 18 se lleva el cliente? El número no lo sabe.
+   💡 Para un bloc de acuarela da igual cuál. Para una foto firmada 3/5 o un original, NO: cada unidad es una obra distinta.
+
+▸ Ejemplares (EJEMPLO, no datos de Musa)
+   Fotografía Salar de Uyuni (edición: numerada de 5, firmada): 1/5, 2/5, 3/5, 4/5, 5/5
+   Acuarela Puerto de Valparaíso (edición: original): pieza única
+
+▸ La membrana del Pedido
+   ✗ AgregarLinea(foto, 1)        → «Fotografía Salar de Uyuni (edición: numerada de 5, firmada)» se vende por ejemplar: cada unidad es una obra distinta (AgregarEjemplar).
+   ✓ AgregarEjemplar(foto, 3/5)   → Fotografía Salar de Uyuni (edición: numerada de 5, firmada) · 3/5
+   ✗ AgregarEjemplar(foto, 3/5)   → El ejemplar 3/5 ya está en este pedido.
+   💡 El pedido sabe que no tiene la 3/5 dos veces. Que NADIE MÁS la tenga no lo puede saber él: eso es la reserva.
+
+  🎤 Entrevista: Dos personas compran la misma obra única en el mismo segundo. ¿Cómo evitas venderla dos veces?
+     Responde:  No con un if que lee y luego escribe: entre la lectura y la escritura entra el otro. La reserva es una operación atómica (compare-and-set en memoria; en SQL, UPDATE condicional con @@ROWCOUNT = 1 o un índice UNIQUE). Vence si el carrito se abandona, se confirma al vender y, si el pedido la rechaza, se libera. Y lo pruebo con cientos de compradores concurrentes.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+18</pre></div><h3>Por qué así</h3><ul><li>La acuarela y la foto son EJEMPLOS, y la escena lo dice: Musa no tiene ediciones numeradas.</li><li><code>--todas</code> cuenta 18.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E18_Ejemplar.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E18_Ejemplar nace con la auditoría, los ejemplares y la membrana&quot;</b></pre><p class='commit'>Commit de referencia: fb2254f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La carrera en pantalla</div><h2>la escena corre la carrera y muestra el carrito abandonado</h2></div></div>
+<p class="analogia">200 compradores a la vez: la reserva ingenua (lee, luego escribe) vende la obra varias veces; la atómica, una. Y el carrito abandonado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E18_Ejemplar.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E18_Ejemplar.cs | 51 ++++++++++++++++++++++++++++++++++-
+ 1 file changed, 50 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E18_Ejemplar.cs</span><span class="hunk">@@ -1,10 +1,14 @@</span><span class="ctx"> // Escenas/E18_Ejemplar.cs · escena 18: una obra única nunca se vende dos veces.</span><span class="add">+using System.Collections.Concurrent; // ConcurrentDictionary (en el anti-ejemplo)</span><span class="add">+using Musa.Demo.Aplicacion;          // ServicioEjemplares</span><span class="add">+using Musa.Demo.Datos;               // IRegistroReservas, ReservasEnMemoria</span><span class="ctx"> using Musa.Demo.Dominio;             // Ejemplar, Pedido, Variante</span><span class="ctx"> using Musa.Demo.Mensajeria;          // Inventario</span><span class="add">+using Musa.Demo.Salida;              // RelojManual</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E18_Ejemplar(Inventario inventario) : IEscena</span><span class="add">+public sealed class E18_Ejemplar(ServicioEjemplares servicio, Inventario inventario) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 18;</span><span class="ctx">     public string Titulo =&gt; &quot;Ejemplar y reserva: una obra única nunca se vende dos veces&quot;;</span><span class="hunk">@@ -41,5 +45,50 @@ public sealed class E18_Ejemplar(Inventario inventario) : IEscena</span><span class="ctx">         Ui.Ok($&quot;AgregarEjemplar(foto, 3/5)   → {p.Lineas[0].Descripcion}&quot;);</span><span class="ctx">         Ui.Mal($&quot;AgregarEjemplar(foto, 3/5)   → {p.AgregarEjemplar(Foto, edicion[2]).Error}&quot;);</span><span class="ctx">         Ui.Nota(&quot;El pedido sabe que no tiene la 3/5 dos veces. Que NADIE MÁS la tenga no lo puede saber él: eso es la reserva.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La carrera: 200 compradores en el mismo instante por la acuarela única&quot;);</span><span class="add">+        var ingenua = await Carrera(new ServicioEjemplares(new ReservasIngenuas(), TimeProvider.System), Acuarela, [unica]);</span><span class="add">+        Ui.Mal($&quot;Reserva ingenua (lee, luego escribe):  {ingenua} ganadores{(ingenua == 1 ? &quot; (esta vez tuvo suerte; vuelve a correrla)&quot; : &quot;: la misma obra vendida varias veces&quot;)}&quot;);</span><span class="add">+        Ui.Ok($&quot;Reserva atómica (compare-and-set):     {await Carrera(servicio, Acuarela, [unica])} ganador&quot;);</span><span class="add">+        Ui.Ok($&quot;Edición de 5, 200 compradores:          {await Carrera(new ServicioEjemplares(new ReservasEnMemoria(), TimeProvider.System), Foto, edicion)} ganadores, cada uno con un ejemplar distinto&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;El carrito abandonado: la reserva vence a los 15 minutos&quot;);</span><span class="add">+        var reloj = new RelojManual(DateTimeOffset.UtcNow);</span><span class="add">+        var conReloj = new ServicioEjemplares(new ReservasEnMemoria(), reloj);</span><span class="add">+        var ana = new Pedido(910, 8, 4, 4, DateTime.Now);</span><span class="add">+        var beto = new Pedido(911, 2, 4, 4, DateTime.Now);</span><span class="add">+        Ui.Ok($&quot;12:00  pedido #910 aparta la acuarela        → {(conReloj.Apartar(ana, Acuarela, [unica]).Exito ? &quot;apartada&quot; : &quot;no&quot;)}&quot;);</span><span class="add">+        reloj.Avanzar(TimeSpan.FromMinutes(14));</span><span class="add">+        Ui.Mal($&quot;12:14  pedido #911 la intenta                → {conReloj.Apartar(beto, Acuarela, [unica]).Error}&quot;);</span><span class="add">+        reloj.Avanzar(TimeSpan.FromMinutes(2));</span><span class="add">+        Ui.Ok($&quot;12:16  pedido #911 la intenta de nuevo       → {(conReloj.Apartar(beto, Acuarela, [unica]).Exito ? &quot;apartada: la de #910 venció&quot; : &quot;no&quot;)}&quot;);</span><span class="add">+        Ui.Ok($&quot;       #911 confirma la venta               → {(conReloj.ConfirmarVenta(beto) ? &quot;vendida: ya no vence&quot; : &quot;no&quot;)}&quot;);</span><span class="add">+        Ui.Nota(&quot;El tiempo se simula con un TimeProvider inyectado: «pasaron 16 minutos» tarda un instante, en la escena y en las pruebas.&quot;);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // 200 compradores, cada uno en su hilo, piden la misma variante a la vez. Devuelve cuántos ganaron.</span><span class="add">+    private static async Task&lt;int&gt; Carrera(ServicioEjemplares servicio, Variante variante, IReadOnlyList&lt;Ejemplar&gt; ejemplares)</span><span class="add">+    {</span><span class="add">+        var compradores = Enumerable.Range(1, 200).Select(i =&gt; new Pedido(10_000 + i, 8, 4, 4, DateTime.Now));</span><span class="add">+        var resultados = await Task.WhenAll(compradores.Select(p =&gt; Task.Run(() =&gt; servicio.Apartar(p, variante, ejemplares))));</span><span class="add">+        return resultados.Count(r =&gt; r.Exito);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;✗ Anti-ejemplo: revisar y LUEGO escribir. Entre las dos cosas entra otro comprador. Nunca se registra en DI.&lt;/summary&gt;</span><span class="add">+    private sealed class ReservasIngenuas : IRegistroReservas</span><span class="add">+    {</span><span class="add">+        private readonly ConcurrentDictionary&lt;int, int&gt; _apartados = new();</span><span class="add">+</span><span class="add">+        public bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora)</span><span class="add">+        {</span><span class="add">+            if (_apartados.ContainsKey(ejemplarId)) return false; // &quot;está libre&quot;, leído...</span><span class="add">+            Thread.Sleep(1);                                       // ...el tiempo que tarda un viaje a la base...</span><span class="add">+            _apartados[ejemplarId] = pedidoId;                     // ...y escrito, aunque otro ya lo hizo</span><span class="add">+            return true;</span><span class="add">+        }</span><span class="add">+</span><span class="add">+        public bool Confirmar(int ejemplarId, int pedidoId) =&gt; true;</span><span class="add">+        public void Liberar(int ejemplarId, int pedidoId) =&gt; _apartados.TryRemove(ejemplarId, out _);</span><span class="add">+        public int? ApartadoPor(int ejemplarId, DateTimeOffset ahora) =&gt; _apartados.TryGetValue(ejemplarId, out var p) ? p : null;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 18</b>
+══ 18. Ejemplar y reserva: una obra única nunca se vende dos veces ═══
+  Idea:     Un contador dice cuántas quedan; un ejemplar dice cuál. Y apartarlo tiene que ser atómico: entre muchos a la vez, gana uno.
+  Analogía: Un receptor y una sola molécula: muchas hormonas compiten, pero el sitio de unión admite una. Las demás siguen de largo.
+
+▸ Auditoría · hoy todo se cuenta con un número
+   Inventario: la acuarela (variante 2) tiene stock 18. ¿Cuál de las 18 se lleva el cliente? El número no lo sabe.
+   💡 Para un bloc de acuarela da igual cuál. Para una foto firmada 3/5 o un original, NO: cada unidad es una obra distinta.
+
+▸ Ejemplares (EJEMPLO, no datos de Musa)
+   Fotografía Salar de Uyuni (edición: numerada de 5, firmada): 1/5, 2/5, 3/5, 4/5, 5/5
+   Acuarela Puerto de Valparaíso (edición: original): pieza única
+
+▸ La membrana del Pedido
+   ✗ AgregarLinea(foto, 1)        → «Fotografía Salar de Uyuni (edición: numerada de 5, firmada)» se vende por ejemplar: cada unidad es una obra distinta (AgregarEjemplar).
+   ✓ AgregarEjemplar(foto, 3/5)   → Fotografía Salar de Uyuni (edición: numerada de 5, firmada) · 3/5
+   ✗ AgregarEjemplar(foto, 3/5)   → El ejemplar 3/5 ya está en este pedido.
+   💡 El pedido sabe que no tiene la 3/5 dos veces. Que NADIE MÁS la tenga no lo puede saber él: eso es la reserva.
+
+▸ La carrera: 200 compradores en el mismo instante por la acuarela única
+   ✗ Reserva ingenua (lee, luego escribe):  8 ganadores: la misma obra vendida varias veces
+   ✓ Reserva atómica (compare-and-set):     1 ganador
+   ✓ Edición de 5, 200 compradores:          5 ganadores, cada uno con un ejemplar distinto
+
+▸ El carrito abandonado: la reserva vence a los 15 minutos
+   ✓ 12:00  pedido #910 aparta la acuarela        → apartada
+   ✗ 12:14  pedido #911 la intenta                → «Acuarela Puerto de Valparaíso (edición: original)» está agotada: todos sus ejemplares están apartados o vendidos.
+   ✓ 12:16  pedido #911 la intenta de nuevo       → apartada: la de #910 venció
+   ✓        #911 confirma la venta               → vendida: ya no vence
+   💡 El tiempo se simula con un TimeProvider inyectado: «pasaron 16 minutos» tarda un instante, en la escena y en las pruebas.
+
+  🎤 Entrevista: Dos personas compran la misma obra única en el mismo segundo. ¿Cómo evitas venderla dos veces?
+     Responde:  No con un if que lee y luego escribe: entre la lectura y la escritura entra el otro. La reserva es una operación atómica (compare-and-set en memoria; en SQL, UPDATE condicional con @@ROWCOUNT = 1 o un índice UNIQUE). Vence si el carrito se abandona, se confirma al vender y, si el pedido la rechaza, se libera. Y lo pruebo con cientos de compradores concurrentes.</pre></div><h3>Por qué así</h3><ul><li><code>ReservasIngenuas</code> es el anti-ejemplo: revisar y <b>luego</b> escribir. Entre las dos cosas entra otro comprador. Nunca se registra en DI.</li><li><code>Thread.Sleep(1)</code> simula el viaje a la base: el hueco donde entran los demás. El número de ganadores cambia en cada corrida.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E18_Ejemplar.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena corre la carrera y muestra el carrito abandonado&quot;</b></pre><p class='commit'>Commit de referencia: 902de9c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">El sitio de unión, documentado</div><h2>la escena muestra la forma del diff; R3 mitigado en el ARCHITECTURE.md</h2></div></div>
+<p class="analogia">La forma del diff y la atomicidad en SQL. El ARCHITECTURE.md mitiga R3 y el README cuenta la escena.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E18_Ejemplar.cs</b>
+
+<b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md         | 16 +++++++++-------
+ src/Musa.Demo/Escenas/E18_Ejemplar.cs | 11 +++++++++++
+ src/Musa.Demo/README.md               | 15 +++++++++++++--
+ 3 files changed, 33 insertions(+), 9 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 17 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y seis evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 18 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y siete evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -36,7 +36,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> ```mermaid</span><span class="ctx"> flowchart LR</span><span class="ctx">     U[Persona en consola] --&gt; P[Program.cs&lt;br/&gt;raíz de composición]</span><span class="del">-    P --&gt; E[Escenas 1–17]</span><span class="add">+    P --&gt; E[Escenas 1–18]</span><span class="ctx">     E --&gt; S[ServicioPedidos]</span><span class="ctx">     S --&gt; D[Pedido · la célula]</span><span class="ctx">     S --&gt; L[(ILectorCatalogo&lt;br/&gt;ILectorVariantes&lt;br/&gt;memoria o SQL solo lectura)]</span><span class="hunk">@@ -58,7 +58,8 @@ flowchart LR</span><span class="ctx"> | **Producto** | La idea: título, técnica, categoría | lo que se vende |</span><span class="ctx"> | **Variante** | Lo que entra al carrito, con su precio, stock y SKU (A4/A3, original/lámina) | ejemplar |</span><span class="ctx"> | **Variante única** | La que hereda el id de su producto: el caso de siempre | una variante &quot;por defecto&quot; con id nuevo |</span><span class="del">-| **Ejemplar** *(después)* | Una unidad física concreta (foto 7/25) | variante |</span><span class="add">+| **Ejemplar** | Una unidad física concreta (la foto 3/5, el original). Solo las variantes `PorEjemplar` se venden así | variante; &quot;stock 1&quot; |</span><span class="add">+| **Reserva** | El apartado atómico de un ejemplar para un pedido; vence a los 15 minutos salvo que se confirme la venta | un `if` que lee y luego escribe |</span><span class="ctx"> | **Subdivisión** | Región en Chile, provincia en Ecuador (ISO 3166-2). El cliente dijo &quot;estado&quot; | estado |</span><span class="ctx"> | **Puerto** | Interfaz en `Dominio/` escrita en **nuestro** idioma, según lo que necesitamos (`IPasarelaEmail`, `IFuentePaises`) | el SDK o la API del proveedor |</span><span class="ctx"> | **Adaptador anticorrupción** | Clase en `Salida/` que habla con el ente externo y **traduce** su modelo al nuestro; su DTO nunca sale de ahí | un DTO del proveedor usado en el dominio |</span><span class="hunk">@@ -103,6 +104,7 @@ flowchart LR</span><span class="ctx"> | DC17 | Un dato externo usado en una venta (tipo de cambio, tarifa) se guarda como **foto**; los datos de referencia que casi no cambian (países) se **importan**, no se consultan en cada operación | Reconsultar al proveedor para reconstruir la historia | — |</span><span class="ctx"> | DC18 | `Dinero` como value object. Mezclar monedas **lanza** (bug); rechazar una variante de otra moneda es la membrana del `Pedido` con `Resultado` (negocio). La moneda del pedido es una **foto** | Seguir con `decimal` y una columna de moneda &quot;al lado&quot;; convertir automáticamente con un tipo de cambio fijo en el código | llega el cobro en otra moneda (tipo de cambio externo + foto) |</span><span class="ctx"> | DC19 | Musa es el **vendedor #1**: `VendedorId` opcional y al final en `Variante` y `DetallePedido` (foto), por defecto Musa. El sub-pedido es una vista del pedido agrupada por vendedor | Un pedido separado por vendedor (el cliente paga N veces); `if (vendedor == Musa)`; una plataforma nueva aparte | llegan estados de envío por vendedor (R17) |</span><span class="add">+| DC20 | Ejemplar + reserva **atómica** (compare-and-set; en SQL, `UPDATE` condicional con `@@ROWCOUNT = 1`). El pedido garantiza lo suyo (no repetir, moneda, estado); la reserva garantiza que nadie más lo tenga; si el pedido lo rechaza, la reserva se libera | &quot;Stock 1&quot; con un contador; leer y luego escribir; bloquear la tabla entera | la reserva pasa a la base (tabla `Ejemplares`) |</span><span class="ctx"> | DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |</span><span class="ctx"> | DC11 *(propuesta)* | La red social es otro conjunto de contextos, unido al comercio por **un solo puente**: `Obra` ↔ `Producto` | Modelarla dentro del dominio de comercio (contadores de &quot;me gusta&quot; en `Productos`, `Cliente` con 60 columnas) | el puente necesita más de una relación |</span><span class="ctx"> | DC12 *(propuesta)* | **Cuenta con roles**; cada `Cliente` actual es una cuenta con rol comprador y Musa, una cuenta organización | Tablas separadas `Artistas`, `Seguidores`, `Vendedores` para la misma persona | el glosario G1 se cierra distinto |</span><span class="hunk">@@ -116,7 +118,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|---|</span><span class="ctx"> | R1 | ~~`Dominio/Notificador.cs` escribía en consola (`Ui.Info`)~~ | — | — | **Resuelto** (DC14): puertos en el dominio, adaptadores en `Salida/`. Commits `a605191` (deuda registrada) → el siguiente (deuda pagada) |</span><span class="ctx"> | R2 | Los contratos (`ILector…`) viven en `Datos/`, junto a sus implementaciones | Baja | Siempre | Aceptado; en la API viven en `Application` (D2) |</span><span class="del">-| R3 | `SiguienteId()` y `GuardarAsync()` están separados: dos ventas simultáneas pueden tomar el mismo id | Alta con piezas únicas | Baja hoy | **Resolver** antes de vender ejemplares con varios usuarios |</span><span class="add">+| R3 | Asignar algo único (un id, un ejemplar) con &quot;leer y luego escribir&quot; | Alta con piezas únicas | — | **Mitigado** para ejemplares (escena 18, DC20): reserva atómica probada con 200 compradores concurrentes. El id del pedido en memoria es atómico (`Interlocked`); en la base, `IDENTITY` |</span><span class="ctx"> | R4 | Publicar la hormona no es parte de la transacción del pedido | Alta con dinero de terceros | Media | **Resolver** con bandeja de salida (*outbox*) antes de liquidar a vendedores |</span><span class="ctx"> | R5 | `ServicioPedidos` lee todos los clientes y variantes para usar uno | Media | Crece con el catálogo | Mitigar con lecturas por id al usar catálogos grandes |</span><span class="ctx"> | R6 | `Envio.cs` decide por ids de categoría (`[1, 2, 5]`) | Media | Crece con la taxonomía | Mitigar: reglas por capacidad (`Tiene(&quot;fragil&quot;)`) |</span><span class="hunk">@@ -138,12 +140,12 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="del">-| Las 17 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 18 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="ctx"> | Nunca un doble cobro | la clave de idempotencia se genera una vez por pedido y se reutiliza en cada intento | 0 | ✗ llega con la pasarela de pagos |</span><span class="del">-| Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |</span><span class="add">+| Una obra única nunca está en dos pedidos activos | `EjemplarTests`: 2, 50 y 200 compradores concurrentes → 1 ganador; edición de 5 con 50 → 5 ganadores distintos; vencimiento, confirmación y compensación | 0 dobles ventas | ✓ automatizada |</span><span class="ctx"> | Nunca se suman monedas distintas | `DineroTests`: la suma mixta lanza; el pedido rechaza otra moneda; Analítica separa totales; Lealtad no da puntos sin tipo de cambio | 0 | ✓ automatizada |</span><span class="ctx"> | Ni un centavo se pierde entre vendedores | `VendedorTests`: la suma de los sub-pedidos es el subtotal; comisión + liquidación = subtotal, también con redondeo | 0 de diferencia | ✓ automatizada |</span><span class="ctx"> | Un vendedor solo ve lo suyo | `VendedorTests`: `SubPedidoDe` devuelve solo las líneas del vendedor | 0 líneas ajenas | ◐ en el dominio; falta en la API y en los datos |</span><span class="hunk">@@ -177,7 +179,7 @@ El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataform</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | 16 ✓ | `Dinero` con moneda (hecha; falta la conversión) | una sola moneda | R7 |</span><span class="ctx"> | 17 ✓ | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor (hecha; faltan el estado por sub-pedido y las liquidaciones) | un pedido con un solo sub-pedido | R16 (pendiente) |</span><span class="del">-| 18 | **Ejemplar** y reserva | variante fungible = contador | R3 |</span><span class="add">+| 18 ✓ | **Ejemplar** y reserva (hecha; falta pasar la reserva a la base) | variante fungible = contador | R3 |</span><span class="ctx"> | 19 | **Creador** (artista, marca, editorial). Se adelanta: es el puente con la red social | autor dentro del nombre | — |</span><span class="ctx"> | 20 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |</span><span class="ctx"> | 21 | **Negociación** como célula nueva | cero rondas = precio de lista | — |</span><span class="dfile">src/Musa.Demo/Escenas/E18_Ejemplar.cs</span><span class="hunk">@@ -64,6 +64,17 @@ public sealed class E18_Ejemplar(ServicioEjemplares servicio, Inventario inventa</span><span class="ctx">         Ui.Ok($&quot;12:16  pedido #911 la intenta de nuevo       → {(conReloj.Apartar(beto, Acuarela, [unica]).Exito ? &quot;apartada: la de #910 venció&quot; : &quot;no&quot;)}&quot;);</span><span class="ctx">         Ui.Ok($&quot;       #911 confirma la venta               → {(conReloj.ConfirmarVenta(beto) ? &quot;vendida: ya no vence&quot; : &quot;no&quot;)}&quot;);</span><span class="ctx">         Ui.Nota(&quot;El tiempo se simula con un TimeProvider inyectado: «pasaron 16 minutos» tarda un instante, en la escena y en las pruebas.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   Ejemplar, Pedido.AgregarEjemplar, IRegistroReservas + ReservasEnMemoria, ServicioEjemplares, RelojManual, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   Variante.PorEjemplar y DetallePedido.EjemplarId (opcionales, al final), AgregarLinea rechaza lo que se vende por ejemplar, 2 líneas en Program.cs&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  ServicioPedidos, Inventario, descuentos, envío, el bus y las escenas 1–17: lo de siempre sigue siendo fungible&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La base (expandir) y la atomicidad en SQL&quot;);</span><span class="add">+        Ui.Info(&quot;1. Ejemplares (EjemplarID, VarianteID, Numeracion, PedidoID NULL, ReservaVence NULL) y DetallePedidos.EjemplarID NULL&quot;);</span><span class="add">+        Ui.Info(&quot;2. Apartar = UPDATE Ejemplares SET PedidoID = @p, ReservaVence = @v WHERE EjemplarID = @e AND (PedidoID IS NULL OR ReservaVence &lt; @ahora)&quot;);</span><span class="add">+        Ui.Info(&quot;   y gana solo quien obtiene @@ROWCOUNT = 1. Nunca «SELECT para ver si está libre» y luego «UPDATE».&quot;);</span><span class="add">+        Ui.Nota(&quot;Esta es la misma idea que R3: quien asigna lo único (un id, un ejemplar) es la operación atómica, no un if previo.&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // 200 compradores, cada uno en su hilo, piden la misma variante a la vez. Devuelve cuántos ganaron.</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -3,11 +3,11 @@</span><span class="ctx"> &gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md).</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="del">-Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero y la 17 convierte a Musa en el vendedor #1 de una futura plataforma.</span><span class="add">+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero la 17 convierte a Musa en el vendedor #1 de una futura plataforma y la 18 garantiza que una obra única nunca se venda dos veces.</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 17 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 18 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud: lo que ya funcionaba sigue funcionando</span><span class="ctx"> ```</span><span class="hunk">@@ -35,6 +35,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 18 | **Ejemplar y reserva** | Un contador dice cuántas quedan; un ejemplar dice cuál. 200 compradores a la vez por una obra única: la reserva ingenua la vende varias veces, la atómica una sola | `Aplicacion/ServicioEjemplares.cs` |</span><span class="ctx"> | 17 | **Musa, vendedor #1** | De tienda a plataforma: todo lo existente es del vendedor #1; un pedido con una galería se ve como dos sub-pedidos, con comisión y lo que se liquida | `Dominio/Vendedor.cs` |</span><span class="ctx"> | 16 | **Dinero con moneda** | `Dinero` se niega a sumar USD con CLP (bug: lanza); un pedido en CLP rechaza una variante en USD (negocio: `Resultado`); Lealtad y Analítica dejan de mezclar monedas | `Dominio/Dinero.cs` |</span><span class="ctx"> | 15 | **Llega un ente externo** | REST Countries retiró la v3.1 mientras preparábamos la escena: puerto en nuestro idioma, adaptador anticorrupción, contrato grabado, proveedor caído y respaldo con datos importados | `Salida/PaisesRestCountries.cs` |</span><span class="hunk">@@ -128,3 +129,13 @@ El salto de tienda a plataforma (Farfetch, Artsper) sin reescribir el pedido.</span><span class="ctx"> - **Ejemplo marcado como tal.** La &quot;Galería Cerro Alegre&quot;, su comisión del 20 % y su xilografía enmarcada son de ejemplo. Lo real llegaría por un alta de vendedores.</span><span class="ctx"> - **Lo que no decide.** G7 (¿quién absorbe el descuento?), R16 (`SucursalID` y `EmpleadoID` obligatorios en `Pedidos`), R17 (estado por sub-pedido) y R4 (liquidar mueve dinero de terceros: bandeja de salida y aprobación humana).</span><span class="ctx"> - **Sin pruebas de caracterización nuevas.** Las 57 anteriores ya cubrían lo que este paso toca, y siguen en verde sin cambios.</span><span class="add">+</span><span class="add">+## Escena 18: ejemplar y reserva</span><span class="add">+</span><span class="add">+La invariante más delicada del arte: una obra única nunca está en dos pedidos activos.</span><span class="add">+</span><span class="add">+- **Un contador no es una cosa.** Para un bloc da igual cuál de las 180 unidades se lleva el cliente; para una foto firmada 3/5 o un original, no. `Ejemplar` es la unidad física concreta, y solo las variantes `PorEjemplar` se venden así. Lo de siempre sigue siendo fungible.</span><span class="add">+- **Dos garantías distintas.** El pedido sabe que no tiene la 3/5 dos veces (`AgregarEjemplar`). Que **nadie más** la tenga lo garantiza la reserva, que es **atómica** (compare-and-set en `ReservasEnMemoria`). En SQL Server sería un `UPDATE` condicional que solo vale con `@@ROWCOUNT = 1`, nunca un `SELECT` seguido de un `UPDATE`.</span><span class="add">+- **La carrera, en vivo.** 200 compradores a la vez por la acuarela única: la reserva ingenua (lee, espera lo que tarda un viaje a la base, escribe) tiene varios ganadores; la atómica, uno. La edición de 5 tiene exactamente 5 ganadores distintos.</span><span class="add">+- **Vencimiento y compensación.** Un carrito abandonado libera la reserva a los 15 minutos; confirmar la venta la vuelve permanente; si el pedido rechaza el ejemplar (por ejemplo, otra moneda), la reserva se libera. El tiempo se simula con `RelojManual`, un `TimeProvider`.</span><span class="add">+- **Ejemplos marcados.** La acuarela original y la edición de 5 de la foto no son datos de Musa. Son ejemplos.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 18</b>
+══ 18. Ejemplar y reserva: una obra única nunca se vende dos veces ═══
+  Idea:     Un contador dice cuántas quedan; un ejemplar dice cuál. Y apartarlo tiene que ser atómico: entre muchos a la vez, gana uno.
+  Analogía: Un receptor y una sola molécula: muchas hormonas compiten, pero el sitio de unión admite una. Las demás siguen de largo.
+
+▸ Auditoría · hoy todo se cuenta con un número
+   Inventario: la acuarela (variante 2) tiene stock 18. ¿Cuál de las 18 se lleva el cliente? El número no lo sabe.
+   💡 Para un bloc de acuarela da igual cuál. Para una foto firmada 3/5 o un original, NO: cada unidad es una obra distinta.
+
+▸ Ejemplares (EJEMPLO, no datos de Musa)
+   Fotografía Salar de Uyuni (edición: numerada de 5, firmada): 1/5, 2/5, 3/5, 4/5, 5/5
+   Acuarela Puerto de Valparaíso (edición: original): pieza única
+
+▸ La membrana del Pedido
+   ✗ AgregarLinea(foto, 1)        → «Fotografía Salar de Uyuni (edición: numerada de 5, firmada)» se vende por ejemplar: cada unidad es una obra distinta (AgregarEjemplar).
+   ✓ AgregarEjemplar(foto, 3/5)   → Fotografía Salar de Uyuni (edición: numerada de 5, firmada) · 3/5
+   ✗ AgregarEjemplar(foto, 3/5)   → El ejemplar 3/5 ya está en este pedido.
+   💡 El pedido sabe que no tiene la 3/5 dos veces. Que NADIE MÁS la tenga no lo puede saber él: eso es la reserva.
+
+▸ La carrera: 200 compradores en el mismo instante por la acuarela única
+   ✗ Reserva ingenua (lee, luego escribe):  8 ganadores: la misma obra vendida varias veces
+   ✓ Reserva atómica (compare-and-set):     1 ganador
+   ✓ Edición de 5, 200 compradores:          5 ganadores, cada uno con un ejemplar distinto
+
+▸ El carrito abandonado: la reserva vence a los 15 minutos
+   ✓ 12:00  pedido #910 aparta la acuarela        → apartada
+   ✗ 12:14  pedido #911 la intenta                → «Acuarela Puerto de Valparaíso (edición: original)» está agotada: todos sus ejemplares están apartados o vendidos.
+   ✓ 12:16  pedido #911 la intenta de nuevo       → apartada: la de #910 venció
+   ✓        #911 confirma la venta               → vendida: ya no vence
+   💡 El tiempo se simula con un TimeProvider inyectado: «pasaron 16 minutos» tarda un instante, en la escena y en las pruebas.
+
+▸ La forma del diff
+   ✓ Agregado:   Ejemplar, Pedido.AgregarEjemplar, IRegistroReservas + ReservasEnMemoria, ServicioEjemplares, RelojManual, esta escena
+   Ajustado:   Variante.PorEjemplar y DetallePedido.EjemplarId (opcionales, al final), AgregarLinea rechaza lo que se vende por ejemplar, 2 líneas en Program.cs
+   ✓ Sin tocar:  ServicioPedidos, Inventario, descuentos, envío, el bus y las escenas 1–17: lo de siempre sigue siendo fungible
+
+▸ La base (expandir) y la atomicidad en SQL
+   1. Ejemplares (EjemplarID, VarianteID, Numeracion, PedidoID NULL, ReservaVence NULL) y DetallePedidos.EjemplarID NULL
+   2. Apartar = UPDATE Ejemplares SET PedidoID = @p, ReservaVence = @v WHERE EjemplarID = @e AND (PedidoID IS NULL OR ReservaVence &lt; @ahora)
+      y gana solo quien obtiene @@ROWCOUNT = 1. Nunca «SELECT para ver si está libre» y luego «UPDATE».
+   💡 Esta es la misma idea que R3: quien asigna lo único (un id, un ejemplar) es la operación atómica, no un if previo.
+
+  🎤 Entrevista: Dos personas compran la misma obra única en el mismo segundo. ¿Cómo evitas venderla dos veces?
+     Responde:  No con un if que lee y luego escribe: entre la lectura y la escritura entra el otro. La reserva es una operación atómica (compare-and-set en memoria; en SQL, UPDATE condicional con @@ROWCOUNT = 1 o un índice UNIQUE). Vence si el carrito se abandona, se confirma al vender y, si el pedido la rechaza, se libera. Y lo pruebo con cientos de compradores concurrentes.
+
+<b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    79, Omitido:     0, Total:    79, Duración: 245 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La regla, en una línea: <b>nunca «SELECT para ver si está libre» y luego «UPDATE»</b>.</li><li>Con este paso la rama queda igual a <code>feature/25-escena-18-ejemplar</code> (sin contar comentarios), con 79 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/Escenas/E18_Ejemplar.cs
+ M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff; R3 mitigado en el ARCHITECTURE.md&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/51-escena-18-ejemplar</b></pre><p class='commit'>Commit de referencia: b22f5f0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Leer y luego escribir</h3><pre class='diff'><span class='add'>// en ReservasEnMemoria.IntentarReservar, en vez de TryAdd:
+if (!_reservas.ContainsKey(ejemplarId)) { Thread.Sleep(1); _reservas[ejemplarId] = (pedidoId, vence); return true; }</span></pre><pre class="term"><b>$ dotnet test</b>
+  Assert.Equal() Failure: Values differ
+  Expected: 1
+  Actual:   4
+  Actual:   2
+  Expected: 5
+  Actual:   35
+Con error! - Con error:     3, Superado:    76, Omitido:     0, Total:    79, Duración: 206 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.16]     Musa.Demo.Tests.EjemplarTests.Una_obra_unica_la_aparta_un_solo_comprador(compradores: 200) [FAIL]
+[xUnit.net 00:00:00.16]     Musa.Demo.Tests.EjemplarTests.Una_obra_unica_la_aparta_un_solo_comprador(compradores: 2) [FAIL]
+[xUnit.net 00:00:00.17]     Musa.Demo.Tests.EjemplarTests.Una_edicion_de_5_tiene_exactamente_5_ganadores_distintos [FAIL]</pre><p>El anti-ejemplo de la escena, puesto en el código real: <code>ContainsKey</code> + escribir no es atómico. Varias carreras encuentran más de un ganador; en la corrida que se capturó, la de 2, la de 200 y la edición de 5 (¡35 ganadores para 5 ejemplares!). Cuáles fallan cambia en cada corrida: una carrera que solo falla a veces es exactamente por qué se prueba con 2, 50 y 200.</p></div><div class='evita'><h3>Experimento 2 · Un registro de reservas por comprador</h3><pre class='diff'><span class='add'>// en Program.cs, un lifetime equivocado:
+servicios.AddScoped&lt;IRegistroReservas, ReservasEnMemoria&gt;();</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 18 | grep &#x27;atómica&#x27;</b>
+   ✓ Reserva atómica (compare-and-set):     1 ganador</pre><p>Sigue diciendo «1 ganador»: dentro de una escena hay un solo scope, así que los 200 compradores comparten el registro. El error aparecería con varias peticiones web (un scope por petición): cada comprador tendría su propio registro y todos ganarían. Un lifetime equivocado no siempre se ve en una demo: por eso la decisión se escribe (Singleton) y se explica en el comentario.</p></div></section><section class='sec'><h2>La escena 18: el ejemplar</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/25-escena-18-ejemplar</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Dominio/Ejemplar.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Ejemplar.cs · la unidad física: no «una de 5», sino la 3/5.
+namespace Musa.Demo.Dominio;
+
+// Escena 18 · un contador no es una cosa. &quot;Stock 1&quot; dice cuántas quedan; un EJEMPLAR dice cuál: la foto 3/5, firmada,
+// con su propio certificado. En el arte, la unidad física importa: no se vende &quot;una de 5&quot;, se vende la 3/5.
+//
+// Caso más simple: las variantes de siempre son FUNGIBLES (cualquier unidad sirve) y se siguen contando con un número.
+// Solo una variante marcada PorEjemplar se vende ejemplar por ejemplar.
+
+/// &lt;summary&gt;Una unidad física concreta de una variante que se vende por ejemplar.&lt;/summary&gt;
+public sealed record Ejemplar(int EjemplarId, int VarianteId, string Numeracion)
+{
+    /// &lt;summary&gt;Los ejemplares de una edición numerada: 1/N … N/N, con ids consecutivos.&lt;/summary&gt;
+    // Enumerable.Range(1, tirada): 1, 2, …, tirada. Cada número se vuelve un ejemplar con su numeración.
+    public static IReadOnlyList&lt;Ejemplar&gt; Edicion(int primerId, int varianteId, int tirada) =&gt;
+        [.. Enumerable.Range(1, tirada).Select(n =&gt; new Ejemplar(primerId + n - 1, varianteId, $&quot;{n}/{tirada}&quot;))];
+
+    /// &lt;summary&gt;Una obra única: un solo ejemplar.&lt;/summary&gt;
+    public static Ejemplar Unico(int ejemplarId, int varianteId) =&gt; new(ejemplarId, varianteId, &quot;pieza única&quot;);
+}
+</span></pre><h3>src/Musa.Demo/Dominio/Pedido.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Pedido.cs · la célula viva de Musa: un pedido y sus líneas (tablas Pedidos + DetallePedidos).
+namespace Musa.Demo.Dominio;
+
+// enum: un conjunto cerrado de valores con nombre. Un pedido está en uno, y solo uno, de estos estados.
+public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }
+
+// Subtotal es una propiedad calculada dentro del record: cantidad × precio, siempre al día.
+/// &lt;summary&gt;
+/// Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).
+/// Escena 14: la línea es de una VARIANTE. Descripcion es la foto de la variante vendida;
+/// ProductoId se conserva a propósito para que &quot;ventas por producto&quot; no necesite un join.
+/// Escena 17: VendedorId es foto de quién vendió la línea (opcional y al final: las de siempre son de Musa).
+/// Escena 18: EjemplarId dice QUÉ unidad física se vendió (nulo en las líneas fungibles de siempre).
+/// &lt;/summary&gt;
+public sealed record DetallePedido(int ProductoId, int VarianteId, string Descripcion, int Cantidad, decimal PrecioUnitario,
+                                   int VendedorId = Vendedor.MusaId, int? EjemplarId = null)
+{
+    public decimal Subtotal =&gt; Cantidad * PrecioUnitario;
+}
+
+// Lo que viaja con el aviso «cambié de estado». &quot;: EventArgs&quot; HEREDA de la clase base de .NET para datos de un evento.
+public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido nuevo) : EventArgs
+{
+    public EstadoPedido Anterior { get; } = anterior;
+    public EstadoPedido Nuevo { get; } = nuevo;
+}
+
+// Constructor primario (C# 12): los parámetros entre paréntesis existen en toda la clase.
+// sealed: nadie hereda de Pedido, así la membrana no se puede saltar con una subclase.
+/// &lt;summary&gt;
+/// La célula de Musa (Alan Kay). El estado vive detrás de la membrana:
+/// nadie escribe Estado, Descuento ni las líneas directamente; solo se envían mensajes
+/// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.
+/// &lt;/summary&gt;
+public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido,
+                          int? subdivisionEnvioId = null, string moneda = Dinero.MonedaBase)
+{
+    // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
+    // [] es una colección vacía (C# 12); que es una List lo dice la declaración.
+    private readonly List&lt;DetallePedido&gt; _lineas = [];
+
+    // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).
+    public int PedidoId { get; } = pedidoId;
+    public int ClienteId { get; } = clienteId;
+    public int SucursalId { get; } = sucursalId;
+    public int EmpleadoId { get; } = empleadoId;
+    public DateTime FechaPedido { get; } = fechaPedido;
+
+    /// &lt;summary&gt;
+    /// Foto de dónde se entrega, tomada al crear el pedido (como PrecioUnitario en el Ej. 39).
+    /// Si el cliente se muda después, la venta histórica NO se mueve con él.
+    /// &lt;/summary&gt;
+    public int? SubdivisionEnvioId { get; } = subdivisionEnvioId;
+
+    /// &lt;summary&gt;
+    /// Escena 16 · la moneda del pedido es una foto, como el precio: se fija al crearlo y todas sus líneas la comparten.
+    /// Opcional y al final del constructor: los pedidos de siempre quedan en la moneda base.
+    /// &lt;/summary&gt;
+    public string Moneda { get; } = new Dinero(0m, moneda).Moneda; // valida el código ISO al nacer
+
+    // La membrana: todos pueden LEER el estado; solo la propia célula lo cambia (private set).
+    public EstadoPedido Estado { get; private set; } = EstadoPedido.EnProceso;
+    public decimal Descuento { get; private set; }
+    // Hacia afuera, una vista de solo lectura: quien la reciba no puede hacer .Add().
+    public IReadOnlyList&lt;DetallePedido&gt; Lineas =&gt; _lineas.AsReadOnly();
+    // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.
+    public decimal Subtotal =&gt; _lineas.Sum(l =&gt; l.Subtotal);
+    public decimal Total =&gt; Subtotal - Descuento;
+    // Las mismas cuentas, con su moneda: quien las lea ya no tiene que adivinarla.
+    public Dinero SubtotalConMoneda =&gt; new(Subtotal, Moneda);
+    public Dinero TotalConMoneda =&gt; new(Total, Moneda);
+
+    /// &lt;summary&gt;Escena 17: el pedido visto por vendedor. Hoy siempre hay uno solo: el de Musa.&lt;/summary&gt;
+    // Calculada, como Subtotal: se agrupan las líneas por vendedor cada vez que se pide. Nada que mantener sincronizado.
+    public IReadOnlyList&lt;SubPedido&gt; SubPedidos =&gt;
+        [.. _lineas.GroupBy(l =&gt; l.VendedorId).OrderBy(g =&gt; g.Key)
+                   .Select(g =&gt; new SubPedido(g.Key, g.ToList(), new Dinero(g.Sum(l =&gt; l.Subtotal), Moneda)))];
+
+    /// &lt;summary&gt;Lo único que un vendedor puede ver del pedido: su parte. Nunca las líneas de otro vendedor.&lt;/summary&gt;
+    public SubPedido? SubPedidoDe(int vendedorId) =&gt; SubPedidos.FirstOrDefault(s =&gt; s.VendedorId == vendedorId);
+
+    // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.
+    // EventHandler&lt;T&gt; es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.
+    /// &lt;summary&gt;Hormona local: avisa a quien esté suscrito, sin saber quién es.&lt;/summary&gt;
+    public event EventHandler&lt;EstadoCambiadoEventArgs&gt;? EstadoCambiado;
+
+    // Cada mensaje responde Resultado: la membrana dice «sí» o «no, porque…».
+    /// &lt;summary&gt;El mensaje de siempre. La membrana lo traduce a la variante única: quien lo envía no cambia.&lt;/summary&gt;
+    // Una sobrecarga: mismo nombre, otro tipo de parámetro. C# elige cuál según lo que le pases.
+    public Resultado AgregarLinea(Producto producto, int cantidad) =&gt; AgregarLinea(Variante.Unica(producto), cantidad);
+
+    public Resultado AgregarLinea(Variante variante, int cantidad)
+    {
+        // Guardas: primero todo lo que hace decir «no»; así el camino feliz queda limpio abajo.
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla($&quot;El pedido ya está {Estado}: no acepta más líneas.&quot;);
+        if (cantidad &lt;= 0)
+            return Resultado.Falla($&quot;Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».&quot;);
+        if (variante.PorEjemplar)
+            return Resultado.Falla($&quot;«{variante.Descripcion}» se vende por ejemplar: cada unidad es una obra distinta (AgregarEjemplar).&quot;);
+        // Regla de NEGOCIO (no un bug): responde Resultado. Mezclar monedas en un pedido exigiría un tipo de cambio.
+        // «is { } distinta»: si MonedaDistinta devolvió algo (no null), lo saca en «distinta» y lo devuelve.
+        if (MonedaDistinta(variante) is { } distinta) return distinta;
+
+        // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.
+        // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.
+        // «&amp;&amp; l.EjemplarId is null»: una línea de ejemplar nunca acumula cantidad; las fungibles sí.
+        var i = _lineas.FindIndex(l =&gt; l.VarianteId == variante.VarianteId &amp;&amp; l.EjemplarId is null);
+        if (i &gt;= 0)
+            _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio
+        else
+            _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, variante.Descripcion,
+                                          cantidad, variante.Precio, variante.VendedorId)); // el precio de HOY queda congelado
+        return Resultado.Ok();
+    }
+
+    /// &lt;summary&gt;
+    /// Escena 18 · un ejemplar concreto: siempre una línea propia, cantidad 1, nunca dos veces el mismo.
+    /// Que nadie MÁS lo tenga no lo puede saber el pedido: eso lo garantiza la reserva (ServicioEjemplares).
+    /// &lt;/summary&gt;
+    public Resultado AgregarEjemplar(Variante variante, Ejemplar ejemplar)
+    {
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla($&quot;El pedido ya está {Estado}: no acepta más líneas.&quot;);
+        if (!variante.PorEjemplar)
+            return Resultado.Falla($&quot;«{variante.Descripcion}» no se vende por ejemplar: usa AgregarLinea.&quot;);
+        if (ejemplar.VarianteId != variante.VarianteId)
+            return Resultado.Falla($&quot;El ejemplar {ejemplar.Numeracion} no es de «{variante.Descripcion}».&quot;);
+        if (MonedaDistinta(variante) is { } distinta) return distinta;
+        if (_lineas.Any(l =&gt; l.EjemplarId == ejemplar.EjemplarId))
+            return Resultado.Falla($&quot;El ejemplar {ejemplar.Numeracion} ya está en este pedido.&quot;);
+
+        // La descripción lleva la numeración: «… · 3/5». Es la foto de QUÉ obra se vendió.
+        _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, $&quot;{variante.Descripcion} · {ejemplar.Numeracion}&quot;,
+                                      1, variante.Precio, variante.VendedorId, ejemplar.EjemplarId));
+        return Resultado.Ok();
+    }
+
+    // La regla de la moneda, en un solo lugar: la usan AgregarLinea y (desde el paso 5) AgregarEjemplar.
+    private Resultado? MonedaDistinta(Variante variante) =&gt; variante.Moneda == Moneda
+        ? null
+        : Resultado.Falla($&quot;«{variante.Descripcion}» está en {variante.Moneda} y el pedido en {Moneda}: &quot;
+                          + &quot;no se mezclan monedas sin un tipo de cambio.&quot;);
+
+    public Resultado AplicarDescuento(decimal monto)
+    {
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla(&quot;Solo se descuenta un pedido en proceso.&quot;);
+        // {monto:N2}: el número con separador de miles y 2 decimales.
+        if (monto &lt; 0 || monto &gt; Subtotal)
+            return Resultado.Falla($&quot;Descuento ${monto:N2} fuera de rango (0 – ${Subtotal:N2}).&quot;);
+        Descuento = monto; // solo aquí adentro se puede escribir: private set
+        return Resultado.Ok();
+    }
+
+    // El ciclo de vida: EnProceso → Enviado → Completado.
+    public Resultado Enviar()
+    {
+        if (_lineas.Count == 0) return Resultado.Falla(&quot;Un pedido sin líneas no se puede enviar.&quot;);
+        return Transicion(EstadoPedido.EnProceso, EstadoPedido.Enviado);
+    }
+
+    public Resultado Completar() =&gt; Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);
+
+    // Se cancela desde EnProceso o Enviado. «is A or B»: un patrón que compara con varios valores.
+    public Resultado Cancelar()
+    {
+        if (Estado is EstadoPedido.Completado or EstadoPedido.Cancelado)
+            return Resultado.Falla($&quot;No se puede cancelar un pedido {Estado}.&quot;);
+        CambiarA(EstadoPedido.Cancelado);
+        return Resultado.Ok();
+    }
+
+    // private: la regla «solo se pasa de A a B» se escribe una vez y la usan Enviar y Completar.
+    private Resultado Transicion(EstadoPedido desde, EstadoPedido hacia)
+    {
+        if (Estado != desde)
+            return Resultado.Falla($&quot;Solo un pedido {desde} pasa a {hacia} (este está {Estado}).&quot;);
+        CambiarA(hacia);
+        return Resultado.Ok();
+    }
+
+    // El ÚNICO lugar que escribe Estado, y por eso el único que avisa.
+    private void CambiarA(EstadoPedido nuevo)
+    {
+        var anterior = Estado;
+        Estado = nuevo;
+        EstadoCambiado?.Invoke(this, new EstadoCambiadoEventArgs(anterior, nuevo)); // ?.: si nadie escucha, no hace nada
+    }
+}
+</span></pre><h3>src/Musa.Demo/Datos/ReservasEnMemoria.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Datos/ReservasEnMemoria.cs · quién tiene apartado cada ejemplar, decidido de forma ATÓMICA.
+using System.Collections.Concurrent;
+
+namespace Musa.Demo.Datos;
+
+/// &lt;summary&gt;
+/// Quién tiene apartado cada ejemplar. La operación clave es ATÓMICA: entre muchos que lo intentan a la vez, gana uno.
+/// En SQL Server sería un UPDATE condicional (&quot;… SET PedidoID = @p WHERE EjemplarID = @e AND libre&quot;) que solo vale si
+/// @@ROWCOUNT = 1, o un índice UNIQUE sobre las reservas activas: la base decide, no un &quot;if&quot; leído antes.
+/// &lt;/summary&gt;
+public interface IRegistroReservas
+{
+    bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora);
+    bool Confirmar(int ejemplarId, int pedidoId);
+    void Liberar(int ejemplarId, int pedidoId);
+    int? ApartadoPor(int ejemplarId, DateTimeOffset ahora);
+}
+
+public sealed class ReservasEnMemoria : IRegistroReservas
+{
+    // ejemplar → (quién lo tiene, hasta cuándo). ConcurrentDictionary: sus operaciones son atómicas aunque lleguen de muchos hilos.
+    private readonly ConcurrentDictionary&lt;int, (int PedidoId, DateTimeOffset Vence)&gt; _reservas = new();
+
+    public bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora)
+    {
+        // while (true): si el estado cambió entre dos pasos (otro hilo liberó o reservó), se vuelve a mirar desde el principio.
+        while (true)
+        {
+            if (_reservas.TryAdd(ejemplarId, (pedidoId, vence))) return true;                 // estaba libre: gané
+            if (!_reservas.TryGetValue(ejemplarId, out var actual)) continue;                 // se liberó entre medio: reintento
+            if (actual.PedidoId == pedidoId) return true;                                     // ya era mío
+            if (actual.Vence &gt; ahora) return false;                                           // es de otro y sigue vigente
+            // TryUpdate(clave, nuevo, esperado): solo escribe si el valor SIGUE siendo «actual». Si otro ganó antes, falla.
+            if (_reservas.TryUpdate(ejemplarId, (pedidoId, vence), actual)) return true;      // venció: compito por ella (CAS)
+        }
+    }
+
+    // Vendido: la reserva pasa a vencer «nunca» (DateTimeOffset.MaxValue). Solo quien la tiene la puede confirmar.
+    public bool Confirmar(int ejemplarId, int pedidoId) =&gt;
+        _reservas.TryGetValue(ejemplarId, out var actual) &amp;&amp; actual.PedidoId == pedidoId
+        &amp;&amp; _reservas.TryUpdate(ejemplarId, (pedidoId, DateTimeOffset.MaxValue), actual);      // vendido: ya no vence
+
+    public void Liberar(int ejemplarId, int pedidoId)
+    {
+        // TryRemove con el par (clave, valor): solo quita si sigue siendo la reserva de ESTE pedido.
+        if (_reservas.TryGetValue(ejemplarId, out var actual) &amp;&amp; actual.PedidoId == pedidoId)
+            _reservas.TryRemove(new KeyValuePair&lt;int, (int, DateTimeOffset)&gt;(ejemplarId, actual));
+    }
+
+    public int? ApartadoPor(int ejemplarId, DateTimeOffset ahora) =&gt;
+        _reservas.TryGetValue(ejemplarId, out var r) &amp;&amp; r.Vence &gt; ahora ? r.PedidoId : null;
+}
+</span></pre><h3>src/Musa.Demo/Aplicacion/ServicioEjemplares.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Aplicacion/ServicioEjemplares.cs · el caso de uso: apartar un ejemplar para un pedido.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Aplicacion;
+
+/// &lt;summary&gt;
+/// Caso de uso &quot;apartar un ejemplar para un pedido&quot;. Orquesta dos garantías distintas:
+///   - que NADIE MÁS lo tenga: el registro de reservas, atómico (la base, en producción);
+///   - que el PEDIDO lo acepte: la membrana del Pedido (estado, moneda, que no esté repetido).
+/// Si el pedido lo rechaza después de reservar, la reserva se libera (compensación): nunca queda un ejemplar huérfano.
+/// &lt;/summary&gt;
+public sealed class ServicioEjemplares(IRegistroReservas reservas, TimeProvider reloj)
+{
+    public static readonly TimeSpan DuracionReserva = TimeSpan.FromMinutes(15);
+
+    public Resultado&lt;Ejemplar&gt; Apartar(Pedido pedido, Variante variante, IEnumerable&lt;Ejemplar&gt; ejemplares)
+    {
+        var ahora = reloj.GetUtcNow();
+        // Se prueba ejemplar por ejemplar: el primero que se logra reservar es el que se lleva el pedido.
+        foreach (var ejemplar in ejemplares.Where(e =&gt; e.VarianteId == variante.VarianteId))
+        {
+            if (!reservas.IntentarReservar(ejemplar.EjemplarId, pedido.PedidoId, ahora + DuracionReserva, ahora))
+                continue;
+
+            var r = pedido.AgregarEjemplar(variante, ejemplar);
+            if (r.Exito) return Resultado&lt;Ejemplar&gt;.Ok(ejemplar);
+
+            reservas.Liberar(ejemplar.EjemplarId, pedido.PedidoId); // compensación
+            return Resultado&lt;Ejemplar&gt;.Falla(r.Error!);
+        }
+        return Resultado&lt;Ejemplar&gt;.Falla($&quot;«{variante.Descripcion}» está agotada: todos sus ejemplares están apartados o vendidos.&quot;);
+    }
+
+    /// &lt;summary&gt;Al enviarse el pedido, el apartado se vuelve venta: deja de vencer.&lt;/summary&gt;
+    // EjemplarId!.Value: el Where de antes garantiza que no es null.
+    public bool ConfirmarVenta(Pedido pedido) =&gt;
+        pedido.Lineas.Where(l =&gt; l.EjemplarId is not null).All(l =&gt; reservas.Confirmar(l.EjemplarId!.Value, pedido.PedidoId));
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E18_Ejemplar.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E18_Ejemplar.cs · escena 18: una obra única nunca se vende dos veces.
+using System.Collections.Concurrent; // ConcurrentDictionary (en el anti-ejemplo)
+using Musa.Demo.Aplicacion;          // ServicioEjemplares
+using Musa.Demo.Datos;               // IRegistroReservas, ReservasEnMemoria
+using Musa.Demo.Dominio;             // Ejemplar, Pedido, Variante
+using Musa.Demo.Mensajeria;          // Inventario
+using Musa.Demo.Salida;              // RelojManual
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E18_Ejemplar(ServicioEjemplares servicio, Inventario inventario) : IEscena
+{
+    public int Numero =&gt; 18;
+    public string Titulo =&gt; &quot;Ejemplar y reserva: una obra única nunca se vende dos veces&quot;;
+    public string Idea =&gt; &quot;Un contador dice cuántas quedan; un ejemplar dice cuál. Y apartarlo tiene que ser atómico: entre muchos a la vez, gana uno.&quot;;
+    public string Analogia =&gt; &quot;Un receptor y una sola molécula: muchas hormonas compiten, pero el sitio de unión admite una. Las demás siguen de largo.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Dos personas compran la misma obra única en el mismo segundo. ¿Cómo evitas venderla dos veces?&quot;,
+        &quot;No con un if que lee y luego escribe: entre la lectura y la escritura entra el otro. La reserva es una operación atómica &quot;
+        + &quot;(compare-and-set en memoria; en SQL, UPDATE condicional con @@ROWCOUNT = 1 o un índice UNIQUE). Vence si el carrito se &quot;
+        + &quot;abandona, se confirma al vender y, si el pedido la rechaza, se libera. Y lo pruebo con cientos de compradores concurrentes.&quot;);
+
+    // Ejemplos (no son datos de Musa): una acuarela original única y una foto en edición de 5, firmada.
+    private static readonly Variante Acuarela = new(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,
+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);
+    private static readonly Variante Foto = new(1005, 15, &quot;FOTO-001-ED5&quot;, &quot;Fotografía Salar de Uyuni&quot;,
+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;numerada de 5, firmada&quot; }, 599.99m, 5, PorEjemplar: true);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Auditoría · hoy todo se cuenta con un número&quot;);
+        Ui.Info($&quot;Inventario: la acuarela (variante 2) tiene stock {await inventario.StockDeAsync(2, ct)}. ¿Cuál de las {await inventario.StockDeAsync(2, ct)} se lleva el cliente? El número no lo sabe.&quot;);
+        Ui.Nota(&quot;Para un bloc de acuarela da igual cuál. Para una foto firmada 3/5 o un original, NO: cada unidad es una obra distinta.&quot;);
+
+        Ui.Paso(&quot;Ejemplares (EJEMPLO, no datos de Musa)&quot;);
+        var edicion = Ejemplar.Edicion(5101, Foto.VarianteId, 5);
+        var unica = Ejemplar.Unico(5001, Acuarela.VarianteId);
+        Ui.Info($&quot;{Foto.Descripcion}: {string.Join(&quot;, &quot;, edicion.Select(e =&gt; e.Numeracion))}&quot;);
+        Ui.Info($&quot;{Acuarela.Descripcion}: {unica.Numeracion}&quot;);
+
+        Ui.Paso(&quot;La membrana del Pedido&quot;);
+        var p = new Pedido(909, 8, 4, 4, DateTime.Now);
+        Ui.Mal($&quot;AgregarLinea(foto, 1)        → {p.AgregarLinea(Foto, 1).Error}&quot;);
+        p.AgregarEjemplar(Foto, edicion[2]);
+        Ui.Ok($&quot;AgregarEjemplar(foto, 3/5)   → {p.Lineas[0].Descripcion}&quot;);
+        Ui.Mal($&quot;AgregarEjemplar(foto, 3/5)   → {p.AgregarEjemplar(Foto, edicion[2]).Error}&quot;);
+        Ui.Nota(&quot;El pedido sabe que no tiene la 3/5 dos veces. Que NADIE MÁS la tenga no lo puede saber él: eso es la reserva.&quot;);
+
+        Ui.Paso(&quot;La carrera: 200 compradores en el mismo instante por la acuarela única&quot;);
+        var ingenua = await Carrera(new ServicioEjemplares(new ReservasIngenuas(), TimeProvider.System), Acuarela, [unica]);
+        Ui.Mal($&quot;Reserva ingenua (lee, luego escribe):  {ingenua} ganadores{(ingenua == 1 ? &quot; (esta vez tuvo suerte; vuelve a correrla)&quot; : &quot;: la misma obra vendida varias veces&quot;)}&quot;);
+        Ui.Ok($&quot;Reserva atómica (compare-and-set):     {await Carrera(servicio, Acuarela, [unica])} ganador&quot;);
+        Ui.Ok($&quot;Edición de 5, 200 compradores:          {await Carrera(new ServicioEjemplares(new ReservasEnMemoria(), TimeProvider.System), Foto, edicion)} ganadores, cada uno con un ejemplar distinto&quot;);
+
+        Ui.Paso(&quot;El carrito abandonado: la reserva vence a los 15 minutos&quot;);
+        var reloj = new RelojManual(DateTimeOffset.UtcNow);
+        var conReloj = new ServicioEjemplares(new ReservasEnMemoria(), reloj);
+        var ana = new Pedido(910, 8, 4, 4, DateTime.Now);
+        var beto = new Pedido(911, 2, 4, 4, DateTime.Now);
+        Ui.Ok($&quot;12:00  pedido #910 aparta la acuarela        → {(conReloj.Apartar(ana, Acuarela, [unica]).Exito ? &quot;apartada&quot; : &quot;no&quot;)}&quot;);
+        reloj.Avanzar(TimeSpan.FromMinutes(14));
+        Ui.Mal($&quot;12:14  pedido #911 la intenta                → {conReloj.Apartar(beto, Acuarela, [unica]).Error}&quot;);
+        reloj.Avanzar(TimeSpan.FromMinutes(2));
+        Ui.Ok($&quot;12:16  pedido #911 la intenta de nuevo       → {(conReloj.Apartar(beto, Acuarela, [unica]).Exito ? &quot;apartada: la de #910 venció&quot; : &quot;no&quot;)}&quot;);
+        Ui.Ok($&quot;       #911 confirma la venta               → {(conReloj.ConfirmarVenta(beto) ? &quot;vendida: ya no vence&quot; : &quot;no&quot;)}&quot;);
+        Ui.Nota(&quot;El tiempo se simula con un TimeProvider inyectado: «pasaron 16 minutos» tarda un instante, en la escena y en las pruebas.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   Ejemplar, Pedido.AgregarEjemplar, IRegistroReservas + ReservasEnMemoria, ServicioEjemplares, RelojManual, esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   Variante.PorEjemplar y DetallePedido.EjemplarId (opcionales, al final), AgregarLinea rechaza lo que se vende por ejemplar, 2 líneas en Program.cs&quot;);
+        Ui.Ok(&quot;Sin tocar:  ServicioPedidos, Inventario, descuentos, envío, el bus y las escenas 1–17: lo de siempre sigue siendo fungible&quot;);
+
+        Ui.Paso(&quot;La base (expandir) y la atomicidad en SQL&quot;);
+        Ui.Info(&quot;1. Ejemplares (EjemplarID, VarianteID, Numeracion, PedidoID NULL, ReservaVence NULL) y DetallePedidos.EjemplarID NULL&quot;);
+        Ui.Info(&quot;2. Apartar = UPDATE Ejemplares SET PedidoID = @p, ReservaVence = @v WHERE EjemplarID = @e AND (PedidoID IS NULL OR ReservaVence &lt; @ahora)&quot;);
+        Ui.Info(&quot;   y gana solo quien obtiene @@ROWCOUNT = 1. Nunca «SELECT para ver si está libre» y luego «UPDATE».&quot;);
+        Ui.Nota(&quot;Esta es la misma idea que R3: quien asigna lo único (un id, un ejemplar) es la operación atómica, no un if previo.&quot;);
+    }
+
+    // 200 compradores, cada uno en su hilo, piden la misma variante a la vez. Devuelve cuántos ganaron.
+    private static async Task&lt;int&gt; Carrera(ServicioEjemplares servicio, Variante variante, IReadOnlyList&lt;Ejemplar&gt; ejemplares)
+    {
+        var compradores = Enumerable.Range(1, 200).Select(i =&gt; new Pedido(10_000 + i, 8, 4, 4, DateTime.Now));
+        var resultados = await Task.WhenAll(compradores.Select(p =&gt; Task.Run(() =&gt; servicio.Apartar(p, variante, ejemplares))));
+        return resultados.Count(r =&gt; r.Exito);
+    }
+
+    /// &lt;summary&gt;✗ Anti-ejemplo: revisar y LUEGO escribir. Entre las dos cosas entra otro comprador. Nunca se registra en DI.&lt;/summary&gt;
+    private sealed class ReservasIngenuas : IRegistroReservas
+    {
+        private readonly ConcurrentDictionary&lt;int, int&gt; _apartados = new();
+
+        public bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora)
+        {
+            if (_apartados.ContainsKey(ejemplarId)) return false; // &quot;está libre&quot;, leído...
+            Thread.Sleep(1);                                       // ...el tiempo que tarda un viaje a la base...
+            _apartados[ejemplarId] = pedidoId;                     // ...y escrito, aunque otro ya lo hizo
+            return true;
+        }
+
+        public bool Confirmar(int ejemplarId, int pedidoId) =&gt; true;
+        public void Liberar(int ejemplarId, int pedidoId) =&gt; _apartados.TryRemove(ejemplarId, out _);
+        public int? ApartadoPor(int ejemplarId, DateTimeOffset ahora) =&gt; _apartados.TryGetValue(ejemplarId, out var p) ? p : null;
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/EjemplarTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/EjemplarTests.cs · una obra única nunca está en dos pedidos activos.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Funciones de aptitud de la escena 18. La invariante más delicada del arte:
+/// una obra única nunca está en dos pedidos activos, ni siquiera con muchos compradores a la vez.
+/// &lt;/summary&gt;
+public class EjemplarTests
+{
+    private static readonly DateTimeOffset Inicio = new(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+
+    // Ejemplos (no son datos de Musa): una acuarela original única y una foto en edición de 5.
+    private static readonly Variante Acuarela = new(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,
+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);
+    private static readonly Variante Foto = new(1005, 15, &quot;FOTO-001-ED5&quot;, &quot;Fotografía Salar de Uyuni&quot;,
+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;numerada de 5, firmada&quot; }, 599.99m, 5, PorEjemplar: true);
+    private static readonly Ejemplar Unica = Ejemplar.Unico(5001, 1006);
+    private static readonly IReadOnlyList&lt;Ejemplar&gt; EdicionDe5 = Ejemplar.Edicion(5101, 1005, 5);
+
+    private static Pedido NuevoPedido(int id, string moneda = Dinero.MonedaBase) =&gt;
+        new(id, 8, 4, 4, new DateTime(2026, 12, 19), moneda: moneda);
+
+    [Fact] // Caso más simple: lo de siempre es fungible
+    public async Task Las_variantes_de_siempre_no_se_venden_por_ejemplar() =&gt;
+        Assert.All(await new VariantesEnMemoria(new CatalogoEnMemoria(TimeSpan.Zero)).VariantesAsync(), v =&gt; Assert.False(v.PorEjemplar));
+
+    [Fact]
+    public void Una_variante_por_ejemplar_no_se_vende_como_contador()
+    {
+        var r = NuevoPedido(1).AgregarLinea(Acuarela, 1);
+
+        Assert.False(r.Exito);
+        Assert.Contains(&quot;se vende por ejemplar&quot;, r.Error);
+    }
+
+    [Fact]
+    public void El_mismo_ejemplar_no_entra_dos_veces_y_no_se_mezcla_con_otra_variante()
+    {
+        var pedido = NuevoPedido(2);
+
+        Assert.True(pedido.AgregarEjemplar(Foto, EdicionDe5[2]).Exito);
+        Assert.False(pedido.AgregarEjemplar(Foto, EdicionDe5[2]).Exito);
+        Assert.False(pedido.AgregarEjemplar(Acuarela, EdicionDe5[0]).Exito);
+        Assert.Equal(&quot;Fotografía Salar de Uyuni (edición: numerada de 5, firmada) · 3/5&quot;, Assert.Single(pedido.Lineas).Descripcion);
+    }
+
+    [Fact]
+    public void Dos_ejemplares_de_la_misma_edicion_son_dos_lineas_de_cantidad_1()
+    {
+        var pedido = NuevoPedido(3);
+        pedido.AgregarEjemplar(Foto, EdicionDe5[0]);
+        pedido.AgregarEjemplar(Foto, EdicionDe5[1]);
+
+        Assert.Equal(2, pedido.Lineas.Count);
+        Assert.All(pedido.Lineas, l =&gt; Assert.Equal(1, l.Cantidad));
+        Assert.Equal([5101, 5102], pedido.Lineas.Select(l =&gt; l.EjemplarId!.Value));
+    }
+
+    [Theory] // La carrera: muchos compradores a la vez por la obra única. Gana exactamente uno.
+    [InlineData(2)]
+    [InlineData(50)]
+    [InlineData(200)]
+    public async Task Una_obra_unica_la_aparta_un_solo_comprador(int compradores)
+    {
+        var servicio = new ServicioEjemplares(new ReservasEnMemoria(), new RelojManual(Inicio));
+        var pedidos = Enumerable.Range(1, compradores).Select(i =&gt; NuevoPedido(i)).ToList();
+
+        // Task.Run: cada comprador en un hilo del pool, todos a la vez. Task.WhenAll espera a que terminen.
+        var resultados = await Task.WhenAll(pedidos.Select(p =&gt; Task.Run(() =&gt; servicio.Apartar(p, Acuarela, [Unica]))));
+
+        Assert.Equal(1, resultados.Count(r =&gt; r.Exito));
+        Assert.Equal(1, pedidos.Count(p =&gt; p.Lineas.Count == 1));
+    }
+
+    [Fact] // Una edición de 5 con 50 compradores: 5 ganadores, cada uno con un ejemplar distinto
+    public async Task Una_edicion_de_5_tiene_exactamente_5_ganadores_distintos()
+    {
+        var servicio = new ServicioEjemplares(new ReservasEnMemoria(), new RelojManual(Inicio));
+        var pedidos = Enumerable.Range(1, 50).Select(i =&gt; NuevoPedido(i)).ToList();
+
+        var resultados = await Task.WhenAll(pedidos.Select(p =&gt; Task.Run(() =&gt; servicio.Apartar(p, Foto, EdicionDe5))));
+
+        var ganadores = resultados.Where(r =&gt; r.Exito).Select(r =&gt; r.Valor!.EjemplarId).ToList();
+        Assert.Equal(5, ganadores.Count);
+        Assert.Equal(5, ganadores.Distinct().Count());
+        Assert.All(resultados.Where(r =&gt; !r.Exito), r =&gt; Assert.Contains(&quot;agotada&quot;, r.Error));
+    }
+
+    [Fact] // Carrito abandonado: la reserva vence a los 15 minutos y otro la puede apartar
+    public void Una_reserva_vencida_se_puede_volver_a_apartar()
+    {
+        var reloj = new RelojManual(Inicio);
+        var servicio = new ServicioEjemplares(new ReservasEnMemoria(), reloj);
+
+        Assert.True(servicio.Apartar(NuevoPedido(1), Acuarela, [Unica]).Exito);
+        reloj.Avanzar(TimeSpan.FromMinutes(14));
+        Assert.False(servicio.Apartar(NuevoPedido(2), Acuarela, [Unica]).Exito);
+        reloj.Avanzar(TimeSpan.FromMinutes(2));
+        Assert.True(servicio.Apartar(NuevoPedido(3), Acuarela, [Unica]).Exito);
+    }
+
+    [Fact] // Vendida no vence: confirmar la venta la saca de la competencia para siempre
+    public void Una_venta_confirmada_no_vence()
+    {
+        var reloj = new RelojManual(Inicio);
+        var servicio = new ServicioEjemplares(new ReservasEnMemoria(), reloj);
+        var comprador = NuevoPedido(1);
+
+        servicio.Apartar(comprador, Acuarela, [Unica]);
+        Assert.True(servicio.ConfirmarVenta(comprador));
+        reloj.Avanzar(TimeSpan.FromDays(365));
+
+        Assert.False(servicio.Apartar(NuevoPedido(2), Acuarela, [Unica]).Exito);
+    }
+
+    [Fact] // Compensación: si el pedido rechaza el ejemplar, la reserva se libera
+    public void Si_el_pedido_lo_rechaza_la_reserva_se_libera()
+    {
+        var reservas = new ReservasEnMemoria();
+        var servicio = new ServicioEjemplares(reservas, new RelojManual(Inicio));
+
+        var enPesos = servicio.Apartar(NuevoPedido(1, &quot;CLP&quot;), Acuarela, [Unica]);
+
+        Assert.False(enPesos.Exito);
+        Assert.Contains(&quot;no se mezclan monedas&quot;, enPesos.Error);
+        Assert.Null(reservas.ApartadoPor(Unica.EjemplarId, Inicio));
+        Assert.True(servicio.Apartar(NuevoPedido(2), Acuarela, [Unica]).Exito);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/26-evolucion-distribuida</code>, es de documentación: hacia lo distribuido,
+y la evolución en su propio documento.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/25-escena-18-ejemplar</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test --filter EjemplarTests</code></td><td>Las 11 pruebas de esta parte, con las carreras.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 18</code></td><td>Correr la escena 18 (córrela varias veces: la reserva ingenua cambia).</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>

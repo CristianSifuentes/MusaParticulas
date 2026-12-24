@@ -29,6 +29,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 23 · La digestión | `feature/22-escena-15-ente-externo` (2 commits) | `feature/45-escena-15-ente-externo` | [`docs/paso-a-paso-23-escena-15.pdf`](docs/paso-a-paso-23-escena-15.pdf) · 57 págs. |
 | 24 · La unidad de la señal | `feature/23-escena-16-dinero` (2 commits) | `feature/47-escena-16-dinero` | [`docs/paso-a-paso-24-escena-16.pdf`](docs/paso-a-paso-24-escena-16.pdf) · 61 págs. |
 | 25 · La endosimbiosis | `feature/24-escena-17-vendedor-uno` (1 commits) | `feature/49-escena-17-vendedor-uno` | [`docs/paso-a-paso-25-escena-17.pdf`](docs/paso-a-paso-25-escena-17.pdf) · 56 págs. |
+| 26 · El sitio de unión | `feature/25-escena-18-ejemplar` (1 commits) | `feature/51-escena-18-ejemplar` | [`docs/paso-a-paso-26-escena-18.pdf`](docs/paso-a-paso-26-escena-18.pdf) · 60 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -368,6 +369,19 @@ Cuatro agujeros mostrados y cerrados: sumar USD con CLP (pasos 5→6), un pedido
 
 Sin caracterización nueva, a propósito: las 57 pruebas anteriores ya cubrían lo que el cambio toca. Dos agujeros mostrados y cerrados: la comisión con fracciones de centavo (pasos 2→3) y una línea que olvida su vendedor porque el valor por defecto lo tapa (6→7).
 
+## Parte 26 · El sitio de unión (escena 18: ejemplar y reserva atómica (mitiga R3))
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–2 | Cuál, no cuántas | `Ejemplar` y `Variante.PorEjemplar` |
+| 3–6 | La membrana | refactor de la moneda; lo único no se cuenta ni se repite |
+| 7–10 | El sitio de unión | reserva atómica, vencimiento con CAS, confirmar, liberar y el reloj |
+| 11–14 | El caso de uso | `ServicioEjemplares`, la compensación y el registro en `Program` |
+| 15–17 | Lo nuevo, fijado | 11 pruebas con carreras: 79 en verde |
+| 18–20 | La escena 18 | auditoría, la carrera de 200, el carrito abandonado y la atomicidad en SQL |
+
+La primera parte con concurrencia real: carreras de hasta 200 compradores por una obra única. Tres agujeros mostrados y cerrados: un ejemplar repetido en el pedido (5→6), una reserva que nunca vence (7→8) y una reserva huérfana cuando el pedido la rechaza (11→12). El paso 3 es un refactor sin cambio de comportamiento.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -421,7 +435,9 @@ Sin caracterización nueva, a propósito: las 57 pruebas anteriores ya cubrían 
 - `feature/47-escena-16-dinero`: los 20 pasos de la parte 24.
 - `feature/48-guia-escena-16`: la guía de la parte 24.
 - `feature/49-escena-17-vendedor-uno`: los 20 pasos de la parte 25.
-- `feature/50-guia-escena-17`: la guía de la parte 25 y este README.
+- `feature/50-guia-escena-17`: la guía de la parte 25.
+- `feature/51-escena-18-ejemplar`: los 20 pasos de la parte 26.
+- `feature/52-guia-escena-18`: la guía de la parte 26 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -451,6 +467,7 @@ git log --reverse --oneline --no-merges feature/42-guia-architecture..feature/43
 git log --reverse --oneline --no-merges feature/44-guia-nucleo-limpio..feature/45-escena-15-ente-externo  # parte 23
 git log --reverse --oneline --no-merges feature/46-guia-escena-15..feature/47-escena-16-dinero  # parte 24
 git log --reverse --oneline --no-merges feature/48-guia-escena-16..feature/49-escena-17-vendedor-uno  # parte 25
+git log --reverse --oneline --no-merges feature/50-guia-escena-17..feature/51-escena-18-ejemplar  # parte 26
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
