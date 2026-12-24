@@ -1,4 +1,5 @@
 // Mensajeria/BandejaDeEntrada.cs · la identidad de cada hormona y la memoria de cada receptor.
+using System.Collections.Concurrent;
 
 namespace Musa.Demo.Mensajeria;
 
@@ -9,4 +10,17 @@ namespace Musa.Demo.Mensajeria;
 public interface IHormona
 {
     Guid EventoId { get; }
+}
+
+/// <summary>
+/// Escena 20 · DC22: la bandeja de entrada. Recuerda, POR RECEPTOR, qué eventos ya procesó, para que un duplicado
+/// no produzca dos efectos (R18). Vive del lado de quien recibe: con un broker, cada consumidor tendría la suya,
+/// guardada en la MISMA transacción que su efecto (en SQL: tabla (Receptor, EventoId) con PK, insertada junto con el cambio).
+/// </summary>
+public sealed class BandejaDeEntrada
+{
+    private readonly ConcurrentDictionary<Guid, byte> _procesados = new();
+
+    /// <summary>Atómico: entre dos entregas simultáneas del mismo evento, solo una obtiene true.</summary>
+    public bool PrimeraVez(string receptor, Guid eventoId) => _procesados.TryAdd(eventoId, 0);
 }
