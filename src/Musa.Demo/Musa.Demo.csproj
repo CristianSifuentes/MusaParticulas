@@ -19,4 +19,10 @@
     <PackageReference Include="System.Reactive" Version="6.0.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Respuestas grabadas de entes externos (escena 15): la escena y las pruebas corren sin red. -->
+    <!-- LogicalName: el nombre con el que se leen desde el código (Contratos.<archivo>.json). -->
+    <EmbeddedResource Include="Salida/Contratos/*.json" LogicalName="Contratos.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>
