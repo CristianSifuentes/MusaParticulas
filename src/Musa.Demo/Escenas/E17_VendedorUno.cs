@@ -55,6 +55,12 @@ public sealed class E17_VendedorUno(ILectorVendedores lectorVendedores, ILectorV
         var sumaSub = mixto.SubPedidos.Select(s => s.Subtotal).Aggregate((a, b) => a + b);
         Ui.Ok($"Invariante: la suma de los sub-pedidos ({Ui.Dinero(sumaSub)}) = el subtotal del pedido ({Ui.Dinero(mixto.SubtotalConMoneda)})");
         Ui.Info($"Lo que ve la galería: {mixto.SubPedidoDe(galeria.VendedorId)!.Lineas.Count} línea · lo que ve de Musa: nada (SubPedidoDe solo devuelve lo suyo)");
+
+        Ui.Paso("Lo que este paso NO decide (escrito, no escondido)");
+        Ui.Nota("G7 · ¿Quién absorbe el descuento por tipo de cliente: Musa o el vendedor? Provisional: Musa; la comisión se calcula antes del descuento.");
+        Ui.Nota("R16 · Pedidos.SucursalID y EmpleadoID son NOT NULL: suponen que vende Musa y que un empleado registra. Una venta en línea a una galería no los tiene.");
+        Ui.Nota("R17 · El estado es del pedido entero; en una plataforma cada vendedor envía por separado (estado por sub-pedido). Después.");
+        Ui.Nota("R4 · Liquidar a la galería mueve dinero de terceros: bandeja de salida + aprobación humana (escena 22). Aquí solo se calcula.");
     }
 
     // Una guarda que se dice en voz alta: si un pedido de siempre tuviera dos sub-pedidos, el «caso más simple» sería mentira.
