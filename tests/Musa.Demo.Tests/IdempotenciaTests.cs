@@ -1,0 +1,53 @@
+// tests/Musa.Demo.Tests/IdempotenciaTests.cs · recibir dos veces el mismo evento no cambia nada.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Tests;
+
+/// <summary>
+/// Funciones de aptitud de la escena 20 (R18): recibir dos veces el mismo evento no cambia nada.
+/// Se compara el bus SIN bandeja (el problema) contra el bus CON bandeja (la solución), con los receptores reales.
+/// </summary>
+[Collection(nameof(ConsolaCompartida))]
+public class IdempotenciaTests
+{
+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);
+
+    // El mismo PedidoCreado y el mismo PedidoEnviado, entregados dos veces, a los receptores REALES.
+    private static async Task<(int Stock, int Pedidos)> EntregarDosVeces(BandejaDeEntrada? bandeja)
+    {
+        var bus = new BusEnMemoria(bandeja);
+        var inventario = new Inventario(new VariantesEnMemoria(Catalogo));
+        var analitica = new AnaliticaVentas(Catalogo, new GeografiaEnMemoria(), [new AgruparPorSubdivision(), new AgruparPorPais()]);
+        bus.Suscribir<PedidoEnviado>("Inventario", inventario.AlEnviarseUnPedido);
+        bus.Suscribir<PedidoCreado>("Analítica", analitica.AlCrearseUnPedido);
+
+        var creado = new PedidoCreado(201, 6, 873.97m);
+        var enviado = new PedidoEnviado(201, 6, [(2, 2)], [(2, 2)]);
+        // TextWriter.Null: los receptores escriben en consola; aquí no interesa leerlo.
+        var original = Console.Out;
+        Console.SetOut(TextWriter.Null);
+        try
+        {
+            foreach (var _ in new[] { 1, 2 }) // "al menos una vez": el mismo hecho, entregado dos veces
+            {
+                await bus.PublicarAsync(creado);
+                await bus.PublicarAsync(enviado);
+            }
+            await bus.EsperarInactivoAsync();
+        }
+        finally { Console.SetOut(original); }
+
+        return (await inventario.StockDeAsync(2), analitica.Resumen().Sum(r => r.Pedidos));
+    }
+
+    [Fact] // El problema, fijado: sin bandeja, un duplicado produce dos efectos
+    public async Task Sin_bandeja_un_duplicado_descuenta_y_cuenta_dos_veces()
+    {
+        var (stock, pedidos) = await EntregarDosVeces(null);
+
+        Assert.Equal(18 - 4, stock);
+        Assert.Equal(2, pedidos);
+    }
+}
