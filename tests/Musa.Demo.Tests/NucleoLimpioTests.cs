@@ -14,6 +14,7 @@ public class NucleoLimpioTests
     private static readonly string[] EspaciosProhibidos =
     [
         "Musa.Demo.Datos", "Musa.Demo.Mensajeria", "Musa.Demo.Escenas", "Musa.Demo.Aplicacion", "Musa.Demo.Salida",
+        "Microsoft.Data.SqlClient", "Microsoft.Extensions.DependencyInjection",
     ];
 
     [Fact]
