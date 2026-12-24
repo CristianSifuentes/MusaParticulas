@@ -127,3 +127,21 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c
 | Devoluciones en N días | mensaje nuevo en `Pedido` + hormona nueva | sí: un estado nuevo en `EstadoPedido` |
 | Una galería como vendedora | ver *Hacia la plataforma* | sí: es un salto de modelo |
 | Una escena nueva | clase `IEscena` en `Escenas/` | no (se descubre sola) |
+
+## Hacia la plataforma (Farfetch, Artsper o una mezcla)
+
+El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataforma** (tres partes: comprador, vendedor y Musa, que cobra comisión y servicios). Antes de construir: estación de Intención, ¿quién paga y por qué?
+
+**Regla:** cada paso generaliza de forma que lo actual sea el caso más simple.
+
+| Escena | Paso | El caso de hoy | Riesgo que cierra |
+|---|---|---|---|
+| 15 | `Dinero` con moneda | una sola moneda | R7 |
+| 16 | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor | un pedido con un solo sub-pedido | — |
+| 17 | **Ejemplar** y reserva | variante fungible = contador | R3 |
+| 18 | **Creador** (artista, marca, editorial) | autor dentro del nombre | — |
+| 19 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |
+| 20 | **Negociación** como célula nueva | cero rondas = precio de lista | — |
+| 21 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |
+
+Contextos destino (módulos de un monolito, como en D9; mitosis solo si un equipo lo justifica): **Catálogo · Vendedores · Comercial · Pedidos · Pagos y liquidaciones · Logística · Curación**. Cada uno escribe solo en sus tablas; los demás se enteran por hormonas. Pagos, búsqueda y traducciones se **compran** antes de construirse.
