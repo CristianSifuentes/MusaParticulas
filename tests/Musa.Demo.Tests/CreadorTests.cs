@@ -34,4 +34,16 @@ public class CreadorTests
         foreach (var id in new[] { 1, 2, 3, 22, 33 })
             Assert.Empty(Autorias.De(id, autorias, creadores));
     }
+
+    [Fact] // G2: el rol vive en la relación, así una persona tiene varios roles en el mismo producto
+    public void Una_persona_puede_ser_autora_y_artista_del_mismo_producto()
+    {
+        var creadores = new Dictionary<int, Creador> { [2] = new(2, "Frida Kahlo") };
+        Autoria[] autorias = [new(30, 2, RolCreador.Autor), new(30, 2, RolCreador.Artista)];
+
+        var de = Autorias.De(30, autorias, creadores);
+
+        Assert.Equal([RolCreador.Artista, RolCreador.Autor], de.Select(d => d.Rol));
+        Assert.All(de, d => Assert.Equal("Frida Kahlo", d.Creador.Nombre));
+    }
 }
