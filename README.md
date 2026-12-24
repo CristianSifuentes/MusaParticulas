@@ -25,6 +25,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 19 · El linaje | `feature/18-escena-13-organigrama` (1 commits) | `feature/37-escena-13-organigrama` | [`docs/paso-a-paso-19-escena-13.pdf`](docs/paso-a-paso-19-escena-13.pdf) · 58 págs. |
 | 20 · Las isoformas | `feature/19-escena-14-variante` (2 commits) | `feature/39-escena-14-variante` | [`docs/paso-a-paso-20-escena-14.pdf`](docs/paso-a-paso-20-escena-14.pdf) · 65 págs. |
 | 21 · El genoma anotado | `feature/20-architecture-md` (2 commits) | `feature/41-architecture-md` | [`docs/paso-a-paso-21-architecture.pdf`](docs/paso-a-paso-21-architecture.pdf) · 34 págs. |
+| 22 · El sistema inmune | `feature/21-nucleo-limpio-r1` (2 commits) | `feature/43-nucleo-limpio-r1` | [`docs/paso-a-paso-22-nucleo-limpio.pdf`](docs/paso-a-paso-22-nucleo-limpio.pdf) · 46 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -313,6 +314,19 @@ La primera parte con pruebas: los pasos 1 a 6 tienden la red de seguridad (14 pr
 
 Una parte sin código, como la 17: cada paso escribe una sección del `ARCHITECTURE.md` del demo y la comprueba con un comando real. Vive en `src/Musa.Demo/ARCHITECTURE.md`, enlazado desde el README del demo.
 
+## Parte 22 · El sistema inmune (núcleo limpio: una prueba para la arquitectura, y la deuda R1 pagada)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–2 | La huella del aviso | el texto exacto y el contador, fijados |
+| 3–8 | El anticuerpo | núcleo limpio: firmas, SQL y DI, el IL, Ui y Console (rojo) |
+| 9–10 | La historia clínica | la deuda registrada y la alarma |
+| 11–13 | Puertos y adaptadores | `IPasarela…`, `Salida/` y `Program` |
+| 14–16 | La cura | cada notificador por su puerto; deuda vacía |
+| 17–20 | El alta | DC14, la pasarela falsa y el ARCHITECTURE.md al día |
+
+La primera prueba de arquitectura: `NucleoLimpioTests` lee el IL del dominio. Los pasos 3 y 7 muestran pruebas verdes que mienten; el 8 se pone rojo a propósito (encuentra R1) y los pasos 14 y 15 hacen sonar la alarma de la deuda. Cada paso corre `dotnet test`.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -358,7 +372,9 @@ Una parte sin código, como la 17: cada paso escribe una sección del `ARCHITECT
 - `feature/39-escena-14-variante`: los 20 pasos de la parte 20.
 - `feature/40-guia-escena-14`: la guía de la parte 20.
 - `feature/41-architecture-md`: los 20 pasos de la parte 21.
-- `feature/42-guia-architecture`: la guía de la parte 21 y este README.
+- `feature/42-guia-architecture`: la guía de la parte 21.
+- `feature/43-nucleo-limpio-r1`: los 20 pasos de la parte 22.
+- `feature/44-guia-nucleo-limpio`: la guía de la parte 22 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -384,6 +400,7 @@ git log --reverse --oneline --no-merges feature/34-guia-readme..feature/35-escen
 git log --reverse --oneline --no-merges feature/36-guia-escena-12..feature/37-escena-13-organigrama  # parte 19
 git log --reverse --oneline --no-merges feature/38-guia-escena-13..feature/39-escena-14-variante  # parte 20
 git log --reverse --oneline --no-merges feature/40-guia-escena-14..feature/41-architecture-md  # parte 21
+git log --reverse --oneline --no-merges feature/42-guia-architecture..feature/43-nucleo-limpio-r1  # parte 22
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
