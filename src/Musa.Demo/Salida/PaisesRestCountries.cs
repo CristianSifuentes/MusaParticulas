@@ -35,6 +35,14 @@ public sealed class PaisesRestCountries(HttpClient http) : IFuentePaises
 
     private Resultado<DatosPais> Traducir(JsonElement raiz)
     {
+        // El sobre que trajo la deprecación: {"success": false, "errors": [{"code", "message"}]}
+        if (raiz.ValueKind == JsonValueKind.Object && raiz.TryGetProperty("success", out var exito) && exito.ValueKind == JsonValueKind.False)
+        {
+            var codigo = raiz.TryGetProperty("errors", out var errores) && errores.ValueKind == JsonValueKind.Array && errores.GetArrayLength() > 0
+                         && errores[0].TryGetProperty("code", out var c) ? c.GetString() : "sin código";
+            return Falla($"rechazó la petición: {codigo}");
+        }
+
         // El formato v3.1 que conocíamos: un arreglo con un país.
         if (raiz.ValueKind != JsonValueKind.Array || raiz.GetArrayLength() == 0)
             return Falla("respondió con una forma que este adaptador no conoce: hay que grabar el contrato nuevo");
