@@ -60,6 +60,8 @@ flowchart LR
 | **Variante única** | La que hereda el id de su producto: el caso de siempre | una variante "por defecto" con id nuevo |
 | **Ejemplar** *(después)* | Una unidad física concreta (foto 7/25) | variante |
 | **Subdivisión** | Región en Chile, provincia en Ecuador (ISO 3166-2). El cliente dijo "estado" | estado |
+| **Puerto** | Interfaz en `Dominio/` escrita en **nuestro** idioma, según lo que necesitamos (`IPasarelaEmail`, `IFuentePaises`) | el SDK o la API del proveedor |
+| **Adaptador anticorrupción** | Clase en `Salida/` que habla con el ente externo y **traduce** su modelo al nuestro; su DTO nunca sale de ahí | un DTO del proveedor usado en el dominio |
 | **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |
 | **Cuenta** *(propuesto)* | Una persona u organización; comprador, creador, vendedor y seguidor son **roles** | `Cliente`, que hoy es solo comprador |
 | **Obra** *(propuesto)* | Lo que un creador hizo, se venda o no | `Producto` (la obra puesta en venta) |
@@ -91,6 +93,9 @@ flowchart LR
 | DC8 | Las hormonas evolucionan con campos opcionales al final | Renombrar campos; versionar todo el evento por cada cambio | un cambio no se puede expresar agregando |
 | DC9 | Pruebas de caracterización **antes** de cada cambio estructural | Probar solo lo nuevo | — |
 | DC14 | Puertos por canal en el dominio, adaptadores en `Salida/` (cierra R1) | Una sola `ISalida` con `switch` por canal; dejar `Ui.Info` dentro del dominio | un canal necesita datos que el puerto no trae (dirección, teléfono) |
+| DC15 | Todo ente externo entra por un **puerto en nuestro idioma** y un **adaptador anticorrupción** en `Salida/` | Usar el SDK o los DTO del proveedor en el dominio (dependencia de un proveedor) | — |
+| DC16 | La **resiliencia vive en el borde**: `IHttpClientFactory` + manejador estándar (tiempo de espera, reintentos con espera creciente, circuit breaker). Reintentos solo en lecturas; las escrituras llevan **clave de idempotencia** | `try/catch` con reintentos escritos a mano en cada caso de uso; `new HttpClient()` por llamada | un proveedor exige otra política |
+| DC17 | Un dato externo usado en una venta (tipo de cambio, tarifa) se guarda como **foto**; los datos de referencia que casi no cambian (países) se **importan**, no se consultan en cada operación | Reconsultar al proveedor para reconstruir la historia | — |
 | DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |
 | DC11 *(propuesta)* | La red social es otro conjunto de contextos, unido al comercio por **un solo puente**: `Obra` ↔ `Producto` | Modelarla dentro del dominio de comercio (contadores de "me gusta" en `Productos`, `Cliente` con 60 columnas) | el puente necesita más de una relación |
 | DC12 *(propuesta)* | **Cuenta con roles**; cada `Cliente` actual es una cuenta con rol comprador y Musa, una cuenta organización | Tablas separadas `Artistas`, `Seguidores`, `Vendedores` para la misma persona | el glosario G1 se cierra distinto |
