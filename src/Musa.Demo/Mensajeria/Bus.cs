@@ -1,12 +1,19 @@
 // Mensajeria/Bus.cs · las HORMONAS de integración y el TORRENTE SANGUÍNEO que las lleva.
 using System.Threading.Channels; // Channel: una cola asíncrona productor → consumidor, incluida en .NET
+using Musa.Demo.Dominio;         // Dinero
 
 namespace Musa.Demo.Mensajeria;
 
 // Hormonas de integración: lo que una célula publica para quien quiera escuchar.
 // record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.
 // SubdivisionEnvioId llegó con la escena 12: es opcional al final, así los receptores viejos no cambian.
-public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null);
+// Moneda llegó con la escena 16, con la misma regla. Un evento sin moneda está en la moneda base (lector tolerante).
+public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null,
+                                  string? Moneda = null)
+{
+    // ?? : un evento viejo (sin moneda) se lee en la moneda base. Total sigue siendo decimal para los receptores de siempre.
+    public Dinero TotalConMoneda => new(Total, Moneda ?? Dinero.MonedaBase);
+}
 // Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:
 // una tupla con nombres (ProductoId, Cantidad) por línea.
 

@@ -30,7 +30,7 @@ public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido 
 /// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.
 /// </summary>
 public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido,
-                          int? subdivisionEnvioId = null)
+                          int? subdivisionEnvioId = null, string moneda = Dinero.MonedaBase)
 {
     // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
     // [] es una colección vacía (C# 12); que es una List lo dice la declaración.
@@ -49,6 +49,12 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
     /// </summary>
     public int? SubdivisionEnvioId { get; } = subdivisionEnvioId;
 
+    /// <summary>
+    /// Escena 16 · la moneda del pedido es una foto, como el precio: se fija al crearlo y todas sus líneas la comparten.
+    /// Opcional y al final del constructor: los pedidos de siempre quedan en la moneda base.
+    /// </summary>
+    public string Moneda { get; } = new Dinero(0m, moneda).Moneda; // valida el código ISO al nacer
+
     // La membrana: todos pueden LEER el estado; solo la propia célula lo cambia (private set).
     public EstadoPedido Estado { get; private set; } = EstadoPedido.EnProceso;
     public decimal Descuento { get; private set; }
@@ -57,6 +63,9 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
     // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.
     public decimal Subtotal => _lineas.Sum(l => l.Subtotal);
     public decimal Total => Subtotal - Descuento;
+    // Las mismas cuentas, con su moneda: quien las lea ya no tiene que adivinarla.
+    public Dinero SubtotalConMoneda => new(Subtotal, Moneda);
+    public Dinero TotalConMoneda => new(Total, Moneda);
 
     // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.
     // EventHandler<T> es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.
@@ -75,6 +84,10 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
             return Resultado.Falla($"El pedido ya está {Estado}: no acepta más líneas.");
         if (cantidad <= 0)
             return Resultado.Falla($"Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».");
+        // Regla de NEGOCIO (no un bug): responde Resultado. Mezclar monedas en un pedido exigiría un tipo de cambio.
+        if (variante.Moneda != Moneda)
+            return Resultado.Falla($"«{variante.Descripcion}» está en {variante.Moneda} y el pedido en {Moneda}: "
+                                   + "no se mezclan monedas sin un tipo de cambio.");
 
         // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.
         // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.

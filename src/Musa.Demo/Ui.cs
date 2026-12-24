@@ -43,6 +43,10 @@ public static class Ui // static: no se crea con "new" ni se hereda; solo agrupa
     // en cualquier máquina; sin ella, una PC configurada en español de España mostraría $1.234,56.
     public static string Dinero(decimal monto) => monto.ToString("$#,##0.00", CultureInfo.InvariantCulture);
 
+    /// <summary>La moneda base se sigue viendo como siempre ("$873.97"); cualquier otra se nombra ("140,000.00 CLP").</summary>
+    // Una sobrecarga: Dominio.Dinero con el namespace, porque dentro de Ui «Dinero» ya es el nombre de este método.
+    public static string Dinero(Dominio.Dinero d) => d.Moneda == Dominio.Dinero.MonedaBase ? Dinero(d.Monto) : d.ToString();
+
     // private: nadie fuera de Ui escribe en consola por su cuenta.
     private static void Escribir(ConsoleColor color, string texto)
     {
