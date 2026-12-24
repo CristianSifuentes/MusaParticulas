@@ -17,7 +17,8 @@ public interface ILectorCreadores
 /// Las obras de arte de Musa quedan sin creador: los datos no dicen quién las hizo, y no se inventa.
 /// En memoria aunque se use MUSA_CONN: la base no tiene estas tablas y el demo nunca escribe en ella.
 /// </summary>
-public sealed class CreadoresEnMemoria : ILectorCreadores
+// Recibe el catálogo para cumplir la FK: una autoría solo vale si su producto existe.
+public sealed class CreadoresEnMemoria(ILectorCatalogo catalogo) : ILectorCreadores
 {
     private static readonly Creador[] Creadores =
     [
@@ -38,6 +39,10 @@ public sealed class CreadoresEnMemoria : ILectorCreadores
     public Task<IReadOnlyList<Creador>> CreadoresAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Creador>>(Creadores);
 
-    public Task<IReadOnlyList<Autoria>> AutoriasAsync(CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<Autoria>>(Todas);
+    /// <summary>La FK en código: solo las autorías de productos que están en el catálogo (la muestra en memoria tiene 12 de 39).</summary>
+    public async Task<IReadOnlyList<Autoria>> AutoriasAsync(CancellationToken ct = default)
+    {
+        var existentes = (await catalogo.ProductosAsync(ct)).Select(p => p.ProductoId).ToHashSet();
+        return [.. Todas.Where(a => existentes.Contains(a.ProductoId))];
+    }
 }
