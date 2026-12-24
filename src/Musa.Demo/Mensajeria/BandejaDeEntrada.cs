@@ -24,4 +24,9 @@ public sealed class BandejaDeEntrada
 
     /// <summary>Atómico: entre dos entregas simultáneas del mismo evento, solo una obtiene true.</summary>
     public bool PrimeraVez(string receptor, Guid eventoId) => _procesados.TryAdd((receptor, eventoId), 0);
+
+    /// <summary>Si el receptor falló, se olvida el evento para que una nueva entrega lo pueda reintentar.</summary>
+    public void Olvidar(string receptor, Guid eventoId) => _procesados.TryRemove((receptor, eventoId), out _);
+
+    public int Procesados(string receptor) => _procesados.Keys.Count(k => k.Receptor == receptor);
 }
