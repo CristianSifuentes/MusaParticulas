@@ -50,5 +50,10 @@ public sealed class E19_Creador(ILectorCatalogo catalogo, ILectorCreadores lecto
         Ui.Info("Vendedor  quien la vende (esc. 17)  Musa, una galería                         comercio");
         Ui.Info("Cuenta    quien entra al sistema    un cliente, un artista vivo (G1)           identidad");
         Ui.Nota("Puente con la red social: un artista vivo, con su Cuenta, «reclama» su Creador. Eso es después; el Creador ya existe sin cuenta.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Creador, RolCreador, Autoria, Autorias.De, ILectorCreadores, CreadoresEnMemoria, esta escena");
+        Ui.Info("Ajustado:   1 línea en Program.cs");
+        Ui.Ok("Sin tocar:  Producto, Pedido, Variante y todo lo demás: la autoría es una relación nueva, no una columna en Productos");
     }
 }
