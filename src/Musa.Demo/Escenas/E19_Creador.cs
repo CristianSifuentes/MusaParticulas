@@ -1,8 +1,10 @@
 // Escenas/E19_Creador.cs · escena 19: quién hizo cada cosa, sin inventarlo.
+using Musa.Demo.Datos;     // ILectorCatalogo, ILectorCreadores
+using Musa.Demo.Dominio;   // Creador, Autorias
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E19_Creador : IEscena
+public sealed class E19_Creador(ILectorCatalogo catalogo, ILectorCreadores lectorCreadores) : IEscena
 {
     public int Numero => 19;
     public string Titulo => "Creador: quién hizo cada cosa, sin inventarlo";
@@ -16,6 +18,10 @@ public sealed class E19_Creador : IEscena
 
     public async Task EjecutarAsync(CancellationToken ct)
     {
+        var productos = await catalogo.ProductosAsync(ct);
+        var creadores = (await lectorCreadores.CreadoresAsync(ct)).ToDictionary(c => c.CreadorId);
+        var autorias = await lectorCreadores.AutoriasAsync(ct);
+
         Ui.Paso("Auditoría · los autores viven dentro del NOMBRE (filas reales de Musa)");
         Ui.Info("#29 La Historia del Arte - Gombrich    → después del guion: el autor");
         Ui.Info("#31 Modos de Ver - John Berger         → después del guion: el autor");
@@ -28,6 +34,15 @@ public sealed class E19_Creador : IEscena
         Ui.Info("G2 · Autor, artista, marca y editorial son el mismo concepto: Creador. El ROL vive en la autoría, no en la persona");
         Ui.Info("G1 · La identidad será una Cuenta con roles; un Creador NO es una Cuenta (Gombrich nunca tendrá una)");
         Ui.Info("G8 · ¿«Trata sobre» (Botero en su monografía) es una relación del catálogo? Abierta: no se carga");
-        await Task.CompletedTask;
+
+        Ui.Paso($"Quién creó cada producto ({productos.Count} en el catálogo)");
+        foreach (var p in productos)
+        {
+            var de = Autorias.De(p.ProductoId, autorias, creadores);
+            var texto = de.Count == 0 ? "— sin registrar (no se inventa)" : string.Join(" · ", de.Select(d => $"{d.Creador.Nombre} ({d.Rol})"));
+            if (de.Count == 0) Ui.Info($"#{p.ProductoId,-3} {p.NombreProducto,-34} {texto}");
+            else Ui.Ok($"#{p.ProductoId,-3} {p.NombreProducto,-34} {texto}");
+        }
+        Ui.Nota("Con MUSA_CONN (39 productos) aparecen también Gombrich (#29) y Frida Kahlo, autora Y artista de su diario (#30).");
     }
 }
