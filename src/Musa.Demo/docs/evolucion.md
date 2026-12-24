@@ -62,3 +62,5 @@ Hoy todo vive en un proceso y el bus es un `Channel` en memoria. Fuera del proce
 | El tipo C# es el contrato | El contrato es el JSON en el cable y su documento (DC25) |
 | Un receptor que falla escribe en consola y el resto sigue | El mensaje se reintenta y, si no, va a la cola de mensajes muertos (R19) |
 | `EsperarInactivoAsync` sabe cuándo terminó todo | No existe "inactivo": las pruebas esperan un resultado con tiempo límite |
+
+**Lo que ya está listo:** `IBusDeEventos` es un puerto (cambiar a RabbitMQ, Azure Service Bus o Kafka es otro adaptador); las hormonas son `record` inmutables que solo crecen (DC8) y los receptores son tolerantes; cada receptor falla aislado; los contratos grabados y el proveedor simulado de la escena 15 sirven igual para eventos; Rx (escena 9) ya procesa flujos con ventanas y `Throttle`; la reserva atómica y su compensación (escena 18) son el patrón de una saga pequeña.
