@@ -31,6 +31,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 25 · La endosimbiosis | `feature/24-escena-17-vendedor-uno` (1 commits) | `feature/49-escena-17-vendedor-uno` | [`docs/paso-a-paso-25-escena-17.pdf`](docs/paso-a-paso-25-escena-17.pdf) · 56 págs. |
 | 26 · El sitio de unión | `feature/25-escena-18-ejemplar` (1 commits) | `feature/51-escena-18-ejemplar` | [`docs/paso-a-paso-26-escena-18.pdf`](docs/paso-a-paso-26-escena-18.pdf) · 60 págs. |
 | 27 · La evolución de las especies | `feature/26-evolucion-distribuida` (1 commits) | `feature/53-evolucion-distribuida` | [`docs/paso-a-paso-27-evolucion.pdf`](docs/paso-a-paso-27-evolucion.pdf) · 31 págs. |
+| 28 · La expresión génica | `feature/27-escena-19-creador` (1 commits) | `feature/55-escena-19-creador` | [`docs/paso-a-paso-28-escena-19.pdf`](docs/paso-a-paso-28-escena-19.pdf) · 49 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -395,6 +396,18 @@ La primera parte con concurrencia real: carreras de hasta 200 compradores por un
 
 Una parte sin código, como la 17 y la 21: los pasos 1–15 escriben `src/Musa.Demo/docs/evolucion.md` y los 16–20 actualizan el `ARCHITECTURE.md`. R18 (receptores no idempotentes) se verifica en el código: es lo que la parte siguiente arregla.
 
+## Parte 28 · La expresión génica (escena 19: el creador, sin inventarlo)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–4 | El gen y sus funciones | `Creador`, `RolCreador`, `Autoria` y `Autorias.De` |
+| 5–6 | El registro | creadores revisados a mano y la FK contra el catálogo |
+| 7–12 | Lo nuevo, fijado | 6 pruebas: 85 en verde |
+| 13–18 | La escena 19 | la auditoría de los nombres, las decisiones, quién hizo cada cosa y la base |
+| 19–20 | Los documentos | DC26, G1, G2, G8 y el README |
+
+Sin caracterización nueva: la autoría es una relación nueva y nada existente cambia. Dos agujeros mostrados y cerrados: el orden de las autorías que depende de la carga (3→4) y las autorías huérfanas (5→6). El paso 6 y la escena se corren también contra la base real con `MUSA_CONN`.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -452,7 +465,9 @@ Una parte sin código, como la 17 y la 21: los pasos 1–15 escriben `src/Musa.D
 - `feature/51-escena-18-ejemplar`: los 20 pasos de la parte 26.
 - `feature/52-guia-escena-18`: la guía de la parte 26.
 - `feature/53-evolucion-distribuida`: los 20 pasos de la parte 27.
-- `feature/54-guia-evolucion`: la guía de la parte 27 y este README.
+- `feature/54-guia-evolucion`: la guía de la parte 27.
+- `feature/55-escena-19-creador`: los 20 pasos de la parte 28.
+- `feature/56-guia-escena-19`: la guía de la parte 28 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -484,6 +499,7 @@ git log --reverse --oneline --no-merges feature/46-guia-escena-15..feature/47-es
 git log --reverse --oneline --no-merges feature/48-guia-escena-16..feature/49-escena-17-vendedor-uno  # parte 25
 git log --reverse --oneline --no-merges feature/50-guia-escena-17..feature/51-escena-18-ejemplar  # parte 26
 git log --reverse --oneline --no-merges feature/52-guia-escena-18..feature/53-evolucion-distribuida  # parte 27
+git log --reverse --oneline --no-merges feature/54-guia-evolucion..feature/55-escena-19-creador  # parte 28
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

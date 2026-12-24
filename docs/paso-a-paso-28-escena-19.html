@@ -1,0 +1,923 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la expresión génica</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 28 · guía para teclear a mano</p>
+<h1>La expresión<br>génica</h1><p class="sub">escena 19: el creador, sin inventarlo</p>
+<p class="lead">La rama <code>feature/27-escena-19-creador</code> de <code>MusaEvolutivo</code> (1 commit, 8 archivos, 232 líneas) en <b>20 commits</b>: quién hizo cada cosa. El autor no es parte del nombre del producto sino una relación con un rol, una misma persona puede tener varios roles, y lo que no se sabe se deja sin registrar. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–4</td><td>El gen y sus funciones</td><td><code>Creador</code>, <code>RolCreador</code>, <code>Autoria</code> y <code>Autorias.De</code></td></tr><tr><td>5–6</td><td>El registro</td><td>creadores revisados a mano y la FK contra el catálogo</td></tr><tr><td>7–12</td><td>Lo nuevo, fijado</td><td>6 pruebas: 85 en verde</td></tr><tr><td>13–18</td><td>La escena 19</td><td>la auditoría de los nombres, las decisiones, quién hizo cada cosa y la base</td></tr><tr><td>19–20</td><td>Los documentos</td><td>DC26, G1, G2, G8 y el README</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 19</b></td><td><b>el creador</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 27</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/55-escena-19-creador</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 a 6 se prueban en el laboratorio (plantilla A). Los pasos 3 y 5 muestran un agujero a propósito; el paso siguiente lo cierra.
+El paso 6 y uno de los experimentos leen la base real con <code>MUSA_CONN</code> (la contraseña se muestra como <code>***</code>).</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se mira en qué tejido se expresa cada gen, y con qué función.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Quién creó cada producto, y en qué rol.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">El gen y sus funciones</div><h2>Creador y RolCreador</h2></div></div>
+<p class="analogia">Quien crea, sin tipo fijo: Creador. Y los roles posibles: artista, autor, editorial, marca.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Creador.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Creador.cs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Creador.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,16 @@</span><span class="add">+// Dominio/Creador.cs · quién creó cada cosa, y en qué rol.</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+// Escena 19 · quién creó cada cosa. Hoy Musa no lo sabe: los autores van escritos dentro del nombre del producto</span><span class="add">+// (&quot;Modos de Ver - John Berger&quot;) y las obras de arte no tienen autor registrado.</span><span class="add">+//</span><span class="add">+// Decisión provisional G2: Gombrich (autor), Marni (marca), una editorial y un ilustrador son el MISMO concepto, Creador.</span><span class="add">+// Lo que cambia es el ROL, y el rol vive en la relación con cada producto, no en la persona: Frida Kahlo es autora</span><span class="add">+// Y artista de su diario. Un Creador no es una Cuenta (Gombrich nunca tendrá una) ni un Vendedor (una galería vende,</span><span class="add">+// el artista crea).</span><span class="add">+</span><span class="add">+// enum: el orden de declaración importa. OrderBy(a =&gt; a.Rol) ordena Artista, Autor, Editorial, Marca.</span><span class="add">+public enum RolCreador { Artista, Autor, Editorial, Marca }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Quien crea. Sin tipo fijo: el rol depende de qué creó.&lt;/summary&gt;</span><span class="add">+public sealed record Creador(int CreadorId, string Nombre);</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Creador[] creadores = [new(1, &quot;Ernst Gombrich&quot;), new(2, &quot;Frida Kahlo&quot;)];
+foreach (var c in creadores) Ui.Info($&quot;#{c.CreadorId} {c.Nombre}&quot;);
+Ui.Info($&quot;roles posibles: {string.Join(&quot;, &quot;, Enum.GetValues&lt;RolCreador&gt;())}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #1 Ernst Gombrich
+   #2 Frida Kahlo
+   roles posibles: Artista, Autor, Editorial, Marca</pre></div><h3>Por qué así</h3><ul><li><b>G2</b>, decisión provisional: Gombrich (autor), Marni (marca), una editorial y un ilustrador son el mismo concepto. Lo que cambia es el <b>rol</b>.</li><li><code>Creador</code> no tiene tipo: el rol no vive en la persona (paso 2).</li><li>Sin caracterización nueva: esta escena no toca nada existente. Las 79 pruebas anteriores son la red.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Creador.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Creador y RolCreador&quot;</b></pre><p class='commit'>Commit de referencia: 08a5ea4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El rol vive en la relación</div><h2>Autoria, la relación producto–creador–rol</h2></div></div>
+<p class="analogia">Una fila por (producto, creador, rol): Frida Kahlo es autora Y artista de su diario.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Creador.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Creador.cs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Creador.cs</span><span class="hunk">@@ -13,4 +13,7 @@ namespace Musa.Demo.Dominio;</span><span class="ctx"> public enum RolCreador { Artista, Autor, Editorial, Marca }</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;Quien crea. Sin tipo fijo: el rol depende de qué creó.&lt;/summary&gt;</span><span class="del">-public sealed record Creador(int CreadorId, string Nombre);</span><span class="ctx">\ No newline at end of file</span><span class="add">+public sealed record Creador(int CreadorId, string Nombre);</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Una fila de la futura tabla Autorias: este creador, en este rol, en este producto. Un producto puede tener varias.&lt;/summary&gt;</span><span class="add">+public sealed record Autoria(int ProductoId, int CreadorId, RolCreador Rol);</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Autoria[] diario = [new(30, 2, RolCreador.Autor), new(30, 2, RolCreador.Artista)];
+foreach (var a in diario) Ui.Info($&quot;producto #{a.ProductoId} · creador #{a.CreadorId} · {a.Rol}&quot;);
+Ui.Info(&quot;la misma persona, dos filas, un rol en cada una&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   producto #30 · creador #2 · Autor
+   producto #30 · creador #2 · Artista
+   la misma persona, dos filas, un rol en cada una</pre></div><h3>Por qué así</h3><ul><li>Si el rol viviera en <code>Creador</code>, Frida Kahlo tendría que elegir entre autora y artista de su propio diario.</li><li>Es una tabla de relación con un atributo: en SQL, la PK sería (ProductoID, CreadorID, Rol).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Creador.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Autoria, la relación producto–creador–rol&quot;</b></pre><p class='commit'>Commit de referencia: 41039dc. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Quién hizo esto</div><h2>Autorias.De, las autorías de un producto</h2></div></div>
+<p class="analogia">Las autorías de un producto, con su creador. Vacío significa «sin registrar». Pero el orden depende de cómo se cargaron.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Creador.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Creador.cs | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Creador.cs</span><span class="hunk">@@ -16,4 +16,12 @@ public enum RolCreador { Artista, Autor, Editorial, Marca }</span><span class="ctx"> public sealed record Creador(int CreadorId, string Nombre);</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;Una fila de la futura tabla Autorias: este creador, en este rol, en este producto. Un producto puede tener varias.&lt;/summary&gt;</span><span class="del">-public sealed record Autoria(int ProductoId, int CreadorId, RolCreador Rol);</span><span class="ctx">\ No newline at end of file</span><span class="add">+public sealed record Autoria(int ProductoId, int CreadorId, RolCreador Rol);</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Las autorías de un producto. Vacío significa &quot;sin registrar&quot;: nunca se inventa un creador.&lt;/summary&gt;</span><span class="add">+public static class Autorias</span><span class="add">+{</span><span class="add">+    public static IReadOnlyList&lt;(Creador Creador, RolCreador Rol)&gt; De(int productoId, IEnumerable&lt;Autoria&gt; autorias,</span><span class="add">+                                                                      IReadOnlyDictionary&lt;int, Creador&gt; creadores) =&gt;</span><span class="add">+        [.. autorias.Where(a =&gt; a.ProductoId == productoId).Select(a =&gt; (creadores[a.CreadorId], a.Rol))];</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var creadores = new Dictionary&lt;int, Creador&gt; { [2] = new(2, &quot;Frida Kahlo&quot;), [3] = new(3, &quot;John Berger&quot;) };
+Autoria[] autorias = [new(30, 2, RolCreador.Autor), new(30, 2, RolCreador.Artista), new(31, 3, RolCreador.Autor)];
+foreach (var id in new[] { 30, 31, 33 })
+{
+    var de = Autorias.De(id, autorias, creadores);
+    Ui.Info($&quot;#{id}: {(de.Count == 0 ? &quot;— sin registrar&quot; : string.Join(&quot; · &quot;, de.Select(d =&gt; $&quot;{d.Creador.Nombre} ({d.Rol})&quot;)))}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #30: Frida Kahlo (Autor) · Frida Kahlo (Artista)
+   #31: John Berger (Autor)
+   #33: — sin registrar</pre></div><h3>Por qué así</h3><ul><li>Una función estática pura: recibe los datos y devuelve el resultado, sin estado. Se prueba sin nada alrededor.</li><li><b>El agujero</b>: Frida sale «Autor · Artista» porque así se cargaron las filas. Cargadas al revés, saldría al revés.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Creador.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Autorias.De, las autorías de un producto&quot;</b></pre><p class='commit'>Commit de referencia: 80bd399. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Un orden que no depende de la carga</div><h2>las autorías salen ordenadas por rol</h2></div></div>
+<p class="analogia">Los roles salen siempre en el mismo orden: el del enum.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Creador.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Creador.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Creador.cs</span><span class="hunk">@@ -23,5 +23,6 @@ public static class Autorias</span><span class="ctx"> {</span><span class="ctx">     public static IReadOnlyList&lt;(Creador Creador, RolCreador Rol)&gt; De(int productoId, IEnumerable&lt;Autoria&gt; autorias,</span><span class="ctx">                                                                       IReadOnlyDictionary&lt;int, Creador&gt; creadores) =&gt;</span><span class="del">-        [.. autorias.Where(a =&gt; a.ProductoId == productoId).Select(a =&gt; (creadores[a.CreadorId], a.Rol))];</span><span class="add">+        // OrderBy(a =&gt; a.Rol): el resultado no depende del orden en que se cargaron las autorías.</span><span class="add">+        [.. autorias.Where(a =&gt; a.ProductoId == productoId).OrderBy(a =&gt; a.Rol).Select(a =&gt; (creadores[a.CreadorId], a.Rol))];</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var creadores = new Dictionary&lt;int, Creador&gt; { [2] = new(2, &quot;Frida Kahlo&quot;), [3] = new(3, &quot;John Berger&quot;) };
+Autoria[] autorias = [new(30, 2, RolCreador.Autor), new(30, 2, RolCreador.Artista), new(31, 3, RolCreador.Autor)];
+foreach (var id in new[] { 30, 31, 33 })
+{
+    var de = Autorias.De(id, autorias, creadores);
+    Ui.Info($&quot;#{id}: {(de.Count == 0 ? &quot;— sin registrar&quot; : string.Join(&quot; · &quot;, de.Select(d =&gt; $&quot;{d.Creador.Nombre} ({d.Rol})&quot;)))}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #30: Frida Kahlo (Artista) · Frida Kahlo (Autor)
+   #31: John Berger (Autor)
+   #33: — sin registrar</pre></div><h3>Por qué así</h3><ul><li>Mismo problema que en el organigrama (parte 19): un resultado que depende del orden de carga es un resultado no determinista.</li><li><code>OrderBy(a =&gt; a.Rol)</code> ordena por el valor del enum: Artista (0), Autor (1), Editorial (2), Marca (3).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Creador.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: las autorías salen ordenadas por rol&quot;</b></pre><p class='commit'>Commit de referencia: 24366e8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">El registro de creadores</div><h2>ILectorCreadores y CreadoresEnMemoria, registrados en Program</h2></div></div>
+<p class="analogia">Las autorías revisadas a mano, en memoria. Pero tres apuntan a libros que no están en la muestra.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Datos/CreadoresEnMemoria.cs</b>
+
+<b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CreadoresEnMemoria.cs | 43 +++++++++++++++++++++++++++++++
+ src/Musa.Demo/Program.cs                  |  3 +++
+ 2 files changed, 46 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CreadoresEnMemoria.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,43 @@</span><span class="add">+// Datos/CreadoresEnMemoria.cs · un puerto nuevo y su adaptador en memoria: las futuras tablas Creadores y Autorias.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Datos;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Lectura de creadores y autorías (futuras tablas Creadores y Autorias). Interfaz nueva; nada existente la necesita.&lt;/summary&gt;</span><span class="add">+public interface ILectorCreadores</span><span class="add">+{</span><span class="add">+    Task&lt;IReadOnlyList&lt;Creador&gt;&gt; CreadoresAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;Autoria&gt;&gt; AutoriasAsync(CancellationToken ct = default);</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Solo lo que se sabe con certeza, cargado como datos y revisado a mano, no extraído de los nombres:</span><span class="add">+/// Gombrich escribió &quot;La historia del arte&quot;, Berger &quot;Modos de ver&quot; y Frida Kahlo escribió y dibujó su diario.</span><span class="add">+/// &quot;Botero - Obra Completa&quot; NO se carga: Botero es el tema del libro, no su autor (pregunta abierta G8).</span><span class="add">+/// Las obras de arte de Musa quedan sin creador: los datos no dicen quién las hizo, y no se inventa.</span><span class="add">+/// En memoria aunque se use MUSA_CONN: la base no tiene estas tablas y el demo nunca escribe en ella.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class CreadoresEnMemoria : ILectorCreadores</span><span class="add">+{</span><span class="add">+    private static readonly Creador[] Creadores =</span><span class="add">+    [</span><span class="add">+        new(1, &quot;Ernst Gombrich&quot;),</span><span class="add">+        new(2, &quot;Frida Kahlo&quot;),</span><span class="add">+        new(3, &quot;John Berger&quot;),</span><span class="add">+    ];</span><span class="add">+</span><span class="add">+    // Frida Kahlo aparece DOS veces en el #30: autora y artista. Dos filas, un rol cada una.</span><span class="add">+    private static readonly Autoria[] Todas =</span><span class="add">+    [</span><span class="add">+        new(29, 1, RolCreador.Autor),</span><span class="add">+        new(30, 2, RolCreador.Autor),</span><span class="add">+        new(30, 2, RolCreador.Artista),</span><span class="add">+        new(31, 3, RolCreador.Autor),</span><span class="add">+    ];</span><span class="add">+</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Creador&gt;&gt; CreadoresAsync(CancellationToken ct = default) =&gt;</span><span class="add">+        Task.FromResult&lt;IReadOnlyList&lt;Creador&gt;&gt;(Creadores);</span><span class="add">+</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Autoria&gt;&gt; AutoriasAsync(CancellationToken ct = default) =&gt;</span><span class="add">+        Task.FromResult&lt;IReadOnlyList&lt;Autoria&gt;&gt;(Todas);</span><span class="add">+}</span><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -69,6 +69,9 @@ servicios.AddSingleton&lt;ILectorOrganigrama, OrganigramaEnMemoria&gt;();</span><span class="ctx"> // Escena 14 · variantes (futura tabla Variantes, en memoria). Una línea: lo demás las recibe por constructor.</span><span class="ctx"> servicios.AddSingleton&lt;ILectorVariantes, VariantesEnMemoria&gt;();</span><span class="ctx"> </span><span class="add">+// Escena 19 · creadores. El rol vive en la autoría, no en la persona.</span><span class="add">+servicios.AddSingleton&lt;ILectorCreadores, CreadoresEnMemoria&gt;();</span><span class="add">+</span><span class="ctx"> // Escena 18 · ejemplares. La reserva es atómica: entre muchos compradores a la vez, gana uno.</span><span class="ctx"> servicios.AddSingleton&lt;IRegistroReservas, ReservasEnMemoria&gt;(); // Singleton: UN registro para todos, o no hay competencia que ganar</span><span class="ctx"> servicios.AddScoped&lt;ServicioEjemplares&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var lector = new CreadoresEnMemoria();
+var autorias = await lector.AutoriasAsync(ct);
+var productos = (await new CatalogoEnMemoria(TimeSpan.Zero).ProductosAsync(ct)).Select(p =&gt; p.ProductoId).ToHashSet();
+foreach (var a in autorias)
+    if (productos.Contains(a.ProductoId)) Ui.Ok($&quot;#{a.ProductoId} {a.Rol}&quot;);
+    else Ui.Mal($&quot;#{a.ProductoId} {a.Rol} ← huérfana: el producto {a.ProductoId} no está en el catálogo en memoria&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ #29 Autor ← huérfana: el producto 29 no está en el catálogo en memoria
+   ✗ #30 Autor ← huérfana: el producto 30 no está en el catálogo en memoria
+   ✗ #30 Artista ← huérfana: el producto 30 no está en el catálogo en memoria
+   ✓ #31 Autor</pre></div><h3>Por qué así</h3><ul><li>Las autorías se cargan como <b>datos revisados</b>, no se extraen de los nombres. Botero no se carga: es el tema de su monografía, no su autor (G8).</li><li><b>El agujero</b>: la muestra en memoria tiene 12 de los 39 productos. Las autorías de #29 y #30 quedan <b>huérfanas</b>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+?? src/Musa.Demo/Datos/CreadoresEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ILectorCreadores y CreadoresEnMemoria, registrados en Program&quot;</b></pre><p class='commit'>Commit de referencia: e418bf7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Solo lo que existe</div><h2>solo las autorías de productos que están en el catálogo (la FK)</h2></div></div>
+<p class="analogia">La FK en código: una autoría solo vale si su producto está en el catálogo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/CreadoresEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CreadoresEnMemoria.cs | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CreadoresEnMemoria.cs</span><span class="hunk">@@ -17,7 +17,8 @@ public interface ILectorCreadores</span><span class="ctx"> /// Las obras de arte de Musa quedan sin creador: los datos no dicen quién las hizo, y no se inventa.</span><span class="ctx"> /// En memoria aunque se use MUSA_CONN: la base no tiene estas tablas y el demo nunca escribe en ella.</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="del">-public sealed class CreadoresEnMemoria : ILectorCreadores</span><span class="add">+// Recibe el catálogo para cumplir la FK: una autoría solo vale si su producto existe.</span><span class="add">+public sealed class CreadoresEnMemoria(ILectorCatalogo catalogo) : ILectorCreadores</span><span class="ctx"> {</span><span class="ctx">     private static readonly Creador[] Creadores =</span><span class="ctx">     [</span><span class="hunk">@@ -38,6 +39,10 @@ public sealed class CreadoresEnMemoria : ILectorCreadores</span><span class="ctx">     public Task&lt;IReadOnlyList&lt;Creador&gt;&gt; CreadoresAsync(CancellationToken ct = default) =&gt;</span><span class="ctx">         Task.FromResult&lt;IReadOnlyList&lt;Creador&gt;&gt;(Creadores);</span><span class="ctx"> </span><span class="del">-    public Task&lt;IReadOnlyList&lt;Autoria&gt;&gt; AutoriasAsync(CancellationToken ct = default) =&gt;</span><span class="del">-        Task.FromResult&lt;IReadOnlyList&lt;Autoria&gt;&gt;(Todas);</span><span class="add">+    /// &lt;summary&gt;La FK en código: solo las autorías de productos que están en el catálogo (la muestra en memoria tiene 12 de 39).&lt;/summary&gt;</span><span class="add">+    public async Task&lt;IReadOnlyList&lt;Autoria&gt;&gt; AutoriasAsync(CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        var existentes = (await catalogo.ProductosAsync(ct)).Select(p =&gt; p.ProductoId).ToHashSet();</span><span class="add">+        return [.. Todas.Where(a =&gt; existentes.Contains(a.ProductoId))];</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var autorias = await new CreadoresEnMemoria(new CatalogoEnMemoria(TimeSpan.Zero)).AutoriasAsync(ct);
+Ui.Info($&quot;en memoria (12 productos): {autorias.Count} autorías → {string.Join(&quot;, &quot;, autorias.Select(a =&gt; $&quot;#{a.ProductoId} {a.Rol}&quot;))}&quot;);
+var sql = new CreadoresEnMemoria(new CatalogoSqlServer(Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;)!));
+var deSql = await sql.AutoriasAsync(ct);
+Ui.Info($&quot;con la base real (39):    {deSql.Count} autorías → {string.Join(&quot;, &quot;, deSql.Select(a =&gt; $&quot;#{a.ProductoId} {a.Rol}&quot;))}&quot;);</span></pre><pre class="term"><b>$ MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot; dotnet run --project src/Musa.Demo -- --escena 99</b>
+   en memoria (12 productos): 1 autorías → #31 Autor
+   con la base real (39):    4 autorías → #29 Autor, #30 Autor, #30 Artista, #31 Autor</pre></div><h3>Por qué así</h3><ul><li>Como las variantes huérfanas de la parte 20: la FK de la futura tabla, cumplida en código.</li><li>El laboratorio lo muestra contra las dos fuentes: en memoria sobrevive 1 autoría (Berger); con la base real, las 4.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CreadoresEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: solo las autorías de productos que están en el catálogo (la FK)&quot;</b></pre><p class='commit'>Commit de referencia: e3c337a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Lo nuevo, fijado (1)</div><h2>Berger es el autor de Modos de Ver</h2></div></div>
+<p class="analogia">Berger es el autor de «Modos de Ver».</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/CreadorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CreadorTests.cs | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CreadorTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,27 @@</span><span class="add">+// tests/Musa.Demo.Tests/CreadorTests.cs · quién creó cada cosa, sin inventarlo.</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Funciones de aptitud de la escena 19. Sin caracterización nueva: la escena no toca nada existente</span><span class="add">+/// (la autoría es una relación nueva, no una columna en Productos), y las 79 pruebas anteriores siguen sin cambios.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class CreadorTests</span><span class="add">+{</span><span class="add">+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);</span><span class="add">+    private static readonly CreadoresEnMemoria Lector = new(Catalogo);</span><span class="add">+</span><span class="add">+    private static async Task&lt;IReadOnlyDictionary&lt;int, Creador&gt;&gt; CreadoresAsync() =&gt;</span><span class="add">+        (await Lector.CreadoresAsync()).ToDictionary(c =&gt; c.CreadorId);</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task Berger_es_el_autor_de_Modos_de_Ver()</span><span class="add">+    {</span><span class="add">+        var de = Autorias.De(31, await Lector.AutoriasAsync(), await CreadoresAsync());</span><span class="add">+</span><span class="add">+        // Se comparan tuplas (nombre, rol): más fácil de leer que comparar el record Creador completo.</span><span class="add">+        Assert.Equal([(&quot;John Berger&quot;, RolCreador.Autor)], de.Select(d =&gt; (d.Creador.Nombre, d.Rol)));</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    80, Omitido:     0, Total:    80, Duración: 207 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La única autoría que sobrevive a la FK con la muestra en memoria: por eso es la que se prueba.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/CreadorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: Berger es el autor de Modos de Ver&quot;</b></pre><p class='commit'>Commit de referencia: f2b6640. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Lo nuevo, fijado (2)</div><h2>sin autoría registrada, la respuesta es vacía</h2></div></div>
+<p class="analogia">Lo que no se sabe no se inventa: las obras de arte quedan sin creador.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CreadorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CreadorTests.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CreadorTests.cs</span><span class="hunk">@@ -24,4 +24,14 @@ public class CreadorTests</span><span class="ctx">         // Se comparan tuplas (nombre, rol): más fácil de leer que comparar el record Creador completo.</span><span class="ctx">         Assert.Equal([(&quot;John Berger&quot;, RolCreador.Autor)], de.Select(d =&gt; (d.Creador.Nombre, d.Rol)));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Lo que no se sabe no se inventa: las obras de arte quedan sin creador</span><span class="add">+    public async Task Sin_autoria_registrada_la_respuesta_es_vacia()</span><span class="add">+    {</span><span class="add">+        var autorias = await Lector.AutoriasAsync();</span><span class="add">+        var creadores = await CreadoresAsync();</span><span class="add">+</span><span class="add">+        foreach (var id in new[] { 1, 2, 3, 22, 33 })</span><span class="add">+            Assert.Empty(Autorias.De(id, autorias, creadores));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    81, Omitido:     0, Total:    81, Duración: 212 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Vacío no es un error: es la respuesta honesta. Un «Desconocido» inventado sería peor que nada.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CreadorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: sin autoría registrada, la respuesta es vacía&quot;</b></pre><p class='commit'>Commit de referencia: 14990af. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Lo nuevo, fijado (3)</div><h2>una persona puede ser autora y artista del mismo producto</h2></div></div>
+<p class="analogia">Una persona, dos roles en el mismo producto, en orden.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CreadorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CreadorTests.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CreadorTests.cs</span><span class="hunk">@@ -34,4 +34,16 @@ public class CreadorTests</span><span class="ctx">         foreach (var id in new[] { 1, 2, 3, 22, 33 })</span><span class="ctx">             Assert.Empty(Autorias.De(id, autorias, creadores));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // G2: el rol vive en la relación, así una persona tiene varios roles en el mismo producto</span><span class="add">+    public void Una_persona_puede_ser_autora_y_artista_del_mismo_producto()</span><span class="add">+    {</span><span class="add">+        var creadores = new Dictionary&lt;int, Creador&gt; { [2] = new(2, &quot;Frida Kahlo&quot;) };</span><span class="add">+        Autoria[] autorias = [new(30, 2, RolCreador.Autor), new(30, 2, RolCreador.Artista)];</span><span class="add">+</span><span class="add">+        var de = Autorias.De(30, autorias, creadores);</span><span class="add">+</span><span class="add">+        Assert.Equal([RolCreador.Artista, RolCreador.Autor], de.Select(d =&gt; d.Rol));</span><span class="add">+        Assert.All(de, d =&gt; Assert.Equal(&quot;Frida Kahlo&quot;, d.Creador.Nombre));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    82, Omitido:     0, Total:    82, Duración: 213 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La prueba espera <code>[Artista, Autor]</code>: es la que habría atrapado el agujero del paso 3.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CreadorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: una persona puede ser autora y artista del mismo producto&quot;</b></pre><p class='commit'>Commit de referencia: 84e4a50. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Lo nuevo, fijado (4)</div><h2>ninguna autoría está huérfana</h2></div></div>
+<p class="analogia">Ninguna autoría apunta a un producto o un creador que no existe.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CreadorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CreadorTests.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CreadorTests.cs</span><span class="hunk">@@ -46,4 +46,17 @@ public class CreadorTests</span><span class="ctx">         Assert.Equal([RolCreador.Artista, RolCreador.Autor], de.Select(d =&gt; d.Rol));</span><span class="ctx">         Assert.All(de, d =&gt; Assert.Equal(&quot;Frida Kahlo&quot;, d.Creador.Nombre));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // La FK en código: ninguna autoría apunta a un producto o un creador que no existe</span><span class="add">+    public async Task Ninguna_autoria_esta_huerfana()</span><span class="add">+    {</span><span class="add">+        var productos = (await Catalogo.ProductosAsync()).Select(p =&gt; p.ProductoId).ToHashSet();</span><span class="add">+        var creadores = await CreadoresAsync();</span><span class="add">+</span><span class="add">+        Assert.All(await Lector.AutoriasAsync(), a =&gt;</span><span class="add">+        {</span><span class="add">+            Assert.Contains(a.ProductoId, productos);</span><span class="add">+            Assert.True(creadores.ContainsKey(a.CreadorId));</span><span class="add">+        });</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    83, Omitido:     0, Total:    83, Duración: 210 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Fija el arreglo del paso 6.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CreadorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: ninguna autoría está huérfana&quot;</b></pre><p class='commit'>Commit de referencia: ed106b9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Lo nuevo, fijado (5)</div><h2>Botero no figura como autor de su monografía</h2></div></div>
+<p class="analogia">Botero no figura como autor de su monografía: G8 sigue abierta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CreadorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CreadorTests.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CreadorTests.cs</span><span class="hunk">@@ -59,4 +59,8 @@ public class CreadorTests</span><span class="ctx">             Assert.True(creadores.ContainsKey(a.CreadorId));</span><span class="ctx">         });</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // G8 abierta: Botero es el tema de su monografía, no su autor, y no se carga como creador</span><span class="add">+    public async Task Botero_no_figura_como_autor_de_su_monografia() =&gt;</span><span class="add">+        Assert.DoesNotContain(await Lector.CreadoresAsync(), c =&gt; c.Nombre.Contains(&quot;Botero&quot;));</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    84, Omitido:     0, Total:    84, Duración: 213 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Una pregunta abierta también se prueba: si alguien carga a Botero sin cerrar G8, se pone rojo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CreadorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: Botero no figura como autor de su monografía&quot;</b></pre><p class='commit'>Commit de referencia: 0f16ab8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Lo nuevo, fijado (6)</div><h2>cada autoría es única</h2></div></div>
+<p class="analogia">Cada autoría es única.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CreadorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CreadorTests.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CreadorTests.cs</span><span class="hunk">@@ -63,4 +63,13 @@ public class CreadorTests</span><span class="ctx">     [Fact] // G8 abierta: Botero es el tema de su monografía, no su autor, y no se carga como creador</span><span class="ctx">     public async Task Botero_no_figura_como_autor_de_su_monografia() =&gt;</span><span class="ctx">         Assert.DoesNotContain(await Lector.CreadoresAsync(), c =&gt; c.Nombre.Contains(&quot;Botero&quot;));</span><span class="add">+</span><span class="add">+    [Fact] // Sin duplicados: el mismo creador en el mismo rol del mismo producto aparece una sola vez</span><span class="add">+    public async Task Cada_autoria_es_unica()</span><span class="add">+    {</span><span class="add">+        var autorias = await Lector.AutoriasAsync();</span><span class="add">+</span><span class="add">+        // Distinct sobre records: dos autorías iguales en sus tres campos son el mismo valor.</span><span class="add">+        Assert.Equal(autorias.Count, autorias.Distinct().Count());</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    85, Omitido:     0, Total:    85, Duración: 218 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>Distinct()</code> sobre records: la igualdad por valor hace el trabajo de la PK.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CreadorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: cada autoría es única&quot;</b></pre><p class='commit'>Commit de referencia: 2830cc3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">La escena 19 nace</div><h2>E19_Creador nace con la auditoría de los nombres</h2></div></div>
+<p class="analogia">La escena empieza por la auditoría: los autores viven dentro del nombre, y Botero es el tema, no el autor.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E19_Creador.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E19_Creador.cs | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E19_Creador.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,28 @@</span><span class="add">+// Escenas/E19_Creador.cs · escena 19: quién hizo cada cosa, sin inventarlo.</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E19_Creador : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 19;</span><span class="add">+    public string Titulo =&gt; &quot;Creador: quién hizo cada cosa, sin inventarlo&quot;;</span><span class="add">+    public string Idea =&gt; &quot;El autor no es parte del nombre del producto: es una relación con un rol. Y lo que no se sabe, se deja sin registrar.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Un gen puede expresarse en varios tejidos con funciones distintas: la misma persona es autora en un libro y artista en otro.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Dónde pones el rol: en la persona o en la relación?&quot;,</span><span class="add">+        &quot;En la relación. Si el rol vive en la persona, Frida Kahlo tiene que elegir entre autora y artista de su propio diario. &quot;</span><span class="add">+        + &quot;Con una tabla de autorías (producto, creador, rol) un producto puede tener varios creadores y una persona varios roles. &quot;</span><span class="add">+        + &quot;Y no extraigo autores de los nombres con una regex: en «Botero - Obra Completa» Botero es el tema, no el autor.&quot;);</span><span class="add">+</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Auditoría · los autores viven dentro del NOMBRE (filas reales de Musa)&quot;);</span><span class="add">+        Ui.Info(&quot;#29 La Historia del Arte - Gombrich    → después del guion: el autor&quot;);</span><span class="add">+        Ui.Info(&quot;#31 Modos de Ver - John Berger         → después del guion: el autor&quot;);</span><span class="add">+        Ui.Info(&quot;#32 Botero - Obra Completa             → ANTES del guion, y Botero no es el autor: es el TEMA del libro&quot;);</span><span class="add">+        Ui.Info(&quot;#30 El Diario de Frida Kahlo           → sin guion: la autora va dentro del título&quot;);</span><span class="add">+        Ui.Mal(&quot;Regla ingenua «lo que va después del guion es el autor» → registraría a «Obra Completa» como autor&quot;);</span><span class="add">+        Ui.Nota(&quot;Por eso las autorías se cargan como DATOS revisados, no se extraen con una regex. Y las obras de arte no dicen quién las pintó.&quot;);</span><span class="add">+        await Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 19</b>
+══ 19. Creador: quién hizo cada cosa, sin inventarlo ═════════════════
+  Idea:     El autor no es parte del nombre del producto: es una relación con un rol. Y lo que no se sabe, se deja sin registrar.
+  Analogía: Un gen puede expresarse en varios tejidos con funciones distintas: la misma persona es autora en un libro y artista en otro.
+
+▸ Auditoría · los autores viven dentro del NOMBRE (filas reales de Musa)
+   #29 La Historia del Arte - Gombrich    → después del guion: el autor
+   #31 Modos de Ver - John Berger         → después del guion: el autor
+   #32 Botero - Obra Completa             → ANTES del guion, y Botero no es el autor: es el TEMA del libro
+   #30 El Diario de Frida Kahlo           → sin guion: la autora va dentro del título
+   ✗ Regla ingenua «lo que va después del guion es el autor» → registraría a «Obra Completa» como autor
+   💡 Por eso las autorías se cargan como DATOS revisados, no se extraen con una regex. Y las obras de arte no dicen quién las pintó.
+
+  🎤 Entrevista: ¿Dónde pones el rol: en la persona o en la relación?
+     Responde:  En la relación. Si el rol vive en la persona, Frida Kahlo tiene que elegir entre autora y artista de su propio diario. Con una tabla de autorías (producto, creador, rol) un producto puede tener varios creadores y una persona varios roles. Y no extraigo autores de los nombres con una regex: en «Botero - Obra Completa» Botero es el tema, no el autor.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+19</pre></div><h3>Por qué así</h3><ul><li>«Lo que va después del guion es el autor» funciona en dos filas y falla en la tercera: registraría a «Obra Completa» como autor.</li><li><code>--todas</code> cuenta 19.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E19_Creador.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E19_Creador nace con la auditoría de los nombres&quot;</b></pre><p class='commit'>Commit de referencia: f13148f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Las decisiones provisionales</div><h2>la escena dice las decisiones provisionales</h2></div></div>
+<p class="analogia">G1, G2 y G8: escritas, con revisión pendiente con el cliente.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E19_Creador.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E19_Creador.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E19_Creador.cs</span><span class="hunk">@@ -23,6 +23,11 @@ public sealed class E19_Creador : IEscena</span><span class="ctx">         Ui.Info(&quot;#30 El Diario de Frida Kahlo           → sin guion: la autora va dentro del título&quot;);</span><span class="ctx">         Ui.Mal(&quot;Regla ingenua «lo que va después del guion es el autor» → registraría a «Obra Completa» como autor&quot;);</span><span class="ctx">         Ui.Nota(&quot;Por eso las autorías se cargan como DATOS revisados, no se extraen con una regex. Y las obras de arte no dicen quién las pintó.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Decisiones provisionales (escritas, con revisión pendiente con el cliente)&quot;);</span><span class="add">+        Ui.Info(&quot;G2 · Autor, artista, marca y editorial son el mismo concepto: Creador. El ROL vive en la autoría, no en la persona&quot;);</span><span class="add">+        Ui.Info(&quot;G1 · La identidad será una Cuenta con roles; un Creador NO es una Cuenta (Gombrich nunca tendrá una)&quot;);</span><span class="add">+        Ui.Info(&quot;G8 · ¿«Trata sobre» (Botero en su monografía) es una relación del catálogo? Abierta: no se carga&quot;);</span><span class="ctx">         await Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 19</b>
+══ 19. Creador: quién hizo cada cosa, sin inventarlo ═════════════════
+  Idea:     El autor no es parte del nombre del producto: es una relación con un rol. Y lo que no se sabe, se deja sin registrar.
+  Analogía: Un gen puede expresarse en varios tejidos con funciones distintas: la misma persona es autora en un libro y artista en otro.
+
+▸ Auditoría · los autores viven dentro del NOMBRE (filas reales de Musa)
+   #29 La Historia del Arte - Gombrich    → después del guion: el autor
+   #31 Modos de Ver - John Berger         → después del guion: el autor
+   #32 Botero - Obra Completa             → ANTES del guion, y Botero no es el autor: es el TEMA del libro
+   #30 El Diario de Frida Kahlo           → sin guion: la autora va dentro del título
+   ✗ Regla ingenua «lo que va después del guion es el autor» → registraría a «Obra Completa» como autor
+   💡 Por eso las autorías se cargan como DATOS revisados, no se extraen con una regex. Y las obras de arte no dicen quién las pintó.
+
+▸ Decisiones provisionales (escritas, con revisión pendiente con el cliente)
+   G2 · Autor, artista, marca y editorial son el mismo concepto: Creador. El ROL vive en la autoría, no en la persona
+   G1 · La identidad será una Cuenta con roles; un Creador NO es una Cuenta (Gombrich nunca tendrá una)
+   G8 · ¿«Trata sobre» (Botero en su monografía) es una relación del catálogo? Abierta: no se carga
+
+  🎤 Entrevista: ¿Dónde pones el rol: en la persona o en la relación?
+     Responde:  En la relación. Si el rol vive en la persona, Frida Kahlo tiene que elegir entre autora y artista de su propio diario. Con una tabla de autorías (producto, creador, rol) un producto puede tener varios creadores y una persona varios roles. Y no extraigo autores de los nombres con una regex: en «Botero - Obra Completa» Botero es el tema, no el autor.</pre></div><h3>Por qué así</h3><ul><li><b>G1</b>: un Creador no es una Cuenta. Gombrich nunca va a tener una.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E19_Creador.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena dice las decisiones provisionales&quot;</b></pre><p class='commit'>Commit de referencia: b4299fc. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Quién hizo cada cosa</div><h2>la escena muestra quién creó cada producto</h2></div></div>
+<p class="analogia">La escena recorre el catálogo y dice quién creó cada producto, o que no se sabe.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E19_Creador.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E19_Creador.cs | 19 +++++++++++++++++--
+ 1 file changed, 17 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E19_Creador.cs</span><span class="hunk">@@ -1,8 +1,10 @@</span><span class="ctx"> // Escenas/E19_Creador.cs · escena 19: quién hizo cada cosa, sin inventarlo.</span><span class="add">+using Musa.Demo.Datos;     // ILectorCatalogo, ILectorCreadores</span><span class="add">+using Musa.Demo.Dominio;   // Creador, Autorias</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E19_Creador : IEscena</span><span class="add">+public sealed class E19_Creador(ILectorCatalogo catalogo, ILectorCreadores lectorCreadores) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 19;</span><span class="ctx">     public string Titulo =&gt; &quot;Creador: quién hizo cada cosa, sin inventarlo&quot;;</span><span class="hunk">@@ -16,6 +18,10 @@ public sealed class E19_Creador : IEscena</span><span class="ctx"> </span><span class="ctx">     public async Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="add">+        var productos = await catalogo.ProductosAsync(ct);</span><span class="add">+        var creadores = (await lectorCreadores.CreadoresAsync(ct)).ToDictionary(c =&gt; c.CreadorId);</span><span class="add">+        var autorias = await lectorCreadores.AutoriasAsync(ct);</span><span class="add">+</span><span class="ctx">         Ui.Paso(&quot;Auditoría · los autores viven dentro del NOMBRE (filas reales de Musa)&quot;);</span><span class="ctx">         Ui.Info(&quot;#29 La Historia del Arte - Gombrich    → después del guion: el autor&quot;);</span><span class="ctx">         Ui.Info(&quot;#31 Modos de Ver - John Berger         → después del guion: el autor&quot;);</span><span class="hunk">@@ -28,6 +34,15 @@ public sealed class E19_Creador : IEscena</span><span class="ctx">         Ui.Info(&quot;G2 · Autor, artista, marca y editorial son el mismo concepto: Creador. El ROL vive en la autoría, no en la persona&quot;);</span><span class="ctx">         Ui.Info(&quot;G1 · La identidad será una Cuenta con roles; un Creador NO es una Cuenta (Gombrich nunca tendrá una)&quot;);</span><span class="ctx">         Ui.Info(&quot;G8 · ¿«Trata sobre» (Botero en su monografía) es una relación del catálogo? Abierta: no se carga&quot;);</span><span class="del">-        await Task.CompletedTask;</span><span class="add">+</span><span class="add">+        Ui.Paso($&quot;Quién creó cada producto ({productos.Count} en el catálogo)&quot;);</span><span class="add">+        foreach (var p in productos)</span><span class="add">+        {</span><span class="add">+            var de = Autorias.De(p.ProductoId, autorias, creadores);</span><span class="add">+            var texto = de.Count == 0 ? &quot;— sin registrar (no se inventa)&quot; : string.Join(&quot; · &quot;, de.Select(d =&gt; $&quot;{d.Creador.Nombre} ({d.Rol})&quot;));</span><span class="add">+            if (de.Count == 0) Ui.Info($&quot;#{p.ProductoId,-3} {p.NombreProducto,-34} {texto}&quot;);</span><span class="add">+            else Ui.Ok($&quot;#{p.ProductoId,-3} {p.NombreProducto,-34} {texto}&quot;);</span><span class="add">+        }</span><span class="add">+        Ui.Nota(&quot;Con MUSA_CONN (39 productos) aparecen también Gombrich (#29) y Frida Kahlo, autora Y artista de su diario (#30).&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 19</b>
+══ 19. Creador: quién hizo cada cosa, sin inventarlo ═════════════════
+  Idea:     El autor no es parte del nombre del producto: es una relación con un rol. Y lo que no se sabe, se deja sin registrar.
+  Analogía: Un gen puede expresarse en varios tejidos con funciones distintas: la misma persona es autora en un libro y artista en otro.
+
+▸ Auditoría · los autores viven dentro del NOMBRE (filas reales de Musa)
+   #29 La Historia del Arte - Gombrich    → después del guion: el autor
+   #31 Modos de Ver - John Berger         → después del guion: el autor
+   #32 Botero - Obra Completa             → ANTES del guion, y Botero no es el autor: es el TEMA del libro
+   #30 El Diario de Frida Kahlo           → sin guion: la autora va dentro del título
+   ✗ Regla ingenua «lo que va después del guion es el autor» → registraría a «Obra Completa» como autor
+   💡 Por eso las autorías se cargan como DATOS revisados, no se extraen con una regex. Y las obras de arte no dicen quién las pintó.
+
+▸ Decisiones provisionales (escritas, con revisión pendiente con el cliente)
+   G2 · Autor, artista, marca y editorial son el mismo concepto: Creador. El ROL vive en la autoría, no en la persona
+   G1 · La identidad será una Cuenta con roles; un Creador NO es una Cuenta (Gombrich nunca tendrá una)
+   G8 · ¿«Trata sobre» (Botero en su monografía) es una relación del catálogo? Abierta: no se carga
+
+▸ Quién creó cada producto (12 en el catálogo)
+   #1   Óleo Atardecer en los Andes        — sin registrar (no se inventa)
+   #2   Acuarela Puerto de Valparaíso      — sin registrar (no se inventa)
+   #3   Acrílico Ritmo Urbano              — sin registrar (no se inventa)
+   #11  Resina Bailarina                   — sin registrar (no se inventa)
+   #12  Piedra Pachamama                   — sin registrar (no se inventa)
+   #15  Fotografía Salar de Uyuni          — sin registrar (no se inventa)
+   #21  Óleos Profesionales 6 Colores      — sin registrar (no se inventa)
+   #22  Bloc de Acuarela 300 g A4          — sin registrar (no se inventa)
+   #24  Vasija Ceremonial de Gres          — sin registrar (no se inventa)
+   ✓ #31  Modos de Ver - John Berger         John Berger (Autor)
+   #33  Xilografía Selva                   — sin registrar (no se inventa)
+   #36  Ilustración Ciudad Neón            — sin registrar (no se inventa)
+   💡 Con MUSA_CONN (39 productos) aparecen también Gombrich (#29) y Frida Kahlo, autora Y artista de su diario (#30).
+
+  🎤 Entrevista: ¿Dónde pones el rol: en la persona o en la relación?
+     Responde:  En la relación. Si el rol vive en la persona, Frida Kahlo tiene que elegir entre autora y artista de su propio diario. Con una tabla de autorías (producto, creador, rol) un producto puede tener varios creadores y una persona varios roles. Y no extraigo autores de los nombres con una regex: en «Botero - Obra Completa» Botero es el tema, no el autor.
+
+<b>$ MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot; dotnet run --project src/Musa.Demo -- --escena 19 | grep &quot;#[0-9]&quot;</b>
+   ✓ #29  La Historia del Arte - Gombrich    Ernst Gombrich (Autor)
+   ✓ #30  El Diario de Frida Kahlo           Frida Kahlo (Artista) · Frida Kahlo (Autor)
+   ✓ #31  Modos de Ver - John Berger         John Berger (Autor)</pre></div><h3>Por qué así</h3><ul><li>La misma escena, contra la base real (<code>MUSA_CONN</code>): aparecen Gombrich y Frida Kahlo, autora y artista de su diario.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E19_Creador.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra quién creó cada producto&quot;</b></pre><p class='commit'>Commit de referencia: beb07ee. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Tres conceptos, tres tejidos</div><h2>la escena separa creador, vendedor y cuenta</h2></div></div>
+<p class="analogia">Creador, Vendedor y Cuenta no se funden: catálogo, comercio e identidad.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E19_Creador.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E19_Creador.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E19_Creador.cs</span><span class="hunk">@@ -44,5 +44,11 @@ public sealed class E19_Creador(ILectorCatalogo catalogo, ILectorCreadores lecto</span><span class="ctx">             else Ui.Ok($&quot;#{p.ProductoId,-3} {p.NombreProducto,-34} {texto}&quot;);</span><span class="ctx">         }</span><span class="ctx">         Ui.Nota(&quot;Con MUSA_CONN (39 productos) aparecen también Gombrich (#29) y Frida Kahlo, autora Y artista de su diario (#30).&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Tres conceptos que no se deben fundir&quot;);</span><span class="add">+        Ui.Info(&quot;Creador   quien hizo la obra        Frida Kahlo, una marca, una editorial     catálogo&quot;);</span><span class="add">+        Ui.Info(&quot;Vendedor  quien la vende (esc. 17)  Musa, una galería                         comercio&quot;);</span><span class="add">+        Ui.Info(&quot;Cuenta    quien entra al sistema    un cliente, un artista vivo (G1)           identidad&quot;);</span><span class="add">+        Ui.Nota(&quot;Puente con la red social: un artista vivo, con su Cuenta, «reclama» su Creador. Eso es después; el Creador ya existe sin cuenta.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 19</b>
+══ 19. Creador: quién hizo cada cosa, sin inventarlo ═════════════════
+  Idea:     El autor no es parte del nombre del producto: es una relación con un rol. Y lo que no se sabe, se deja sin registrar.
+  Analogía: Un gen puede expresarse en varios tejidos con funciones distintas: la misma persona es autora en un libro y artista en otro.
+
+▸ Auditoría · los autores viven dentro del NOMBRE (filas reales de Musa)
+   #29 La Historia del Arte - Gombrich    → después del guion: el autor
+   #31 Modos de Ver - John Berger         → después del guion: el autor
+   #32 Botero - Obra Completa             → ANTES del guion, y Botero no es el autor: es el TEMA del libro
+   #30 El Diario de Frida Kahlo           → sin guion: la autora va dentro del título
+   ✗ Regla ingenua «lo que va después del guion es el autor» → registraría a «Obra Completa» como autor
+   💡 Por eso las autorías se cargan como DATOS revisados, no se extraen con una regex. Y las obras de arte no dicen quién las pintó.
+
+▸ Decisiones provisionales (escritas, con revisión pendiente con el cliente)
+   G2 · Autor, artista, marca y editorial son el mismo concepto: Creador. El ROL vive en la autoría, no en la persona
+   G1 · La identidad será una Cuenta con roles; un Creador NO es una Cuenta (Gombrich nunca tendrá una)
+   G8 · ¿«Trata sobre» (Botero en su monografía) es una relación del catálogo? Abierta: no se carga
+
+▸ Quién creó cada producto (12 en el catálogo)
+   #1   Óleo Atardecer en los Andes        — sin registrar (no se inventa)
+   #2   Acuarela Puerto de Valparaíso      — sin registrar (no se inventa)
+   #3   Acrílico Ritmo Urbano              — sin registrar (no se inventa)
+   #11  Resina Bailarina                   — sin registrar (no se inventa)
+   #12  Piedra Pachamama                   — sin registrar (no se inventa)
+   #15  Fotografía Salar de Uyuni          — sin registrar (no se inventa)
+   #21  Óleos Profesionales 6 Colores      — sin registrar (no se inventa)
+   #22  Bloc de Acuarela 300 g A4          — sin registrar (no se inventa)
+   #24  Vasija Ceremonial de Gres          — sin registrar (no se inventa)
+   ✓ #31  Modos de Ver - John Berger         John Berger (Autor)
+   #33  Xilografía Selva                   — sin registrar (no se inventa)
+   #36  Ilustración Ciudad Neón            — sin registrar (no se inventa)
+   💡 Con MUSA_CONN (39 productos) aparecen también Gombrich (#29) y Frida Kahlo, autora Y artista de su diario (#30).
+
+▸ Tres conceptos que no se deben fundir
+   Creador   quien hizo la obra        Frida Kahlo, una marca, una editorial     catálogo
+   Vendedor  quien la vende (esc. 17)  Musa, una galería                         comercio
+   Cuenta    quien entra al sistema    un cliente, un artista vivo (G1)           identidad
+   💡 Puente con la red social: un artista vivo, con su Cuenta, «reclama» su Creador. Eso es después; el Creador ya existe sin cuenta.
+
+  🎤 Entrevista: ¿Dónde pones el rol: en la persona o en la relación?
+     Responde:  En la relación. Si el rol vive en la persona, Frida Kahlo tiene que elegir entre autora y artista de su propio diario. Con una tabla de autorías (producto, creador, rol) un producto puede tener varios creadores y una persona varios roles. Y no extraigo autores de los nombres con una regex: en «Botero - Obra Completa» Botero es el tema, no el autor.</pre></div><h3>Por qué así</h3><ul><li>Un artista vivo, con su Cuenta, «reclama» su Creador: es el puente con la red social (DC11), para después.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E19_Creador.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena separa creador, vendedor y cuenta&quot;</b></pre><p class='commit'>Commit de referencia: 3e2be8a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La forma del diff</div><h2>la escena muestra la forma del diff</h2></div></div>
+<p class="analogia">Todo se agregó; se ajustó una línea en Program.cs.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E19_Creador.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E19_Creador.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E19_Creador.cs</span><span class="hunk">@@ -50,5 +50,10 @@ public sealed class E19_Creador(ILectorCatalogo catalogo, ILectorCreadores lecto</span><span class="ctx">         Ui.Info(&quot;Vendedor  quien la vende (esc. 17)  Musa, una galería                         comercio&quot;);</span><span class="ctx">         Ui.Info(&quot;Cuenta    quien entra al sistema    un cliente, un artista vivo (G1)           identidad&quot;);</span><span class="ctx">         Ui.Nota(&quot;Puente con la red social: un artista vivo, con su Cuenta, «reclama» su Creador. Eso es después; el Creador ya existe sin cuenta.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   Creador, RolCreador, Autoria, Autorias.De, ILectorCreadores, CreadoresEnMemoria, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   1 línea en Program.cs&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  Producto, Pedido, Variante y todo lo demás: la autoría es una relación nueva, no una columna en Productos&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 19</b>
+══ 19. Creador: quién hizo cada cosa, sin inventarlo ═════════════════
+  Idea:     El autor no es parte del nombre del producto: es una relación con un rol. Y lo que no se sabe, se deja sin registrar.
+  Analogía: Un gen puede expresarse en varios tejidos con funciones distintas: la misma persona es autora en un libro y artista en otro.
+
+▸ Auditoría · los autores viven dentro del NOMBRE (filas reales de Musa)
+   #29 La Historia del Arte - Gombrich    → después del guion: el autor
+   #31 Modos de Ver - John Berger         → después del guion: el autor
+   #32 Botero - Obra Completa             → ANTES del guion, y Botero no es el autor: es el TEMA del libro
+   #30 El Diario de Frida Kahlo           → sin guion: la autora va dentro del título
+   ✗ Regla ingenua «lo que va después del guion es el autor» → registraría a «Obra Completa» como autor
+   💡 Por eso las autorías se cargan como DATOS revisados, no se extraen con una regex. Y las obras de arte no dicen quién las pintó.
+
+▸ Decisiones provisionales (escritas, con revisión pendiente con el cliente)
+   G2 · Autor, artista, marca y editorial son el mismo concepto: Creador. El ROL vive en la autoría, no en la persona
+   G1 · La identidad será una Cuenta con roles; un Creador NO es una Cuenta (Gombrich nunca tendrá una)
+   G8 · ¿«Trata sobre» (Botero en su monografía) es una relación del catálogo? Abierta: no se carga
+
+▸ Quién creó cada producto (12 en el catálogo)
+   #1   Óleo Atardecer en los Andes        — sin registrar (no se inventa)
+   #2   Acuarela Puerto de Valparaíso      — sin registrar (no se inventa)
+   #3   Acrílico Ritmo Urbano              — sin registrar (no se inventa)
+   #11  Resina Bailarina                   — sin registrar (no se inventa)
+   #12  Piedra Pachamama                   — sin registrar (no se inventa)
+   #15  Fotografía Salar de Uyuni          — sin registrar (no se inventa)
+   #21  Óleos Profesionales 6 Colores      — sin registrar (no se inventa)
+   #22  Bloc de Acuarela 300 g A4          — sin registrar (no se inventa)
+   #24  Vasija Ceremonial de Gres          — sin registrar (no se inventa)
+   ✓ #31  Modos de Ver - John Berger         John Berger (Autor)
+   #33  Xilografía Selva                   — sin registrar (no se inventa)
+   #36  Ilustración Ciudad Neón            — sin registrar (no se inventa)
+   💡 Con MUSA_CONN (39 productos) aparecen también Gombrich (#29) y Frida Kahlo, autora Y artista de su diario (#30).
+
+▸ Tres conceptos que no se deben fundir
+   Creador   quien hizo la obra        Frida Kahlo, una marca, una editorial     catálogo
+   Vendedor  quien la vende (esc. 17)  Musa, una galería                         comercio
+   Cuenta    quien entra al sistema    un cliente, un artista vivo (G1)           identidad
+   💡 Puente con la red social: un artista vivo, con su Cuenta, «reclama» su Creador. Eso es después; el Creador ya existe sin cuenta.
+
+▸ La forma del diff
+   ✓ Agregado:   Creador, RolCreador, Autoria, Autorias.De, ILectorCreadores, CreadoresEnMemoria, esta escena
+   Ajustado:   1 línea en Program.cs
+   ✓ Sin tocar:  Producto, Pedido, Variante y todo lo demás: la autoría es una relación nueva, no una columna en Productos
+
+  🎤 Entrevista: ¿Dónde pones el rol: en la persona o en la relación?
+     Responde:  En la relación. Si el rol vive en la persona, Frida Kahlo tiene que elegir entre autora y artista de su propio diario. Con una tabla de autorías (producto, creador, rol) un producto puede tener varios creadores y una persona varios roles. Y no extraigo autores de los nombres con una regex: en «Botero - Obra Completa» Botero es el tema, no el autor.</pre></div><h3>Por qué así</h3><ul><li>La autoría es una <b>relación nueva</b>, no una columna en <code>Productos</code>: por eso nada existente cambió.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E19_Creador.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff&quot;</b></pre><p class='commit'>Commit de referencia: 560fd1e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La base</div><h2>la escena muestra la migración de la base</h2></div></div>
+<p class="analogia">Dos tablas nuevas, autorías cargadas a mano, y contraer el nombre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E19_Creador.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E19_Creador.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E19_Creador.cs</span><span class="hunk">@@ -55,5 +55,10 @@ public sealed class E19_Creador(ILectorCatalogo catalogo, ILectorCreadores lecto</span><span class="ctx">         Ui.Ok(&quot;Agregado:   Creador, RolCreador, Autoria, Autorias.De, ILectorCreadores, CreadoresEnMemoria, esta escena&quot;);</span><span class="ctx">         Ui.Info(&quot;Ajustado:   1 línea en Program.cs&quot;);</span><span class="ctx">         Ui.Ok(&quot;Sin tocar:  Producto, Pedido, Variante y todo lo demás: la autoría es una relación nueva, no una columna en Productos&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La base, en dos despliegues (expandir y contraer)&quot;);</span><span class="add">+        Ui.Info(&quot;1. Creadores (CreadorID, Nombre) y Autorias (ProductoID, CreadorID, Rol), con PK (ProductoID, CreadorID, Rol)&quot;);</span><span class="add">+        Ui.Info(&quot;2. Cargar las autorías revisadas a mano, no con un UPDATE que parta los nombres por el guion&quot;);</span><span class="add">+        Ui.Info(&quot;3. Contraer: «Modos de Ver - John Berger» pasa a llamarse «Modos de Ver»; el autor ya vive en Autorias&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 19</b>
+══ 19. Creador: quién hizo cada cosa, sin inventarlo ═════════════════
+  Idea:     El autor no es parte del nombre del producto: es una relación con un rol. Y lo que no se sabe, se deja sin registrar.
+  Analogía: Un gen puede expresarse en varios tejidos con funciones distintas: la misma persona es autora en un libro y artista en otro.
+
+▸ Auditoría · los autores viven dentro del NOMBRE (filas reales de Musa)
+   #29 La Historia del Arte - Gombrich    → después del guion: el autor
+   #31 Modos de Ver - John Berger         → después del guion: el autor
+   #32 Botero - Obra Completa             → ANTES del guion, y Botero no es el autor: es el TEMA del libro
+   #30 El Diario de Frida Kahlo           → sin guion: la autora va dentro del título
+   ✗ Regla ingenua «lo que va después del guion es el autor» → registraría a «Obra Completa» como autor
+   💡 Por eso las autorías se cargan como DATOS revisados, no se extraen con una regex. Y las obras de arte no dicen quién las pintó.
+
+▸ Decisiones provisionales (escritas, con revisión pendiente con el cliente)
+   G2 · Autor, artista, marca y editorial son el mismo concepto: Creador. El ROL vive en la autoría, no en la persona
+   G1 · La identidad será una Cuenta con roles; un Creador NO es una Cuenta (Gombrich nunca tendrá una)
+   G8 · ¿«Trata sobre» (Botero en su monografía) es una relación del catálogo? Abierta: no se carga
+
+▸ Quién creó cada producto (12 en el catálogo)
+   #1   Óleo Atardecer en los Andes        — sin registrar (no se inventa)
+   #2   Acuarela Puerto de Valparaíso      — sin registrar (no se inventa)
+   #3   Acrílico Ritmo Urbano              — sin registrar (no se inventa)
+   #11  Resina Bailarina                   — sin registrar (no se inventa)
+   #12  Piedra Pachamama                   — sin registrar (no se inventa)
+   #15  Fotografía Salar de Uyuni          — sin registrar (no se inventa)
+   #21  Óleos Profesionales 6 Colores      — sin registrar (no se inventa)
+   #22  Bloc de Acuarela 300 g A4          — sin registrar (no se inventa)
+   #24  Vasija Ceremonial de Gres          — sin registrar (no se inventa)
+   ✓ #31  Modos de Ver - John Berger         John Berger (Autor)
+   #33  Xilografía Selva                   — sin registrar (no se inventa)
+   #36  Ilustración Ciudad Neón            — sin registrar (no se inventa)
+   💡 Con MUSA_CONN (39 productos) aparecen también Gombrich (#29) y Frida Kahlo, autora Y artista de su diario (#30).
+
+▸ Tres conceptos que no se deben fundir
+   Creador   quien hizo la obra        Frida Kahlo, una marca, una editorial     catálogo
+   Vendedor  quien la vende (esc. 17)  Musa, una galería                         comercio
+   Cuenta    quien entra al sistema    un cliente, un artista vivo (G1)           identidad
+   💡 Puente con la red social: un artista vivo, con su Cuenta, «reclama» su Creador. Eso es después; el Creador ya existe sin cuenta.
+
+▸ La forma del diff
+   ✓ Agregado:   Creador, RolCreador, Autoria, Autorias.De, ILectorCreadores, CreadoresEnMemoria, esta escena
+   Ajustado:   1 línea en Program.cs
+   ✓ Sin tocar:  Producto, Pedido, Variante y todo lo demás: la autoría es una relación nueva, no una columna en Productos
+
+▸ La base, en dos despliegues (expandir y contraer)
+   1. Creadores (CreadorID, Nombre) y Autorias (ProductoID, CreadorID, Rol), con PK (ProductoID, CreadorID, Rol)
+   2. Cargar las autorías revisadas a mano, no con un UPDATE que parta los nombres por el guion
+   3. Contraer: «Modos de Ver - John Berger» pasa a llamarse «Modos de Ver»; el autor ya vive en Autorias
+
+  🎤 Entrevista: ¿Dónde pones el rol: en la persona o en la relación?
+     Responde:  En la relación. Si el rol vive en la persona, Frida Kahlo tiene que elegir entre autora y artista de su propio diario. Con una tabla de autorías (producto, creador, rol) un producto puede tener varios creadores y una persona varios roles. Y no extraigo autores de los nombres con una regex: en «Botero - Obra Completa» Botero es el tema, no el autor.</pre></div><h3>Por qué así</h3><ul><li>Contraer: «Modos de Ver - John Berger» pasa a llamarse «Modos de Ver»; el autor ya vive en <code>Autorias</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E19_Creador.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la migración de la base&quot;</b></pre><p class='commit'>Commit de referencia: 2742b96. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La historia clínica y la evolución</div><h2>DC26 en el ARCHITECTURE.md; G1, G2 y G8 en evolucion.md</h2></div></div>
+<p class="analogia">El ARCHITECTURE.md suma DC26 y el glosario; evolucion.md marca la escena 19 hecha, G1 y G2 provisionales y abre G8.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md   | 9 ++++++---
+ src/Musa.Demo/docs/evolucion.md | 9 +++++----
+ 2 files changed, 11 insertions(+), 7 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 18 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y siete evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 19 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y ocho evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -37,7 +37,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> ```mermaid</span><span class="ctx"> flowchart LR</span><span class="ctx">     U[Persona en consola] --&gt; P[Program.cs&lt;br/&gt;raíz de composición]</span><span class="del">-    P --&gt; E[Escenas 1–18]</span><span class="add">+    P --&gt; E[Escenas 1–19]</span><span class="ctx">     E --&gt; S[ServicioPedidos]</span><span class="ctx">     S --&gt; D[Pedido · la célula]</span><span class="ctx">     S --&gt; L[(ILectorCatalogo&lt;br/&gt;ILectorVariantes&lt;br/&gt;memoria o SQL solo lectura)]</span><span class="hunk">@@ -70,6 +70,8 @@ flowchart LR</span><span class="ctx"> | **Sub-pedido** | La parte de un pedido que corresponde a un vendedor. El cliente paga un pedido; cada vendedor ve y envía su sub-pedido | un pedido aparte por vendedor |</span><span class="ctx"> | **Comisión** | Lo que Musa cobra por cada venta de otro vendedor; lo demás se **liquida** al vendedor | descuento |</span><span class="ctx"> | **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |</span><span class="add">+| **Creador** | Quien hizo algo: artista, autor, marca o editorial (G2). Sin tipo fijo | `Cuenta` (Gombrich nunca tendrá una); `Vendedor` (quien vende) |</span><span class="add">+| **Autoría** | La relación producto–creador–rol. El rol vive aquí, no en la persona: Frida Kahlo es autora **y** artista de su diario | una columna `CreadorId` en Productos |</span><span class="ctx"> | **Cuenta** *(propuesto)* | Una persona u organización; comprador, creador, vendedor y seguidor son **roles** | `Cliente`, que hoy es solo comprador |</span><span class="ctx"> | **Obra** *(propuesto)* | Lo que un creador hizo, se venda o no | `Producto` (la obra puesta en venta) |</span><span class="ctx"> | **Publicación** *(propuesto)* | Un momento en el feed que muestra una obra, un proceso o un boceto | `Obra` |</span><span class="hunk">@@ -106,6 +108,7 @@ flowchart LR</span><span class="ctx"> | DC18 | `Dinero` como value object. Mezclar monedas **lanza** (bug); rechazar una variante de otra moneda es la membrana del `Pedido` con `Resultado` (negocio). La moneda del pedido es una **foto** | Seguir con `decimal` y una columna de moneda &quot;al lado&quot;; convertir automáticamente con un tipo de cambio fijo en el código | llega el cobro en otra moneda (tipo de cambio externo + foto) |</span><span class="ctx"> | DC19 | Musa es el **vendedor #1**: `VendedorId` opcional y al final en `Variante` y `DetallePedido` (foto), por defecto Musa. El sub-pedido es una vista del pedido agrupada por vendedor | Un pedido separado por vendedor (el cliente paga N veces); `if (vendedor == Musa)`; una plataforma nueva aparte | llegan estados de envío por vendedor (R17) |</span><span class="ctx"> | DC20 | Ejemplar + reserva **atómica** (compare-and-set; en SQL, `UPDATE` condicional con `@@ROWCOUNT = 1`). El pedido garantiza lo suyo (no repetir, moneda, estado); la reserva garantiza que nadie más lo tenga; si el pedido lo rechaza, la reserva se libera | &quot;Stock 1&quot; con un contador; leer y luego escribir; bloquear la tabla entera | la reserva pasa a la base (tabla `Ejemplares`) |</span><span class="add">+| DC26 | `Creador` + `Autoria(producto, creador, rol)`; las autorías se cargan como **datos revisados**, nunca extraídas de los nombres; lo que no se sabe queda sin registrar | `CreadorId` en Productos (un solo creador y un solo rol); partir los nombres por el guion (convierte «Obra Completa» en autor) | se confirma G2 o se decide G8 |</span><span class="ctx"> | DC21 *(propuesta)* | Cada hormona viaja en un **sobre**: `EventoId`, `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 *(propuesta)* | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="ctx"> | DC23 *(propuesta)* | **Bandeja de salida transaccional** (outbox) antes del primer broker: el evento se guarda con el pedido y se publica después (cierra R4) | Guardar y luego publicar (doble escritura) | — |</span><span class="hunk">@@ -150,7 +153,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="del">-| Las 18 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 19 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="dfile">src/Musa.Demo/docs/evolucion.md</span><span class="hunk">@@ -14,7 +14,7 @@ El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataform</span><span class="ctx"> | 16 ✓ | `Dinero` con moneda (hecha; falta la conversión) | una sola moneda | R7 |</span><span class="ctx"> | 17 ✓ | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor (hecha; faltan el estado por sub-pedido y las liquidaciones) | un pedido con un solo sub-pedido | R16 (pendiente) |</span><span class="ctx"> | 18 ✓ | **Ejemplar** y reserva (hecha; falta pasar la reserva a la base) | variante fungible = contador | R3 |</span><span class="del">-| 19 | **Creador** (artista, marca, editorial). Se adelanta: es el puente con la red social | autor dentro del nombre | — |</span><span class="add">+| 19 ✓ | **Creador** (artista, marca, editorial): hecha con G1 y G2 provisionales; falta que una Cuenta «reclame» su Creador | autor dentro del nombre | — |</span><span class="ctx"> | 20 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |</span><span class="ctx"> | 21 | **Negociación** como célula nueva | cero rondas = precio de lista | — |</span><span class="ctx"> | 22 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |</span><span class="hunk">@@ -38,8 +38,9 @@ No es más comercio: es otra especie. El comercio protege **dinero** con transac</span><span class="ctx"> </span><span class="ctx"> | # | Pregunta | Propuesta provisional |</span><span class="ctx"> |---|---|---|</span><span class="del">-| G1 | ¿Cuenta, Cliente, Artista y Vendedor son una entidad o varias? | Cuenta con roles (DC12) |</span><span class="del">-| G2 | ¿Gombrich (autor), Marni (marca) y un ilustrador son el mismo concepto? | `Creador` con un rol |</span><span class="add">+| G1 | ¿Cuenta, Cliente, Artista y Vendedor son una entidad o varias? | **Provisional (escena 19):** Cuenta con roles (DC12); un Creador no es una Cuenta |</span><span class="add">+| G2 | ¿Gombrich (autor), Marni (marca) y un ilustrador son el mismo concepto? | **Provisional (escena 19):** sí, `Creador`; el rol vive en la autoría (DC26) |</span><span class="add">+| G8 | ¿«Trata sobre» (Botero en «Botero - Obra Completa») es una relación del catálogo? | Abierta: no se carga |</span><span class="ctx"> | G3 | ¿&quot;Sin IA&quot; lo declara el artista, lo detecta un sistema o lo verifica la comunidad? | Procedencia con revisión humana (R11) |</span><span class="ctx"> | G4 | ¿El fan art es una obra derivada? ¿Se puede vender? | Relación &quot;inspirada en&quot; + política de derechos |</span><span class="ctx"> | G6 | ¿En qué moneda están los precios de Musa? Los CSV no lo dicen | USD (`Dinero.MonedaBase`), a confirmar |</span><span class="hunk">@@ -48,7 +49,7 @@ No es más comercio: es otra especie. El comercio protege **dinero** con transac</span><span class="ctx"> </span><span class="ctx"> **Tamaño justo:** una red social con los 100 clientes de Musa está vacía (arranque en frío). La v1 sería perfil de creador + portafolio + seguir + aviso de obra nueva + &quot;comprar esta obra&quot;: la comunidad como embudo hacia el comercio. Los comentarios llegan después y con moderación y bloqueo desde el primer día; los retos, cuando haya comunidad; el feed con algoritmo, al final (primero cronológico, sin IA). Imágenes, miniaturas y CDN se compran.</span><span class="ctx"> </span><span class="del">-**Orden propuesto:** Creador (escena 19, adelantada) → Cuenta con roles → Obra ≠ Producto → Seguir + aviso de obra nueva (cierra R10) → Procedencia y &quot;sin IA&quot;. Siempre con el mismo ritual: glosario, pruebas que fijan lo actual, expandir, contraer.</span><span class="add">+**Orden propuesto:** Creador (escena 19, hecha) → Cuenta con roles → Obra ≠ Producto → Seguir + aviso de obra nueva (cierra R10) → Procedencia y &quot;sin IA&quot;. Siempre con el mismo ritual: glosario, pruebas que fijan lo actual, expandir, contraer.</span><span class="ctx"> </span><span class="ctx"> ## Hacia lo distribuido (brokers, nube, streams)</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Una pregunta del glosario abierto (G2) se cierra de forma <b>provisional</b>: se escribe la propuesta y que falta revisarla con el cliente.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/docs/evolucion.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC26 en el ARCHITECTURE.md; G1, G2 y G8 en evolucion.md&quot;</b></pre><p class='commit'>Commit de referencia: 247f5ac. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">El README</div><h2>la escena 19 en el README</h2></div></div>
+<p class="analogia">El README del demo cuenta la escena 19.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -3,11 +3,11 @@</span><span class="ctx"> &gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md). Hacia dónde puede crecer (plataforma, red social, distribuido): [`docs/evolucion.md`](docs/evolucion.md).</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="del">-Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero la 17 convierte a Musa en el vendedor #1 de una futura plataforma y la 18 garantiza que una obra única nunca se venda dos veces.</span><span class="add">+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero la 17 convierte a Musa en el vendedor #1 de una futura plataforma la 18 garantiza que una obra única nunca se venda dos veces y la 19 registra quién creó cada cosa sin inventarlo.</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 18 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 19 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud: lo que ya funcionaba sigue funcionando</span><span class="ctx"> ```</span><span class="hunk">@@ -35,6 +35,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 19 | **Creador** | El autor vive dentro del nombre («Modos de Ver - John Berger»); en «Botero - Obra Completa» Botero es el tema, no el autor. Autorías como datos revisados, con el rol en la relación | `Dominio/Creador.cs` |</span><span class="ctx"> | 18 | **Ejemplar y reserva** | Un contador dice cuántas quedan; un ejemplar dice cuál. 200 compradores a la vez por una obra única: la reserva ingenua la vende varias veces, la atómica una sola | `Aplicacion/ServicioEjemplares.cs` |</span><span class="ctx"> | 17 | **Musa, vendedor #1** | De tienda a plataforma: todo lo existente es del vendedor #1; un pedido con una galería se ve como dos sub-pedidos, con comisión y lo que se liquida | `Dominio/Vendedor.cs` |</span><span class="ctx"> | 16 | **Dinero con moneda** | `Dinero` se niega a sumar USD con CLP (bug: lanza); un pedido en CLP rechaza una variante en USD (negocio: `Resultado`); Lealtad y Analítica dejan de mezclar monedas | `Dominio/Dinero.cs` |</span><span class="hunk">@@ -139,3 +140,13 @@ La invariante más delicada del arte: una obra única nunca está en dos pedidos</span><span class="ctx"> - **La carrera, en vivo.** 200 compradores a la vez por la acuarela única: la reserva ingenua (lee, espera lo que tarda un viaje a la base, escribe) tiene varios ganadores; la atómica, uno. La edición de 5 tiene exactamente 5 ganadores distintos.</span><span class="ctx"> - **Vencimiento y compensación.** Un carrito abandonado libera la reserva a los 15 minutos; confirmar la venta la vuelve permanente; si el pedido rechaza el ejemplar (por ejemplo, otra moneda), la reserva se libera. El tiempo se simula con `RelojManual`, un `TimeProvider`.</span><span class="ctx"> - **Ejemplos marcados.** La acuarela original y la edición de 5 de la foto no son datos de Musa. Son ejemplos.</span><span class="add">+</span><span class="add">+## Escena 19: creador</span><span class="add">+</span><span class="add">+Quién hizo cada cosa, sin inventarlo. Es el puente entre el comercio y una futura red social.</span><span class="add">+</span><span class="add">+- **Auditoría con filas reales.** Los autores viven dentro del nombre: «La Historia del Arte - **Gombrich**», «Modos de Ver - **John Berger**», «El Diario de **Frida Kahlo**». Y «**Botero** - Obra Completa» es la trampa: Botero va antes del guion y es el **tema** del libro, no su autor. La regla «lo que va después del guion es el autor» registraría a «Obra Completa» como autor.</span><span class="add">+- **Decisiones provisionales.** G2: autor, artista, marca y editorial son el mismo concepto, `Creador`, y el **rol vive en la autoría**, no en la persona (Frida Kahlo es autora y artista de su diario). G1: la identidad será una `Cuenta` con roles, y un `Creador` no es una cuenta (Gombrich nunca tendrá una). G8 queda abierta: ¿«trata sobre» es una relación del catálogo?</span><span class="add">+- **Lo que no se sabe no se inventa.** Las autorías se cargan como datos revisados a mano. Las obras de arte de Musa quedan «sin registrar»: los datos no dicen quién las pintó.</span><span class="add">+- **Tres conceptos separados.** Creador (catálogo), Vendedor (comercio, escena 17) y Cuenta (identidad).</span><span class="add">+- **Sin tocar nada existente.** La autoría es una relación nueva, no una columna en `Productos`. Las 79 pruebas anteriores siguen sin cambios y se suman 6.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    85, Omitido:     0, Total:    85, Duración: 237 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/27-escena-19-creador</code> (sin contar comentarios), con 85 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: la escena 19 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/55-escena-19-creador</b></pre><p class='commit'>Commit de referencia: 44a4e65. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Extraer el autor del nombre</h3><pre class='diff'><span class='add'>foreach (var p in await new CatalogoSqlServer(Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;)!).ProductosAsync(ct))
+{
+    var partes = p.NombreProducto.Split(&quot; - &quot;);
+    if (partes.Length == 2) Ui.Info($&quot;#{p.ProductoId,-3} {p.NombreProducto,-34} → «autor»: {partes[1]}&quot;);
+}</span></pre><pre class="term"><b>$ MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;TrustServerCertificate=True&quot; dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #29  La Historia del Arte - Gombrich    → «autor»: Gombrich
+   #31  Modos de Ver - John Berger         → «autor»: John Berger
+   #32  Botero - Obra Completa             → «autor»: Obra Completa</pre><p>La regla ingenua contra las filas reales de la base: acierta con Gombrich y con Berger, y registra a «Obra Completa» como autor del libro de Botero. Una regla que acierta dos de tres no es una regla: por eso las autorías se cargan revisadas a mano.</p></div><div class='evita'><h3>Experimento 2 · El rol en la persona</h3><pre class='diff'><span class='add'>// Dominio/CreadorConRol.cs: la alternativa descartada
+public sealed record CreadorConRol(int CreadorId, string Nombre, RolCreador Rol);
+
+// en el laboratorio:
+CreadorConRol[] frida = [new(2, &quot;Frida Kahlo&quot;, RolCreador.Autor), new(2, &quot;Frida Kahlo&quot;, RolCreador.Artista)];</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ¿es la misma persona? False · ¿mismo id? True</pre><p>Con el rol en la persona, Frida Kahlo es <b>dos personas distintas</b> con el mismo id: el record dice que no son iguales. Para que sea autora y artista hay que duplicarla. Con el rol en la relación (<code>Autoria</code>) hay una sola Frida y dos filas.</p></div></section><section class='sec'><h2>La escena 19: el creador</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/27-escena-19-creador</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Dominio/Creador.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Creador.cs · quién creó cada cosa, y en qué rol.
+namespace Musa.Demo.Dominio;
+
+// Escena 19 · quién creó cada cosa. Hoy Musa no lo sabe: los autores van escritos dentro del nombre del producto
+// (&quot;Modos de Ver - John Berger&quot;) y las obras de arte no tienen autor registrado.
+//
+// Decisión provisional G2: Gombrich (autor), Marni (marca), una editorial y un ilustrador son el MISMO concepto, Creador.
+// Lo que cambia es el ROL, y el rol vive en la relación con cada producto, no en la persona: Frida Kahlo es autora
+// Y artista de su diario. Un Creador no es una Cuenta (Gombrich nunca tendrá una) ni un Vendedor (una galería vende,
+// el artista crea).
+
+// enum: el orden de declaración importa. OrderBy(a =&gt; a.Rol) ordena Artista, Autor, Editorial, Marca.
+public enum RolCreador { Artista, Autor, Editorial, Marca }
+
+/// &lt;summary&gt;Quien crea. Sin tipo fijo: el rol depende de qué creó.&lt;/summary&gt;
+public sealed record Creador(int CreadorId, string Nombre);
+
+/// &lt;summary&gt;Una fila de la futura tabla Autorias: este creador, en este rol, en este producto. Un producto puede tener varias.&lt;/summary&gt;
+public sealed record Autoria(int ProductoId, int CreadorId, RolCreador Rol);
+
+/// &lt;summary&gt;Las autorías de un producto. Vacío significa &quot;sin registrar&quot;: nunca se inventa un creador.&lt;/summary&gt;
+public static class Autorias
+{
+    public static IReadOnlyList&lt;(Creador Creador, RolCreador Rol)&gt; De(int productoId, IEnumerable&lt;Autoria&gt; autorias,
+                                                                      IReadOnlyDictionary&lt;int, Creador&gt; creadores) =&gt;
+        // OrderBy(a =&gt; a.Rol): el resultado no depende del orden en que se cargaron las autorías.
+        [.. autorias.Where(a =&gt; a.ProductoId == productoId).OrderBy(a =&gt; a.Rol).Select(a =&gt; (creadores[a.CreadorId], a.Rol))];
+}
+</span></pre><h3>src/Musa.Demo/Datos/CreadoresEnMemoria.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Datos/CreadoresEnMemoria.cs · un puerto nuevo y su adaptador en memoria: las futuras tablas Creadores y Autorias.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Datos;
+
+/// &lt;summary&gt;Lectura de creadores y autorías (futuras tablas Creadores y Autorias). Interfaz nueva; nada existente la necesita.&lt;/summary&gt;
+public interface ILectorCreadores
+{
+    Task&lt;IReadOnlyList&lt;Creador&gt;&gt; CreadoresAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Autoria&gt;&gt; AutoriasAsync(CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;
+/// Solo lo que se sabe con certeza, cargado como datos y revisado a mano, no extraído de los nombres:
+/// Gombrich escribió &quot;La historia del arte&quot;, Berger &quot;Modos de ver&quot; y Frida Kahlo escribió y dibujó su diario.
+/// &quot;Botero - Obra Completa&quot; NO se carga: Botero es el tema del libro, no su autor (pregunta abierta G8).
+/// Las obras de arte de Musa quedan sin creador: los datos no dicen quién las hizo, y no se inventa.
+/// En memoria aunque se use MUSA_CONN: la base no tiene estas tablas y el demo nunca escribe en ella.
+/// &lt;/summary&gt;
+// Recibe el catálogo para cumplir la FK: una autoría solo vale si su producto existe.
+public sealed class CreadoresEnMemoria(ILectorCatalogo catalogo) : ILectorCreadores
+{
+    private static readonly Creador[] Creadores =
+    [
+        new(1, &quot;Ernst Gombrich&quot;),
+        new(2, &quot;Frida Kahlo&quot;),
+        new(3, &quot;John Berger&quot;),
+    ];
+
+    // Frida Kahlo aparece DOS veces en el #30: autora y artista. Dos filas, un rol cada una.
+    private static readonly Autoria[] Todas =
+    [
+        new(29, 1, RolCreador.Autor),
+        new(30, 2, RolCreador.Autor),
+        new(30, 2, RolCreador.Artista),
+        new(31, 3, RolCreador.Autor),
+    ];
+
+    public Task&lt;IReadOnlyList&lt;Creador&gt;&gt; CreadoresAsync(CancellationToken ct = default) =&gt;
+        Task.FromResult&lt;IReadOnlyList&lt;Creador&gt;&gt;(Creadores);
+
+    /// &lt;summary&gt;La FK en código: solo las autorías de productos que están en el catálogo (la muestra en memoria tiene 12 de 39).&lt;/summary&gt;
+    public async Task&lt;IReadOnlyList&lt;Autoria&gt;&gt; AutoriasAsync(CancellationToken ct = default)
+    {
+        var existentes = (await catalogo.ProductosAsync(ct)).Select(p =&gt; p.ProductoId).ToHashSet();
+        return [.. Todas.Where(a =&gt; existentes.Contains(a.ProductoId))];
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E19_Creador.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E19_Creador.cs · escena 19: quién hizo cada cosa, sin inventarlo.
+using Musa.Demo.Datos;     // ILectorCatalogo, ILectorCreadores
+using Musa.Demo.Dominio;   // Creador, Autorias
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E19_Creador(ILectorCatalogo catalogo, ILectorCreadores lectorCreadores) : IEscena
+{
+    public int Numero =&gt; 19;
+    public string Titulo =&gt; &quot;Creador: quién hizo cada cosa, sin inventarlo&quot;;
+    public string Idea =&gt; &quot;El autor no es parte del nombre del producto: es una relación con un rol. Y lo que no se sabe, se deja sin registrar.&quot;;
+    public string Analogia =&gt; &quot;Un gen puede expresarse en varios tejidos con funciones distintas: la misma persona es autora en un libro y artista en otro.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Dónde pones el rol: en la persona o en la relación?&quot;,
+        &quot;En la relación. Si el rol vive en la persona, Frida Kahlo tiene que elegir entre autora y artista de su propio diario. &quot;
+        + &quot;Con una tabla de autorías (producto, creador, rol) un producto puede tener varios creadores y una persona varios roles. &quot;
+        + &quot;Y no extraigo autores de los nombres con una regex: en «Botero - Obra Completa» Botero es el tema, no el autor.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        var productos = await catalogo.ProductosAsync(ct);
+        var creadores = (await lectorCreadores.CreadoresAsync(ct)).ToDictionary(c =&gt; c.CreadorId);
+        var autorias = await lectorCreadores.AutoriasAsync(ct);
+
+        Ui.Paso(&quot;Auditoría · los autores viven dentro del NOMBRE (filas reales de Musa)&quot;);
+        Ui.Info(&quot;#29 La Historia del Arte - Gombrich    → después del guion: el autor&quot;);
+        Ui.Info(&quot;#31 Modos de Ver - John Berger         → después del guion: el autor&quot;);
+        Ui.Info(&quot;#32 Botero - Obra Completa             → ANTES del guion, y Botero no es el autor: es el TEMA del libro&quot;);
+        Ui.Info(&quot;#30 El Diario de Frida Kahlo           → sin guion: la autora va dentro del título&quot;);
+        Ui.Mal(&quot;Regla ingenua «lo que va después del guion es el autor» → registraría a «Obra Completa» como autor&quot;);
+        Ui.Nota(&quot;Por eso las autorías se cargan como DATOS revisados, no se extraen con una regex. Y las obras de arte no dicen quién las pintó.&quot;);
+
+        Ui.Paso(&quot;Decisiones provisionales (escritas, con revisión pendiente con el cliente)&quot;);
+        Ui.Info(&quot;G2 · Autor, artista, marca y editorial son el mismo concepto: Creador. El ROL vive en la autoría, no en la persona&quot;);
+        Ui.Info(&quot;G1 · La identidad será una Cuenta con roles; un Creador NO es una Cuenta (Gombrich nunca tendrá una)&quot;);
+        Ui.Info(&quot;G8 · ¿«Trata sobre» (Botero en su monografía) es una relación del catálogo? Abierta: no se carga&quot;);
+
+        Ui.Paso($&quot;Quién creó cada producto ({productos.Count} en el catálogo)&quot;);
+        foreach (var p in productos)
+        {
+            var de = Autorias.De(p.ProductoId, autorias, creadores);
+            var texto = de.Count == 0 ? &quot;— sin registrar (no se inventa)&quot; : string.Join(&quot; · &quot;, de.Select(d =&gt; $&quot;{d.Creador.Nombre} ({d.Rol})&quot;));
+            if (de.Count == 0) Ui.Info($&quot;#{p.ProductoId,-3} {p.NombreProducto,-34} {texto}&quot;);
+            else Ui.Ok($&quot;#{p.ProductoId,-3} {p.NombreProducto,-34} {texto}&quot;);
+        }
+        Ui.Nota(&quot;Con MUSA_CONN (39 productos) aparecen también Gombrich (#29) y Frida Kahlo, autora Y artista de su diario (#30).&quot;);
+
+        Ui.Paso(&quot;Tres conceptos que no se deben fundir&quot;);
+        Ui.Info(&quot;Creador   quien hizo la obra        Frida Kahlo, una marca, una editorial     catálogo&quot;);
+        Ui.Info(&quot;Vendedor  quien la vende (esc. 17)  Musa, una galería                         comercio&quot;);
+        Ui.Info(&quot;Cuenta    quien entra al sistema    un cliente, un artista vivo (G1)           identidad&quot;);
+        Ui.Nota(&quot;Puente con la red social: un artista vivo, con su Cuenta, «reclama» su Creador. Eso es después; el Creador ya existe sin cuenta.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   Creador, RolCreador, Autoria, Autorias.De, ILectorCreadores, CreadoresEnMemoria, esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   1 línea en Program.cs&quot;);
+        Ui.Ok(&quot;Sin tocar:  Producto, Pedido, Variante y todo lo demás: la autoría es una relación nueva, no una columna en Productos&quot;);
+
+        Ui.Paso(&quot;La base, en dos despliegues (expandir y contraer)&quot;);
+        Ui.Info(&quot;1. Creadores (CreadorID, Nombre) y Autorias (ProductoID, CreadorID, Rol), con PK (ProductoID, CreadorID, Rol)&quot;);
+        Ui.Info(&quot;2. Cargar las autorías revisadas a mano, no con un UPDATE que parta los nombres por el guion&quot;);
+        Ui.Info(&quot;3. Contraer: «Modos de Ver - John Berger» pasa a llamarse «Modos de Ver»; el autor ya vive en Autorias&quot;);
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/CreadorTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/CreadorTests.cs · quién creó cada cosa, sin inventarlo.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Funciones de aptitud de la escena 19. Sin caracterización nueva: la escena no toca nada existente
+/// (la autoría es una relación nueva, no una columna en Productos), y las 79 pruebas anteriores siguen sin cambios.
+/// &lt;/summary&gt;
+public class CreadorTests
+{
+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);
+    private static readonly CreadoresEnMemoria Lector = new(Catalogo);
+
+    private static async Task&lt;IReadOnlyDictionary&lt;int, Creador&gt;&gt; CreadoresAsync() =&gt;
+        (await Lector.CreadoresAsync()).ToDictionary(c =&gt; c.CreadorId);
+
+    [Fact]
+    public async Task Berger_es_el_autor_de_Modos_de_Ver()
+    {
+        var de = Autorias.De(31, await Lector.AutoriasAsync(), await CreadoresAsync());
+
+        // Se comparan tuplas (nombre, rol): más fácil de leer que comparar el record Creador completo.
+        Assert.Equal([(&quot;John Berger&quot;, RolCreador.Autor)], de.Select(d =&gt; (d.Creador.Nombre, d.Rol)));
+    }
+
+    [Fact] // Lo que no se sabe no se inventa: las obras de arte quedan sin creador
+    public async Task Sin_autoria_registrada_la_respuesta_es_vacia()
+    {
+        var autorias = await Lector.AutoriasAsync();
+        var creadores = await CreadoresAsync();
+
+        foreach (var id in new[] { 1, 2, 3, 22, 33 })
+            Assert.Empty(Autorias.De(id, autorias, creadores));
+    }
+
+    [Fact] // G2: el rol vive en la relación, así una persona tiene varios roles en el mismo producto
+    public void Una_persona_puede_ser_autora_y_artista_del_mismo_producto()
+    {
+        var creadores = new Dictionary&lt;int, Creador&gt; { [2] = new(2, &quot;Frida Kahlo&quot;) };
+        Autoria[] autorias = [new(30, 2, RolCreador.Autor), new(30, 2, RolCreador.Artista)];
+
+        var de = Autorias.De(30, autorias, creadores);
+
+        Assert.Equal([RolCreador.Artista, RolCreador.Autor], de.Select(d =&gt; d.Rol));
+        Assert.All(de, d =&gt; Assert.Equal(&quot;Frida Kahlo&quot;, d.Creador.Nombre));
+    }
+
+    [Fact] // La FK en código: ninguna autoría apunta a un producto o un creador que no existe
+    public async Task Ninguna_autoria_esta_huerfana()
+    {
+        var productos = (await Catalogo.ProductosAsync()).Select(p =&gt; p.ProductoId).ToHashSet();
+        var creadores = await CreadoresAsync();
+
+        Assert.All(await Lector.AutoriasAsync(), a =&gt;
+        {
+            Assert.Contains(a.ProductoId, productos);
+            Assert.True(creadores.ContainsKey(a.CreadorId));
+        });
+    }
+
+    [Fact] // G8 abierta: Botero es el tema de su monografía, no su autor, y no se carga como creador
+    public async Task Botero_no_figura_como_autor_de_su_monografia() =&gt;
+        Assert.DoesNotContain(await Lector.CreadoresAsync(), c =&gt; c.Nombre.Contains(&quot;Botero&quot;));
+
+    [Fact] // Sin duplicados: el mismo creador en el mismo rol del mismo producto aparece una sola vez
+    public async Task Cada_autoria_es_unica()
+    {
+        var autorias = await Lector.AutoriasAsync();
+
+        // Distinct sobre records: dos autorías iguales en sus tres campos son el mismo valor.
+        Assert.Equal(autorias.Count, autorias.Distinct().Count());
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/28-escena-20-idempotencia</code>, cierra R18:
+los receptores dejan de repetir su efecto cuando un evento llega dos veces (DC22).</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/27-escena-19-creador</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test --filter CreadorTests</code></td><td>Las 6 pruebas de esta parte.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 19</code></td><td>La escena con la muestra en memoria.</td></tr><tr><td><code>MUSA_CONN="…" dotnet run --project src/Musa.Demo -- --escena 19</code></td><td>La misma escena contra la base real.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
