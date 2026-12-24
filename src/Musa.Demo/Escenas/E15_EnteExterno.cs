@@ -1,4 +1,7 @@
 // Escenas/E15_EnteExterno.cs · escena 15: hablar con quien no controlamos.
+using System.Net;            // HttpStatusCode
+using Musa.Demo.Dominio;     // DatosPais, Resultado
+using Musa.Demo.Salida;      // PaisesRestCountries, ProveedorSimulado, ContratosGrabados
 
 namespace Musa.Demo.Escenas;
 
@@ -20,6 +23,38 @@ public sealed class E15_EnteExterno : IEscena
         Ui.Info("GET https://restcountries.com/v3.1/alpha/cl → 301 → files-03.restcountries.com/countries.00/legacy.json");
         Ui.Info("v1–v4 retiradas · la v5 exige cuenta y API key (Bearer) · plan gratuito: 1.000 peticiones al mes");
         Ui.Nota("Un cliente escrito contra la v3.1 dejó de funcionar sin un solo cambio nuestro. Por eso existe la capa anticorrupción.");
-        await Task.CompletedTask;
+
+        Ui.Paso("1 · El adaptador REAL contra la respuesta GRABADA (sin red)");
+        Mostrar("contrato grabado (deprecación)",
+            await Adaptador(ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesDeprecada)).ObtenerAsync("CL", ct));
+        Mostrar("formato v3.1 reconstruido",
+            await Adaptador(ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesFormatoHistorico)).ObtenerAsync("CL", ct));
+        Ui.Nota("«South America» entró y salió «América del Sur»: el idioma del proveedor no cruza la membrana.");
+
+        Ui.Paso("2 · Todo lo que un proveedor le puede hacer a Musa: siempre un Resultado, nunca una excepción");
+        (string Caso, ProveedorSimulado Proveedor, TimeSpan? Limite)[] casos =
+        [
+            ("caído", ProveedorSimulado.Caido(), null),
+            ("lento (límite 200 ms)", ProveedorSimulado.Lento(TimeSpan.FromSeconds(3)), TimeSpan.FromMilliseconds(200)),
+            ("HTTP 503", ProveedorSimulado.Responde(HttpStatusCode.ServiceUnavailable, ""), null),
+            ("JSON roto", ProveedorSimulado.Responde(HttpStatusCode.OK, "<html>mantenimiento</html>"), null),
+        ];
+        foreach (var (caso, proveedor, limite) in casos)
+            Mostrar(caso, await Adaptador(proveedor, limite).ObtenerAsync("CL", ct));
+    }
+
+    // Un adaptador REAL sobre un proveedor simulado: el código de producción corre completo, sin red.
+    private static PaisesRestCountries Adaptador(ProveedorSimulado proveedor, TimeSpan? limite = null) =>
+        new(proveedor.Cliente(limite));
+
+    private static void Mostrar(string caso, Resultado<DatosPais> r)
+    {
+        if (r.Exito)
+        {
+            var d = r.Valor!;
+            Ui.Ok($"{caso,-28} {d.CodigoPais} · {d.Nombre} · {d.Continente} · monedas: {(d.Monedas.Count == 0 ? "—" : string.Join(", ", d.Monedas))} · origen: {d.Origen}");
+        }
+        else
+            Ui.Mal($"{caso,-28} {r.Error}");
     }
 }
