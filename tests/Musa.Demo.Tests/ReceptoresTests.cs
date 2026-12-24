@@ -29,9 +29,28 @@ public class ReceptoresTests
         Assert.Equal("Hola Agustina, recibimos tu pedido #201 por $873.97. — Musa, arte en línea", Assert.Single(pasarela.Textos));
     }
 
+    [Fact]
+    public async Task Lealtad_da_un_punto_por_cada_100()
+    {
+        var salida = await Capturar(() => new ProgramaLealtad().AlCrearseUnPedido(DeLaEscena8, default));
+
+        Assert.Contains("Lealtad ← PedidoCreado #201: +8 puntos al cliente 6 (total 8)", salida);
+    }
+
     private sealed class Pasarela : IPasarelaEmail
     {
         public List<string> Textos { get; } = [];
         public void Enviar(int clienteId, string texto) => Textos.Add(texto);
+    }
+
+    // Como el Capturar de la parte 22, pero espera una tarea: los receptores son asíncronos.
+    private static async Task<string> Capturar(Func<Task> accion)
+    {
+        var original = Console.Out;
+        var buffer = new StringWriter();
+        Console.SetOut(buffer);
+        try { await accion(); }
+        finally { Console.SetOut(original); }
+        return buffer.ToString();
     }
 }
