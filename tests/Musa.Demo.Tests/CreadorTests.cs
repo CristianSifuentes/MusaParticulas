@@ -24,4 +24,14 @@ public class CreadorTests
         // Se comparan tuplas (nombre, rol): más fácil de leer que comparar el record Creador completo.
         Assert.Equal([("John Berger", RolCreador.Autor)], de.Select(d => (d.Creador.Nombre, d.Rol)));
     }
+
+    [Fact] // Lo que no se sabe no se inventa: las obras de arte quedan sin creador
+    public async Task Sin_autoria_registrada_la_respuesta_es_vacia()
+    {
+        var autorias = await Lector.AutoriasAsync();
+        var creadores = await CreadoresAsync();
+
+        foreach (var id in new[] { 1, 2, 3, 22, 33 })
+            Assert.Empty(Autorias.De(id, autorias, creadores));
+    }
 }
