@@ -1,0 +1,1275 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la unidad de la señal</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 24 · guía para teclear a mano</p>
+<h1>La unidad<br>de la señal</h1><p class="sub">escena 16: dinero con moneda (cierra R7)</p>
+<p class="lead">La rama <code>feature/23-escena-16-dinero</code> de <code>MusaEvolutivo</code> (2 commits, 13 archivos, 365 líneas) en <b>20 commits</b>: un monto sin moneda es media verdad. Primero se fija lo que hoy ven el cliente, Lealtad y Analítica; después nace <code>Dinero</code>, que no deja sumar monedas distintas, y cada órgano aprende a leer la unidad sin que cambie un solo «$873.97». Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–3</td><td>La señal de hoy</td><td>aviso, Lealtad y Analítica, caracterizados</td></tr><tr><td>4–8</td><td>La señal con unidad</td><td><code>Dinero</code>: validación, operaciones, sin mezclar y <code>Ui.Dinero</code></td></tr><tr><td>9–12</td><td>El pedido con unidad</td><td>variante y pedido con moneda; la membrana rechaza mezclar</td></tr><tr><td>13–17</td><td>Los órganos leen la unidad</td><td>la hormona, el aviso, Lealtad y Analítica</td></tr><tr><td>18–20</td><td>La escena 16</td><td>auditoría, dos fallas, la hormona y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 16</b></td><td><b>el dinero con moneda</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 23</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/47-escena-16-dinero</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 4 a 16 se prueban en el laboratorio (plantilla A). Cuatro de ellos muestran un agujero a propósito (5, 10, 14 y 15) que el paso siguiente cierra.
+Los pasos de pruebas corren <code>dotnet test</code>; desde el 18, <code>dotnet run -- --escena 16</code>.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se comprueba que cada señal llega con su unidad.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Cada monto, con su moneda.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La señal de hoy, registrada</div><h2>el aviso al cliente dice lo mismo que en la escena 8</h2></div></div>
+<p class="analogia">Antes de ponerle unidad a la señal, se registra lo que hoy recibe cada órgano. El aviso al cliente: «$873.97».</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/ReceptoresTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/ReceptoresTests.cs | 37 ++++++++++++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/ReceptoresTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,37 @@</span><span class="add">+// tests/Musa.Demo.Tests/ReceptoresTests.cs · lo que hoy ven el cliente, Lealtad y Analítica, fijado antes de la moneda.</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Caracterización de los receptores de PedidoCreado, escrita ANTES de la escena 16 (Dinero con moneda).</span><span class="add">+/// Fija lo que hoy ven el cliente (aviso), Lealtad (puntos) y Analítica (totales) con un evento SIN moneda.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+// Comparte la colección de la parte 22: estas pruebas también capturan la consola.</span><span class="add">+[Collection(nameof(ConsolaCompartida))]</span><span class="add">+public class ReceptoresTests</span><span class="add">+{</span><span class="add">+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);</span><span class="add">+    // El evento de la escena 8: el pedido #201 de Agustina, 873.97. Sin moneda, como todos hasta hoy.</span><span class="add">+    private static readonly PedidoCreado DeLaEscena8 = new(201, 6, 873.97m);</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task El_aviso_al_cliente_dice_lo_mismo_que_en_la_escena_8()</span><span class="add">+    {</span><span class="add">+        // La pasarela falsa de la parte 22: el aviso se lee sin capturar la consola.</span><span class="add">+        var pasarela = new Pasarela();</span><span class="add">+        var notificaciones = new Notificaciones(Catalogo, [new NotificadorEmail(pasarela)]);</span><span class="add">+</span><span class="add">+        await notificaciones.AlCrearseUnPedido(DeLaEscena8, default);</span><span class="add">+</span><span class="add">+        Assert.Equal(&quot;Hola Agustina, recibimos tu pedido #201 por $873.97. — Musa, arte en línea&quot;, Assert.Single(pasarela.Textos));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    private sealed class Pasarela : IPasarelaEmail</span><span class="add">+    {</span><span class="add">+        public List&lt;string&gt; Textos { get; } = [];</span><span class="add">+        public void Enviar(int clienteId, string texto) =&gt; Textos.Add(texto);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    41, Omitido:     0, Total:    41, Duración: 216 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El ritual de siempre (DC9): antes de cambiar cómo viaja el dinero, se fija lo que hoy ven los tres receptores de <code>PedidoCreado</code>.</li><li>La pasarela falsa de la parte 22 hace que el aviso se lea <b>sin capturar la consola</b>: lo que R1 hizo posible.</li><li>Es uno de los tres lugares donde un monto sin moneda se volverá un error el día que llegue otra moneda.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/ReceptoresTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el aviso al cliente dice lo mismo que en la escena 8&quot;</b></pre><p class='commit'>Commit de referencia: f801eb3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Los puntos de hoy</div><h2>Lealtad da un punto por cada 100</h2></div></div>
+<p class="analogia">Lealtad da un punto por cada 100. Se fija: 873.97 son 8 puntos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/ReceptoresTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/ReceptoresTests.cs | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/ReceptoresTests.cs</span><span class="hunk">@@ -29,9 +29,28 @@ public class ReceptoresTests</span><span class="ctx">         Assert.Equal(&quot;Hola Agustina, recibimos tu pedido #201 por $873.97. — Musa, arte en línea&quot;, Assert.Single(pasarela.Textos));</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    [Fact]</span><span class="add">+    public async Task Lealtad_da_un_punto_por_cada_100()</span><span class="add">+    {</span><span class="add">+        var salida = await Capturar(() =&gt; new ProgramaLealtad().AlCrearseUnPedido(DeLaEscena8, default));</span><span class="add">+</span><span class="add">+        Assert.Contains(&quot;Lealtad ← PedidoCreado #201: +8 puntos al cliente 6 (total 8)&quot;, salida);</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     private sealed class Pasarela : IPasarelaEmail</span><span class="ctx">     {</span><span class="ctx">         public List&lt;string&gt; Textos { get; } = [];</span><span class="ctx">         public void Enviar(int clienteId, string texto) =&gt; Textos.Add(texto);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // Como el Capturar de la parte 22, pero espera una tarea: los receptores son asíncronos.</span><span class="add">+    private static async Task&lt;string&gt; Capturar(Func&lt;Task&gt; accion)</span><span class="add">+    {</span><span class="add">+        var original = Console.Out;</span><span class="add">+        var buffer = new StringWriter();</span><span class="add">+        Console.SetOut(buffer);</span><span class="add">+        try { await accion(); }</span><span class="add">+        finally { Console.SetOut(original); }</span><span class="add">+        return buffer.ToString();</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    42, Omitido:     0, Total:    42, Duración: 219 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>«Un punto por cada 100»… ¿100 de qué? Hoy no importa. Con pesos chilenos, 140,000 serían 1,400 puntos regalados (paso 14).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/ReceptoresTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: Lealtad da un punto por cada 100&quot;</b></pre><p class='commit'>Commit de referencia: b69ce50. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Los totales de hoy</div><h2>Analítica suma los totales por ubicación</h2></div></div>
+<p class="analogia">Analítica suma por ubicación: 873.97 + 100 = 973.97 en Chile.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/ReceptoresTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/ReceptoresTests.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/ReceptoresTests.cs</span><span class="hunk">@@ -37,6 +37,23 @@ public class ReceptoresTests</span><span class="ctx">         Assert.Contains(&quot;Lealtad ← PedidoCreado #201: +8 puntos al cliente 6 (total 8)&quot;, salida);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    [Fact]</span><span class="add">+    public async Task Analitica_suma_por_ubicacion()</span><span class="add">+    {</span><span class="add">+        var analitica = new AnaliticaVentas(Catalogo, new GeografiaEnMemoria(), [new AgruparPorSubdivision(), new AgruparPorPais()]);</span><span class="add">+</span><span class="add">+        await Capturar(async () =&gt;</span><span class="add">+        {</span><span class="add">+            await analitica.AlCrearseUnPedido(new PedidoCreado(201, 6, 873.97m), default);</span><span class="add">+            await analitica.AlCrearseUnPedido(new PedidoCreado(202, 6, 100m), default);</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        var (ubicacion, pedidos, total) = Assert.Single(analitica.Resumen());</span><span class="add">+        Assert.Equal(&quot;CL · Chile (todo el país)&quot;, ubicacion);</span><span class="add">+        Assert.Equal(2, pedidos);</span><span class="add">+        Assert.Equal(973.97m, total);</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     private sealed class Pasarela : IPasarelaEmail</span><span class="ctx">     {</span><span class="ctx">         public List&lt;string&gt; Textos { get; } = [];</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    43, Omitido:     0, Total:    43, Duración: 208 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso las pruebas quedan como el primer commit de MusaEvolutivo (<code>test: caracterizar los receptores…</code>).</li><li>Un total sin moneda solo tiene sentido mientras haya una sola moneda: es el número que el paso 16 tendrá que separar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/ReceptoresTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: Analítica suma los totales por ubicación&quot;</b></pre><p class='commit'>Commit de referencia: 3733f1c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">La señal con unidad</div><h2>Dinero, un value object con moneda ISO 4217</h2></div></div>
+<p class="analogia">Un número solo no es una señal. Dinero: un monto que sabe en qué moneda está, y que no nace con una moneda inválida.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Dinero.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Dinero.cs | 35 +++++++++++++++++++++++++++++++++++
+ 1 file changed, 35 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Dinero.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,35 @@</span><span class="add">+// Dominio/Dinero.cs · un VALUE OBJECT: un monto que sabe en qué moneda está.</span><span class="add">+using System.Globalization;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 16 · cierra R7: un monto sin moneda es media verdad. &quot;100&quot; no significa nada; &quot;100 USD&quot; y &quot;100 CLP&quot; sí,</span><span class="add">+/// y valen unas mil veces distinto. Dinero no deja sumar monedas distintas: eso exige un tipo de cambio,</span><span class="add">+/// que es un dato externo (DC15) y una foto de la venta (DC17), no una suma.</span><span class="add">+///</span><span class="add">+/// Mezclar monedas es un ERROR DE PROGRAMACIÓN (lanza), no una regla de negocio. Las reglas de negocio</span><span class="add">+/// (un pedido en CLP no acepta una variante en USD) las decide la membrana del Pedido con Resultado.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+// record: dos Dinero con el mismo monto y la misma moneda son IGUALES (igualdad por valor), como dos billetes de 100.</span><span class="add">+public sealed record Dinero</span><span class="add">+{</span><span class="add">+    /// &lt;summary&gt;Supuesto provisional (pregunta G6): los CSV de Musa no dicen en qué moneda están sus precios.&lt;/summary&gt;</span><span class="add">+    public const string MonedaBase = &quot;USD&quot;;</span><span class="add">+</span><span class="add">+    public decimal Monto { get; }</span><span class="add">+    public string Moneda { get; }</span><span class="add">+</span><span class="add">+    // El constructor es la membrana del value object: un Dinero con una moneda inválida no llega a existir.</span><span class="add">+    public Dinero(decimal monto, string moneda)</span><span class="add">+    {</span><span class="add">+        // Patrón de propiedad: «moneda is not { Length: 3 }» también cubre null.</span><span class="add">+        if (moneda is not { Length: 3 } || !moneda.All(char.IsAsciiLetterUpper))</span><span class="add">+            throw new ArgumentException($&quot;«{moneda}» no es un código ISO 4217 (tres letras mayúsculas).&quot;, nameof(moneda));</span><span class="add">+        Monto = monto;</span><span class="add">+        Moneda = moneda;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // InvariantCulture: «140,000.00 CLP» en cualquier máquina, no «140.000,00» según la configuración regional.</span><span class="add">+    public override string ToString() =&gt; $&quot;{Monto.ToString(&quot;#,##0.00&quot;, CultureInfo.InvariantCulture)} {Moneda}&quot;;</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var precio = new Dinero(140000m, &quot;CLP&quot;);
+Ui.Info($&quot;{precio} · monto {precio.Monto} · moneda {precio.Moneda} · base: {Dinero.MonedaBase}&quot;);
+Ui.Info($&quot;¿140,000 CLP == 140,000 CLP? {precio == new Dinero(140000m, &quot;CLP&quot;)} (igualdad por valor)&quot;);
+foreach (var mala in new[] { &quot;usd&quot;, &quot;PESOS&quot; })
+{
+    try { _ = new Dinero(1m, mala); }
+    catch (ArgumentException ex) { Ui.Mal(ex.Message); }
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   140,000.00 CLP · monto 140000 · moneda CLP · base: USD
+   ¿140,000 CLP == 140,000 CLP? True (igualdad por valor)
+   ✗ «usd» no es un código ISO 4217 (tres letras mayúsculas). (Parameter &#x27;moneda&#x27;)
+   ✗ «PESOS» no es un código ISO 4217 (tres letras mayúsculas). (Parameter &#x27;moneda&#x27;)</pre></div><h3>Por qué así</h3><ul><li>Un <b>value object</b>: sin identidad, se compara por valor. <code>record</code> da la igualdad gratis: dos 140,000 CLP son el mismo Dinero.</li><li>La moneda base (<code>USD</code>) es un <b>supuesto provisional</b>, escrito una sola vez: los CSV de Musa no dicen en qué moneda están (pregunta G6).</li><li><code>char.IsAsciiLetterUpper</code>: «usd» no es un código ISO 4217; «USD» sí.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Dinero.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Dinero, un value object con moneda ISO 4217&quot;</b></pre><p class='commit'>Commit de referencia: 47f8300. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Las operaciones</div><h2>Dinero suma, resta y multiplica</h2></div></div>
+<p class="analogia">La señal se puede combinar: sumar, restar, multiplicar. Pero todavía no revisa la unidad.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Dinero.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Dinero.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Dinero.cs</span><span class="hunk">@@ -30,6 +30,16 @@ public sealed record Dinero</span><span class="ctx">         Moneda = moneda;</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    public static Dinero EnBase(decimal monto) =&gt; new(monto, MonedaBase);</span><span class="add">+    public static Dinero Cero(string moneda) =&gt; new(0m, moneda);</span><span class="add">+</span><span class="add">+    // Sobrecarga de operadores: a + b se lee como aritmética, pero pasa por Comun, que vigila la moneda.</span><span class="add">+    public static Dinero operator +(Dinero a, Dinero b) =&gt; new(a.Monto + b.Monto, Comun(a, b));</span><span class="add">+    public static Dinero operator -(Dinero a, Dinero b) =&gt; new(a.Monto - b.Monto, Comun(a, b));</span><span class="add">+    public static Dinero operator *(Dinero a, decimal factor) =&gt; new(a.Monto * factor, a.Moneda);</span><span class="add">+</span><span class="add">+    private static string Comun(Dinero a, Dinero b) =&gt; a.Moneda;</span><span class="add">+</span><span class="ctx">     // InvariantCulture: «140,000.00 CLP» en cualquier máquina, no «140.000,00» según la configuración regional.</span><span class="ctx">     public override string ToString() =&gt; $&quot;{Monto.ToString(&quot;#,##0.00&quot;, CultureInfo.InvariantCulture)} {Moneda}&quot;;</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Ui.Info($&quot;100 CLP + 50 CLP = {new Dinero(100m, &quot;CLP&quot;) + new Dinero(50m, &quot;CLP&quot;)} · 100 CLP × 1.05 = {new Dinero(100m, &quot;CLP&quot;) * 1.05m}&quot;);
+try { Ui.Mal($&quot;10 USD + 10 CLP = {Dinero.EnBase(10m) + new Dinero(10m, &quot;CLP&quot;)}  ← sin ningún error&quot;); }
+catch (InvalidOperationException ex) { Ui.Ok($&quot;10 USD + 10 CLP → {ex.Message}&quot;); }</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   100 CLP + 50 CLP = 150.00 CLP · 100 CLP × 1.05 = 105.00 CLP
+   ✗ 10 USD + 10 CLP = 20.00 USD  ← sin ningún error</pre></div><h3>Por qué así</h3><ul><li><code>operator +</code>: <code>a + b</code> con dos Dinero se lee como aritmética.</li><li><b>El agujero</b>: <code>10 USD + 10 CLP = 20.00 USD</code>, sin ningún error. Es exactamente el bug que un <code>decimal</code> permite.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Dinero.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Dinero suma, resta y multiplica&quot;</b></pre><p class='commit'>Commit de referencia: 71ab9ba. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Sin mezclar unidades</div><h2>sumar monedas distintas lanza</h2></div></div>
+<p class="analogia">Dos señales con unidades distintas no se suman: se convierten primero, con un tipo de cambio.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Dinero.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Dinero.cs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Dinero.cs</span><span class="hunk">@@ -38,7 +38,10 @@ public sealed record Dinero</span><span class="ctx">     public static Dinero operator -(Dinero a, Dinero b) =&gt; new(a.Monto - b.Monto, Comun(a, b));</span><span class="ctx">     public static Dinero operator *(Dinero a, decimal factor) =&gt; new(a.Monto * factor, a.Moneda);</span><span class="ctx"> </span><span class="del">-    private static string Comun(Dinero a, Dinero b) =&gt; a.Moneda;</span><span class="add">+    // throw como expresión: si las monedas difieren, no hay resultado posible.</span><span class="add">+    private static string Comun(Dinero a, Dinero b) =&gt; a.Moneda == b.Moneda</span><span class="add">+        ? a.Moneda</span><span class="add">+        : throw new InvalidOperationException($&quot;No se suman {a.Moneda} y {b.Moneda} sin un tipo de cambio.&quot;);</span><span class="ctx"> </span><span class="ctx">     // InvariantCulture: «140,000.00 CLP» en cualquier máquina, no «140.000,00» según la configuración regional.</span><span class="ctx">     public override string ToString() =&gt; $&quot;{Monto.ToString(&quot;#,##0.00&quot;, CultureInfo.InvariantCulture)} {Moneda}&quot;;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Ui.Info($&quot;100 CLP + 50 CLP = {new Dinero(100m, &quot;CLP&quot;) + new Dinero(50m, &quot;CLP&quot;)} · 100 CLP × 1.05 = {new Dinero(100m, &quot;CLP&quot;) * 1.05m}&quot;);
+try { Ui.Mal($&quot;10 USD + 10 CLP = {Dinero.EnBase(10m) + new Dinero(10m, &quot;CLP&quot;)}  ← sin ningún error&quot;); }
+catch (InvalidOperationException ex) { Ui.Ok($&quot;10 USD + 10 CLP → {ex.Message}&quot;); }</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   100 CLP + 50 CLP = 150.00 CLP · 100 CLP × 1.05 = 105.00 CLP
+   ✓ 10 USD + 10 CLP → No se suman USD y CLP sin un tipo de cambio.</pre></div><h3>Por qué así</h3><ul><li><b>Lanza</b> (excepción), no <code>Resultado</code>: si el código suma USD con CLP, el error está en el código. Nadie debería «manejar» ese caso.</li><li>Las reglas de <b>negocio</b> (un pedido en CLP rechaza un bloc en USD) responden <code>Resultado</code>: llegan en el paso 11.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Dinero.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: sumar monedas distintas lanza&quot;</b></pre><p class='commit'>Commit de referencia: 9b0076f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Leer la unidad</div><h2>Ui.Dinero muestra cualquier moneda (la base, como siempre)</h2></div></div>
+<p class="analogia">La pantalla aprende a leer Dinero: la moneda base se ve como siempre, cualquier otra se nombra.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Ui.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Ui.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Ui.cs</span><span class="hunk">@@ -43,6 +43,10 @@ public static class Ui // static: no se crea con &quot;new&quot; ni se hereda; solo agrupa</span><span class="ctx">     // en cualquier máquina; sin ella, una PC configurada en español de España mostraría $1.234,56.</span><span class="ctx">     public static string Dinero(decimal monto) =&gt; monto.ToString(&quot;$#,##0.00&quot;, CultureInfo.InvariantCulture);</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;La moneda base se sigue viendo como siempre (&quot;$873.97&quot;); cualquier otra se nombra (&quot;140,000.00 CLP&quot;).&lt;/summary&gt;</span><span class="add">+    // Una sobrecarga: Dominio.Dinero con el namespace, porque dentro de Ui «Dinero» ya es el nombre de este método.</span><span class="add">+    public static string Dinero(Dominio.Dinero d) =&gt; d.Moneda == Dominio.Dinero.MonedaBase ? Dinero(d.Monto) : d.ToString();</span><span class="add">+</span><span class="ctx">     // private: nadie fuera de Ui escribe en consola por su cuenta.</span><span class="ctx">     private static void Escribir(ConsoleColor color, string texto)</span><span class="ctx">     {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Ui.Info($&quot;antes:  {Ui.Dinero(873.97m)}&quot;);
+Ui.Info($&quot;ahora:  {Ui.Dinero(Dinero.EnBase(873.97m))} · {Ui.Dinero(new Dinero(140000m, &quot;CLP&quot;))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   antes:  $873.97
+   ahora:  $873.97 · 140,000.00 CLP</pre></div><h3>Por qué así</h3><ul><li>La moneda base se sigue viendo «$873.97»: ninguna escena cambia su salida. «140,000.00 CLP» se nombra.</li><li><code>Dominio.Dinero</code> con el namespace: dentro de <code>Ui</code>, «Dinero» ya es el nombre del método.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Ui.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Ui.Dinero muestra cualquier moneda (la base, como siempre)&quot;</b></pre><p class='commit'>Commit de referencia: 480eafd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Lo nuevo, fijado (1)</div><h2>Dinero suma la misma moneda, lanza al mezclar y valida el código</h2></div></div>
+<p class="analogia">Las pruebas del value object: misma moneda, monedas distintas, códigos inválidos y cómo se lee.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/DineroTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/DineroTests.cs | 45 ++++++++++++++++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/DineroTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,45 @@</span><span class="add">+// tests/Musa.Demo.Tests/DineroTests.cs · nunca se suman monedas distintas.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Funciones de aptitud de la escena 16 (cierra R7): nunca se suman monedas distintas.&lt;/summary&gt;</span><span class="add">+[Collection(nameof(ConsolaCompartida))]</span><span class="add">+public class DineroTests</span><span class="add">+{</span><span class="add">+    private static readonly DateTime Fecha = new(2026, 12, 19);</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Misma_moneda_se_suma_resta_y_multiplica()</span><span class="add">+    {</span><span class="add">+        var a = new Dinero(100m, &quot;CLP&quot;);</span><span class="add">+</span><span class="add">+        // Assert.Equal con records: compara monto Y moneda.</span><span class="add">+        Assert.Equal(new Dinero(150m, &quot;CLP&quot;), a + new Dinero(50m, &quot;CLP&quot;));</span><span class="add">+        Assert.Equal(new Dinero(60m, &quot;CLP&quot;), a - new Dinero(40m, &quot;CLP&quot;));</span><span class="add">+        Assert.Equal(new Dinero(105m, &quot;CLP&quot;), a * 1.05m);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Mezclar monedas es un error de programación: lanza, no se disimula</span><span class="add">+    public void Sumar_monedas_distintas_lanza()</span><span class="add">+    {</span><span class="add">+        var ex = Assert.Throws&lt;InvalidOperationException&gt;(() =&gt; Dinero.EnBase(10m) + new Dinero(10m, &quot;CLP&quot;));</span><span class="add">+        Assert.Contains(&quot;sin un tipo de cambio&quot;, ex.Message);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Theory]</span><span class="add">+    [InlineData(&quot;usd&quot;)]</span><span class="add">+    [InlineData(&quot;US&quot;)]</span><span class="add">+    [InlineData(&quot;DOLAR&quot;)]</span><span class="add">+    [InlineData(&quot;&quot;)]</span><span class="add">+    public void La_moneda_es_un_codigo_ISO_de_tres_letras(string moneda) =&gt;</span><span class="add">+        Assert.Throws&lt;ArgumentException&gt;(() =&gt; new Dinero(1m, moneda));</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Se_lee_con_su_moneda()</span><span class="add">+    {</span><span class="add">+        Assert.Equal(&quot;140,000.00 CLP&quot;, new Dinero(140000m, &quot;CLP&quot;).ToString());</span><span class="add">+        Assert.Equal(&quot;$873.97&quot;, Ui.Dinero(Dinero.EnBase(873.97m))); // la base se sigue viendo como siempre</span><span class="add">+        Assert.Equal(&quot;140,000.00 CLP&quot;, Ui.Dinero(new Dinero(140000m, &quot;CLP&quot;)));</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    50, Omitido:     0, Total:    50, Duración: 216 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>Assert.Throws&lt;InvalidOperationException&gt;</code>: una prueba que <b>espera</b> una excepción. El bug del paso 5 la pondría roja.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/DineroTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: Dinero suma la misma moneda, lanza al mezclar y valida el código&quot;</b></pre><p class='commit'>Commit de referencia: 578d423. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La variante con unidad</div><h2>Variante.Moneda, opcional y al final</h2></div></div>
+<p class="analogia">La variante gana Moneda, opcional y al final: todas las de hoy quedan en la moneda base.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Variante.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Variante.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Variante.cs</span><span class="hunk">@@ -10,8 +10,10 @@ namespace Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;Una fila de la futura tabla Variantes. Lo que entra al carrito.&lt;/summary&gt;</span><span class="ctx"> // Atributos como diccionario: hoy «formato» o «edición»; mañana «talla» o «color», sin agregar columnas.</span><span class="add">+/// &lt;remarks&gt;Escena 16: Moneda llegó opcional y al final; todas las variantes de hoy están en la moneda base.&lt;/remarks&gt;</span><span class="ctx"> public sealed record Variante(int VarianteId, int ProductoId, string Sku, string NombreProducto,</span><span class="del">-                              IReadOnlyDictionary&lt;string, string&gt; Atributos, decimal Precio, int Stock)</span><span class="add">+                              IReadOnlyDictionary&lt;string, string&gt; Atributos, decimal Precio, int Stock,</span><span class="add">+                              string Moneda = Dinero.MonedaBase)</span><span class="ctx"> {</span><span class="ctx">     // Un solo diccionario vacío compartido: todas las variantes únicas apuntan a él.</span><span class="ctx">     public static readonly IReadOnlyDictionary&lt;string, string&gt; SinAtributos = new Dictionary&lt;string, string&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var lamina = new Variante(2001, 37, &quot;ILUS-002-CL&quot;, &quot;Lámina Flora Andina&quot;, Variante.SinAtributos, 32000m, 10, &quot;CLP&quot;);
+var bloc = Variante.Unica(new Producto(22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g A4&quot;, 4, 22.99m, 180));
+foreach (var v in new[] { lamina, bloc }) Ui.Info($&quot;{v.Descripcion,-28} {v.Precio,10:#,##0.00} {v.Moneda}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Lámina Flora Andina           32,000.00 CLP
+   Bloc de Acuarela 300 g A4         22.99 USD</pre></div><h3>Por qué así</h3><ul><li>Opcional y al final: los <code>new Variante(…)</code> de las partes 20 y 23 compilan sin tocarlos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Variante.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Variante.Moneda, opcional y al final&quot;</b></pre><p class='commit'>Commit de referencia: 5cc0360. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">El pedido con unidad</div><h2>Pedido.Moneda (una foto) y los totales con moneda</h2></div></div>
+<p class="analogia">El pedido fija su moneda al nacer, como una foto. Pero todavía acepta líneas en otra moneda.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -30,7 +30,7 @@ public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido</span><span class="ctx"> /// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido,</span><span class="del">-                          int? subdivisionEnvioId = null)</span><span class="add">+                          int? subdivisionEnvioId = null, string moneda = Dinero.MonedaBase)</span><span class="ctx"> {</span><span class="ctx">     // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).</span><span class="ctx">     // [] es una colección vacía (C# 12); que es una List lo dice la declaración.</span><span class="hunk">@@ -49,6 +49,12 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">     /// &lt;/summary&gt;</span><span class="ctx">     public int? SubdivisionEnvioId { get; } = subdivisionEnvioId;</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// Escena 16 · la moneda del pedido es una foto, como el precio: se fija al crearlo y todas sus líneas la comparten.</span><span class="add">+    /// Opcional y al final del constructor: los pedidos de siempre quedan en la moneda base.</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    public string Moneda { get; } = new Dinero(0m, moneda).Moneda; // valida el código ISO al nacer</span><span class="add">+</span><span class="ctx">     // La membrana: todos pueden LEER el estado; solo la propia célula lo cambia (private set).</span><span class="ctx">     public EstadoPedido Estado { get; private set; } = EstadoPedido.EnProceso;</span><span class="ctx">     public decimal Descuento { get; private set; }</span><span class="hunk">@@ -57,6 +63,9 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">     // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.</span><span class="ctx">     public decimal Subtotal =&gt; _lineas.Sum(l =&gt; l.Subtotal);</span><span class="ctx">     public decimal Total =&gt; Subtotal - Descuento;</span><span class="add">+    // Las mismas cuentas, con su moneda: quien las lea ya no tiene que adivinarla.</span><span class="add">+    public Dinero SubtotalConMoneda =&gt; new(Subtotal, Moneda);</span><span class="add">+    public Dinero TotalConMoneda =&gt; new(Total, Moneda);</span><span class="ctx"> </span><span class="ctx">     // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.</span><span class="ctx">     // EventHandler&lt;T&gt; es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var lamina = new Variante(2001, 37, &quot;ILUS-002-CL&quot;, &quot;Lámina Flora Andina&quot;, Variante.SinAtributos, 32000m, 10, &quot;CLP&quot;);
+var bloc = Variante.Unica(new Producto(22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g A4&quot;, 4, 22.99m, 180));
+var pedido = new Pedido(906, 2, 4, 4, DateTime.Now, moneda: &quot;CLP&quot;);
+var r1 = pedido.AgregarLinea(lamina, 2);
+var r2 = pedido.AgregarLinea(bloc, 1);
+Ui.Info($&quot;lámina en CLP ×2: {(r1.Exito ? &quot;aceptada&quot; : r1.Error)}&quot;);
+Ui.Info($&quot;bloc en USD ×1:   {(r2.Exito ? &quot;aceptado&quot; : r2.Error)}&quot;);
+Ui.Info($&quot;total del pedido: {pedido.TotalConMoneda}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   lámina en CLP ×2: aceptada
+   bloc en USD ×1:   aceptado
+   total del pedido: 64,022.99 CLP</pre></div><h3>Por qué así</h3><ul><li><code>new Dinero(0m, moneda).Moneda</code>: un truco para validar el código ISO reutilizando la membrana de <code>Dinero</code>.</li><li><b>El agujero</b>: el pedido en CLP acepta el bloc en USD y el total queda en <b>64,022.99 CLP</b>, un número sin sentido.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Pedido.Moneda (una foto) y los totales con moneda&quot;</b></pre><p class='commit'>Commit de referencia: eb359c8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">La membrana revisa la unidad</div><h2>la membrana del pedido rechaza una variante en otra moneda</h2></div></div>
+<p class="analogia">La célula rechaza una línea en otra moneda: es una regla de negocio, así que responde Resultado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -84,6 +84,10 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">             return Resultado.Falla($&quot;El pedido ya está {Estado}: no acepta más líneas.&quot;);</span><span class="ctx">         if (cantidad &lt;= 0)</span><span class="ctx">             return Resultado.Falla($&quot;Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».&quot;);</span><span class="add">+        // Regla de NEGOCIO (no un bug): responde Resultado. Mezclar monedas en un pedido exigiría un tipo de cambio.</span><span class="add">+        if (variante.Moneda != Moneda)</span><span class="add">+            return Resultado.Falla($&quot;«{variante.Descripcion}» está en {variante.Moneda} y el pedido en {Moneda}: &quot;</span><span class="add">+                                   + &quot;no se mezclan monedas sin un tipo de cambio.&quot;);</span><span class="ctx"> </span><span class="ctx">         // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.</span><span class="ctx">         // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var lamina = new Variante(2001, 37, &quot;ILUS-002-CL&quot;, &quot;Lámina Flora Andina&quot;, Variante.SinAtributos, 32000m, 10, &quot;CLP&quot;);
+var bloc = Variante.Unica(new Producto(22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g A4&quot;, 4, 22.99m, 180));
+var pedido = new Pedido(906, 2, 4, 4, DateTime.Now, moneda: &quot;CLP&quot;);
+var r1 = pedido.AgregarLinea(lamina, 2);
+var r2 = pedido.AgregarLinea(bloc, 1);
+Ui.Info($&quot;lámina en CLP ×2: {(r1.Exito ? &quot;aceptada&quot; : r1.Error)}&quot;);
+Ui.Info($&quot;bloc en USD ×1:   {(r2.Exito ? &quot;aceptado&quot; : r2.Error)}&quot;);
+Ui.Info($&quot;total del pedido: {pedido.TotalConMoneda}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   lámina en CLP ×2: aceptada
+   bloc en USD ×1:   «Bloc de Acuarela 300 g A4» está en USD y el pedido en CLP: no se mezclan monedas sin un tipo de cambio.
+   total del pedido: 64,000.00 CLP</pre></div><h3>Por qué así</h3><ul><li>Dos fallas distintas, dos respuestas distintas: <code>Dinero</code> lanza (bug) y <code>Pedido</code> responde <code>Resultado</code> (negocio).</li><li>El mensaje dice qué hacer: «no se mezclan monedas sin un tipo de cambio».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: la membrana del pedido rechaza una variante en otra moneda&quot;</b></pre><p class='commit'>Commit de referencia: e800252. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Lo nuevo, fijado (2)</div><h2>el pedido con moneda (base, rechazo, aceptación y código inválido)</h2></div></div>
+<p class="analogia">Las pruebas del pedido con moneda: el de siempre, el que rechaza, el que acepta y el que no nace.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/DineroTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/DineroTests.cs | 36 ++++++++++++++++++++++++++++++++++++
+ 1 file changed, 36 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/DineroTests.cs</span><span class="hunk">@@ -42,4 +42,40 @@ public class DineroTests</span><span class="ctx">         Assert.Equal(&quot;$873.97&quot;, Ui.Dinero(Dinero.EnBase(873.97m))); // la base se sigue viendo como siempre</span><span class="ctx">         Assert.Equal(&quot;140,000.00 CLP&quot;, Ui.Dinero(new Dinero(140000m, &quot;CLP&quot;)));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Caso más simple: todo pedido de hoy está en la moneda base</span><span class="add">+    public void El_pedido_de_siempre_esta_en_la_moneda_base()</span><span class="add">+    {</span><span class="add">+        var pedido = new Pedido(901, 1, 1, 1, Fecha);</span><span class="add">+        pedido.AgregarLinea(new Producto(22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g A4&quot;, 4, 22.99m, 180), 2);</span><span class="add">+</span><span class="add">+        Assert.Equal(Dinero.EnBase(45.98m), pedido.TotalConMoneda);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // La membrana: es una regla de NEGOCIO, así que responde Resultado</span><span class="add">+    public void Un_pedido_en_CLP_rechaza_una_variante_en_USD()</span><span class="add">+    {</span><span class="add">+        var pedido = new Pedido(902, 2, 4, 4, Fecha, moneda: &quot;CLP&quot;);</span><span class="add">+        var bloc = Variante.Unica(new Producto(22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g A4&quot;, 4, 22.99m, 180));</span><span class="add">+</span><span class="add">+        var r = pedido.AgregarLinea(bloc, 1);</span><span class="add">+</span><span class="add">+        Assert.False(r.Exito);</span><span class="add">+        Assert.Contains(&quot;no se mezclan monedas&quot;, r.Error);</span><span class="add">+        Assert.Empty(pedido.Lineas);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Un_pedido_en_CLP_acepta_una_variante_en_CLP()</span><span class="add">+    {</span><span class="add">+        var pedido = new Pedido(903, 2, 4, 4, Fecha, moneda: &quot;CLP&quot;);</span><span class="add">+        var lamina = new Variante(2001, 37, &quot;ILUS-002-CL&quot;, &quot;Lámina Flora Andina&quot;, Variante.SinAtributos, 32000m, 10, &quot;CLP&quot;);</span><span class="add">+</span><span class="add">+        Assert.True(pedido.AgregarLinea(lamina, 2).Exito);</span><span class="add">+        Assert.Equal(new Dinero(64000m, &quot;CLP&quot;), pedido.TotalConMoneda);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Una_moneda_invalida_no_llega_a_ser_pedido() =&gt;</span><span class="add">+        Assert.Throws&lt;ArgumentException&gt;(() =&gt; new Pedido(904, 1, 1, 1, Fecha, moneda: &quot;pesos&quot;));</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    54, Omitido:     0, Total:    54, Duración: 219 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>El_pedido_de_siempre_esta_en_la_moneda_base</code>: el <b>caso más simple</b> del modelo nuevo es exactamente lo de hoy.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/DineroTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el pedido con moneda (base, rechazo, aceptación y código inválido)&quot;</b></pre><p class='commit'>Commit de referencia: 5a74441. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">La hormona con unidad</div><h2>PedidoCreado.Moneda (opcional) y ServicioPedidos la publica</h2></div></div>
+<p class="analogia">PedidoCreado gana Moneda, opcional y al final; un evento viejo se lee en la moneda base. Y el caso de uso la publica.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b>
+
+<b>$ # edita src/Musa.Demo/Aplicacion/ServicioPedidos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioPedidos.cs | 3 ++-
+ src/Musa.Demo/Mensajeria/Bus.cs             | 9 ++++++++-
+ 2 files changed, 10 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPedidos.cs</span><span class="hunk">@@ -70,7 +70,8 @@ public sealed class ServicioPedidos(</span><span class="ctx">         if (!d.Exito) return Resultado&lt;Pedido&gt;.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido</span><span class="ctx"> </span><span class="ctx">         await repositorio.GuardarAsync(pedido, ct); // solo se guarda lo que la célula aceptó entero</span><span class="del">-        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total, pedido.SubdivisionEnvioId), ct); // después de guardar</span><span class="add">+        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total, pedido.SubdivisionEnvioId,</span><span class="add">+                                                 pedido.Moneda), ct); // después de guardar</span><span class="ctx">         return Resultado&lt;Pedido&gt;.Ok(pedido);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -1,12 +1,19 @@</span><span class="ctx"> // Mensajeria/Bus.cs · las HORMONAS de integración y el TORRENTE SANGUÍNEO que las lleva.</span><span class="ctx"> using System.Threading.Channels; // Channel: una cola asíncrona productor → consumidor, incluida en .NET</span><span class="add">+using Musa.Demo.Dominio;         // Dinero</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="ctx"> // Hormonas de integración: lo que una célula publica para quien quiera escuchar.</span><span class="ctx"> // record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.</span><span class="ctx"> // SubdivisionEnvioId llegó con la escena 12: es opcional al final, así los receptores viejos no cambian.</span><span class="del">-public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null);</span><span class="add">+// Moneda llegó con la escena 16, con la misma regla. Un evento sin moneda está en la moneda base (lector tolerante).</span><span class="add">+public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null,</span><span class="add">+                                  string? Moneda = null)</span><span class="add">+{</span><span class="add">+    // ?? : un evento viejo (sin moneda) se lee en la moneda base. Total sigue siendo decimal para los receptores de siempre.</span><span class="add">+    public Dinero TotalConMoneda =&gt; new(Total, Moneda ?? Dinero.MonedaBase);</span><span class="add">+}</span><span class="ctx"> // Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:</span><span class="ctx"> // una tupla con nombres (ProductoId, Cantidad) por línea.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Ui.Info($&quot;evento viejo (sin moneda): {new PedidoCreado(201, 6, 873.97m).TotalConMoneda}&quot;);
+Ui.Info($&quot;evento nuevo (CLP):        {new PedidoCreado(906, 2, 64000m, null, &quot;CLP&quot;).TotalConMoneda}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   evento viejo (sin moneda): 873.97 USD
+   evento nuevo (CLP):        64,000.00 CLP</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    54, Omitido:     0, Total:    54, Duración: 219 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>Moneda ?? Dinero.MonedaBase</code>: el evento viejo no se rompe. <code>Total</code> sigue siendo <code>decimal</code> para los receptores de siempre.</li><li>Las 54 pruebas siguen verdes: nadie lee la moneda todavía.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioPedidos.cs
+ M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: PedidoCreado.Moneda (opcional) y ServicioPedidos la publica&quot;</b></pre><p class='commit'>Commit de referencia: 791fb11. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">El aviso con unidad</div><h2>Notificaciones nombra la moneda del pedido</h2></div></div>
+<p class="analogia">El aviso al cliente nombra la moneda si no es la base. «$873.97» no cambia. Pero Lealtad todavía regala puntos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Receptores.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Receptores.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Receptores.cs</span><span class="hunk">@@ -56,7 +56,7 @@ public sealed class Notificaciones(ILectorCatalogo catalogo, IEnumerable&lt;Notific</span><span class="ctx">         var cliente = (await catalogo.ClientesAsync(ct)).First(c =&gt; c.ClienteId == e.ClienteId);</span><span class="ctx">         Ui.Hormona($&quot;Notificaciones ← PedidoCreado #{e.PedidoId}&quot;);</span><span class="ctx">         foreach (var canal in canales) // late binding: cada canal responde a su manera</span><span class="del">-            canal.Notificar(cliente, $&quot;recibimos tu pedido #{e.PedidoId} por {Ui.Dinero(e.Total)}&quot;);</span><span class="add">+            canal.Notificar(cliente, $&quot;recibimos tu pedido #{e.PedidoId} por {Ui.Dinero(e.TotalConMoneda)}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var lealtad = new ProgramaLealtad();
+await lealtad.AlCrearseUnPedido(new PedidoCreado(901, 2, 250m), ct);                    // 250 en la moneda base
+await lealtad.AlCrearseUnPedido(new PedidoCreado(902, 2, 140000m, null, &quot;CLP&quot;), ct);    // 140,000 pesos chilenos</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Lealtad ← PedidoCreado #901: +2 puntos al cliente 2 (total 2)
+   ⚡ Lealtad ← PedidoCreado #902: +1400 puntos al cliente 2 (total 1402)</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    54, Omitido:     0, Total:    54, Duración: 210 ms - Musa.Demo.Tests.dll (net10.0)
+
+<b>$ dotnet run --project src/Musa.Demo -- --escena 8 | grep &#x27;recibimos&#x27;</b>
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #201 por $873.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #201 por $873.97. — Musa, arte en línea</pre></div><h3>Por qué así</h3><ul><li>El aviso de la escena 8 sigue diciendo <b>«$873.97»</b>: lo prueba la caracterización del paso 1 y lo muestra la escena.</li><li><b>El agujero</b> del laboratorio: Lealtad da <b>+1400 puntos</b> por 140,000 CLP. «Un punto por cada 100» siempre quiso decir 100 en la moneda base.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Receptores.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Notificaciones nombra la moneda del pedido&quot;</b></pre><p class='commit'>Commit de referencia: a666945. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Lealtad no regala</div><h2>Lealtad no regala puntos en otra moneda</h2></div></div>
+<p class="analogia">Sin tipo de cambio no hay puntos en otra moneda. Pero Analítica todavía suma USD con CLP.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Receptores.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Receptores.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Receptores.cs</span><span class="hunk">@@ -69,6 +69,12 @@ public sealed class ProgramaLealtad</span><span class="ctx">     // La firma calza con Func&lt;PedidoCreado, CancellationToken, Task&gt;: por eso se puede pasar a Suscribir tal cual.</span><span class="ctx">     public Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)</span><span class="ctx">     {</span><span class="add">+        // &quot;Un punto por cada 100&quot; siempre quiso decir 100 en la moneda base: 100 CLP no valen un punto.</span><span class="add">+        if (e.TotalConMoneda.Moneda != Dinero.MonedaBase)</span><span class="add">+        {</span><span class="add">+            Ui.Nota($&quot;Lealtad ← PedidoCreado #{e.PedidoId}: sin tipo de cambio no se otorgan puntos por {e.TotalConMoneda}.&quot;);</span><span class="add">+            return Task.CompletedTask;</span><span class="add">+        }</span><span class="ctx">         var ganados = (int)(e.Total / 100m); // un punto por cada 100; (int) descarta los decimales</span><span class="ctx">         // AddOrUpdate: si el cliente no tenía puntos, pone «ganados»; si tenía, suma. En un solo paso atómico.</span><span class="ctx">         var total = _puntos.AddOrUpdate(e.ClienteId, ganados, (_, p) =&gt; p + ganados);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var lealtad = new ProgramaLealtad();
+await lealtad.AlCrearseUnPedido(new PedidoCreado(901, 2, 250m), ct);                    // 250 en la moneda base
+await lealtad.AlCrearseUnPedido(new PedidoCreado(902, 2, 140000m, null, &quot;CLP&quot;), ct);    // 140,000 pesos chilenos
+var analitica = new AnaliticaVentas(new CatalogoEnMemoria(TimeSpan.Zero), new GeografiaEnMemoria(), [new AgruparPorSubdivision(), new AgruparPorPais()]);
+await analitica.AlCrearseUnPedido(new PedidoCreado(901, 6, 100m), ct);
+await analitica.AlCrearseUnPedido(new PedidoCreado(902, 6, 140000m, null, &quot;CLP&quot;), ct);
+foreach (var (u, n, total) in analitica.Resumen()) Ui.Info($&quot;{u,-26} {n} pedidos · {Ui.Dinero(total)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Lealtad ← PedidoCreado #901: +2 puntos al cliente 2 (total 2)
+   💡 Lealtad ← PedidoCreado #902: sin tipo de cambio no se otorgan puntos por 140,000.00 CLP.
+   ⚡ Analítica ← PedidoCreado #901: CL · Chile (todo el país)
+   ⚡ Analítica ← PedidoCreado #902: CL · Chile (todo el país)
+   CL · Chile (todo el país)  2 pedidos · $140,100.00</pre></div><h3>Por qué así</h3><ul><li>Lealtad no convierte (no tiene un tipo de cambio): <b>avisa</b> y no otorga. Decidir el tipo de cambio es del negocio, no de un receptor.</li><li><b>Otro agujero</b> en el laboratorio: Analítica suma 100 + 140,000 CLP en un solo total de «$140,100.00».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Receptores.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: Lealtad no regala puntos en otra moneda&quot;</b></pre><p class='commit'>Commit de referencia: e551a4e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Un total por unidad</div><h2>Analítica separa los totales por moneda</h2></div></div>
+<p class="analogia">Analítica abre un total por moneda. La caracterización del paso 3 cambia la forma de su total, no su valor.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/AnaliticaVentas.cs</b>
+
+<b>$ # edita tests/Musa.Demo.Tests/ReceptoresTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/AnaliticaVentas.cs | 12 +++++++-----
+ tests/Musa.Demo.Tests/ReceptoresTests.cs    |  2 +-
+ 2 files changed, 8 insertions(+), 6 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/AnaliticaVentas.cs</span><span class="hunk">@@ -12,8 +12,9 @@ namespace Musa.Demo.Mensajeria;</span><span class="ctx"> public sealed class AnaliticaVentas(ILectorCatalogo catalogo, ILectorGeografia geografia,</span><span class="ctx">                                     IEnumerable&lt;IAgrupadorGeografico&gt; agrupadores)</span><span class="ctx"> {</span><span class="del">-    // Clave legible («CL · Región Biobío (CL-BI)») → cuántos pedidos y cuánto suman. Una tupla como valor.</span><span class="del">-    private readonly ConcurrentDictionary&lt;string, (int Pedidos, decimal Total)&gt; _ventas = new();</span><span class="add">+    // Escena 16: la clave incluye la moneda. Sumar USD con CLP en el mismo total sería un número sin sentido.</span><span class="add">+    // La llave es una TUPLA (ubicación, moneda): las tuplas se comparan por valor, así que sirven de llave.</span><span class="add">+    private readonly ConcurrentDictionary&lt;(string Ubicacion, string Moneda), (int Pedidos, Dinero Total)&gt; _ventas = new();</span><span class="ctx"> </span><span class="ctx">     public async Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)</span><span class="ctx">     {</span><span class="hunk">@@ -31,11 +32,12 @@ public sealed class AnaliticaVentas(ILectorCatalogo catalogo, ILectorGeografia g</span><span class="ctx">         // El primer agrupador que aplica decide la clave: por eso importa el orden de registro.</span><span class="ctx">         var clave = agrupadores.First(a =&gt; a.Aplica(ubicacion)).Clave(ubicacion);</span><span class="ctx"> </span><span class="del">-        _ventas.AddOrUpdate(clave, (1, e.Total), (_, v) =&gt; (v.Pedidos + 1, v.Total + e.Total));</span><span class="add">+        var total = e.TotalConMoneda;</span><span class="add">+        _ventas.AddOrUpdate((clave, total.Moneda), (1, total), (_, v) =&gt; (v.Pedidos + 1, v.Total + total));</span><span class="ctx">         Ui.Hormona($&quot;Analítica ← PedidoCreado #{e.PedidoId}: {clave}&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Una foto del resumen, ordenada por ubicación: [.. …] copia a una lista nueva.</span><span class="del">-    public IReadOnlyList&lt;(string Ubicacion, int Pedidos, decimal Total)&gt; Resumen() =&gt;</span><span class="del">-        [.. _ventas.OrderBy(v =&gt; v.Key).Select(v =&gt; (v.Key, v.Value.Pedidos, v.Value.Total))];</span><span class="add">+    public IReadOnlyList&lt;(string Ubicacion, int Pedidos, Dinero Total)&gt; Resumen() =&gt;</span><span class="add">+        [.. _ventas.OrderBy(v =&gt; v.Key.Ubicacion).ThenBy(v =&gt; v.Key.Moneda).Select(v =&gt; (v.Key.Ubicacion, v.Value.Pedidos, v.Value.Total))];</span><span class="ctx"> }</span><span class="dfile">tests/Musa.Demo.Tests/ReceptoresTests.cs</span><span class="hunk">@@ -51,7 +51,7 @@ public class ReceptoresTests</span><span class="ctx">         var (ubicacion, pedidos, total) = Assert.Single(analitica.Resumen());</span><span class="ctx">         Assert.Equal(&quot;CL · Chile (todo el país)&quot;, ubicacion);</span><span class="ctx">         Assert.Equal(2, pedidos);</span><span class="del">-        Assert.Equal(973.97m, total);</span><span class="add">+        Assert.Equal(Dinero.EnBase(973.97m), total); // escena 16: el mismo 973.97, ahora con su moneda</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     private sealed class Pasarela : IPasarelaEmail</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var analitica = new AnaliticaVentas(new CatalogoEnMemoria(TimeSpan.Zero), new GeografiaEnMemoria(), [new AgruparPorSubdivision(), new AgruparPorPais()]);
+await analitica.AlCrearseUnPedido(new PedidoCreado(901, 6, 100m), ct);
+await analitica.AlCrearseUnPedido(new PedidoCreado(902, 6, 140000m, null, &quot;CLP&quot;), ct);
+foreach (var (u, n, total) in analitica.Resumen()) Ui.Info($&quot;{u,-26} {n} pedidos · {Ui.Dinero(total)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Analítica ← PedidoCreado #901: CL · Chile (todo el país)
+   ⚡ Analítica ← PedidoCreado #902: CL · Chile (todo el país)
+   CL · Chile (todo el país)  1 pedidos · 140,000.00 CLP
+   CL · Chile (todo el país)  1 pedidos · $100.00</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    54, Omitido:     0, Total:    54, Duración: 213 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Una <b>tupla como llave</b> de diccionario: <code>(string Ubicacion, string Moneda)</code> se compara por valor.</li><li>La prueba del paso 3 cambia de <code>973.97m</code> a <code>Dinero.EnBase(973.97m)</code>: la <b>forma</b>, no el valor. Es la única que cambia.</li><li><code>Ui.Dinero(total)</code> en la escena 12 compila igual: la sobrecarga del paso 7 recibe el <code>Dinero</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/AnaliticaVentas.cs
+ M tests/Musa.Demo.Tests/ReceptoresTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: Analítica separa los totales por moneda&quot;</b></pre><p class='commit'>Commit de referencia: e14a662. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Lo nuevo, fijado (3)</div><h2>el evento sin moneda, Lealtad y Analítica con monedas</h2></div></div>
+<p class="analogia">Las pruebas de los receptores con moneda: el evento viejo, Lealtad y Analítica.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/DineroTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/DineroTests.cs | 45 ++++++++++++++++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/DineroTests.cs</span><span class="hunk">@@ -1,5 +1,7 @@</span><span class="ctx"> // tests/Musa.Demo.Tests/DineroTests.cs · nunca se suman monedas distintas.</span><span class="add">+using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Tests;</span><span class="ctx"> </span><span class="hunk">@@ -78,4 +80,47 @@ public class DineroTests</span><span class="ctx">     [Fact]</span><span class="ctx">     public void Una_moneda_invalida_no_llega_a_ser_pedido() =&gt;</span><span class="ctx">         Assert.Throws&lt;ArgumentException&gt;(() =&gt; new Pedido(904, 1, 1, 1, Fecha, moneda: &quot;pesos&quot;));</span><span class="add">+</span><span class="add">+    [Fact] // Lector tolerante: el evento viejo, sin moneda, está en la base</span><span class="add">+    public void Un_evento_sin_moneda_esta_en_la_moneda_base() =&gt;</span><span class="add">+        Assert.Equal(Dinero.EnBase(873.97m), new PedidoCreado(201, 6, 873.97m).TotalConMoneda);</span><span class="add">+</span><span class="add">+    [Fact] // &quot;Un punto por cada 100&quot; era en la moneda base: 140.000 CLP no son 1.400 puntos</span><span class="add">+    public async Task Lealtad_no_regala_puntos_en_otra_moneda()</span><span class="add">+    {</span><span class="add">+        var lealtad = new ProgramaLealtad();</span><span class="add">+        var salida = await Capturar(async () =&gt;</span><span class="add">+        {</span><span class="add">+            await lealtad.AlCrearseUnPedido(new PedidoCreado(901, 2, 140000m, null, &quot;CLP&quot;), default);</span><span class="add">+            await lealtad.AlCrearseUnPedido(new PedidoCreado(902, 2, 250m, null, &quot;USD&quot;), default);</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        Assert.Contains(&quot;sin tipo de cambio no se otorgan puntos por 140,000.00 CLP&quot;, salida);</span><span class="add">+        Assert.Contains(&quot;+2 puntos al cliente 2 (total 2)&quot;, salida);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Analítica nunca mezcla monedas en un total</span><span class="add">+    public async Task Analitica_separa_los_totales_por_moneda()</span><span class="add">+    {</span><span class="add">+        var analitica = new AnaliticaVentas(new CatalogoEnMemoria(TimeSpan.Zero), new GeografiaEnMemoria(),</span><span class="add">+                                            [new AgruparPorSubdivision(), new AgruparPorPais()]);</span><span class="add">+        await Capturar(async () =&gt;</span><span class="add">+        {</span><span class="add">+            await analitica.AlCrearseUnPedido(new PedidoCreado(901, 6, 100m), default);</span><span class="add">+            await analitica.AlCrearseUnPedido(new PedidoCreado(902, 6, 140000m, null, &quot;CLP&quot;), default);</span><span class="add">+            await analitica.AlCrearseUnPedido(new PedidoCreado(903, 6, 50m, null, &quot;USD&quot;), default);</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        Assert.Equal([new Dinero(140000m, &quot;CLP&quot;), Dinero.EnBase(150m)], analitica.Resumen().Select(r =&gt; r.Total));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    private static async Task&lt;string&gt; Capturar(Func&lt;Task&gt; accion)</span><span class="add">+    {</span><span class="add">+        var original = Console.Out;</span><span class="add">+        var buffer = new StringWriter();</span><span class="add">+        Console.SetOut(buffer);</span><span class="add">+        try { await accion(); }</span><span class="add">+        finally { Console.SetOut(original); }</span><span class="add">+        return buffer.ToString();</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    57, Omitido:     0, Total:    57, Duración: 225 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Los dos agujeros de los pasos 14 y 15, fijados: si alguien quita la guarda de Lealtad o vuelve a mezclar en Analítica, se pone rojo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/DineroTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el evento sin moneda, Lealtad y Analítica con monedas&quot;</b></pre><p class='commit'>Commit de referencia: 1c83867. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La escena 16 nace</div><h2>E16_Dinero nace con la auditoría y las monedas de cada país</h2></div></div>
+<p class="analogia">La escena empieza por la auditoría: dónde vive hoy el dinero sin moneda, y qué moneda usa cada país.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E16_Dinero.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E16_Dinero.cs | 33 +++++++++++++++++++++++++++++++++
+ 1 file changed, 33 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E16_Dinero.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,33 @@</span><span class="add">+// Escenas/E16_Dinero.cs · escena 16: un monto sin moneda es media verdad.</span><span class="add">+using Musa.Demo.Dominio;     // Dinero, IFuentePaises, Pedido, Variante</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E16_Dinero(IFuentePaises paises) : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 16;</span><span class="add">+    public string Titulo =&gt; &quot;Dinero con moneda: un monto sin moneda es media verdad&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Un decimal no sabe en qué moneda está. Dinero sí, y se niega a sumar monedas distintas: eso exige un tipo de cambio, no una suma.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Un número sin unidad es como una hormona sin receptor: llega, pero nadie sabe qué hacer con ella. 100 CLP y 100 USD no son la misma señal.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Por qué no usar decimal para el dinero?&quot;,</span><span class="add">+        &quot;Porque decimal guarda la cantidad pero no la moneda, y el compilador te deja sumar dólares con pesos. Un value object Dinero &quot;</span><span class="add">+        + &quot;lleva la moneda, se niega a mezclarla (eso es un bug: lanza) y deja las reglas de negocio a la entidad (un pedido en CLP &quot;</span><span class="add">+        + &quot;rechaza una variante en USD con un Resultado). La conversión necesita un tipo de cambio externo que se guarda como foto de la venta.&quot;);</span><span class="add">+</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Auditoría · dónde vive dinero SIN moneda hoy&quot;);</span><span class="add">+        Ui.Info(&quot;Base Musa:  Productos.Precio, Pedidos.Total, DetallePedidos.PrecioUnitario (DECIMAL, sin columna de moneda)&quot;);</span><span class="add">+        Ui.Info(&quot;Código:     Pedido, Variante, descuentos, cargos de envío, Lealtad, Analítica y Ui (\&quot;$\&quot;) usaban decimal&quot;);</span><span class="add">+        Ui.Info(&quot;Umbrales:   Corporativo «10 % desde 2,000», envío base 15, certificado 25, internacional 40, Lealtad «1 punto cada 100»&quot;);</span><span class="add">+        Ui.Nota(&quot;Pregunta abierta G6: ¿en qué moneda están los precios de Musa? Los CSV no lo dicen. Supuesto provisional, escrito: USD.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Lo que cada país usa (DatosPais de la escena 15)&quot;);</span><span class="add">+        foreach (var codigo in new[] { &quot;AR&quot;, &quot;CL&quot;, &quot;EC&quot; })</span><span class="add">+        {</span><span class="add">+            var p = await paises.ObtenerAsync(codigo, ct);</span><span class="add">+            if (p.Exito) Ui.Info($&quot;{p.Valor!.Nombre,-10} {string.Join(&quot;, &quot;, p.Valor.Monedas),-5} {(p.Valor.Monedas.Contains(Dinero.MonedaBase) ? &quot;= moneda base: sin conversión&quot; : &quot;≠ moneda base: cobrar ahí exige tipo de cambio&quot;)}&quot;);</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 16</b>
+══ 16. Dinero con moneda: un monto sin moneda es media verdad ════════
+  Idea:     Un decimal no sabe en qué moneda está. Dinero sí, y se niega a sumar monedas distintas: eso exige un tipo de cambio, no una suma.
+  Analogía: Un número sin unidad es como una hormona sin receptor: llega, pero nadie sabe qué hacer con ella. 100 CLP y 100 USD no son la misma señal.
+
+▸ Auditoría · dónde vive dinero SIN moneda hoy
+   Base Musa:  Productos.Precio, Pedidos.Total, DetallePedidos.PrecioUnitario (DECIMAL, sin columna de moneda)
+   Código:     Pedido, Variante, descuentos, cargos de envío, Lealtad, Analítica y Ui (&quot;$&quot;) usaban decimal
+   Umbrales:   Corporativo «10 % desde 2,000», envío base 15, certificado 25, internacional 40, Lealtad «1 punto cada 100»
+   💡 Pregunta abierta G6: ¿en qué moneda están los precios de Musa? Los CSV no lo dicen. Supuesto provisional, escrito: USD.
+
+▸ Lo que cada país usa (DatosPais de la escena 15)
+   Argentina  ARS   ≠ moneda base: cobrar ahí exige tipo de cambio
+   Chile      CLP   ≠ moneda base: cobrar ahí exige tipo de cambio
+   Ecuador    USD   = moneda base: sin conversión
+
+  🎤 Entrevista: ¿Por qué no usar decimal para el dinero?
+     Responde:  Porque decimal guarda la cantidad pero no la moneda, y el compilador te deja sumar dólares con pesos. Un value object Dinero lleva la moneda, se niega a mezclarla (eso es un bug: lanza) y deja las reglas de negocio a la entidad (un pedido en CLP rechaza una variante en USD con un Resultado). La conversión necesita un tipo de cambio externo que se guarda como foto de la venta.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+16</pre></div><h3>Por qué así</h3><ul><li><b>Auditoría</b> (Plan FDE): la base, el código y los umbrales que hoy usan dinero sin moneda.</li><li>Las monedas de <code>DatosPais</code> (parte 23) ya sirven: Ecuador usa USD, Chile no.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E16_Dinero.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E16_Dinero nace con la auditoría y las monedas de cada país&quot;</b></pre><p class='commit'>Commit de referencia: 8130dd3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Dos fallas, dos respuestas</div><h2>la escena muestra las dos fallas y la hormona con moneda</h2></div></div>
+<p class="analogia">En pantalla: el bug que lanza, la regla que responde, y la hormona con moneda llegando a los órganos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E16_Dinero.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E16_Dinero.cs | 25 ++++++++++++++++++++++++-
+ 1 file changed, 24 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E16_Dinero.cs</span><span class="hunk">@@ -1,9 +1,10 @@</span><span class="ctx"> // Escenas/E16_Dinero.cs · escena 16: un monto sin moneda es media verdad.</span><span class="ctx"> using Musa.Demo.Dominio;     // Dinero, IFuentePaises, Pedido, Variante</span><span class="add">+using Musa.Demo.Mensajeria;  // IBusDeEventos, AnaliticaVentas, PedidoCreado</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E16_Dinero(IFuentePaises paises) : IEscena</span><span class="add">+public sealed class E16_Dinero(IFuentePaises paises, IBusDeEventos bus, AnaliticaVentas analitica) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 16;</span><span class="ctx">     public string Titulo =&gt; &quot;Dinero con moneda: un monto sin moneda es media verdad&quot;;</span><span class="hunk">@@ -29,5 +30,27 @@ public sealed class E16_Dinero(IFuentePaises paises) : IEscena</span><span class="ctx">             var p = await paises.ObtenerAsync(codigo, ct);</span><span class="ctx">             if (p.Exito) Ui.Info($&quot;{p.Valor!.Nombre,-10} {string.Join(&quot;, &quot;, p.Valor.Monedas),-5} {(p.Valor.Monedas.Contains(Dinero.MonedaBase) ? &quot;= moneda base: sin conversión&quot; : &quot;≠ moneda base: cobrar ahí exige tipo de cambio&quot;)}&quot;);</span><span class="ctx">         }</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Dos fallas distintas, dos respuestas distintas&quot;);</span><span class="add">+        // _ = …: se descarta el resultado; solo interesa ver que la suma lanza.</span><span class="add">+        try { _ = Dinero.EnBase(10m) + new Dinero(10m, &quot;CLP&quot;); }</span><span class="add">+        catch (InvalidOperationException ex) { Ui.Mal($&quot;Bug (lanza):          10 USD + 10 CLP → {ex.Message}&quot;); }</span><span class="add">+</span><span class="add">+        var pedido = new Pedido(906, 2, 4, 4, DateTime.Now, moneda: &quot;CLP&quot;);</span><span class="add">+        var bloc = Variante.Unica(new Producto(22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g A4&quot;, 4, 22.99m, 180));</span><span class="add">+        Ui.Mal($&quot;Negocio (Resultado):  pedido en CLP + bloc en USD → {pedido.AgregarLinea(bloc, 1).Error}&quot;);</span><span class="add">+        var lamina = new Variante(2001, 37, &quot;ILUS-002-CL&quot;, &quot;Lámina Flora Andina&quot;, Variante.SinAtributos, 32000m, 10, &quot;CLP&quot;);</span><span class="add">+        pedido.AgregarLinea(lamina, 2);</span><span class="add">+        Ui.Ok($&quot;Negocio (Resultado):  pedido en CLP + lámina en CLP → aceptada · total {Ui.Dinero(pedido.TotalConMoneda)}&quot;);</span><span class="add">+        Ui.Nota(&quot;La lámina en CLP es un EJEMPLO: Musa no tiene listas de precio por moneda. Su precio vendría de un tipo de cambio (ente externo) congelado como foto.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La hormona crece: PedidoCreado.Moneda, opcional y al final&quot;);</span><span class="add">+        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total, null, pedido.Moneda), ct);</span><span class="add">+        await bus.EsperarInactivoAsync(ct);</span><span class="add">+        Ui.Info(&quot;Notificaciones nombró la moneda y Analítica abrió un total aparte:&quot;);</span><span class="add">+        foreach (var (ubicacion, n, total) in analitica.Resumen())</span><span class="add">+            Ui.Info($&quot;   {ubicacion,-52} {n,3} pedidos  {Ui.Dinero(total),14}&quot;);</span><span class="add">+        Ui.Nota(&quot;Lealtad (suscrita solo si corriste la escena 10) no regala 640 puntos por 64,000 CLP: lo fija DineroTests.&quot;);</span><span class="add">+        Ui.Nota(&quot;Un evento viejo, sin moneda, se lee en la moneda base: ningún receptor tuvo que cambiar de golpe.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 16</b>
+══ 16. Dinero con moneda: un monto sin moneda es media verdad ════════
+  Idea:     Un decimal no sabe en qué moneda está. Dinero sí, y se niega a sumar monedas distintas: eso exige un tipo de cambio, no una suma.
+  Analogía: Un número sin unidad es como una hormona sin receptor: llega, pero nadie sabe qué hacer con ella. 100 CLP y 100 USD no son la misma señal.
+
+▸ Auditoría · dónde vive dinero SIN moneda hoy
+   Base Musa:  Productos.Precio, Pedidos.Total, DetallePedidos.PrecioUnitario (DECIMAL, sin columna de moneda)
+   Código:     Pedido, Variante, descuentos, cargos de envío, Lealtad, Analítica y Ui (&quot;$&quot;) usaban decimal
+   Umbrales:   Corporativo «10 % desde 2,000», envío base 15, certificado 25, internacional 40, Lealtad «1 punto cada 100»
+   💡 Pregunta abierta G6: ¿en qué moneda están los precios de Musa? Los CSV no lo dicen. Supuesto provisional, escrito: USD.
+
+▸ Lo que cada país usa (DatosPais de la escena 15)
+   Argentina  ARS   ≠ moneda base: cobrar ahí exige tipo de cambio
+   Chile      CLP   ≠ moneda base: cobrar ahí exige tipo de cambio
+   Ecuador    USD   = moneda base: sin conversión
+
+▸ Dos fallas distintas, dos respuestas distintas
+   ✗ Bug (lanza):          10 USD + 10 CLP → No se suman USD y CLP sin un tipo de cambio.
+   ✗ Negocio (Resultado):  pedido en CLP + bloc en USD → «Bloc de Acuarela 300 g A4» está en USD y el pedido en CLP: no se mezclan monedas sin un tipo de cambio.
+   ✓ Negocio (Resultado):  pedido en CLP + lámina en CLP → aceptada · total 64,000.00 CLP
+   💡 La lámina en CLP es un EJEMPLO: Musa no tiene listas de precio por moneda. Su precio vendría de un tipo de cambio (ente externo) congelado como foto.
+
+▸ La hormona crece: PedidoCreado.Moneda, opcional y al final
+   ⚡ Notificaciones ← PedidoCreado #906
+   📧 [Email] cliente 2: Hola Florencia, recibimos tu pedido #906 por 64,000.00 CLP. — Musa, arte en línea
+   📱 [WhatsApp] cliente 2: Hola Florencia, recibimos tu pedido #906 por 64,000.00 CLP. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #906: CL · Chile (todo el país)
+   Notificaciones nombró la moneda y Analítica abrió un total aparte:
+      CL · Chile (todo el país)                              1 pedidos   64,000.00 CLP
+   💡 Lealtad (suscrita solo si corriste la escena 10) no regala 640 puntos por 64,000 CLP: lo fija DineroTests.
+   💡 Un evento viejo, sin moneda, se lee en la moneda base: ningún receptor tuvo que cambiar de golpe.
+
+  🎤 Entrevista: ¿Por qué no usar decimal para el dinero?
+     Responde:  Porque decimal guarda la cantidad pero no la moneda, y el compilador te deja sumar dólares con pesos. Un value object Dinero lleva la moneda, se niega a mezclarla (eso es un bug: lanza) y deja las reglas de negocio a la entidad (un pedido en CLP rechaza una variante en USD con un Resultado). La conversión necesita un tipo de cambio externo que se guarda como foto de la venta.</pre></div><h3>Por qué así</h3><ul><li>El aviso del pedido #906 dice <b>«64,000.00 CLP»</b>; los de la escena 8 siguen diciendo «$».</li><li>Analítica muestra el total en CLP aparte del de la moneda base.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E16_Dinero.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra las dos fallas y la hormona con moneda&quot;</b></pre><p class='commit'>Commit de referencia: 05265e4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La unidad en la historia clínica</div><h2>la escena muestra la forma del diff; R7 resuelto en el ARCHITECTURE.md</h2></div></div>
+<p class="analogia">La forma del diff y la migración de la base. El ARCHITECTURE.md cierra R7 y abre R15; el README cuenta la escena.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E16_Dinero.cs</b>
+
+<b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md       | 19 ++++++++++++-------
+ src/Musa.Demo/Escenas/E16_Dinero.cs | 11 +++++++++++
+ src/Musa.Demo/README.md             | 17 +++++++++++++++--
+ 3 files changed, 38 insertions(+), 9 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 15 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y cuatro evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 16 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y cinco evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -14,7 +14,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> </span><span class="ctx"> - **No es la API de Musa.** La API vive en [`../`](../README.md) con arquitectura celular (Kay entre células, Clean dentro; [D9](../docs/decisiones.md)). Este demo es el **laboratorio** donde se ensaya cada evolución antes de llevarla allá.</span><span class="ctx"> - **No escribe en la base.** Con `MUSA_CONN` solo hace `SELECT`. Pedidos, variantes, geografía y organigrama viven en memoria.</span><span class="del">-- **No es un marketplace (todavía).** Hay un solo vendedor (Musa), una sola moneda implícita y stock contable. La sección *Hacia la plataforma* dice cómo llegar sin caos.</span><span class="add">+- **No es un marketplace (todavía).** Hay un solo vendedor (Musa), todo se cobra en la moneda base y el stock es contable. La sección *Hacia la plataforma* dice cómo llegar sin caos.</span><span class="ctx"> - **No es una red social.** No hay cuentas, obras, publicaciones ni seguidores. La sección *Hacia la red social* explica por qué se diseñaría **al lado** del comercio y no dentro.</span><span class="ctx"> - **No es la fuente de verdad** de ningún dato: eso es la base Musa (`sqlserver/01_crear_tablas.sql`).</span><span class="ctx"> </span><span class="hunk">@@ -36,7 +36,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> ```mermaid</span><span class="ctx"> flowchart LR</span><span class="ctx">     U[Persona en consola] --&gt; P[Program.cs&lt;br/&gt;raíz de composición]</span><span class="del">-    P --&gt; E[Escenas 1–15]</span><span class="add">+    P --&gt; E[Escenas 1–16]</span><span class="ctx">     E --&gt; S[ServicioPedidos]</span><span class="ctx">     S --&gt; D[Pedido · la célula]</span><span class="ctx">     S --&gt; L[(ILectorCatalogo&lt;br/&gt;ILectorVariantes&lt;br/&gt;memoria o SQL solo lectura)]</span><span class="hunk">@@ -62,6 +62,8 @@ flowchart LR</span><span class="ctx"> | **Subdivisión** | Región en Chile, provincia en Ecuador (ISO 3166-2). El cliente dijo &quot;estado&quot; | estado |</span><span class="ctx"> | **Puerto** | Interfaz en `Dominio/` escrita en **nuestro** idioma, según lo que necesitamos (`IPasarelaEmail`, `IFuentePaises`) | el SDK o la API del proveedor |</span><span class="ctx"> | **Adaptador anticorrupción** | Clase en `Salida/` que habla con el ente externo y **traduce** su modelo al nuestro; su DTO nunca sale de ahí | un DTO del proveedor usado en el dominio |</span><span class="add">+| **Dinero** | Monto **con** moneda ISO 4217. Sumar monedas distintas lanza: es un bug, no una regla | `decimal` |</span><span class="add">+| **Moneda base** | La moneda en que Musa fija sus precios. Supuesto provisional: USD (G6) | la moneda del país del cliente |</span><span class="ctx"> | **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |</span><span class="ctx"> | **Cuenta** *(propuesto)* | Una persona u organización; comprador, creador, vendedor y seguidor son **roles** | `Cliente`, que hoy es solo comprador |</span><span class="ctx"> | **Obra** *(propuesto)* | Lo que un creador hizo, se venda o no | `Producto` (la obra puesta en venta) |</span><span class="hunk">@@ -96,6 +98,7 @@ flowchart LR</span><span class="ctx"> | DC15 | Todo ente externo entra por un **puerto en nuestro idioma** y un **adaptador anticorrupción** en `Salida/` | Usar el SDK o los DTO del proveedor en el dominio (dependencia de un proveedor) | — |</span><span class="ctx"> | DC16 | La **resiliencia vive en el borde**: `IHttpClientFactory` + manejador estándar (tiempo de espera, reintentos con espera creciente, circuit breaker). Reintentos solo en lecturas; las escrituras llevan **clave de idempotencia** | `try/catch` con reintentos escritos a mano en cada caso de uso; `new HttpClient()` por llamada | un proveedor exige otra política |</span><span class="ctx"> | DC17 | Un dato externo usado en una venta (tipo de cambio, tarifa) se guarda como **foto**; los datos de referencia que casi no cambian (países) se **importan**, no se consultan en cada operación | Reconsultar al proveedor para reconstruir la historia | — |</span><span class="add">+| DC18 | `Dinero` como value object. Mezclar monedas **lanza** (bug); rechazar una variante de otra moneda es la membrana del `Pedido` con `Resultado` (negocio). La moneda del pedido es una **foto** | Seguir con `decimal` y una columna de moneda &quot;al lado&quot;; convertir automáticamente con un tipo de cambio fijo en el código | llega el cobro en otra moneda (tipo de cambio externo + foto) |</span><span class="ctx"> | DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |</span><span class="ctx"> | DC11 *(propuesta)* | La red social es otro conjunto de contextos, unido al comercio por **un solo puente**: `Obra` ↔ `Producto` | Modelarla dentro del dominio de comercio (contadores de &quot;me gusta&quot; en `Productos`, `Cliente` con 60 columnas) | el puente necesita más de una relación |</span><span class="ctx"> | DC12 *(propuesta)* | **Cuenta con roles**; cada `Cliente` actual es una cuenta con rol comprador y Musa, una cuenta organización | Tablas separadas `Artistas`, `Seguidores`, `Vendedores` para la misma persona | el glosario G1 se cierra distinto |</span><span class="hunk">@@ -113,7 +116,8 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R4 | Publicar la hormona no es parte de la transacción del pedido | Alta con dinero de terceros | Media | **Resolver** con bandeja de salida (*outbox*) antes de liquidar a vendedores |</span><span class="ctx"> | R5 | `ServicioPedidos` lee todos los clientes y variantes para usar uno | Media | Crece con el catálogo | Mitigar con lecturas por id al usar catálogos grandes |</span><span class="ctx"> | R6 | `Envio.cs` decide por ids de categoría (`[1, 2, 5]`) | Media | Crece con la taxonomía | Mitigar: reglas por capacidad (`Tiene(&quot;fragil&quot;)`) |</span><span class="del">-| R7 | Montos como `decimal` sin moneda | Alta al vender en € o MXN | Baja hoy | Tipo `Dinero(Monto, Moneda)` antes del primer vendedor extranjero |</span><span class="add">+| R7 | ~~Montos como `decimal` sin moneda~~ | — | — | **Resuelto** (escena 16, DC18): `Dinero`, `Pedido.Moneda`, `PedidoCreado.Moneda`; Lealtad y Analítica ya no mezclan monedas. Falta convertir: necesita tipo de cambio |</span><span class="add">+| R15 | Los umbrales y montos fijos están en moneda base implícita: Corporativo «desde 2,000», envío 15 / 25 / 40, Lealtad «1 punto cada 100» | Alta al cobrar en otra moneda | Baja hoy | **Mitigar** cuando llegue el cobro en otra moneda: umbrales como `Dinero` o por moneda; hoy solo se crean pedidos en la base |</span><span class="ctx"> | R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |</span><span class="ctx"> | R9 | Datos contradictorios: el óleo &quot;original&quot; tiene stock 399 | — | — | **Pregunta abierta** para el cliente, no un `if` |</span><span class="ctx"> | R12 | Un proveedor cambia su esquema sin avisar | Media | **Ocurrió** el 2026-12-19: REST Countries retiró la v3.1 | **Mitigado** (escena 15): lector tolerante + contrato grabado + `Resultado.Falla` con el código del proveedor |</span><span class="hunk">@@ -128,13 +132,13 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="del">-| Las 15 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 16 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="ctx"> | Nunca un doble cobro | la clave de idempotencia se genera una vez por pedido y se reutiliza en cada intento | 0 | ✗ llega con la pasarela de pagos |</span><span class="ctx"> | Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |</span><span class="del">-| Nunca se suman monedas distintas | pruebas de `Dinero` | 0 | ✗ llega con R7 |</span><span class="add">+| Nunca se suman monedas distintas | `DineroTests`: la suma mixta lanza; el pedido rechaza otra moneda; Analítica separa totales; Lealtad no da puntos sin tipo de cambio | 0 | ✓ automatizada |</span><span class="ctx"> | Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |</span><span class="ctx"> | Bloquear es absoluto | quien está bloqueado no ve, comenta ni menciona | 0 | ✗ llega con el grafo social |</span><span class="ctx"> | La autoría y la procedencia no se degradan | una republicación conserva al autor; &quot;no entrenar&quot; sobrevive a exportaciones | 0 | ✗ llega con la obra |</span><span class="hunk">@@ -163,7 +167,7 @@ El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataform</span><span class="ctx"> </span><span class="ctx"> | Escena | Paso | El caso de hoy | Riesgo que cierra |</span><span class="ctx"> |---|---|---|---|</span><span class="del">-| 16 | `Dinero` con moneda (las monedas ya llegan en `DatosPais`) | una sola moneda | R7 |</span><span class="add">+| 16 ✓ | `Dinero` con moneda (hecha; falta la conversión) | una sola moneda | R7 |</span><span class="ctx"> | 17 | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor | un pedido con un solo sub-pedido | — |</span><span class="ctx"> | 18 | **Ejemplar** y reserva | variante fungible = contador | R3 |</span><span class="ctx"> | 19 | **Creador** (artista, marca, editorial). Se adelanta: es el puente con la red social | autor dentro del nombre | — |</span><span class="hunk">@@ -194,6 +198,7 @@ No es más comercio: es otra especie. El comercio protege **dinero** con transac</span><span class="ctx"> | G2 | ¿Gombrich (autor), Marni (marca) y un ilustrador son el mismo concepto? | `Creador` con un rol |</span><span class="ctx"> | G3 | ¿&quot;Sin IA&quot; lo declara el artista, lo detecta un sistema o lo verifica la comunidad? | Procedencia con revisión humana (R11) |</span><span class="ctx"> | G4 | ¿El fan art es una obra derivada? ¿Se puede vender? | Relación &quot;inspirada en&quot; + política de derechos |</span><span class="add">+| G6 | ¿En qué moneda están los precios de Musa? Los CSV no lo dicen | USD (`Dinero.MonedaBase`), a confirmar |</span><span class="ctx"> | G5 | &quot;Colección&quot; ya significa galería de portafolio, selección curada y temporada | Un nombre distinto por contexto |</span><span class="ctx"> </span><span class="ctx"> **Tamaño justo:** una red social con los 100 clientes de Musa está vacía (arranque en frío). La v1 sería perfil de creador + portafolio + seguir + aviso de obra nueva + &quot;comprar esta obra&quot;: la comunidad como embudo hacia el comercio. Los comentarios llegan después y con moderación y bloqueo desde el primer día; los retos, cuando haya comunidad; el feed con algoritmo, al final (primero cronológico, sin IA). Imágenes, miniaturas y CDN se compran.</span><span class="dfile">src/Musa.Demo/Escenas/E16_Dinero.cs</span><span class="hunk">@@ -52,5 +52,16 @@ public sealed class E16_Dinero(IFuentePaises paises, IBusDeEventos bus, Analitic</span><span class="ctx">             Ui.Info($&quot;   {ubicacion,-52} {n,3} pedidos  {Ui.Dinero(total),14}&quot;);</span><span class="ctx">         Ui.Nota(&quot;Lealtad (suscrita solo si corriste la escena 10) no regala 640 puntos por 64,000 CLP: lo fija DineroTests.&quot;);</span><span class="ctx">         Ui.Nota(&quot;Un evento viejo, sin moneda, se lee en la moneda base: ningún receptor tuvo que cambiar de golpe.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   Dinero (Dominio), Pedido.Moneda + TotalConMoneda, Variante.Moneda y PedidoCreado.Moneda (opcionales, al final), esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   Pedido (la membrana rechaza mezclar monedas), Notificaciones, Lealtad, Analítica y Ui.Dinero(Dinero)&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  descuentos, envío, ServicioPedidos (salvo publicar la moneda) y las escenas 1–15: siguen en la moneda base&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La base, en dos despliegues (expandir y contraer)&quot;);</span><span class="add">+        Ui.Info(&quot;1. Pedidos.Moneda CHAR(3) NOT NULL DEFAULT &#x27;USD&#x27; (el caso de hoy) y lo mismo en Variantes&quot;);</span><span class="add">+        Ui.Info(&quot;2. Reportes: SUM(Total) ... GROUP BY Moneda. Nunca un SUM sobre monedas distintas&quot;);</span><span class="add">+        Ui.Info(&quot;3. Cuando haya cobro en otra moneda: TipoCambio y MonedaOrigen como foto en el pedido (DC17)&quot;);</span><span class="add">+        Ui.Nota(&quot;Lo que NO resuelve: convertir. Los umbrales (2,000, 15, 25, 40, 1 cada 100) siguen en moneda base implícita: R15.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -3,11 +3,11 @@</span><span class="ctx"> &gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md).</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="del">-Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende y la 15 habla con un ente externo que no controlamos.</span><span class="add">+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos y la 16 le pone moneda al dinero.</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 15 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 16 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud: lo que ya funcionaba sigue funcionando</span><span class="ctx"> ```</span><span class="hunk">@@ -35,6 +35,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 16 | **Dinero con moneda** | `Dinero` se niega a sumar USD con CLP (bug: lanza); un pedido en CLP rechaza una variante en USD (negocio: `Resultado`); Lealtad y Analítica dejan de mezclar monedas | `Dominio/Dinero.cs` |</span><span class="ctx"> | 15 | **Llega un ente externo** | REST Countries retiró la v3.1 mientras preparábamos la escena: puerto en nuestro idioma, adaptador anticorrupción, contrato grabado, proveedor caído y respaldo con datos importados | `Salida/PaisesRestCountries.cs` |</span><span class="ctx"> | 14 | **Llega la variante** | El producto es la idea, la variante es lo que se vende: A4/A3, original/lámina. La pieza única hereda el id del producto; nada de lo anterior cambia | `Dominio/Variante.cs` |</span><span class="ctx"> </span><span class="hunk">@@ -103,3 +104,15 @@ Al preparar la escena, el proveedor elegido cambió sin avisar: `GET https://res</span><span class="ctx"> - **Pruebas** (`EnteExternoTests`): contrato grabado, traducción, glosario que no se inventa, campo nuevo ignorado, cinco fallas como `Resultado`, cancelación respetada, respaldo y datos importados.</span><span class="ctx"> </span><span class="ctx"> La v5 queda para cuando haya una cuenta: la API key va en una variable de entorno o en `dotnet user-secrets`, nunca en el código, y se graba una respuesta real antes de escribir su traducción.</span><span class="add">+</span><span class="add">+## Escena 16: dinero con moneda</span><span class="add">+</span><span class="add">+Cierra R7. Un `decimal` guarda la cantidad pero no la moneda, y el compilador deja sumar dólares con pesos.</span><span class="add">+</span><span class="add">+- **Auditoría.** La base guarda `Productos.Precio`, `Pedidos.Total` y `DetallePedidos.PrecioUnitario` sin columna de moneda. El código tenía montos sin moneda en el pedido, las variantes, los descuentos, el envío, Lealtad, Analítica y `Ui` (&quot;$&quot;).</span><span class="add">+- **Pregunta abierta G6.** ¿En qué moneda están los precios de Musa? Los CSV no lo dicen. Supuesto provisional, escrito en un solo lugar: `Dinero.MonedaBase = &quot;USD&quot;`.</span><span class="add">+- **Dos fallas, dos respuestas.** Sumar `10 USD + 10 CLP` es un error de programación: **lanza**. Que un pedido en CLP reciba una variante en USD es una regla de negocio: la membrana responde **`Resultado`**.</span><span class="add">+- **Caso más simple.** `Pedido`, `Variante` y `PedidoCreado` reciben `Moneda` opcional y al final. Todo lo de hoy queda en la moneda base, y las escenas 1–15 no cambian ni un número; el aviso al cliente sigue diciendo &quot;$873.97&quot;.</span><span class="add">+- **Receptores tolerantes.** Un evento sin moneda está en la base. Lealtad no regala puntos en otra moneda (&quot;1 punto cada 100&quot; siempre quiso decir 100 en la base) y Analítica abre un total por moneda.</span><span class="add">+- **El orden de los commits.** `32df48a` fijó primero lo que hacían los tres receptores con un evento sin moneda; luego vino el cambio. De esas pruebas solo cambió la *forma* de un total (de `decimal` a `Dinero`), no su valor.</span><span class="add">+- **Lo que no resuelve.** Convertir. Para eso hace falta un tipo de cambio (un ente externo, escena 15) congelado como foto de la venta (DC17). Los umbrales fijos siguen en moneda base implícita (R15).</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 16</b>
+══ 16. Dinero con moneda: un monto sin moneda es media verdad ════════
+  Idea:     Un decimal no sabe en qué moneda está. Dinero sí, y se niega a sumar monedas distintas: eso exige un tipo de cambio, no una suma.
+  Analogía: Un número sin unidad es como una hormona sin receptor: llega, pero nadie sabe qué hacer con ella. 100 CLP y 100 USD no son la misma señal.
+
+▸ Auditoría · dónde vive dinero SIN moneda hoy
+   Base Musa:  Productos.Precio, Pedidos.Total, DetallePedidos.PrecioUnitario (DECIMAL, sin columna de moneda)
+   Código:     Pedido, Variante, descuentos, cargos de envío, Lealtad, Analítica y Ui (&quot;$&quot;) usaban decimal
+   Umbrales:   Corporativo «10 % desde 2,000», envío base 15, certificado 25, internacional 40, Lealtad «1 punto cada 100»
+   💡 Pregunta abierta G6: ¿en qué moneda están los precios de Musa? Los CSV no lo dicen. Supuesto provisional, escrito: USD.
+
+▸ Lo que cada país usa (DatosPais de la escena 15)
+   Argentina  ARS   ≠ moneda base: cobrar ahí exige tipo de cambio
+   Chile      CLP   ≠ moneda base: cobrar ahí exige tipo de cambio
+   Ecuador    USD   = moneda base: sin conversión
+
+▸ Dos fallas distintas, dos respuestas distintas
+   ✗ Bug (lanza):          10 USD + 10 CLP → No se suman USD y CLP sin un tipo de cambio.
+   ✗ Negocio (Resultado):  pedido en CLP + bloc en USD → «Bloc de Acuarela 300 g A4» está en USD y el pedido en CLP: no se mezclan monedas sin un tipo de cambio.
+   ✓ Negocio (Resultado):  pedido en CLP + lámina en CLP → aceptada · total 64,000.00 CLP
+   💡 La lámina en CLP es un EJEMPLO: Musa no tiene listas de precio por moneda. Su precio vendría de un tipo de cambio (ente externo) congelado como foto.
+
+▸ La hormona crece: PedidoCreado.Moneda, opcional y al final
+   ⚡ Notificaciones ← PedidoCreado #906
+   📧 [Email] cliente 2: Hola Florencia, recibimos tu pedido #906 por 64,000.00 CLP. — Musa, arte en línea
+   📱 [WhatsApp] cliente 2: Hola Florencia, recibimos tu pedido #906 por 64,000.00 CLP. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #906: CL · Chile (todo el país)
+   Notificaciones nombró la moneda y Analítica abrió un total aparte:
+      CL · Chile (todo el país)                              1 pedidos   64,000.00 CLP
+   💡 Lealtad (suscrita solo si corriste la escena 10) no regala 640 puntos por 64,000 CLP: lo fija DineroTests.
+   💡 Un evento viejo, sin moneda, se lee en la moneda base: ningún receptor tuvo que cambiar de golpe.
+
+▸ La forma del diff
+   ✓ Agregado:   Dinero (Dominio), Pedido.Moneda + TotalConMoneda, Variante.Moneda y PedidoCreado.Moneda (opcionales, al final), esta escena
+   Ajustado:   Pedido (la membrana rechaza mezclar monedas), Notificaciones, Lealtad, Analítica y Ui.Dinero(Dinero)
+   ✓ Sin tocar:  descuentos, envío, ServicioPedidos (salvo publicar la moneda) y las escenas 1–15: siguen en la moneda base
+
+▸ La base, en dos despliegues (expandir y contraer)
+   1. Pedidos.Moneda CHAR(3) NOT NULL DEFAULT &#x27;USD&#x27; (el caso de hoy) y lo mismo en Variantes
+   2. Reportes: SUM(Total) ... GROUP BY Moneda. Nunca un SUM sobre monedas distintas
+   3. Cuando haya cobro en otra moneda: TipoCambio y MonedaOrigen como foto en el pedido (DC17)
+   💡 Lo que NO resuelve: convertir. Los umbrales (2,000, 15, 25, 40, 1 cada 100) siguen en moneda base implícita: R15.
+
+  🎤 Entrevista: ¿Por qué no usar decimal para el dinero?
+     Responde:  Porque decimal guarda la cantidad pero no la moneda, y el compilador te deja sumar dólares con pesos. Un value object Dinero lleva la moneda, se niega a mezclarla (eso es un bug: lanza) y deja las reglas de negocio a la entidad (un pedido en CLP rechaza una variante en USD con un Resultado). La conversión necesita un tipo de cambio externo que se guarda como foto de la venta.
+
+<b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    57, Omitido:     0, Total:    57, Duración: 220 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>R15</b> nace: los umbrales (2,000, 15, 25, 40, 1 cada 100) siguen en moneda base implícita. Se escribe, no se esconde.</li><li>«Nunca se suman monedas distintas» pasa de ✗ a ✓ automatizada.</li><li>Con este paso la rama queda igual a <code>feature/23-escena-16-dinero</code> (sin contar comentarios), con 57 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/Escenas/E16_Dinero.cs
+ M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff; R7 resuelto en el ARCHITECTURE.md&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/47-escena-16-dinero</b></pre><p class='commit'>Commit de referencia: 38d40ad. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Sumar sin preguntar la moneda</h3><pre class='diff'><span class='add'>// en Dinero, la versión del paso 5:
+private static string Comun(Dinero a, Dinero b) =&gt; a.Moneda;</span></pre><pre class="term"><b>$ dotnet test</b>
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.InvalidOperationException)
+Con error! - Con error:     1, Superado:    56, Omitido:     0, Total:    57, Duración: 231 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.32]     Musa.Demo.Tests.DineroTests.Sumar_monedas_distintas_lanza [FAIL]</pre><p>Compila y todas las escenas corren, pero <code>Sumar_monedas_distintas_lanza</code> se pone roja: la prueba del paso 8 es la que impide que el agujero del paso 5 vuelva.</p></div><div class='evita'><h3>Experimento 2 · Una membrana sin revisar monedas</h3><pre class='diff'><span class='add'>// en Pedido.AgregarLinea, la guarda apagada:
+if (false &amp;&amp; variante.Moneda != Moneda)</span></pre><pre class="term"><b>$ dotnet test</b>
+  Assert.False() Failure
+  Expected: False
+  Actual:   True
+Con error! - Con error:     1, Superado:    56, Omitido:     0, Total:    57, Duración: 215 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.30]     Musa.Demo.Tests.DineroTests.Un_pedido_en_CLP_rechaza_una_variante_en_USD [FAIL]</pre><p>El pedido en CLP vuelve a aceptar el bloc en USD y <code>Un_pedido_en_CLP_rechaza_una_variante_en_USD</code> se pone roja.</p></div></section><section class='sec'><h2>La escena 16: el dinero con moneda</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/23-escena-16-dinero</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Dominio/Dinero.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Dinero.cs · un VALUE OBJECT: un monto que sabe en qué moneda está.
+using System.Globalization;
+
+namespace Musa.Demo.Dominio;
+
+/// &lt;summary&gt;
+/// Escena 16 · cierra R7: un monto sin moneda es media verdad. &quot;100&quot; no significa nada; &quot;100 USD&quot; y &quot;100 CLP&quot; sí,
+/// y valen unas mil veces distinto. Dinero no deja sumar monedas distintas: eso exige un tipo de cambio,
+/// que es un dato externo (DC15) y una foto de la venta (DC17), no una suma.
+///
+/// Mezclar monedas es un ERROR DE PROGRAMACIÓN (lanza), no una regla de negocio. Las reglas de negocio
+/// (un pedido en CLP no acepta una variante en USD) las decide la membrana del Pedido con Resultado.
+/// &lt;/summary&gt;
+// record: dos Dinero con el mismo monto y la misma moneda son IGUALES (igualdad por valor), como dos billetes de 100.
+public sealed record Dinero
+{
+    /// &lt;summary&gt;Supuesto provisional (pregunta G6): los CSV de Musa no dicen en qué moneda están sus precios.&lt;/summary&gt;
+    public const string MonedaBase = &quot;USD&quot;;
+
+    public decimal Monto { get; }
+    public string Moneda { get; }
+
+    // El constructor es la membrana del value object: un Dinero con una moneda inválida no llega a existir.
+    public Dinero(decimal monto, string moneda)
+    {
+        // Patrón de propiedad: «moneda is not { Length: 3 }» también cubre null.
+        if (moneda is not { Length: 3 } || !moneda.All(char.IsAsciiLetterUpper))
+            throw new ArgumentException($&quot;«{moneda}» no es un código ISO 4217 (tres letras mayúsculas).&quot;, nameof(moneda));
+        Monto = monto;
+        Moneda = moneda;
+    }
+
+    public static Dinero EnBase(decimal monto) =&gt; new(monto, MonedaBase);
+    public static Dinero Cero(string moneda) =&gt; new(0m, moneda);
+
+    // Sobrecarga de operadores: a + b se lee como aritmética, pero pasa por Comun, que vigila la moneda.
+    public static Dinero operator +(Dinero a, Dinero b) =&gt; new(a.Monto + b.Monto, Comun(a, b));
+    public static Dinero operator -(Dinero a, Dinero b) =&gt; new(a.Monto - b.Monto, Comun(a, b));
+    public static Dinero operator *(Dinero a, decimal factor) =&gt; new(a.Monto * factor, a.Moneda);
+
+    // throw como expresión: si las monedas difieren, no hay resultado posible.
+    private static string Comun(Dinero a, Dinero b) =&gt; a.Moneda == b.Moneda
+        ? a.Moneda
+        : throw new InvalidOperationException($&quot;No se suman {a.Moneda} y {b.Moneda} sin un tipo de cambio.&quot;);
+
+    // InvariantCulture: «140,000.00 CLP» en cualquier máquina, no «140.000,00» según la configuración regional.
+    public override string ToString() =&gt; $&quot;{Monto.ToString(&quot;#,##0.00&quot;, CultureInfo.InvariantCulture)} {Moneda}&quot;;
+}
+</span></pre><h3>src/Musa.Demo/Dominio/Pedido.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Pedido.cs · la célula viva de Musa: un pedido y sus líneas (tablas Pedidos + DetallePedidos).
+namespace Musa.Demo.Dominio;
+
+// enum: un conjunto cerrado de valores con nombre. Un pedido está en uno, y solo uno, de estos estados.
+public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }
+
+// Subtotal es una propiedad calculada dentro del record: cantidad × precio, siempre al día.
+/// &lt;summary&gt;
+/// Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).
+/// Escena 14: la línea es de una VARIANTE. Descripcion es la foto de la variante vendida;
+/// ProductoId se conserva a propósito para que &quot;ventas por producto&quot; no necesite un join.
+/// &lt;/summary&gt;
+public sealed record DetallePedido(int ProductoId, int VarianteId, string Descripcion, int Cantidad, decimal PrecioUnitario)
+{
+    public decimal Subtotal =&gt; Cantidad * PrecioUnitario;
+}
+
+// Lo que viaja con el aviso «cambié de estado». &quot;: EventArgs&quot; HEREDA de la clase base de .NET para datos de un evento.
+public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido nuevo) : EventArgs
+{
+    public EstadoPedido Anterior { get; } = anterior;
+    public EstadoPedido Nuevo { get; } = nuevo;
+}
+
+// Constructor primario (C# 12): los parámetros entre paréntesis existen en toda la clase.
+// sealed: nadie hereda de Pedido, así la membrana no se puede saltar con una subclase.
+/// &lt;summary&gt;
+/// La célula de Musa (Alan Kay). El estado vive detrás de la membrana:
+/// nadie escribe Estado, Descuento ni las líneas directamente; solo se envían mensajes
+/// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.
+/// &lt;/summary&gt;
+public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido,
+                          int? subdivisionEnvioId = null, string moneda = Dinero.MonedaBase)
+{
+    // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
+    // [] es una colección vacía (C# 12); que es una List lo dice la declaración.
+    private readonly List&lt;DetallePedido&gt; _lineas = [];
+
+    // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).
+    public int PedidoId { get; } = pedidoId;
+    public int ClienteId { get; } = clienteId;
+    public int SucursalId { get; } = sucursalId;
+    public int EmpleadoId { get; } = empleadoId;
+    public DateTime FechaPedido { get; } = fechaPedido;
+
+    /// &lt;summary&gt;
+    /// Foto de dónde se entrega, tomada al crear el pedido (como PrecioUnitario en el Ej. 39).
+    /// Si el cliente se muda después, la venta histórica NO se mueve con él.
+    /// &lt;/summary&gt;
+    public int? SubdivisionEnvioId { get; } = subdivisionEnvioId;
+
+    /// &lt;summary&gt;
+    /// Escena 16 · la moneda del pedido es una foto, como el precio: se fija al crearlo y todas sus líneas la comparten.
+    /// Opcional y al final del constructor: los pedidos de siempre quedan en la moneda base.
+    /// &lt;/summary&gt;
+    public string Moneda { get; } = new Dinero(0m, moneda).Moneda; // valida el código ISO al nacer
+
+    // La membrana: todos pueden LEER el estado; solo la propia célula lo cambia (private set).
+    public EstadoPedido Estado { get; private set; } = EstadoPedido.EnProceso;
+    public decimal Descuento { get; private set; }
+    // Hacia afuera, una vista de solo lectura: quien la reciba no puede hacer .Add().
+    public IReadOnlyList&lt;DetallePedido&gt; Lineas =&gt; _lineas.AsReadOnly();
+    // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.
+    public decimal Subtotal =&gt; _lineas.Sum(l =&gt; l.Subtotal);
+    public decimal Total =&gt; Subtotal - Descuento;
+    // Las mismas cuentas, con su moneda: quien las lea ya no tiene que adivinarla.
+    public Dinero SubtotalConMoneda =&gt; new(Subtotal, Moneda);
+    public Dinero TotalConMoneda =&gt; new(Total, Moneda);
+
+    // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.
+    // EventHandler&lt;T&gt; es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.
+    /// &lt;summary&gt;Hormona local: avisa a quien esté suscrito, sin saber quién es.&lt;/summary&gt;
+    public event EventHandler&lt;EstadoCambiadoEventArgs&gt;? EstadoCambiado;
+
+    // Cada mensaje responde Resultado: la membrana dice «sí» o «no, porque…».
+    /// &lt;summary&gt;El mensaje de siempre. La membrana lo traduce a la variante única: quien lo envía no cambia.&lt;/summary&gt;
+    // Una sobrecarga: mismo nombre, otro tipo de parámetro. C# elige cuál según lo que le pases.
+    public Resultado AgregarLinea(Producto producto, int cantidad) =&gt; AgregarLinea(Variante.Unica(producto), cantidad);
+
+    public Resultado AgregarLinea(Variante variante, int cantidad)
+    {
+        // Guardas: primero todo lo que hace decir «no»; así el camino feliz queda limpio abajo.
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla($&quot;El pedido ya está {Estado}: no acepta más líneas.&quot;);
+        if (cantidad &lt;= 0)
+            return Resultado.Falla($&quot;Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».&quot;);
+        // Regla de NEGOCIO (no un bug): responde Resultado. Mezclar monedas en un pedido exigiría un tipo de cambio.
+        if (variante.Moneda != Moneda)
+            return Resultado.Falla($&quot;«{variante.Descripcion}» está en {variante.Moneda} y el pedido en {Moneda}: &quot;
+                                   + &quot;no se mezclan monedas sin un tipo de cambio.&quot;);
+
+        // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.
+        // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.
+        var i = _lineas.FindIndex(l =&gt; l.VarianteId == variante.VarianteId);
+        if (i &gt;= 0)
+            _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio
+        else
+            _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, variante.Descripcion,
+                                          cantidad, variante.Precio)); // el precio de HOY queda congelado
+        return Resultado.Ok();
+    }
+
+    public Resultado AplicarDescuento(decimal monto)
+    {
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla(&quot;Solo se descuenta un pedido en proceso.&quot;);
+        // {monto:N2}: el número con separador de miles y 2 decimales.
+        if (monto &lt; 0 || monto &gt; Subtotal)
+            return Resultado.Falla($&quot;Descuento ${monto:N2} fuera de rango (0 – ${Subtotal:N2}).&quot;);
+        Descuento = monto; // solo aquí adentro se puede escribir: private set
+        return Resultado.Ok();
+    }
+
+    // El ciclo de vida: EnProceso → Enviado → Completado.
+    public Resultado Enviar()
+    {
+        if (_lineas.Count == 0) return Resultado.Falla(&quot;Un pedido sin líneas no se puede enviar.&quot;);
+        return Transicion(EstadoPedido.EnProceso, EstadoPedido.Enviado);
+    }
+
+    public Resultado Completar() =&gt; Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);
+
+    // Se cancela desde EnProceso o Enviado. «is A or B»: un patrón que compara con varios valores.
+    public Resultado Cancelar()
+    {
+        if (Estado is EstadoPedido.Completado or EstadoPedido.Cancelado)
+            return Resultado.Falla($&quot;No se puede cancelar un pedido {Estado}.&quot;);
+        CambiarA(EstadoPedido.Cancelado);
+        return Resultado.Ok();
+    }
+
+    // private: la regla «solo se pasa de A a B» se escribe una vez y la usan Enviar y Completar.
+    private Resultado Transicion(EstadoPedido desde, EstadoPedido hacia)
+    {
+        if (Estado != desde)
+            return Resultado.Falla($&quot;Solo un pedido {desde} pasa a {hacia} (este está {Estado}).&quot;);
+        CambiarA(hacia);
+        return Resultado.Ok();
+    }
+
+    // El ÚNICO lugar que escribe Estado, y por eso el único que avisa.
+    private void CambiarA(EstadoPedido nuevo)
+    {
+        var anterior = Estado;
+        Estado = nuevo;
+        EstadoCambiado?.Invoke(this, new EstadoCambiadoEventArgs(anterior, nuevo)); // ?.: si nadie escucha, no hace nada
+    }
+}
+</span></pre><h3>src/Musa.Demo/Mensajeria/Bus.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Mensajeria/Bus.cs · las HORMONAS de integración y el TORRENTE SANGUÍNEO que las lleva.
+using System.Threading.Channels; // Channel: una cola asíncrona productor → consumidor, incluida en .NET
+using Musa.Demo.Dominio;         // Dinero
+
+namespace Musa.Demo.Mensajeria;
+
+// Hormonas de integración: lo que una célula publica para quien quiera escuchar.
+// record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.
+// SubdivisionEnvioId llegó con la escena 12: es opcional al final, así los receptores viejos no cambian.
+// Moneda llegó con la escena 16, con la misma regla. Un evento sin moneda está en la moneda base (lector tolerante).
+public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null,
+                                  string? Moneda = null)
+{
+    // ?? : un evento viejo (sin moneda) se lee en la moneda base. Total sigue siendo decimal para los receptores de siempre.
+    public Dinero TotalConMoneda =&gt; new(Total, Moneda ?? Dinero.MonedaBase);
+}
+// Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:
+// una tupla con nombres (ProductoId, Cantidad) por línea.
+
+// Variantes llegó con la escena 14, con la misma regla: se AGREGA un campo opcional al final; Lineas no se renombra ni se quita.
+// Un receptor viejo sigue leyendo Lineas (por producto); uno nuevo lee Variantes. En un bus real (JSON) agregar es
+// compatible, renombrar o quitar no lo es.
+public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas,
+                                   IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt;? Variantes = null);
+
+// El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.
+public interface IBusDeEventos
+{
+    // Suscribir&lt;T&gt;: «avísame cuando circule una hormona de tipo T». El receptor es un nombre (para los errores);
+    // el manejador, una función que recibe el evento y un token y devuelve Task.
+    void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador);
+    // ValueTask: como Task, pero sin crear un objeto cuando la operación termina al instante (casi siempre).
+    // where T : notnull → no se publica un null: una hormona siempre es algo.
+    ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull;
+    // Para las demos y las pruebas: esperar a que no quede ninguna hormona circulando.
+    Task EsperarInactivoAsync(CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;
+/// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores
+/// ni sabe cuántos hay. En producción esto sería RabbitMQ, Azure Service Bus, Kafka…
+/// &lt;/summary&gt;
+public sealed class BusEnMemoria : IBusDeEventos
+{
+    // Channel&lt;object&gt;: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).
+    // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.
+    private readonly Channel&lt;object&gt; _cola = Channel.CreateUnbounded&lt;object&gt;(new UnboundedChannelOptions { SingleReader = true });
+    // Cada receptor: su nombre, el tipo de hormona que escucha y una función que recibe object.
+    // Una lista de tuplas con nombre; [] = lista vacía.
+    private readonly List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; _receptores = [];
+    // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.
+    private readonly Lock _candado = new();
+    // Cuántas hormonas circulan todavía. Se cambia con Interlocked (atómico): publican y bombean hilos distintos.
+    private int _pendientes;
+
+    // El corazón late desde que nace el bus: Task.Run arranca BombearAsync en otro hilo y no se espera.
+    // &quot;_ =&quot; descarta la Task a propósito (dice «sé que no la espero»).
+    public BusEnMemoria() =&gt; _ = Task.Run(BombearAsync);
+
+    public void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador)
+    {
+        // El bus guarda receptores de muchos tipos en UNA lista, así que envuelve el manejador:
+        // la lambda recibe object y lo convierte a T con (T)evento antes de llamarlo.
+        lock (_candado)
+            _receptores.Add((receptor, typeof(T), (evento, ct) =&gt; manejador((T)evento, ct)));
+    }
+
+    // Publicar = dejar la hormona en la sangre. WriteAsync en un canal sin límite termina al instante.
+    public ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull
+    {
+        Interlocked.Increment(ref _pendientes);
+        return _cola.Writer.WriteAsync(evento, ct);
+    }
+
+    public async Task EsperarInactivoAsync(CancellationToken ct = default)
+    {
+        // Volatile.Read: lee el valor más reciente aunque lo haya escrito otro hilo.
+        // Consultar cada 20 ms es simple y suficiente para una demo (R8 en ARCHITECTURE.md).
+        while (Volatile.Read(ref _pendientes) &gt; 0)
+            await Task.Delay(20, ct);
+    }
+
+    // El corazón: saca cada hormona de la cola, en orden, y se la entrega a cada receptor de SU tipo.
+    private async Task BombearAsync()
+    {
+        // await foreach + ReadAllAsync: espera (sin ocupar un hilo) hasta que haya una hormona, la entrega y vuelve a esperar.
+        await foreach (var evento in _cola.Reader.ReadAllAsync())
+        {
+            // Se copia bajo el candado y se recorre la COPIA: si alguien se suscribe mientras tanto,
+            // no cambia la lista que estamos recorriendo (eso lanzaría InvalidOperationException).
+            List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; copia;
+            lock (_candado) copia = [.. _receptores.Where(r =&gt; r.Tipo == evento.GetType())]; // [.. x]: una lista nueva con x
+
+            foreach (var (receptor, _, manejar) in copia)
+            {
+                try { await manejar(evento, CancellationToken.None); }
+                catch (Exception ex) { Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;); }
+                // Un receptor que falla no tumba a los demás ni al que publicó.
+            }
+            Interlocked.Decrement(ref _pendientes); // esta hormona ya llegó a todos sus receptores
+        }
+    }
+}
+</span></pre><h3>src/Musa.Demo/Mensajeria/Receptores.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Mensajeria/Receptores.cs · los ÓRGANOS que reaccionan a las hormonas. Ninguno conoce a Ventas.
+using System.Collections.Concurrent;
+using Musa.Demo.Datos;   // ILectorCatalogo, ILectorVariantes
+using Musa.Demo.Dominio; // Notificador, Cliente
+
+namespace Musa.Demo.Mensajeria;
+
+/// &lt;summary&gt;
+/// Célula Inventario: dueña del stock. Ventas nunca la llama; solo escucha la hormona PedidoEnviado.
+/// Escena 14: el stock es por VARIANTE (el A4 y el A3 se agotan por separado). Como la variante única hereda
+/// el id del producto, StockDeAsync(2) sigue respondiendo lo mismo que antes para los productos de siempre.
+/// &lt;/summary&gt;
+public sealed class Inventario(ILectorVariantes variantes)
+{
+    // Su propia copia del stock: variante → unidades. El catálogo solo se lee una vez, para arrancar.
+    private readonly ConcurrentDictionary&lt;int, int&gt; _stock = new();
+
+    public async Task&lt;int&gt; StockDeAsync(int varianteId, CancellationToken ct = default)
+    {
+        await CargarSiHaceFaltaAsync(ct);
+        return _stock.GetValueOrDefault(varianteId); // 0 si la variante no está
+    }
+
+    // El órgano diana de PedidoEnviado: descuenta lo que salió.
+    public async Task AlEnviarseUnPedido(PedidoEnviado e, CancellationToken ct)
+    {
+        await CargarSiHaceFaltaAsync(ct);
+        // Lector tolerante: si el evento trae variantes las usa; si es un evento viejo, cada producto es su variante única.
+        // (VarianteId: l.ProductoId, l.Cantidad): una tupla nueva que RENOMBRA el primer campo, para que ambas ramas del ?? coincidan.
+        var lineas = e.Variantes ?? [.. e.Lineas.Select(l =&gt; (VarianteId: l.ProductoId, l.Cantidad))];
+        foreach (var (varianteId, cantidad) in lineas) // deconstruir la tupla en dos variables
+        {
+            // AddOrUpdate devuelve el valor que quedó: si la variante no estaba, 0; si estaba, actual − cantidad.
+            var restante = _stock.AddOrUpdate(varianteId, 0, (_, actual) =&gt; actual - cantidad);
+            Ui.Hormona($&quot;Inventario ← PedidoEnviado #{e.PedidoId}: variante {varianteId} −{cantidad} → quedan {restante}&quot;);
+            if (restante &lt; 20) Ui.Nota($&quot;Inventario: stock bajo de la variante {varianteId} ({restante}).&quot;); // una señal, no un bloqueo
+        }
+    }
+
+    // Carga perezosa: la primera vez que alguien pregunta, copia el stock del catálogo.
+    private async Task CargarSiHaceFaltaAsync(CancellationToken ct)
+    {
+        if (!_stock.IsEmpty) return;
+        foreach (var v in await variantes.VariantesAsync(ct))
+            _stock.TryAdd(v.VarianteId, v.Stock);
+    }
+}
+
+/// &lt;summary&gt;Célula Notificaciones: escucha hormonas y avisa al cliente por el canal que toque.&lt;/summary&gt;
+// Pide lo que necesita por constructor: el catálogo (para saber quién es el cliente) y TODOS los canales registrados.
+public sealed class Notificaciones(ILectorCatalogo catalogo, IEnumerable&lt;Notificador&gt; canales)
+{
+    public async Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)
+    {
+        // La hormona trae el id, no el cliente entero: el receptor busca lo que le falta.
+        var cliente = (await catalogo.ClientesAsync(ct)).First(c =&gt; c.ClienteId == e.ClienteId);
+        Ui.Hormona($&quot;Notificaciones ← PedidoCreado #{e.PedidoId}&quot;);
+        foreach (var canal in canales) // late binding: cada canal responde a su manera
+            canal.Notificar(cliente, $&quot;recibimos tu pedido #{e.PedidoId} por {Ui.Dinero(e.TotalConMoneda)}&quot;);
+    }
+}
+
+/// &lt;summary&gt;Célula que llega DESPUÉS (escena 10): se suscribe sin tocar Ventas.&lt;/summary&gt;
+public sealed class ProgramaLealtad
+{
+    // Puntos por cliente. ConcurrentDictionary porque el bus entrega desde otro hilo.
+    private readonly ConcurrentDictionary&lt;int, int&gt; _puntos = new();
+
+    // La firma calza con Func&lt;PedidoCreado, CancellationToken, Task&gt;: por eso se puede pasar a Suscribir tal cual.
+    public Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)
+    {
+        // &quot;Un punto por cada 100&quot; siempre quiso decir 100 en la moneda base: 100 CLP no valen un punto.
+        if (e.TotalConMoneda.Moneda != Dinero.MonedaBase)
+        {
+            Ui.Nota($&quot;Lealtad ← PedidoCreado #{e.PedidoId}: sin tipo de cambio no se otorgan puntos por {e.TotalConMoneda}.&quot;);
+            return Task.CompletedTask;
+        }
+        var ganados = (int)(e.Total / 100m); // un punto por cada 100; (int) descarta los decimales
+        // AddOrUpdate: si el cliente no tenía puntos, pone «ganados»; si tenía, suma. En un solo paso atómico.
+        var total = _puntos.AddOrUpdate(e.ClienteId, ganados, (_, p) =&gt; p + ganados);
+        Ui.Hormona($&quot;Lealtad ← PedidoCreado #{e.PedidoId}: +{ganados} puntos al cliente {e.ClienteId} (total {total})&quot;);
+        return Task.CompletedTask;
+    }
+}
+</span></pre><h3>src/Musa.Demo/Mensajeria/AnaliticaVentas.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Mensajeria/AnaliticaVentas.cs · una CÉLULA NUEVA: escucha las ventas y lleva su propio resumen por ubicación.
+using System.Collections.Concurrent;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Mensajeria;
+
+/// &lt;summary&gt;
+/// Célula nueva (escena 12): escucha PedidoCreado y mantiene su propio resumen de ventas por ubicación.
+/// Ventas no sabe que existe; Analítica no modifica pedidos. Solo comparten la hormona.
+/// &lt;/summary&gt;
+public sealed class AnaliticaVentas(ILectorCatalogo catalogo, ILectorGeografia geografia,
+                                    IEnumerable&lt;IAgrupadorGeografico&gt; agrupadores)
+{
+    // Escena 16: la clave incluye la moneda. Sumar USD con CLP en el mismo total sería un número sin sentido.
+    // La llave es una TUPLA (ubicación, moneda): las tuplas se comparan por valor, así que sirven de llave.
+    private readonly ConcurrentDictionary&lt;(string Ubicacion, string Moneda), (int Pedidos, Dinero Total)&gt; _ventas = new();
+
+    public async Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)
+    {
+        var cliente = (await catalogo.ClientesAsync(ct)).First(c =&gt; c.ClienteId == e.ClienteId);
+        // «is int id»: si el int? tiene valor, lo saca en id; si es null, toma la otra rama.
+        var subdivision = e.SubdivisionEnvioId is int id
+            ? (await geografia.SubdivisionesAsync(ct)).FirstOrDefault(s =&gt; s.SubdivisionId == id)
+            : null;
+
+        // Si sabemos a qué subdivisión va, el país es el de esa subdivisión; si no, el del cliente.
+        var paisId = subdivision?.PaisId ?? cliente.PaisId;
+        var pais = (await catalogo.PaisesAsync(ct)).First(p =&gt; p.PaisId == paisId);
+
+        var ubicacion = new UbicacionVenta(pais, subdivision);
+        // El primer agrupador que aplica decide la clave: por eso importa el orden de registro.
+        var clave = agrupadores.First(a =&gt; a.Aplica(ubicacion)).Clave(ubicacion);
+
+        var total = e.TotalConMoneda;
+        _ventas.AddOrUpdate((clave, total.Moneda), (1, total), (_, v) =&gt; (v.Pedidos + 1, v.Total + total));
+        Ui.Hormona($&quot;Analítica ← PedidoCreado #{e.PedidoId}: {clave}&quot;);
+    }
+
+    // Una foto del resumen, ordenada por ubicación: [.. …] copia a una lista nueva.
+    public IReadOnlyList&lt;(string Ubicacion, int Pedidos, Dinero Total)&gt; Resumen() =&gt;
+        [.. _ventas.OrderBy(v =&gt; v.Key.Ubicacion).ThenBy(v =&gt; v.Key.Moneda).Select(v =&gt; (v.Key.Ubicacion, v.Value.Pedidos, v.Value.Total))];
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E16_Dinero.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E16_Dinero.cs · escena 16: un monto sin moneda es media verdad.
+using Musa.Demo.Dominio;     // Dinero, IFuentePaises, Pedido, Variante
+using Musa.Demo.Mensajeria;  // IBusDeEventos, AnaliticaVentas, PedidoCreado
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E16_Dinero(IFuentePaises paises, IBusDeEventos bus, AnaliticaVentas analitica) : IEscena
+{
+    public int Numero =&gt; 16;
+    public string Titulo =&gt; &quot;Dinero con moneda: un monto sin moneda es media verdad&quot;;
+    public string Idea =&gt; &quot;Un decimal no sabe en qué moneda está. Dinero sí, y se niega a sumar monedas distintas: eso exige un tipo de cambio, no una suma.&quot;;
+    public string Analogia =&gt; &quot;Un número sin unidad es como una hormona sin receptor: llega, pero nadie sabe qué hacer con ella. 100 CLP y 100 USD no son la misma señal.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Por qué no usar decimal para el dinero?&quot;,
+        &quot;Porque decimal guarda la cantidad pero no la moneda, y el compilador te deja sumar dólares con pesos. Un value object Dinero &quot;
+        + &quot;lleva la moneda, se niega a mezclarla (eso es un bug: lanza) y deja las reglas de negocio a la entidad (un pedido en CLP &quot;
+        + &quot;rechaza una variante en USD con un Resultado). La conversión necesita un tipo de cambio externo que se guarda como foto de la venta.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Auditoría · dónde vive dinero SIN moneda hoy&quot;);
+        Ui.Info(&quot;Base Musa:  Productos.Precio, Pedidos.Total, DetallePedidos.PrecioUnitario (DECIMAL, sin columna de moneda)&quot;);
+        Ui.Info(&quot;Código:     Pedido, Variante, descuentos, cargos de envío, Lealtad, Analítica y Ui (\&quot;$\&quot;) usaban decimal&quot;);
+        Ui.Info(&quot;Umbrales:   Corporativo «10 % desde 2,000», envío base 15, certificado 25, internacional 40, Lealtad «1 punto cada 100»&quot;);
+        Ui.Nota(&quot;Pregunta abierta G6: ¿en qué moneda están los precios de Musa? Los CSV no lo dicen. Supuesto provisional, escrito: USD.&quot;);
+
+        Ui.Paso(&quot;Lo que cada país usa (DatosPais de la escena 15)&quot;);
+        foreach (var codigo in new[] { &quot;AR&quot;, &quot;CL&quot;, &quot;EC&quot; })
+        {
+            var p = await paises.ObtenerAsync(codigo, ct);
+            if (p.Exito) Ui.Info($&quot;{p.Valor!.Nombre,-10} {string.Join(&quot;, &quot;, p.Valor.Monedas),-5} {(p.Valor.Monedas.Contains(Dinero.MonedaBase) ? &quot;= moneda base: sin conversión&quot; : &quot;≠ moneda base: cobrar ahí exige tipo de cambio&quot;)}&quot;);
+        }
+
+        Ui.Paso(&quot;Dos fallas distintas, dos respuestas distintas&quot;);
+        // _ = …: se descarta el resultado; solo interesa ver que la suma lanza.
+        try { _ = Dinero.EnBase(10m) + new Dinero(10m, &quot;CLP&quot;); }
+        catch (InvalidOperationException ex) { Ui.Mal($&quot;Bug (lanza):          10 USD + 10 CLP → {ex.Message}&quot;); }
+
+        var pedido = new Pedido(906, 2, 4, 4, DateTime.Now, moneda: &quot;CLP&quot;);
+        var bloc = Variante.Unica(new Producto(22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g A4&quot;, 4, 22.99m, 180));
+        Ui.Mal($&quot;Negocio (Resultado):  pedido en CLP + bloc en USD → {pedido.AgregarLinea(bloc, 1).Error}&quot;);
+        var lamina = new Variante(2001, 37, &quot;ILUS-002-CL&quot;, &quot;Lámina Flora Andina&quot;, Variante.SinAtributos, 32000m, 10, &quot;CLP&quot;);
+        pedido.AgregarLinea(lamina, 2);
+        Ui.Ok($&quot;Negocio (Resultado):  pedido en CLP + lámina en CLP → aceptada · total {Ui.Dinero(pedido.TotalConMoneda)}&quot;);
+        Ui.Nota(&quot;La lámina en CLP es un EJEMPLO: Musa no tiene listas de precio por moneda. Su precio vendría de un tipo de cambio (ente externo) congelado como foto.&quot;);
+
+        Ui.Paso(&quot;La hormona crece: PedidoCreado.Moneda, opcional y al final&quot;);
+        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total, null, pedido.Moneda), ct);
+        await bus.EsperarInactivoAsync(ct);
+        Ui.Info(&quot;Notificaciones nombró la moneda y Analítica abrió un total aparte:&quot;);
+        foreach (var (ubicacion, n, total) in analitica.Resumen())
+            Ui.Info($&quot;   {ubicacion,-52} {n,3} pedidos  {Ui.Dinero(total),14}&quot;);
+        Ui.Nota(&quot;Lealtad (suscrita solo si corriste la escena 10) no regala 640 puntos por 64,000 CLP: lo fija DineroTests.&quot;);
+        Ui.Nota(&quot;Un evento viejo, sin moneda, se lee en la moneda base: ningún receptor tuvo que cambiar de golpe.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   Dinero (Dominio), Pedido.Moneda + TotalConMoneda, Variante.Moneda y PedidoCreado.Moneda (opcionales, al final), esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   Pedido (la membrana rechaza mezclar monedas), Notificaciones, Lealtad, Analítica y Ui.Dinero(Dinero)&quot;);
+        Ui.Ok(&quot;Sin tocar:  descuentos, envío, ServicioPedidos (salvo publicar la moneda) y las escenas 1–15: siguen en la moneda base&quot;);
+
+        Ui.Paso(&quot;La base, en dos despliegues (expandir y contraer)&quot;);
+        Ui.Info(&quot;1. Pedidos.Moneda CHAR(3) NOT NULL DEFAULT &#x27;USD&#x27; (el caso de hoy) y lo mismo en Variantes&quot;);
+        Ui.Info(&quot;2. Reportes: SUM(Total) ... GROUP BY Moneda. Nunca un SUM sobre monedas distintas&quot;);
+        Ui.Info(&quot;3. Cuando haya cobro en otra moneda: TipoCambio y MonedaOrigen como foto en el pedido (DC17)&quot;);
+        Ui.Nota(&quot;Lo que NO resuelve: convertir. Los umbrales (2,000, 15, 25, 40, 1 cada 100) siguen en moneda base implícita: R15.&quot;);
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/DineroTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/DineroTests.cs · nunca se suman monedas distintas.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;Funciones de aptitud de la escena 16 (cierra R7): nunca se suman monedas distintas.&lt;/summary&gt;
+[Collection(nameof(ConsolaCompartida))]
+public class DineroTests
+{
+    private static readonly DateTime Fecha = new(2026, 12, 19);
+
+    [Fact]
+    public void Misma_moneda_se_suma_resta_y_multiplica()
+    {
+        var a = new Dinero(100m, &quot;CLP&quot;);
+
+        // Assert.Equal con records: compara monto Y moneda.
+        Assert.Equal(new Dinero(150m, &quot;CLP&quot;), a + new Dinero(50m, &quot;CLP&quot;));
+        Assert.Equal(new Dinero(60m, &quot;CLP&quot;), a - new Dinero(40m, &quot;CLP&quot;));
+        Assert.Equal(new Dinero(105m, &quot;CLP&quot;), a * 1.05m);
+    }
+
+    [Fact] // Mezclar monedas es un error de programación: lanza, no se disimula
+    public void Sumar_monedas_distintas_lanza()
+    {
+        var ex = Assert.Throws&lt;InvalidOperationException&gt;(() =&gt; Dinero.EnBase(10m) + new Dinero(10m, &quot;CLP&quot;));
+        Assert.Contains(&quot;sin un tipo de cambio&quot;, ex.Message);
+    }
+
+    [Theory]
+    [InlineData(&quot;usd&quot;)]
+    [InlineData(&quot;US&quot;)]
+    [InlineData(&quot;DOLAR&quot;)]
+    [InlineData(&quot;&quot;)]
+    public void La_moneda_es_un_codigo_ISO_de_tres_letras(string moneda) =&gt;
+        Assert.Throws&lt;ArgumentException&gt;(() =&gt; new Dinero(1m, moneda));
+
+    [Fact]
+    public void Se_lee_con_su_moneda()
+    {
+        Assert.Equal(&quot;140,000.00 CLP&quot;, new Dinero(140000m, &quot;CLP&quot;).ToString());
+        Assert.Equal(&quot;$873.97&quot;, Ui.Dinero(Dinero.EnBase(873.97m))); // la base se sigue viendo como siempre
+        Assert.Equal(&quot;140,000.00 CLP&quot;, Ui.Dinero(new Dinero(140000m, &quot;CLP&quot;)));
+    }
+
+    [Fact] // Caso más simple: todo pedido de hoy está en la moneda base
+    public void El_pedido_de_siempre_esta_en_la_moneda_base()
+    {
+        var pedido = new Pedido(901, 1, 1, 1, Fecha);
+        pedido.AgregarLinea(new Producto(22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g A4&quot;, 4, 22.99m, 180), 2);
+
+        Assert.Equal(Dinero.EnBase(45.98m), pedido.TotalConMoneda);
+    }
+
+    [Fact] // La membrana: es una regla de NEGOCIO, así que responde Resultado
+    public void Un_pedido_en_CLP_rechaza_una_variante_en_USD()
+    {
+        var pedido = new Pedido(902, 2, 4, 4, Fecha, moneda: &quot;CLP&quot;);
+        var bloc = Variante.Unica(new Producto(22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g A4&quot;, 4, 22.99m, 180));
+
+        var r = pedido.AgregarLinea(bloc, 1);
+
+        Assert.False(r.Exito);
+        Assert.Contains(&quot;no se mezclan monedas&quot;, r.Error);
+        Assert.Empty(pedido.Lineas);
+    }
+
+    [Fact]
+    public void Un_pedido_en_CLP_acepta_una_variante_en_CLP()
+    {
+        var pedido = new Pedido(903, 2, 4, 4, Fecha, moneda: &quot;CLP&quot;);
+        var lamina = new Variante(2001, 37, &quot;ILUS-002-CL&quot;, &quot;Lámina Flora Andina&quot;, Variante.SinAtributos, 32000m, 10, &quot;CLP&quot;);
+
+        Assert.True(pedido.AgregarLinea(lamina, 2).Exito);
+        Assert.Equal(new Dinero(64000m, &quot;CLP&quot;), pedido.TotalConMoneda);
+    }
+
+    [Fact]
+    public void Una_moneda_invalida_no_llega_a_ser_pedido() =&gt;
+        Assert.Throws&lt;ArgumentException&gt;(() =&gt; new Pedido(904, 1, 1, 1, Fecha, moneda: &quot;pesos&quot;));
+
+    [Fact] // Lector tolerante: el evento viejo, sin moneda, está en la base
+    public void Un_evento_sin_moneda_esta_en_la_moneda_base() =&gt;
+        Assert.Equal(Dinero.EnBase(873.97m), new PedidoCreado(201, 6, 873.97m).TotalConMoneda);
+
+    [Fact] // &quot;Un punto por cada 100&quot; era en la moneda base: 140.000 CLP no son 1.400 puntos
+    public async Task Lealtad_no_regala_puntos_en_otra_moneda()
+    {
+        var lealtad = new ProgramaLealtad();
+        var salida = await Capturar(async () =&gt;
+        {
+            await lealtad.AlCrearseUnPedido(new PedidoCreado(901, 2, 140000m, null, &quot;CLP&quot;), default);
+            await lealtad.AlCrearseUnPedido(new PedidoCreado(902, 2, 250m, null, &quot;USD&quot;), default);
+        });
+
+        Assert.Contains(&quot;sin tipo de cambio no se otorgan puntos por 140,000.00 CLP&quot;, salida);
+        Assert.Contains(&quot;+2 puntos al cliente 2 (total 2)&quot;, salida);
+    }
+
+    [Fact] // Analítica nunca mezcla monedas en un total
+    public async Task Analitica_separa_los_totales_por_moneda()
+    {
+        var analitica = new AnaliticaVentas(new CatalogoEnMemoria(TimeSpan.Zero), new GeografiaEnMemoria(),
+                                            [new AgruparPorSubdivision(), new AgruparPorPais()]);
+        await Capturar(async () =&gt;
+        {
+            await analitica.AlCrearseUnPedido(new PedidoCreado(901, 6, 100m), default);
+            await analitica.AlCrearseUnPedido(new PedidoCreado(902, 6, 140000m, null, &quot;CLP&quot;), default);
+            await analitica.AlCrearseUnPedido(new PedidoCreado(903, 6, 50m, null, &quot;USD&quot;), default);
+        });
+
+        Assert.Equal([new Dinero(140000m, &quot;CLP&quot;), Dinero.EnBase(150m)], analitica.Resumen().Select(r =&gt; r.Total));
+    }
+
+    private static async Task&lt;string&gt; Capturar(Func&lt;Task&gt; accion)
+    {
+        var original = Console.Out;
+        var buffer = new StringWriter();
+        Console.SetOut(buffer);
+        try { await accion(); }
+        finally { Console.SetOut(original); }
+        return buffer.ToString();
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/24-escena-17-vendedor-uno</code>, convierte a Musa en el vendedor #1 de una futura plataforma:
+un pedido pasa a tener sub-pedidos por vendedor, y lo de hoy es el caso más simple (uno solo).</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/23-escena-16-dinero</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test --filter "DineroTests|ReceptoresTests"</code></td><td>Las pruebas de esta parte.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 16</code></td><td>Correr la escena 16.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 8 | grep recibimos</code></td><td>El aviso de siempre, sin cambios.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>

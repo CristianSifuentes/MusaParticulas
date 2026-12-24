@@ -27,6 +27,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 21 · El genoma anotado | `feature/20-architecture-md` (2 commits) | `feature/41-architecture-md` | [`docs/paso-a-paso-21-architecture.pdf`](docs/paso-a-paso-21-architecture.pdf) · 34 págs. |
 | 22 · El sistema inmune | `feature/21-nucleo-limpio-r1` (2 commits) | `feature/43-nucleo-limpio-r1` | [`docs/paso-a-paso-22-nucleo-limpio.pdf`](docs/paso-a-paso-22-nucleo-limpio.pdf) · 46 págs. |
 | 23 · La digestión | `feature/22-escena-15-ente-externo` (2 commits) | `feature/45-escena-15-ente-externo` | [`docs/paso-a-paso-23-escena-15.pdf`](docs/paso-a-paso-23-escena-15.pdf) · 57 págs. |
+| 24 · La unidad de la señal | `feature/23-escena-16-dinero` (2 commits) | `feature/47-escena-16-dinero` | [`docs/paso-a-paso-24-escena-16.pdf`](docs/paso-a-paso-24-escena-16.pdf) · 61 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -342,6 +343,18 @@ La primera prueba de arquitectura: `NucleoLimpioTests` lee el IL del dominio. Lo
 
 La primera integración con un tercero: REST Countries retiró su v3.1 mientras se preparaba la escena, y todo corre sin red con contratos grabados y un `HttpMessageHandler` simulado. El paso 11 muestra excepciones que se escapan del adaptador y el 12 las convierte en `Resultado`. Entra el paquete `Microsoft.Extensions.Http.Resilience`.
 
+## Parte 24 · La unidad de la señal (escena 16: dinero con moneda (cierra R7))
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | La señal de hoy | aviso, Lealtad y Analítica, caracterizados |
+| 4–8 | La señal con unidad | `Dinero`: validación, operaciones, sin mezclar y `Ui.Dinero` |
+| 9–12 | El pedido con unidad | variante y pedido con moneda; la membrana rechaza mezclar |
+| 13–17 | Los órganos leen la unidad | la hormona, el aviso, Lealtad y Analítica |
+| 18–20 | La escena 16 | auditoría, dos fallas, la hormona y la historia clínica |
+
+Cuatro agujeros mostrados y cerrados: sumar USD con CLP (pasos 5→6), un pedido que mezcla monedas (10→11), Lealtad que regala puntos (14→15) y Analítica que suma monedas (15→16). La única prueba de caracterización que cambia es la del paso 3, y cambia la forma de su total, no su valor.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -391,7 +404,9 @@ La primera integración con un tercero: REST Countries retiró su v3.1 mientras 
 - `feature/43-nucleo-limpio-r1`: los 20 pasos de la parte 22.
 - `feature/44-guia-nucleo-limpio`: la guía de la parte 22.
 - `feature/45-escena-15-ente-externo`: los 20 pasos de la parte 23.
-- `feature/46-guia-escena-15`: la guía de la parte 23 y este README.
+- `feature/46-guia-escena-15`: la guía de la parte 23.
+- `feature/47-escena-16-dinero`: los 20 pasos de la parte 24.
+- `feature/48-guia-escena-16`: la guía de la parte 24 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -419,6 +434,7 @@ git log --reverse --oneline --no-merges feature/38-guia-escena-13..feature/39-es
 git log --reverse --oneline --no-merges feature/40-guia-escena-14..feature/41-architecture-md  # parte 21
 git log --reverse --oneline --no-merges feature/42-guia-architecture..feature/43-nucleo-limpio-r1  # parte 22
 git log --reverse --oneline --no-merges feature/44-guia-nucleo-limpio..feature/45-escena-15-ente-externo  # parte 23
+git log --reverse --oneline --no-merges feature/46-guia-escena-15..feature/47-escena-16-dinero  # parte 24
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
