@@ -116,7 +116,11 @@ public sealed class BusEnMemoria : IBusDeEventos
                     continue;
                 }
                 try { await manejar(evento, CancellationToken.None); }
-                catch (Exception ex) { Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}"); }
+                catch (Exception ex)
+                {
+                    if (_bandeja is not null && hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar
+                    Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}");
+                }
                 // Un receptor que falla no tumba a los demás ni al que publicó.
             }
             Interlocked.Decrement(ref _pendientes); // esta hormona ya llegó a todos sus receptores
