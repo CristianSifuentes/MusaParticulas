@@ -1,6 +1,8 @@
 // tests/Musa.Demo.Tests/EjemplarTests.cs · una obra única nunca está en dos pedidos activos.
+using Musa.Demo.Aplicacion;
 using Musa.Demo.Datos;
 using Musa.Demo.Dominio;
+using Musa.Demo.Salida;
 
 namespace Musa.Demo.Tests;
 
@@ -10,11 +12,14 @@ namespace Musa.Demo.Tests;
 /// </summary>
 public class EjemplarTests
 {
+    private static readonly DateTimeOffset Inicio = new(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+
     // Ejemplos (no son datos de Musa): una acuarela original única y una foto en edición de 5.
     private static readonly Variante Acuarela = new(1006, 2, "PINT-002-ORIG", "Acuarela Puerto de Valparaíso",
         new Dictionary<string, string> { ["edición"] = "original" }, 389.99m, 1, PorEjemplar: true);
     private static readonly Variante Foto = new(1005, 15, "FOTO-001-ED5", "Fotografía Salar de Uyuni",
         new Dictionary<string, string> { ["edición"] = "numerada de 5, firmada" }, 599.99m, 5, PorEjemplar: true);
+    private static readonly Ejemplar Unica = Ejemplar.Unico(5001, 1006);
     private static readonly IReadOnlyList<Ejemplar> EdicionDe5 = Ejemplar.Edicion(5101, 1005, 5);
 
     private static Pedido NuevoPedido(int id, string moneda = Dinero.MonedaBase) =>
@@ -54,5 +59,35 @@ public class EjemplarTests
         Assert.Equal(2, pedido.Lineas.Count);
         Assert.All(pedido.Lineas, l => Assert.Equal(1, l.Cantidad));
         Assert.Equal([5101, 5102], pedido.Lineas.Select(l => l.EjemplarId!.Value));
+    }
+
+    [Theory] // La carrera: muchos compradores a la vez por la obra única. Gana exactamente uno.
+    [InlineData(2)]
+    [InlineData(50)]
+    [InlineData(200)]
+    public async Task Una_obra_unica_la_aparta_un_solo_comprador(int compradores)
+    {
+        var servicio = new ServicioEjemplares(new ReservasEnMemoria(), new RelojManual(Inicio));
+        var pedidos = Enumerable.Range(1, compradores).Select(i => NuevoPedido(i)).ToList();
+
+        // Task.Run: cada comprador en un hilo del pool, todos a la vez. Task.WhenAll espera a que terminen.
+        var resultados = await Task.WhenAll(pedidos.Select(p => Task.Run(() => servicio.Apartar(p, Acuarela, [Unica]))));
+
+        Assert.Equal(1, resultados.Count(r => r.Exito));
+        Assert.Equal(1, pedidos.Count(p => p.Lineas.Count == 1));
+    }
+
+    [Fact] // Una edición de 5 con 50 compradores: 5 ganadores, cada uno con un ejemplar distinto
+    public async Task Una_edicion_de_5_tiene_exactamente_5_ganadores_distintos()
+    {
+        var servicio = new ServicioEjemplares(new ReservasEnMemoria(), new RelojManual(Inicio));
+        var pedidos = Enumerable.Range(1, 50).Select(i => NuevoPedido(i)).ToList();
+
+        var resultados = await Task.WhenAll(pedidos.Select(p => Task.Run(() => servicio.Apartar(p, Foto, EdicionDe5))));
+
+        var ganadores = resultados.Where(r => r.Exito).Select(r => r.Valor!.EjemplarId).ToList();
+        Assert.Equal(5, ganadores.Count);
+        Assert.Equal(5, ganadores.Distinct().Count());
+        Assert.All(resultados.Where(r => !r.Exito), r => Assert.Contains("agotada", r.Error));
     }
 }
