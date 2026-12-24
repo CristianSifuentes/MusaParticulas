@@ -137,6 +137,10 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c
 | R12 | Un proveedor cambia su esquema sin avisar | Media | **Ocurrió** el 2026-12-19: REST Countries retiró la v3.1 | **Mitigado** (escena 15): lector tolerante + contrato grabado + `Resultado.Falla` con el código del proveedor |
 | R13 | Límite de uso del proveedor (`429`) o caída prolongada | Media | Media | **Mitigar**: caché con vencimiento, circuit breaker y degradación decidida por el negocio según la criticidad |
 | R14 | Datos personales enviados a un tercero (o a una API de práctica) | Alta | Baja | **Resolver antes**: solo los datos mínimos; las APIs de práctica nunca reciben datos de clientes |
+| R18 | **Receptores no idempotentes:** con entrega "al menos una vez", Inventario descontaría dos veces, Lealtad daría puntos dos veces, Analítica contaría dos veces y Notificaciones avisaría dos veces | Alta fuera del proceso | Nula hoy (en proceso, una vez) | **Resolver** (DC22) antes del primer broker |
+| R19 | Si un receptor falla, `BusEnMemoria` lo registra en consola y sigue: el evento se pierde para ese receptor | Media | Baja hoy | Reintentos con espera creciente y cola de mensajes muertos |
+| R20 | Los eventos no tienen identidad ni hora: no se pueden deduplicar, ordenar ni trazar | Media | — | DC21 |
+| R21 | El canal es ilimitado (`CreateUnbounded`): sin contrapresión si un receptor se atrasa | Baja hoy | — | Canal acotado o broker |
 | R10 | `Notificaciones` avisa por **todos** los canales en **cada** evento | Alta con volumen social (spam) | Baja hoy | Preferencias, avisos en la app y resumen antes del primer "seguir" |
 | R11 | Un detector de IA marca como generada la obra de un artista humano (autoinmunidad) | Alta: rompe la confianza de la comunidad | — | Procedencia como declaración + evidencia + revisión humana; nunca un booleano automático |
 
