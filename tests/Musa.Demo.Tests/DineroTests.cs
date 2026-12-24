@@ -1,5 +1,7 @@
 // tests/Musa.Demo.Tests/DineroTests.cs · nunca se suman monedas distintas.
+using Musa.Demo.Datos;
 using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
 
 namespace Musa.Demo.Tests;
 
@@ -78,4 +80,47 @@ public class DineroTests
     [Fact]
     public void Una_moneda_invalida_no_llega_a_ser_pedido() =>
         Assert.Throws<ArgumentException>(() => new Pedido(904, 1, 1, 1, Fecha, moneda: "pesos"));
+
+    [Fact] // Lector tolerante: el evento viejo, sin moneda, está en la base
+    public void Un_evento_sin_moneda_esta_en_la_moneda_base() =>
+        Assert.Equal(Dinero.EnBase(873.97m), new PedidoCreado(201, 6, 873.97m).TotalConMoneda);
+
+    [Fact] // "Un punto por cada 100" era en la moneda base: 140.000 CLP no son 1.400 puntos
+    public async Task Lealtad_no_regala_puntos_en_otra_moneda()
+    {
+        var lealtad = new ProgramaLealtad();
+        var salida = await Capturar(async () =>
+        {
+            await lealtad.AlCrearseUnPedido(new PedidoCreado(901, 2, 140000m, null, "CLP"), default);
+            await lealtad.AlCrearseUnPedido(new PedidoCreado(902, 2, 250m, null, "USD"), default);
+        });
+
+        Assert.Contains("sin tipo de cambio no se otorgan puntos por 140,000.00 CLP", salida);
+        Assert.Contains("+2 puntos al cliente 2 (total 2)", salida);
+    }
+
+    [Fact] // Analítica nunca mezcla monedas en un total
+    public async Task Analitica_separa_los_totales_por_moneda()
+    {
+        var analitica = new AnaliticaVentas(new CatalogoEnMemoria(TimeSpan.Zero), new GeografiaEnMemoria(),
+                                            [new AgruparPorSubdivision(), new AgruparPorPais()]);
+        await Capturar(async () =>
+        {
+            await analitica.AlCrearseUnPedido(new PedidoCreado(901, 6, 100m), default);
+            await analitica.AlCrearseUnPedido(new PedidoCreado(902, 6, 140000m, null, "CLP"), default);
+            await analitica.AlCrearseUnPedido(new PedidoCreado(903, 6, 50m, null, "USD"), default);
+        });
+
+        Assert.Equal([new Dinero(140000m, "CLP"), Dinero.EnBase(150m)], analitica.Resumen().Select(r => r.Total));
+    }
+
+    private static async Task<string> Capturar(Func<Task> accion)
+    {
+        var original = Console.Out;
+        var buffer = new StringWriter();
+        Console.SetOut(buffer);
+        try { await accion(); }
+        finally { Console.SetOut(original); }
+        return buffer.ToString();
+    }
 }
