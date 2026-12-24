@@ -4,8 +4,9 @@ using Musa.Demo.Mensajeria;  // BusEnMemoria, BandejaDeEntrada, Inventario, Anal
 
 namespace Musa.Demo.Escenas;
 
+// La bandeja la da el contenedor: es la MISMA que usa el bus del demo (paso 9).
 public sealed class E20_Idempotencia(ILectorCatalogo catalogo, ILectorVariantes variantes, ILectorGeografia geografia,
-                                     IEnumerable<Dominio.IAgrupadorGeografico> agrupadores) : IEscena
+                                     IEnumerable<Dominio.IAgrupadorGeografico> agrupadores, BandejaDeEntrada bandeja) : IEscena
 {
     public int Numero => 20;
     public string Titulo => "Receptores idempotentes: el mismo hecho dos veces, un solo efecto (R18)";
@@ -45,6 +46,12 @@ public sealed class E20_Idempotencia(ILectorCatalogo catalogo, ILectorVariantes 
         for (var i = 0; i < 3; i++) await bus.PublicarAsync(evento, ct);
         await bus.EsperarInactivoAsync(ct);
         Ui.Ok($"3 entregas del mismo evento → {intentos} intentos: falló, la bandeja lo olvidó, reintentó y luego ignoró el duplicado");
+
+        Ui.Paso("El organismo ya está protegido");
+        var total = bandeja.Procesados("Notificaciones") + bandeja.Procesados("Analítica") + bandeja.Procesados("Inventario");
+        Ui.Info(total == 0
+            ? "El bus del demo ya usa la bandeja compartida (corre --todas para verla con los pedidos de las escenas anteriores)"
+            : $"El bus del demo usa la bandeja compartida: {bandeja.Procesados("Notificaciones")} avisos, {bandeja.Procesados("Analítica")} hechos de Analítica y {bandeja.Procesados("Inventario")} de Inventario, cada uno procesado una sola vez");
     }
 
     // Un bus propio, con o sin bandeja, y receptores propios: la escena no toca el estado del demo.
