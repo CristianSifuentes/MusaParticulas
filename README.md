@@ -26,6 +26,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 20 · Las isoformas | `feature/19-escena-14-variante` (2 commits) | `feature/39-escena-14-variante` | [`docs/paso-a-paso-20-escena-14.pdf`](docs/paso-a-paso-20-escena-14.pdf) · 65 págs. |
 | 21 · El genoma anotado | `feature/20-architecture-md` (2 commits) | `feature/41-architecture-md` | [`docs/paso-a-paso-21-architecture.pdf`](docs/paso-a-paso-21-architecture.pdf) · 34 págs. |
 | 22 · El sistema inmune | `feature/21-nucleo-limpio-r1` (2 commits) | `feature/43-nucleo-limpio-r1` | [`docs/paso-a-paso-22-nucleo-limpio.pdf`](docs/paso-a-paso-22-nucleo-limpio.pdf) · 46 págs. |
+| 23 · La digestión | `feature/22-escena-15-ente-externo` (2 commits) | `feature/45-escena-15-ente-externo` | [`docs/paso-a-paso-23-escena-15.pdf`](docs/paso-a-paso-23-escena-15.pdf) · 57 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -327,6 +328,20 @@ Una parte sin código, como la 17: cada paso escribe una sección del `ARCHITECT
 
 La primera prueba de arquitectura: `NucleoLimpioTests` lee el IL del dominio. Los pasos 3 y 7 muestran pruebas verdes que mienten; el 8 se pone rojo a propósito (encuentra R1) y los pasos 14 y 15 hacen sonar la alarma de la deuda. Cada paso corre `dotnet test`.
 
+## Parte 23 · La digestión (escena 15: llega un ente externo (y R12 ocurre de verdad))
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | Preparar la llegada | HTTP prohibido en el dominio; DC15–DC17, R12–R14 y la receta |
+| 4–5 | El puerto y lo de casa | `IFuentePaises`, `DatosPais` y `PaisesImportados` |
+| 6–8 | Las muestras | contratos grabados incrustados y el proveedor simulado |
+| 9–12 | La enzima | el adaptador anticorrupción: traducción, rechazo y toxinas |
+| 13–14 | Resiliencia y plan B | `AddHttpClient` + resiliencia; el decorador con respaldo |
+| 15–16 | Las pruebas | 13 pruebas sin red: 40 en verde |
+| 17–20 | La escena 15 | lo que pasó, las fallas, el respaldo y la documentación |
+
+La primera integración con un tercero: REST Countries retiró su v3.1 mientras se preparaba la escena, y todo corre sin red con contratos grabados y un `HttpMessageHandler` simulado. El paso 11 muestra excepciones que se escapan del adaptador y el 12 las convierte en `Resultado`. Entra el paquete `Microsoft.Extensions.Http.Resilience`.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -374,7 +389,9 @@ La primera prueba de arquitectura: `NucleoLimpioTests` lee el IL del dominio. Lo
 - `feature/41-architecture-md`: los 20 pasos de la parte 21.
 - `feature/42-guia-architecture`: la guía de la parte 21.
 - `feature/43-nucleo-limpio-r1`: los 20 pasos de la parte 22.
-- `feature/44-guia-nucleo-limpio`: la guía de la parte 22 y este README.
+- `feature/44-guia-nucleo-limpio`: la guía de la parte 22.
+- `feature/45-escena-15-ente-externo`: los 20 pasos de la parte 23.
+- `feature/46-guia-escena-15`: la guía de la parte 23 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -401,6 +418,7 @@ git log --reverse --oneline --no-merges feature/36-guia-escena-12..feature/37-es
 git log --reverse --oneline --no-merges feature/38-guia-escena-13..feature/39-escena-14-variante  # parte 20
 git log --reverse --oneline --no-merges feature/40-guia-escena-14..feature/41-architecture-md  # parte 21
 git log --reverse --oneline --no-merges feature/42-guia-architecture..feature/43-nucleo-limpio-r1  # parte 22
+git log --reverse --oneline --no-merges feature/44-guia-nucleo-limpio..feature/45-escena-15-ente-externo  # parte 23
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

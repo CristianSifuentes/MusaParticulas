@@ -1,0 +1,966 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la digestión</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 23 · guía para teclear a mano</p>
+<h1>La<br>digestión</h1><p class="sub">escena 15: llega un ente externo (y R12 ocurre de verdad)</p>
+<p class="lead">La rama <code>feature/22-escena-15-ente-externo</code> de <code>MusaEvolutivo</code> (2 commits, 15 archivos, 479 líneas) en <b>20 commits</b>: un proveedor que no controlamos entra por un puerto en nuestro idioma y un adaptador que traduce. Mientras se preparaba, el proveedor retiró su API: esa respuesta real quedó grabada, y la escena y las pruebas corren sin red. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–3</td><td>Preparar la llegada</td><td>HTTP prohibido en el dominio; DC15–DC17, R12–R14 y la receta</td></tr><tr><td>4–5</td><td>El puerto y lo de casa</td><td><code>IFuentePaises</code>, <code>DatosPais</code> y <code>PaisesImportados</code></td></tr><tr><td>6–8</td><td>Las muestras</td><td>contratos grabados incrustados y el proveedor simulado</td></tr><tr><td>9–12</td><td>La enzima</td><td>el adaptador anticorrupción: traducción, rechazo y toxinas</td></tr><tr><td>13–14</td><td>Resiliencia y plan B</td><td><code>AddHttpClient</code> + resiliencia; el decorador con respaldo</td></tr><tr><td>15–16</td><td>Las pruebas</td><td>13 pruebas sin red: 40 en verde</td></tr><tr><td>17–20</td><td>La escena 15</td><td>lo que pasó, las fallas, el respaldo y la documentación</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 15</b></td><td><b>el ente externo</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 22</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/45-escena-15-ente-externo</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 4 a 14 se prueban en el laboratorio (plantilla A; el paso 4 usa la F, con una fuente de mentira). Ningún paso toca la red:
+el adaptador real corre sobre un <code>HttpMessageHandler</code> simulado. El paso 11 muestra excepciones que se escapan a propósito; el 12 las cierra.
+Desde el paso 15, <code>dotnet test</code>; desde el 17, <code>dotnet run -- --escena 15</code>.</p>
+<p><b>Paquete nuevo</b> en el paso 12: <code>Microsoft.Extensions.Http.Resilience</code> 10.0.0 (necesita red la primera vez para el <code>restore</code>).
+<b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using System.Net;
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se prueba qué deja pasar la membrana antes de abrirla al exterior.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Cada pieza del borde, sin tocar la red.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+
+    private static void Mostrar(string caso, Resultado&lt;DatosPais&gt; r)
+    {
+        if (r.Exito) { var d = r.Valor!; Ui.Ok($&quot;{caso,-26} {d.CodigoPais} · {d.Nombre} · {d.Continente} · {string.Join(&quot;, &quot;, d.Monedas)} · {d.Origen}&quot;); }
+        else Ui.Mal($&quot;{caso,-26} {r.Error}&quot;);
+    }
+}
+</span></pre><h3>Plantilla F</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using System.Net;
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se prueba qué deja pasar la membrana antes de abrirla al exterior.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Cada pieza del borde, sin tocar la red.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+
+    private sealed class FuenteFija : IFuentePaises
+    {
+        public string Nombre =&gt; &quot;fuente fija de prueba&quot;;
+        public Task&lt;Resultado&lt;DatosPais&gt;&gt; ObtenerAsync(string codigoPais, CancellationToken ct = default) =&gt;
+            Task.FromResult(Resultado&lt;DatosPais&gt;.Ok(new DatosPais(codigoPais, &quot;Chile&quot;, &quot;América del Sur&quot;, [&quot;CLP&quot;], Nombre)));
+    }
+
+    private static void Mostrar(string caso, Resultado&lt;DatosPais&gt; r)
+    {
+        if (r.Exito) { var d = r.Valor!; Ui.Ok($&quot;{caso,-26} {d.CodigoPais} · {d.Nombre} · {d.Continente} · {string.Join(&quot;, &quot;, d.Monedas)} · {d.Origen}&quot;); }
+        else Ui.Mal($&quot;{caso,-26} {r.Error}&quot;);
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La membrana se cierra a lo de afuera</div><h2>el dominio tampoco puede usar System.Net.Http</h2></div></div>
+<p class="analogia">Antes de comer algo nuevo, la célula decide qué nunca entra al núcleo. El dominio no puede usar HTTP.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/NucleoLimpioTests.cs</b>
+
+<b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md              | 2 +-
+ tests/Musa.Demo.Tests/NucleoLimpioTests.cs | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -121,7 +121,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="ctx"> | Las 14 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="del">-| Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL ni DI | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="add">+| Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |</span><span class="ctx"> | Nunca se suman monedas distintas | pruebas de `Dinero` | 0 | ✗ llega con R7 |</span><span class="ctx"> | Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |</span><span class="dfile">tests/Musa.Demo.Tests/NucleoLimpioTests.cs</span><span class="hunk">@@ -16,6 +16,7 @@ public class NucleoLimpioTests</span><span class="ctx">     [</span><span class="ctx">         &quot;Musa.Demo.Datos&quot;, &quot;Musa.Demo.Mensajeria&quot;, &quot;Musa.Demo.Escenas&quot;, &quot;Musa.Demo.Aplicacion&quot;, &quot;Musa.Demo.Salida&quot;,</span><span class="ctx">         &quot;Microsoft.Data.SqlClient&quot;, &quot;Microsoft.Extensions.DependencyInjection&quot;,</span><span class="add">+        &quot;System.Net.Http&quot;, // DC15: el dominio nunca llama a un ente externo; eso es trabajo de un adaptador en Salida/</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="ctx">     // Ui vive en el espacio raíz «Musa.Demo» (no se puede prohibir entero: Dominio también empieza así). Se prohíbe por tipo.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    27, Omitido:     0, Total:    27, Duración: 126 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Se prepara la llegada del ente externo <b>antes</b> de escribirlo: si mañana alguien llama a una API desde <code>Dominio/</code>, la prueba se pone roja.</li><li>En MusaEvolutivo se comprobó con una clase trampa que la prueba la detecta (y se borró). Aquí es el primer experimento del final.</li><li>El ARCHITECTURE.md cambia en el mismo commit: la función de aptitud ahora nombra <code>System.Net.Http</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M tests/Musa.Demo.Tests/NucleoLimpioTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el dominio tampoco puede usar System.Net.Http&quot;</b></pre><p class='commit'>Commit de referencia: eab1c44. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El vocabulario de la digestión</div><h2>puerto y adaptador anticorrupción en el glosario; DC15 a DC17</h2></div></div>
+<p class="analogia">Dos palabras nuevas y tres decisiones antes de escribir una línea: puerto, adaptador anticorrupción, DC15 a DC17.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -60,6 +60,8 @@ flowchart LR</span><span class="ctx"> | **Variante única** | La que hereda el id de su producto: el caso de siempre | una variante &quot;por defecto&quot; con id nuevo |</span><span class="ctx"> | **Ejemplar** *(después)* | Una unidad física concreta (foto 7/25) | variante |</span><span class="ctx"> | **Subdivisión** | Región en Chile, provincia en Ecuador (ISO 3166-2). El cliente dijo &quot;estado&quot; | estado |</span><span class="add">+| **Puerto** | Interfaz en `Dominio/` escrita en **nuestro** idioma, según lo que necesitamos (`IPasarelaEmail`, `IFuentePaises`) | el SDK o la API del proveedor |</span><span class="add">+| **Adaptador anticorrupción** | Clase en `Salida/` que habla con el ente externo y **traduce** su modelo al nuestro; su DTO nunca sale de ahí | un DTO del proveedor usado en el dominio |</span><span class="ctx"> | **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |</span><span class="ctx"> | **Cuenta** *(propuesto)* | Una persona u organización; comprador, creador, vendedor y seguidor son **roles** | `Cliente`, que hoy es solo comprador |</span><span class="ctx"> | **Obra** *(propuesto)* | Lo que un creador hizo, se venda o no | `Producto` (la obra puesta en venta) |</span><span class="hunk">@@ -91,6 +93,9 @@ flowchart LR</span><span class="ctx"> | DC8 | Las hormonas evolucionan con campos opcionales al final | Renombrar campos; versionar todo el evento por cada cambio | un cambio no se puede expresar agregando |</span><span class="ctx"> | DC9 | Pruebas de caracterización **antes** de cada cambio estructural | Probar solo lo nuevo | — |</span><span class="ctx"> | DC14 | Puertos por canal en el dominio, adaptadores en `Salida/` (cierra R1) | Una sola `ISalida` con `switch` por canal; dejar `Ui.Info` dentro del dominio | un canal necesita datos que el puerto no trae (dirección, teléfono) |</span><span class="add">+| DC15 | Todo ente externo entra por un **puerto en nuestro idioma** y un **adaptador anticorrupción** en `Salida/` | Usar el SDK o los DTO del proveedor en el dominio (dependencia de un proveedor) | — |</span><span class="add">+| DC16 | La **resiliencia vive en el borde**: `IHttpClientFactory` + manejador estándar (tiempo de espera, reintentos con espera creciente, circuit breaker). Reintentos solo en lecturas; las escrituras llevan **clave de idempotencia** | `try/catch` con reintentos escritos a mano en cada caso de uso; `new HttpClient()` por llamada | un proveedor exige otra política |</span><span class="add">+| DC17 | Un dato externo usado en una venta (tipo de cambio, tarifa) se guarda como **foto**; los datos de referencia que casi no cambian (países) se **importan**, no se consultan en cada operación | Reconsultar al proveedor para reconstruir la historia | — |</span><span class="ctx"> | DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |</span><span class="ctx"> | DC11 *(propuesta)* | La red social es otro conjunto de contextos, unido al comercio por **un solo puente**: `Obra` ↔ `Producto` | Modelarla dentro del dominio de comercio (contadores de &quot;me gusta&quot; en `Productos`, `Cliente` con 60 columnas) | el puente necesita más de una relación |</span><span class="ctx"> | DC12 *(propuesta)* | **Cuenta con roles**; cada `Cliente` actual es una cuenta con rol comprador y Musa, una cuenta organización | Tablas separadas `Artistas`, `Seguidores`, `Vendedores` para la misma persona | el glosario G1 se cierra distinto |</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li><b>DC15</b>: todo ente externo entra por un puerto en nuestro idioma y un adaptador que traduce (anticorrupción, de DDD).</li><li><b>DC16</b>: la resiliencia vive en el borde (<code>IHttpClientFactory</code>), no en un <code>try/catch</code> con reintentos en cada caso de uso.</li><li><b>DC17</b>: <b>tamaño justo</b> del Plan FDE: los datos que casi no cambian se importan; no se consulta a un tercero en cada venta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: puerto y adaptador anticorrupción en el glosario; DC15 a DC17&quot;</b></pre><p class='commit'>Commit de referencia: 9379c8a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Los riesgos de comer afuera</div><h2>riesgos R12 a R14, funciones de aptitud pendientes y la receta</h2></div></div>
+<p class="analogia">Lo que puede salir mal con un proveedor, sus defensas pendientes y la receta para integrar una API.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -116,6 +116,9 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R7 | Montos como `decimal` sin moneda | Alta al vender en € o MXN | Baja hoy | Tipo `Dinero(Monto, Moneda)` antes del primer vendedor extranjero |</span><span class="ctx"> | R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |</span><span class="ctx"> | R9 | Datos contradictorios: el óleo &quot;original&quot; tiene stock 399 | — | — | **Pregunta abierta** para el cliente, no un `if` |</span><span class="add">+| R12 | Un proveedor cambia su esquema sin avisar | Media | Media | **Mitigar**: lector tolerante en el adaptador + prueba de contrato con una respuesta grabada |</span><span class="add">+| R13 | Límite de uso del proveedor (`429`) o caída prolongada | Media | Media | **Mitigar**: caché con vencimiento, circuit breaker y degradación decidida por el negocio según la criticidad |</span><span class="add">+| R14 | Datos personales enviados a un tercero (o a una API de práctica) | Alta | Baja | **Resolver antes**: solo los datos mínimos; las APIs de práctica nunca reciben datos de clientes |</span><span class="ctx"> | R10 | `Notificaciones` avisa por **todos** los canales en **cada** evento | Alta con volumen social (spam) | Baja hoy | Preferencias, avisos en la app y resumen antes del primer &quot;seguir&quot; |</span><span class="ctx"> | R11 | Un detector de IA marca como generada la obra de un artista humano (autoinmunidad) | Alta: rompe la confianza de la comunidad | — | Procedencia como declaración + evidencia + revisión humana; nunca un booleano automático |</span><span class="ctx"> </span><span class="hunk">@@ -127,6 +130,9 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="ctx"> | Las 14 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="add">+| El contrato de cada proveedor no cambió | prueba con una respuesta **grabada** pasada por el adaptador | 100 % | ✗ llega con el primer ente externo |</span><span class="add">+| La caída de un proveedor no tumba la venta | adaptador falso que siempre falla; `ServicioPedidos` sigue creando pedidos | 0 pedidos perdidos | ✗ llega con el primer ente externo |</span><span class="add">+| Nunca un doble cobro | la clave de idempotencia se genera una vez por pedido y se reutiliza en cada intento | 0 | ✗ llega con la pasarela de pagos |</span><span class="ctx"> | Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |</span><span class="ctx"> | Nunca se suman monedas distintas | pruebas de `Dinero` | 0 | ✗ llega con R7 |</span><span class="ctx"> | Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |</span><span class="hunk">@@ -141,6 +147,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Un cargo de envío nuevo (prueba en casa, seguro) | clase `ICargoEnvio` + 1 línea | no |</span><span class="ctx"> | Un canal de aviso nuevo (SMS) | subclase de `Notificador` + su puerto en `Dominio/` + su adaptador en `Salida/` + 1 línea | no |</span><span class="ctx"> | Enviar avisos de verdad (SMTP) | adaptador nuevo en `Salida/` + 1 línea | no: el dominio no se entera |</span><span class="add">+| Integrar una API externa | clasificarla por criticidad → puerto en `Dominio/` → adaptador anticorrupción en `Salida/` → `AddHttpClient(...).AddStandardResilienceHandler()` en `Program.cs` → prueba de contrato | no |</span><span class="ctx"> | Reaccionar a una venta (puntos, reporte, recomendación) | receptor nuevo + `bus.Suscribir` | no |</span><span class="ctx"> | Un país con subdivisiones | filas en `GeografiaEnMemoria` | no |</span><span class="ctx"> | Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li><b>R12</b> (el proveedor cambia su esquema sin avisar) se escribió como riesgo… y en el paso siguiente del original <b>ocurrió de verdad</b>.</li><li><b>R14</b>: las APIs de práctica nunca reciben datos de clientes. Por eso esta escena pregunta por países, no por personas.</li><li>La receta en «Dónde iría un cambio»: criticidad → puerto → adaptador → <code>AddHttpClient(…).AddStandardResilienceHandler()</code> → prueba de contrato.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: riesgos R12 a R14, funciones de aptitud pendientes y la receta&quot;</b></pre><p class='commit'>Commit de referencia: 37d2454. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">El receptor en nuestro idioma</div><h2>el puerto IFuentePaises y DatosPais, en nuestro idioma</h2></div></div>
+<p class="analogia">La célula declara qué molécula necesita, con su propio nombre: DatosPais e IFuentePaises.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/FuentePaises.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/FuentePaises.cs | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/FuentePaises.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,19 @@</span><span class="add">+// Dominio/FuentePaises.cs · el PUERTO: lo que Musa necesita saber de un país, en su propio idioma.</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+// Escena 15 · entes externos (DC15). El dominio declara QUÉ necesita saber de un país, en NUESTRO idioma:</span><span class="add">+// &quot;Continente&quot; con los valores de la tabla Paises (&quot;América del Sur&quot;), no la &quot;subregion&quot; de un proveedor.</span><span class="add">+// Las monedas preparan R7 (Dinero con moneda).</span><span class="add">+</span><span class="add">+// Origen: de dónde salió el dato. Un dato externo sin procedencia no se puede auditar.</span><span class="add">+public sealed record DatosPais(string CodigoPais, string Nombre, string Continente, IReadOnlyList&lt;string&gt; Monedas, string Origen);</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Puerto. Lo implementan los datos importados (Datos/) y cualquier ente externo (Salida/).</span><span class="add">+/// Nunca lanza por culpa del proveedor: una caída, un cambio de contrato o un dato sin traducción son un Resultado.Falla.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface IFuentePaises</span><span class="add">+{</span><span class="add">+    string Nombre { get; }</span><span class="add">+    Task&lt;Resultado&lt;DatosPais&gt;&gt; ObtenerAsync(string codigoPais, CancellationToken ct = default);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla F</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>// Un puerto se puede implementar en cualquier lado; aquí, una fuente de mentira escrita en el momento.
+IFuentePaises fija = new FuenteFija();
+Mostrar(fija.Nombre, await fija.ObtenerAsync(&quot;CL&quot;, ct));</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ fuente fija de prueba      CL · Chile · América del Sur · CLP · fuente fija de prueba</pre></div><h3>Por qué así</h3><ul><li><code>Continente</code> usa los valores de la tabla Paises («América del Sur»), no la <code>subregion</code> del proveedor.</li><li>El puerto promete <b>nunca lanzar</b> por culpa del proveedor: todo es <code>Resultado</code>.</li><li>El laboratorio implementa el puerto con una clase de mentira: cualquiera puede ser una <code>IFuentePaises</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/FuentePaises.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el puerto IFuentePaises y DatosPais, en nuestro idioma&quot;</b></pre><p class='commit'>Commit de referencia: 025eb10. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Lo que ya tenemos en casa</div><h2>PaisesImportados, la fuente oficial (DC17), registrada en Program</h2></div></div>
+<p class="analogia">Antes de salir a buscar, se usa lo que hay: los países importados, con sus monedas. Cero llamadas externas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Datos/PaisesImportados.cs</b>
+
+<b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/PaisesImportados.cs | 32 ++++++++++++++++++++++++++++++++
+ src/Musa.Demo/Program.cs                |  3 +++
+ 2 files changed, 35 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/PaisesImportados.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,32 @@</span><span class="add">+// Datos/PaisesImportados.cs · el escalón 0: los países se importan, no se consultan en cada operación.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Datos;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// DC17 · tamaño justo: los países casi no cambian, así que se IMPORTAN y no se consultan a un tercero en cada operación.</span><span class="add">+/// Fuente: la tabla Paises de Musa + las monedas oficiales (ISO 4217), cargadas como datos. Cero llamadas externas.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class PaisesImportados(ILectorCatalogo catalogo) : IFuentePaises</span><span class="add">+{</span><span class="add">+    public string Nombre =&gt; &quot;datos importados de Musa&quot;;</span><span class="add">+</span><span class="add">+    // Un país puede tener más de una moneda oficial (Panamá: balboa y dólar).</span><span class="add">+    private static readonly Dictionary&lt;string, string[]&gt; Monedas = new()</span><span class="add">+    {</span><span class="add">+        [&quot;AR&quot;] = [&quot;ARS&quot;], [&quot;CL&quot;] = [&quot;CLP&quot;], [&quot;PE&quot;] = [&quot;PEN&quot;], [&quot;CO&quot;] = [&quot;COP&quot;], [&quot;MX&quot;] = [&quot;MXN&quot;], [&quot;BR&quot;] = [&quot;BRL&quot;],</span><span class="add">+        [&quot;UY&quot;] = [&quot;UYU&quot;], [&quot;PY&quot;] = [&quot;PYG&quot;], [&quot;BO&quot;] = [&quot;BOB&quot;], [&quot;EC&quot;] = [&quot;USD&quot;], [&quot;PA&quot;] = [&quot;PAB&quot;, &quot;USD&quot;],</span><span class="add">+        // VE queda sin cargar a propósito: el código vigente (VES o VED) está por confirmar. Mejor vacío que inventado.</span><span class="add">+    };</span><span class="add">+</span><span class="add">+    public async Task&lt;Resultado&lt;DatosPais&gt;&gt; ObtenerAsync(string codigoPais, CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        var pais = (await catalogo.PaisesAsync(ct))</span><span class="add">+            .FirstOrDefault(p =&gt; p.CodigoPais.Equals(codigoPais, StringComparison.OrdinalIgnoreCase));</span><span class="add">+        if (pais is null) return Resultado&lt;DatosPais&gt;.Falla($&quot;El país «{codigoPais}» no está en Musa.&quot;);</span><span class="add">+</span><span class="add">+        // GetValueOrDefault(…, []): si no hay monedas cargadas, una lista vacía (nunca null).</span><span class="add">+        return Resultado&lt;DatosPais&gt;.Ok(new DatosPais(pais.CodigoPais, pais.NombrePais, pais.Continente,</span><span class="add">+            Monedas.GetValueOrDefault(pais.CodigoPais, []), Nombre));</span><span class="add">+    }</span><span class="add">+}</span><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -69,6 +69,9 @@ servicios.AddSingleton&lt;ILectorOrganigrama, OrganigramaEnMemoria&gt;();</span><span class="ctx"> // Escena 14 · variantes (futura tabla Variantes, en memoria). Una línea: lo demás las recibe por constructor.</span><span class="ctx"> servicios.AddSingleton&lt;ILectorVariantes, VariantesEnMemoria&gt;();</span><span class="ctx"> </span><span class="add">+// Escena 15 · entes externos. DC17: la fuente oficial de países son los datos importados (cero llamadas externas).</span><span class="add">+servicios.AddSingleton&lt;IFuentePaises, PaisesImportados&gt;();</span><span class="add">+</span><span class="ctx"> // Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EmbalajeFragil&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IFuentePaises fuente = new PaisesImportados(new CatalogoEnMemoria(TimeSpan.Zero));
+foreach (var codigo in new[] { &quot;AR&quot;, &quot;CL&quot;, &quot;EC&quot;, &quot;PA&quot;, &quot;ZZ&quot; })
+    Mostrar(codigo, await fuente.ObtenerAsync(codigo, ct));</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ AR                         AR · Argentina · América del Sur · ARS · datos importados de Musa
+   ✓ CL                         CL · Chile · América del Sur · CLP · datos importados de Musa
+   ✓ EC                         EC · Ecuador · América del Sur · USD · datos importados de Musa
+   ✗ PA                         El país «PA» no está en Musa.
+   ✗ ZZ                         El país «ZZ» no está en Musa.</pre></div><h3>Por qué así</h3><ul><li>El <b>escalón 0</b> del Plan FDE: lo que no necesita un proveedor, no lo usa.</li><li>Venezuela queda <b>sin monedas a propósito</b>: el código vigente está por confirmar. Mejor vacío que inventado.</li><li>Se registra ya como <code>IFuentePaises</code>: es la fuente oficial del demo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+?? src/Musa.Demo/Datos/PaisesImportados.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: PaisesImportados, la fuente oficial (DC17), registrada en Program&quot;</b></pre><p class='commit'>Commit de referencia: 928c93d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">La muestra grabada</div><h2>el contrato grabado de la deprecación, incrustado en el ensamblado</h2></div></div>
+<p class="analogia">Se guarda la respuesta real del proveedor, tal cual llegó: la deprecación del 2026-12-19, byte a byte.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Salida/Contratos/restcountries-v3.1-deprecada.json</b>
+
+<b>$ # edita src/Musa.Demo/Musa.Demo.csproj</b>
+
+<b>$ # crea src/Musa.Demo/Salida/ProveedorSimulado.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Musa.Demo.csproj                         |  6 ++++++
+ .../Salida/Contratos/restcountries-v3.1-deprecada.json | 10 ++++++++++
+ src/Musa.Demo/Salida/ProveedorSimulado.cs              | 18 ++++++++++++++++++
+ 3 files changed, 34 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Musa.Demo.csproj</span><span class="hunk">@@ -19,4 +19,10 @@</span><span class="ctx">     &lt;PackageReference Include=&quot;System.Reactive&quot; Version=&quot;6.0.1&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;!-- Respuestas grabadas de entes externos (escena 15): la escena y las pruebas corren sin red. --&gt;</span><span class="add">+    &lt;!-- LogicalName: el nombre con el que se leen desde el código (Contratos.&lt;archivo&gt;.json). --&gt;</span><span class="add">+    &lt;EmbeddedResource Include=&quot;Salida/Contratos/*.json&quot; LogicalName=&quot;Contratos.%(Filename)%(Extension)&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="ctx"> &lt;/Project&gt;</span><span class="dfile">src/Musa.Demo/Salida/Contratos/restcountries-v3.1-deprecada.json</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,10 @@</span><span class="add">+{</span><span class="add">+    &quot;success&quot;: false,</span><span class="add">+    &quot;data&quot;: null,</span><span class="add">+    &quot;errors&quot;: [</span><span class="add">+        {</span><span class="add">+            &quot;message&quot;: &quot;This API version has been deprecated. Please visit https://restcountries.com/docs/countries/legacy-api-deprecation to migrate to our new version (v5).&quot;,</span><span class="add">+            &quot;code&quot;: &quot;countries.version_deprecated&quot;</span><span class="add">+        }</span><span class="add">+    ]</span><span class="add">+}</span><span class="ctx">\ No newline at end of file</span><span class="dfile">src/Musa.Demo/Salida/ProveedorSimulado.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,18 @@</span><span class="add">+// Salida/ProveedorSimulado.cs · un ente externo de mentira y las respuestas grabadas: todo sin red.</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Lee las respuestas grabadas incrustadas en el ensamblado (Salida/Contratos/*.json).&lt;/summary&gt;</span><span class="add">+public static class ContratosGrabados</span><span class="add">+{</span><span class="add">+    public const string RestCountriesDeprecada = &quot;restcountries-v3.1-deprecada.json&quot;;</span><span class="add">+</span><span class="add">+    // El .csproj los incrusta con el nombre lógico «Contratos.&lt;archivo&gt;»: se leen del ensamblado, no del disco.</span><span class="add">+    public static string Leer(string archivo)</span><span class="add">+    {</span><span class="add">+        using var flujo = typeof(ContratosGrabados).Assembly.GetManifestResourceStream($&quot;Contratos.{archivo}&quot;)</span><span class="add">+                          ?? throw new InvalidOperationException($&quot;No existe el contrato grabado {archivo}.&quot;);</span><span class="add">+        using var lector = new StreamReader(flujo);</span><span class="add">+        return lector.ReadToEnd();</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var nombre in typeof(ContratosGrabados).Assembly.GetManifestResourceNames()) Ui.Info($&quot;incrustado: {nombre}&quot;);
+Ui.Info(ContratosGrabados.Leer(ContratosGrabados.RestCountriesDeprecada));</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   incrustado: Contratos.restcountries-v3.1-deprecada.json
+   {
+    &quot;success&quot;: false,
+    &quot;data&quot;: null,
+    &quot;errors&quot;: [
+        {
+            &quot;message&quot;: &quot;This API version has been deprecated. Please visit https://restcountries.com/docs/countries/legacy-api-deprecation to migrate to our new version (v5).&quot;,
+            &quot;code&quot;: &quot;countries.version_deprecated&quot;
+        }
+    ]
+}</pre></div><h3>Por qué así</h3><ul><li><b>R12 ocurrió</b>: <code>GET /v3.1/alpha/cl</code> respondió <code>301</code> hacia un JSON con <code>countries.version_deprecated</code>. Se grabó así.</li><li><code>EmbeddedResource</code>: el JSON viaja <b>dentro</b> del .dll. La escena y las pruebas no dependen del disco ni de la red.</li><li><code>LogicalName</code> fija el nombre con que se lee: <code>Contratos.restcountries-v3.1-deprecada.json</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Musa.Demo.csproj
+?? src/Musa.Demo/Salida/Contratos/
+?? src/Musa.Demo/Salida/ProveedorSimulado.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el contrato grabado de la deprecación, incrustado en el ensamblado&quot;</b></pre><p class='commit'>Commit de referencia: 436c6e8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">La muestra reconstruida</div><h2>el formato v3.1 reconstruido, marcado como tal</h2></div></div>
+<p class="analogia">La forma vieja del proveedor ya no se puede grabar: se reconstruye, y se dice que es reconstruida.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Salida/Contratos/restcountries-v3.1-formato-historico.json</b>
+
+<b>$ # crea src/Musa.Demo/Salida/Contratos/LEEME.md</b>
+
+<b>$ # edita src/Musa.Demo/Salida/ProveedorSimulado.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/Contratos/LEEME.md                     | 13 +++++++++++++
+ .../Contratos/restcountries-v3.1-formato-historico.json     |  9 +++++++++
+ src/Musa.Demo/Salida/ProveedorSimulado.cs                   |  1 +
+ 3 files changed, 23 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/Contratos/LEEME.md</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,13 @@</span><span class="add">+# Contratos de entes externos</span><span class="add">+</span><span class="add">+Respuestas de proveedores que no controlamos, usadas por la escena 15 y por `EnteExternoTests`.</span><span class="add">+Se incrustan en el ensamblado (`EmbeddedResource`), así la escena y las pruebas corren **sin red**.</span><span class="add">+</span><span class="add">+| Archivo | Origen | ¿Real? |</span><span class="add">+|---|---|---|</span><span class="add">+| `restcountries-v3.1-deprecada.json` | `GET https://restcountries.com/v3.1/alpha/cl` → `301` → `https://files-03.restcountries.com/countries.00/legacy.json`, grabado el **2026-12-19** | **Sí**, byte a byte |</span><span class="add">+| `restcountries-v3.1-formato-historico.json` | Reconstruido a mano con la forma que tenía la v3.1 (`name.common`, `cca2`, `subregion`, `currencies`) antes de ser retirada | **No**: no se pudo grabar porque la versión ya no existe |</span><span class="add">+</span><span class="add">+Regla: cuando un proveedor cambie, se **graba** su respuesta nueva aquí y las pruebas dicen qué se rompió. Un archivo reconstruido se marca como tal; nunca se presenta como grabado.</span><span class="add">+</span><span class="add">+La v5 de REST Countries exige cuenta y API key (`Authorization: Bearer …`, 1.000 peticiones/mes en el plan gratuito). Su forma no está grabada y el adaptador no la adivina.</span><span class="dfile">src/Musa.Demo/Salida/Contratos/restcountries-v3.1-formato-historico.json</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,9 @@</span><span class="add">+[</span><span class="add">+  {</span><span class="add">+    &quot;name&quot;: { &quot;common&quot;: &quot;Chile&quot;, &quot;official&quot;: &quot;Republic of Chile&quot; },</span><span class="add">+    &quot;cca2&quot;: &quot;CL&quot;,</span><span class="add">+    &quot;currencies&quot;: { &quot;CLP&quot;: { &quot;name&quot;: &quot;Chilean peso&quot;, &quot;symbol&quot;: &quot;$&quot; } },</span><span class="add">+    &quot;region&quot;: &quot;Americas&quot;,</span><span class="add">+    &quot;subregion&quot;: &quot;South America&quot;</span><span class="add">+  }</span><span class="add">+]</span><span class="dfile">src/Musa.Demo/Salida/ProveedorSimulado.cs</span><span class="hunk">@@ -6,6 +6,7 @@ namespace Musa.Demo.Salida;</span><span class="ctx"> public static class ContratosGrabados</span><span class="ctx"> {</span><span class="ctx">     public const string RestCountriesDeprecada = &quot;restcountries-v3.1-deprecada.json&quot;;</span><span class="add">+    public const string RestCountriesFormatoHistorico = &quot;restcountries-v3.1-formato-historico.json&quot;;</span><span class="ctx"> </span><span class="ctx">     // El .csproj los incrusta con el nombre lógico «Contratos.&lt;archivo&gt;»: se leen del ensamblado, no del disco.</span><span class="ctx">     public static string Leer(string archivo)</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var nombre in typeof(ContratosGrabados).Assembly.GetManifestResourceNames()) Ui.Info($&quot;incrustado: {nombre}&quot;);
+Ui.Info(ContratosGrabados.Leer(ContratosGrabados.RestCountriesFormatoHistorico));</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   incrustado: Contratos.restcountries-v3.1-deprecada.json
+   incrustado: Contratos.restcountries-v3.1-formato-historico.json
+   [
+  {
+    &quot;name&quot;: { &quot;common&quot;: &quot;Chile&quot;, &quot;official&quot;: &quot;Republic of Chile&quot; },
+    &quot;cca2&quot;: &quot;CL&quot;,
+    &quot;currencies&quot;: { &quot;CLP&quot;: { &quot;name&quot;: &quot;Chilean peso&quot;, &quot;symbol&quot;: &quot;$&quot; } },
+    &quot;region&quot;: &quot;Americas&quot;,
+    &quot;subregion&quot;: &quot;South America&quot;
+  }
+]</pre></div><h3>Por qué así</h3><ul><li>Un archivo reconstruido se marca como tal; <b>nunca</b> se presenta como grabado. El LEEME de <code>Contratos/</code> lo dice en una tabla.</li><li>Tiene solo los campos que el adaptador va a leer: <code>name.common</code>, <code>cca2</code>, <code>subregion</code>, <code>currencies</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Salida/ProveedorSimulado.cs
+?? src/Musa.Demo/Salida/Contratos/LEEME.md
+?? src/Musa.Demo/Salida/Contratos/restcountries-v3.1-formato-historico.json
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el formato v3.1 reconstruido, marcado como tal&quot;</b></pre><p class='commit'>Commit de referencia: ea386cd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Un ambiente de mentira</div><h2>ProveedorSimulado, un HttpMessageHandler que no sale a la red</h2></div></div>
+<p class="analogia">Un proveedor simulado debajo del HttpClient: responde lo grabado sin tocar la red.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Salida/ProveedorSimulado.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/ProveedorSimulado.cs | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/ProveedorSimulado.cs</span><span class="hunk">@@ -1,7 +1,34 @@</span><span class="ctx"> // Salida/ProveedorSimulado.cs · un ente externo de mentira y las respuestas grabadas: todo sin red.</span><span class="add">+using System.Net;  // HttpStatusCode</span><span class="add">+using System.Text; // Encoding</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Salida;</span><span class="ctx"> </span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Un ente externo de mentira para la escena 15 y las pruebas: responde con un contrato grabado o falla a propósito.</span><span class="add">+/// Se enchufa DEBAJO del HttpClient, así el adaptador real corre su código completo sin tocar la red.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+// HttpMessageHandler: la pieza que de verdad manda la petición. HttpClient le delega SendAsync; aquí no sale nada a la red.</span><span class="add">+public sealed class ProveedorSimulado(Func&lt;CancellationToken, Task&lt;HttpResponseMessage&gt;&gt; responder) : HttpMessageHandler</span><span class="add">+{</span><span class="add">+    public int Llamadas { get; private set; }</span><span class="add">+</span><span class="add">+    protected override Task&lt;HttpResponseMessage&gt; SendAsync(HttpRequestMessage request, CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Llamadas++;</span><span class="add">+        return responder(ct);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    public static ProveedorSimulado Grabado(string contrato) =&gt; Responde(HttpStatusCode.OK, ContratosGrabados.Leer(contrato));</span><span class="add">+</span><span class="add">+    public static ProveedorSimulado Responde(HttpStatusCode estado, string cuerpo) =&gt;</span><span class="add">+        new(_ =&gt; Task.FromResult(new HttpResponseMessage(estado) { Content = new StringContent(cuerpo, Encoding.UTF8, &quot;application/json&quot;) }));</span><span class="add">+</span><span class="add">+    // new(this): un HttpClient que usa ESTE manejador en vez de la red. Timeout: el límite de espera del cliente.</span><span class="add">+    public HttpClient Cliente(TimeSpan? limite = null) =&gt;</span><span class="add">+        new(this) { BaseAddress = new Uri(&quot;https://restcountries.com/&quot;), Timeout = limite ?? TimeSpan.FromSeconds(5) };</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> /// &lt;summary&gt;Lee las respuestas grabadas incrustadas en el ensamblado (Salida/Contratos/*.json).&lt;/summary&gt;</span><span class="ctx"> public static class ContratosGrabados</span><span class="ctx"> {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var grabado = ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesFormatoHistorico);
+var texto = await grabado.Cliente().GetStringAsync(&quot;v3.1/alpha/cl&quot;, ct);
+Ui.Info($&quot;{grabado.Llamadas} llamada, sin red · {texto.Length} caracteres · contiene \&quot;subregion\&quot;: {texto.Contains(&quot;subregion&quot;)}&quot;);
+var caido503 = await ProveedorSimulado.Responde(HttpStatusCode.ServiceUnavailable, &quot;&quot;).Cliente().GetAsync(&quot;v3.1/alpha/cl&quot;, ct);
+Ui.Info($&quot;otro proveedor simulado: HTTP {(int)caido503.StatusCode}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   1 llamada, sin red · 229 caracteres · contiene &quot;subregion&quot;: True
+   otro proveedor simulado: HTTP 503</pre></div><h3>Por qué así</h3><ul><li><code>HttpClient</code> delega en un <code>HttpMessageHandler</code>. Reemplazarlo es la forma de probar el adaptador <b>real</b> sin red.</li><li><code>Llamadas</code>: cuenta cuántas peticiones llegaron. Servirá para comprobar que no hay reintentos escondidos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Salida/ProveedorSimulado.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ProveedorSimulado, un HttpMessageHandler que no sale a la red&quot;</b></pre><p class='commit'>Commit de referencia: cbd6c22. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La enzima</div><h2>PaisesRestCountries, el adaptador anticorrupción (camino feliz)</h2></div></div>
+<p class="analogia">El adaptador descompone la molécula ajena y fabrica la nuestra: «South America» entra, «América del Sur» sale.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Salida/PaisesRestCountries.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/PaisesRestCountries.cs | 62 +++++++++++++++++++++++++++++
+ 1 file changed, 62 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/PaisesRestCountries.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,62 @@</span><span class="add">+// Salida/PaisesRestCountries.cs · el ADAPTADOR ANTICORRUPCIÓN: su idioma entra, el nuestro sale.</span><span class="add">+using System.Net.Http.Json; // ReadFromJsonAsync</span><span class="add">+using System.Text.Json;     // JsonElement</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Adaptador anticorrupción (DC15) escrito contra el contrato que conocíamos: REST Countries v3.1.</span><span class="add">+/// El 2026-12-19 esa versión respondió 301 → {&quot;success&quot;: false, …, &quot;code&quot;: &quot;countries.version_deprecated&quot;} (R12 ocurrió).</span><span class="add">+/// La v5 exige cuenta y API key; su forma no está grabada y aquí NO se adivina.</span><span class="add">+/// Reglas: el formato del proveedor no sale de esta clase; se leen solo los campos necesarios (lector tolerante);</span><span class="add">+/// lo que no se puede traducir es una Falla con su motivo, nunca un dato inventado.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+// Recibe el HttpClient por constructor: quién lo crea (y con qué resiliencia) lo decide Program.cs, no el adaptador.</span><span class="add">+public sealed class PaisesRestCountries(HttpClient http) : IFuentePaises</span><span class="add">+{</span><span class="add">+    public string Nombre =&gt; &quot;REST Countries v3.1&quot;;</span><span class="add">+</span><span class="add">+    // Glosario: su &quot;subregion&quot; → nuestro &quot;Continente&quot; (los valores de la tabla Paises).</span><span class="add">+    private static readonly Dictionary&lt;string, string&gt; Continentes = new()</span><span class="add">+    {</span><span class="add">+        [&quot;South America&quot;] = &quot;América del Sur&quot;, [&quot;North America&quot;] = &quot;América del Norte&quot;, [&quot;Central America&quot;] = &quot;América Central&quot;,</span><span class="add">+    };</span><span class="add">+</span><span class="add">+    public async Task&lt;Resultado&lt;DatosPais&gt;&gt; ObtenerAsync(string codigoPais, CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        using var respuesta = await http.GetAsync($&quot;v3.1/alpha/{Uri.EscapeDataString(codigoPais)}&quot;, ct);</span><span class="add">+        if (!respuesta.IsSuccessStatusCode) return Falla($&quot;respondió HTTP {(int)respuesta.StatusCode}&quot;);</span><span class="add">+        // JsonElement: el JSON tal cual, sin una clase del proveedor. Su forma no se vuelve un tipo nuestro.</span><span class="add">+        var raiz = await respuesta.Content.ReadFromJsonAsync&lt;JsonElement&gt;(ct);</span><span class="add">+</span><span class="add">+        return Traducir(raiz);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    private Resultado&lt;DatosPais&gt; Traducir(JsonElement raiz)</span><span class="add">+    {</span><span class="add">+        // El formato v3.1 que conocíamos: un arreglo con un país.</span><span class="add">+        if (raiz.ValueKind != JsonValueKind.Array || raiz.GetArrayLength() == 0)</span><span class="add">+            return Falla(&quot;respondió con una forma que este adaptador no conoce: hay que grabar el contrato nuevo&quot;);</span><span class="add">+</span><span class="add">+        // Lector tolerante: se leen SOLO cca2, name.common, subregion y currencies. Lo demás que traiga, se ignora.</span><span class="add">+        var p = raiz[0];</span><span class="add">+        var codigoPais = Texto(p, &quot;cca2&quot;);</span><span class="add">+        var nombre = p.TryGetProperty(&quot;name&quot;, out var n) ? Texto(n, &quot;common&quot;) : null;</span><span class="add">+        var subregion = Texto(p, &quot;subregion&quot;);</span><span class="add">+        if (codigoPais is null || nombre is null) return Falla(&quot;falta cca2 o name.common&quot;);</span><span class="add">+        if (subregion is null || !Continentes.TryGetValue(subregion, out var continente))</span><span class="add">+            return Falla($&quot;subregión «{subregion}» sin traducción: hay que ampliar el glosario&quot;);</span><span class="add">+</span><span class="add">+        // currencies es un objeto cuyas LLAVES son los códigos: {&quot;CLP&quot;: {…}} → [&quot;CLP&quot;].</span><span class="add">+        var monedas = p.TryGetProperty(&quot;currencies&quot;, out var m) &amp;&amp; m.ValueKind == JsonValueKind.Object</span><span class="add">+            ? m.EnumerateObject().Select(x =&gt; x.Name).ToList()</span><span class="add">+            : [];</span><span class="add">+        return Resultado&lt;DatosPais&gt;.Ok(new DatosPais(codigoPais, nombre, continente, monedas, Nombre));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    private static string? Texto(JsonElement e, string propiedad) =&gt;</span><span class="add">+        e.TryGetProperty(propiedad, out var v) &amp;&amp; v.ValueKind == JsonValueKind.String ? v.GetString() : null;</span><span class="add">+</span><span class="add">+    private Resultado&lt;DatosPais&gt; Falla(string motivo) =&gt; Resultado&lt;DatosPais&gt;.Falla($&quot;{Nombre} {motivo}&quot;);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>PaisesRestCountries Adaptador(ProveedorSimulado p, TimeSpan? limite = null) =&gt; new(p.Cliente(limite));
+Mostrar(&quot;formato v3.1&quot;, await Adaptador(ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesFormatoHistorico)).ObtenerAsync(&quot;CL&quot;, ct));
+Mostrar(&quot;deprecación grabada&quot;, await Adaptador(ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesDeprecada)).ObtenerAsync(&quot;CL&quot;, ct));
+var polinesia = ContratosGrabados.Leer(ContratosGrabados.RestCountriesFormatoHistorico).Replace(&quot;South America&quot;, &quot;Polynesia&quot;);
+Mostrar(&quot;subregión desconocida&quot;, await Adaptador(ProveedorSimulado.Responde(HttpStatusCode.OK, polinesia)).ObtenerAsync(&quot;CL&quot;, ct));</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ formato v3.1               CL · Chile · América del Sur · CLP · REST Countries v3.1
+   ✗ deprecación grabada        REST Countries v3.1 respondió con una forma que este adaptador no conoce: hay que grabar el contrato nuevo
+   ✗ subregión desconocida      REST Countries v3.1 subregión «Polynesia» sin traducción: hay que ampliar el glosario</pre></div><h3>Por qué así</h3><ul><li><code>JsonElement</code> y no una clase <code>PaisRestCountriesDto</code>: el formato del proveedor <b>no se vuelve un tipo nuestro</b>.</li><li>Lo que no se sabe traducir es una <code>Falla</code> con su motivo: «Polynesia» no se adivina.</li><li>La deprecación todavía sale como «forma que no conoce»: verdad, pero poco útil. El paso siguiente la lee bien.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Salida/PaisesRestCountries.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: PaisesRestCountries, el adaptador anticorrupción (camino feliz)&quot;</b></pre><p class='commit'>Commit de referencia: d13788b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Reconocer el rechazo</div><h2>el sobre de la deprecación se traduce a una falla con su código</h2></div></div>
+<p class="analogia">El proveedor no solo responde datos: también dice «ya no te atiendo». Su sobre de error se traduce a una falla clara.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Salida/PaisesRestCountries.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/PaisesRestCountries.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/PaisesRestCountries.cs</span><span class="hunk">@@ -35,6 +35,14 @@ public sealed class PaisesRestCountries(HttpClient http) : IFuentePaises</span><span class="ctx"> </span><span class="ctx">     private Resultado&lt;DatosPais&gt; Traducir(JsonElement raiz)</span><span class="ctx">     {</span><span class="add">+        // El sobre que trajo la deprecación: {&quot;success&quot;: false, &quot;errors&quot;: [{&quot;code&quot;, &quot;message&quot;}]}</span><span class="add">+        if (raiz.ValueKind == JsonValueKind.Object &amp;&amp; raiz.TryGetProperty(&quot;success&quot;, out var exito) &amp;&amp; exito.ValueKind == JsonValueKind.False)</span><span class="add">+        {</span><span class="add">+            var codigo = raiz.TryGetProperty(&quot;errors&quot;, out var errores) &amp;&amp; errores.ValueKind == JsonValueKind.Array &amp;&amp; errores.GetArrayLength() &gt; 0</span><span class="add">+                         &amp;&amp; errores[0].TryGetProperty(&quot;code&quot;, out var c) ? c.GetString() : &quot;sin código&quot;;</span><span class="add">+            return Falla($&quot;rechazó la petición: {codigo}&quot;);</span><span class="add">+        }</span><span class="add">+</span><span class="ctx">         // El formato v3.1 que conocíamos: un arreglo con un país.</span><span class="ctx">         if (raiz.ValueKind != JsonValueKind.Array || raiz.GetArrayLength() == 0)</span><span class="ctx">             return Falla(&quot;respondió con una forma que este adaptador no conoce: hay que grabar el contrato nuevo&quot;);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>PaisesRestCountries Adaptador(ProveedorSimulado p, TimeSpan? limite = null) =&gt; new(p.Cliente(limite));
+Mostrar(&quot;formato v3.1&quot;, await Adaptador(ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesFormatoHistorico)).ObtenerAsync(&quot;CL&quot;, ct));
+Mostrar(&quot;deprecación grabada&quot;, await Adaptador(ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesDeprecada)).ObtenerAsync(&quot;CL&quot;, ct));
+var polinesia = ContratosGrabados.Leer(ContratosGrabados.RestCountriesFormatoHistorico).Replace(&quot;South America&quot;, &quot;Polynesia&quot;);
+Mostrar(&quot;subregión desconocida&quot;, await Adaptador(ProveedorSimulado.Responde(HttpStatusCode.OK, polinesia)).ObtenerAsync(&quot;CL&quot;, ct));</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ formato v3.1               CL · Chile · América del Sur · CLP · REST Countries v3.1
+   ✗ deprecación grabada        REST Countries v3.1 rechazó la petición: countries.version_deprecated
+   ✗ subregión desconocida      REST Countries v3.1 subregión «Polynesia» sin traducción: hay que ampliar el glosario</pre></div><h3>Por qué así</h3><ul><li>La falla lleva el <b>código del proveedor</b>: quien lee el error sabe qué buscar en su documentación.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Salida/PaisesRestCountries.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el sobre de la deprecación se traduce a una falla con su código&quot;</b></pre><p class='commit'>Commit de referencia: 7f4aa62. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Las toxinas</div><h2>ProveedorSimulado sabe caerse y tardar</h2></div></div>
+<p class="analogia">Un proveedor también se cae, tarda o devuelve basura. El laboratorio muestra que esas excepciones se escapan del adaptador.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Salida/ProveedorSimulado.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/ProveedorSimulado.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/ProveedorSimulado.cs</span><span class="hunk">@@ -24,6 +24,14 @@ public sealed class ProveedorSimulado(Func&lt;CancellationToken, Task&lt;HttpResponseM</span><span class="ctx">     public static ProveedorSimulado Responde(HttpStatusCode estado, string cuerpo) =&gt;</span><span class="ctx">         new(_ =&gt; Task.FromResult(new HttpResponseMessage(estado) { Content = new StringContent(cuerpo, Encoding.UTF8, &quot;application/json&quot;) }));</span><span class="ctx"> </span><span class="add">+    // Lo que hace un servidor caído: la conexión se rechaza y HttpClient lanza HttpRequestException.</span><span class="add">+    public static ProveedorSimulado Caido() =&gt;</span><span class="add">+        new(_ =&gt; throw new HttpRequestException(&quot;Connection refused&quot;));</span><span class="add">+</span><span class="add">+    // Lo que hace un servidor lento: tarda más que el tiempo de espera del HttpClient, que cancela la petición.</span><span class="add">+    public static ProveedorSimulado Lento(TimeSpan demora) =&gt;</span><span class="add">+        new(async ct =&gt; { await Task.Delay(demora, ct); return new HttpResponseMessage(HttpStatusCode.OK); });</span><span class="add">+</span><span class="ctx">     // new(this): un HttpClient que usa ESTE manejador en vez de la red. Timeout: el límite de espera del cliente.</span><span class="ctx">     public HttpClient Cliente(TimeSpan? limite = null) =&gt;</span><span class="ctx">         new(this) { BaseAddress = new Uri(&quot;https://restcountries.com/&quot;), Timeout = limite ?? TimeSpan.FromSeconds(5) };</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>PaisesRestCountries Adaptador(ProveedorSimulado p, TimeSpan? limite = null) =&gt; new(p.Cliente(limite));
+(string Caso, ProveedorSimulado P, TimeSpan? Limite)[] casos =
+[
+    (&quot;caído&quot;, ProveedorSimulado.Caido(), null),
+    (&quot;lento (límite 200 ms)&quot;, ProveedorSimulado.Lento(TimeSpan.FromSeconds(3)), TimeSpan.FromMilliseconds(200)),
+    (&quot;HTTP 503&quot;, ProveedorSimulado.Responde(HttpStatusCode.ServiceUnavailable, &quot;&quot;), null),
+    (&quot;JSON roto&quot;, ProveedorSimulado.Responde(HttpStatusCode.OK, &quot;&lt;html&gt;mantenimiento&lt;/html&gt;&quot;), null),
+];
+foreach (var (caso, p, limite) in casos)
+{
+    try { Mostrar(caso, await Adaptador(p, limite).ObtenerAsync(&quot;CL&quot;, ct)); }
+    catch (Exception ex) { Ui.Mal($&quot;{caso,-26} EXCEPCIÓN {ex.GetType().Name}: se escapó del adaptador&quot;); }
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ caído                      EXCEPCIÓN HttpRequestException: se escapó del adaptador
+   ✗ lento (límite 200 ms)      EXCEPCIÓN TaskCanceledException: se escapó del adaptador
+   ✗ HTTP 503                   REST Countries v3.1 respondió HTTP 503
+   ✗ JSON roto                  EXCEPCIÓN JsonException: se escapó del adaptador</pre></div><h3>Por qué así</h3><ul><li><b>El agujero</b>: caído, lento y JSON roto salen como <b>excepciones</b>. Solo el 503 es un <code>Resultado</code> (por <code>IsSuccessStatusCode</code>).</li><li>Una excepción que cruza el puerto rompe la promesa de <code>IFuentePaises</code>: «nunca lanza por culpa del proveedor».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Salida/ProveedorSimulado.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ProveedorSimulado sabe caerse y tardar&quot;</b></pre><p class='commit'>Commit de referencia: ef94f59. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">La membrana no deja pasar toxinas</div><h2>caída, lentitud y JSON roto son Resultado (y llega el paquete de resiliencia)</h2></div></div>
+<p class="analogia">Cada forma de fallar del proveedor se convierte en un Resultado. Y la cancelación del usuario se respeta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Salida/PaisesRestCountries.cs</b>
+
+<b>$ # edita src/Musa.Demo/Musa.Demo.csproj</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Musa.Demo.csproj              |  2 ++
+ src/Musa.Demo/Salida/PaisesRestCountries.cs | 17 +++++++++++++----
+ 2 files changed, 15 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Musa.Demo.csproj</span><span class="hunk">@@ -16,6 +16,8 @@</span><span class="ctx">   &lt;ItemGroup&gt;</span><span class="ctx">     &lt;PackageReference Include=&quot;Microsoft.Extensions.DependencyInjection&quot; Version=&quot;10.0.0&quot; /&gt;</span><span class="ctx">     &lt;PackageReference Include=&quot;Microsoft.Data.SqlClient&quot; Version=&quot;6.1.8&quot; /&gt;</span><span class="add">+    &lt;!-- IHttpClientFactory + la resiliencia estándar (Polly): tiempo de espera, reintentos y circuit breaker. --&gt;</span><span class="add">+    &lt;PackageReference Include=&quot;Microsoft.Extensions.Http.Resilience&quot; Version=&quot;10.0.0&quot; /&gt;</span><span class="ctx">     &lt;PackageReference Include=&quot;System.Reactive&quot; Version=&quot;6.0.1&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Salida/PaisesRestCountries.cs</span><span class="hunk">@@ -25,10 +25,19 @@ public sealed class PaisesRestCountries(HttpClient http) : IFuentePaises</span><span class="ctx"> </span><span class="ctx">     public async Task&lt;Resultado&lt;DatosPais&gt;&gt; ObtenerAsync(string codigoPais, CancellationToken ct = default)</span><span class="ctx">     {</span><span class="del">-        using var respuesta = await http.GetAsync($&quot;v3.1/alpha/{Uri.EscapeDataString(codigoPais)}&quot;, ct);</span><span class="del">-        if (!respuesta.IsSuccessStatusCode) return Falla($&quot;respondió HTTP {(int)respuesta.StatusCode}&quot;);</span><span class="del">-        // JsonElement: el JSON tal cual, sin una clase del proveedor. Su forma no se vuelve un tipo nuestro.</span><span class="del">-        var raiz = await respuesta.Content.ReadFromJsonAsync&lt;JsonElement&gt;(ct);</span><span class="add">+        JsonElement raiz;</span><span class="add">+        try</span><span class="add">+        {</span><span class="add">+            using var respuesta = await http.GetAsync($&quot;v3.1/alpha/{Uri.EscapeDataString(codigoPais)}&quot;, ct);</span><span class="add">+            if (!respuesta.IsSuccessStatusCode) return Falla($&quot;respondió HTTP {(int)respuesta.StatusCode}&quot;);</span><span class="add">+            raiz = await respuesta.Content.ReadFromJsonAsync&lt;JsonElement&gt;(ct);</span><span class="add">+        }</span><span class="add">+        // when: el filtro distingue «se acabó el tiempo del cliente» (falla del proveedor) de «el usuario canceló» (se respeta).</span><span class="add">+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return Falla(&quot;no respondió a tiempo&quot;); }</span><span class="add">+        catch (HttpRequestException ex) { return Falla($&quot;no se pudo conectar ({ex.Message})&quot;); }</span><span class="add">+        catch (JsonException) { return Falla(&quot;devolvió algo que no es JSON&quot;); }</span><span class="add">+        // Polly: el circuit breaker o el tiempo total de la resiliencia estándar también se traducen a una Falla.</span><span class="add">+        catch (Polly.ExecutionRejectedException ex) { return Falla($&quot;la resiliencia cortó la llamada ({ex.GetType().Name})&quot;); }</span><span class="ctx"> </span><span class="ctx">         return Traducir(raiz);</span><span class="ctx">     }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Se ha restaurado ~/MusaParticulas/tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj (en 274 ms).
+  Se ha restaurado ~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj (en 269 ms).
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>PaisesRestCountries Adaptador(ProveedorSimulado p, TimeSpan? limite = null) =&gt; new(p.Cliente(limite));
+(string Caso, ProveedorSimulado P, TimeSpan? Limite)[] casos =
+[
+    (&quot;caído&quot;, ProveedorSimulado.Caido(), null),
+    (&quot;lento (límite 200 ms)&quot;, ProveedorSimulado.Lento(TimeSpan.FromSeconds(3)), TimeSpan.FromMilliseconds(200)),
+    (&quot;HTTP 503&quot;, ProveedorSimulado.Responde(HttpStatusCode.ServiceUnavailable, &quot;&quot;), null),
+    (&quot;JSON roto&quot;, ProveedorSimulado.Responde(HttpStatusCode.OK, &quot;&lt;html&gt;mantenimiento&lt;/html&gt;&quot;), null),
+];
+foreach (var (caso, p, limite) in casos)
+{
+    try { Mostrar(caso, await Adaptador(p, limite).ObtenerAsync(&quot;CL&quot;, ct)); }
+    catch (Exception ex) { Ui.Mal($&quot;{caso,-26} EXCEPCIÓN {ex.GetType().Name}: se escapó del adaptador&quot;); }
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ caído                      REST Countries v3.1 no se pudo conectar (Connection refused)
+   ✗ lento (límite 200 ms)      REST Countries v3.1 no respondió a tiempo
+   ✗ HTTP 503                   REST Countries v3.1 respondió HTTP 503
+   ✗ JSON roto                  REST Countries v3.1 devolvió algo que no es JSON</pre></div><h3>Por qué así</h3><ul><li><code>catch (OperationCanceledException) when (!ct.IsCancellationRequested)</code>: el <b>filtro</b> distingue «el proveedor tardó» de «el usuario canceló».</li><li><code>Polly.ExecutionRejectedException</code>: cuando el circuit breaker de la resiliencia estándar corta, también es una falla. Por eso entra el paquete ahora.</li><li>El laboratorio: los cuatro casos, sin una sola excepción.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Musa.Demo.csproj
+ M src/Musa.Demo/Salida/PaisesRestCountries.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: caída, lentitud y JSON roto son Resultado (y llega el paquete de resiliencia)&quot;</b></pre><p class='commit'>Commit de referencia: e5eab03. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Resiliencia en el borde</div><h2>Program registra el adaptador con AddHttpClient y resiliencia estándar</h2></div></div>
+<p class="analogia">La raíz de composición arma el adaptador real con IHttpClientFactory y la resiliencia estándar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -70,7 +70,11 @@ servicios.AddSingleton&lt;ILectorOrganigrama, OrganigramaEnMemoria&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;ILectorVariantes, VariantesEnMemoria&gt;();</span><span class="ctx"> </span><span class="ctx"> // Escena 15 · entes externos. DC17: la fuente oficial de países son los datos importados (cero llamadas externas).</span><span class="add">+// DC16: el proveedor real, si se usa, pasa por IHttpClientFactory con resiliencia estándar en el borde.</span><span class="ctx"> servicios.AddSingleton&lt;IFuentePaises, PaisesImportados&gt;();</span><span class="add">+// AddHttpClient&lt;T&gt;: el contenedor crea PaisesRestCountries con un HttpClient bien administrado (sin agotar sockets).</span><span class="add">+servicios.AddHttpClient&lt;PaisesRestCountries&gt;(c =&gt; c.BaseAddress = new Uri(&quot;https://restcountries.com/&quot;))</span><span class="add">+         .AddStandardResilienceHandler(); // tiempo de espera, reintentos con espera creciente y circuit breaker</span><span class="ctx"> </span><span class="ctx"> // Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.</span><span class="ctx"> servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+14</pre></div><h3>Por qué así</h3><ul><li><code>AddHttpClient&lt;T&gt;</code>: el contenedor administra el <code>HttpClient</code> (no un <code>new HttpClient()</code> por llamada, que agota sockets).</li><li><code>AddStandardResilienceHandler()</code>: tiempo de espera, reintentos con espera creciente y circuit breaker, sin escribir uno solo.</li><li>La comprobación: el contenedor sigue armando las 14 escenas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Program registra el adaptador con AddHttpClient y resiliencia estándar&quot;</b></pre><p class='commit'>Commit de referencia: cf2a23c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">El plan B</div><h2>PaisesConRespaldo, un decorador con plan B</h2></div></div>
+<p class="analogia">Un decorador: si el proveedor cae, responde lo importado y dice por qué. Quien pregunta ni se entera.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Aplicacion/PaisesConRespaldo.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/PaisesConRespaldo.cs | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/PaisesConRespaldo.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,26 @@</span><span class="add">+// Aplicacion/PaisesConRespaldo.cs · un DECORADOR: la misma interfaz, con un plan B adentro.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Aplicacion;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Composición (decorador): pregunta primero a un ente externo y, si falla por lo que sea, responde con el respaldo</span><span class="add">+/// e indica en Origen por qué. Quien consume IFuentePaises no se entera de que hubo un proveedor caído (R13).</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+// Implementa IFuentePaises y recibe dos IFuentePaises: se puede envolver cualquiera, incluso otro decorador.</span><span class="add">+public sealed class PaisesConRespaldo(IFuentePaises primaria, IFuentePaises respaldo) : IFuentePaises</span><span class="add">+{</span><span class="add">+    public string Nombre =&gt; $&quot;{primaria.Nombre} con respaldo en {respaldo.Nombre}&quot;;</span><span class="add">+</span><span class="add">+    public async Task&lt;Resultado&lt;DatosPais&gt;&gt; ObtenerAsync(string codigoPais, CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        var r = await primaria.ObtenerAsync(codigoPais, ct);</span><span class="add">+        if (r.Exito) return r;</span><span class="add">+</span><span class="add">+        var plan = await respaldo.ObtenerAsync(codigoPais, ct);</span><span class="add">+        // with: el dato del respaldo, con el Origen que dice por qué se usó.</span><span class="add">+        return plan.Exito</span><span class="add">+            ? Resultado&lt;DatosPais&gt;.Ok(plan.Valor! with { Origen = $&quot;{respaldo.Nombre} (porque {r.Error})&quot; })</span><span class="add">+            : Resultado&lt;DatosPais&gt;.Falla($&quot;{r.Error} · y el respaldo tampoco: {plan.Error}&quot;);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>PaisesRestCountries Adaptador(ProveedorSimulado p, TimeSpan? limite = null) =&gt; new(p.Cliente(limite));
+IFuentePaises importados = new PaisesImportados(new CatalogoEnMemoria(TimeSpan.Zero));
+var conRespaldo = new PaisesConRespaldo(Adaptador(ProveedorSimulado.Caido()), importados);
+Ui.Info(conRespaldo.Nombre);
+Mostrar(&quot;caído + respaldo&quot;, await conRespaldo.ObtenerAsync(&quot;CL&quot;, ct));
+Mostrar(&quot;ninguno lo tiene&quot;, await conRespaldo.ObtenerAsync(&quot;ZZ&quot;, ct));</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   REST Countries v3.1 con respaldo en datos importados de Musa
+   ✓ caído + respaldo           CL · Chile · América del Sur · CLP · datos importados de Musa (porque REST Countries v3.1 no se pudo conectar (Connection refused))
+   ✗ ninguno lo tiene           REST Countries v3.1 no se pudo conectar (Connection refused) · y el respaldo tampoco: El país «ZZ» no está en Musa.</pre></div><h3>Por qué así</h3><ul><li>Un <b>decorador</b> implementa la misma interfaz que envuelve. Se pueden apilar.</li><li><code>Origen</code> dice la verdad: «datos importados de Musa (porque REST Countries v3.1 no se pudo conectar…)». El respaldo no se esconde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Aplicacion/PaisesConRespaldo.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: PaisesConRespaldo, un decorador con plan B&quot;</b></pre><p class='commit'>Commit de referencia: 2bb3f4b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Las pruebas de contrato</div><h2>el contrato grabado, la traducción y el lector tolerante</h2></div></div>
+<p class="analogia">El registro inmune del proveedor: contrato grabado, traducción, glosario que no se inventa y campo nuevo ignorado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/EnteExternoTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/EnteExternoTests.cs | 56 +++++++++++++++++++++++++++++++
+ 1 file changed, 56 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/EnteExternoTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,56 @@</span><span class="add">+// tests/Musa.Demo.Tests/EnteExternoTests.cs · el contrato del proveedor, su caída y su cambio, sin tocar la red.</span><span class="add">+using System.Net;</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Funciones de aptitud de la escena 15 (DC15–DC17): el contrato del proveedor, su caída y su cambio.</span><span class="add">+/// Ninguna prueba toca la red: el adaptador REAL corre sobre ProveedorSimulado y contratos grabados.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class EnteExternoTests</span><span class="add">+{</span><span class="add">+    private static PaisesRestCountries Adaptador(ProveedorSimulado p, TimeSpan? limite = null) =&gt; new(p.Cliente(limite));</span><span class="add">+</span><span class="add">+    [Fact] // R12: la respuesta REAL grabada el 2026-12-19 cuando la v3.1 fue retirada</span><span class="add">+    public async Task El_contrato_grabado_de_la_deprecacion_es_una_falla_clara()</span><span class="add">+    {</span><span class="add">+        var r = await Adaptador(ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesDeprecada)).ObtenerAsync(&quot;CL&quot;);</span><span class="add">+</span><span class="add">+        Assert.False(r.Exito);</span><span class="add">+        Assert.Contains(&quot;countries.version_deprecated&quot;, r.Error);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Capa anticorrupción: su idioma entra, el nuestro sale</span><span class="add">+    public async Task El_formato_v31_se_traduce_a_nuestro_idioma()</span><span class="add">+    {</span><span class="add">+        var r = await Adaptador(ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesFormatoHistorico)).ObtenerAsync(&quot;CL&quot;);</span><span class="add">+</span><span class="add">+        Assert.True(r.Exito, r.Error);</span><span class="add">+        // Igualdad de records: compara campo por campo. Las monedas (una lista) se comparan aparte.</span><span class="add">+        Assert.Equal(new DatosPais(&quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;, r.Valor!.Monedas, &quot;REST Countries v3.1&quot;), r.Valor);</span><span class="add">+        Assert.Equal([&quot;CLP&quot;], r.Valor.Monedas);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // El glosario no se inventa: lo que no sabemos traducir es una falla con su motivo</span><span class="add">+    public async Task Una_subregion_sin_traduccion_no_se_inventa()</span><span class="add">+    {</span><span class="add">+        var json = ContratosGrabados.Leer(ContratosGrabados.RestCountriesFormatoHistorico).Replace(&quot;South America&quot;, &quot;Polynesia&quot;);</span><span class="add">+</span><span class="add">+        var r = await Adaptador(ProveedorSimulado.Responde(HttpStatusCode.OK, json)).ObtenerAsync(&quot;CL&quot;);</span><span class="add">+</span><span class="add">+        Assert.False(r.Exito);</span><span class="add">+        Assert.Contains(&quot;Polynesia&quot;, r.Error);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Lector tolerante: campos nuevos del proveedor no rompen nada</span><span class="add">+    public async Task Un_campo_nuevo_del_proveedor_se_ignora()</span><span class="add">+    {</span><span class="add">+        var json = ContratosGrabados.Leer(ContratosGrabados.RestCountriesFormatoHistorico)</span><span class="add">+            .Replace(&quot;\&quot;cca2\&quot;: \&quot;CL\&quot;,&quot;, &quot;\&quot;cca2\&quot;: \&quot;CL\&quot;, \&quot;campoQueNoExistiaAyer\&quot;: {\&quot;x\&quot;: 1},&quot;);</span><span class="add">+</span><span class="add">+        Assert.True((await Adaptador(ProveedorSimulado.Responde(HttpStatusCode.OK, json)).ObtenerAsync(&quot;CL&quot;)).Exito);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    31, Omitido:     0, Total:    31, Duración: 56 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Una <b>prueba de contrato</b>: la respuesta grabada pasa por el adaptador real. Si el proveedor cambia, se graba lo nuevo y la prueba dice qué se rompió.</li><li><code>Un_campo_nuevo_del_proveedor_se_ignora</code>: el lector tolerante, fijado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/EnteExternoTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el contrato grabado, la traducción y el lector tolerante&quot;</b></pre><p class='commit'>Commit de referencia: 9de8a24. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Las pruebas de caída</div><h2>las fallas del proveedor, la cancelación, el respaldo y lo importado</h2></div></div>
+<p class="analogia">Cinco fallas como Resultado, la cancelación respetada, el respaldo, lo importado y una sola llamada por consulta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/EnteExternoTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/EnteExternoTests.cs | 67 +++++++++++++++++++++++++++++++
+ 1 file changed, 67 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/EnteExternoTests.cs</span><span class="hunk">@@ -1,5 +1,6 @@</span><span class="ctx"> // tests/Musa.Demo.Tests/EnteExternoTests.cs · el contrato del proveedor, su caída y su cambio, sin tocar la red.</span><span class="ctx"> using System.Net;</span><span class="add">+using Musa.Demo.Aplicacion;</span><span class="ctx"> using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> using Musa.Demo.Salida;</span><span class="hunk">@@ -12,6 +13,8 @@ namespace Musa.Demo.Tests;</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public class EnteExternoTests</span><span class="ctx"> {</span><span class="add">+    private static readonly PaisesImportados Importados = new(new CatalogoEnMemoria(TimeSpan.Zero));</span><span class="add">+</span><span class="ctx">     private static PaisesRestCountries Adaptador(ProveedorSimulado p, TimeSpan? limite = null) =&gt; new(p.Cliente(limite));</span><span class="ctx"> </span><span class="ctx">     [Fact] // R12: la respuesta REAL grabada el 2026-12-19 cuando la v3.1 fue retirada</span><span class="hunk">@@ -53,4 +56,68 @@ public class EnteExternoTests</span><span class="ctx"> </span><span class="ctx">         Assert.True((await Adaptador(ProveedorSimulado.Responde(HttpStatusCode.OK, json)).ObtenerAsync(&quot;CL&quot;)).Exito);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // TheoryData con tres columnas: el motivo esperado, cómo fabricar el proveedor y el límite de espera (si hay).</span><span class="add">+    public static TheoryData&lt;string, Func&lt;ProveedorSimulado&gt;, int?&gt; Fallas =&gt; new()</span><span class="add">+    {</span><span class="add">+        { &quot;no se pudo conectar&quot;, ProveedorSimulado.Caido, null },</span><span class="add">+        { &quot;no respondió a tiempo&quot;, () =&gt; ProveedorSimulado.Lento(TimeSpan.FromSeconds(5)), 100 },</span><span class="add">+        { &quot;HTTP 503&quot;, () =&gt; ProveedorSimulado.Responde(HttpStatusCode.ServiceUnavailable, &quot;&quot;), null },</span><span class="add">+        { &quot;no es JSON&quot;, () =&gt; ProveedorSimulado.Responde(HttpStatusCode.OK, &quot;&lt;html&gt;mantenimiento&lt;/html&gt;&quot;), null },</span><span class="add">+        { &quot;forma que este adaptador no conoce&quot;, () =&gt; ProveedorSimulado.Responde(HttpStatusCode.OK, &quot;{\&quot;data\&quot;: {}}&quot;), null },</span><span class="add">+    };</span><span class="add">+</span><span class="add">+    [Theory, MemberData(nameof(Fallas))] // Todo lo que el proveedor puede hacer es un Resultado, nunca una excepción</span><span class="add">+    public async Task Cualquier_falla_del_proveedor_es_un_resultado(string motivo, Func&lt;ProveedorSimulado&gt; proveedor, int? limiteMs)</span><span class="add">+    {</span><span class="add">+        var limite = limiteMs is int ms ? TimeSpan.FromMilliseconds(ms) : (TimeSpan?)null;</span><span class="add">+</span><span class="add">+        var r = await Adaptador(proveedor(), limite).ObtenerAsync(&quot;CL&quot;);</span><span class="add">+</span><span class="add">+        Assert.False(r.Exito);</span><span class="add">+        Assert.Contains(motivo, r.Error);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // La cancelación del usuario NO se disfraza de &quot;el proveedor tardó&quot;</span><span class="add">+    public async Task La_cancelacion_del_usuario_se_respeta()</span><span class="add">+    {</span><span class="add">+        using var cancelar = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));</span><span class="add">+        var adaptador = Adaptador(ProveedorSimulado.Lento(TimeSpan.FromSeconds(5)));</span><span class="add">+</span><span class="add">+        await Assert.ThrowsAnyAsync&lt;OperationCanceledException&gt;(() =&gt; adaptador.ObtenerAsync(&quot;CL&quot;, cancelar.Token));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // R13: la caída de un proveedor no rompe Musa</span><span class="add">+    public async Task Con_respaldo_el_proveedor_caido_no_se_nota()</span><span class="add">+    {</span><span class="add">+        var r = await new PaisesConRespaldo(Adaptador(ProveedorSimulado.Caido()), Importados).ObtenerAsync(&quot;CL&quot;);</span><span class="add">+</span><span class="add">+        Assert.True(r.Exito, r.Error);</span><span class="add">+        Assert.Equal(&quot;América del Sur&quot;, r.Valor!.Continente);</span><span class="add">+        Assert.StartsWith(&quot;datos importados de Musa (porque REST Countries v3.1 no se pudo conectar&quot;, r.Valor.Origen);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // DC17: la fuente oficial no llama a nadie</span><span class="add">+    public async Task Los_datos_importados_cubren_el_catalogo_sin_llamar_a_nadie()</span><span class="add">+    {</span><span class="add">+        var paises = await new CatalogoEnMemoria(TimeSpan.Zero).PaisesAsync();</span><span class="add">+</span><span class="add">+        foreach (var p in paises)</span><span class="add">+        {</span><span class="add">+            var r = await Importados.ObtenerAsync(p.CodigoPais);</span><span class="add">+            Assert.True(r.Exito, r.Error);</span><span class="add">+            Assert.Equal(p.Continente, r.Valor!.Continente);</span><span class="add">+            Assert.NotEmpty(r.Valor.Monedas);</span><span class="add">+        }</span><span class="add">+        Assert.False((await Importados.ObtenerAsync(&quot;ZZ&quot;)).Exito);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Sin red de verdad: el proveedor simulado recibe exactamente la llamada que haría el real</span><span class="add">+    public async Task El_adaptador_llama_una_sola_vez_por_consulta()</span><span class="add">+    {</span><span class="add">+        var proveedor = ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesFormatoHistorico);</span><span class="add">+        await Adaptador(proveedor).ObtenerAsync(&quot;CL&quot;);</span><span class="add">+</span><span class="add">+        Assert.Equal(1, proveedor.Llamadas);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    40, Omitido:     0, Total:    40, Duración: 237 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>TheoryData&lt;…&gt;</code> + <code>[MemberData]</code>: casos que no caben en un <code>[InlineData]</code> (aquí, funciones que fabrican el proveedor).</li><li><code>La_cancelacion_del_usuario_se_respeta</code> fija el filtro <code>when</code> del paso 12: es el segundo experimento del final.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/EnteExternoTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: las fallas del proveedor, la cancelación, el respaldo y lo importado&quot;</b></pre><p class='commit'>Commit de referencia: aa183b7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La escena 15 nace</div><h2>E15_EnteExterno nace y cuenta lo que pasó el 2026-12-19</h2></div></div>
+<p class="analogia">La digestión se cuenta en una escena, empezando por lo que pasó de verdad.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E15_EnteExterno.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E15_EnteExterno.cs | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E15_EnteExterno.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,25 @@</span><span class="add">+// Escenas/E15_EnteExterno.cs · escena 15: hablar con quien no controlamos.</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E15_EnteExterno : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 15;</span><span class="add">+    public string Titulo =&gt; &quot;Llega un ente externo: hablar con quien no controlamos&quot;;</span><span class="add">+    public string Idea =&gt; &quot;El proveedor entra por un puerto en NUESTRO idioma y un adaptador que traduce; su caída o su cambio son un Resultado, no una explosión.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Digestión: no pones la proteína de la vaca en tu músculo; la descompones en aminoácidos y fabricas la tuya. La membrana solo deja pasar lo traducido.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Cómo integras una API externa que no controlas?&quot;,</span><span class="add">+        &quot;Puerto en mi idioma; adaptador anticorrupción cuyo DTO no sale de ahí; resiliencia en el borde (IHttpClientFactory: tiempo de espera, &quot;</span><span class="add">+        + &quot;reintentos solo en lecturas, circuit breaker; idempotencia en escrituras); caché o foto para lo que se usa en una venta; &quot;</span><span class="add">+        + &quot;pruebas con respuestas GRABADAS. Y antes, tamaño justo: a veces lo mejor es importar los datos y no llamar en tiempo de ejecución.&quot;);</span><span class="add">+</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Lo que pasó el 2026-12-19 al preparar esta escena (R12 ocurrió de verdad)&quot;);</span><span class="add">+        Ui.Info(&quot;GET https://restcountries.com/v3.1/alpha/cl → 301 → files-03.restcountries.com/countries.00/legacy.json&quot;);</span><span class="add">+        Ui.Info(&quot;v1–v4 retiradas · la v5 exige cuenta y API key (Bearer) · plan gratuito: 1.000 peticiones al mes&quot;);</span><span class="add">+        Ui.Nota(&quot;Un cliente escrito contra la v3.1 dejó de funcionar sin un solo cambio nuestro. Por eso existe la capa anticorrupción.&quot;);</span><span class="add">+        await Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 15</b>
+══ 15. Llega un ente externo: hablar con quien no controlamos ════════
+  Idea:     El proveedor entra por un puerto en NUESTRO idioma y un adaptador que traduce; su caída o su cambio son un Resultado, no una explosión.
+  Analogía: Digestión: no pones la proteína de la vaca en tu músculo; la descompones en aminoácidos y fabricas la tuya. La membrana solo deja pasar lo traducido.
+
+▸ Lo que pasó el 2026-12-19 al preparar esta escena (R12 ocurrió de verdad)
+   GET https://restcountries.com/v3.1/alpha/cl → 301 → files-03.restcountries.com/countries.00/legacy.json
+   v1–v4 retiradas · la v5 exige cuenta y API key (Bearer) · plan gratuito: 1.000 peticiones al mes
+   💡 Un cliente escrito contra la v3.1 dejó de funcionar sin un solo cambio nuestro. Por eso existe la capa anticorrupción.
+
+  🎤 Entrevista: ¿Cómo integras una API externa que no controlas?
+     Responde:  Puerto en mi idioma; adaptador anticorrupción cuyo DTO no sale de ahí; resiliencia en el borde (IHttpClientFactory: tiempo de espera, reintentos solo en lecturas, circuit breaker; idempotencia en escrituras); caché o foto para lo que se usa en una venta; pruebas con respuestas GRABADAS. Y antes, tamaño justo: a veces lo mejor es importar los datos y no llamar en tiempo de ejecución.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+15</pre></div><h3>Por qué así</h3><ul><li>La escena empieza con un hecho, no con teoría: un cliente escrito contra la v3.1 dejó de funcionar sin un solo cambio nuestro.</li><li><code>--todas</code> cuenta 15.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E15_EnteExterno.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E15_EnteExterno nace y cuenta lo que pasó el 2026-12-19&quot;</b></pre><p class='commit'>Commit de referencia: bf68ce3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La digestión en pantalla</div><h2>la escena muestra el contrato grabado y las cuatro fallas</h2></div></div>
+<p class="analogia">El adaptador real contra lo grabado, y todo lo que un proveedor le puede hacer a Musa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E15_EnteExterno.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E15_EnteExterno.cs | 37 +++++++++++++++++++++++++++++++-
+ 1 file changed, 36 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E15_EnteExterno.cs</span><span class="hunk">@@ -1,4 +1,7 @@</span><span class="ctx"> // Escenas/E15_EnteExterno.cs · escena 15: hablar con quien no controlamos.</span><span class="add">+using System.Net;            // HttpStatusCode</span><span class="add">+using Musa.Demo.Dominio;     // DatosPais, Resultado</span><span class="add">+using Musa.Demo.Salida;      // PaisesRestCountries, ProveedorSimulado, ContratosGrabados</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="hunk">@@ -20,6 +23,38 @@ public sealed class E15_EnteExterno : IEscena</span><span class="ctx">         Ui.Info(&quot;GET https://restcountries.com/v3.1/alpha/cl → 301 → files-03.restcountries.com/countries.00/legacy.json&quot;);</span><span class="ctx">         Ui.Info(&quot;v1–v4 retiradas · la v5 exige cuenta y API key (Bearer) · plan gratuito: 1.000 peticiones al mes&quot;);</span><span class="ctx">         Ui.Nota(&quot;Un cliente escrito contra la v3.1 dejó de funcionar sin un solo cambio nuestro. Por eso existe la capa anticorrupción.&quot;);</span><span class="del">-        await Task.CompletedTask;</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;1 · El adaptador REAL contra la respuesta GRABADA (sin red)&quot;);</span><span class="add">+        Mostrar(&quot;contrato grabado (deprecación)&quot;,</span><span class="add">+            await Adaptador(ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesDeprecada)).ObtenerAsync(&quot;CL&quot;, ct));</span><span class="add">+        Mostrar(&quot;formato v3.1 reconstruido&quot;,</span><span class="add">+            await Adaptador(ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesFormatoHistorico)).ObtenerAsync(&quot;CL&quot;, ct));</span><span class="add">+        Ui.Nota(&quot;«South America» entró y salió «América del Sur»: el idioma del proveedor no cruza la membrana.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;2 · Todo lo que un proveedor le puede hacer a Musa: siempre un Resultado, nunca una excepción&quot;);</span><span class="add">+        (string Caso, ProveedorSimulado Proveedor, TimeSpan? Limite)[] casos =</span><span class="add">+        [</span><span class="add">+            (&quot;caído&quot;, ProveedorSimulado.Caido(), null),</span><span class="add">+            (&quot;lento (límite 200 ms)&quot;, ProveedorSimulado.Lento(TimeSpan.FromSeconds(3)), TimeSpan.FromMilliseconds(200)),</span><span class="add">+            (&quot;HTTP 503&quot;, ProveedorSimulado.Responde(HttpStatusCode.ServiceUnavailable, &quot;&quot;), null),</span><span class="add">+            (&quot;JSON roto&quot;, ProveedorSimulado.Responde(HttpStatusCode.OK, &quot;&lt;html&gt;mantenimiento&lt;/html&gt;&quot;), null),</span><span class="add">+        ];</span><span class="add">+        foreach (var (caso, proveedor, limite) in casos)</span><span class="add">+            Mostrar(caso, await Adaptador(proveedor, limite).ObtenerAsync(&quot;CL&quot;, ct));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Un adaptador REAL sobre un proveedor simulado: el código de producción corre completo, sin red.</span><span class="add">+    private static PaisesRestCountries Adaptador(ProveedorSimulado proveedor, TimeSpan? limite = null) =&gt;</span><span class="add">+        new(proveedor.Cliente(limite));</span><span class="add">+</span><span class="add">+    private static void Mostrar(string caso, Resultado&lt;DatosPais&gt; r)</span><span class="add">+    {</span><span class="add">+        if (r.Exito)</span><span class="add">+        {</span><span class="add">+            var d = r.Valor!;</span><span class="add">+            Ui.Ok($&quot;{caso,-28} {d.CodigoPais} · {d.Nombre} · {d.Continente} · monedas: {(d.Monedas.Count == 0 ? &quot;—&quot; : string.Join(&quot;, &quot;, d.Monedas))} · origen: {d.Origen}&quot;);</span><span class="add">+        }</span><span class="add">+        else</span><span class="add">+            Ui.Mal($&quot;{caso,-28} {r.Error}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 15</b>
+══ 15. Llega un ente externo: hablar con quien no controlamos ════════
+  Idea:     El proveedor entra por un puerto en NUESTRO idioma y un adaptador que traduce; su caída o su cambio son un Resultado, no una explosión.
+  Analogía: Digestión: no pones la proteína de la vaca en tu músculo; la descompones en aminoácidos y fabricas la tuya. La membrana solo deja pasar lo traducido.
+
+▸ Lo que pasó el 2026-12-19 al preparar esta escena (R12 ocurrió de verdad)
+   GET https://restcountries.com/v3.1/alpha/cl → 301 → files-03.restcountries.com/countries.00/legacy.json
+   v1–v4 retiradas · la v5 exige cuenta y API key (Bearer) · plan gratuito: 1.000 peticiones al mes
+   💡 Un cliente escrito contra la v3.1 dejó de funcionar sin un solo cambio nuestro. Por eso existe la capa anticorrupción.
+
+▸ 1 · El adaptador REAL contra la respuesta GRABADA (sin red)
+   ✗ contrato grabado (deprecación) REST Countries v3.1 rechazó la petición: countries.version_deprecated
+   ✓ formato v3.1 reconstruido    CL · Chile · América del Sur · monedas: CLP · origen: REST Countries v3.1
+   💡 «South America» entró y salió «América del Sur»: el idioma del proveedor no cruza la membrana.
+
+▸ 2 · Todo lo que un proveedor le puede hacer a Musa: siempre un Resultado, nunca una excepción
+   ✗ caído                        REST Countries v3.1 no se pudo conectar (Connection refused)
+   ✗ lento (límite 200 ms)        REST Countries v3.1 no respondió a tiempo
+   ✗ HTTP 503                     REST Countries v3.1 respondió HTTP 503
+   ✗ JSON roto                    REST Countries v3.1 devolvió algo que no es JSON
+
+  🎤 Entrevista: ¿Cómo integras una API externa que no controlas?
+     Responde:  Puerto en mi idioma; adaptador anticorrupción cuyo DTO no sale de ahí; resiliencia en el borde (IHttpClientFactory: tiempo de espera, reintentos solo en lecturas, circuit breaker; idempotencia en escrituras); caché o foto para lo que se usa en una venta; pruebas con respuestas GRABADAS. Y antes, tamaño justo: a veces lo mejor es importar los datos y no llamar en tiempo de ejecución.</pre></div><h3>Por qué así</h3><ul><li>La escena usa el mismo <code>ProveedorSimulado</code> que las pruebas: corre sin red, en cualquier reunión.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E15_EnteExterno.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el contrato grabado y las cuatro fallas&quot;</b></pre><p class='commit'>Commit de referencia: e118c81. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">El plan B y el tamaño justo</div><h2>la escena muestra el respaldo, lo importado, el modo en vivo y el diff</h2></div></div>
+<p class="analogia">El respaldo, la fuente oficial sin llamadas, el modo en vivo y la forma del diff.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E15_EnteExterno.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E15_EnteExterno.cs | 28 +++++++++++++++++++++++++++-
+ 1 file changed, 27 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E15_EnteExterno.cs</span><span class="hunk">@@ -1,11 +1,14 @@</span><span class="ctx"> // Escenas/E15_EnteExterno.cs · escena 15: hablar con quien no controlamos.</span><span class="ctx"> using System.Net;            // HttpStatusCode</span><span class="add">+using Musa.Demo.Aplicacion;  // PaisesConRespaldo</span><span class="add">+using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;     // DatosPais, Resultado</span><span class="ctx"> using Musa.Demo.Salida;      // PaisesRestCountries, ProveedorSimulado, ContratosGrabados</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E15_EnteExterno : IEscena</span><span class="add">+// fuente: la oficial (datos importados). enVivo: el adaptador real, armado por IHttpClientFactory con resiliencia.</span><span class="add">+public sealed class E15_EnteExterno(IFuentePaises fuente, PaisesRestCountries enVivo) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 15;</span><span class="ctx">     public string Titulo =&gt; &quot;Llega un ente externo: hablar con quien no controlamos&quot;;</span><span class="hunk">@@ -17,6 +20,8 @@ public sealed class E15_EnteExterno : IEscena</span><span class="ctx">         + &quot;reintentos solo en lecturas, circuit breaker; idempotencia en escrituras); caché o foto para lo que se usa en una venta; &quot;</span><span class="ctx">         + &quot;pruebas con respuestas GRABADAS. Y antes, tamaño justo: a veces lo mejor es importar los datos y no llamar en tiempo de ejecución.&quot;);</span><span class="ctx"> </span><span class="add">+    private const string EnVivo = &quot;MUSA_PAISES_EN_VIVO&quot;;</span><span class="add">+</span><span class="ctx">     public async Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso(&quot;Lo que pasó el 2026-12-19 al preparar esta escena (R12 ocurrió de verdad)&quot;);</span><span class="hunk">@@ -41,6 +46,27 @@ public sealed class E15_EnteExterno : IEscena</span><span class="ctx">         ];</span><span class="ctx">         foreach (var (caso, proveedor, limite) in casos)</span><span class="ctx">             Mostrar(caso, await Adaptador(proveedor, limite).ObtenerAsync(&quot;CL&quot;, ct));</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;3 · Composición: con respaldo, Musa ni se entera de que el proveedor cayó&quot;);</span><span class="add">+        var conRespaldo = new PaisesConRespaldo(Adaptador(ProveedorSimulado.Caido()), fuente);</span><span class="add">+        Mostrar(&quot;caído + respaldo&quot;, await conRespaldo.ObtenerAsync(&quot;CL&quot;, ct));</span><span class="add">+</span><span class="add">+        Ui.Paso($&quot;4 · Tamaño justo (DC17): la fuente oficial es «{fuente.Nombre}» → cero llamadas externas&quot;);</span><span class="add">+        foreach (var codigo in new[] { &quot;AR&quot;, &quot;CL&quot;, &quot;EC&quot; })</span><span class="add">+            Mostrar(codigo, await fuente.ObtenerAsync(codigo, ct));</span><span class="add">+        Ui.Nota(&quot;Los países casi no cambian: importarlos es el escalón 0. La API externa queda como enriquecimiento opcional.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;5 · En vivo (opcional)&quot;);</span><span class="add">+        if (Environment.GetEnvironmentVariable(EnVivo) == &quot;1&quot;)</span><span class="add">+            Mostrar(&quot;restcountries.com, con resiliencia estándar&quot;, await enVivo.ObtenerAsync(&quot;CL&quot;, ct));</span><span class="add">+        else</span><span class="add">+            Ui.Info($&quot;Apagado. Con {EnVivo}=1 se llama al proveedor real por IHttpClientFactory + AddStandardResilienceHandler.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   IFuentePaises + DatosPais (Dominio), PaisesImportados (Datos), PaisesConRespaldo (Aplicación),&quot;);</span><span class="add">+        Ui.Ok(&quot;            PaisesRestCountries + ProveedorSimulado + 2 contratos (Salida), esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   Program.cs (registro con AddHttpClient + resiliencia) y el .csproj (paquete y contratos incrustados)&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  Pedido, Variante, ServicioPedidos, el bus y las escenas 1–14. Y el dominio sigue sin System.Net.Http&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Un adaptador REAL sobre un proveedor simulado: el código de producción corre completo, sin red.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 15</b>
+══ 15. Llega un ente externo: hablar con quien no controlamos ════════
+  Idea:     El proveedor entra por un puerto en NUESTRO idioma y un adaptador que traduce; su caída o su cambio son un Resultado, no una explosión.
+  Analogía: Digestión: no pones la proteína de la vaca en tu músculo; la descompones en aminoácidos y fabricas la tuya. La membrana solo deja pasar lo traducido.
+
+▸ Lo que pasó el 2026-12-19 al preparar esta escena (R12 ocurrió de verdad)
+   GET https://restcountries.com/v3.1/alpha/cl → 301 → files-03.restcountries.com/countries.00/legacy.json
+   v1–v4 retiradas · la v5 exige cuenta y API key (Bearer) · plan gratuito: 1.000 peticiones al mes
+   💡 Un cliente escrito contra la v3.1 dejó de funcionar sin un solo cambio nuestro. Por eso existe la capa anticorrupción.
+
+▸ 1 · El adaptador REAL contra la respuesta GRABADA (sin red)
+   ✗ contrato grabado (deprecación) REST Countries v3.1 rechazó la petición: countries.version_deprecated
+   ✓ formato v3.1 reconstruido    CL · Chile · América del Sur · monedas: CLP · origen: REST Countries v3.1
+   💡 «South America» entró y salió «América del Sur»: el idioma del proveedor no cruza la membrana.
+
+▸ 2 · Todo lo que un proveedor le puede hacer a Musa: siempre un Resultado, nunca una excepción
+   ✗ caído                        REST Countries v3.1 no se pudo conectar (Connection refused)
+   ✗ lento (límite 200 ms)        REST Countries v3.1 no respondió a tiempo
+   ✗ HTTP 503                     REST Countries v3.1 respondió HTTP 503
+   ✗ JSON roto                    REST Countries v3.1 devolvió algo que no es JSON
+
+▸ 3 · Composición: con respaldo, Musa ni se entera de que el proveedor cayó
+   ✓ caído + respaldo             CL · Chile · América del Sur · monedas: CLP · origen: datos importados de Musa (porque REST Countries v3.1 no se pudo conectar (Connection refused))
+
+▸ 4 · Tamaño justo (DC17): la fuente oficial es «datos importados de Musa» → cero llamadas externas
+   ✓ AR                           AR · Argentina · América del Sur · monedas: ARS · origen: datos importados de Musa
+   ✓ CL                           CL · Chile · América del Sur · monedas: CLP · origen: datos importados de Musa
+   ✓ EC                           EC · Ecuador · América del Sur · monedas: USD · origen: datos importados de Musa
+   💡 Los países casi no cambian: importarlos es el escalón 0. La API externa queda como enriquecimiento opcional.
+
+▸ 5 · En vivo (opcional)
+   Apagado. Con MUSA_PAISES_EN_VIVO=1 se llama al proveedor real por IHttpClientFactory + AddStandardResilienceHandler.
+
+▸ La forma del diff
+   ✓ Agregado:   IFuentePaises + DatosPais (Dominio), PaisesImportados (Datos), PaisesConRespaldo (Aplicación),
+   ✓             PaisesRestCountries + ProveedorSimulado + 2 contratos (Salida), esta escena
+   Ajustado:   Program.cs (registro con AddHttpClient + resiliencia) y el .csproj (paquete y contratos incrustados)
+   ✓ Sin tocar:  Pedido, Variante, ServicioPedidos, el bus y las escenas 1–14. Y el dominio sigue sin System.Net.Http
+
+  🎤 Entrevista: ¿Cómo integras una API externa que no controlas?
+     Responde:  Puerto en mi idioma; adaptador anticorrupción cuyo DTO no sale de ahí; resiliencia en el borde (IHttpClientFactory: tiempo de espera, reintentos solo en lecturas, circuit breaker; idempotencia en escrituras); caché o foto para lo que se usa en una venta; pruebas con respuestas GRABADAS. Y antes, tamaño justo: a veces lo mejor es importar los datos y no llamar en tiempo de ejecución.</pre></div><h3>Por qué así</h3><ul><li>El modo en vivo está <b>apagado por defecto</b>: una demo no depende de que un tercero esté de buen humor.</li><li>La forma del diff: todo se agregó; solo se ajustaron <code>Program.cs</code> y el .csproj. Y el dominio sigue sin <code>System.Net.Http</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E15_EnteExterno.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el respaldo, lo importado, el modo en vivo y el diff&quot;</b></pre><p class='commit'>Commit de referencia: a755a04. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica al día</div><h2>R12 ocurrido y mitigado, funciones de aptitud automatizadas y el README</h2></div></div>
+<p class="analogia">R12 pasa de riesgo a ocurrido y mitigado; dos defensas pasan a automatizadas; el README cuenta la escena.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 30 +++++++++++++++---------------
+ src/Musa.Demo/README.md       | 18 ++++++++++++++++--
+ 2 files changed, 31 insertions(+), 17 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 14 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y tres evoluciones reales (ventas por subdivisión, organigrama, variantes).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 15 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y cuatro evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -28,7 +28,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> | `Aplicacion/` | Casos de uso que orquestan sin calcular: `ServicioPedidos` | Dominio, contratos de Datos y Mensajeria |</span><span class="ctx"> | `Datos/` | Contratos de lectura (`ILectorCatalogo`, `ILectorVariantes`, `IRepositorioPedidos`…) y sus implementaciones en memoria o SQL Server | Dominio |</span><span class="ctx"> | `Mensajeria/` | El bus (`Channel`), las hormonas (`PedidoCreado`, `PedidoEnviado`) y los receptores (Inventario, Notificaciones, Lealtad, Analítica) | Dominio, Datos |</span><span class="del">-| `Salida/` | **Adaptadores** de los puertos: hoy escriben en consola; mañana SMTP o la API de WhatsApp | Dominio, `Ui` |</span><span class="add">+| `Salida/` | **Adaptadores** de los puertos: consola para los avisos, `PaisesRestCountries` (anticorrupción) y `Contratos/` con las respuestas grabadas de entes externos | Dominio, `Ui`, `HttpClient` |</span><span class="ctx"> | `Escenas/` | Una clase por escena (`IEscena`); se descubren por reflexión | todo |</span><span class="ctx"> | `Program.cs` | **Raíz de composición**: el único lugar que conoce clases concretas | todo |</span><span class="ctx"> | `tests/Musa.Demo.Tests/` | Funciones de aptitud | el demo |</span><span class="hunk">@@ -36,7 +36,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> ```mermaid</span><span class="ctx"> flowchart LR</span><span class="ctx">     U[Persona en consola] --&gt; P[Program.cs&lt;br/&gt;raíz de composición]</span><span class="del">-    P --&gt; E[Escenas 1–14]</span><span class="add">+    P --&gt; E[Escenas 1–15]</span><span class="ctx">     E --&gt; S[ServicioPedidos]</span><span class="ctx">     S --&gt; D[Pedido · la célula]</span><span class="ctx">     S --&gt; L[(ILectorCatalogo&lt;br/&gt;ILectorVariantes&lt;br/&gt;memoria o SQL solo lectura)]</span><span class="hunk">@@ -116,7 +116,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R7 | Montos como `decimal` sin moneda | Alta al vender en € o MXN | Baja hoy | Tipo `Dinero(Monto, Moneda)` antes del primer vendedor extranjero |</span><span class="ctx"> | R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |</span><span class="ctx"> | R9 | Datos contradictorios: el óleo &quot;original&quot; tiene stock 399 | — | — | **Pregunta abierta** para el cliente, no un `if` |</span><span class="del">-| R12 | Un proveedor cambia su esquema sin avisar | Media | Media | **Mitigar**: lector tolerante en el adaptador + prueba de contrato con una respuesta grabada |</span><span class="add">+| R12 | Un proveedor cambia su esquema sin avisar | Media | **Ocurrió** el 2026-12-19: REST Countries retiró la v3.1 | **Mitigado** (escena 15): lector tolerante + contrato grabado + `Resultado.Falla` con el código del proveedor |</span><span class="ctx"> | R13 | Límite de uso del proveedor (`429`) o caída prolongada | Media | Media | **Mitigar**: caché con vencimiento, circuit breaker y degradación decidida por el negocio según la criticidad |</span><span class="ctx"> | R14 | Datos personales enviados a un tercero (o a una API de práctica) | Alta | Baja | **Resolver antes**: solo los datos mínimos; las APIs de práctica nunca reciben datos de clientes |</span><span class="ctx"> | R10 | `Notificaciones` avisa por **todos** los canales en **cada** evento | Alta con volumen social (spam) | Baja hoy | Preferencias, avisos en la app y resumen antes del primer &quot;seguir&quot; |</span><span class="hunk">@@ -128,10 +128,10 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="del">-| Las 14 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 15 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="del">-| El contrato de cada proveedor no cambió | prueba con una respuesta **grabada** pasada por el adaptador | 100 % | ✗ llega con el primer ente externo |</span><span class="del">-| La caída de un proveedor no tumba la venta | adaptador falso que siempre falla; `ServicioPedidos` sigue creando pedidos | 0 pedidos perdidos | ✗ llega con el primer ente externo |</span><span class="add">+| El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="add">+| La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="ctx"> | Nunca un doble cobro | la clave de idempotencia se genera una vez por pedido y se reutiliza en cada intento | 0 | ✗ llega con la pasarela de pagos |</span><span class="ctx"> | Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |</span><span class="ctx"> | Nunca se suman monedas distintas | pruebas de `Dinero` | 0 | ✗ llega con R7 |</span><span class="hunk">@@ -163,13 +163,13 @@ El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataform</span><span class="ctx"> </span><span class="ctx"> | Escena | Paso | El caso de hoy | Riesgo que cierra |</span><span class="ctx"> |---|---|---|---|</span><span class="del">-| 15 | `Dinero` con moneda | una sola moneda | R7 |</span><span class="del">-| 16 | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor | un pedido con un solo sub-pedido | — |</span><span class="del">-| 17 | **Ejemplar** y reserva | variante fungible = contador | R3 |</span><span class="del">-| 18 | **Creador** (artista, marca, editorial). Se adelanta: es el puente con la red social | autor dentro del nombre | — |</span><span class="del">-| 19 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |</span><span class="del">-| 20 | **Negociación** como célula nueva | cero rondas = precio de lista | — |</span><span class="del">-| 21 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |</span><span class="add">+| 16 | `Dinero` con moneda (las monedas ya llegan en `DatosPais`) | una sola moneda | R7 |</span><span class="add">+| 17 | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor | un pedido con un solo sub-pedido | — |</span><span class="add">+| 18 | **Ejemplar** y reserva | variante fungible = contador | R3 |</span><span class="add">+| 19 | **Creador** (artista, marca, editorial). Se adelanta: es el puente con la red social | autor dentro del nombre | — |</span><span class="add">+| 20 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |</span><span class="add">+| 21 | **Negociación** como célula nueva | cero rondas = precio de lista | — |</span><span class="add">+| 22 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |</span><span class="ctx"> </span><span class="ctx"> Contextos destino (módulos de un monolito, como en D9; mitosis solo si un equipo lo justifica): **Catálogo · Vendedores · Comercial · Pedidos · Pagos y liquidaciones · Logística · Curación**. Cada uno escribe solo en sus tablas; los demás se enteran por hormonas. Pagos, búsqueda y traducciones se **compran** antes de construirse.</span><span class="ctx"> </span><span class="hunk">@@ -198,7 +198,7 @@ No es más comercio: es otra especie. El comercio protege **dinero** con transac</span><span class="ctx"> </span><span class="ctx"> **Tamaño justo:** una red social con los 100 clientes de Musa está vacía (arranque en frío). La v1 sería perfil de creador + portafolio + seguir + aviso de obra nueva + &quot;comprar esta obra&quot;: la comunidad como embudo hacia el comercio. Los comentarios llegan después y con moderación y bloqueo desde el primer día; los retos, cuando haya comunidad; el feed con algoritmo, al final (primero cronológico, sin IA). Imágenes, miniaturas y CDN se compran.</span><span class="ctx"> </span><span class="del">-**Orden propuesto:** Creador (escena 18, adelantada) → Cuenta con roles → Obra ≠ Producto → Seguir + aviso de obra nueva (cierra R10) → Procedencia y &quot;sin IA&quot;. Siempre con el mismo ritual: glosario, pruebas que fijan lo actual, expandir, contraer.</span><span class="add">+**Orden propuesto:** Creador (escena 19, adelantada) → Cuenta con roles → Obra ≠ Producto → Seguir + aviso de obra nueva (cierra R10) → Procedencia y &quot;sin IA&quot;. Siempre con el mismo ritual: glosario, pruebas que fijan lo actual, expandir, contraer.</span><span class="ctx"> </span><span class="ctx"> ---</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -3,11 +3,11 @@</span><span class="ctx"> &gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md).</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="del">-Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad y la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende.</span><span class="add">+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende y la 15 habla con un ente externo que no controlamos.</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 14 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 15 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud: lo que ya funcionaba sigue funcionando</span><span class="ctx"> ```</span><span class="hunk">@@ -35,6 +35,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 15 | **Llega un ente externo** | REST Countries retiró la v3.1 mientras preparábamos la escena: puerto en nuestro idioma, adaptador anticorrupción, contrato grabado, proveedor caído y respaldo con datos importados | `Salida/PaisesRestCountries.cs` |</span><span class="ctx"> | 14 | **Llega la variante** | El producto es la idea, la variante es lo que se vende: A4/A3, original/lámina. La pieza única hereda el id del producto; nada de lo anterior cambia | `Dominio/Variante.cs` |</span><span class="ctx"> </span><span class="ctx"> ## Cómo se relacionan las 9 tablas con el código</span><span class="hunk">@@ -89,3 +90,16 @@ La pregunta de fondo: si mañana Musa quiere vender como Farfetch (tallas, marca</span><span class="ctx"> 3. `VarianteTests.cs`: lo nuevo (dos formatos = dos líneas, foto de la variante, inventario por variante, evento viejo) y las invariantes de datos (id y SKU únicos, ninguna variante huérfana, el id viejo sigue vivo).</span><span class="ctx"> </span><span class="ctx"> La invariante «ninguna variante huérfana» no es teórica: la primera versión creaba variantes del lienzo #23, que no está en la muestra en memoria. La escena lo mostró y la prueba quedó para que no vuelva a pasar.</span><span class="add">+</span><span class="add">+## Escena 15: llega un ente externo</span><span class="add">+</span><span class="add">+Al preparar la escena, el proveedor elegido cambió sin avisar: `GET https://restcountries.com/v3.1/alpha/cl` respondió `301` hacia un JSON con `&quot;code&quot;: &quot;countries.version_deprecated&quot;`. La v5 exige cuenta y API key, con 1.000 peticiones al mes en el plan gratuito. Es el riesgo R12 del `ARCHITECTURE.md`, ocurriendo de verdad.</span><span class="add">+</span><span class="add">+- **Puerto en nuestro idioma** (`Dominio/FuentePaises.cs`): `DatosPais` usa `Continente` con los valores de la tabla Paises, no la `subregion` del proveedor.</span><span class="add">+- **Adaptador anticorrupción** (`Salida/PaisesRestCountries.cs`): lee solo lo que necesita, traduce «South America» a «América del Sur» y convierte caída, lentitud, HTTP 503, JSON roto, forma desconocida o deprecación en `Resultado.Falla`. Nunca inventa lo que no sabe traducir.</span><span class="add">+- **Contratos grabados** (`Salida/Contratos/`): la deprecación, grabada byte a byte, y el formato v3.1, **reconstruido** y marcado como tal porque ya no se puede grabar. Se incrustan en el ensamblado: escena y pruebas corren sin red.</span><span class="add">+- **Resiliencia en el borde** (`Program.cs`): `AddHttpClient&lt;PaisesRestCountries&gt;(…).AddStandardResilienceHandler()`. Con `MUSA_PAISES_EN_VIVO=1` la escena llama al proveedor real y obtiene la misma respuesta que el contrato grabado.</span><span class="add">+- **Tamaño justo (DC17)**: la fuente oficial es `PaisesImportados` (tabla Paises + monedas ISO 4217), con cero llamadas externas. `PaisesConRespaldo` muestra cómo un proveedor opcional cae sin que Musa lo note.</span><span class="add">+- **Pruebas** (`EnteExternoTests`): contrato grabado, traducción, glosario que no se inventa, campo nuevo ignorado, cinco fallas como `Resultado`, cancelación respetada, respaldo y datos importados.</span><span class="add">+</span><span class="add">+La v5 queda para cuando haya una cuenta: la API key va en una variable de entorno o en `dotnet user-secrets`, nunca en el código, y se graba una respuesta real antes de escribir su traducción.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    40, Omitido:     0, Total:    40, Duración: 201 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La columna «Frecuencia» de R12 dice <b>«Ocurrió el 2026-12-19»</b>: un riesgo que se materializa se registra, no se borra.</li><li>La hoja de ruta hacia la plataforma se corre un número: <code>Dinero</code> pasa a ser la escena 16.</li><li>Con este paso la rama queda igual a <code>feature/22-escena-15-ente-externo</code> (sin contar comentarios), con 40 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: R12 ocurrido y mitigado, funciones de aptitud automatizadas y el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/45-escena-15-ente-externo</b></pre><p class='commit'>Commit de referencia: 654f063. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · La clase trampa: HTTP dentro del dominio</h3><pre class='diff'><span class='add'>// Dominio/Trampa.cs
+public sealed class Trampa
+{
+    public Task&lt;string&gt; PaisAsync(string codigo) =&gt; new HttpClient().GetStringAsync($&quot;https://restcountries.com/v3.1/alpha/{codigo}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet test</b>
+  Assert.Equal() Failure: Collections differ
+  Expected: []
+  Actual:   [&quot;Trampa&quot;]
+  ↑ (pos 0)
+  El dominio depende de:
+  Trampa → System.Net.Http.HttpClient
+Con error! - Con error:     2, Superado:    38, Omitido:     0, Total:    40, Duración: 205 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.14]     Musa.Demo.Tests.NucleoLimpioTests.La_deuda_conocida_sigue_existiendo [FAIL]
+[xUnit.net 00:00:00.15]     Musa.Demo.Tests.NucleoLimpioTests.El_dominio_no_depende_de_nada_externo [FAIL]</pre><p>La comprobación que hizo MusaEvolutivo antes de borrar la trampa: el paso 1 la atrapa. Compila, el demo corre, y <code>NucleoLimpioTests</code> dice <code>Trampa → System.Net.Http.HttpClient</code>. Ninguna llamada externa sale de <code>Dominio/</code>.</p></div><div class='evita'><h3>Experimento 2 · Disfrazar la cancelación</h3><pre class='diff'><span class='add'>// en PaisesRestCountries, sin el filtro when:
+catch (OperationCanceledException) { return Falla(&quot;no respondió a tiempo&quot;); }</span></pre><pre class="term"><b>$ dotnet test</b>
+  Assert.ThrowsAny() Failure: No exception was thrown
+  Expected: typeof(System.OperationCanceledException)
+Con error! - Con error:     1, Superado:    39, Omitido:     0, Total:    40, Duración: 205 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.17]     Musa.Demo.Tests.EnteExternoTests.La_cancelacion_del_usuario_se_respeta [FAIL]</pre><p>Sin el filtro, cuando el <b>usuario</b> cancela, el adaptador responde «el proveedor no respondió a tiempo»: una mentira que oculta quién canceló. <code>La_cancelacion_del_usuario_se_respeta</code> se pone roja.</p></div></section><section class='sec'><h2>La escena 15: el ente externo</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/22-escena-15-ente-externo</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Dominio/FuentePaises.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/FuentePaises.cs · el PUERTO: lo que Musa necesita saber de un país, en su propio idioma.
+namespace Musa.Demo.Dominio;
+
+// Escena 15 · entes externos (DC15). El dominio declara QUÉ necesita saber de un país, en NUESTRO idioma:
+// &quot;Continente&quot; con los valores de la tabla Paises (&quot;América del Sur&quot;), no la &quot;subregion&quot; de un proveedor.
+// Las monedas preparan R7 (Dinero con moneda).
+
+// Origen: de dónde salió el dato. Un dato externo sin procedencia no se puede auditar.
+public sealed record DatosPais(string CodigoPais, string Nombre, string Continente, IReadOnlyList&lt;string&gt; Monedas, string Origen);
+
+/// &lt;summary&gt;
+/// Puerto. Lo implementan los datos importados (Datos/) y cualquier ente externo (Salida/).
+/// Nunca lanza por culpa del proveedor: una caída, un cambio de contrato o un dato sin traducción son un Resultado.Falla.
+/// &lt;/summary&gt;
+public interface IFuentePaises
+{
+    string Nombre { get; }
+    Task&lt;Resultado&lt;DatosPais&gt;&gt; ObtenerAsync(string codigoPais, CancellationToken ct = default);
+}
+</span></pre><h3>src/Musa.Demo/Salida/PaisesRestCountries.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Salida/PaisesRestCountries.cs · el ADAPTADOR ANTICORRUPCIÓN: su idioma entra, el nuestro sale.
+using System.Net.Http.Json; // ReadFromJsonAsync
+using System.Text.Json;     // JsonElement
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Salida;
+
+/// &lt;summary&gt;
+/// Adaptador anticorrupción (DC15) escrito contra el contrato que conocíamos: REST Countries v3.1.
+/// El 2026-12-19 esa versión respondió 301 → {&quot;success&quot;: false, …, &quot;code&quot;: &quot;countries.version_deprecated&quot;} (R12 ocurrió).
+/// La v5 exige cuenta y API key; su forma no está grabada y aquí NO se adivina.
+/// Reglas: el formato del proveedor no sale de esta clase; se leen solo los campos necesarios (lector tolerante);
+/// lo que no se puede traducir es una Falla con su motivo, nunca un dato inventado.
+/// &lt;/summary&gt;
+// Recibe el HttpClient por constructor: quién lo crea (y con qué resiliencia) lo decide Program.cs, no el adaptador.
+public sealed class PaisesRestCountries(HttpClient http) : IFuentePaises
+{
+    public string Nombre =&gt; &quot;REST Countries v3.1&quot;;
+
+    // Glosario: su &quot;subregion&quot; → nuestro &quot;Continente&quot; (los valores de la tabla Paises).
+    private static readonly Dictionary&lt;string, string&gt; Continentes = new()
+    {
+        [&quot;South America&quot;] = &quot;América del Sur&quot;, [&quot;North America&quot;] = &quot;América del Norte&quot;, [&quot;Central America&quot;] = &quot;América Central&quot;,
+    };
+
+    public async Task&lt;Resultado&lt;DatosPais&gt;&gt; ObtenerAsync(string codigoPais, CancellationToken ct = default)
+    {
+        JsonElement raiz;
+        try
+        {
+            using var respuesta = await http.GetAsync($&quot;v3.1/alpha/{Uri.EscapeDataString(codigoPais)}&quot;, ct);
+            if (!respuesta.IsSuccessStatusCode) return Falla($&quot;respondió HTTP {(int)respuesta.StatusCode}&quot;);
+            raiz = await respuesta.Content.ReadFromJsonAsync&lt;JsonElement&gt;(ct);
+        }
+        // when: el filtro distingue «se acabó el tiempo del cliente» (falla del proveedor) de «el usuario canceló» (se respeta).
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return Falla(&quot;no respondió a tiempo&quot;); }
+        catch (HttpRequestException ex) { return Falla($&quot;no se pudo conectar ({ex.Message})&quot;); }
+        catch (JsonException) { return Falla(&quot;devolvió algo que no es JSON&quot;); }
+        // Polly: el circuit breaker o el tiempo total de la resiliencia estándar también se traducen a una Falla.
+        catch (Polly.ExecutionRejectedException ex) { return Falla($&quot;la resiliencia cortó la llamada ({ex.GetType().Name})&quot;); }
+
+        return Traducir(raiz);
+    }
+
+    private Resultado&lt;DatosPais&gt; Traducir(JsonElement raiz)
+    {
+        // El sobre que trajo la deprecación: {&quot;success&quot;: false, &quot;errors&quot;: [{&quot;code&quot;, &quot;message&quot;}]}
+        if (raiz.ValueKind == JsonValueKind.Object &amp;&amp; raiz.TryGetProperty(&quot;success&quot;, out var exito) &amp;&amp; exito.ValueKind == JsonValueKind.False)
+        {
+            var codigo = raiz.TryGetProperty(&quot;errors&quot;, out var errores) &amp;&amp; errores.ValueKind == JsonValueKind.Array &amp;&amp; errores.GetArrayLength() &gt; 0
+                         &amp;&amp; errores[0].TryGetProperty(&quot;code&quot;, out var c) ? c.GetString() : &quot;sin código&quot;;
+            return Falla($&quot;rechazó la petición: {codigo}&quot;);
+        }
+
+        // El formato v3.1 que conocíamos: un arreglo con un país.
+        if (raiz.ValueKind != JsonValueKind.Array || raiz.GetArrayLength() == 0)
+            return Falla(&quot;respondió con una forma que este adaptador no conoce: hay que grabar el contrato nuevo&quot;);
+
+        // Lector tolerante: se leen SOLO cca2, name.common, subregion y currencies. Lo demás que traiga, se ignora.
+        var p = raiz[0];
+        var codigoPais = Texto(p, &quot;cca2&quot;);
+        var nombre = p.TryGetProperty(&quot;name&quot;, out var n) ? Texto(n, &quot;common&quot;) : null;
+        var subregion = Texto(p, &quot;subregion&quot;);
+        if (codigoPais is null || nombre is null) return Falla(&quot;falta cca2 o name.common&quot;);
+        if (subregion is null || !Continentes.TryGetValue(subregion, out var continente))
+            return Falla($&quot;subregión «{subregion}» sin traducción: hay que ampliar el glosario&quot;);
+
+        // currencies es un objeto cuyas LLAVES son los códigos: {&quot;CLP&quot;: {…}} → [&quot;CLP&quot;].
+        var monedas = p.TryGetProperty(&quot;currencies&quot;, out var m) &amp;&amp; m.ValueKind == JsonValueKind.Object
+            ? m.EnumerateObject().Select(x =&gt; x.Name).ToList()
+            : [];
+        return Resultado&lt;DatosPais&gt;.Ok(new DatosPais(codigoPais, nombre, continente, monedas, Nombre));
+    }
+
+    private static string? Texto(JsonElement e, string propiedad) =&gt;
+        e.TryGetProperty(propiedad, out var v) &amp;&amp; v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+    private Resultado&lt;DatosPais&gt; Falla(string motivo) =&gt; Resultado&lt;DatosPais&gt;.Falla($&quot;{Nombre} {motivo}&quot;);
+}
+</span></pre><h3>src/Musa.Demo/Salida/ProveedorSimulado.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Salida/ProveedorSimulado.cs · un ente externo de mentira y las respuestas grabadas: todo sin red.
+using System.Net;  // HttpStatusCode
+using System.Text; // Encoding
+
+namespace Musa.Demo.Salida;
+
+/// &lt;summary&gt;
+/// Un ente externo de mentira para la escena 15 y las pruebas: responde con un contrato grabado o falla a propósito.
+/// Se enchufa DEBAJO del HttpClient, así el adaptador real corre su código completo sin tocar la red.
+/// &lt;/summary&gt;
+// HttpMessageHandler: la pieza que de verdad manda la petición. HttpClient le delega SendAsync; aquí no sale nada a la red.
+public sealed class ProveedorSimulado(Func&lt;CancellationToken, Task&lt;HttpResponseMessage&gt;&gt; responder) : HttpMessageHandler
+{
+    public int Llamadas { get; private set; }
+
+    protected override Task&lt;HttpResponseMessage&gt; SendAsync(HttpRequestMessage request, CancellationToken ct)
+    {
+        Llamadas++;
+        return responder(ct);
+    }
+
+    public static ProveedorSimulado Grabado(string contrato) =&gt; Responde(HttpStatusCode.OK, ContratosGrabados.Leer(contrato));
+
+    public static ProveedorSimulado Responde(HttpStatusCode estado, string cuerpo) =&gt;
+        new(_ =&gt; Task.FromResult(new HttpResponseMessage(estado) { Content = new StringContent(cuerpo, Encoding.UTF8, &quot;application/json&quot;) }));
+
+    // Lo que hace un servidor caído: la conexión se rechaza y HttpClient lanza HttpRequestException.
+    public static ProveedorSimulado Caido() =&gt;
+        new(_ =&gt; throw new HttpRequestException(&quot;Connection refused&quot;));
+
+    // Lo que hace un servidor lento: tarda más que el tiempo de espera del HttpClient, que cancela la petición.
+    public static ProveedorSimulado Lento(TimeSpan demora) =&gt;
+        new(async ct =&gt; { await Task.Delay(demora, ct); return new HttpResponseMessage(HttpStatusCode.OK); });
+
+    // new(this): un HttpClient que usa ESTE manejador en vez de la red. Timeout: el límite de espera del cliente.
+    public HttpClient Cliente(TimeSpan? limite = null) =&gt;
+        new(this) { BaseAddress = new Uri(&quot;https://restcountries.com/&quot;), Timeout = limite ?? TimeSpan.FromSeconds(5) };
+}
+
+/// &lt;summary&gt;Lee las respuestas grabadas incrustadas en el ensamblado (Salida/Contratos/*.json).&lt;/summary&gt;
+public static class ContratosGrabados
+{
+    public const string RestCountriesDeprecada = &quot;restcountries-v3.1-deprecada.json&quot;;
+    public const string RestCountriesFormatoHistorico = &quot;restcountries-v3.1-formato-historico.json&quot;;
+
+    // El .csproj los incrusta con el nombre lógico «Contratos.&lt;archivo&gt;»: se leen del ensamblado, no del disco.
+    public static string Leer(string archivo)
+    {
+        using var flujo = typeof(ContratosGrabados).Assembly.GetManifestResourceStream($&quot;Contratos.{archivo}&quot;)
+                          ?? throw new InvalidOperationException($&quot;No existe el contrato grabado {archivo}.&quot;);
+        using var lector = new StreamReader(flujo);
+        return lector.ReadToEnd();
+    }
+}
+</span></pre><h3>src/Musa.Demo/Aplicacion/PaisesConRespaldo.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Aplicacion/PaisesConRespaldo.cs · un DECORADOR: la misma interfaz, con un plan B adentro.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Aplicacion;
+
+/// &lt;summary&gt;
+/// Composición (decorador): pregunta primero a un ente externo y, si falla por lo que sea, responde con el respaldo
+/// e indica en Origen por qué. Quien consume IFuentePaises no se entera de que hubo un proveedor caído (R13).
+/// &lt;/summary&gt;
+// Implementa IFuentePaises y recibe dos IFuentePaises: se puede envolver cualquiera, incluso otro decorador.
+public sealed class PaisesConRespaldo(IFuentePaises primaria, IFuentePaises respaldo) : IFuentePaises
+{
+    public string Nombre =&gt; $&quot;{primaria.Nombre} con respaldo en {respaldo.Nombre}&quot;;
+
+    public async Task&lt;Resultado&lt;DatosPais&gt;&gt; ObtenerAsync(string codigoPais, CancellationToken ct = default)
+    {
+        var r = await primaria.ObtenerAsync(codigoPais, ct);
+        if (r.Exito) return r;
+
+        var plan = await respaldo.ObtenerAsync(codigoPais, ct);
+        // with: el dato del respaldo, con el Origen que dice por qué se usó.
+        return plan.Exito
+            ? Resultado&lt;DatosPais&gt;.Ok(plan.Valor! with { Origen = $&quot;{respaldo.Nombre} (porque {r.Error})&quot; })
+            : Resultado&lt;DatosPais&gt;.Falla($&quot;{r.Error} · y el respaldo tampoco: {plan.Error}&quot;);
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E15_EnteExterno.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E15_EnteExterno.cs · escena 15: hablar con quien no controlamos.
+using System.Net;            // HttpStatusCode
+using Musa.Demo.Aplicacion;  // PaisesConRespaldo
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;     // DatosPais, Resultado
+using Musa.Demo.Salida;      // PaisesRestCountries, ProveedorSimulado, ContratosGrabados
+
+namespace Musa.Demo.Escenas;
+
+// fuente: la oficial (datos importados). enVivo: el adaptador real, armado por IHttpClientFactory con resiliencia.
+public sealed class E15_EnteExterno(IFuentePaises fuente, PaisesRestCountries enVivo) : IEscena
+{
+    public int Numero =&gt; 15;
+    public string Titulo =&gt; &quot;Llega un ente externo: hablar con quien no controlamos&quot;;
+    public string Idea =&gt; &quot;El proveedor entra por un puerto en NUESTRO idioma y un adaptador que traduce; su caída o su cambio son un Resultado, no una explosión.&quot;;
+    public string Analogia =&gt; &quot;Digestión: no pones la proteína de la vaca en tu músculo; la descompones en aminoácidos y fabricas la tuya. La membrana solo deja pasar lo traducido.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Cómo integras una API externa que no controlas?&quot;,
+        &quot;Puerto en mi idioma; adaptador anticorrupción cuyo DTO no sale de ahí; resiliencia en el borde (IHttpClientFactory: tiempo de espera, &quot;
+        + &quot;reintentos solo en lecturas, circuit breaker; idempotencia en escrituras); caché o foto para lo que se usa en una venta; &quot;
+        + &quot;pruebas con respuestas GRABADAS. Y antes, tamaño justo: a veces lo mejor es importar los datos y no llamar en tiempo de ejecución.&quot;);
+
+    private const string EnVivo = &quot;MUSA_PAISES_EN_VIVO&quot;;
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Lo que pasó el 2026-12-19 al preparar esta escena (R12 ocurrió de verdad)&quot;);
+        Ui.Info(&quot;GET https://restcountries.com/v3.1/alpha/cl → 301 → files-03.restcountries.com/countries.00/legacy.json&quot;);
+        Ui.Info(&quot;v1–v4 retiradas · la v5 exige cuenta y API key (Bearer) · plan gratuito: 1.000 peticiones al mes&quot;);
+        Ui.Nota(&quot;Un cliente escrito contra la v3.1 dejó de funcionar sin un solo cambio nuestro. Por eso existe la capa anticorrupción.&quot;);
+
+        Ui.Paso(&quot;1 · El adaptador REAL contra la respuesta GRABADA (sin red)&quot;);
+        Mostrar(&quot;contrato grabado (deprecación)&quot;,
+            await Adaptador(ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesDeprecada)).ObtenerAsync(&quot;CL&quot;, ct));
+        Mostrar(&quot;formato v3.1 reconstruido&quot;,
+            await Adaptador(ProveedorSimulado.Grabado(ContratosGrabados.RestCountriesFormatoHistorico)).ObtenerAsync(&quot;CL&quot;, ct));
+        Ui.Nota(&quot;«South America» entró y salió «América del Sur»: el idioma del proveedor no cruza la membrana.&quot;);
+
+        Ui.Paso(&quot;2 · Todo lo que un proveedor le puede hacer a Musa: siempre un Resultado, nunca una excepción&quot;);
+        (string Caso, ProveedorSimulado Proveedor, TimeSpan? Limite)[] casos =
+        [
+            (&quot;caído&quot;, ProveedorSimulado.Caido(), null),
+            (&quot;lento (límite 200 ms)&quot;, ProveedorSimulado.Lento(TimeSpan.FromSeconds(3)), TimeSpan.FromMilliseconds(200)),
+            (&quot;HTTP 503&quot;, ProveedorSimulado.Responde(HttpStatusCode.ServiceUnavailable, &quot;&quot;), null),
+            (&quot;JSON roto&quot;, ProveedorSimulado.Responde(HttpStatusCode.OK, &quot;&lt;html&gt;mantenimiento&lt;/html&gt;&quot;), null),
+        ];
+        foreach (var (caso, proveedor, limite) in casos)
+            Mostrar(caso, await Adaptador(proveedor, limite).ObtenerAsync(&quot;CL&quot;, ct));
+
+        Ui.Paso(&quot;3 · Composición: con respaldo, Musa ni se entera de que el proveedor cayó&quot;);
+        var conRespaldo = new PaisesConRespaldo(Adaptador(ProveedorSimulado.Caido()), fuente);
+        Mostrar(&quot;caído + respaldo&quot;, await conRespaldo.ObtenerAsync(&quot;CL&quot;, ct));
+
+        Ui.Paso($&quot;4 · Tamaño justo (DC17): la fuente oficial es «{fuente.Nombre}» → cero llamadas externas&quot;);
+        foreach (var codigo in new[] { &quot;AR&quot;, &quot;CL&quot;, &quot;EC&quot; })
+            Mostrar(codigo, await fuente.ObtenerAsync(codigo, ct));
+        Ui.Nota(&quot;Los países casi no cambian: importarlos es el escalón 0. La API externa queda como enriquecimiento opcional.&quot;);
+
+        Ui.Paso(&quot;5 · En vivo (opcional)&quot;);
+        if (Environment.GetEnvironmentVariable(EnVivo) == &quot;1&quot;)
+            Mostrar(&quot;restcountries.com, con resiliencia estándar&quot;, await enVivo.ObtenerAsync(&quot;CL&quot;, ct));
+        else
+            Ui.Info($&quot;Apagado. Con {EnVivo}=1 se llama al proveedor real por IHttpClientFactory + AddStandardResilienceHandler.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   IFuentePaises + DatosPais (Dominio), PaisesImportados (Datos), PaisesConRespaldo (Aplicación),&quot;);
+        Ui.Ok(&quot;            PaisesRestCountries + ProveedorSimulado + 2 contratos (Salida), esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   Program.cs (registro con AddHttpClient + resiliencia) y el .csproj (paquete y contratos incrustados)&quot;);
+        Ui.Ok(&quot;Sin tocar:  Pedido, Variante, ServicioPedidos, el bus y las escenas 1–14. Y el dominio sigue sin System.Net.Http&quot;);
+    }
+
+    // Un adaptador REAL sobre un proveedor simulado: el código de producción corre completo, sin red.
+    private static PaisesRestCountries Adaptador(ProveedorSimulado proveedor, TimeSpan? limite = null) =&gt;
+        new(proveedor.Cliente(limite));
+
+    private static void Mostrar(string caso, Resultado&lt;DatosPais&gt; r)
+    {
+        if (r.Exito)
+        {
+            var d = r.Valor!;
+            Ui.Ok($&quot;{caso,-28} {d.CodigoPais} · {d.Nombre} · {d.Continente} · monedas: {(d.Monedas.Count == 0 ? &quot;—&quot; : string.Join(&quot;, &quot;, d.Monedas))} · origen: {d.Origen}&quot;);
+        }
+        else
+            Ui.Mal($&quot;{caso,-28} {r.Error}&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/23-escena-16-dinero</code>, le pone moneda al dinero (R7):
+las monedas que ya llegan en <code>DatosPais</code> son el primer paso.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/22-escena-15-ente-externo</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test --filter EnteExternoTests</code></td><td>Las 13 pruebas del proveedor, sin red.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 15</code></td><td>Correr la escena 15.</td></tr><tr><td><code>MUSA_PAISES_EN_VIVO=1 dotnet run --project src/Musa.Demo -- --escena 15</code></td><td>Lo mismo, llamando al proveedor real.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
