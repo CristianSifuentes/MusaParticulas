@@ -55,5 +55,10 @@ public sealed class E19_Creador(ILectorCatalogo catalogo, ILectorCreadores lecto
         Ui.Ok("Agregado:   Creador, RolCreador, Autoria, Autorias.De, ILectorCreadores, CreadoresEnMemoria, esta escena");
         Ui.Info("Ajustado:   1 línea en Program.cs");
         Ui.Ok("Sin tocar:  Producto, Pedido, Variante y todo lo demás: la autoría es una relación nueva, no una columna en Productos");
+
+        Ui.Paso("La base, en dos despliegues (expandir y contraer)");
+        Ui.Info("1. Creadores (CreadorID, Nombre) y Autorias (ProductoID, CreadorID, Rol), con PK (ProductoID, CreadorID, Rol)");
+        Ui.Info("2. Cargar las autorías revisadas a mano, no con un UPDATE que parta los nombres por el guion");
+        Ui.Info("3. Contraer: «Modos de Ver - John Berger» pasa a llamarse «Modos de Ver»; el autor ya vive en Autorias");
     }
 }
