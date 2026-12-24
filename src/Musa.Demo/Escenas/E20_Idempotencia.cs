@@ -52,6 +52,16 @@ public sealed class E20_Idempotencia(ILectorCatalogo catalogo, ILectorVariantes 
         Ui.Info(total == 0
             ? "El bus del demo ya usa la bandeja compartida (corre --todas para verla con los pedidos de las escenas anteriores)"
             : $"El bus del demo usa la bandeja compartida: {bandeja.Procesados("Notificaciones")} avisos, {bandeja.Procesados("Analítica")} hechos de Analítica y {bandeja.Procesados("Inventario")} de Inventario, cada uno procesado una sola vez");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   IHormona, EventoId (nace solo, sin tocar constructores), BandejaDeEntrada, esta escena");
+        Ui.Info("Ajustado:   BusEnMemoria consulta la bandeja antes de cada receptor; 2 líneas en Program.cs");
+        Ui.Ok("Sin tocar:  los cuatro receptores, ServicioPedidos y las escenas 1–19: la protección vive en la entrada, no en cada manejador");
+
+        Ui.Paso("En SQL, con un broker de verdad");
+        Ui.Info("BandejaDeEntrada (Receptor, EventoId, ProcesadoEn) con PRIMARY KEY (Receptor, EventoId),");
+        Ui.Info("insertada en la MISMA transacción que el efecto (el UPDATE del stock): si el INSERT choca con la PK, ya se procesó.");
+        Ui.Nota("Falta DC23 (bandeja de SALIDA) y la cola de mensajes muertos (R19): llegan con las liquidaciones, donde mueven dinero.");
     }
 
     // Un bus propio, con o sin bandeja, y receptores propios: la escena no toca el estado del demo.
