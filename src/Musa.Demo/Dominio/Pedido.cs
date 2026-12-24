@@ -10,9 +10,10 @@ public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }
 /// Escena 14: la línea es de una VARIANTE. Descripcion es la foto de la variante vendida;
 /// ProductoId se conserva a propósito para que "ventas por producto" no necesite un join.
 /// Escena 17: VendedorId es foto de quién vendió la línea (opcional y al final: las de siempre son de Musa).
+/// Escena 18: EjemplarId dice QUÉ unidad física se vendió (nulo en las líneas fungibles de siempre).
 /// </summary>
 public sealed record DetallePedido(int ProductoId, int VarianteId, string Descripcion, int Cantidad, decimal PrecioUnitario,
-                                   int VendedorId = Vendedor.MusaId)
+                                   int VendedorId = Vendedor.MusaId, int? EjemplarId = null)
 {
     public decimal Subtotal => Cantidad * PrecioUnitario;
 }
@@ -95,14 +96,16 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
             return Resultado.Falla($"El pedido ya está {Estado}: no acepta más líneas.");
         if (cantidad <= 0)
             return Resultado.Falla($"Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».");
+        if (variante.PorEjemplar)
+            return Resultado.Falla($"«{variante.Descripcion}» se vende por ejemplar: cada unidad es una obra distinta (AgregarEjemplar).");
         // Regla de NEGOCIO (no un bug): responde Resultado. Mezclar monedas en un pedido exigiría un tipo de cambio.
-        if (variante.Moneda != Moneda)
-            return Resultado.Falla($"«{variante.Descripcion}» está en {variante.Moneda} y el pedido en {Moneda}: "
-                                   + "no se mezclan monedas sin un tipo de cambio.");
+        // «is { } distinta»: si MonedaDistinta devolvió algo (no null), lo saca en «distinta» y lo devuelve.
+        if (MonedaDistinta(variante) is { } distinta) return distinta;
 
         // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.
         // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.
-        var i = _lineas.FindIndex(l => l.VarianteId == variante.VarianteId);
+        // «&& l.EjemplarId is null»: una línea de ejemplar nunca acumula cantidad; las fungibles sí.
+        var i = _lineas.FindIndex(l => l.VarianteId == variante.VarianteId && l.EjemplarId is null);
         if (i >= 0)
             _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio
         else
@@ -110,6 +113,34 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
                                           cantidad, variante.Precio, variante.VendedorId)); // el precio de HOY queda congelado
         return Resultado.Ok();
     }
+
+    /// <summary>
+    /// Escena 18 · un ejemplar concreto: siempre una línea propia, cantidad 1, nunca dos veces el mismo.
+    /// Que nadie MÁS lo tenga no lo puede saber el pedido: eso lo garantiza la reserva (ServicioEjemplares).
+    /// </summary>
+    public Resultado AgregarEjemplar(Variante variante, Ejemplar ejemplar)
+    {
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla($"El pedido ya está {Estado}: no acepta más líneas.");
+        if (!variante.PorEjemplar)
+            return Resultado.Falla($"«{variante.Descripcion}» no se vende por ejemplar: usa AgregarLinea.");
+        if (ejemplar.VarianteId != variante.VarianteId)
+            return Resultado.Falla($"El ejemplar {ejemplar.Numeracion} no es de «{variante.Descripcion}».");
+        if (MonedaDistinta(variante) is { } distinta) return distinta;
+        if (_lineas.Any(l => l.EjemplarId == ejemplar.EjemplarId))
+            return Resultado.Falla($"El ejemplar {ejemplar.Numeracion} ya está en este pedido.");
+
+        // La descripción lleva la numeración: «… · 3/5». Es la foto de QUÉ obra se vendió.
+        _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, $"{variante.Descripcion} · {ejemplar.Numeracion}",
+                                      1, variante.Precio, variante.VendedorId, ejemplar.EjemplarId));
+        return Resultado.Ok();
+    }
+
+    // La regla de la moneda, en un solo lugar: la usan AgregarLinea y (desde el paso 5) AgregarEjemplar.
+    private Resultado? MonedaDistinta(Variante variante) => variante.Moneda == Moneda
+        ? null
+        : Resultado.Falla($"«{variante.Descripcion}» está en {variante.Moneda} y el pedido en {Moneda}: "
+                          + "no se mezclan monedas sin un tipo de cambio.");
 
     public Resultado AplicarDescuento(decimal monto)
     {
