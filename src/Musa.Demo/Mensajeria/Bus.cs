@@ -24,7 +24,10 @@ public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, in
 // Un receptor viejo sigue leyendo Lineas (por producto); uno nuevo lee Variantes. En un bus real (JSON) agregar es
 // compatible, renombrar o quitar no lo es.
 public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList<(int ProductoId, int Cantidad)> Lineas,
-                                   IReadOnlyList<(int VarianteId, int Cantidad)>? Variantes = null);
+                                   IReadOnlyList<(int VarianteId, int Cantidad)>? Variantes = null) : IHormona
+{
+    public Guid EventoId { get; init; } = Guid.NewGuid();
+}
 
 // El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.
 public interface IBusDeEventos
