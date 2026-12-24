@@ -81,3 +81,10 @@ flowchart LR
 | DC3 | Errores de negocio como `Resultado` | Excepciones para reglas esperadas | — (alineado con D4 de la API) |
 | DC4 | Bus en memoria con `Channel` | `event` de C# para integrar módulos (acopla); broker real (infraestructura antes que negocio) | un receptor corre en otro proceso |
 | DC5 | La foto en el detalle | Leer el catálogo al reportar (la historia cambia sola) | — |
+| DC6 | Datos antes que despliegues: subdivisiones y variantes son filas | `if (pais == "CL")`, `if (producto == 22)` | — |
+| DC7 | La variante única hereda el id del producto | Columna `Talla` en Productos; `ProductoModa : Producto`; dos modelos separados para arte y moda | — |
+| DC8 | Las hormonas evolucionan con campos opcionales al final | Renombrar campos; versionar todo el evento por cada cambio | un cambio no se puede expresar agregando |
+| DC9 | Pruebas de caracterización **antes** de cada cambio estructural | Probar solo lo nuevo | — |
+| DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |
+
+El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual con pruebas → expandir → cambiar lecturas → contraer**. En git se ve así: `1d8ed03` (pruebas) antes de `4626a0a` (variantes).
