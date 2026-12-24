@@ -23,6 +23,11 @@ public sealed class E19_Creador : IEscena
         Ui.Info("#30 El Diario de Frida Kahlo           → sin guion: la autora va dentro del título");
         Ui.Mal("Regla ingenua «lo que va después del guion es el autor» → registraría a «Obra Completa» como autor");
         Ui.Nota("Por eso las autorías se cargan como DATOS revisados, no se extraen con una regex. Y las obras de arte no dicen quién las pintó.");
+
+        Ui.Paso("Decisiones provisionales (escritas, con revisión pendiente con el cliente)");
+        Ui.Info("G2 · Autor, artista, marca y editorial son el mismo concepto: Creador. El ROL vive en la autoría, no en la persona");
+        Ui.Info("G1 · La identidad será una Cuenta con roles; un Creador NO es una Cuenta (Gombrich nunca tendrá una)");
+        Ui.Info("G8 · ¿«Trata sobre» (Botero en su monografía) es una relación del catálogo? Abierta: no se carga");
         await Task.CompletedTask;
     }
 }
