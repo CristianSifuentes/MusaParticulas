@@ -42,6 +42,16 @@ public class NucleoLimpioTests
         Assert.True(violaciones.Count == 0, "El dominio depende de:\n" + string.Join("\n", violaciones));
     }
 
+    [Fact]
+    public void La_deuda_conocida_sigue_existiendo()
+    {
+        // Si alguien paga la deuda, esta prueba avisa para quitarla de la lista (y del ARCHITECTURE.md).
+        var dominio = typeof(Pedido).Assembly.GetTypes().Where(t => t.Namespace == typeof(Pedido).Namespace);
+        var conDeuda = dominio.Where(t => Referencias(t).Any(EsProhibido)).Select(t => RaizDe(t).Name).Distinct();
+
+        Assert.Equal(DeudaConocida.Order(), conDeuda.Order());
+    }
+
     private static bool EsProhibido(Type t) =>
         TiposProhibidos.Contains(t) || EspaciosProhibidos.Any(e => t.Namespace?.StartsWith(e) == true);
 
