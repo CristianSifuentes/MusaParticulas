@@ -14,3 +14,6 @@ public enum RolCreador { Artista, Autor, Editorial, Marca }
 
 /// <summary>Quien crea. Sin tipo fijo: el rol depende de qué creó.</summary>
 public sealed record Creador(int CreadorId, string Nombre);
+
+/// <summary>Una fila de la futura tabla Autorias: este creador, en este rol, en este producto. Un producto puede tener varias.</summary>
+public sealed record Autoria(int ProductoId, int CreadorId, RolCreador Rol);
