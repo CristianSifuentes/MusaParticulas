@@ -1,0 +1,36 @@
+// tests/Musa.Demo.Tests/VendedorTests.cs · lo nuevo de la plataforma, sin tocar lo de la tienda.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Tests;
+
+/// <summary>
+/// Funciones de aptitud de la escena 17. Las 57 pruebas anteriores son la caracterización: no hizo falta agregar
+/// ninguna, porque cubren el pedido, las variantes y los receptores que este paso toca.
+/// </summary>
+public class VendedorTests
+{
+    private static readonly DateTime Fecha = new(2026, 12, 19);
+    private static readonly VariantesEnMemoria Variantes = new(new CatalogoEnMemoria(TimeSpan.Zero));
+
+    // La xilografía enmarcada que ofrece la galería: una variante de OTRO vendedor (argumento con nombre, VendedorId:).
+    private static readonly Variante Enmarcada = new(1004, 33, "GRAB-001-GCA", "Xilografía Selva",
+        new Dictionary<string, string> { ["presentación"] = "enmarcada" }, 189.99m, 3, VendedorId: VendedoresEnMemoria.GaleriaDeEjemplo);
+
+    private static async Task<Variante> VarianteAsync(int id) => (await Variantes.VariantesAsync()).Single(v => v.VarianteId == id);
+
+    [Fact] // Caso más simple: el pedido de siempre tiene un solo sub-pedido, el de Musa, por el subtotal completo
+    public async Task El_pedido_de_siempre_es_un_solo_sub_pedido_de_Musa()
+    {
+        var pedido = new Pedido(901, 8, 4, 4, Fecha);
+        pedido.AgregarLinea((await new CatalogoEnMemoria(TimeSpan.Zero).ProductosAsync()).Single(p => p.ProductoId == 22), 2);
+
+        var sub = Assert.Single(pedido.SubPedidos);
+        Assert.Equal(Vendedor.MusaId, sub.VendedorId);
+        Assert.Equal(pedido.SubtotalConMoneda, sub.Subtotal);
+    }
+
+    [Fact]
+    public async Task Todo_lo_que_existe_es_de_Musa() =>
+        Assert.All(await Variantes.VariantesAsync(), v => Assert.Equal(Vendedor.MusaId, v.VendedorId));
+}
