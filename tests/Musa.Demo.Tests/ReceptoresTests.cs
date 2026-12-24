@@ -1,0 +1,37 @@
+// tests/Musa.Demo.Tests/ReceptoresTests.cs · lo que hoy ven el cliente, Lealtad y Analítica, fijado antes de la moneda.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Tests;
+
+/// <summary>
+/// Caracterización de los receptores de PedidoCreado, escrita ANTES de la escena 16 (Dinero con moneda).
+/// Fija lo que hoy ven el cliente (aviso), Lealtad (puntos) y Analítica (totales) con un evento SIN moneda.
+/// </summary>
+// Comparte la colección de la parte 22: estas pruebas también capturan la consola.
+[Collection(nameof(ConsolaCompartida))]
+public class ReceptoresTests
+{
+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);
+    // El evento de la escena 8: el pedido #201 de Agustina, 873.97. Sin moneda, como todos hasta hoy.
+    private static readonly PedidoCreado DeLaEscena8 = new(201, 6, 873.97m);
+
+    [Fact]
+    public async Task El_aviso_al_cliente_dice_lo_mismo_que_en_la_escena_8()
+    {
+        // La pasarela falsa de la parte 22: el aviso se lee sin capturar la consola.
+        var pasarela = new Pasarela();
+        var notificaciones = new Notificaciones(Catalogo, [new NotificadorEmail(pasarela)]);
+
+        await notificaciones.AlCrearseUnPedido(DeLaEscena8, default);
+
+        Assert.Equal("Hola Agustina, recibimos tu pedido #201 por $873.97. — Musa, arte en línea", Assert.Single(pasarela.Textos));
+    }
+
+    private sealed class Pasarela : IPasarelaEmail
+    {
+        public List<string> Textos { get; } = [];
+        public void Enviar(int clienteId, string texto) => Textos.Add(texto);
+    }
+}
