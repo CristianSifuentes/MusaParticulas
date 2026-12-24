@@ -27,6 +27,16 @@ public class NotificadorTests
         Assert.Contains("📱 [WhatsApp] cliente 94: Hola Valentina, tu certificado de autenticidad está listo. — Musa, arte en línea", salida);
     }
 
+    [Fact]
+    public void Cada_canal_lleva_su_propio_contador()
+    {
+        var email = new NotificadorEmail();
+        Capturar(() => { email.Notificar(Valentina, "uno"); email.Notificar(Valentina, "dos"); });
+
+        Assert.Equal(2, email.Enviados);
+        Assert.Equal(0, new NotificadorWhatsApp().Enviados);
+    }
+
     // Cambia Console.Out por un StringWriter, corre la acción y lo devuelve; finally restaura la consola aunque algo falle.
     private static string Capturar(Action accion)
     {
