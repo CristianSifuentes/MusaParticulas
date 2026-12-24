@@ -16,3 +16,17 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien
 - **No escribe en la base.** Con `MUSA_CONN` solo hace `SELECT`. Pedidos, variantes, geografía y organigrama viven en memoria.
 - **No es un marketplace (todavía).** Hay un solo vendedor (Musa), una sola moneda implícita y stock contable. La sección *Hacia la plataforma* dice cómo llegar sin caos.
 - **No es la fuente de verdad** de ningún dato: eso es la base Musa (`sqlserver/01_crear_tablas.sql`).
+
+## Estilo y mapa de módulos
+
+**Monolito en un solo proyecto, organizado por carpetas** (un organismo procariota: ver DC1).
+
+| Carpeta | Responsabilidad | Puede depender de |
+|---|---|---|
+| `Dominio/` | Las células y sus reglas: `Pedido`, `Variante`, descuentos, cargos de envío, `Organigrama`, `Subdivision`, `Resultado` | nada del demo (ver riesgo R1) |
+| `Aplicacion/` | Casos de uso que orquestan sin calcular: `ServicioPedidos` | Dominio, contratos de Datos y Mensajeria |
+| `Datos/` | Contratos de lectura (`ILectorCatalogo`, `ILectorVariantes`, `IRepositorioPedidos`…) y sus implementaciones en memoria o SQL Server | Dominio |
+| `Mensajeria/` | El bus (`Channel`), las hormonas (`PedidoCreado`, `PedidoEnviado`) y los receptores (Inventario, Notificaciones, Lealtad, Analítica) | Dominio, Datos |
+| `Escenas/` | Una clase por escena (`IEscena`); se descubren por reflexión | todo |
+| `Program.cs` | **Raíz de composición**: el único lugar que conoce clases concretas | todo |
+| `tests/Musa.Demo.Tests/` | Funciones de aptitud | el demo |
