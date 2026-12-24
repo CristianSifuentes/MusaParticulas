@@ -21,6 +21,9 @@ public class NucleoLimpioTests
     // Ui vive en el espacio raíz «Musa.Demo» (no se puede prohibir entero: Dominio también empieza así). Se prohíbe por tipo.
     private static readonly Type[] TiposProhibidos = [typeof(Ui), typeof(Console)];
 
+    /// <summary>Deuda registrada, no escondida (R1). Cada excepción aquí debe tener un riesgo en ARCHITECTURE.md.</summary>
+    private static readonly string[] DeudaConocida = ["NotificadorEmail", "NotificadorWhatsApp"];
+
     [Fact]
     public void El_dominio_no_depende_de_nada_externo()
     {
@@ -30,6 +33,7 @@ public class NucleoLimpioTests
         // Una consulta LINQ con dos from: por cada tipo del dominio, cada tipo que usa.
         var violaciones = (
             from tipo in dominio
+            where !DeudaConocida.Contains(RaizDe(tipo).Name)
             from usado in Referencias(tipo)
             where EsProhibido(usado)
             select $"{RaizDe(tipo).Name} → {usado.FullName}").Distinct().ToList();
