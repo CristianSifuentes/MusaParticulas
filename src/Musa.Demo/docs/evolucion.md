@@ -45,3 +45,7 @@ No es más comercio: es otra especie. El comercio protege **dinero** con transac
 | G6 | ¿En qué moneda están los precios de Musa? Los CSV no lo dicen | USD (`Dinero.MonedaBase`), a confirmar |
 | G7 | ¿Quién absorbe el descuento por tipo de cliente: Musa o el vendedor? | Musa; la comisión se calcula antes del descuento |
 | G5 | "Colección" ya significa galería de portafolio, selección curada y temporada | Un nombre distinto por contexto |
+
+**Tamaño justo:** una red social con los 100 clientes de Musa está vacía (arranque en frío). La v1 sería perfil de creador + portafolio + seguir + aviso de obra nueva + "comprar esta obra": la comunidad como embudo hacia el comercio. Los comentarios llegan después y con moderación y bloqueo desde el primer día; los retos, cuando haya comunidad; el feed con algoritmo, al final (primero cronológico, sin IA). Imágenes, miniaturas y CDN se compran.
+
+**Orden propuesto:** Creador (escena 19, adelantada) → Cuenta con roles → Obra ≠ Producto → Seguir + aviso de obra nueva (cierra R10) → Procedencia y "sin IA". Siempre con el mismo ritual: glosario, pruebas que fijan lo actual, expandir, contraer.
