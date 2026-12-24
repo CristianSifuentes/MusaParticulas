@@ -24,3 +24,10 @@ Contextos destino (módulos de un monolito, como en D9; mitosis solo si un equip
 ## Hacia la red social (Cara, Artfol, DeviantArt, Behance, Artisteo)
 
 No es más comercio: es otra especie. El comercio protege **dinero** con transacciones escasas y consistencia fuerte. La red social protege **personas y autoría** con interacciones abundantes, lecturas masivas (el feed) y consistencia eventual. Por eso el código debe estar listo para **convivir** con ella, no para absorberla (DC11).
+
+| Reutiliza | Para |
+|---|---|
+| Bus, receptores y proyecciones (escenas 10 y 12) | aviso a seguidores, reputación, feed y tendencias |
+| `Organigrama` (escena 13) | hilos de comentarios: árbol con `RespondeAId` y guardia de ciclos. **El grafo de seguidores no es un árbol**: A sigue a B y B sigue a A, así que se recorre con un conjunto de visitados, nunca con la recursión del organigrama |
+| La célula con membrana | `Publicacion`, `Reto` y `Reporte` como células nuevas |
+| Variante y la foto | "comprar esta obra" desde una publicación |
