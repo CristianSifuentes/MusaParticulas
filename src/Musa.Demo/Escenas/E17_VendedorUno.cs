@@ -28,6 +28,20 @@ public sealed class E17_VendedorUno(ILectorVendedores lectorVendedores, ILectorV
         deSiempre.AgregarLinea(variantes[1], 1);
         var unico = UnSoloSubPedido(deSiempre.SubPedidos);
         Ui.Ok($"Un pedido de siempre → {deSiempre.SubPedidos.Count} sub-pedido, de {vendedores[unico.VendedorId].Nombre}, por {Ui.Dinero(unico.Subtotal)} = el total de siempre");
+
+        Ui.Paso("Llega una galería: la misma xilografía, enmarcada, la ofrece otro vendedor");
+        var galeria = vendedores[VendedoresEnMemoria.GaleriaDeEjemplo];
+        var enmarcada = new Variante(1004, 33, "GRAB-001-GCA", "Xilografía Selva",
+                                     new Dictionary<string, string> { ["presentación"] = "enmarcada" }, 189.99m, 3,
+                                     VendedorId: galeria.VendedorId);
+        Ui.Info($"{galeria.Nombre}: comisión {galeria.TasaComision:P0} · variante #{enmarcada.VarianteId} {enmarcada.Descripcion} {Ui.Dinero(enmarcada.Precio)}");
+        Ui.Nota("La galería, su comisión y su precio son un EJEMPLO. Lo real llegaría por un alta de vendedores, no escrito en el código.");
+
+        var mixto = new Pedido(908, 8, 4, 4, DateTime.Now);
+        mixto.AgregarLinea(variantes[22], 1);
+        mixto.AgregarLinea(variantes[33], 1);
+        mixto.AgregarLinea(enmarcada, 1);
+        Ui.Info($"El cliente paga UN pedido: #{mixto.PedidoId} por {Ui.Dinero(mixto.TotalConMoneda)}");
     }
 
     // Una guarda que se dice en voz alta: si un pedido de siempre tuviera dos sub-pedidos, el «caso más simple» sería mentira.
