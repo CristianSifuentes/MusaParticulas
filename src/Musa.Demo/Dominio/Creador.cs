@@ -17,3 +17,11 @@ public sealed record Creador(int CreadorId, string Nombre);
 
 /// <summary>Una fila de la futura tabla Autorias: este creador, en este rol, en este producto. Un producto puede tener varias.</summary>
 public sealed record Autoria(int ProductoId, int CreadorId, RolCreador Rol);
+
+/// <summary>Las autorías de un producto. Vacío significa "sin registrar": nunca se inventa un creador.</summary>
+public static class Autorias
+{
+    public static IReadOnlyList<(Creador Creador, RolCreador Rol)> De(int productoId, IEnumerable<Autoria> autorias,
+                                                                      IReadOnlyDictionary<int, Creador> creadores) =>
+        [.. autorias.Where(a => a.ProductoId == productoId).Select(a => (creadores[a.CreadorId], a.Rol))];
+}
