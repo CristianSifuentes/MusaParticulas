@@ -8,7 +8,7 @@ namespace Musa.Demo.Tests;
 /// <summary>
 /// Función de aptitud de la ARQUITECTURA (ARCHITECTURE.md · "Núcleo limpio"):
 /// nada en Musa.Demo.Dominio puede depender de datos, mensajería, escenas, la consola ni SQL.
-/// Revisa las firmas: clase base, interfaces, campos, propiedades, parámetros y retornos.
+/// Revisa firmas Y cuerpos de métodos (el IL), así que también atrapa una llamada estática escondida como Ui.Info(...).
 /// </summary>
 public class NucleoLimpioTests
 {
@@ -58,6 +58,7 @@ public class NucleoLimpioTests
         {
             if (metodo is MethodInfo mi) tipos.Add(mi.ReturnType);
             tipos.AddRange(metodo.GetParameters().Select(p => p.ParameterType));
+            tipos.AddRange(TiposEnElCuerpo(metodo));
         }
         // OfType<Type>() quita los null (BaseType de una interfaz); Expandir abre arreglos y genéricos.
         return tipos.OfType<Type>().SelectMany(Expandir);
