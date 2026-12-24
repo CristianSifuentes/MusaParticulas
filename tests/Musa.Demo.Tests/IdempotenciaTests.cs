@@ -82,4 +82,15 @@ public class IdempotenciaTests
         Assert.True(bandeja.PrimeraVez("Inventario", id));
         Assert.False(bandeja.PrimeraVez("Lealtad", id));
     }
+
+    [Fact] // Atómica: de 100 entregas simultáneas del mismo evento, procesa una
+    public async Task Entregas_simultaneas_del_mismo_evento_procesan_una()
+    {
+        var bandeja = new BandejaDeEntrada();
+        var id = Guid.NewGuid();
+
+        var resultados = await Task.WhenAll(Enumerable.Range(0, 100).Select(_ => Task.Run(() => bandeja.PrimeraVez("Lealtad", id))));
+
+        Assert.Equal(1, resultados.Count(r => r));
+    }
 }
