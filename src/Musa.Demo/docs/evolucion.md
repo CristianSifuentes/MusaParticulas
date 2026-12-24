@@ -74,3 +74,5 @@ Hoy todo vive en un proceso y el bus es un `Channel` en memoria. Fuera del proce
 5. **Contratos de eventos** en AsyncAPI, con eventos grabados de la versión anterior (DC25).
 
 **Streams públicos** (Wikimedia EventStreams, firehoses, cripto): son entes externos que **empujan** en vez de responder. Se tratan como en la escena 15: un adaptador los convierte en un `IObservable`, una capa anticorrupción los traduce y **nunca** entran al dominio ni al bus de Musa como vienen. Sirven para practicar volumen, ventanas y contrapresión, nunca con datos de clientes.
+
+**Reglas de evolución de la comunicación:** agregar campos opcionales al final; nunca renombrar ni quitar; un cambio de **significado** es un evento **nuevo**, no una versión del viejo; los consumidores ignoran lo que no conocen; cada evento lleva su versión y se deja de publicar una versión solo cuando ningún consumidor la lee.
