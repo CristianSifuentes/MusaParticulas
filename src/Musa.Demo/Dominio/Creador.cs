@@ -23,5 +23,6 @@ public static class Autorias
 {
     public static IReadOnlyList<(Creador Creador, RolCreador Rol)> De(int productoId, IEnumerable<Autoria> autorias,
                                                                       IReadOnlyDictionary<int, Creador> creadores) =>
-        [.. autorias.Where(a => a.ProductoId == productoId).Select(a => (creadores[a.CreadorId], a.Rol))];
+        // OrderBy(a => a.Rol): el resultado no depende del orden en que se cargaron las autorías.
+        [.. autorias.Where(a => a.ProductoId == productoId).OrderBy(a => a.Rol).Select(a => (creadores[a.CreadorId], a.Rol))];
 }
