@@ -98,7 +98,7 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
             _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio
         else
             _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, variante.Descripcion,
-                                          cantidad, variante.Precio)); // el precio de HOY queda congelado
+                                          cantidad, variante.Precio, variante.VendedorId)); // el precio de HOY queda congelado
         return Resultado.Ok();
     }
 
