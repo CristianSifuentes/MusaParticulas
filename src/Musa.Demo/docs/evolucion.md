@@ -49,3 +49,16 @@ No es más comercio: es otra especie. El comercio protege **dinero** con transac
 **Tamaño justo:** una red social con los 100 clientes de Musa está vacía (arranque en frío). La v1 sería perfil de creador + portafolio + seguir + aviso de obra nueva + "comprar esta obra": la comunidad como embudo hacia el comercio. Los comentarios llegan después y con moderación y bloqueo desde el primer día; los retos, cuando haya comunidad; el feed con algoritmo, al final (primero cronológico, sin IA). Imágenes, miniaturas y CDN se compran.
 
 **Orden propuesto:** Creador (escena 19, adelantada) → Cuenta con roles → Obra ≠ Producto → Seguir + aviso de obra nueva (cierra R10) → Procedencia y "sin IA". Siempre con el mismo ritual: glosario, pruebas que fijan lo actual, expandir, contraer.
+
+## Hacia lo distribuido (brokers, nube, streams)
+
+Hoy todo vive en un proceso y el bus es un `Channel` en memoria. Fuera del proceso, varias verdades cómodas dejan de serlo:
+
+| En proceso (hoy) | Distribuido |
+|---|---|
+| Cada evento llega **exactamente una vez** | **Al menos una vez**: los duplicados son normales (R18) |
+| Llegan en el orden en que se publicaron | Orden solo dentro de una partición; la clave natural es `PedidoId` |
+| Guardar el pedido y publicar el evento fallan juntos | Doble escritura: se guarda y el evento se pierde, o al revés (R4 → DC23) |
+| El tipo C# es el contrato | El contrato es el JSON en el cable y su documento (DC25) |
+| Un receptor que falla escribe en consola y el resto sigue | El mensaje se reintenta y, si no, va a la cola de mensajes muertos (R19) |
+| `EsperarInactivoAsync` sabe cuándo terminó todo | No existe "inactivo": las pruebas esperan un resultado con tiempo límite |
