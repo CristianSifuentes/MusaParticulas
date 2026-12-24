@@ -16,6 +16,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien
 - **No escribe en la base.** Con `MUSA_CONN` solo hace `SELECT`. Pedidos, variantes, geografía y organigrama viven en memoria.
 - **No es un marketplace (todavía).** El modelo ya conoce vendedores y sub-pedidos (escena 17), pero Musa es el único vendedor real, todo se cobra en la moneda base, el estado es del pedido entero y no hay liquidaciones. [`docs/evolucion.md`](docs/evolucion.md) dice cómo llegar sin caos.
 - **No es una red social.** No hay cuentas, obras, publicaciones ni seguidores. [`docs/evolucion.md`](docs/evolucion.md) explica por qué se diseñaría **al lado** del comercio y no dentro.
+- **No es distribuido.** Un solo proceso y un bus en memoria: cada evento llega una vez y en orden. Fuera del proceso eso deja de ser cierto (R18–R21).
 - **No es la fuente de verdad** de ningún dato: eso es la base Musa (`sqlserver/01_crear_tablas.sql`).
 
 ## Estilo y mapa de módulos
@@ -175,6 +176,7 @@ El camino hacia lo que Musa todavía **no es** vive aparte, para que este archiv
 
 - **Hacia la plataforma** (Farfetch, Artsper): escenas 16–22, con las 16, 17 y 18 hechas.
 - **Hacia la red social** (Cara, Artfol, DeviantArt, Behance, Artisteo): otra especie; se diseña al lado del comercio (DC11–DC13).
+- **Hacia lo distribuido** (brokers, nube, streams): qué deja de ser cierto fuera del proceso y en qué orden prepararse (DC21–DC25, R18–R21).
 
 ---
 
