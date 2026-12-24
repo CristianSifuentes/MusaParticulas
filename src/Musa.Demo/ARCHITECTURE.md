@@ -28,6 +28,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien
 | `Aplicacion/` | Casos de uso que orquestan sin calcular: `ServicioPedidos` | Dominio, contratos de Datos y Mensajeria |
 | `Datos/` | Contratos de lectura (`ILectorCatalogo`, `ILectorVariantes`, `IRepositorioPedidos`…) y sus implementaciones en memoria o SQL Server | Dominio |
 | `Mensajeria/` | El bus (`Channel`), las hormonas (`PedidoCreado`, `PedidoEnviado`) y los receptores (Inventario, Notificaciones, Lealtad, Analítica) | Dominio, Datos |
+| `Salida/` | **Adaptadores** de los puertos: hoy escriben en consola; mañana SMTP o la API de WhatsApp | Dominio, `Ui` |
 | `Escenas/` | Una clase por escena (`IEscena`); se descubren por reflexión | todo |
 | `Program.cs` | **Raíz de composición**: el único lugar que conoce clases concretas | todo |
 | `tests/Musa.Demo.Tests/` | Funciones de aptitud | el demo |
