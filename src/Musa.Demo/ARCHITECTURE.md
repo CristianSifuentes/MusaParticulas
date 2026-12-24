@@ -102,3 +102,14 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c
 | R7 | Montos como `decimal` sin moneda | Alta al vender en € o MXN | Baja hoy | Tipo `Dinero(Monto, Moneda)` antes del primer vendedor extranjero |
 | R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |
 | R9 | Datos contradictorios: el óleo "original" tiene stock 399 | — | — | **Pregunta abierta** para el cliente, no un `if` |
+
+## Funciones de aptitud
+
+| Propiedad que protege | Cómo se mide | Umbral | Estado |
+|---|---|---|---|
+| Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |
+| Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |
+| Las 14 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |
+| Núcleo limpio | `Dominio/` no referencia `Datos`, `Mensajeria`, `Escenas` ni `Ui` | 0 referencias | ✗ pendiente; hoy falla por R1 |
+| Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |
+| Nunca se suman monedas distintas | pruebas de `Dinero` | 0 | ✗ llega con R7 |
