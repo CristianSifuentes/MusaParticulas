@@ -69,6 +69,12 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
     public Dinero SubtotalConMoneda => new(Subtotal, Moneda);
     public Dinero TotalConMoneda => new(Total, Moneda);
 
+    /// <summary>Escena 17: el pedido visto por vendedor. Hoy siempre hay uno solo: el de Musa.</summary>
+    // Calculada, como Subtotal: se agrupan las líneas por vendedor cada vez que se pide. Nada que mantener sincronizado.
+    public IReadOnlyList<SubPedido> SubPedidos =>
+        [.. _lineas.GroupBy(l => l.VendedorId).OrderBy(g => g.Key)
+                   .Select(g => new SubPedido(g.Key, g.ToList(), new Dinero(g.Sum(l => l.Subtotal), Moneda)))];
+
     // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.
     // EventHandler<T> es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.
     /// <summary>Hormona local: avisa a quien esté suscrito, sin saber quién es.</summary>

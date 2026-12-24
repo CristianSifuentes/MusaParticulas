@@ -18,3 +18,9 @@ public sealed record Vendedor(int VendedorId, string Nombre, int PaisId, decimal
     // Math.Round(…, 2): a centavos. Lo que se liquida es subtotal − comisión, así que entre los dos suman exacto.
     public Dinero ComisionSobre(Dinero subtotal) => new(Math.Round(subtotal.Monto * TasaComision, 2), subtotal.Moneda);
 }
+
+/// <summary>
+/// La parte de un pedido que corresponde a un vendedor: sus líneas y su subtotal. El cliente paga UN pedido;
+/// cada vendedor prepara y envía su sub-pedido. Hoy todo pedido tiene un solo sub-pedido: el de Musa.
+/// </summary>
+public sealed record SubPedido(int VendedorId, IReadOnlyList<DetallePedido> Lineas, Dinero Subtotal);
