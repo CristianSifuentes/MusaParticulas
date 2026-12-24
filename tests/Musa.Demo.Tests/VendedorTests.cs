@@ -91,4 +91,13 @@ public class VendedorTests
 
         Assert.Equal(Dinero.EnBase(0m), musa.ComisionSobre(Dinero.EnBase(873.97m)));
     }
+
+    [Fact] // La FK en código: toda variante pertenece a un vendedor que existe
+    public async Task Ninguna_variante_tiene_un_vendedor_inexistente()
+    {
+        var ids = (await new VendedoresEnMemoria().VendedoresAsync()).Select(v => v.VendedorId).ToHashSet();
+
+        Assert.All(await Variantes.VariantesAsync(), v => Assert.Contains(v.VendedorId, ids));
+        Assert.Contains(Enmarcada.VendedorId, ids);
+    }
 }
