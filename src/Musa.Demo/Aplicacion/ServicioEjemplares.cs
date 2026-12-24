@@ -26,6 +26,7 @@ public sealed class ServicioEjemplares(IRegistroReservas reservas, TimeProvider 
             var r = pedido.AgregarEjemplar(variante, ejemplar);
             if (r.Exito) return Resultado<Ejemplar>.Ok(ejemplar);
 
+            reservas.Liberar(ejemplar.EjemplarId, pedido.PedidoId); // compensación
             return Resultado<Ejemplar>.Falla(r.Error!);
         }
         return Resultado<Ejemplar>.Falla($"«{variante.Descripcion}» está agotada: todos sus ejemplares están apartados o vendidos.");
