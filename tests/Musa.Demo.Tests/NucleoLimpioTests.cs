@@ -76,6 +76,34 @@ public class NucleoLimpioTests
         .GetFields(BindingFlags.Public | BindingFlags.Static).Select(f => (OpCode)f.GetValue(null)!)
         .ToDictionary(o => o.Value);
 
+    // Recorre el IL de un método instrucción por instrucción. Las que nombran un método, campo o tipo traen un token de 4 bytes.
+    private static IEnumerable<Type> TiposEnElCuerpo(MethodBase metodo)
+    {
+        var il = metodo.GetMethodBody()?.GetILAsByteArray();
+        if (il is null) yield break; // abstractos e interfaces no tienen cuerpo
+
+        var genTipo = metodo.DeclaringType is { IsGenericType: true } d ? d.GetGenericArguments() : null;
+        var genMetodo = metodo.IsGenericMethod ? metodo.GetGenericArguments() : null;
+
+        for (var i = 0; i < il.Length;)
+        {
+            // 0xFE es el prefijo de las instrucciones de 2 bytes.
+            var valor = il[i] == 0xFE ? (short)(0xFE00 | il[i + 1]) : il[i];
+            i += il[i] == 0xFE ? 2 : 1;
+            var op = OpCodesPorValor[valor];
+
+            if (op.OperandType is OperandType.InlineMethod or OperandType.InlineField or OperandType.InlineType or OperandType.InlineTok)
+            {
+                MemberInfo? miembro = null;
+                try { miembro = metodo.Module.ResolveMember(BitConverter.ToInt32(il, i), genTipo, genMetodo); }
+                catch (ArgumentException) { } // tokens de contexto genérico que no se resuelven aquí
+                if (miembro is Type t) yield return t;
+                else if (miembro?.DeclaringType is Type dueño) yield return dueño; // Ui.Info(...) → Ui
+            }
+            i += TamañoOperando(op.OperandType, il, i);
+        }
+    }
+
     // Cuántos bytes ocupa el operando de cada instrucción: para saltar al inicio de la siguiente.
     private static int TamañoOperando(OperandType tipo, byte[] il, int i) => tipo switch
     {
