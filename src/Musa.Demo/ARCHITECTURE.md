@@ -109,6 +109,8 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c
 | R7 | Montos como `decimal` sin moneda | Alta al vender en € o MXN | Baja hoy | Tipo `Dinero(Monto, Moneda)` antes del primer vendedor extranjero |
 | R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |
 | R9 | Datos contradictorios: el óleo "original" tiene stock 399 | — | — | **Pregunta abierta** para el cliente, no un `if` |
+| R10 | `Notificaciones` avisa por **todos** los canales en **cada** evento | Alta con volumen social (spam) | Baja hoy | Preferencias, avisos en la app y resumen antes del primer "seguir" |
+| R11 | Un detector de IA marca como generada la obra de un artista humano (autoinmunidad) | Alta: rompe la confianza de la comunidad | — | Procedencia como declaración + evidencia + revisión humana; nunca un booleano automático |
 
 ## Funciones de aptitud
 
@@ -120,6 +122,9 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c
 | Núcleo limpio | `Dominio/` no referencia `Datos`, `Mensajeria`, `Escenas` ni `Ui` | 0 referencias | ✗ pendiente; hoy falla por R1 |
 | Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |
 | Nunca se suman monedas distintas | pruebas de `Dinero` | 0 | ✗ llega con R7 |
+| Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |
+| Bloquear es absoluto | quien está bloqueado no ve, comenta ni menciona | 0 | ✗ llega con el grafo social |
+| La autoría y la procedencia no se degradan | una republicación conserva al autor; "no entrenar" sobrevive a exportaciones | 0 | ✗ llega con la obra |
 
 ## Dónde iría un cambio
 
@@ -146,7 +151,7 @@ El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataform
 | 15 | `Dinero` con moneda | una sola moneda | R7 |
 | 16 | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor | un pedido con un solo sub-pedido | — |
 | 17 | **Ejemplar** y reserva | variante fungible = contador | R3 |
-| 18 | **Creador** (artista, marca, editorial) | autor dentro del nombre | — |
+| 18 | **Creador** (artista, marca, editorial). Se adelanta: es el puente con la red social | autor dentro del nombre | — |
 | 19 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |
 | 20 | **Negociación** como célula nueva | cero rondas = precio de lista | — |
 | 21 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |
