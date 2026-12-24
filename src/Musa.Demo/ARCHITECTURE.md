@@ -71,3 +71,13 @@ flowchart LR
 
 - **Del cliente:** la base Musa no se modifica desde el demo; sus filas son reales (incluidas sus contradicciones).
 - **Nuestras:** un solo proceso y un solo proyecto; el bus es en memoria (si el proceso cae, los eventos pendientes se pierden); `CatalogoEnMemoria` tiene una muestra de 12 de los 39 productos.
+
+## Decisiones
+
+| # | Decisión | Descartado | Revisar si |
+|---|---|---|---|
+| DC1 | Un proyecto con carpetas | Células con 4 capas como `prototipo-celular` (oculta los conceptos detrás de la estructura) | una escena necesita mostrar fronteras de ensamblado |
+| DC2 | Filas reales de Musa en memoria; SQL solo lectura | Datos inventados (pierde credibilidad); escribir en la base (riesgo) | se necesita persistir pedidos |
+| DC3 | Errores de negocio como `Resultado` | Excepciones para reglas esperadas | — (alineado con D4 de la API) |
+| DC4 | Bus en memoria con `Channel` | `event` de C# para integrar módulos (acopla); broker real (infraestructura antes que negocio) | un receptor corre en otro proceso |
+| DC5 | La foto en el detalle | Leer el catálogo al reportar (la historia cambia sola) | — |
