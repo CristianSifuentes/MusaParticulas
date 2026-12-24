@@ -32,6 +32,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 26 · El sitio de unión | `feature/25-escena-18-ejemplar` (1 commits) | `feature/51-escena-18-ejemplar` | [`docs/paso-a-paso-26-escena-18.pdf`](docs/paso-a-paso-26-escena-18.pdf) · 60 págs. |
 | 27 · La evolución de las especies | `feature/26-evolucion-distribuida` (1 commits) | `feature/53-evolucion-distribuida` | [`docs/paso-a-paso-27-evolucion.pdf`](docs/paso-a-paso-27-evolucion.pdf) · 31 págs. |
 | 28 · La expresión génica | `feature/27-escena-19-creador` (1 commits) | `feature/55-escena-19-creador` | [`docs/paso-a-paso-28-escena-19.pdf`](docs/paso-a-paso-28-escena-19.pdf) · 49 págs. |
+| 29 · La desensibilización | `feature/28-escena-20-idempotencia` (1 commits) | `feature/57-escena-20-idempotencia` | [`docs/paso-a-paso-29-escena-20.pdf`](docs/paso-a-paso-29-escena-20.pdf) · 54 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -408,6 +409,18 @@ Una parte sin código, como la 17 y la 21: los pasos 1–15 escriben `src/Musa.D
 
 Sin caracterización nueva: la autoría es una relación nueva y nada existente cambia. Dos agujeros mostrados y cerrados: el orden de las autorías que depende de la carga (3→4) y las autorías huérfanas (5→6). El paso 6 y la escena se corren también contra la base real con `MUSA_CONN`.
 
+## Parte 29 · La desensibilización (escena 20: receptores idempotentes (cierra R18))
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | La identidad | R18 en vivo; `IHormona` y `EventoId` en las dos hormonas |
+| 4–6 | La memoria | `BandejaDeEntrada`: atómica, por receptor, y que olvida para reintentar |
+| 7–9 | El bus protegido | la consulta antes de cada receptor, el reintento y la bandeja compartida |
+| 10–15 | Lo nuevo, fijado | el problema y la solución: 91 pruebas en verde |
+| 16–20 | La escena 20 | lado a lado, identidad, reintento, la bandeja en SQL y la historia clínica |
+
+El paso 1 muestra R18 en vivo con el bus de siempre (18 → 14). Dos agujeros mostrados y cerrados: una bandeja que recuerda por evento y no por receptor (4→5) y un receptor que falla y pierde el evento (7→8). Los cuatro receptores no se tocan: la protección vive en la entrada del bus.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -467,7 +480,9 @@ Sin caracterización nueva: la autoría es una relación nueva y nada existente 
 - `feature/53-evolucion-distribuida`: los 20 pasos de la parte 27.
 - `feature/54-guia-evolucion`: la guía de la parte 27.
 - `feature/55-escena-19-creador`: los 20 pasos de la parte 28.
-- `feature/56-guia-escena-19`: la guía de la parte 28 y este README.
+- `feature/56-guia-escena-19`: la guía de la parte 28.
+- `feature/57-escena-20-idempotencia`: los 20 pasos de la parte 29.
+- `feature/58-guia-escena-20`: la guía de la parte 29 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -500,6 +515,7 @@ git log --reverse --oneline --no-merges feature/48-guia-escena-16..feature/49-es
 git log --reverse --oneline --no-merges feature/50-guia-escena-17..feature/51-escena-18-ejemplar  # parte 26
 git log --reverse --oneline --no-merges feature/52-guia-escena-18..feature/53-evolucion-distribuida  # parte 27
 git log --reverse --oneline --no-merges feature/54-guia-evolucion..feature/55-escena-19-creador  # parte 28
+git log --reverse --oneline --no-merges feature/56-guia-escena-19..feature/57-escena-20-idempotencia  # parte 29
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
