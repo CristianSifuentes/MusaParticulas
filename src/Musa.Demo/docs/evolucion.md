@@ -33,3 +33,15 @@ No es más comercio: es otra especie. El comercio protege **dinero** con transac
 | Variante y la foto | "comprar esta obra" desde una publicación |
 
 **Contextos nuevos:** Cuentas y roles · Perfil y portafolio · Grafo social · Conversación · Comunidad (retos y concursos) · Confianza y seguridad · Feed (solo proyecciones). **Puente único:** `Obra` ↔ `Producto`; el comercio publica `ObraVendida` y el feed la muestra, y ningún contexto lee las tablas del otro.
+
+**Glosario abierto** (se cierra con el cliente antes de escribir código; fecha de corte por definir):
+
+| # | Pregunta | Propuesta provisional |
+|---|---|---|
+| G1 | ¿Cuenta, Cliente, Artista y Vendedor son una entidad o varias? | Cuenta con roles (DC12) |
+| G2 | ¿Gombrich (autor), Marni (marca) y un ilustrador son el mismo concepto? | `Creador` con un rol |
+| G3 | ¿"Sin IA" lo declara el artista, lo detecta un sistema o lo verifica la comunidad? | Procedencia con revisión humana (R11) |
+| G4 | ¿El fan art es una obra derivada? ¿Se puede vender? | Relación "inspirada en" + política de derechos |
+| G6 | ¿En qué moneda están los precios de Musa? Los CSV no lo dicen | USD (`Dinero.MonedaBase`), a confirmar |
+| G7 | ¿Quién absorbe el descuento por tipo de cliente: Musa o el vendedor? | Musa; la comisión se calcula antes del descuento |
+| G5 | "Colección" ya significa galería de portafolio, selección curada y temporada | Un nombre distinto por contexto |
