@@ -180,6 +180,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c
 | Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |
 | Devoluciones en N días | mensaje nuevo en `Pedido` + hormona nueva | sí: un estado nuevo en `EstadoPedido` |
 | Una galería como vendedora | escena 17 + R16 en [`docs/evolucion.md`](docs/evolucion.md) | sí: es un salto de modelo |
+| Un receptor en otro proceso (broker) | primero DC21–DC23 (sobre, idempotencia, outbox); luego un adaptador de `IBusDeEventos` | no, si el orden se respeta |
 | Una escena nueva | clase `IEscena` en `Escenas/` | no (se descubre sola) |
 
 ## Evolución
