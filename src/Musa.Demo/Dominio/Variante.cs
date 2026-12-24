@@ -10,10 +10,13 @@ namespace Musa.Demo.Dominio;
 
 /// <summary>Una fila de la futura tabla Variantes. Lo que entra al carrito.</summary>
 // Atributos como diccionario: hoy «formato» o «edición»; mañana «talla» o «color», sin agregar columnas.
-/// <remarks>Escena 16: Moneda llegó opcional y al final; todas las variantes de hoy están en la moneda base.</remarks>
+/// <remarks>
+/// Escena 16: Moneda llegó opcional y al final; todas las variantes de hoy están en la moneda base.
+/// Escena 17: VendedorId, con la misma regla; todas las variantes de hoy son de Musa (vendedor #1).
+/// </remarks>
 public sealed record Variante(int VarianteId, int ProductoId, string Sku, string NombreProducto,
                               IReadOnlyDictionary<string, string> Atributos, decimal Precio, int Stock,
-                              string Moneda = Dinero.MonedaBase)
+                              string Moneda = Dinero.MonedaBase, int VendedorId = Vendedor.MusaId)
 {
     // Un solo diccionario vacío compartido: todas las variantes únicas apuntan a él.
     public static readonly IReadOnlyDictionary<string, string> SinAtributos = new Dictionary<string, string>();
