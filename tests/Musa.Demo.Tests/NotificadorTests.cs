@@ -22,7 +22,7 @@ public class NotificadorTests
         var salida = Capturar(() =>
         {
             new NotificadorEmail(new EmailEnConsola()).Notificar(Valentina, "tu certificado de autenticidad está listo");
-            new NotificadorWhatsApp().Notificar(Valentina, "tu certificado de autenticidad está listo");
+            new NotificadorWhatsApp(new WhatsAppEnConsola()).Notificar(Valentina, "tu certificado de autenticidad está listo");
         });
 
         Assert.Contains("📧 [Email] cliente 94: Hola Valentina, tu certificado de autenticidad está listo. — Musa, arte en línea", salida);
@@ -36,7 +36,7 @@ public class NotificadorTests
         Capturar(() => { email.Notificar(Valentina, "uno"); email.Notificar(Valentina, "dos"); });
 
         Assert.Equal(2, email.Enviados);
-        Assert.Equal(0, new NotificadorWhatsApp().Enviados);
+        Assert.Equal(0, new NotificadorWhatsApp(new WhatsAppEnConsola()).Enviados);
     }
 
     // Cambia Console.Out por un StringWriter, corre la acción y lo devuelve; finally restaura la consola aunque algo falle.

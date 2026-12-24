@@ -44,9 +44,8 @@ public sealed class NotificadorEmail(IPasarelaEmail pasarela) : Notificador
     protected override void Enviar(Cliente cliente, string texto) => pasarela.Enviar(cliente.ClienteId, texto);
 }
 
-public sealed class NotificadorWhatsApp : Notificador
+public sealed class NotificadorWhatsApp(IPasarelaWhatsApp pasarela) : Notificador
 {
     public override string Canal => "WhatsApp";
-    protected override void Enviar(Cliente cliente, string texto) =>
-        Ui.Info($"📱 [{Canal}] cliente {cliente.ClienteId}: {texto}");
+    protected override void Enviar(Cliente cliente, string texto) => pasarela.Enviar(cliente.ClienteId, texto);
 }
