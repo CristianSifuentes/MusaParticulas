@@ -93,4 +93,33 @@ public class IdempotenciaTests
 
         Assert.Equal(1, resultados.Count(r => r));
     }
+
+    [Fact] // Si el receptor falla, la bandeja lo olvida: la siguiente entrega lo reintenta y esta vez sí cuenta
+    public async Task Un_receptor_que_falla_puede_reintentar()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        var intentos = 0;
+        var exitos = 0;
+        bus.Suscribir<PedidoCreado>("Frágil", (_, _) =>
+        {
+            if (++intentos == 1) throw new InvalidOperationException("caída momentánea");
+            exitos++;
+            return Task.CompletedTask;
+        });
+
+        var evento = new PedidoCreado(201, 6, 100m);
+        var original = Console.Out;
+        Console.SetOut(TextWriter.Null);
+        try
+        {
+            await bus.PublicarAsync(evento);
+            await bus.PublicarAsync(evento);
+            await bus.PublicarAsync(evento);
+            await bus.EsperarInactivoAsync();
+        }
+        finally { Console.SetOut(original); }
+
+        Assert.Equal(2, intentos); // falló, reintentó y luego ignoró el tercer duplicado
+        Assert.Equal(1, exitos);
+    }
 }
