@@ -71,4 +71,15 @@ public class IdempotenciaTests
         Assert.True(bandeja.PrimeraVez("Lealtad", a.EventoId));
         Assert.True(bandeja.PrimeraVez("Lealtad", b.EventoId));
     }
+
+    [Fact] // La bandeja es por receptor: que Lealtad ya lo procesó no le impide a Inventario procesarlo
+    public void Cada_receptor_tiene_su_propia_memoria()
+    {
+        var bandeja = new BandejaDeEntrada();
+        var id = Guid.NewGuid();
+
+        Assert.True(bandeja.PrimeraVez("Lealtad", id));
+        Assert.True(bandeja.PrimeraVez("Inventario", id));
+        Assert.False(bandeja.PrimeraVez("Lealtad", id));
+    }
 }
