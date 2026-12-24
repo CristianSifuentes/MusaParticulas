@@ -90,6 +90,7 @@ flowchart LR
 | DC7 | La variante única hereda el id del producto | Columna `Talla` en Productos; `ProductoModa : Producto`; dos modelos separados para arte y moda | — |
 | DC8 | Las hormonas evolucionan con campos opcionales al final | Renombrar campos; versionar todo el evento por cada cambio | un cambio no se puede expresar agregando |
 | DC9 | Pruebas de caracterización **antes** de cada cambio estructural | Probar solo lo nuevo | — |
+| DC14 | Puertos por canal en el dominio, adaptadores en `Salida/` (cierra R1) | Una sola `ISalida` con `switch` por canal; dejar `Ui.Info` dentro del dominio | un canal necesita datos que el puerto no trae (dirección, teléfono) |
 | DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |
 | DC11 *(propuesta)* | La red social es otro conjunto de contextos, unido al comercio por **un solo puente**: `Obra` ↔ `Producto` | Modelarla dentro del dominio de comercio (contadores de "me gusta" en `Productos`, `Cliente` con 60 columnas) | el puente necesita más de una relación |
 | DC12 *(propuesta)* | **Cuenta con roles**; cada `Cliente` actual es una cuenta con rol comprador y Musa, una cuenta organización | Tablas separadas `Artistas`, `Seguidores`, `Vendedores` para la misma persona | el glosario G1 se cierra distinto |
