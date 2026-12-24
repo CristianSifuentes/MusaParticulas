@@ -52,5 +52,16 @@ public sealed class E16_Dinero(IFuentePaises paises, IBusDeEventos bus, Analitic
             Ui.Info($"   {ubicacion,-52} {n,3} pedidos  {Ui.Dinero(total),14}");
         Ui.Nota("Lealtad (suscrita solo si corriste la escena 10) no regala 640 puntos por 64,000 CLP: lo fija DineroTests.");
         Ui.Nota("Un evento viejo, sin moneda, se lee en la moneda base: ningún receptor tuvo que cambiar de golpe.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Dinero (Dominio), Pedido.Moneda + TotalConMoneda, Variante.Moneda y PedidoCreado.Moneda (opcionales, al final), esta escena");
+        Ui.Info("Ajustado:   Pedido (la membrana rechaza mezclar monedas), Notificaciones, Lealtad, Analítica y Ui.Dinero(Dinero)");
+        Ui.Ok("Sin tocar:  descuentos, envío, ServicioPedidos (salvo publicar la moneda) y las escenas 1–15: siguen en la moneda base");
+
+        Ui.Paso("La base, en dos despliegues (expandir y contraer)");
+        Ui.Info("1. Pedidos.Moneda CHAR(3) NOT NULL DEFAULT 'USD' (el caso de hoy) y lo mismo en Variantes");
+        Ui.Info("2. Reportes: SUM(Total) ... GROUP BY Moneda. Nunca un SUM sobre monedas distintas");
+        Ui.Info("3. Cuando haya cobro en otra moneda: TipoCambio y MonedaOrigen como foto en el pedido (DC17)");
+        Ui.Nota("Lo que NO resuelve: convertir. Los umbrales (2,000, 15, 25, 40, 1 cada 100) siguen en moneda base implícita: R15.");
     }
 }
