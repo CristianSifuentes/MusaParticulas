@@ -1,11 +1,14 @@
 // Escenas/E15_EnteExterno.cs · escena 15: hablar con quien no controlamos.
 using System.Net;            // HttpStatusCode
+using Musa.Demo.Aplicacion;  // PaisesConRespaldo
+using Musa.Demo.Datos;
 using Musa.Demo.Dominio;     // DatosPais, Resultado
 using Musa.Demo.Salida;      // PaisesRestCountries, ProveedorSimulado, ContratosGrabados
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E15_EnteExterno : IEscena
+// fuente: la oficial (datos importados). enVivo: el adaptador real, armado por IHttpClientFactory con resiliencia.
+public sealed class E15_EnteExterno(IFuentePaises fuente, PaisesRestCountries enVivo) : IEscena
 {
     public int Numero => 15;
     public string Titulo => "Llega un ente externo: hablar con quien no controlamos";
@@ -16,6 +19,8 @@ public sealed class E15_EnteExterno : IEscena
         "Puerto en mi idioma; adaptador anticorrupción cuyo DTO no sale de ahí; resiliencia en el borde (IHttpClientFactory: tiempo de espera, "
         + "reintentos solo en lecturas, circuit breaker; idempotencia en escrituras); caché o foto para lo que se usa en una venta; "
         + "pruebas con respuestas GRABADAS. Y antes, tamaño justo: a veces lo mejor es importar los datos y no llamar en tiempo de ejecución.");
+
+    private const string EnVivo = "MUSA_PAISES_EN_VIVO";
 
     public async Task EjecutarAsync(CancellationToken ct)
     {
@@ -41,6 +46,27 @@ public sealed class E15_EnteExterno : IEscena
         ];
         foreach (var (caso, proveedor, limite) in casos)
             Mostrar(caso, await Adaptador(proveedor, limite).ObtenerAsync("CL", ct));
+
+        Ui.Paso("3 · Composición: con respaldo, Musa ni se entera de que el proveedor cayó");
+        var conRespaldo = new PaisesConRespaldo(Adaptador(ProveedorSimulado.Caido()), fuente);
+        Mostrar("caído + respaldo", await conRespaldo.ObtenerAsync("CL", ct));
+
+        Ui.Paso($"4 · Tamaño justo (DC17): la fuente oficial es «{fuente.Nombre}» → cero llamadas externas");
+        foreach (var codigo in new[] { "AR", "CL", "EC" })
+            Mostrar(codigo, await fuente.ObtenerAsync(codigo, ct));
+        Ui.Nota("Los países casi no cambian: importarlos es el escalón 0. La API externa queda como enriquecimiento opcional.");
+
+        Ui.Paso("5 · En vivo (opcional)");
+        if (Environment.GetEnvironmentVariable(EnVivo) == "1")
+            Mostrar("restcountries.com, con resiliencia estándar", await enVivo.ObtenerAsync("CL", ct));
+        else
+            Ui.Info($"Apagado. Con {EnVivo}=1 se llama al proveedor real por IHttpClientFactory + AddStandardResilienceHandler.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   IFuentePaises + DatosPais (Dominio), PaisesImportados (Datos), PaisesConRespaldo (Aplicación),");
+        Ui.Ok("            PaisesRestCountries + ProveedorSimulado + 2 contratos (Salida), esta escena");
+        Ui.Info("Ajustado:   Program.cs (registro con AddHttpClient + resiliencia) y el .csproj (paquete y contratos incrustados)");
+        Ui.Ok("Sin tocar:  Pedido, Variante, ServicioPedidos, el bus y las escenas 1–14. Y el dominio sigue sin System.Net.Http");
     }
 
     // Un adaptador REAL sobre un proveedor simulado: el código de producción corre completo, sin red.
