@@ -8,9 +8,12 @@ namespace Musa.Demo.Mensajeria;
 // record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.
 // SubdivisionEnvioId llegó con la escena 12: es opcional al final, así los receptores viejos no cambian.
 // Moneda llegó con la escena 16, con la misma regla. Un evento sin moneda está en la moneda base (lector tolerante).
+// EventoId llegó con la escena 20 (DC21) sin tocar ningún constructor: nace solo, viaja con el evento y un duplicado lo repite.
 public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null,
-                                  string? Moneda = null)
+                                  string? Moneda = null) : IHormona
 {
+    // init: se puede fijar al crear (o en un «with»), nunca después. Guid.NewGuid(): un id único que nace con el evento.
+    public Guid EventoId { get; init; } = Guid.NewGuid();
     // ?? : un evento viejo (sin moneda) se lee en la moneda base. Total sigue siendo decimal para los receptores de siempre.
     public Dinero TotalConMoneda => new(Total, Moneda ?? Dinero.MonedaBase);
 }
