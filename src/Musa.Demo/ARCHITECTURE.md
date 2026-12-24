@@ -159,6 +159,9 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c
 | Nunca se suman monedas distintas | `DineroTests`: la suma mixta lanza; el pedido rechaza otra moneda; Analítica separa totales; Lealtad no da puntos sin tipo de cambio | 0 | ✓ automatizada |
 | Ni un centavo se pierde entre vendedores | `VendedorTests`: la suma de los sub-pedidos es el subtotal; comisión + liquidación = subtotal, también con redondeo | 0 de diferencia | ✓ automatizada |
 | Un vendedor solo ve lo suyo | `VendedorTests`: `SubPedidoDe` devuelve solo las líneas del vendedor | 0 líneas ajenas | ◐ en el dominio; falta en la API y en los datos |
+| Recibir dos veces el mismo evento no cambia nada | entregar cada hormona dos veces a cada receptor; el estado final es el mismo | 0 efectos duplicados | ✗ llega con DC22 |
+| Ningún evento se pierde en silencio | un receptor que falla N veces deja el evento en la cola de mensajes muertos | 0 perdidos | ✗ llega con R19 |
+| Los eventos de ayer se siguen entendiendo | eventos grabados de la versión anterior pasados por los receptores actuales | 100 % | ◐ hoy por código (lector tolerante); falta grabarlos |
 | Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |
 | Bloquear es absoluto | quien está bloqueado no ve, comenta ni menciona | 0 | ✗ llega con el grafo social |
 | La autoría y la procedencia no se degradan | una republicación conserva al autor; "no entrenar" sobrevive a exportaciones | 0 | ✗ llega con la obra |
