@@ -113,3 +113,17 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c
 | Núcleo limpio | `Dominio/` no referencia `Datos`, `Mensajeria`, `Escenas` ni `Ui` | 0 referencias | ✗ pendiente; hoy falla por R1 |
 | Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |
 | Nunca se suman monedas distintas | pruebas de `Dinero` | 0 | ✗ llega con R7 |
+
+## Dónde iría un cambio
+
+| Si piden… | Va en | Toca algo existente |
+|---|---|---|
+| Un descuento nuevo por tipo de cliente | clase `IReglaDescuento` + 1 línea en `Program.cs` | no |
+| Un cargo de envío nuevo (prueba en casa, seguro) | clase `ICargoEnvio` + 1 línea | no |
+| Un canal de aviso nuevo (SMS) | subclase de `Notificador` + 1 línea | no |
+| Reaccionar a una venta (puntos, reporte, recomendación) | receptor nuevo + `bus.Suscribir` | no |
+| Un país con subdivisiones | filas en `GeografiaEnMemoria` | no |
+| Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |
+| Devoluciones en N días | mensaje nuevo en `Pedido` + hormona nueva | sí: un estado nuevo en `EstadoPedido` |
+| Una galería como vendedora | ver *Hacia la plataforma* | sí: es un salto de modelo |
+| Una escena nueva | clase `IEscena` en `Escenas/` | no (se descubre sola) |
