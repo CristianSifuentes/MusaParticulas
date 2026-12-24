@@ -1,10 +1,14 @@
 // Escenas/E18_Ejemplar.cs · escena 18: una obra única nunca se vende dos veces.
+using System.Collections.Concurrent; // ConcurrentDictionary (en el anti-ejemplo)
+using Musa.Demo.Aplicacion;          // ServicioEjemplares
+using Musa.Demo.Datos;               // IRegistroReservas, ReservasEnMemoria
 using Musa.Demo.Dominio;             // Ejemplar, Pedido, Variante
 using Musa.Demo.Mensajeria;          // Inventario
+using Musa.Demo.Salida;              // RelojManual
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E18_Ejemplar(Inventario inventario) : IEscena
+public sealed class E18_Ejemplar(ServicioEjemplares servicio, Inventario inventario) : IEscena
 {
     public int Numero => 18;
     public string Titulo => "Ejemplar y reserva: una obra única nunca se vende dos veces";
@@ -41,5 +45,50 @@ public sealed class E18_Ejemplar(Inventario inventario) : IEscena
         Ui.Ok($"AgregarEjemplar(foto, 3/5)   → {p.Lineas[0].Descripcion}");
         Ui.Mal($"AgregarEjemplar(foto, 3/5)   → {p.AgregarEjemplar(Foto, edicion[2]).Error}");
         Ui.Nota("El pedido sabe que no tiene la 3/5 dos veces. Que NADIE MÁS la tenga no lo puede saber él: eso es la reserva.");
+
+        Ui.Paso("La carrera: 200 compradores en el mismo instante por la acuarela única");
+        var ingenua = await Carrera(new ServicioEjemplares(new ReservasIngenuas(), TimeProvider.System), Acuarela, [unica]);
+        Ui.Mal($"Reserva ingenua (lee, luego escribe):  {ingenua} ganadores{(ingenua == 1 ? " (esta vez tuvo suerte; vuelve a correrla)" : ": la misma obra vendida varias veces")}");
+        Ui.Ok($"Reserva atómica (compare-and-set):     {await Carrera(servicio, Acuarela, [unica])} ganador");
+        Ui.Ok($"Edición de 5, 200 compradores:          {await Carrera(new ServicioEjemplares(new ReservasEnMemoria(), TimeProvider.System), Foto, edicion)} ganadores, cada uno con un ejemplar distinto");
+
+        Ui.Paso("El carrito abandonado: la reserva vence a los 15 minutos");
+        var reloj = new RelojManual(DateTimeOffset.UtcNow);
+        var conReloj = new ServicioEjemplares(new ReservasEnMemoria(), reloj);
+        var ana = new Pedido(910, 8, 4, 4, DateTime.Now);
+        var beto = new Pedido(911, 2, 4, 4, DateTime.Now);
+        Ui.Ok($"12:00  pedido #910 aparta la acuarela        → {(conReloj.Apartar(ana, Acuarela, [unica]).Exito ? "apartada" : "no")}");
+        reloj.Avanzar(TimeSpan.FromMinutes(14));
+        Ui.Mal($"12:14  pedido #911 la intenta                → {conReloj.Apartar(beto, Acuarela, [unica]).Error}");
+        reloj.Avanzar(TimeSpan.FromMinutes(2));
+        Ui.Ok($"12:16  pedido #911 la intenta de nuevo       → {(conReloj.Apartar(beto, Acuarela, [unica]).Exito ? "apartada: la de #910 venció" : "no")}");
+        Ui.Ok($"       #911 confirma la venta               → {(conReloj.ConfirmarVenta(beto) ? "vendida: ya no vence" : "no")}");
+        Ui.Nota("El tiempo se simula con un TimeProvider inyectado: «pasaron 16 minutos» tarda un instante, en la escena y en las pruebas.");
+    }
+
+    // 200 compradores, cada uno en su hilo, piden la misma variante a la vez. Devuelve cuántos ganaron.
+    private static async Task<int> Carrera(ServicioEjemplares servicio, Variante variante, IReadOnlyList<Ejemplar> ejemplares)
+    {
+        var compradores = Enumerable.Range(1, 200).Select(i => new Pedido(10_000 + i, 8, 4, 4, DateTime.Now));
+        var resultados = await Task.WhenAll(compradores.Select(p => Task.Run(() => servicio.Apartar(p, variante, ejemplares))));
+        return resultados.Count(r => r.Exito);
+    }
+
+    /// <summary>✗ Anti-ejemplo: revisar y LUEGO escribir. Entre las dos cosas entra otro comprador. Nunca se registra en DI.</summary>
+    private sealed class ReservasIngenuas : IRegistroReservas
+    {
+        private readonly ConcurrentDictionary<int, int> _apartados = new();
+
+        public bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora)
+        {
+            if (_apartados.ContainsKey(ejemplarId)) return false; // "está libre", leído...
+            Thread.Sleep(1);                                       // ...el tiempo que tarda un viaje a la base...
+            _apartados[ejemplarId] = pedidoId;                     // ...y escrito, aunque otro ya lo hizo
+            return true;
+        }
+
+        public bool Confirmar(int ejemplarId, int pedidoId) => true;
+        public void Liberar(int ejemplarId, int pedidoId) => _apartados.TryRemove(ejemplarId, out _);
+        public int? ApartadoPor(int ejemplarId, DateTimeOffset ahora) => _apartados.TryGetValue(ejemplarId, out var p) ? p : null;
     }
 }
