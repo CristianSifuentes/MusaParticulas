@@ -59,3 +59,10 @@ flowchart LR
 | **Ejemplar** *(después)* | Una unidad física concreta (foto 7/25) | variante |
 | **Subdivisión** | Región en Chile, provincia en Ecuador (ISO 3166-2). El cliente dijo "estado" | estado |
 | **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |
+
+## Contratos
+
+- Entre módulos solo viajan **datos** (`record` inmutables) y **mensajes** (`Resultado`, eventos).
+- Las hormonas **solo crecen**: un campo nuevo va **opcional y al final** (`SubdivisionEnvioId`, `Variantes`). Nunca se renombra ni se quita un campo.
+- Todo receptor es **tolerante**: entiende el evento viejo y el nuevo (`Inventario`).
+- Las reglas intercambiables cumplen su contrato de Liskov, por ejemplo `0 ≤ IReglaDescuento.Calcular(s) ≤ s`.
