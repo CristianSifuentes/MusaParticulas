@@ -33,4 +33,26 @@ public class VendedorTests
     [Fact]
     public async Task Todo_lo_que_existe_es_de_Musa() =>
         Assert.All(await Variantes.VariantesAsync(), v => Assert.Equal(Vendedor.MusaId, v.VendedorId));
+
+    [Fact]
+    public async Task Dos_vendedores_son_dos_sub_pedidos_que_suman_el_subtotal()
+    {
+        var pedido = new Pedido(902, 8, 4, 4, Fecha);
+        pedido.AgregarLinea(await VarianteAsync(22), 1);
+        pedido.AgregarLinea(await VarianteAsync(33), 1);
+        pedido.AgregarLinea(Enmarcada, 1);
+
+        Assert.Equal([Vendedor.MusaId, VendedoresEnMemoria.GaleriaDeEjemplo], pedido.SubPedidos.Select(s => s.VendedorId));
+        // Aggregate: suma los Dinero con el operador + de la parte 24 (que lanza si las monedas no coinciden).
+        Assert.Equal(pedido.SubtotalConMoneda, pedido.SubPedidos.Select(s => s.Subtotal).Aggregate((a, b) => a + b));
+    }
+
+    [Fact] // La línea guarda quién la vendió (foto)
+    public void La_linea_guarda_el_vendedor()
+    {
+        var pedido = new Pedido(903, 8, 4, 4, Fecha);
+        pedido.AgregarLinea(Enmarcada, 1);
+
+        Assert.Equal(VendedoresEnMemoria.GaleriaDeEjemplo, Assert.Single(pedido.Lineas).VendedorId);
+    }
 }
