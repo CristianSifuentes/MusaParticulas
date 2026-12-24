@@ -101,7 +101,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c
 
 | # | Riesgo | Severidad | Frecuencia | Respuesta |
 |---|---|---|---|---|
-| R1 | `Dominio/Notificador.cs` escribe en consola (`Ui.Info`): el núcleo depende de la interfaz | Media | Siempre | **Aceptado** en el demo; resolver antes de llevarlo a la API |
+| R1 | ~~`Dominio/Notificador.cs` escribía en consola (`Ui.Info`)~~ | — | — | **Resuelto** (DC14): puertos en el dominio, adaptadores en `Salida/`. Commits `a605191` (deuda registrada) → el siguiente (deuda pagada) |
 | R2 | Los contratos (`ILector…`) viven en `Datos/`, junto a sus implementaciones | Baja | Siempre | Aceptado; en la API viven en `Application` (D2) |
 | R3 | `SiguienteId()` y `GuardarAsync()` están separados: dos ventas simultáneas pueden tomar el mismo id | Alta con piezas únicas | Baja hoy | **Resolver** antes de vender ejemplares con varios usuarios |
 | R4 | Publicar la hormona no es parte de la transacción del pedido | Alta con dinero de terceros | Media | **Resolver** con bandeja de salida (*outbox*) antes de liquidar a vendedores |
@@ -120,7 +120,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c
 | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |
 | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |
 | Las 14 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |
-| Núcleo limpio | `Dominio/` no referencia `Datos`, `Mensajeria`, `Escenas` ni `Ui` | 0 referencias | ✗ pendiente; hoy falla por R1 |
+| Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL ni DI | 0 referencias, deuda conocida vacía | ✓ automatizada |
 | Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |
 | Nunca se suman monedas distintas | pruebas de `Dinero` | 0 | ✗ llega con R7 |
 | Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |

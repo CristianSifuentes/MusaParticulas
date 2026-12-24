@@ -45,7 +45,7 @@ servicios.AddTransient<CalculadoraDescuentos>();
 // Scoped: uno por escena (una «petición»). Si mañana guarda algo por petición, no se mezcla entre escenas.
 servicios.AddScoped<ServicioPedidos>();
 
-// Los notificadores reciben su pasarela; la consola es solo un adaptador.
+// R1 cerrado: los notificadores reciben su pasarela; la consola es solo un adaptador.
 servicios.AddSingleton<IPasarelaEmail, EmailEnConsola>();
 servicios.AddSingleton<IPasarelaWhatsApp, WhatsAppEnConsola>();
 
