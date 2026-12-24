@@ -88,3 +88,13 @@ flowchart LR
 | DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |
 
 El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual con pruebas → expandir → cambiar lecturas → contraer**. En git se ve así: `1d8ed03` (pruebas) antes de `4626a0a` (variantes).
+
+## Riesgos conocidos
+
+| # | Riesgo | Severidad | Frecuencia | Respuesta |
+|---|---|---|---|---|
+| R1 | `Dominio/Notificador.cs` escribe en consola (`Ui.Info`): el núcleo depende de la interfaz | Media | Siempre | **Aceptado** en el demo; resolver antes de llevarlo a la API |
+| R2 | Los contratos (`ILector…`) viven en `Datos/`, junto a sus implementaciones | Baja | Siempre | Aceptado; en la API viven en `Application` (D2) |
+| R3 | `SiguienteId()` y `GuardarAsync()` están separados: dos ventas simultáneas pueden tomar el mismo id | Alta con piezas únicas | Baja hoy | **Resolver** antes de vender ejemplares con varios usuarios |
+| R4 | Publicar la hormona no es parte de la transacción del pedido | Alta con dinero de terceros | Media | **Resolver** con bandeja de salida (*outbox*) antes de liquidar a vendedores |
+| R5 | `ServicioPedidos` lee todos los clientes y variantes para usar uno | Media | Crece con el catálogo | Mitigar con lecturas por id al usar catálogos grandes |
