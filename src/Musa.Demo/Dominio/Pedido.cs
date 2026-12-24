@@ -9,8 +9,10 @@ public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }
 /// Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).
 /// Escena 14: la línea es de una VARIANTE. Descripcion es la foto de la variante vendida;
 /// ProductoId se conserva a propósito para que "ventas por producto" no necesite un join.
+/// Escena 17: VendedorId es foto de quién vendió la línea (opcional y al final: las de siempre son de Musa).
 /// </summary>
-public sealed record DetallePedido(int ProductoId, int VarianteId, string Descripcion, int Cantidad, decimal PrecioUnitario)
+public sealed record DetallePedido(int ProductoId, int VarianteId, string Descripcion, int Cantidad, decimal PrecioUnitario,
+                                   int VendedorId = Vendedor.MusaId)
 {
     public decimal Subtotal => Cantidad * PrecioUnitario;
 }
