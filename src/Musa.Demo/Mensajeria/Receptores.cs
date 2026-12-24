@@ -56,7 +56,7 @@ public sealed class Notificaciones(ILectorCatalogo catalogo, IEnumerable<Notific
         var cliente = (await catalogo.ClientesAsync(ct)).First(c => c.ClienteId == e.ClienteId);
         Ui.Hormona($"Notificaciones ← PedidoCreado #{e.PedidoId}");
         foreach (var canal in canales) // late binding: cada canal responde a su manera
-            canal.Notificar(cliente, $"recibimos tu pedido #{e.PedidoId} por {Ui.Dinero(e.Total)}");
+            canal.Notificar(cliente, $"recibimos tu pedido #{e.PedidoId} por {Ui.Dinero(e.TotalConMoneda)}");
     }
 }
 
