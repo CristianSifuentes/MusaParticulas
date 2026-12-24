@@ -31,3 +31,5 @@ No es más comercio: es otra especie. El comercio protege **dinero** con transac
 | `Organigrama` (escena 13) | hilos de comentarios: árbol con `RespondeAId` y guardia de ciclos. **El grafo de seguidores no es un árbol**: A sigue a B y B sigue a A, así que se recorre con un conjunto de visitados, nunca con la recursión del organigrama |
 | La célula con membrana | `Publicacion`, `Reto` y `Reporte` como células nuevas |
 | Variante y la foto | "comprar esta obra" desde una publicación |
+
+**Contextos nuevos:** Cuentas y roles · Perfil y portafolio · Grafo social · Conversación · Comunidad (retos y concursos) · Confianza y seguridad · Feed (solo proyecciones). **Puente único:** `Obra` ↔ `Producto`; el comercio publica `ObraVendida` y el feed la muestra, y ningún contexto lee las tablas del otro.
