@@ -59,4 +59,16 @@ public class IdempotenciaTests
         Assert.Equal(18 - 2, stock);
         Assert.Equal(1, pedidos);
     }
+
+    [Fact] // Identidad, no contenido: dos pedidos iguales son dos hechos distintos
+    public void Dos_hechos_con_el_mismo_contenido_no_son_duplicados()
+    {
+        var bandeja = new BandejaDeEntrada();
+        var a = new PedidoCreado(201, 6, 100m);
+        var b = new PedidoCreado(201, 6, 100m);
+
+        Assert.NotEqual(a.EventoId, b.EventoId);
+        Assert.True(bandeja.PrimeraVez("Lealtad", a.EventoId));
+        Assert.True(bandeja.PrimeraVez("Lealtad", b.EventoId));
+    }
 }
