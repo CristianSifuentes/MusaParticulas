@@ -11,6 +11,8 @@ namespace Musa.Demo.Datos;
 public interface IRegistroReservas
 {
     bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora);
+    bool Confirmar(int ejemplarId, int pedidoId);
+    void Liberar(int ejemplarId, int pedidoId);
     int? ApartadoPor(int ejemplarId, DateTimeOffset ahora);
 }
 
@@ -31,6 +33,18 @@ public sealed class ReservasEnMemoria : IRegistroReservas
             // TryUpdate(clave, nuevo, esperado): solo escribe si el valor SIGUE siendo «actual». Si otro ganó antes, falla.
             if (_reservas.TryUpdate(ejemplarId, (pedidoId, vence), actual)) return true;      // venció: compito por ella (CAS)
         }
+    }
+
+    // Vendido: la reserva pasa a vencer «nunca» (DateTimeOffset.MaxValue). Solo quien la tiene la puede confirmar.
+    public bool Confirmar(int ejemplarId, int pedidoId) =>
+        _reservas.TryGetValue(ejemplarId, out var actual) && actual.PedidoId == pedidoId
+        && _reservas.TryUpdate(ejemplarId, (pedidoId, DateTimeOffset.MaxValue), actual);      // vendido: ya no vence
+
+    public void Liberar(int ejemplarId, int pedidoId)
+    {
+        // TryRemove con el par (clave, valor): solo quita si sigue siendo la reserva de ESTE pedido.
+        if (_reservas.TryGetValue(ejemplarId, out var actual) && actual.PedidoId == pedidoId)
+            _reservas.TryRemove(new KeyValuePair<int, (int, DateTimeOffset)>(ejemplarId, actual));
     }
 
     public int? ApartadoPor(int ejemplarId, DateTimeOffset ahora) =>
