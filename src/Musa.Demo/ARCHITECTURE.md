@@ -24,7 +24,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien
 
 | Carpeta | Responsabilidad | Puede depender de |
 |---|---|---|
-| `Dominio/` | Las células y sus reglas: `Pedido`, `Variante`, descuentos, cargos de envío, `Organigrama`, `Subdivision`, `Resultado` | nada del demo (ver riesgo R1) |
+| `Dominio/` | Las células y sus reglas: `Pedido`, `Variante`, descuentos, cargos de envío, `Organigrama`, `Subdivision`, `Resultado`, y los **puertos** de salida (`IPasarelaEmail`, `IPasarelaWhatsApp`) | nada del demo: lo vigila `NucleoLimpioTests` |
 | `Aplicacion/` | Casos de uso que orquestan sin calcular: `ServicioPedidos` | Dominio, contratos de Datos y Mensajeria |
 | `Datos/` | Contratos de lectura (`ILectorCatalogo`, `ILectorVariantes`, `IRepositorioPedidos`…) y sus implementaciones en memoria o SQL Server | Dominio |
 | `Mensajeria/` | El bus (`Channel`), las hormonas (`PedidoCreado`, `PedidoEnviado`) y los receptores (Inventario, Notificaciones, Lealtad, Analítica) | Dominio, Datos |

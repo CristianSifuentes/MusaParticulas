@@ -26,6 +26,16 @@ public abstract class Notificador
     protected abstract void Enviar(Cliente cliente, string texto);
 }
 
+/// <summary>
+/// Puertos: el dominio dice QUÉ entregar; la infraestructura decide CÓMO (la consola hoy; SMTP o la API de WhatsApp mañana).
+/// En un sistema real recibirían la dirección o el teléfono, que el Cliente del demo no tiene.
+/// </summary>
+// Un puerto por canal: el aviso por correo no recibe un WhatsApp por error, y cada adaptador se cambia por separado.
+public interface IPasarelaEmail { void Enviar(int clienteId, string texto); }
+
+/// <inheritdoc cref="IPasarelaEmail"/>
+public interface IPasarelaWhatsApp { void Enviar(int clienteId, string texto); }
+
 // ": Notificador" = HEREDA: recibe Notificar, Enviados y _enviados, y debe completar lo abstracto con override.
 public sealed class NotificadorEmail : Notificador
 {
