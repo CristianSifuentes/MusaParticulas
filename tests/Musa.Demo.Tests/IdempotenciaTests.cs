@@ -50,4 +50,13 @@ public class IdempotenciaTests
         Assert.Equal(18 - 4, stock);
         Assert.Equal(2, pedidos);
     }
+
+    [Fact] // La solución: con bandeja, el estado final es el de una sola entrega
+    public async Task Con_bandeja_un_duplicado_no_cambia_nada()
+    {
+        var (stock, pedidos) = await EntregarDosVeces(new BandejaDeEntrada());
+
+        Assert.Equal(18 - 2, stock);
+        Assert.Equal(1, pedidos);
+    }
 }
