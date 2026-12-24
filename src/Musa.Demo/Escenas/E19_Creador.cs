@@ -44,5 +44,11 @@ public sealed class E19_Creador(ILectorCatalogo catalogo, ILectorCreadores lecto
             else Ui.Ok($"#{p.ProductoId,-3} {p.NombreProducto,-34} {texto}");
         }
         Ui.Nota("Con MUSA_CONN (39 productos) aparecen también Gombrich (#29) y Frida Kahlo, autora Y artista de su diario (#30).");
+
+        Ui.Paso("Tres conceptos que no se deben fundir");
+        Ui.Info("Creador   quien hizo la obra        Frida Kahlo, una marca, una editorial     catálogo");
+        Ui.Info("Vendedor  quien la vende (esc. 17)  Musa, una galería                         comercio");
+        Ui.Info("Cuenta    quien entra al sistema    un cliente, un artista vivo (G1)           identidad");
+        Ui.Nota("Puente con la red social: un artista vivo, con su Cuenta, «reclama» su Creador. Eso es después; el Creador ya existe sin cuenta.");
     }
 }
