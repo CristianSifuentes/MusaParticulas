@@ -61,6 +61,16 @@ public sealed class E17_VendedorUno(ILectorVendedores lectorVendedores, ILectorV
         Ui.Nota("R16 · Pedidos.SucursalID y EmpleadoID son NOT NULL: suponen que vende Musa y que un empleado registra. Una venta en línea a una galería no los tiene.");
         Ui.Nota("R17 · El estado es del pedido entero; en una plataforma cada vendedor envía por separado (estado por sub-pedido). Después.");
         Ui.Nota("R4 · Liquidar a la galería mueve dinero de terceros: bandeja de salida + aprobación humana (escena 22). Aquí solo se calcula.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Vendedor, SubPedido, ILectorVendedores, VendedoresEnMemoria, Pedido.SubPedidos y SubPedidoDe, esta escena");
+        Ui.Info("Ajustado:   Variante.VendedorId y DetallePedido.VendedorId (opcionales, al final, por defecto Musa) y 1 línea en Program.cs");
+        Ui.Ok("Sin tocar:  ServicioPedidos, descuentos, envío, el bus, los receptores y las escenas 1–16");
+
+        Ui.Paso("La base, en dos despliegues (expandir y contraer)");
+        Ui.Info("1. Vendedores (VendedorID, Nombre, PaisID, TasaComision) con la fila 1 = Musa");
+        Ui.Info("2. Sucursales.VendedorID, Variantes.VendedorID y DetallePedidos.VendedorID con DEFAULT 1 (el caso de hoy)");
+        Ui.Info("3. Contraer: SucursalID y EmpleadoID pasan al sub-pedido de Musa y dejan de ser obligatorios en Pedidos (R16)");
     }
 
     // Una guarda que se dice en voz alta: si un pedido de siempre tuviera dos sub-pedidos, el «caso más simple» sería mentira.
