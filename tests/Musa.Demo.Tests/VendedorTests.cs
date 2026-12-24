@@ -55,4 +55,16 @@ public class VendedorTests
 
         Assert.Equal(VendedoresEnMemoria.GaleriaDeEjemplo, Assert.Single(pedido.Lineas).VendedorId);
     }
+
+    [Fact] // Aislamiento: un vendedor solo ve lo suyo
+    public async Task Un_vendedor_solo_ve_su_sub_pedido()
+    {
+        var pedido = new Pedido(904, 8, 4, 4, Fecha);
+        pedido.AgregarLinea(await VarianteAsync(22), 1);
+        pedido.AgregarLinea(Enmarcada, 1);
+
+        var deLaGaleria = pedido.SubPedidoDe(VendedoresEnMemoria.GaleriaDeEjemplo)!;
+        Assert.All(deLaGaleria.Lineas, l => Assert.Equal(VendedoresEnMemoria.GaleriaDeEjemplo, l.VendedorId));
+        Assert.Null(pedido.SubPedidoDe(99));
+    }
 }
