@@ -20,3 +20,7 @@ El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataform
 | 22 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |
 
 Contextos destino (módulos de un monolito, como en D9; mitosis solo si un equipo lo justifica): **Catálogo · Vendedores · Comercial · Pedidos · Pagos y liquidaciones · Logística · Curación**. Cada uno escribe solo en sus tablas; los demás se enteran por hormonas. Pagos, búsqueda y traducciones se **compran** antes de construirse.
+
+## Hacia la red social (Cara, Artfol, DeviantArt, Behance, Artisteo)
+
+No es más comercio: es otra especie. El comercio protege **dinero** con transacciones escasas y consistencia fuerte. La red social protege **personas y autoría** con interacciones abundantes, lecturas masivas (el feed) y consistencia eventual. Por eso el código debe estar listo para **convivir** con ella, no para absorberla (DC11).
