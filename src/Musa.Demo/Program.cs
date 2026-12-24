@@ -10,6 +10,7 @@ using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorio
 using Musa.Demo.Dominio;                        // Notificador y sus canales
 using Musa.Demo.Escenas;                        // IEscena
 using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores
+using Musa.Demo.Salida;                         // los adaptadores de consola de los puertos
 
 // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, "·" puede salir como "?".
 Console.OutputEncoding = Encoding.UTF8;
@@ -43,6 +44,10 @@ servicios.AddSingleton<IReglaDescuento, DescuentoVip>();      // abierto/cerrado
 servicios.AddTransient<CalculadoraDescuentos>();
 // Scoped: uno por escena (una «petición»). Si mañana guarda algo por petición, no se mezcla entre escenas.
 servicios.AddScoped<ServicioPedidos>();
+
+// Los notificadores reciben su pasarela; la consola es solo un adaptador.
+servicios.AddSingleton<IPasarelaEmail, EmailEnConsola>();
+servicios.AddSingleton<IPasarelaWhatsApp, WhatsAppEnConsola>();
 
 // Dos registros para el MISMO tipo: quien pida IEnumerable<Notificador> recibe los dos (en este orden).
 servicios.AddSingleton<Notificador, NotificadorEmail>();
