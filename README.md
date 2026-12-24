@@ -30,6 +30,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 24 · La unidad de la señal | `feature/23-escena-16-dinero` (2 commits) | `feature/47-escena-16-dinero` | [`docs/paso-a-paso-24-escena-16.pdf`](docs/paso-a-paso-24-escena-16.pdf) · 61 págs. |
 | 25 · La endosimbiosis | `feature/24-escena-17-vendedor-uno` (1 commits) | `feature/49-escena-17-vendedor-uno` | [`docs/paso-a-paso-25-escena-17.pdf`](docs/paso-a-paso-25-escena-17.pdf) · 56 págs. |
 | 26 · El sitio de unión | `feature/25-escena-18-ejemplar` (1 commits) | `feature/51-escena-18-ejemplar` | [`docs/paso-a-paso-26-escena-18.pdf`](docs/paso-a-paso-26-escena-18.pdf) · 60 págs. |
+| 27 · La evolución de las especies | `feature/26-evolucion-distribuida` (1 commits) | `feature/53-evolucion-distribuida` | [`docs/paso-a-paso-27-evolucion.pdf`](docs/paso-a-paso-27-evolucion.pdf) · 31 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -382,6 +383,18 @@ Sin caracterización nueva, a propósito: las 57 pruebas anteriores ya cubrían 
 
 La primera parte con concurrencia real: carreras de hasta 200 compradores por una obra única. Tres agujeros mostrados y cerrados: un ejemplar repetido en el pedido (5→6), una reserva que nunca vence (7→8) y una reserva huérfana cuando el pedido la rechaza (11→12). El paso 3 es un refactor sin cambio de comportamiento.
 
+## Parte 27 · La evolución de las especies (docs/evolucion.md: plataforma, red social y lo distribuido)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–4 | Hacia la plataforma | la pregunta, la tabla de escenas y los contextos |
+| 5–9 | Hacia la red social | otra especie: reutiliza, puente, glosario y tamaño justo |
+| 10 | El folleto vuelve a ser folleto | el ARCHITECTURE.md apunta al documento nuevo |
+| 11–15 | Hacia lo distribuido | lo que deja de ser cierto, lo listo, lo que falta, streams y reglas |
+| 16–20 | El ARCHITECTURE.md al día | no es distribuido, DC21–DC25, R18–R21 y sus defensas |
+
+Una parte sin código, como la 17 y la 21: los pasos 1–15 escriben `src/Musa.Demo/docs/evolucion.md` y los 16–20 actualizan el `ARCHITECTURE.md`. R18 (receptores no idempotentes) se verifica en el código: es lo que la parte siguiente arregla.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -437,7 +450,9 @@ La primera parte con concurrencia real: carreras de hasta 200 compradores por un
 - `feature/49-escena-17-vendedor-uno`: los 20 pasos de la parte 25.
 - `feature/50-guia-escena-17`: la guía de la parte 25.
 - `feature/51-escena-18-ejemplar`: los 20 pasos de la parte 26.
-- `feature/52-guia-escena-18`: la guía de la parte 26 y este README.
+- `feature/52-guia-escena-18`: la guía de la parte 26.
+- `feature/53-evolucion-distribuida`: los 20 pasos de la parte 27.
+- `feature/54-guia-evolucion`: la guía de la parte 27 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -468,6 +483,7 @@ git log --reverse --oneline --no-merges feature/44-guia-nucleo-limpio..feature/4
 git log --reverse --oneline --no-merges feature/46-guia-escena-15..feature/47-escena-16-dinero  # parte 24
 git log --reverse --oneline --no-merges feature/48-guia-escena-16..feature/49-escena-17-vendedor-uno  # parte 25
 git log --reverse --oneline --no-merges feature/50-guia-escena-17..feature/51-escena-18-ejemplar  # parte 26
+git log --reverse --oneline --no-merges feature/52-guia-escena-18..feature/53-evolucion-distribuida  # parte 27
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
