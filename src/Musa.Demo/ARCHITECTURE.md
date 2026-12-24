@@ -53,3 +53,9 @@ flowchart LR
 | **Membrana** | Los métodos públicos que validan cada mensaje y responden `Resultado` | una excepción |
 | **Hormona** | Evento de integración en el bus; quien publica no sabe quién escucha | `Pedido.EstadoCambiado`, que es un `event` local y síncrono |
 | **Foto** | Dato copiado al pedido en el momento de la venta: `PrecioUnitario`, `SubdivisionEnvioId`, `Descripcion` | el valor actual del catálogo |
+| **Producto** | La idea: título, técnica, categoría | lo que se vende |
+| **Variante** | Lo que entra al carrito, con su precio, stock y SKU (A4/A3, original/lámina) | ejemplar |
+| **Variante única** | La que hereda el id de su producto: el caso de siempre | una variante "por defecto" con id nuevo |
+| **Ejemplar** *(después)* | Una unidad física concreta (foto 7/25) | variante |
+| **Subdivisión** | Región en Chile, provincia en Ecuador (ISO 3166-2). El cliente dijo "estado" | estado |
+| **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |
