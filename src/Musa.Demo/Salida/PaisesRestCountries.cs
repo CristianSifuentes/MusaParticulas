@@ -25,10 +25,19 @@ public sealed class PaisesRestCountries(HttpClient http) : IFuentePaises
 
     public async Task<Resultado<DatosPais>> ObtenerAsync(string codigoPais, CancellationToken ct = default)
     {
-        using var respuesta = await http.GetAsync($"v3.1/alpha/{Uri.EscapeDataString(codigoPais)}", ct);
-        if (!respuesta.IsSuccessStatusCode) return Falla($"respondió HTTP {(int)respuesta.StatusCode}");
-        // JsonElement: el JSON tal cual, sin una clase del proveedor. Su forma no se vuelve un tipo nuestro.
-        var raiz = await respuesta.Content.ReadFromJsonAsync<JsonElement>(ct);
+        JsonElement raiz;
+        try
+        {
+            using var respuesta = await http.GetAsync($"v3.1/alpha/{Uri.EscapeDataString(codigoPais)}", ct);
+            if (!respuesta.IsSuccessStatusCode) return Falla($"respondió HTTP {(int)respuesta.StatusCode}");
+            raiz = await respuesta.Content.ReadFromJsonAsync<JsonElement>(ct);
+        }
+        // when: el filtro distingue «se acabó el tiempo del cliente» (falla del proveedor) de «el usuario canceló» (se respeta).
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return Falla("no respondió a tiempo"); }
+        catch (HttpRequestException ex) { return Falla($"no se pudo conectar ({ex.Message})"); }
+        catch (JsonException) { return Falla("devolvió algo que no es JSON"); }
+        // Polly: el circuit breaker o el tiempo total de la resiliencia estándar también se traducen a una Falla.
+        catch (Polly.ExecutionRejectedException ex) { return Falla($"la resiliencia cortó la llamada ({ex.GetType().Name})"); }
 
         return Traducir(raiz);
     }
