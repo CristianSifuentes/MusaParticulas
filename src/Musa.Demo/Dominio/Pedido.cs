@@ -95,6 +95,8 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
             return Resultado.Falla($"El pedido ya está {Estado}: no acepta más líneas.");
         if (cantidad <= 0)
             return Resultado.Falla($"Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».");
+        if (variante.PorEjemplar)
+            return Resultado.Falla($"«{variante.Descripcion}» se vende por ejemplar: cada unidad es una obra distinta (AgregarEjemplar).");
         // Regla de NEGOCIO (no un bug): responde Resultado. Mezclar monedas en un pedido exigiría un tipo de cambio.
         // «is { } distinta»: si MonedaDistinta devolvió algo (no null), lo saca en «distinta» y lo devuelve.
         if (MonedaDistinta(variante) is { } distinta) return distinta;
