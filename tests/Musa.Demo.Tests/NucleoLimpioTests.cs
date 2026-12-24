@@ -18,6 +18,9 @@ public class NucleoLimpioTests
         "Microsoft.Data.SqlClient", "Microsoft.Extensions.DependencyInjection",
     ];
 
+    // Ui vive en el espacio raíz «Musa.Demo» (no se puede prohibir entero: Dominio también empieza así). Se prohíbe por tipo.
+    private static readonly Type[] TiposProhibidos = [typeof(Ui), typeof(Console)];
+
     [Fact]
     public void El_dominio_no_depende_de_nada_externo()
     {
@@ -36,7 +39,7 @@ public class NucleoLimpioTests
     }
 
     private static bool EsProhibido(Type t) =>
-        EspaciosProhibidos.Any(e => t.Namespace?.StartsWith(e) == true);
+        TiposProhibidos.Contains(t) || EspaciosProhibidos.Any(e => t.Namespace?.StartsWith(e) == true);
 
     // El compilador crea clases anidadas para lambdas y async: se reportan con el nombre de la clase que las contiene.
     private static Type RaizDe(Type t) => t.DeclaringType is null ? t : RaizDe(t.DeclaringType); // closures y async → su clase
