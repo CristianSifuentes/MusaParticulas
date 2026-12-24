@@ -26,17 +26,26 @@ public abstract class Notificador
     protected abstract void Enviar(Cliente cliente, string texto);
 }
 
+/// <summary>
+/// Puertos: el dominio dice QUÉ entregar; la infraestructura decide CÓMO (la consola hoy; SMTP o la API de WhatsApp mañana).
+/// En un sistema real recibirían la dirección o el teléfono, que el Cliente del demo no tiene.
+/// </summary>
+// Un puerto por canal: el aviso por correo no recibe un WhatsApp por error, y cada adaptador se cambia por separado.
+public interface IPasarelaEmail { void Enviar(int clienteId, string texto); }
+
+/// <inheritdoc cref="IPasarelaEmail"/>
+public interface IPasarelaWhatsApp { void Enviar(int clienteId, string texto); }
+
 // ": Notificador" = HEREDA: recibe Notificar, Enviados y _enviados, y debe completar lo abstracto con override.
-public sealed class NotificadorEmail : Notificador
+// Recibe su puerto por constructor. El Template Method no cambió: Notificar arma el texto, Enviar lo entrega.
+public sealed class NotificadorEmail(IPasarelaEmail pasarela) : Notificador
 {
     public override string Canal => "Email";
-    protected override void Enviar(Cliente cliente, string texto) =>
-        Ui.Info($"📧 [{Canal}] cliente {cliente.ClienteId}: {texto}");
+    protected override void Enviar(Cliente cliente, string texto) => pasarela.Enviar(cliente.ClienteId, texto);
 }
 
-public sealed class NotificadorWhatsApp : Notificador
+public sealed class NotificadorWhatsApp(IPasarelaWhatsApp pasarela) : Notificador
 {
     public override string Canal => "WhatsApp";
-    protected override void Enviar(Cliente cliente, string texto) =>
-        Ui.Info($"📱 [{Canal}] cliente {cliente.ClienteId}: {texto}");
+    protected override void Enviar(Cliente cliente, string texto) => pasarela.Enviar(cliente.ClienteId, texto);
 }
