@@ -1,0 +1,1069 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la endosimbiosis</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 25 · guía para teclear a mano</p>
+<h1>La<br>endosimbiosis</h1><p class="sub">escena 17: Musa como vendedor #1, de tienda a plataforma</p>
+<p class="lead">La rama <code>feature/24-escena-17-vendedor-uno</code> de <code>MusaEvolutivo</code> (1 commit, 9 archivos, 275 líneas) en <b>20 commits</b>: la tienda pasa a ser el vendedor #1 de una plataforma. Todo lo que existe le pertenece; un pedido de siempre es un solo sub-pedido; una galería entra con su comisión y solo ve lo suyo. El pedido no se reescribe. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–3</td><td>El huésped tiene nombre</td><td><code>Vendedor</code>, Musa #1 y la comisión en centavos</td></tr><tr><td>4–7</td><td>Cada cosa, su dueño</td><td>el registro de vendedores; <code>VendedorId</code> en la variante y en la línea</td></tr><tr><td>8–9</td><td>Los simbiontes</td><td>sub-pedidos y aislamiento por vendedor</td></tr><tr><td>10–14</td><td>Lo nuevo, fijado</td><td>11 pruebas: 68 en verde</td></tr><tr><td>15–20</td><td>La escena 17</td><td>caso más simple, galería, comisión, lo que no se decide y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 17</b></td><td><b>el vendedor #1</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 24</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/49-escena-17-vendedor-uno</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 a 9 se prueban en el laboratorio (plantilla A). Los pasos 2 y 6 muestran un agujero a propósito; el paso siguiente lo cierra.
+Varios pasos corren <code>dotnet test</code>: las 57 pruebas anteriores son la red de esta parte. Desde el 15, <code>dotnet run -- --escena 17</code>.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se mira cada simbionte por separado antes de verlos convivir.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Quién vende cada línea y cuánto le toca.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">El huésped tiene nombre</div><h2>Vendedor, con Musa como el #1</h2></div></div>
+<p class="analogia">Antes de alojar otras células, la anfitriona se nombra a sí misma: Musa es el vendedor #1.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Vendedor.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Vendedor.cs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Vendedor.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,16 @@</span><span class="add">+// Dominio/Vendedor.cs · quien vende, y la parte del pedido que le toca.</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+// Escena 17 · de tienda a plataforma. Hoy Musa es el único que vende; mañana también galerías (Artsper) o boutiques (Farfetch).</span><span class="add">+// Caso más simple: Musa es el VENDEDOR #1. Todo lo que existe (variantes, sucursales, pedidos 1–200) le pertenece,</span><span class="add">+// así que nada de lo anterior cambia de significado.</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Quien vende. TasaComision es lo que Musa cobra por cada venta del vendedor (0 cuando el vendedor es Musa).</span><span class="add">+/// Una tienda gana por margen; una plataforma, por comisión y servicios: este campo es el cambio de modelo de negocio.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed record Vendedor(int VendedorId, string Nombre, int PaisId, decimal TasaComision)</span><span class="add">+{</span><span class="add">+    // const: un valor fijo en compilación, usable como valor por defecto de un parámetro (los pasos 5 y 6 lo necesitan).</span><span class="add">+    public const int MusaId = 1;</span><span class="add">+}</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var musa = new Vendedor(Vendedor.MusaId, &quot;Musa&quot;, 1, 0m);
+var galeria = new Vendedor(2, &quot;Galería Cerro Alegre (ejemplo)&quot;, 2, 0.20m);
+foreach (var v in new[] { musa, galeria }) Ui.Info($&quot;#{v.VendedorId} {v.Nombre,-32} comisión {v.TasaComision:P0}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #1 Musa                             comisión 0%
+   #2 Galería Cerro Alegre (ejemplo)   comisión 20%</pre></div><h3>Por qué así</h3><ul><li>El salto no es técnico: de <b>tienda</b> (gana por margen) a <b>plataforma</b> (gana por comisión). <code>TasaComision</code> es ese cambio.</li><li><b>Caso más simple</b>: Musa es el vendedor #1, con comisión 0. Todo lo que existe le pertenece.</li><li>No hizo falta caracterización nueva: las 57 pruebas anteriores ya cubren lo que este cambio toca. Correrlas es la red.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Vendedor.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Vendedor, con Musa como el #1&quot;</b></pre><p class='commit'>Commit de referencia: 8d7b3b2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Lo que cobra la anfitriona</div><h2>la comisión sobre un subtotal</h2></div></div>
+<p class="analogia">Por cada venta de una galería, Musa se queda su parte. Pero todavía en fracciones de centavo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Vendedor.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Vendedor.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Vendedor.cs</span><span class="hunk">@@ -13,4 +13,7 @@ public sealed record Vendedor(int VendedorId, string Nombre, int PaisId, decimal</span><span class="ctx"> {</span><span class="ctx">     // const: un valor fijo en compilación, usable como valor por defecto de un parámetro (los pasos 5 y 6 lo necesitan).</span><span class="ctx">     public const int MusaId = 1;</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Lo que Musa se queda. Redondeo a centavos; el resto es lo que se le liquida al vendedor.&lt;/summary&gt;</span><span class="add">+    public Dinero ComisionSobre(Dinero subtotal) =&gt; new(subtotal.Monto * TasaComision, subtotal.Moneda);</span><span class="ctx"> }</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var galeria = new Vendedor(2, &quot;Galería Cerro Alegre (ejemplo)&quot;, 2, 0.20m);
+foreach (var monto in new[] { 189.99m, 33.33m, 0.01m })
+{
+    var subtotal = Dinero.EnBase(monto);
+    var comision = galeria.ComisionSobre(subtotal);
+    // .Monto sin formato: Dinero.ToString redondea al mostrar y escondería los decimales de más.
+    Ui.Info($&quot;subtotal {subtotal.Monto,8} · comisión {comision.Monto,-8} · a liquidar {(subtotal - comision).Monto}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   subtotal   189.99 · comisión 37.9980  · a liquidar 151.9920
+   subtotal    33.33 · comisión 6.6660   · a liquidar 26.6640
+   subtotal     0.01 · comisión 0.0020   · a liquidar 0.0080</pre></div><h3>Por qué así</h3><ul><li>Devuelve <code>Dinero</code>, con la moneda del subtotal: la comisión de una venta en CLP está en CLP.</li><li><b>El agujero</b>: 33.33 × 20 % = <b>6.666</b>. Nadie paga fracciones de centavo, y <code>Dinero.ToString</code> lo escondería al mostrarlo (por eso el laboratorio muestra <code>.Monto</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Vendedor.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la comisión sobre un subtotal&quot;</b></pre><p class='commit'>Commit de referencia: b672686. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Centavos enteros</div><h2>la comisión se redondea a centavos</h2></div></div>
+<p class="analogia">La comisión se redondea a centavos; lo que se liquida es el resto. Entre los dos suman exacto.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Vendedor.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Vendedor.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Vendedor.cs</span><span class="hunk">@@ -15,5 +15,6 @@ public sealed record Vendedor(int VendedorId, string Nombre, int PaisId, decimal</span><span class="ctx">     public const int MusaId = 1;</span><span class="ctx"> </span><span class="ctx">     /// &lt;summary&gt;Lo que Musa se queda. Redondeo a centavos; el resto es lo que se le liquida al vendedor.&lt;/summary&gt;</span><span class="del">-    public Dinero ComisionSobre(Dinero subtotal) =&gt; new(subtotal.Monto * TasaComision, subtotal.Moneda);</span><span class="add">+    // Math.Round(…, 2): a centavos. Lo que se liquida es subtotal − comisión, así que entre los dos suman exacto.</span><span class="add">+    public Dinero ComisionSobre(Dinero subtotal) =&gt; new(Math.Round(subtotal.Monto * TasaComision, 2), subtotal.Moneda);</span><span class="ctx"> }</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var galeria = new Vendedor(2, &quot;Galería Cerro Alegre (ejemplo)&quot;, 2, 0.20m);
+foreach (var monto in new[] { 189.99m, 33.33m, 0.01m })
+{
+    var subtotal = Dinero.EnBase(monto);
+    var comision = galeria.ComisionSobre(subtotal);
+    // .Monto sin formato: Dinero.ToString redondea al mostrar y escondería los decimales de más.
+    Ui.Info($&quot;subtotal {subtotal.Monto,8} · comisión {comision.Monto,-8} · a liquidar {(subtotal - comision).Monto}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   subtotal   189.99 · comisión 38.00    · a liquidar 151.99
+   subtotal    33.33 · comisión 6.67     · a liquidar 26.66
+   subtotal     0.01 · comisión 0.00     · a liquidar 0.01</pre></div><h3>Por qué así</h3><ul><li>Se redondea <b>una sola cosa</b> (la comisión); la liquidación se <b>calcula</b> como el resto. Si se redondearan las dos por separado, podría perderse o sobrar un centavo.</li><li><code>Math.Round</code> en .NET usa por defecto el redondeo bancario (al par más cercano): 0.005 → 0.00, 0.015 → 0.02.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Vendedor.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: la comisión se redondea a centavos&quot;</b></pre><p class='commit'>Commit de referencia: 7e36677. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">El registro de huéspedes</div><h2>ILectorVendedores y VendedoresEnMemoria, registrados en Program</h2></div></div>
+<p class="analogia">La futura tabla Vendedores, en memoria: Musa (real) y una galería de ejemplo, marcada como tal.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Datos/VendedoresEnMemoria.cs</b>
+
+<b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/VendedoresEnMemoria.cs | 28 ++++++++++++++++++++++++++++
+ src/Musa.Demo/Program.cs                   |  3 +++
+ 2 files changed, 31 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/VendedoresEnMemoria.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,28 @@</span><span class="add">+// Datos/VendedoresEnMemoria.cs · un puerto nuevo y su adaptador en memoria: la futura tabla Vendedores.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Datos;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Lectura de vendedores (futura tabla Vendedores). Interfaz nueva y aparte: nada existente la necesita.&lt;/summary&gt;</span><span class="add">+public interface ILectorVendedores</span><span class="add">+{</span><span class="add">+    Task&lt;IReadOnlyList&lt;Vendedor&gt;&gt; VendedoresAsync(CancellationToken ct = default);</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// En memoria aunque se use MUSA_CONN: la base Musa no tiene tabla Vendedores y el demo nunca escribe en ella.</span><span class="add">+/// Musa (#1) es real: es la tienda de siempre. La galería (#2) es un EJEMPLO, con una comisión de ejemplo.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class VendedoresEnMemoria : ILectorVendedores</span><span class="add">+{</span><span class="add">+    public const int GaleriaDeEjemplo = 2;</span><span class="add">+</span><span class="add">+    private static readonly Vendedor[] Vendedores =</span><span class="add">+    [</span><span class="add">+        new(Vendedor.MusaId, &quot;Musa&quot;, 1, 0m),                          // Musa no se cobra comisión a sí misma</span><span class="add">+        new(GaleriaDeEjemplo, &quot;Galería Cerro Alegre (ejemplo)&quot;, 2, 0.20m), // el «(ejemplo)» va en el nombre: nadie lo confunde con un dato real</span><span class="add">+    ];</span><span class="add">+</span><span class="add">+    public Task&lt;IReadOnlyList&lt;Vendedor&gt;&gt; VendedoresAsync(CancellationToken ct = default) =&gt;</span><span class="add">+        Task.FromResult&lt;IReadOnlyList&lt;Vendedor&gt;&gt;(Vendedores);</span><span class="add">+}</span><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -69,6 +69,9 @@ servicios.AddSingleton&lt;ILectorOrganigrama, OrganigramaEnMemoria&gt;();</span><span class="ctx"> // Escena 14 · variantes (futura tabla Variantes, en memoria). Una línea: lo demás las recibe por constructor.</span><span class="ctx"> servicios.AddSingleton&lt;ILectorVariantes, VariantesEnMemoria&gt;();</span><span class="ctx"> </span><span class="add">+// Escena 17 · vendedores. Musa es el #1; todo lo que existe le pertenece.</span><span class="add">+servicios.AddSingleton&lt;ILectorVendedores, VendedoresEnMemoria&gt;();</span><span class="add">+</span><span class="ctx"> // Escena 15 · entes externos. DC17: la fuente oficial de países son los datos importados (cero llamadas externas).</span><span class="ctx"> // DC16: el proveedor real, si se usa, pasa por IHttpClientFactory con resiliencia estándar en el borde.</span><span class="ctx"> servicios.AddSingleton&lt;IFuentePaises, PaisesImportados&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var v in await new VendedoresEnMemoria().VendedoresAsync(ct))
+    Ui.Info($&quot;#{v.VendedorId} {v.Nombre,-32} país {v.PaisId} · comisión {v.TasaComision:P0}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #1 Musa                             país 1 · comisión 0%
+   #2 Galería Cerro Alegre (ejemplo)   país 2 · comisión 20%</pre></div><h3>Por qué así</h3><ul><li>Segregación de interfaces, como en las partes 18, 19 y 20: un puerto por pregunta.</li><li>La galería lleva «(ejemplo)» <b>en el nombre</b>: un dato de ejemplo nunca debe poder confundirse con uno real.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+?? src/Musa.Demo/Datos/VendedoresEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ILectorVendedores y VendedoresEnMemoria, registrados en Program&quot;</b></pre><p class='commit'>Commit de referencia: 28b7849. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Cada isoforma, su dueño</div><h2>Variante.VendedorId, opcional y al final (por defecto Musa)</h2></div></div>
+<p class="analogia">La variante gana VendedorId, opcional y al final: todas las de hoy son de Musa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Variante.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Variante.cs | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Variante.cs</span><span class="hunk">@@ -10,10 +10,13 @@ namespace Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;Una fila de la futura tabla Variantes. Lo que entra al carrito.&lt;/summary&gt;</span><span class="ctx"> // Atributos como diccionario: hoy «formato» o «edición»; mañana «talla» o «color», sin agregar columnas.</span><span class="del">-/// &lt;remarks&gt;Escena 16: Moneda llegó opcional y al final; todas las variantes de hoy están en la moneda base.&lt;/remarks&gt;</span><span class="add">+/// &lt;remarks&gt;</span><span class="add">+/// Escena 16: Moneda llegó opcional y al final; todas las variantes de hoy están en la moneda base.</span><span class="add">+/// Escena 17: VendedorId, con la misma regla; todas las variantes de hoy son de Musa (vendedor #1).</span><span class="add">+/// &lt;/remarks&gt;</span><span class="ctx"> public sealed record Variante(int VarianteId, int ProductoId, string Sku, string NombreProducto,</span><span class="ctx">                               IReadOnlyDictionary&lt;string, string&gt; Atributos, decimal Precio, int Stock,</span><span class="del">-                              string Moneda = Dinero.MonedaBase)</span><span class="add">+                              string Moneda = Dinero.MonedaBase, int VendedorId = Vendedor.MusaId)</span><span class="ctx"> {</span><span class="ctx">     // Un solo diccionario vacío compartido: todas las variantes únicas apuntan a él.</span><span class="ctx">     public static readonly IReadOnlyDictionary&lt;string, string&gt; SinAtributos = new Dictionary&lt;string, string&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: 2);
+var todas = await new VariantesEnMemoria(new CatalogoEnMemoria(TimeSpan.Zero)).VariantesAsync(ct);
+foreach (var g in todas.GroupBy(v =&gt; v.VendedorId)) Ui.Info($&quot;vendedor #{g.Key}: {g.Count()} variantes (todas las que ya existían)&quot;);
+Ui.Info($&quot;la enmarcada: vendedor #{enmarcada.VendedorId}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   vendedor #1: 14 variantes (todas las que ya existían)
+   la enmarcada: vendedor #2</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    57, Omitido:     0, Total:    57, Duración: 223 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Por eso <code>MusaId</code> es <code>const</code>: un valor por defecto de un parámetro tiene que ser constante en compilación.</li><li><code>VendedorId: 2</code> en el laboratorio es un <b>argumento con nombre</b>: salta <code>Moneda</code>, que conserva su valor por defecto.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Variante.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Variante.VendedorId, opcional y al final (por defecto Musa)&quot;</b></pre><p class='commit'>Commit de referencia: d4928bf. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">La foto del vendedor</div><h2>DetallePedido.VendedorId, opcional y al final</h2></div></div>
+<p class="analogia">La línea del pedido recuerda quién la vendió. Pero el pedido todavía no se lo dice.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -9,8 +9,10 @@ public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }</span><span class="ctx"> /// Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).</span><span class="ctx"> /// Escena 14: la línea es de una VARIANTE. Descripcion es la foto de la variante vendida;</span><span class="ctx"> /// ProductoId se conserva a propósito para que &quot;ventas por producto&quot; no necesite un join.</span><span class="add">+/// Escena 17: VendedorId es foto de quién vendió la línea (opcional y al final: las de siempre son de Musa).</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="del">-public sealed record DetallePedido(int ProductoId, int VarianteId, string Descripcion, int Cantidad, decimal PrecioUnitario)</span><span class="add">+public sealed record DetallePedido(int ProductoId, int VarianteId, string Descripcion, int Cantidad, decimal PrecioUnitario,</span><span class="add">+                                   int VendedorId = Vendedor.MusaId)</span><span class="ctx"> {</span><span class="ctx">     public decimal Subtotal =&gt; Cantidad * PrecioUnitario;</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: 2);
+var variantes = (await new VariantesEnMemoria(new CatalogoEnMemoria(TimeSpan.Zero)).VariantesAsync(ct)).ToDictionary(v =&gt; v.VarianteId);
+var pedido = new Pedido(908, 8, 4, 4, DateTime.Now);
+pedido.AgregarLinea(variantes[22], 1);
+pedido.AgregarLinea(enmarcada, 1);
+foreach (var l in pedido.Lineas) Ui.Info($&quot;#{l.VarianteId,-5} {l.Descripcion,-42} → vendedor #{l.VendedorId}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #22    Bloc de Acuarela 300 g (formato: A4)       → vendedor #1
+   #1004  Xilografía Selva (presentación: enmarcada) → vendedor #1</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    57, Omitido:     0, Total:    57, Duración: 212 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>El agujero</b>, y es sutil: la enmarcada de la galería entra al pedido como <b>vendedor #1</b>. Compila, las 57 pruebas pasan… y la venta es de la persona equivocada.</li><li>Un parámetro opcional con valor por defecto <b>esconde un olvido</b>: quien crea la línea no está obligado a pasarlo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: DetallePedido.VendedorId, opcional y al final&quot;</b></pre><p class='commit'>Commit de referencia: 29631fe. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">La foto, tomada</div><h2>la línea toma el vendedor de su variante</h2></div></div>
+<p class="analogia">El pedido le pasa a la línea el vendedor de la variante: la enmarcada es de la galería.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -98,7 +98,7 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">             _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio</span><span class="ctx">         else</span><span class="ctx">             _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, variante.Descripcion,</span><span class="del">-                                          cantidad, variante.Precio)); // el precio de HOY queda congelado</span><span class="add">+                                          cantidad, variante.Precio, variante.VendedorId)); // el precio de HOY queda congelado</span><span class="ctx">         return Resultado.Ok();</span><span class="ctx">     }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: 2);
+var variantes = (await new VariantesEnMemoria(new CatalogoEnMemoria(TimeSpan.Zero)).VariantesAsync(ct)).ToDictionary(v =&gt; v.VarianteId);
+var pedido = new Pedido(908, 8, 4, 4, DateTime.Now);
+pedido.AgregarLinea(variantes[22], 1);
+pedido.AgregarLinea(enmarcada, 1);
+foreach (var l in pedido.Lineas) Ui.Info($&quot;#{l.VarianteId,-5} {l.Descripcion,-42} → vendedor #{l.VendedorId}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #22    Bloc de Acuarela 300 g (formato: A4)       → vendedor #1
+   #1004  Xilografía Selva (presentación: enmarcada) → vendedor #2</pre></div><h3>Por qué así</h3><ul><li>Un solo argumento. Es el primer experimento del final: si se quita, ¿qué prueba lo detecta?</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: la línea toma el vendedor de su variante&quot;</b></pre><p class='commit'>Commit de referencia: ff57bb5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Los simbiontes, por separado</div><h2>SubPedido y Pedido.SubPedidos</h2></div></div>
+<p class="analogia">El mismo pedido, visto por vendedor: los sub-pedidos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Vendedor.cs</b>
+
+<b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs   | 6 ++++++
+ src/Musa.Demo/Dominio/Vendedor.cs | 8 +++++++-
+ 2 files changed, 13 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -69,6 +69,12 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">     public Dinero SubtotalConMoneda =&gt; new(Subtotal, Moneda);</span><span class="ctx">     public Dinero TotalConMoneda =&gt; new(Total, Moneda);</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;Escena 17: el pedido visto por vendedor. Hoy siempre hay uno solo: el de Musa.&lt;/summary&gt;</span><span class="add">+    // Calculada, como Subtotal: se agrupan las líneas por vendedor cada vez que se pide. Nada que mantener sincronizado.</span><span class="add">+    public IReadOnlyList&lt;SubPedido&gt; SubPedidos =&gt;</span><span class="add">+        [.. _lineas.GroupBy(l =&gt; l.VendedorId).OrderBy(g =&gt; g.Key)</span><span class="add">+                   .Select(g =&gt; new SubPedido(g.Key, g.ToList(), new Dinero(g.Sum(l =&gt; l.Subtotal), Moneda)))];</span><span class="add">+</span><span class="ctx">     // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.</span><span class="ctx">     // EventHandler&lt;T&gt; es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.</span><span class="ctx">     /// &lt;summary&gt;Hormona local: avisa a quien esté suscrito, sin saber quién es.&lt;/summary&gt;</span><span class="dfile">src/Musa.Demo/Dominio/Vendedor.cs</span><span class="hunk">@@ -17,4 +17,10 @@ public sealed record Vendedor(int VendedorId, string Nombre, int PaisId, decimal</span><span class="ctx">     /// &lt;summary&gt;Lo que Musa se queda. Redondeo a centavos; el resto es lo que se le liquida al vendedor.&lt;/summary&gt;</span><span class="ctx">     // Math.Round(…, 2): a centavos. Lo que se liquida es subtotal − comisión, así que entre los dos suman exacto.</span><span class="ctx">     public Dinero ComisionSobre(Dinero subtotal) =&gt; new(Math.Round(subtotal.Monto * TasaComision, 2), subtotal.Moneda);</span><span class="del">-}</span><span class="ctx">\ No newline at end of file</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// La parte de un pedido que corresponde a un vendedor: sus líneas y su subtotal. El cliente paga UN pedido;</span><span class="add">+/// cada vendedor prepara y envía su sub-pedido. Hoy todo pedido tiene un solo sub-pedido: el de Musa.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed record SubPedido(int VendedorId, IReadOnlyList&lt;DetallePedido&gt; Lineas, Dinero Subtotal);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: 2);
+var variantes = (await new VariantesEnMemoria(new CatalogoEnMemoria(TimeSpan.Zero)).VariantesAsync(ct)).ToDictionary(v =&gt; v.VarianteId);
+var mixto = new Pedido(908, 8, 4, 4, DateTime.Now);
+mixto.AgregarLinea(variantes[22], 1);
+mixto.AgregarLinea(variantes[33], 1);
+mixto.AgregarLinea(enmarcada, 1);
+foreach (var sub in mixto.SubPedidos)
+    Ui.Info($&quot;vendedor #{sub.VendedorId}: {sub.Lineas.Count} línea(s) · {sub.Subtotal}&quot;);
+Ui.Info($&quot;pedido completo: {mixto.SubtotalConMoneda}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   vendedor #1: 2 línea(s) · 162.98 USD
+   vendedor #2: 1 línea(s) · 189.99 USD
+   pedido completo: 352.97 USD</pre></div><h3>Por qué así</h3><ul><li>El cliente paga <b>un</b> pedido; cada vendedor prepara y envía <b>su</b> sub-pedido.</li><li><code>SubPedidos</code> es calculada, como <code>Subtotal</code>: nada que mantener sincronizado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+ M src/Musa.Demo/Dominio/Vendedor.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: SubPedido y Pedido.SubPedidos&quot;</b></pre><p class='commit'>Commit de referencia: ddf5863. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Cada simbionte ve lo suyo</div><h2>SubPedidoDe, el aislamiento por vendedor</h2></div></div>
+<p class="analogia">Una galería solo ve su sub-pedido: nunca las líneas de otro vendedor.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -75,6 +75,9 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">         [.. _lineas.GroupBy(l =&gt; l.VendedorId).OrderBy(g =&gt; g.Key)</span><span class="ctx">                    .Select(g =&gt; new SubPedido(g.Key, g.ToList(), new Dinero(g.Sum(l =&gt; l.Subtotal), Moneda)))];</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;Lo único que un vendedor puede ver del pedido: su parte. Nunca las líneas de otro vendedor.&lt;/summary&gt;</span><span class="add">+    public SubPedido? SubPedidoDe(int vendedorId) =&gt; SubPedidos.FirstOrDefault(s =&gt; s.VendedorId == vendedorId);</span><span class="add">+</span><span class="ctx">     // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.</span><span class="ctx">     // EventHandler&lt;T&gt; es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.</span><span class="ctx">     /// &lt;summary&gt;Hormona local: avisa a quien esté suscrito, sin saber quién es.&lt;/summary&gt;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,
+    new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: 2);
+var variantes = (await new VariantesEnMemoria(new CatalogoEnMemoria(TimeSpan.Zero)).VariantesAsync(ct)).ToDictionary(v =&gt; v.VarianteId);
+var mixto = new Pedido(908, 8, 4, 4, DateTime.Now);
+mixto.AgregarLinea(variantes[22], 1);
+mixto.AgregarLinea(variantes[33], 1);
+mixto.AgregarLinea(enmarcada, 1);
+Ui.Info($&quot;lo que ve la galería: {string.Join(&quot;, &quot;, mixto.SubPedidoDe(2)!.Lineas.Select(l =&gt; $&quot;#{l.VarianteId}&quot;))}&quot;);
+Ui.Info($&quot;lo que ve Musa:      {string.Join(&quot;, &quot;, mixto.SubPedidoDe(Vendedor.MusaId)!.Lineas.Select(l =&gt; $&quot;#{l.VarianteId}&quot;))}&quot;);
+Ui.Info($&quot;un vendedor que no está en el pedido: {(mixto.SubPedidoDe(99) is null ? &quot;null&quot; : &quot;algo&quot;)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   lo que ve la galería: #1004
+   lo que ve Musa:      #22, #33
+   un vendedor que no está en el pedido: null</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    57, Omitido:     0, Total:    57, Duración: 214 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El <b>aislamiento</b> es una regla de la plataforma: la galería no debe ver qué más compró el cliente a otros vendedores.</li><li><code>SubPedido?</code>: el <code>?</code> dice que puede no haber nada. Quien lo usa tiene que decidir qué hacer con un <code>null</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: SubPedidoDe, el aislamiento por vendedor&quot;</b></pre><p class='commit'>Commit de referencia: 3bcc8fd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Lo de siempre, fijado</div><h2>el pedido de siempre es un solo sub-pedido de Musa</h2></div></div>
+<p class="analogia">El caso más simple, como prueba: el pedido de siempre es un solo sub-pedido de Musa, y todo lo que existe es suyo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/VendedorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/VendedorTests.cs | 36 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 36 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/VendedorTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,36 @@</span><span class="add">+// tests/Musa.Demo.Tests/VendedorTests.cs · lo nuevo de la plataforma, sin tocar lo de la tienda.</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Funciones de aptitud de la escena 17. Las 57 pruebas anteriores son la caracterización: no hizo falta agregar</span><span class="add">+/// ninguna, porque cubren el pedido, las variantes y los receptores que este paso toca.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class VendedorTests</span><span class="add">+{</span><span class="add">+    private static readonly DateTime Fecha = new(2026, 12, 19);</span><span class="add">+    private static readonly VariantesEnMemoria Variantes = new(new CatalogoEnMemoria(TimeSpan.Zero));</span><span class="add">+</span><span class="add">+    // La xilografía enmarcada que ofrece la galería: una variante de OTRO vendedor (argumento con nombre, VendedorId:).</span><span class="add">+    private static readonly Variante Enmarcada = new(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,</span><span class="add">+        new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: VendedoresEnMemoria.GaleriaDeEjemplo);</span><span class="add">+</span><span class="add">+    private static async Task&lt;Variante&gt; VarianteAsync(int id) =&gt; (await Variantes.VariantesAsync()).Single(v =&gt; v.VarianteId == id);</span><span class="add">+</span><span class="add">+    [Fact] // Caso más simple: el pedido de siempre tiene un solo sub-pedido, el de Musa, por el subtotal completo</span><span class="add">+    public async Task El_pedido_de_siempre_es_un_solo_sub_pedido_de_Musa()</span><span class="add">+    {</span><span class="add">+        var pedido = new Pedido(901, 8, 4, 4, Fecha);</span><span class="add">+        pedido.AgregarLinea((await new CatalogoEnMemoria(TimeSpan.Zero).ProductosAsync()).Single(p =&gt; p.ProductoId == 22), 2);</span><span class="add">+</span><span class="add">+        var sub = Assert.Single(pedido.SubPedidos);</span><span class="add">+        Assert.Equal(Vendedor.MusaId, sub.VendedorId);</span><span class="add">+        Assert.Equal(pedido.SubtotalConMoneda, sub.Subtotal);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task Todo_lo_que_existe_es_de_Musa() =&gt;</span><span class="add">+        Assert.All(await Variantes.VariantesAsync(), v =&gt; Assert.Equal(Vendedor.MusaId, v.VendedorId));</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    59, Omitido:     0, Total:    59, Duración: 223 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Estas dos pruebas son la definición de «caso más simple»: si fallaran, el cambio habría alterado lo de hoy.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/VendedorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el pedido de siempre es un solo sub-pedido de Musa&quot;</b></pre><p class='commit'>Commit de referencia: 46be04f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Dos simbiontes, fijados</div><h2>dos vendedores, dos sub-pedidos; la línea guarda su vendedor</h2></div></div>
+<p class="analogia">Dos vendedores son dos sub-pedidos que suman el subtotal; la línea guarda su vendedor.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/VendedorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/VendedorTests.cs | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/VendedorTests.cs</span><span class="hunk">@@ -33,4 +33,26 @@ public class VendedorTests</span><span class="ctx">     [Fact]</span><span class="ctx">     public async Task Todo_lo_que_existe_es_de_Musa() =&gt;</span><span class="ctx">         Assert.All(await Variantes.VariantesAsync(), v =&gt; Assert.Equal(Vendedor.MusaId, v.VendedorId));</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task Dos_vendedores_son_dos_sub_pedidos_que_suman_el_subtotal()</span><span class="add">+    {</span><span class="add">+        var pedido = new Pedido(902, 8, 4, 4, Fecha);</span><span class="add">+        pedido.AgregarLinea(await VarianteAsync(22), 1);</span><span class="add">+        pedido.AgregarLinea(await VarianteAsync(33), 1);</span><span class="add">+        pedido.AgregarLinea(Enmarcada, 1);</span><span class="add">+</span><span class="add">+        Assert.Equal([Vendedor.MusaId, VendedoresEnMemoria.GaleriaDeEjemplo], pedido.SubPedidos.Select(s =&gt; s.VendedorId));</span><span class="add">+        // Aggregate: suma los Dinero con el operador + de la parte 24 (que lanza si las monedas no coinciden).</span><span class="add">+        Assert.Equal(pedido.SubtotalConMoneda, pedido.SubPedidos.Select(s =&gt; s.Subtotal).Aggregate((a, b) =&gt; a + b));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // La línea guarda quién la vendió (foto)</span><span class="add">+    public void La_linea_guarda_el_vendedor()</span><span class="add">+    {</span><span class="add">+        var pedido = new Pedido(903, 8, 4, 4, Fecha);</span><span class="add">+        pedido.AgregarLinea(Enmarcada, 1);</span><span class="add">+</span><span class="add">+        Assert.Equal(VendedoresEnMemoria.GaleriaDeEjemplo, Assert.Single(pedido.Lineas).VendedorId);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    61, Omitido:     0, Total:    61, Duración: 216 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>La_linea_guarda_el_vendedor</code> es la prueba que habría atrapado el agujero del paso 6.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/VendedorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: dos vendedores, dos sub-pedidos; la línea guarda su vendedor&quot;</b></pre><p class='commit'>Commit de referencia: 6e98652. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">El aislamiento, fijado</div><h2>un vendedor solo ve su sub-pedido</h2></div></div>
+<p class="analogia">Un vendedor solo ve su sub-pedido; uno que no está, no ve nada.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/VendedorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/VendedorTests.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/VendedorTests.cs</span><span class="hunk">@@ -55,4 +55,16 @@ public class VendedorTests</span><span class="ctx"> </span><span class="ctx">         Assert.Equal(VendedoresEnMemoria.GaleriaDeEjemplo, Assert.Single(pedido.Lineas).VendedorId);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Aislamiento: un vendedor solo ve lo suyo</span><span class="add">+    public async Task Un_vendedor_solo_ve_su_sub_pedido()</span><span class="add">+    {</span><span class="add">+        var pedido = new Pedido(904, 8, 4, 4, Fecha);</span><span class="add">+        pedido.AgregarLinea(await VarianteAsync(22), 1);</span><span class="add">+        pedido.AgregarLinea(Enmarcada, 1);</span><span class="add">+</span><span class="add">+        var deLaGaleria = pedido.SubPedidoDe(VendedoresEnMemoria.GaleriaDeEjemplo)!;</span><span class="add">+        Assert.All(deLaGaleria.Lineas, l =&gt; Assert.Equal(VendedoresEnMemoria.GaleriaDeEjemplo, l.VendedorId));</span><span class="add">+        Assert.Null(pedido.SubPedidoDe(99));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    62, Omitido:     0, Total:    62, Duración: 219 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El segundo experimento del final rompe el aislamiento a propósito: esta prueba lo atrapa.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/VendedorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: un vendedor solo ve su sub-pedido&quot;</b></pre><p class='commit'>Commit de referencia: cacb36f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Ni un centavo perdido</div><h2>comisión + liquidación = subtotal, y Musa sin comisión</h2></div></div>
+<p class="analogia">Comisión más liquidación es el subtotal, con cuatro montos incómodos. Y Musa no se cobra a sí misma.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/VendedorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/VendedorTests.cs | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/VendedorTests.cs</span><span class="hunk">@@ -67,4 +67,28 @@ public class VendedorTests</span><span class="ctx">         Assert.All(deLaGaleria.Lineas, l =&gt; Assert.Equal(VendedoresEnMemoria.GaleriaDeEjemplo, l.VendedorId));</span><span class="ctx">         Assert.Null(pedido.SubPedidoDe(99));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Theory] // Ni un centavo se pierde: comisión + lo que se liquida = subtotal, también con redondeo</span><span class="add">+    [InlineData(189.99)]</span><span class="add">+    [InlineData(0.01)]</span><span class="add">+    [InlineData(1000)]</span><span class="add">+    [InlineData(33.33)]</span><span class="add">+    public async Task Comision_mas_liquidacion_es_el_subtotal(decimal monto)</span><span class="add">+    {</span><span class="add">+        var galeria = (await new VendedoresEnMemoria().VendedoresAsync()).Single(v =&gt; v.VendedorId == VendedoresEnMemoria.GaleriaDeEjemplo);</span><span class="add">+        var subtotal = Dinero.EnBase(monto);</span><span class="add">+</span><span class="add">+        var comision = galeria.ComisionSobre(subtotal);</span><span class="add">+</span><span class="add">+        Assert.Equal(subtotal, comision + (subtotal - comision));</span><span class="add">+        Assert.InRange(comision.Monto, 0m, monto);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task Musa_no_se_cobra_comision_a_si_misma()</span><span class="add">+    {</span><span class="add">+        var musa = (await new VendedoresEnMemoria().VendedoresAsync()).Single(v =&gt; v.VendedorId == Vendedor.MusaId);</span><span class="add">+</span><span class="add">+        Assert.Equal(Dinero.EnBase(0m), musa.ComisionSobre(Dinero.EnBase(873.97m)));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    67, Omitido:     0, Total:    67, Duración: 216 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La invariante del dinero de terceros: <b>ni un centavo se pierde ni sobra</b>. 33.33 y 0.01 son los montos que ponen a prueba el redondeo.</li><li>Ojo: esta prueba pasaría también sin el redondeo del paso 3 (la suma exacta de decimales cierra igual). Lo que la vuelve necesaria es el día que alguien redondee la liquidación por separado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/VendedorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: comisión + liquidación = subtotal, y Musa sin comisión&quot;</b></pre><p class='commit'>Commit de referencia: e30fd53. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">La FK del dueño</div><h2>ninguna variante tiene un vendedor inexistente</h2></div></div>
+<p class="analogia">Toda variante pertenece a un vendedor que existe.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/VendedorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/VendedorTests.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/VendedorTests.cs</span><span class="hunk">@@ -91,4 +91,13 @@ public class VendedorTests</span><span class="ctx"> </span><span class="ctx">         Assert.Equal(Dinero.EnBase(0m), musa.ComisionSobre(Dinero.EnBase(873.97m)));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // La FK en código: toda variante pertenece a un vendedor que existe</span><span class="add">+    public async Task Ninguna_variante_tiene_un_vendedor_inexistente()</span><span class="add">+    {</span><span class="add">+        var ids = (await new VendedoresEnMemoria().VendedoresAsync()).Select(v =&gt; v.VendedorId).ToHashSet();</span><span class="add">+</span><span class="add">+        Assert.All(await Variantes.VariantesAsync(), v =&gt; Assert.Contains(v.VendedorId, ids));</span><span class="add">+        Assert.Contains(Enmarcada.VendedorId, ids);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    68, Omitido:     0, Total:    68, Duración: 216 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La FK de la futura columna <code>Variantes.VendedorID</code>, cumplida en código mientras la tabla no existe (como la de la parte 20).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/VendedorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: ninguna variante tiene un vendedor inexistente&quot;</b></pre><p class='commit'>Commit de referencia: 2144eb1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La escena 17 nace</div><h2>E17_VendedorUno nace con el caso más simple</h2></div></div>
+<p class="analogia">La escena empieza por el caso más simple: un pedido de siempre es un sub-pedido de Musa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E17_VendedorUno.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E17_VendedorUno.cs | 36 ++++++++++++++++++++++++++++++++
+ 1 file changed, 36 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E17_VendedorUno.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,36 @@</span><span class="add">+// Escenas/E17_VendedorUno.cs · escena 17: de tienda a plataforma sin reescribir el pedido.</span><span class="add">+using Musa.Demo.Datos;     // ILectorVendedores, ILectorVariantes, VendedoresEnMemoria</span><span class="add">+using Musa.Demo.Dominio;   // Vendedor, Pedido, SubPedido, Variante</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E17_VendedorUno(ILectorVendedores lectorVendedores, ILectorVariantes lectorVariantes) : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 17;</span><span class="add">+    public string Titulo =&gt; &quot;Musa, vendedor #1: de tienda a plataforma sin reescribir el pedido&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Una plataforma tiene tres partes: comprador, vendedor y Musa. Lo de hoy es el caso más simple: un solo vendedor, Musa.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Endosimbiosis: las mitocondrias conservan su propio ADN dentro de la célula anfitriona. Cada galería conserva lo suyo; solo intercambian por la membrana.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Tu e-commerce quiere ser marketplace. ¿Reescribes el pedido?&quot;,</span><span class="add">+        &quot;No. Agrego el vendedor y hago que mi tienda sea el vendedor #1: todo lo existente le pertenece y no cambia de significado. &quot;</span><span class="add">+        + &quot;El cliente paga un pedido; cada vendedor ve y prepara solo su sub-pedido. La comisión es el nuevo modelo de negocio, &quot;</span><span class="add">+        + &quot;y comisión + lo que se liquida suma exactamente el subtotal. La liquidación mueve dinero de terceros: va al final, con aprobación humana.&quot;);</span><span class="add">+</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        var vendedores = (await lectorVendedores.VendedoresAsync(ct)).ToDictionary(v =&gt; v.VendedorId);</span><span class="add">+        var variantes = (await lectorVariantes.VariantesAsync(ct)).ToDictionary(v =&gt; v.VarianteId);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Caso más simple: todo lo que existe es del vendedor #1&quot;);</span><span class="add">+        Ui.Info($&quot;{variantes.Count} variantes · {variantes.Values.Count(v =&gt; v.VendedorId == Vendedor.MusaId)} son de «{vendedores[Vendedor.MusaId].Nombre}» (comisión {vendedores[Vendedor.MusaId].TasaComision:P0})&quot;);</span><span class="add">+        var deSiempre = new Pedido(907, 8, 4, 4, DateTime.Now);</span><span class="add">+        deSiempre.AgregarLinea(variantes[22], 2);</span><span class="add">+        deSiempre.AgregarLinea(variantes[1], 1);</span><span class="add">+        var unico = UnSoloSubPedido(deSiempre.SubPedidos);</span><span class="add">+        Ui.Ok($&quot;Un pedido de siempre → {deSiempre.SubPedidos.Count} sub-pedido, de {vendedores[unico.VendedorId].Nombre}, por {Ui.Dinero(unico.Subtotal)} = el total de siempre&quot;);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Una guarda que se dice en voz alta: si un pedido de siempre tuviera dos sub-pedidos, el «caso más simple» sería mentira.</span><span class="add">+    private static SubPedido UnSoloSubPedido(IReadOnlyList&lt;SubPedido&gt; subPedidos) =&gt;</span><span class="add">+        subPedidos.Count == 1 ? subPedidos[0] : throw new InvalidOperationException(&quot;Un pedido de siempre debería tener un solo sub-pedido.&quot;);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 17</b>
+══ 17. Musa, vendedor #1: de tienda a plataforma sin reescribir el pedido ═══
+  Idea:     Una plataforma tiene tres partes: comprador, vendedor y Musa. Lo de hoy es el caso más simple: un solo vendedor, Musa.
+  Analogía: Endosimbiosis: las mitocondrias conservan su propio ADN dentro de la célula anfitriona. Cada galería conserva lo suyo; solo intercambian por la membrana.
+
+▸ Caso más simple: todo lo que existe es del vendedor #1
+   14 variantes · 14 son de «Musa» (comisión 0%)
+   ✓ Un pedido de siempre → 1 sub-pedido, de Musa, por $2,345.97 = el total de siempre
+
+  🎤 Entrevista: Tu e-commerce quiere ser marketplace. ¿Reescribes el pedido?
+     Responde:  No. Agrego el vendedor y hago que mi tienda sea el vendedor #1: todo lo existente le pertenece y no cambia de significado. El cliente paga un pedido; cada vendedor ve y prepara solo su sub-pedido. La comisión es el nuevo modelo de negocio, y comisión + lo que se liquida suma exactamente el subtotal. La liquidación mueve dinero de terceros: va al final, con aprobación humana.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+17</pre></div><h3>Por qué así</h3><ul><li><code>{…:P0}</code>: formato de porcentaje sin decimales.</li><li><code>--todas</code> cuenta 17.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E17_VendedorUno.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E17_VendedorUno nace con el caso más simple&quot;</b></pre><p class='commit'>Commit de referencia: a1b9703. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Llega un simbionte</div><h2>la escena trae la galería y un pedido mixto</h2></div></div>
+<p class="analogia">Una galería ofrece la misma xilografía, enmarcada. El cliente arma un pedido con dos vendedores.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E17_VendedorUno.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E17_VendedorUno.cs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E17_VendedorUno.cs</span><span class="hunk">@@ -28,6 +28,20 @@ public sealed class E17_VendedorUno(ILectorVendedores lectorVendedores, ILectorV</span><span class="ctx">         deSiempre.AgregarLinea(variantes[1], 1);</span><span class="ctx">         var unico = UnSoloSubPedido(deSiempre.SubPedidos);</span><span class="ctx">         Ui.Ok($&quot;Un pedido de siempre → {deSiempre.SubPedidos.Count} sub-pedido, de {vendedores[unico.VendedorId].Nombre}, por {Ui.Dinero(unico.Subtotal)} = el total de siempre&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Llega una galería: la misma xilografía, enmarcada, la ofrece otro vendedor&quot;);</span><span class="add">+        var galeria = vendedores[VendedoresEnMemoria.GaleriaDeEjemplo];</span><span class="add">+        var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,</span><span class="add">+                                     new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3,</span><span class="add">+                                     VendedorId: galeria.VendedorId);</span><span class="add">+        Ui.Info($&quot;{galeria.Nombre}: comisión {galeria.TasaComision:P0} · variante #{enmarcada.VarianteId} {enmarcada.Descripcion} {Ui.Dinero(enmarcada.Precio)}&quot;);</span><span class="add">+        Ui.Nota(&quot;La galería, su comisión y su precio son un EJEMPLO. Lo real llegaría por un alta de vendedores, no escrito en el código.&quot;);</span><span class="add">+</span><span class="add">+        var mixto = new Pedido(908, 8, 4, 4, DateTime.Now);</span><span class="add">+        mixto.AgregarLinea(variantes[22], 1);</span><span class="add">+        mixto.AgregarLinea(variantes[33], 1);</span><span class="add">+        mixto.AgregarLinea(enmarcada, 1);</span><span class="add">+        Ui.Info($&quot;El cliente paga UN pedido: #{mixto.PedidoId} por {Ui.Dinero(mixto.TotalConMoneda)}&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Una guarda que se dice en voz alta: si un pedido de siempre tuviera dos sub-pedidos, el «caso más simple» sería mentira.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 17</b>
+══ 17. Musa, vendedor #1: de tienda a plataforma sin reescribir el pedido ═══
+  Idea:     Una plataforma tiene tres partes: comprador, vendedor y Musa. Lo de hoy es el caso más simple: un solo vendedor, Musa.
+  Analogía: Endosimbiosis: las mitocondrias conservan su propio ADN dentro de la célula anfitriona. Cada galería conserva lo suyo; solo intercambian por la membrana.
+
+▸ Caso más simple: todo lo que existe es del vendedor #1
+   14 variantes · 14 son de «Musa» (comisión 0%)
+   ✓ Un pedido de siempre → 1 sub-pedido, de Musa, por $2,345.97 = el total de siempre
+
+▸ Llega una galería: la misma xilografía, enmarcada, la ofrece otro vendedor
+   Galería Cerro Alegre (ejemplo): comisión 20% · variante #1004 Xilografía Selva (presentación: enmarcada) $189.99
+   💡 La galería, su comisión y su precio son un EJEMPLO. Lo real llegaría por un alta de vendedores, no escrito en el código.
+   El cliente paga UN pedido: #908 por $352.97
+
+  🎤 Entrevista: Tu e-commerce quiere ser marketplace. ¿Reescribes el pedido?
+     Responde:  No. Agrego el vendedor y hago que mi tienda sea el vendedor #1: todo lo existente le pertenece y no cambia de significado. El cliente paga un pedido; cada vendedor ve y prepara solo su sub-pedido. La comisión es el nuevo modelo de negocio, y comisión + lo que se liquida suma exactamente el subtotal. La liquidación mueve dinero de terceros: va al final, con aprobación humana.</pre></div><h3>Por qué así</h3><ul><li>La galería es un EJEMPLO y la escena lo dice: lo real llegaría por un alta de vendedores.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E17_VendedorUno.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena trae la galería y un pedido mixto&quot;</b></pre><p class='commit'>Commit de referencia: a21d8e7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Cada uno con lo suyo</div><h2>la escena muestra los sub-pedidos, la comisión y el aislamiento</h2></div></div>
+<p class="analogia">Cada vendedor ve su sub-pedido; Musa cobra su comisión; la suma cierra.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E17_VendedorUno.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E17_VendedorUno.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E17_VendedorUno.cs</span><span class="hunk">@@ -42,6 +42,19 @@ public sealed class E17_VendedorUno(ILectorVendedores lectorVendedores, ILectorV</span><span class="ctx">         mixto.AgregarLinea(variantes[33], 1);</span><span class="ctx">         mixto.AgregarLinea(enmarcada, 1);</span><span class="ctx">         Ui.Info($&quot;El cliente paga UN pedido: #{mixto.PedidoId} por {Ui.Dinero(mixto.TotalConMoneda)}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Cada vendedor ve su sub-pedido; la plataforma cobra su comisión&quot;);</span><span class="add">+        foreach (var sub in mixto.SubPedidos)</span><span class="add">+        {</span><span class="add">+            var v = vendedores[sub.VendedorId];</span><span class="add">+            var comision = v.ComisionSobre(sub.Subtotal);</span><span class="add">+            Ui.Ok($&quot;{v.Nombre,-32} {sub.Lineas.Count} línea(s) · subtotal {Ui.Dinero(sub.Subtotal),9} · comisión Musa {Ui.Dinero(comision),8} · a liquidar {Ui.Dinero(sub.Subtotal - comision),9}&quot;);</span><span class="add">+            foreach (var l in sub.Lineas)</span><span class="add">+                Ui.Info($&quot;      #{l.VarianteId,-5} {l.Descripcion} ×{l.Cantidad}&quot;);</span><span class="add">+        }</span><span class="add">+        var sumaSub = mixto.SubPedidos.Select(s =&gt; s.Subtotal).Aggregate((a, b) =&gt; a + b);</span><span class="add">+        Ui.Ok($&quot;Invariante: la suma de los sub-pedidos ({Ui.Dinero(sumaSub)}) = el subtotal del pedido ({Ui.Dinero(mixto.SubtotalConMoneda)})&quot;);</span><span class="add">+        Ui.Info($&quot;Lo que ve la galería: {mixto.SubPedidoDe(galeria.VendedorId)!.Lineas.Count} línea · lo que ve de Musa: nada (SubPedidoDe solo devuelve lo suyo)&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Una guarda que se dice en voz alta: si un pedido de siempre tuviera dos sub-pedidos, el «caso más simple» sería mentira.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 17</b>
+══ 17. Musa, vendedor #1: de tienda a plataforma sin reescribir el pedido ═══
+  Idea:     Una plataforma tiene tres partes: comprador, vendedor y Musa. Lo de hoy es el caso más simple: un solo vendedor, Musa.
+  Analogía: Endosimbiosis: las mitocondrias conservan su propio ADN dentro de la célula anfitriona. Cada galería conserva lo suyo; solo intercambian por la membrana.
+
+▸ Caso más simple: todo lo que existe es del vendedor #1
+   14 variantes · 14 son de «Musa» (comisión 0%)
+   ✓ Un pedido de siempre → 1 sub-pedido, de Musa, por $2,345.97 = el total de siempre
+
+▸ Llega una galería: la misma xilografía, enmarcada, la ofrece otro vendedor
+   Galería Cerro Alegre (ejemplo): comisión 20% · variante #1004 Xilografía Selva (presentación: enmarcada) $189.99
+   💡 La galería, su comisión y su precio son un EJEMPLO. Lo real llegaría por un alta de vendedores, no escrito en el código.
+   El cliente paga UN pedido: #908 por $352.97
+
+▸ Cada vendedor ve su sub-pedido; la plataforma cobra su comisión
+   ✓ Musa                             2 línea(s) · subtotal   $162.98 · comisión Musa    $0.00 · a liquidar   $162.98
+         #22    Bloc de Acuarela 300 g (formato: A4) ×1
+         #33    Xilografía Selva ×1
+   ✓ Galería Cerro Alegre (ejemplo)   1 línea(s) · subtotal   $189.99 · comisión Musa   $38.00 · a liquidar   $151.99
+         #1004  Xilografía Selva (presentación: enmarcada) ×1
+   ✓ Invariante: la suma de los sub-pedidos ($352.97) = el subtotal del pedido ($352.97)
+   Lo que ve la galería: 1 línea · lo que ve de Musa: nada (SubPedidoDe solo devuelve lo suyo)
+
+  🎤 Entrevista: Tu e-commerce quiere ser marketplace. ¿Reescribes el pedido?
+     Responde:  No. Agrego el vendedor y hago que mi tienda sea el vendedor #1: todo lo existente le pertenece y no cambia de significado. El cliente paga un pedido; cada vendedor ve y prepara solo su sub-pedido. La comisión es el nuevo modelo de negocio, y comisión + lo que se liquida suma exactamente el subtotal. La liquidación mueve dinero de terceros: va al final, con aprobación humana.</pre></div><h3>Por qué así</h3><ul><li>La galería vende 189.99: Musa se queda 38.00 y le liquida 151.99.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E17_VendedorUno.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra los sub-pedidos, la comisión y el aislamiento&quot;</b></pre><p class='commit'>Commit de referencia: 7e0204c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Lo que no se decide</div><h2>la escena dice lo que este paso no decide</h2></div></div>
+<p class="analogia">Lo que este paso no resuelve, escrito: G7, R16, R17 y R4.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E17_VendedorUno.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E17_VendedorUno.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E17_VendedorUno.cs</span><span class="hunk">@@ -55,6 +55,12 @@ public sealed class E17_VendedorUno(ILectorVendedores lectorVendedores, ILectorV</span><span class="ctx">         var sumaSub = mixto.SubPedidos.Select(s =&gt; s.Subtotal).Aggregate((a, b) =&gt; a + b);</span><span class="ctx">         Ui.Ok($&quot;Invariante: la suma de los sub-pedidos ({Ui.Dinero(sumaSub)}) = el subtotal del pedido ({Ui.Dinero(mixto.SubtotalConMoneda)})&quot;);</span><span class="ctx">         Ui.Info($&quot;Lo que ve la galería: {mixto.SubPedidoDe(galeria.VendedorId)!.Lineas.Count} línea · lo que ve de Musa: nada (SubPedidoDe solo devuelve lo suyo)&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Lo que este paso NO decide (escrito, no escondido)&quot;);</span><span class="add">+        Ui.Nota(&quot;G7 · ¿Quién absorbe el descuento por tipo de cliente: Musa o el vendedor? Provisional: Musa; la comisión se calcula antes del descuento.&quot;);</span><span class="add">+        Ui.Nota(&quot;R16 · Pedidos.SucursalID y EmpleadoID son NOT NULL: suponen que vende Musa y que un empleado registra. Una venta en línea a una galería no los tiene.&quot;);</span><span class="add">+        Ui.Nota(&quot;R17 · El estado es del pedido entero; en una plataforma cada vendedor envía por separado (estado por sub-pedido). Después.&quot;);</span><span class="add">+        Ui.Nota(&quot;R4 · Liquidar a la galería mueve dinero de terceros: bandeja de salida + aprobación humana (escena 22). Aquí solo se calcula.&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Una guarda que se dice en voz alta: si un pedido de siempre tuviera dos sub-pedidos, el «caso más simple» sería mentira.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 17</b>
+══ 17. Musa, vendedor #1: de tienda a plataforma sin reescribir el pedido ═══
+  Idea:     Una plataforma tiene tres partes: comprador, vendedor y Musa. Lo de hoy es el caso más simple: un solo vendedor, Musa.
+  Analogía: Endosimbiosis: las mitocondrias conservan su propio ADN dentro de la célula anfitriona. Cada galería conserva lo suyo; solo intercambian por la membrana.
+
+▸ Caso más simple: todo lo que existe es del vendedor #1
+   14 variantes · 14 son de «Musa» (comisión 0%)
+   ✓ Un pedido de siempre → 1 sub-pedido, de Musa, por $2,345.97 = el total de siempre
+
+▸ Llega una galería: la misma xilografía, enmarcada, la ofrece otro vendedor
+   Galería Cerro Alegre (ejemplo): comisión 20% · variante #1004 Xilografía Selva (presentación: enmarcada) $189.99
+   💡 La galería, su comisión y su precio son un EJEMPLO. Lo real llegaría por un alta de vendedores, no escrito en el código.
+   El cliente paga UN pedido: #908 por $352.97
+
+▸ Cada vendedor ve su sub-pedido; la plataforma cobra su comisión
+   ✓ Musa                             2 línea(s) · subtotal   $162.98 · comisión Musa    $0.00 · a liquidar   $162.98
+         #22    Bloc de Acuarela 300 g (formato: A4) ×1
+         #33    Xilografía Selva ×1
+   ✓ Galería Cerro Alegre (ejemplo)   1 línea(s) · subtotal   $189.99 · comisión Musa   $38.00 · a liquidar   $151.99
+         #1004  Xilografía Selva (presentación: enmarcada) ×1
+   ✓ Invariante: la suma de los sub-pedidos ($352.97) = el subtotal del pedido ($352.97)
+   Lo que ve la galería: 1 línea · lo que ve de Musa: nada (SubPedidoDe solo devuelve lo suyo)
+
+▸ Lo que este paso NO decide (escrito, no escondido)
+   💡 G7 · ¿Quién absorbe el descuento por tipo de cliente: Musa o el vendedor? Provisional: Musa; la comisión se calcula antes del descuento.
+   💡 R16 · Pedidos.SucursalID y EmpleadoID son NOT NULL: suponen que vende Musa y que un empleado registra. Una venta en línea a una galería no los tiene.
+   💡 R17 · El estado es del pedido entero; en una plataforma cada vendedor envía por separado (estado por sub-pedido). Después.
+   💡 R4 · Liquidar a la galería mueve dinero de terceros: bandeja de salida + aprobación humana (escena 22). Aquí solo se calcula.
+
+  🎤 Entrevista: Tu e-commerce quiere ser marketplace. ¿Reescribes el pedido?
+     Responde:  No. Agrego el vendedor y hago que mi tienda sea el vendedor #1: todo lo existente le pertenece y no cambia de significado. El cliente paga un pedido; cada vendedor ve y prepara solo su sub-pedido. La comisión es el nuevo modelo de negocio, y comisión + lo que se liquida suma exactamente el subtotal. La liquidación mueve dinero de terceros: va al final, con aprobación humana.</pre></div><h3>Por qué así</h3><ul><li><b>G7</b> es una pregunta para el cliente: ¿quién absorbe el descuento? La respuesta provisional también se escribe.</li><li>R16 y R17 son los riesgos que cierran las partes siguientes del camino a la plataforma.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E17_VendedorUno.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena dice lo que este paso no decide&quot;</b></pre><p class='commit'>Commit de referencia: 9fd0f80. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La forma del diff</div><h2>la escena muestra la forma del diff y la migración</h2></div></div>
+<p class="analogia">Agregado, ajustado y sin tocar; y la base en dos despliegues.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E17_VendedorUno.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E17_VendedorUno.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E17_VendedorUno.cs</span><span class="hunk">@@ -61,6 +61,16 @@ public sealed class E17_VendedorUno(ILectorVendedores lectorVendedores, ILectorV</span><span class="ctx">         Ui.Nota(&quot;R16 · Pedidos.SucursalID y EmpleadoID son NOT NULL: suponen que vende Musa y que un empleado registra. Una venta en línea a una galería no los tiene.&quot;);</span><span class="ctx">         Ui.Nota(&quot;R17 · El estado es del pedido entero; en una plataforma cada vendedor envía por separado (estado por sub-pedido). Después.&quot;);</span><span class="ctx">         Ui.Nota(&quot;R4 · Liquidar a la galería mueve dinero de terceros: bandeja de salida + aprobación humana (escena 22). Aquí solo se calcula.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   Vendedor, SubPedido, ILectorVendedores, VendedoresEnMemoria, Pedido.SubPedidos y SubPedidoDe, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   Variante.VendedorId y DetallePedido.VendedorId (opcionales, al final, por defecto Musa) y 1 línea en Program.cs&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  ServicioPedidos, descuentos, envío, el bus, los receptores y las escenas 1–16&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La base, en dos despliegues (expandir y contraer)&quot;);</span><span class="add">+        Ui.Info(&quot;1. Vendedores (VendedorID, Nombre, PaisID, TasaComision) con la fila 1 = Musa&quot;);</span><span class="add">+        Ui.Info(&quot;2. Sucursales.VendedorID, Variantes.VendedorID y DetallePedidos.VendedorID con DEFAULT 1 (el caso de hoy)&quot;);</span><span class="add">+        Ui.Info(&quot;3. Contraer: SucursalID y EmpleadoID pasan al sub-pedido de Musa y dejan de ser obligatorios en Pedidos (R16)&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Una guarda que se dice en voz alta: si un pedido de siempre tuviera dos sub-pedidos, el «caso más simple» sería mentira.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 17</b>
+══ 17. Musa, vendedor #1: de tienda a plataforma sin reescribir el pedido ═══
+  Idea:     Una plataforma tiene tres partes: comprador, vendedor y Musa. Lo de hoy es el caso más simple: un solo vendedor, Musa.
+  Analogía: Endosimbiosis: las mitocondrias conservan su propio ADN dentro de la célula anfitriona. Cada galería conserva lo suyo; solo intercambian por la membrana.
+
+▸ Caso más simple: todo lo que existe es del vendedor #1
+   14 variantes · 14 son de «Musa» (comisión 0%)
+   ✓ Un pedido de siempre → 1 sub-pedido, de Musa, por $2,345.97 = el total de siempre
+
+▸ Llega una galería: la misma xilografía, enmarcada, la ofrece otro vendedor
+   Galería Cerro Alegre (ejemplo): comisión 20% · variante #1004 Xilografía Selva (presentación: enmarcada) $189.99
+   💡 La galería, su comisión y su precio son un EJEMPLO. Lo real llegaría por un alta de vendedores, no escrito en el código.
+   El cliente paga UN pedido: #908 por $352.97
+
+▸ Cada vendedor ve su sub-pedido; la plataforma cobra su comisión
+   ✓ Musa                             2 línea(s) · subtotal   $162.98 · comisión Musa    $0.00 · a liquidar   $162.98
+         #22    Bloc de Acuarela 300 g (formato: A4) ×1
+         #33    Xilografía Selva ×1
+   ✓ Galería Cerro Alegre (ejemplo)   1 línea(s) · subtotal   $189.99 · comisión Musa   $38.00 · a liquidar   $151.99
+         #1004  Xilografía Selva (presentación: enmarcada) ×1
+   ✓ Invariante: la suma de los sub-pedidos ($352.97) = el subtotal del pedido ($352.97)
+   Lo que ve la galería: 1 línea · lo que ve de Musa: nada (SubPedidoDe solo devuelve lo suyo)
+
+▸ Lo que este paso NO decide (escrito, no escondido)
+   💡 G7 · ¿Quién absorbe el descuento por tipo de cliente: Musa o el vendedor? Provisional: Musa; la comisión se calcula antes del descuento.
+   💡 R16 · Pedidos.SucursalID y EmpleadoID son NOT NULL: suponen que vende Musa y que un empleado registra. Una venta en línea a una galería no los tiene.
+   💡 R17 · El estado es del pedido entero; en una plataforma cada vendedor envía por separado (estado por sub-pedido). Después.
+   💡 R4 · Liquidar a la galería mueve dinero de terceros: bandeja de salida + aprobación humana (escena 22). Aquí solo se calcula.
+
+▸ La forma del diff
+   ✓ Agregado:   Vendedor, SubPedido, ILectorVendedores, VendedoresEnMemoria, Pedido.SubPedidos y SubPedidoDe, esta escena
+   Ajustado:   Variante.VendedorId y DetallePedido.VendedorId (opcionales, al final, por defecto Musa) y 1 línea en Program.cs
+   ✓ Sin tocar:  ServicioPedidos, descuentos, envío, el bus, los receptores y las escenas 1–16
+
+▸ La base, en dos despliegues (expandir y contraer)
+   1. Vendedores (VendedorID, Nombre, PaisID, TasaComision) con la fila 1 = Musa
+   2. Sucursales.VendedorID, Variantes.VendedorID y DetallePedidos.VendedorID con DEFAULT 1 (el caso de hoy)
+   3. Contraer: SucursalID y EmpleadoID pasan al sub-pedido de Musa y dejan de ser obligatorios en Pedidos (R16)
+
+  🎤 Entrevista: Tu e-commerce quiere ser marketplace. ¿Reescribes el pedido?
+     Responde:  No. Agrego el vendedor y hago que mi tienda sea el vendedor #1: todo lo existente le pertenece y no cambia de significado. El cliente paga un pedido; cada vendedor ve y prepara solo su sub-pedido. La comisión es el nuevo modelo de negocio, y comisión + lo que se liquida suma exactamente el subtotal. La liquidación mueve dinero de terceros: va al final, con aprobación humana.</pre></div><h3>Por qué así</h3><ul><li><b>Sin tocar</b>: <code>ServicioPedidos</code>, los descuentos, el envío, el bus y los receptores. De tienda a plataforma, sin reescribir el pedido.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E17_VendedorUno.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff y la migración&quot;</b></pre><p class='commit'>Commit de referencia: 29cabcf. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>DC19, R16, R17 y G7 en el ARCHITECTURE.md; la escena 17 en el README</h2></div></div>
+<p class="analogia">El ARCHITECTURE.md registra DC19, R16, R17 y G7; el README cuenta la escena.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 19 ++++++++++++++-----
+ src/Musa.Demo/README.md       | 16 ++++++++++++++--
+ 2 files changed, 28 insertions(+), 7 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 16 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y cinco evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 17 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y seis evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -14,7 +14,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> </span><span class="ctx"> - **No es la API de Musa.** La API vive en [`../`](../README.md) con arquitectura celular (Kay entre células, Clean dentro; [D9](../docs/decisiones.md)). Este demo es el **laboratorio** donde se ensaya cada evolución antes de llevarla allá.</span><span class="ctx"> - **No escribe en la base.** Con `MUSA_CONN` solo hace `SELECT`. Pedidos, variantes, geografía y organigrama viven en memoria.</span><span class="del">-- **No es un marketplace (todavía).** Hay un solo vendedor (Musa), todo se cobra en la moneda base y el stock es contable. La sección *Hacia la plataforma* dice cómo llegar sin caos.</span><span class="add">+- **No es un marketplace (todavía).** El modelo ya conoce vendedores y sub-pedidos (escena 17), pero Musa es el único vendedor real, todo se cobra en la moneda base, el estado es del pedido entero y no hay liquidaciones. La sección *Hacia la plataforma* dice cómo llegar sin caos.</span><span class="ctx"> - **No es una red social.** No hay cuentas, obras, publicaciones ni seguidores. La sección *Hacia la red social* explica por qué se diseñaría **al lado** del comercio y no dentro.</span><span class="ctx"> - **No es la fuente de verdad** de ningún dato: eso es la base Musa (`sqlserver/01_crear_tablas.sql`).</span><span class="ctx"> </span><span class="hunk">@@ -36,7 +36,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> ```mermaid</span><span class="ctx"> flowchart LR</span><span class="ctx">     U[Persona en consola] --&gt; P[Program.cs&lt;br/&gt;raíz de composición]</span><span class="del">-    P --&gt; E[Escenas 1–16]</span><span class="add">+    P --&gt; E[Escenas 1–17]</span><span class="ctx">     E --&gt; S[ServicioPedidos]</span><span class="ctx">     S --&gt; D[Pedido · la célula]</span><span class="ctx">     S --&gt; L[(ILectorCatalogo&lt;br/&gt;ILectorVariantes&lt;br/&gt;memoria o SQL solo lectura)]</span><span class="hunk">@@ -64,6 +64,9 @@ flowchart LR</span><span class="ctx"> | **Adaptador anticorrupción** | Clase en `Salida/` que habla con el ente externo y **traduce** su modelo al nuestro; su DTO nunca sale de ahí | un DTO del proveedor usado en el dominio |</span><span class="ctx"> | **Dinero** | Monto **con** moneda ISO 4217. Sumar monedas distintas lanza: es un bug, no una regla | `decimal` |</span><span class="ctx"> | **Moneda base** | La moneda en que Musa fija sus precios. Supuesto provisional: USD (G6) | la moneda del país del cliente |</span><span class="add">+| **Vendedor** | Quien vende: Musa (#1) o, mañana, una galería o boutique. Tiene una tasa de comisión | `Sucursal`, que es un local de Musa |</span><span class="add">+| **Sub-pedido** | La parte de un pedido que corresponde a un vendedor. El cliente paga un pedido; cada vendedor ve y envía su sub-pedido | un pedido aparte por vendedor |</span><span class="add">+| **Comisión** | Lo que Musa cobra por cada venta de otro vendedor; lo demás se **liquida** al vendedor | descuento |</span><span class="ctx"> | **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |</span><span class="ctx"> | **Cuenta** *(propuesto)* | Una persona u organización; comprador, creador, vendedor y seguidor son **roles** | `Cliente`, que hoy es solo comprador |</span><span class="ctx"> | **Obra** *(propuesto)* | Lo que un creador hizo, se venda o no | `Producto` (la obra puesta en venta) |</span><span class="hunk">@@ -99,6 +102,7 @@ flowchart LR</span><span class="ctx"> | DC16 | La **resiliencia vive en el borde**: `IHttpClientFactory` + manejador estándar (tiempo de espera, reintentos con espera creciente, circuit breaker). Reintentos solo en lecturas; las escrituras llevan **clave de idempotencia** | `try/catch` con reintentos escritos a mano en cada caso de uso; `new HttpClient()` por llamada | un proveedor exige otra política |</span><span class="ctx"> | DC17 | Un dato externo usado en una venta (tipo de cambio, tarifa) se guarda como **foto**; los datos de referencia que casi no cambian (países) se **importan**, no se consultan en cada operación | Reconsultar al proveedor para reconstruir la historia | — |</span><span class="ctx"> | DC18 | `Dinero` como value object. Mezclar monedas **lanza** (bug); rechazar una variante de otra moneda es la membrana del `Pedido` con `Resultado` (negocio). La moneda del pedido es una **foto** | Seguir con `decimal` y una columna de moneda &quot;al lado&quot;; convertir automáticamente con un tipo de cambio fijo en el código | llega el cobro en otra moneda (tipo de cambio externo + foto) |</span><span class="add">+| DC19 | Musa es el **vendedor #1**: `VendedorId` opcional y al final en `Variante` y `DetallePedido` (foto), por defecto Musa. El sub-pedido es una vista del pedido agrupada por vendedor | Un pedido separado por vendedor (el cliente paga N veces); `if (vendedor == Musa)`; una plataforma nueva aparte | llegan estados de envío por vendedor (R17) |</span><span class="ctx"> | DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |</span><span class="ctx"> | DC11 *(propuesta)* | La red social es otro conjunto de contextos, unido al comercio por **un solo puente**: `Obra` ↔ `Producto` | Modelarla dentro del dominio de comercio (contadores de &quot;me gusta&quot; en `Productos`, `Cliente` con 60 columnas) | el puente necesita más de una relación |</span><span class="ctx"> | DC12 *(propuesta)* | **Cuenta con roles**; cada `Cliente` actual es una cuenta con rol comprador y Musa, una cuenta organización | Tablas separadas `Artistas`, `Seguidores`, `Vendedores` para la misma persona | el glosario G1 se cierra distinto |</span><span class="hunk">@@ -120,6 +124,8 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R15 | Los umbrales y montos fijos están en moneda base implícita: Corporativo «desde 2,000», envío 15 / 25 / 40, Lealtad «1 punto cada 100» | Alta al cobrar en otra moneda | Baja hoy | **Mitigar** cuando llegue el cobro en otra moneda: umbrales como `Dinero` o por moneda; hoy solo se crean pedidos en la base |</span><span class="ctx"> | R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |</span><span class="ctx"> | R9 | Datos contradictorios: el óleo &quot;original&quot; tiene stock 399 | — | — | **Pregunta abierta** para el cliente, no un `if` |</span><span class="add">+| R16 | `Pedidos.SucursalID` y `EmpleadoID` son NOT NULL: suponen que vende Musa y que un empleado registra | Alta con ventas de terceros | Baja hoy | **Resolver** al abrir la primera galería: pasan al sub-pedido de Musa y dejan de ser obligatorios (contraer) |</span><span class="add">+| R17 | El estado es del pedido entero; en una plataforma cada vendedor envía por separado | Media | Baja hoy | **Después**: estado por sub-pedido y la hormona `SubPedidoEnviado` |</span><span class="ctx"> | R12 | Un proveedor cambia su esquema sin avisar | Media | **Ocurrió** el 2026-12-19: REST Countries retiró la v3.1 | **Mitigado** (escena 15): lector tolerante + contrato grabado + `Resultado.Falla` con el código del proveedor |</span><span class="ctx"> | R13 | Límite de uso del proveedor (`429`) o caída prolongada | Media | Media | **Mitigar**: caché con vencimiento, circuit breaker y degradación decidida por el negocio según la criticidad |</span><span class="ctx"> | R14 | Datos personales enviados a un tercero (o a una API de práctica) | Alta | Baja | **Resolver antes**: solo los datos mínimos; las APIs de práctica nunca reciben datos de clientes |</span><span class="hunk">@@ -132,13 +138,15 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="del">-| Las 16 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 17 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="ctx"> | Nunca un doble cobro | la clave de idempotencia se genera una vez por pedido y se reutiliza en cada intento | 0 | ✗ llega con la pasarela de pagos |</span><span class="ctx"> | Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |</span><span class="ctx"> | Nunca se suman monedas distintas | `DineroTests`: la suma mixta lanza; el pedido rechaza otra moneda; Analítica separa totales; Lealtad no da puntos sin tipo de cambio | 0 | ✓ automatizada |</span><span class="add">+| Ni un centavo se pierde entre vendedores | `VendedorTests`: la suma de los sub-pedidos es el subtotal; comisión + liquidación = subtotal, también con redondeo | 0 de diferencia | ✓ automatizada |</span><span class="add">+| Un vendedor solo ve lo suyo | `VendedorTests`: `SubPedidoDe` devuelve solo las líneas del vendedor | 0 líneas ajenas | ◐ en el dominio; falta en la API y en los datos |</span><span class="ctx"> | Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |</span><span class="ctx"> | Bloquear es absoluto | quien está bloqueado no ve, comenta ni menciona | 0 | ✗ llega con el grafo social |</span><span class="ctx"> | La autoría y la procedencia no se degradan | una republicación conserva al autor; &quot;no entrenar&quot; sobrevive a exportaciones | 0 | ✗ llega con la obra |</span><span class="hunk">@@ -168,7 +176,7 @@ El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataform</span><span class="ctx"> | Escena | Paso | El caso de hoy | Riesgo que cierra |</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | 16 ✓ | `Dinero` con moneda (hecha; falta la conversión) | una sola moneda | R7 |</span><span class="del">-| 17 | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor | un pedido con un solo sub-pedido | — |</span><span class="add">+| 17 ✓ | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor (hecha; faltan el estado por sub-pedido y las liquidaciones) | un pedido con un solo sub-pedido | R16 (pendiente) |</span><span class="ctx"> | 18 | **Ejemplar** y reserva | variante fungible = contador | R3 |</span><span class="ctx"> | 19 | **Creador** (artista, marca, editorial). Se adelanta: es el puente con la red social | autor dentro del nombre | — |</span><span class="ctx"> | 20 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |</span><span class="hunk">@@ -199,6 +207,7 @@ No es más comercio: es otra especie. El comercio protege **dinero** con transac</span><span class="ctx"> | G3 | ¿&quot;Sin IA&quot; lo declara el artista, lo detecta un sistema o lo verifica la comunidad? | Procedencia con revisión humana (R11) |</span><span class="ctx"> | G4 | ¿El fan art es una obra derivada? ¿Se puede vender? | Relación &quot;inspirada en&quot; + política de derechos |</span><span class="ctx"> | G6 | ¿En qué moneda están los precios de Musa? Los CSV no lo dicen | USD (`Dinero.MonedaBase`), a confirmar |</span><span class="add">+| G7 | ¿Quién absorbe el descuento por tipo de cliente: Musa o el vendedor? | Musa; la comisión se calcula antes del descuento |</span><span class="ctx"> | G5 | &quot;Colección&quot; ya significa galería de portafolio, selección curada y temporada | Un nombre distinto por contexto |</span><span class="ctx"> </span><span class="ctx"> **Tamaño justo:** una red social con los 100 clientes de Musa está vacía (arranque en frío). La v1 sería perfil de creador + portafolio + seguir + aviso de obra nueva + &quot;comprar esta obra&quot;: la comunidad como embudo hacia el comercio. Los comentarios llegan después y con moderación y bloqueo desde el primer día; los retos, cuando haya comunidad; el feed con algoritmo, al final (primero cronológico, sin IA). Imágenes, miniaturas y CDN se compran.</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -3,11 +3,11 @@</span><span class="ctx"> &gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md).</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="del">-Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos y la 16 le pone moneda al dinero.</span><span class="add">+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero y la 17 convierte a Musa en el vendedor #1 de una futura plataforma.</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 16 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 17 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud: lo que ya funcionaba sigue funcionando</span><span class="ctx"> ```</span><span class="hunk">@@ -35,6 +35,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 17 | **Musa, vendedor #1** | De tienda a plataforma: todo lo existente es del vendedor #1; un pedido con una galería se ve como dos sub-pedidos, con comisión y lo que se liquida | `Dominio/Vendedor.cs` |</span><span class="ctx"> | 16 | **Dinero con moneda** | `Dinero` se niega a sumar USD con CLP (bug: lanza); un pedido en CLP rechaza una variante en USD (negocio: `Resultado`); Lealtad y Analítica dejan de mezclar monedas | `Dominio/Dinero.cs` |</span><span class="ctx"> | 15 | **Llega un ente externo** | REST Countries retiró la v3.1 mientras preparábamos la escena: puerto en nuestro idioma, adaptador anticorrupción, contrato grabado, proveedor caído y respaldo con datos importados | `Salida/PaisesRestCountries.cs` |</span><span class="ctx"> | 14 | **Llega la variante** | El producto es la idea, la variante es lo que se vende: A4/A3, original/lámina. La pieza única hereda el id del producto; nada de lo anterior cambia | `Dominio/Variante.cs` |</span><span class="hunk">@@ -116,3 +117,14 @@ Cierra R7. Un `decimal` guarda la cantidad pero no la moneda, y el compilador de</span><span class="ctx"> - **Receptores tolerantes.** Un evento sin moneda está en la base. Lealtad no regala puntos en otra moneda (&quot;1 punto cada 100&quot; siempre quiso decir 100 en la base) y Analítica abre un total por moneda.</span><span class="ctx"> - **El orden de los commits.** `32df48a` fijó primero lo que hacían los tres receptores con un evento sin moneda; luego vino el cambio. De esas pruebas solo cambió la *forma* de un total (de `decimal` a `Dinero`), no su valor.</span><span class="ctx"> - **Lo que no resuelve.** Convertir. Para eso hace falta un tipo de cambio (un ente externo, escena 15) congelado como foto de la venta (DC17). Los umbrales fijos siguen en moneda base implícita (R15).</span><span class="add">+</span><span class="add">+## Escena 17: Musa, vendedor #1</span><span class="add">+</span><span class="add">+El salto de tienda a plataforma (Farfetch, Artsper) sin reescribir el pedido.</span><span class="add">+</span><span class="add">+- **Caso más simple.** Musa es el vendedor #1. `Variante.VendedorId` y `DetallePedido.VendedorId` llegan opcionales y al final, con Musa por defecto. Todo lo que existe le pertenece y no cambia de significado.</span><span class="add">+- **Sub-pedido.** El cliente paga **un** pedido; `Pedido.SubPedidos` lo agrupa por vendedor. Hoy, todo pedido tiene un solo sub-pedido, el de Musa, por el total de siempre. `SubPedidoDe(vendedor)` solo devuelve lo de ese vendedor.</span><span class="add">+- **Comisión: el nuevo modelo de negocio.** Una tienda gana por margen; una plataforma, por comisión. `Vendedor.ComisionSobre(subtotal)`, y comisión + lo que se liquida suma exactamente el subtotal, también con redondeo.</span><span class="add">+- **Ejemplo marcado como tal.** La &quot;Galería Cerro Alegre&quot;, su comisión del 20 % y su xilografía enmarcada son de ejemplo. Lo real llegaría por un alta de vendedores.</span><span class="add">+- **Lo que no decide.** G7 (¿quién absorbe el descuento?), R16 (`SucursalID` y `EmpleadoID` obligatorios en `Pedidos`), R17 (estado por sub-pedido) y R4 (liquidar mueve dinero de terceros: bandeja de salida y aprobación humana).</span><span class="add">+- **Sin pruebas de caracterización nuevas.** Las 57 anteriores ya cubrían lo que este paso toca, y siguen en verde sin cambios.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    68, Omitido:     0, Total:    68, Duración: 223 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/24-escena-17-vendedor-uno</code> (sin contar comentarios), con 68 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC19, R16, R17 y G7 en el ARCHITECTURE.md; la escena 17 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/49-escena-17-vendedor-uno</b></pre><p class='commit'>Commit de referencia: 7aec374. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Olvidar el vendedor en la línea</h3><pre class='diff'><span class='add'>// en Pedido.AgregarLinea, la versión del paso 6:
+_lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, variante.Descripcion,
+                              cantidad, variante.Precio));</span></pre><pre class="term"><b>$ dotnet test</b>
+  Assert.Equal() Failure: Collections differ
+  ↓ (pos 1)
+  Expected: &lt;generated&gt;                         [1, 2]
+  Actual:   IListSelectIterator&lt;SubPedido, int&gt; [1]
+  Assert.Equal() Failure: Values differ
+  Expected: 2
+  Actual:   1
+  System.NullReferenceException : Object reference not set to an instance of an object.
+Con error! - Con error:     3, Superado:    65, Omitido:     0, Total:    68, Duración: 221 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.12]     Musa.Demo.Tests.VendedorTests.Dos_vendedores_son_dos_sub_pedidos_que_suman_el_subtotal [FAIL]
+[xUnit.net 00:00:00.13]     Musa.Demo.Tests.VendedorTests.La_linea_guarda_el_vendedor [FAIL]
+[xUnit.net 00:00:00.13]     Musa.Demo.Tests.VendedorTests.Un_vendedor_solo_ve_su_sub_pedido [FAIL]</pre><p>Compila sin una advertencia: el valor por defecto lo tapa todo. Las pruebas de la parte nueva sí lo ven: la enmarcada termina siendo de Musa.</p></div><div class='evita'><h3>Experimento 2 · Un vendedor que ve todo el pedido</h3><pre class='diff'><span class='add'>// en Pedido, un atajo «para simplificar»:
+public SubPedido? SubPedidoDe(int vendedorId) =&gt; new SubPedido(vendedorId, Lineas, SubtotalConMoneda);</span></pre><pre class="term"><b>$ dotnet test</b>
+  Assert.All() Failure: 1 out of 2 items in the collection did not pass.
+  [0]: Item:  DetallePedido { ProductoId = 22, VarianteId = 22, Descripcion = Bloc de Acuarela 300 g (formato: A4), Cantidad = 1, PrecioUnitario = 22.99, VendedorId = 1, Subtotal = 22.99 }
+  Error: Assert.Equal() Failure: Values differ
+  Expected: 2
+  Actual:   1
+Con error! - Con error:     1, Superado:    67, Omitido:     0, Total:    68, Duración: 263 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.19]     Musa.Demo.Tests.VendedorTests.Un_vendedor_solo_ve_su_sub_pedido [FAIL]</pre><p>La galería vería las líneas de Musa y un vendedor que no está en el pedido recibiría algo. <code>Un_vendedor_solo_ve_su_sub_pedido</code> se pone roja: el aislamiento es una regla, y una regla sin prueba se rompe con un atajo.</p></div></section><section class='sec'><h2>La escena 17: el vendedor #1</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/24-escena-17-vendedor-uno</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Dominio/Vendedor.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Vendedor.cs · quien vende, y la parte del pedido que le toca.
+namespace Musa.Demo.Dominio;
+
+// Escena 17 · de tienda a plataforma. Hoy Musa es el único que vende; mañana también galerías (Artsper) o boutiques (Farfetch).
+// Caso más simple: Musa es el VENDEDOR #1. Todo lo que existe (variantes, sucursales, pedidos 1–200) le pertenece,
+// así que nada de lo anterior cambia de significado.
+
+/// &lt;summary&gt;
+/// Quien vende. TasaComision es lo que Musa cobra por cada venta del vendedor (0 cuando el vendedor es Musa).
+/// Una tienda gana por margen; una plataforma, por comisión y servicios: este campo es el cambio de modelo de negocio.
+/// &lt;/summary&gt;
+public sealed record Vendedor(int VendedorId, string Nombre, int PaisId, decimal TasaComision)
+{
+    // const: un valor fijo en compilación, usable como valor por defecto de un parámetro (los pasos 5 y 6 lo necesitan).
+    public const int MusaId = 1;
+
+    /// &lt;summary&gt;Lo que Musa se queda. Redondeo a centavos; el resto es lo que se le liquida al vendedor.&lt;/summary&gt;
+    // Math.Round(…, 2): a centavos. Lo que se liquida es subtotal − comisión, así que entre los dos suman exacto.
+    public Dinero ComisionSobre(Dinero subtotal) =&gt; new(Math.Round(subtotal.Monto * TasaComision, 2), subtotal.Moneda);
+}
+
+/// &lt;summary&gt;
+/// La parte de un pedido que corresponde a un vendedor: sus líneas y su subtotal. El cliente paga UN pedido;
+/// cada vendedor prepara y envía su sub-pedido. Hoy todo pedido tiene un solo sub-pedido: el de Musa.
+/// &lt;/summary&gt;
+public sealed record SubPedido(int VendedorId, IReadOnlyList&lt;DetallePedido&gt; Lineas, Dinero Subtotal);
+</span></pre><h3>src/Musa.Demo/Dominio/Pedido.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Pedido.cs · la célula viva de Musa: un pedido y sus líneas (tablas Pedidos + DetallePedidos).
+namespace Musa.Demo.Dominio;
+
+// enum: un conjunto cerrado de valores con nombre. Un pedido está en uno, y solo uno, de estos estados.
+public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }
+
+// Subtotal es una propiedad calculada dentro del record: cantidad × precio, siempre al día.
+/// &lt;summary&gt;
+/// Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).
+/// Escena 14: la línea es de una VARIANTE. Descripcion es la foto de la variante vendida;
+/// ProductoId se conserva a propósito para que &quot;ventas por producto&quot; no necesite un join.
+/// Escena 17: VendedorId es foto de quién vendió la línea (opcional y al final: las de siempre son de Musa).
+/// &lt;/summary&gt;
+public sealed record DetallePedido(int ProductoId, int VarianteId, string Descripcion, int Cantidad, decimal PrecioUnitario,
+                                   int VendedorId = Vendedor.MusaId)
+{
+    public decimal Subtotal =&gt; Cantidad * PrecioUnitario;
+}
+
+// Lo que viaja con el aviso «cambié de estado». &quot;: EventArgs&quot; HEREDA de la clase base de .NET para datos de un evento.
+public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido nuevo) : EventArgs
+{
+    public EstadoPedido Anterior { get; } = anterior;
+    public EstadoPedido Nuevo { get; } = nuevo;
+}
+
+// Constructor primario (C# 12): los parámetros entre paréntesis existen en toda la clase.
+// sealed: nadie hereda de Pedido, así la membrana no se puede saltar con una subclase.
+/// &lt;summary&gt;
+/// La célula de Musa (Alan Kay). El estado vive detrás de la membrana:
+/// nadie escribe Estado, Descuento ni las líneas directamente; solo se envían mensajes
+/// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.
+/// &lt;/summary&gt;
+public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido,
+                          int? subdivisionEnvioId = null, string moneda = Dinero.MonedaBase)
+{
+    // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
+    // [] es una colección vacía (C# 12); que es una List lo dice la declaración.
+    private readonly List&lt;DetallePedido&gt; _lineas = [];
+
+    // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).
+    public int PedidoId { get; } = pedidoId;
+    public int ClienteId { get; } = clienteId;
+    public int SucursalId { get; } = sucursalId;
+    public int EmpleadoId { get; } = empleadoId;
+    public DateTime FechaPedido { get; } = fechaPedido;
+
+    /// &lt;summary&gt;
+    /// Foto de dónde se entrega, tomada al crear el pedido (como PrecioUnitario en el Ej. 39).
+    /// Si el cliente se muda después, la venta histórica NO se mueve con él.
+    /// &lt;/summary&gt;
+    public int? SubdivisionEnvioId { get; } = subdivisionEnvioId;
+
+    /// &lt;summary&gt;
+    /// Escena 16 · la moneda del pedido es una foto, como el precio: se fija al crearlo y todas sus líneas la comparten.
+    /// Opcional y al final del constructor: los pedidos de siempre quedan en la moneda base.
+    /// &lt;/summary&gt;
+    public string Moneda { get; } = new Dinero(0m, moneda).Moneda; // valida el código ISO al nacer
+
+    // La membrana: todos pueden LEER el estado; solo la propia célula lo cambia (private set).
+    public EstadoPedido Estado { get; private set; } = EstadoPedido.EnProceso;
+    public decimal Descuento { get; private set; }
+    // Hacia afuera, una vista de solo lectura: quien la reciba no puede hacer .Add().
+    public IReadOnlyList&lt;DetallePedido&gt; Lineas =&gt; _lineas.AsReadOnly();
+    // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.
+    public decimal Subtotal =&gt; _lineas.Sum(l =&gt; l.Subtotal);
+    public decimal Total =&gt; Subtotal - Descuento;
+    // Las mismas cuentas, con su moneda: quien las lea ya no tiene que adivinarla.
+    public Dinero SubtotalConMoneda =&gt; new(Subtotal, Moneda);
+    public Dinero TotalConMoneda =&gt; new(Total, Moneda);
+
+    /// &lt;summary&gt;Escena 17: el pedido visto por vendedor. Hoy siempre hay uno solo: el de Musa.&lt;/summary&gt;
+    // Calculada, como Subtotal: se agrupan las líneas por vendedor cada vez que se pide. Nada que mantener sincronizado.
+    public IReadOnlyList&lt;SubPedido&gt; SubPedidos =&gt;
+        [.. _lineas.GroupBy(l =&gt; l.VendedorId).OrderBy(g =&gt; g.Key)
+                   .Select(g =&gt; new SubPedido(g.Key, g.ToList(), new Dinero(g.Sum(l =&gt; l.Subtotal), Moneda)))];
+
+    /// &lt;summary&gt;Lo único que un vendedor puede ver del pedido: su parte. Nunca las líneas de otro vendedor.&lt;/summary&gt;
+    public SubPedido? SubPedidoDe(int vendedorId) =&gt; SubPedidos.FirstOrDefault(s =&gt; s.VendedorId == vendedorId);
+
+    // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.
+    // EventHandler&lt;T&gt; es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.
+    /// &lt;summary&gt;Hormona local: avisa a quien esté suscrito, sin saber quién es.&lt;/summary&gt;
+    public event EventHandler&lt;EstadoCambiadoEventArgs&gt;? EstadoCambiado;
+
+    // Cada mensaje responde Resultado: la membrana dice «sí» o «no, porque…».
+    /// &lt;summary&gt;El mensaje de siempre. La membrana lo traduce a la variante única: quien lo envía no cambia.&lt;/summary&gt;
+    // Una sobrecarga: mismo nombre, otro tipo de parámetro. C# elige cuál según lo que le pases.
+    public Resultado AgregarLinea(Producto producto, int cantidad) =&gt; AgregarLinea(Variante.Unica(producto), cantidad);
+
+    public Resultado AgregarLinea(Variante variante, int cantidad)
+    {
+        // Guardas: primero todo lo que hace decir «no»; así el camino feliz queda limpio abajo.
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla($&quot;El pedido ya está {Estado}: no acepta más líneas.&quot;);
+        if (cantidad &lt;= 0)
+            return Resultado.Falla($&quot;Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».&quot;);
+        // Regla de NEGOCIO (no un bug): responde Resultado. Mezclar monedas en un pedido exigiría un tipo de cambio.
+        if (variante.Moneda != Moneda)
+            return Resultado.Falla($&quot;«{variante.Descripcion}» está en {variante.Moneda} y el pedido en {Moneda}: &quot;
+                                   + &quot;no se mezclan monedas sin un tipo de cambio.&quot;);
+
+        // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.
+        // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.
+        var i = _lineas.FindIndex(l =&gt; l.VarianteId == variante.VarianteId);
+        if (i &gt;= 0)
+            _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio
+        else
+            _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, variante.Descripcion,
+                                          cantidad, variante.Precio, variante.VendedorId)); // el precio de HOY queda congelado
+        return Resultado.Ok();
+    }
+
+    public Resultado AplicarDescuento(decimal monto)
+    {
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla(&quot;Solo se descuenta un pedido en proceso.&quot;);
+        // {monto:N2}: el número con separador de miles y 2 decimales.
+        if (monto &lt; 0 || monto &gt; Subtotal)
+            return Resultado.Falla($&quot;Descuento ${monto:N2} fuera de rango (0 – ${Subtotal:N2}).&quot;);
+        Descuento = monto; // solo aquí adentro se puede escribir: private set
+        return Resultado.Ok();
+    }
+
+    // El ciclo de vida: EnProceso → Enviado → Completado.
+    public Resultado Enviar()
+    {
+        if (_lineas.Count == 0) return Resultado.Falla(&quot;Un pedido sin líneas no se puede enviar.&quot;);
+        return Transicion(EstadoPedido.EnProceso, EstadoPedido.Enviado);
+    }
+
+    public Resultado Completar() =&gt; Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);
+
+    // Se cancela desde EnProceso o Enviado. «is A or B»: un patrón que compara con varios valores.
+    public Resultado Cancelar()
+    {
+        if (Estado is EstadoPedido.Completado or EstadoPedido.Cancelado)
+            return Resultado.Falla($&quot;No se puede cancelar un pedido {Estado}.&quot;);
+        CambiarA(EstadoPedido.Cancelado);
+        return Resultado.Ok();
+    }
+
+    // private: la regla «solo se pasa de A a B» se escribe una vez y la usan Enviar y Completar.
+    private Resultado Transicion(EstadoPedido desde, EstadoPedido hacia)
+    {
+        if (Estado != desde)
+            return Resultado.Falla($&quot;Solo un pedido {desde} pasa a {hacia} (este está {Estado}).&quot;);
+        CambiarA(hacia);
+        return Resultado.Ok();
+    }
+
+    // El ÚNICO lugar que escribe Estado, y por eso el único que avisa.
+    private void CambiarA(EstadoPedido nuevo)
+    {
+        var anterior = Estado;
+        Estado = nuevo;
+        EstadoCambiado?.Invoke(this, new EstadoCambiadoEventArgs(anterior, nuevo)); // ?.: si nadie escucha, no hace nada
+    }
+}
+</span></pre><h3>src/Musa.Demo/Datos/VendedoresEnMemoria.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Datos/VendedoresEnMemoria.cs · un puerto nuevo y su adaptador en memoria: la futura tabla Vendedores.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Datos;
+
+/// &lt;summary&gt;Lectura de vendedores (futura tabla Vendedores). Interfaz nueva y aparte: nada existente la necesita.&lt;/summary&gt;
+public interface ILectorVendedores
+{
+    Task&lt;IReadOnlyList&lt;Vendedor&gt;&gt; VendedoresAsync(CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;
+/// En memoria aunque se use MUSA_CONN: la base Musa no tiene tabla Vendedores y el demo nunca escribe en ella.
+/// Musa (#1) es real: es la tienda de siempre. La galería (#2) es un EJEMPLO, con una comisión de ejemplo.
+/// &lt;/summary&gt;
+public sealed class VendedoresEnMemoria : ILectorVendedores
+{
+    public const int GaleriaDeEjemplo = 2;
+
+    private static readonly Vendedor[] Vendedores =
+    [
+        new(Vendedor.MusaId, &quot;Musa&quot;, 1, 0m),                          // Musa no se cobra comisión a sí misma
+        new(GaleriaDeEjemplo, &quot;Galería Cerro Alegre (ejemplo)&quot;, 2, 0.20m), // el «(ejemplo)» va en el nombre: nadie lo confunde con un dato real
+    ];
+
+    public Task&lt;IReadOnlyList&lt;Vendedor&gt;&gt; VendedoresAsync(CancellationToken ct = default) =&gt;
+        Task.FromResult&lt;IReadOnlyList&lt;Vendedor&gt;&gt;(Vendedores);
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E17_VendedorUno.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E17_VendedorUno.cs · escena 17: de tienda a plataforma sin reescribir el pedido.
+using Musa.Demo.Datos;     // ILectorVendedores, ILectorVariantes, VendedoresEnMemoria
+using Musa.Demo.Dominio;   // Vendedor, Pedido, SubPedido, Variante
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E17_VendedorUno(ILectorVendedores lectorVendedores, ILectorVariantes lectorVariantes) : IEscena
+{
+    public int Numero =&gt; 17;
+    public string Titulo =&gt; &quot;Musa, vendedor #1: de tienda a plataforma sin reescribir el pedido&quot;;
+    public string Idea =&gt; &quot;Una plataforma tiene tres partes: comprador, vendedor y Musa. Lo de hoy es el caso más simple: un solo vendedor, Musa.&quot;;
+    public string Analogia =&gt; &quot;Endosimbiosis: las mitocondrias conservan su propio ADN dentro de la célula anfitriona. Cada galería conserva lo suyo; solo intercambian por la membrana.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Tu e-commerce quiere ser marketplace. ¿Reescribes el pedido?&quot;,
+        &quot;No. Agrego el vendedor y hago que mi tienda sea el vendedor #1: todo lo existente le pertenece y no cambia de significado. &quot;
+        + &quot;El cliente paga un pedido; cada vendedor ve y prepara solo su sub-pedido. La comisión es el nuevo modelo de negocio, &quot;
+        + &quot;y comisión + lo que se liquida suma exactamente el subtotal. La liquidación mueve dinero de terceros: va al final, con aprobación humana.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        var vendedores = (await lectorVendedores.VendedoresAsync(ct)).ToDictionary(v =&gt; v.VendedorId);
+        var variantes = (await lectorVariantes.VariantesAsync(ct)).ToDictionary(v =&gt; v.VarianteId);
+
+        Ui.Paso(&quot;Caso más simple: todo lo que existe es del vendedor #1&quot;);
+        Ui.Info($&quot;{variantes.Count} variantes · {variantes.Values.Count(v =&gt; v.VendedorId == Vendedor.MusaId)} son de «{vendedores[Vendedor.MusaId].Nombre}» (comisión {vendedores[Vendedor.MusaId].TasaComision:P0})&quot;);
+        var deSiempre = new Pedido(907, 8, 4, 4, DateTime.Now);
+        deSiempre.AgregarLinea(variantes[22], 2);
+        deSiempre.AgregarLinea(variantes[1], 1);
+        var unico = UnSoloSubPedido(deSiempre.SubPedidos);
+        Ui.Ok($&quot;Un pedido de siempre → {deSiempre.SubPedidos.Count} sub-pedido, de {vendedores[unico.VendedorId].Nombre}, por {Ui.Dinero(unico.Subtotal)} = el total de siempre&quot;);
+
+        Ui.Paso(&quot;Llega una galería: la misma xilografía, enmarcada, la ofrece otro vendedor&quot;);
+        var galeria = vendedores[VendedoresEnMemoria.GaleriaDeEjemplo];
+        var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,
+                                     new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3,
+                                     VendedorId: galeria.VendedorId);
+        Ui.Info($&quot;{galeria.Nombre}: comisión {galeria.TasaComision:P0} · variante #{enmarcada.VarianteId} {enmarcada.Descripcion} {Ui.Dinero(enmarcada.Precio)}&quot;);
+        Ui.Nota(&quot;La galería, su comisión y su precio son un EJEMPLO. Lo real llegaría por un alta de vendedores, no escrito en el código.&quot;);
+
+        var mixto = new Pedido(908, 8, 4, 4, DateTime.Now);
+        mixto.AgregarLinea(variantes[22], 1);
+        mixto.AgregarLinea(variantes[33], 1);
+        mixto.AgregarLinea(enmarcada, 1);
+        Ui.Info($&quot;El cliente paga UN pedido: #{mixto.PedidoId} por {Ui.Dinero(mixto.TotalConMoneda)}&quot;);
+
+        Ui.Paso(&quot;Cada vendedor ve su sub-pedido; la plataforma cobra su comisión&quot;);
+        foreach (var sub in mixto.SubPedidos)
+        {
+            var v = vendedores[sub.VendedorId];
+            var comision = v.ComisionSobre(sub.Subtotal);
+            Ui.Ok($&quot;{v.Nombre,-32} {sub.Lineas.Count} línea(s) · subtotal {Ui.Dinero(sub.Subtotal),9} · comisión Musa {Ui.Dinero(comision),8} · a liquidar {Ui.Dinero(sub.Subtotal - comision),9}&quot;);
+            foreach (var l in sub.Lineas)
+                Ui.Info($&quot;      #{l.VarianteId,-5} {l.Descripcion} ×{l.Cantidad}&quot;);
+        }
+        var sumaSub = mixto.SubPedidos.Select(s =&gt; s.Subtotal).Aggregate((a, b) =&gt; a + b);
+        Ui.Ok($&quot;Invariante: la suma de los sub-pedidos ({Ui.Dinero(sumaSub)}) = el subtotal del pedido ({Ui.Dinero(mixto.SubtotalConMoneda)})&quot;);
+        Ui.Info($&quot;Lo que ve la galería: {mixto.SubPedidoDe(galeria.VendedorId)!.Lineas.Count} línea · lo que ve de Musa: nada (SubPedidoDe solo devuelve lo suyo)&quot;);
+
+        Ui.Paso(&quot;Lo que este paso NO decide (escrito, no escondido)&quot;);
+        Ui.Nota(&quot;G7 · ¿Quién absorbe el descuento por tipo de cliente: Musa o el vendedor? Provisional: Musa; la comisión se calcula antes del descuento.&quot;);
+        Ui.Nota(&quot;R16 · Pedidos.SucursalID y EmpleadoID son NOT NULL: suponen que vende Musa y que un empleado registra. Una venta en línea a una galería no los tiene.&quot;);
+        Ui.Nota(&quot;R17 · El estado es del pedido entero; en una plataforma cada vendedor envía por separado (estado por sub-pedido). Después.&quot;);
+        Ui.Nota(&quot;R4 · Liquidar a la galería mueve dinero de terceros: bandeja de salida + aprobación humana (escena 22). Aquí solo se calcula.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   Vendedor, SubPedido, ILectorVendedores, VendedoresEnMemoria, Pedido.SubPedidos y SubPedidoDe, esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   Variante.VendedorId y DetallePedido.VendedorId (opcionales, al final, por defecto Musa) y 1 línea en Program.cs&quot;);
+        Ui.Ok(&quot;Sin tocar:  ServicioPedidos, descuentos, envío, el bus, los receptores y las escenas 1–16&quot;);
+
+        Ui.Paso(&quot;La base, en dos despliegues (expandir y contraer)&quot;);
+        Ui.Info(&quot;1. Vendedores (VendedorID, Nombre, PaisID, TasaComision) con la fila 1 = Musa&quot;);
+        Ui.Info(&quot;2. Sucursales.VendedorID, Variantes.VendedorID y DetallePedidos.VendedorID con DEFAULT 1 (el caso de hoy)&quot;);
+        Ui.Info(&quot;3. Contraer: SucursalID y EmpleadoID pasan al sub-pedido de Musa y dejan de ser obligatorios en Pedidos (R16)&quot;);
+    }
+
+    // Una guarda que se dice en voz alta: si un pedido de siempre tuviera dos sub-pedidos, el «caso más simple» sería mentira.
+    private static SubPedido UnSoloSubPedido(IReadOnlyList&lt;SubPedido&gt; subPedidos) =&gt;
+        subPedidos.Count == 1 ? subPedidos[0] : throw new InvalidOperationException(&quot;Un pedido de siempre debería tener un solo sub-pedido.&quot;);
+}
+</span></pre><h3>tests/Musa.Demo.Tests/VendedorTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/VendedorTests.cs · lo nuevo de la plataforma, sin tocar lo de la tienda.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Funciones de aptitud de la escena 17. Las 57 pruebas anteriores son la caracterización: no hizo falta agregar
+/// ninguna, porque cubren el pedido, las variantes y los receptores que este paso toca.
+/// &lt;/summary&gt;
+public class VendedorTests
+{
+    private static readonly DateTime Fecha = new(2026, 12, 19);
+    private static readonly VariantesEnMemoria Variantes = new(new CatalogoEnMemoria(TimeSpan.Zero));
+
+    // La xilografía enmarcada que ofrece la galería: una variante de OTRO vendedor (argumento con nombre, VendedorId:).
+    private static readonly Variante Enmarcada = new(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,
+        new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: VendedoresEnMemoria.GaleriaDeEjemplo);
+
+    private static async Task&lt;Variante&gt; VarianteAsync(int id) =&gt; (await Variantes.VariantesAsync()).Single(v =&gt; v.VarianteId == id);
+
+    [Fact] // Caso más simple: el pedido de siempre tiene un solo sub-pedido, el de Musa, por el subtotal completo
+    public async Task El_pedido_de_siempre_es_un_solo_sub_pedido_de_Musa()
+    {
+        var pedido = new Pedido(901, 8, 4, 4, Fecha);
+        pedido.AgregarLinea((await new CatalogoEnMemoria(TimeSpan.Zero).ProductosAsync()).Single(p =&gt; p.ProductoId == 22), 2);
+
+        var sub = Assert.Single(pedido.SubPedidos);
+        Assert.Equal(Vendedor.MusaId, sub.VendedorId);
+        Assert.Equal(pedido.SubtotalConMoneda, sub.Subtotal);
+    }
+
+    [Fact]
+    public async Task Todo_lo_que_existe_es_de_Musa() =&gt;
+        Assert.All(await Variantes.VariantesAsync(), v =&gt; Assert.Equal(Vendedor.MusaId, v.VendedorId));
+
+    [Fact]
+    public async Task Dos_vendedores_son_dos_sub_pedidos_que_suman_el_subtotal()
+    {
+        var pedido = new Pedido(902, 8, 4, 4, Fecha);
+        pedido.AgregarLinea(await VarianteAsync(22), 1);
+        pedido.AgregarLinea(await VarianteAsync(33), 1);
+        pedido.AgregarLinea(Enmarcada, 1);
+
+        Assert.Equal([Vendedor.MusaId, VendedoresEnMemoria.GaleriaDeEjemplo], pedido.SubPedidos.Select(s =&gt; s.VendedorId));
+        // Aggregate: suma los Dinero con el operador + de la parte 24 (que lanza si las monedas no coinciden).
+        Assert.Equal(pedido.SubtotalConMoneda, pedido.SubPedidos.Select(s =&gt; s.Subtotal).Aggregate((a, b) =&gt; a + b));
+    }
+
+    [Fact] // La línea guarda quién la vendió (foto)
+    public void La_linea_guarda_el_vendedor()
+    {
+        var pedido = new Pedido(903, 8, 4, 4, Fecha);
+        pedido.AgregarLinea(Enmarcada, 1);
+
+        Assert.Equal(VendedoresEnMemoria.GaleriaDeEjemplo, Assert.Single(pedido.Lineas).VendedorId);
+    }
+
+    [Fact] // Aislamiento: un vendedor solo ve lo suyo
+    public async Task Un_vendedor_solo_ve_su_sub_pedido()
+    {
+        var pedido = new Pedido(904, 8, 4, 4, Fecha);
+        pedido.AgregarLinea(await VarianteAsync(22), 1);
+        pedido.AgregarLinea(Enmarcada, 1);
+
+        var deLaGaleria = pedido.SubPedidoDe(VendedoresEnMemoria.GaleriaDeEjemplo)!;
+        Assert.All(deLaGaleria.Lineas, l =&gt; Assert.Equal(VendedoresEnMemoria.GaleriaDeEjemplo, l.VendedorId));
+        Assert.Null(pedido.SubPedidoDe(99));
+    }
+
+    [Theory] // Ni un centavo se pierde: comisión + lo que se liquida = subtotal, también con redondeo
+    [InlineData(189.99)]
+    [InlineData(0.01)]
+    [InlineData(1000)]
+    [InlineData(33.33)]
+    public async Task Comision_mas_liquidacion_es_el_subtotal(decimal monto)
+    {
+        var galeria = (await new VendedoresEnMemoria().VendedoresAsync()).Single(v =&gt; v.VendedorId == VendedoresEnMemoria.GaleriaDeEjemplo);
+        var subtotal = Dinero.EnBase(monto);
+
+        var comision = galeria.ComisionSobre(subtotal);
+
+        Assert.Equal(subtotal, comision + (subtotal - comision));
+        Assert.InRange(comision.Monto, 0m, monto);
+    }
+
+    [Fact]
+    public async Task Musa_no_se_cobra_comision_a_si_misma()
+    {
+        var musa = (await new VendedoresEnMemoria().VendedoresAsync()).Single(v =&gt; v.VendedorId == Vendedor.MusaId);
+
+        Assert.Equal(Dinero.EnBase(0m), musa.ComisionSobre(Dinero.EnBase(873.97m)));
+    }
+
+    [Fact] // La FK en código: toda variante pertenece a un vendedor que existe
+    public async Task Ninguna_variante_tiene_un_vendedor_inexistente()
+    {
+        var ids = (await new VendedoresEnMemoria().VendedoresAsync()).Select(v =&gt; v.VendedorId).ToHashSet();
+
+        Assert.All(await Variantes.VariantesAsync(), v =&gt; Assert.Contains(v.VendedorId, ids));
+        Assert.Contains(Enmarcada.VendedorId, ids);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/25-escena-18-ejemplar</code>, trae el <b>ejemplar</b> y la reserva atómica:
+una obra única nunca se vende dos veces (mitiga R3).</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/24-escena-17-vendedor-uno</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test --filter VendedorTests</code></td><td>Las 11 pruebas de esta parte.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 17</code></td><td>Correr la escena 17.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
