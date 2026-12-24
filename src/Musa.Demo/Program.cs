@@ -69,6 +69,13 @@ servicios.AddSingleton<ILectorOrganigrama, OrganigramaEnMemoria>();
 // Escena 14 · variantes (futura tabla Variantes, en memoria). Una línea: lo demás las recibe por constructor.
 servicios.AddSingleton<ILectorVariantes, VariantesEnMemoria>();
 
+// Escena 15 · entes externos. DC17: la fuente oficial de países son los datos importados (cero llamadas externas).
+// DC16: el proveedor real, si se usa, pasa por IHttpClientFactory con resiliencia estándar en el borde.
+servicios.AddSingleton<IFuentePaises, PaisesImportados>();
+// AddHttpClient<T>: el contenedor crea PaisesRestCountries con un HttpClient bien administrado (sin agotar sockets).
+servicios.AddHttpClient<PaisesRestCountries>(c => c.BaseAddress = new Uri("https://restcountries.com/"))
+         .AddStandardResilienceHandler(); // tiempo de espera, reintentos con espera creciente y circuit breaker
+
 // Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.
 servicios.AddSingleton<ICargoEnvio, EnvioBase>();
 servicios.AddSingleton<ICargoEnvio, EmbalajeFragil>();
