@@ -19,8 +19,9 @@ public interface IHormona
 /// </summary>
 public sealed class BandejaDeEntrada
 {
-    private readonly ConcurrentDictionary<Guid, byte> _procesados = new();
+    // La llave es la TUPLA (receptor, evento). El valor no importa (byte 0): se usa como un conjunto concurrente.
+    private readonly ConcurrentDictionary<(string Receptor, Guid EventoId), byte> _procesados = new();
 
     /// <summary>Atómico: entre dos entregas simultáneas del mismo evento, solo una obtiene true.</summary>
-    public bool PrimeraVez(string receptor, Guid eventoId) => _procesados.TryAdd(eventoId, 0);
+    public bool PrimeraVez(string receptor, Guid eventoId) => _procesados.TryAdd((receptor, eventoId), 0);
 }
