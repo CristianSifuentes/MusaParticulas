@@ -75,6 +75,9 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
         [.. _lineas.GroupBy(l => l.VendedorId).OrderBy(g => g.Key)
                    .Select(g => new SubPedido(g.Key, g.ToList(), new Dinero(g.Sum(l => l.Subtotal), Moneda)))];
 
+    /// <summary>Lo único que un vendedor puede ver del pedido: su parte. Nunca las líneas de otro vendedor.</summary>
+    public SubPedido? SubPedidoDe(int vendedorId) => SubPedidos.FirstOrDefault(s => s.VendedorId == vendedorId);
+
     // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.
     // EventHandler<T> es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.
     /// <summary>Hormona local: avisa a quien esté suscrito, sin saber quién es.</summary>
