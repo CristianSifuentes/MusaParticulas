@@ -6,6 +6,7 @@ namespace Musa.Demo.Salida;
 public static class ContratosGrabados
 {
     public const string RestCountriesDeprecada = "restcountries-v3.1-deprecada.json";
+    public const string RestCountriesFormatoHistorico = "restcountries-v3.1-formato-historico.json";
 
     // El .csproj los incrusta con el nombre lógico «Contratos.<archivo>»: se leen del ensamblado, no del disco.
     public static string Leer(string archivo)
