@@ -24,6 +24,14 @@ public sealed class ProveedorSimulado(Func<CancellationToken, Task<HttpResponseM
     public static ProveedorSimulado Responde(HttpStatusCode estado, string cuerpo) =>
         new(_ => Task.FromResult(new HttpResponseMessage(estado) { Content = new StringContent(cuerpo, Encoding.UTF8, "application/json") }));
 
+    // Lo que hace un servidor caído: la conexión se rechaza y HttpClient lanza HttpRequestException.
+    public static ProveedorSimulado Caido() =>
+        new(_ => throw new HttpRequestException("Connection refused"));
+
+    // Lo que hace un servidor lento: tarda más que el tiempo de espera del HttpClient, que cancela la petición.
+    public static ProveedorSimulado Lento(TimeSpan demora) =>
+        new(async ct => { await Task.Delay(demora, ct); return new HttpResponseMessage(HttpStatusCode.OK); });
+
     // new(this): un HttpClient que usa ESTE manejador en vez de la red. Timeout: el límite de espera del cliente.
     public HttpClient Cliente(TimeSpan? limite = null) =>
         new(this) { BaseAddress = new Uri("https://restcountries.com/"), Timeout = limite ?? TimeSpan.FromSeconds(5) };
