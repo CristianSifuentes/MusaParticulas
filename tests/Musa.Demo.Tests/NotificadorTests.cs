@@ -39,6 +39,25 @@ public class NotificadorTests
         Assert.Equal(0, new NotificadorWhatsApp(new WhatsAppEnConsola()).Enviados);
     }
 
+    [Fact] // Lo que R1 hace posible: probar el aviso sin consola, con una pasarela falsa
+    public void El_dominio_entrega_el_texto_a_su_pasarela_sin_saber_que_hay_detras()
+    {
+        var pasarela = new PasarelaEnMemoria();
+
+        new NotificadorEmail(pasarela).Notificar(Valentina, "tu pedido salió");
+
+        var (clienteId, texto) = Assert.Single(pasarela.Entregados);
+        Assert.Equal(94, clienteId);
+        Assert.Equal("Hola Valentina, tu pedido salió. — Musa, arte en línea", texto);
+    }
+
+    // Un doble de prueba: implementa el puerto guardando lo que recibe, en vez de mandarlo a algún lado.
+    private sealed class PasarelaEnMemoria : IPasarelaEmail
+    {
+        public List<(int ClienteId, string Texto)> Entregados { get; } = [];
+        public void Enviar(int clienteId, string texto) => Entregados.Add((clienteId, texto));
+    }
+
     // Cambia Console.Out por un StringWriter, corre la acción y lo devuelve; finally restaura la consola aunque algo falle.
     private static string Capturar(Action accion)
     {
