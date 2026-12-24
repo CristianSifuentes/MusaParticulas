@@ -46,4 +46,17 @@ public class CreadorTests
         Assert.Equal([RolCreador.Artista, RolCreador.Autor], de.Select(d => d.Rol));
         Assert.All(de, d => Assert.Equal("Frida Kahlo", d.Creador.Nombre));
     }
+
+    [Fact] // La FK en código: ninguna autoría apunta a un producto o un creador que no existe
+    public async Task Ninguna_autoria_esta_huerfana()
+    {
+        var productos = (await Catalogo.ProductosAsync()).Select(p => p.ProductoId).ToHashSet();
+        var creadores = await CreadoresAsync();
+
+        Assert.All(await Lector.AutoriasAsync(), a =>
+        {
+            Assert.Contains(a.ProductoId, productos);
+            Assert.True(creadores.ContainsKey(a.CreadorId));
+        });
+    }
 }
