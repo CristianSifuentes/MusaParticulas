@@ -44,3 +44,12 @@ flowchart LR
     B --> Y[Lealtad]
     B --> A[Analítica]
 ```
+
+## Conceptos clave (glosario)
+
+| Término | Significa aquí | No confundir con |
+|---|---|---|
+| **Célula** | Objeto que protege su estado y solo cambia por mensajes (`Pedido`, `Organigrama`) | una clase con setters públicos |
+| **Membrana** | Los métodos públicos que validan cada mensaje y responden `Resultado` | una excepción |
+| **Hormona** | Evento de integración en el bus; quien publica no sabe quién escucha | `Pedido.EstadoCambiado`, que es un `event` local y síncrono |
+| **Foto** | Dato copiado al pedido en el momento de la venta: `PrecioUnitario`, `SubdivisionEnvioId`, `Descripcion` | el valor actual del catálogo |
