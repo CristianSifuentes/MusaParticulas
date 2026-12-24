@@ -28,6 +28,23 @@ public sealed class E20_Idempotencia(ILectorCatalogo catalogo, ILectorVariantes 
         Ui.Ok($"Con bandeja:  stock de la acuarela 18 → {stockCon} · Analítica cuenta {pedidosCon} pedido");
         Ui.Info($"La bandeja recuerda {propia.Procesados("Inventario")} hecho de Inventario y {propia.Procesados("Analítica")} de Analítica");
         Ui.Nota("Hoy, en proceso, no pasa: cada evento llega una vez. Con un broker sí pasa, y por eso se resuelve ANTES de conectarlo.");
+
+        Ui.Paso("Identidad, no contenido");
+        var a = new PedidoCreado(201, 6, 100m);
+        var b = new PedidoCreado(201, 6, 100m);
+        // [..8]: los primeros 8 caracteres del Guid, para que se lea en pantalla.
+        Ui.Info($"Dos eventos con el mismo contenido: {a.EventoId.ToString()[..8]} y {b.EventoId.ToString()[..8]} → dos hechos, los dos cuentan");
+        Ui.Info($"El mismo evento reenviado conserva su id: {a.EventoId.ToString()[..8]} = {(a with { }).EventoId.ToString()[..8]} → un hecho");
+
+        Ui.Paso("Un receptor que falla puede reintentar");
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        var intentos = 0;
+        bus.Suscribir<PedidoCreado>("Frágil", (_, _) =>
+            ++intentos == 1 ? throw new InvalidOperationException("caída momentánea") : Task.CompletedTask);
+        var evento = new PedidoCreado(202, 6, 50m);
+        for (var i = 0; i < 3; i++) await bus.PublicarAsync(evento, ct);
+        await bus.EsperarInactivoAsync(ct);
+        Ui.Ok($"3 entregas del mismo evento → {intentos} intentos: falló, la bandeja lo olvidó, reintentó y luego ignoró el duplicado");
     }
 
     // Un bus propio, con o sin bandeja, y receptores propios: la escena no toca el estado del demo.
