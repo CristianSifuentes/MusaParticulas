@@ -30,3 +30,17 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien
 | `Escenas/` | Una clase por escena (`IEscena`); se descubren por reflexión | todo |
 | `Program.cs` | **Raíz de composición**: el único lugar que conoce clases concretas | todo |
 | `tests/Musa.Demo.Tests/` | Funciones de aptitud | el demo |
+
+```mermaid
+flowchart LR
+    U[Persona en consola] --> P[Program.cs<br/>raíz de composición]
+    P --> E[Escenas 1–14]
+    E --> S[ServicioPedidos]
+    S --> D[Pedido · la célula]
+    S --> L[(ILectorCatalogo<br/>ILectorVariantes<br/>memoria o SQL solo lectura)]
+    S -- PedidoCreado / PedidoEnviado --> B{{Bus · Channel}}
+    B --> I[Inventario]
+    B --> N[Notificaciones]
+    B --> Y[Lealtad]
+    B --> A[Analítica]
+```
