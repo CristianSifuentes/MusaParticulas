@@ -1,9 +1,10 @@
 // Escenas/E16_Dinero.cs · escena 16: un monto sin moneda es media verdad.
 using Musa.Demo.Dominio;     // Dinero, IFuentePaises, Pedido, Variante
+using Musa.Demo.Mensajeria;  // IBusDeEventos, AnaliticaVentas, PedidoCreado
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E16_Dinero(IFuentePaises paises) : IEscena
+public sealed class E16_Dinero(IFuentePaises paises, IBusDeEventos bus, AnaliticaVentas analitica) : IEscena
 {
     public int Numero => 16;
     public string Titulo => "Dinero con moneda: un monto sin moneda es media verdad";
@@ -29,5 +30,27 @@ public sealed class E16_Dinero(IFuentePaises paises) : IEscena
             var p = await paises.ObtenerAsync(codigo, ct);
             if (p.Exito) Ui.Info($"{p.Valor!.Nombre,-10} {string.Join(", ", p.Valor.Monedas),-5} {(p.Valor.Monedas.Contains(Dinero.MonedaBase) ? "= moneda base: sin conversión" : "≠ moneda base: cobrar ahí exige tipo de cambio")}");
         }
+
+        Ui.Paso("Dos fallas distintas, dos respuestas distintas");
+        // _ = …: se descarta el resultado; solo interesa ver que la suma lanza.
+        try { _ = Dinero.EnBase(10m) + new Dinero(10m, "CLP"); }
+        catch (InvalidOperationException ex) { Ui.Mal($"Bug (lanza):          10 USD + 10 CLP → {ex.Message}"); }
+
+        var pedido = new Pedido(906, 2, 4, 4, DateTime.Now, moneda: "CLP");
+        var bloc = Variante.Unica(new Producto(22, "MAT-003", "Bloc de Acuarela 300 g A4", 4, 22.99m, 180));
+        Ui.Mal($"Negocio (Resultado):  pedido en CLP + bloc en USD → {pedido.AgregarLinea(bloc, 1).Error}");
+        var lamina = new Variante(2001, 37, "ILUS-002-CL", "Lámina Flora Andina", Variante.SinAtributos, 32000m, 10, "CLP");
+        pedido.AgregarLinea(lamina, 2);
+        Ui.Ok($"Negocio (Resultado):  pedido en CLP + lámina en CLP → aceptada · total {Ui.Dinero(pedido.TotalConMoneda)}");
+        Ui.Nota("La lámina en CLP es un EJEMPLO: Musa no tiene listas de precio por moneda. Su precio vendría de un tipo de cambio (ente externo) congelado como foto.");
+
+        Ui.Paso("La hormona crece: PedidoCreado.Moneda, opcional y al final");
+        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total, null, pedido.Moneda), ct);
+        await bus.EsperarInactivoAsync(ct);
+        Ui.Info("Notificaciones nombró la moneda y Analítica abrió un total aparte:");
+        foreach (var (ubicacion, n, total) in analitica.Resumen())
+            Ui.Info($"   {ubicacion,-52} {n,3} pedidos  {Ui.Dinero(total),14}");
+        Ui.Nota("Lealtad (suscrita solo si corriste la escena 10) no regala 640 puntos por 64,000 CLP: lo fija DineroTests.");
+        Ui.Nota("Un evento viejo, sin moneda, se lee en la moneda base: ningún receptor tuvo que cambiar de golpe.");
     }
 }
