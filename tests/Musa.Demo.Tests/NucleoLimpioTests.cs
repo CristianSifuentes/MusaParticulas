@@ -1,0 +1,71 @@
+// tests/Musa.Demo.Tests/NucleoLimpioTests.cs · una prueba para la ARQUITECTURA, no para el negocio.
+using System.Reflection;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Tests;
+
+/// <summary>
+/// Función de aptitud de la ARQUITECTURA (ARCHITECTURE.md · "Núcleo limpio"):
+/// nada en Musa.Demo.Dominio puede depender de datos, mensajería, escenas, la consola ni SQL.
+/// Revisa las firmas: clase base, interfaces, campos, propiedades, parámetros y retornos.
+/// </summary>
+public class NucleoLimpioTests
+{
+    private static readonly string[] EspaciosProhibidos =
+    [
+        "Musa.Demo.Datos", "Musa.Demo.Mensajeria", "Musa.Demo.Escenas", "Musa.Demo.Aplicacion", "Musa.Demo.Salida",
+    ];
+
+    [Fact]
+    public void El_dominio_no_depende_de_nada_externo()
+    {
+        // Todos los tipos del ensamblado cuyo namespace es el del Pedido: el dominio entero.
+        var dominio = typeof(Pedido).Assembly.GetTypes().Where(t => t.Namespace == typeof(Pedido).Namespace);
+
+        // Una consulta LINQ con dos from: por cada tipo del dominio, cada tipo que usa.
+        var violaciones = (
+            from tipo in dominio
+            from usado in Referencias(tipo)
+            where EsProhibido(usado)
+            select $"{RaizDe(tipo).Name} → {usado.FullName}").Distinct().ToList();
+
+        // El mensaje dice QUÉ depende de QUÉ: una prueba de arquitectura que falla debe decir dónde mirar.
+        Assert.True(violaciones.Count == 0, "El dominio depende de:\n" + string.Join("\n", violaciones));
+    }
+
+    private static bool EsProhibido(Type t) =>
+        EspaciosProhibidos.Any(e => t.Namespace?.StartsWith(e) == true);
+
+    // El compilador crea clases anidadas para lambdas y async: se reportan con el nombre de la clase que las contiene.
+    private static Type RaizDe(Type t) => t.DeclaringType is null ? t : RaizDe(t.DeclaringType); // closures y async → su clase
+
+    // ── Lectura de dependencias: firmas + IL ───────────────────────────────────────────
+
+    private const BindingFlags Todo = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance
+                                      | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+    // Todo tipo que aparece en la FIRMA de la clase (y, desde el paso 7, dentro de sus métodos).
+    private static IEnumerable<Type> Referencias(Type tipo)
+    {
+        var tipos = new List<Type?> { tipo.BaseType };
+        tipos.AddRange(tipo.GetInterfaces());
+        tipos.AddRange(tipo.GetFields(Todo).Select(f => f.FieldType));
+        tipos.AddRange(tipo.GetProperties(Todo).Select(p => p.PropertyType));
+
+        foreach (var metodo in tipo.GetMethods(Todo).Cast<MethodBase>().Concat(tipo.GetConstructors(Todo)))
+        {
+            if (metodo is MethodInfo mi) tipos.Add(mi.ReturnType);
+            tipos.AddRange(metodo.GetParameters().Select(p => p.ParameterType));
+        }
+        // OfType<Type>() quita los null (BaseType de una interfaz); Expandir abre arreglos y genéricos.
+        return tipos.OfType<Type>().SelectMany(Expandir);
+    }
+
+    // List<Ui> o Ui[] también cuentan: se abre cada tipo compuesto hasta sus piezas.
+    private static IEnumerable<Type> Expandir(Type t)
+    {
+        yield return t;
+        if (t.HasElementType) foreach (var e in Expandir(t.GetElementType()!)) yield return e;
+        if (t.IsGenericType) foreach (var g in t.GetGenericArguments().SelectMany(Expandir)) yield return g;
+    }
+}
