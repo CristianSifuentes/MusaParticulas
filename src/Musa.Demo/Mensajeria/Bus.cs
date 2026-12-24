@@ -8,9 +8,12 @@ namespace Musa.Demo.Mensajeria;
 // record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.
 // SubdivisionEnvioId llegó con la escena 12: es opcional al final, así los receptores viejos no cambian.
 // Moneda llegó con la escena 16, con la misma regla. Un evento sin moneda está en la moneda base (lector tolerante).
+// EventoId llegó con la escena 20 (DC21) sin tocar ningún constructor: nace solo, viaja con el evento y un duplicado lo repite.
 public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null,
-                                  string? Moneda = null)
+                                  string? Moneda = null) : IHormona
 {
+    // init: se puede fijar al crear (o en un «with»), nunca después. Guid.NewGuid(): un id único que nace con el evento.
+    public Guid EventoId { get; init; } = Guid.NewGuid();
     // ?? : un evento viejo (sin moneda) se lee en la moneda base. Total sigue siendo decimal para los receptores de siempre.
     public Dinero TotalConMoneda => new(Total, Moneda ?? Dinero.MonedaBase);
 }
@@ -21,7 +24,10 @@ public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, in
 // Un receptor viejo sigue leyendo Lineas (por producto); uno nuevo lee Variantes. En un bus real (JSON) agregar es
 // compatible, renombrar o quitar no lo es.
 public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList<(int ProductoId, int Cantidad)> Lineas,
-                                   IReadOnlyList<(int VarianteId, int Cantidad)>? Variantes = null);
+                                   IReadOnlyList<(int VarianteId, int Cantidad)>? Variantes = null) : IHormona
+{
+    public Guid EventoId { get; init; } = Guid.NewGuid();
+}
 
 // El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.
 public interface IBusDeEventos
@@ -39,9 +45,13 @@ public interface IBusDeEventos
 /// <summary>
 /// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores
 /// ni sabe cuántos hay. En producción esto sería RabbitMQ, Azure Service Bus, Kafka…
+/// Escena 20: con una BandejaDeEntrada, cada receptor procesa cada hormona una sola vez aunque llegue repetida (R18).
+/// Sin ella (null), el bus se comporta como antes: es la forma de mostrar el problema.
 /// </summary>
 public sealed class BusEnMemoria : IBusDeEventos
 {
+    private readonly BandejaDeEntrada? _bandeja;
+
     // Channel<object>: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).
     // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.
     private readonly Channel<object> _cola = Channel.CreateUnbounded<object>(new UnboundedChannelOptions { SingleReader = true });
@@ -55,7 +65,12 @@ public sealed class BusEnMemoria : IBusDeEventos
 
     // El corazón late desde que nace el bus: Task.Run arranca BombearAsync en otro hilo y no se espera.
     // "_ =" descarta la Task a propósito (dice «sé que no la espero»).
-    public BusEnMemoria() => _ = Task.Run(BombearAsync);
+    // bandeja opcional: new BusEnMemoria() sigue compilando (las pruebas y escenas de siempre).
+    public BusEnMemoria(BandejaDeEntrada? bandeja = null)
+    {
+        _bandeja = bandeja;
+        _ = Task.Run(BombearAsync);
+    }
 
     public void Suscribir<T>(string receptor, Func<T, CancellationToken, Task> manejador)
     {
@@ -93,8 +108,19 @@ public sealed class BusEnMemoria : IBusDeEventos
 
             foreach (var (receptor, _, manejar) in copia)
             {
+                // «as»: si el evento no es una IHormona, da null y el bus se comporta como antes.
+                var hormona = evento as IHormona;
+                if (_bandeja is not null && hormona is not null && !_bandeja.PrimeraVez(receptor, hormona.EventoId))
+                {
+                    Ui.Nota($"{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})");
+                    continue;
+                }
                 try { await manejar(evento, CancellationToken.None); }
-                catch (Exception ex) { Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}"); }
+                catch (Exception ex)
+                {
+                    if (_bandeja is not null && hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar
+                    Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}");
+                }
                 // Un receptor que falla no tumba a los demás ni al que publicó.
             }
             Interlocked.Decrement(ref _pendientes); // esta hormona ya llegó a todos sus receptores

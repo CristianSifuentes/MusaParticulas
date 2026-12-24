@@ -30,7 +30,9 @@ else
 // Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).
 servicios.AddSingleton<IRepositorioPedidos, PedidosEnMemoria>();
 // Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.
-servicios.AddSingleton<IBusDeEventos, BusEnMemoria>();
+servicios.AddSingleton<BandejaDeEntrada>();                     // escena 20: cada receptor procesa cada hormona una vez (R18)
+// Una fábrica (sp => …): el bus necesita la bandeja, y se la pide al mismo contenedor.
+servicios.AddSingleton<IBusDeEventos>(sp => new BusEnMemoria(sp.GetRequiredService<BandejaDeEntrada>()));
 // El reloj del sistema, registrado como cualquier dependencia: en las pruebas se cambia por uno fijo.
 // AddSingleton(instancia): se registra un objeto ya creado, no un tipo.
 servicios.AddSingleton(TimeProvider.System);
