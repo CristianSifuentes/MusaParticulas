@@ -127,6 +127,8 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
         if (ejemplar.VarianteId != variante.VarianteId)
             return Resultado.Falla($"El ejemplar {ejemplar.Numeracion} no es de «{variante.Descripcion}».");
         if (MonedaDistinta(variante) is { } distinta) return distinta;
+        if (_lineas.Any(l => l.EjemplarId == ejemplar.EjemplarId))
+            return Resultado.Falla($"El ejemplar {ejemplar.Numeracion} ya está en este pedido.");
 
         // La descripción lleva la numeración: «… · 3/5». Es la foto de QUÉ obra se vendió.
         _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, $"{variante.Descripcion} · {ejemplar.Numeracion}",
