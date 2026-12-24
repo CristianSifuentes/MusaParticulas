@@ -63,4 +63,13 @@ public class CreadorTests
     [Fact] // G8 abierta: Botero es el tema de su monografía, no su autor, y no se carga como creador
     public async Task Botero_no_figura_como_autor_de_su_monografia() =>
         Assert.DoesNotContain(await Lector.CreadoresAsync(), c => c.Nombre.Contains("Botero"));
+
+    [Fact] // Sin duplicados: el mismo creador en el mismo rol del mismo producto aparece una sola vez
+    public async Task Cada_autoria_es_unica()
+    {
+        var autorias = await Lector.AutoriasAsync();
+
+        // Distinct sobre records: dos autorías iguales en sus tres campos son el mismo valor.
+        Assert.Equal(autorias.Count, autorias.Distinct().Count());
+    }
 }
