@@ -30,6 +30,16 @@ public sealed record Dinero
         Moneda = moneda;
     }
 
+    public static Dinero EnBase(decimal monto) => new(monto, MonedaBase);
+    public static Dinero Cero(string moneda) => new(0m, moneda);
+
+    // Sobrecarga de operadores: a + b se lee como aritmética, pero pasa por Comun, que vigila la moneda.
+    public static Dinero operator +(Dinero a, Dinero b) => new(a.Monto + b.Monto, Comun(a, b));
+    public static Dinero operator -(Dinero a, Dinero b) => new(a.Monto - b.Monto, Comun(a, b));
+    public static Dinero operator *(Dinero a, decimal factor) => new(a.Monto * factor, a.Moneda);
+
+    private static string Comun(Dinero a, Dinero b) => a.Moneda;
+
     // InvariantCulture: «140,000.00 CLP» en cualquier máquina, no «140.000,00» según la configuración regional.
     public override string ToString() => $"{Monto.ToString("#,##0.00", CultureInfo.InvariantCulture)} {Moneda}";
 }
