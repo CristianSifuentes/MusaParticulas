@@ -14,8 +14,8 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien
 
 - **No es la API de Musa.** La API vive en [`../`](../README.md) con arquitectura celular (Kay entre células, Clean dentro; [D9](../docs/decisiones.md)). Este demo es el **laboratorio** donde se ensaya cada evolución antes de llevarla allá.
 - **No escribe en la base.** Con `MUSA_CONN` solo hace `SELECT`. Pedidos, variantes, geografía y organigrama viven en memoria.
-- **No es un marketplace (todavía).** El modelo ya conoce vendedores y sub-pedidos (escena 17), pero Musa es el único vendedor real, todo se cobra en la moneda base, el estado es del pedido entero y no hay liquidaciones. La sección *Hacia la plataforma* dice cómo llegar sin caos.
-- **No es una red social.** No hay cuentas, obras, publicaciones ni seguidores. La sección *Hacia la red social* explica por qué se diseñaría **al lado** del comercio y no dentro.
+- **No es un marketplace (todavía).** El modelo ya conoce vendedores y sub-pedidos (escena 17), pero Musa es el único vendedor real, todo se cobra en la moneda base, el estado es del pedido entero y no hay liquidaciones. [`docs/evolucion.md`](docs/evolucion.md) dice cómo llegar sin caos.
+- **No es una red social.** No hay cuentas, obras, publicaciones ni seguidores. [`docs/evolucion.md`](docs/evolucion.md) explica por qué se diseñaría **al lado** del comercio y no dentro.
 - **No es la fuente de verdad** de ningún dato: eso es la base Musa (`sqlserver/01_crear_tablas.sql`).
 
 ## Estilo y mapa de módulos
@@ -166,55 +166,15 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c
 | Un país con subdivisiones | filas en `GeografiaEnMemoria` | no |
 | Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |
 | Devoluciones en N días | mensaje nuevo en `Pedido` + hormona nueva | sí: un estado nuevo en `EstadoPedido` |
-| Una galería como vendedora | ver *Hacia la plataforma* | sí: es un salto de modelo |
+| Una galería como vendedora | escena 17 + R16 en [`docs/evolucion.md`](docs/evolucion.md) | sí: es un salto de modelo |
 | Una escena nueva | clase `IEscena` en `Escenas/` | no (se descubre sola) |
 
-## Hacia la plataforma (Farfetch, Artsper o una mezcla)
+## Evolución
 
-El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataforma** (tres partes: comprador, vendedor y Musa, que cobra comisión y servicios). Antes de construir: estación de Intención, ¿quién paga y por qué?
+El camino hacia lo que Musa todavía **no es** vive aparte, para que este archivo se lea como un folleto: [`docs/evolucion.md`](docs/evolucion.md).
 
-**Regla:** cada paso generaliza de forma que lo actual sea el caso más simple.
-
-| Escena | Paso | El caso de hoy | Riesgo que cierra |
-|---|---|---|---|
-| 16 ✓ | `Dinero` con moneda (hecha; falta la conversión) | una sola moneda | R7 |
-| 17 ✓ | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor (hecha; faltan el estado por sub-pedido y las liquidaciones) | un pedido con un solo sub-pedido | R16 (pendiente) |
-| 18 ✓ | **Ejemplar** y reserva (hecha; falta pasar la reserva a la base) | variante fungible = contador | R3 |
-| 19 | **Creador** (artista, marca, editorial). Se adelanta: es el puente con la red social | autor dentro del nombre | — |
-| 20 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |
-| 21 | **Negociación** como célula nueva | cero rondas = precio de lista | — |
-| 22 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |
-
-Contextos destino (módulos de un monolito, como en D9; mitosis solo si un equipo lo justifica): **Catálogo · Vendedores · Comercial · Pedidos · Pagos y liquidaciones · Logística · Curación**. Cada uno escribe solo en sus tablas; los demás se enteran por hormonas. Pagos, búsqueda y traducciones se **compran** antes de construirse.
-
-## Hacia la red social (Cara, Artfol, DeviantArt, Behance, Artisteo)
-
-No es más comercio: es otra especie. El comercio protege **dinero** con transacciones escasas y consistencia fuerte. La red social protege **personas y autoría** con interacciones abundantes, lecturas masivas (el feed) y consistencia eventual. Por eso el código debe estar listo para **convivir** con ella, no para absorberla (DC11).
-
-| Reutiliza | Para |
-|---|---|
-| Bus, receptores y proyecciones (escenas 10 y 12) | aviso a seguidores, reputación, feed y tendencias |
-| `Organigrama` (escena 13) | hilos de comentarios: árbol con `RespondeAId` y guardia de ciclos. **El grafo de seguidores no es un árbol**: A sigue a B y B sigue a A, así que se recorre con un conjunto de visitados, nunca con la recursión del organigrama |
-| La célula con membrana | `Publicacion`, `Reto` y `Reporte` como células nuevas |
-| Variante y la foto | "comprar esta obra" desde una publicación |
-
-**Contextos nuevos:** Cuentas y roles · Perfil y portafolio · Grafo social · Conversación · Comunidad (retos y concursos) · Confianza y seguridad · Feed (solo proyecciones). **Puente único:** `Obra` ↔ `Producto`; el comercio publica `ObraVendida` y el feed la muestra, y ningún contexto lee las tablas del otro.
-
-**Glosario abierto** (se cierra con el cliente antes de escribir código; fecha de corte por definir):
-
-| # | Pregunta | Propuesta provisional |
-|---|---|---|
-| G1 | ¿Cuenta, Cliente, Artista y Vendedor son una entidad o varias? | Cuenta con roles (DC12) |
-| G2 | ¿Gombrich (autor), Marni (marca) y un ilustrador son el mismo concepto? | `Creador` con un rol |
-| G3 | ¿"Sin IA" lo declara el artista, lo detecta un sistema o lo verifica la comunidad? | Procedencia con revisión humana (R11) |
-| G4 | ¿El fan art es una obra derivada? ¿Se puede vender? | Relación "inspirada en" + política de derechos |
-| G6 | ¿En qué moneda están los precios de Musa? Los CSV no lo dicen | USD (`Dinero.MonedaBase`), a confirmar |
-| G7 | ¿Quién absorbe el descuento por tipo de cliente: Musa o el vendedor? | Musa; la comisión se calcula antes del descuento |
-| G5 | "Colección" ya significa galería de portafolio, selección curada y temporada | Un nombre distinto por contexto |
-
-**Tamaño justo:** una red social con los 100 clientes de Musa está vacía (arranque en frío). La v1 sería perfil de creador + portafolio + seguir + aviso de obra nueva + "comprar esta obra": la comunidad como embudo hacia el comercio. Los comentarios llegan después y con moderación y bloqueo desde el primer día; los retos, cuando haya comunidad; el feed con algoritmo, al final (primero cronológico, sin IA). Imágenes, miniaturas y CDN se compran.
-
-**Orden propuesto:** Creador (escena 19, adelantada) → Cuenta con roles → Obra ≠ Producto → Seguir + aviso de obra nueva (cierra R10) → Procedencia y "sin IA". Siempre con el mismo ritual: glosario, pruebas que fijan lo actual, expandir, contraer.
+- **Hacia la plataforma** (Farfetch, Artsper): escenas 16–22, con las 16, 17 y 18 hechas.
+- **Hacia la red social** (Cara, Artfol, DeviantArt, Behance, Artisteo): otra especie; se diseña al lado del comercio (DC11–DC13).
 
 ---
 
