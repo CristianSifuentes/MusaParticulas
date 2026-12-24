@@ -28,6 +28,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 22 · El sistema inmune | `feature/21-nucleo-limpio-r1` (2 commits) | `feature/43-nucleo-limpio-r1` | [`docs/paso-a-paso-22-nucleo-limpio.pdf`](docs/paso-a-paso-22-nucleo-limpio.pdf) · 46 págs. |
 | 23 · La digestión | `feature/22-escena-15-ente-externo` (2 commits) | `feature/45-escena-15-ente-externo` | [`docs/paso-a-paso-23-escena-15.pdf`](docs/paso-a-paso-23-escena-15.pdf) · 57 págs. |
 | 24 · La unidad de la señal | `feature/23-escena-16-dinero` (2 commits) | `feature/47-escena-16-dinero` | [`docs/paso-a-paso-24-escena-16.pdf`](docs/paso-a-paso-24-escena-16.pdf) · 61 págs. |
+| 25 · La endosimbiosis | `feature/24-escena-17-vendedor-uno` (1 commits) | `feature/49-escena-17-vendedor-uno` | [`docs/paso-a-paso-25-escena-17.pdf`](docs/paso-a-paso-25-escena-17.pdf) · 56 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -355,6 +356,18 @@ La primera integración con un tercero: REST Countries retiró su v3.1 mientras 
 
 Cuatro agujeros mostrados y cerrados: sumar USD con CLP (pasos 5→6), un pedido que mezcla monedas (10→11), Lealtad que regala puntos (14→15) y Analítica que suma monedas (15→16). La única prueba de caracterización que cambia es la del paso 3, y cambia la forma de su total, no su valor.
 
+## Parte 25 · La endosimbiosis (escena 17: Musa como vendedor #1, de tienda a plataforma)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | El huésped tiene nombre | `Vendedor`, Musa #1 y la comisión en centavos |
+| 4–7 | Cada cosa, su dueño | el registro de vendedores; `VendedorId` en la variante y en la línea |
+| 8–9 | Los simbiontes | sub-pedidos y aislamiento por vendedor |
+| 10–14 | Lo nuevo, fijado | 11 pruebas: 68 en verde |
+| 15–20 | La escena 17 | caso más simple, galería, comisión, lo que no se decide y la historia clínica |
+
+Sin caracterización nueva, a propósito: las 57 pruebas anteriores ya cubrían lo que el cambio toca. Dos agujeros mostrados y cerrados: la comisión con fracciones de centavo (pasos 2→3) y una línea que olvida su vendedor porque el valor por defecto lo tapa (6→7).
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -406,7 +419,9 @@ Cuatro agujeros mostrados y cerrados: sumar USD con CLP (pasos 5→6), un pedido
 - `feature/45-escena-15-ente-externo`: los 20 pasos de la parte 23.
 - `feature/46-guia-escena-15`: la guía de la parte 23.
 - `feature/47-escena-16-dinero`: los 20 pasos de la parte 24.
-- `feature/48-guia-escena-16`: la guía de la parte 24 y este README.
+- `feature/48-guia-escena-16`: la guía de la parte 24.
+- `feature/49-escena-17-vendedor-uno`: los 20 pasos de la parte 25.
+- `feature/50-guia-escena-17`: la guía de la parte 25 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -435,6 +450,7 @@ git log --reverse --oneline --no-merges feature/40-guia-escena-14..feature/41-ar
 git log --reverse --oneline --no-merges feature/42-guia-architecture..feature/43-nucleo-limpio-r1  # parte 22
 git log --reverse --oneline --no-merges feature/44-guia-nucleo-limpio..feature/45-escena-15-ente-externo  # parte 23
 git log --reverse --oneline --no-merges feature/46-guia-escena-15..feature/47-escena-16-dinero  # parte 24
+git log --reverse --oneline --no-merges feature/48-guia-escena-16..feature/49-escena-17-vendedor-uno  # parte 25
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
