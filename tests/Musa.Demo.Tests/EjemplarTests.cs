@@ -90,4 +90,45 @@ public class EjemplarTests
         Assert.Equal(5, ganadores.Distinct().Count());
         Assert.All(resultados.Where(r => !r.Exito), r => Assert.Contains("agotada", r.Error));
     }
+
+    [Fact] // Carrito abandonado: la reserva vence a los 15 minutos y otro la puede apartar
+    public void Una_reserva_vencida_se_puede_volver_a_apartar()
+    {
+        var reloj = new RelojManual(Inicio);
+        var servicio = new ServicioEjemplares(new ReservasEnMemoria(), reloj);
+
+        Assert.True(servicio.Apartar(NuevoPedido(1), Acuarela, [Unica]).Exito);
+        reloj.Avanzar(TimeSpan.FromMinutes(14));
+        Assert.False(servicio.Apartar(NuevoPedido(2), Acuarela, [Unica]).Exito);
+        reloj.Avanzar(TimeSpan.FromMinutes(2));
+        Assert.True(servicio.Apartar(NuevoPedido(3), Acuarela, [Unica]).Exito);
+    }
+
+    [Fact] // Vendida no vence: confirmar la venta la saca de la competencia para siempre
+    public void Una_venta_confirmada_no_vence()
+    {
+        var reloj = new RelojManual(Inicio);
+        var servicio = new ServicioEjemplares(new ReservasEnMemoria(), reloj);
+        var comprador = NuevoPedido(1);
+
+        servicio.Apartar(comprador, Acuarela, [Unica]);
+        Assert.True(servicio.ConfirmarVenta(comprador));
+        reloj.Avanzar(TimeSpan.FromDays(365));
+
+        Assert.False(servicio.Apartar(NuevoPedido(2), Acuarela, [Unica]).Exito);
+    }
+
+    [Fact] // Compensación: si el pedido rechaza el ejemplar, la reserva se libera
+    public void Si_el_pedido_lo_rechaza_la_reserva_se_libera()
+    {
+        var reservas = new ReservasEnMemoria();
+        var servicio = new ServicioEjemplares(reservas, new RelojManual(Inicio));
+
+        var enPesos = servicio.Apartar(NuevoPedido(1, "CLP"), Acuarela, [Unica]);
+
+        Assert.False(enPesos.Exito);
+        Assert.Contains("no se mezclan monedas", enPesos.Error);
+        Assert.Null(reservas.ApartadoPor(Unica.EjemplarId, Inicio));
+        Assert.True(servicio.Apartar(NuevoPedido(2), Acuarela, [Unica]).Exito);
+    }
 }
