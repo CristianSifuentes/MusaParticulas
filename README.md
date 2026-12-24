@@ -24,6 +24,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 18 · La adaptación | `feature/17-escena-12-subdivision` (1 commits) | `feature/35-escena-12-subdivision` | [`docs/paso-a-paso-18-escena-12.pdf`](docs/paso-a-paso-18-escena-12.pdf) · 58 págs. |
 | 19 · El linaje | `feature/18-escena-13-organigrama` (1 commits) | `feature/37-escena-13-organigrama` | [`docs/paso-a-paso-19-escena-13.pdf`](docs/paso-a-paso-19-escena-13.pdf) · 58 págs. |
 | 20 · Las isoformas | `feature/19-escena-14-variante` (2 commits) | `feature/39-escena-14-variante` | [`docs/paso-a-paso-20-escena-14.pdf`](docs/paso-a-paso-20-escena-14.pdf) · 65 págs. |
+| 21 · El genoma anotado | `feature/20-architecture-md` (2 commits) | `feature/41-architecture-md` | [`docs/paso-a-paso-21-architecture.pdf`](docs/paso-a-paso-21-architecture.pdf) · 34 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -299,6 +300,19 @@ Los pasos 1 a 12 construyen `Organigrama.cs` probándolo en el laboratorio con u
 
 La primera parte con pruebas: los pasos 1 a 6 tienden la red de seguridad (14 pruebas de caracterización) antes de tocar el dominio, y desde ahí casi cada paso corre `dotnet test`. Los pasos 8 y 10 muestran agujeros reales (variantes huérfanas, el A4 y el A3 en una línea) que se cierran en el 9 y el 11. La escena 14 entra en el paso 17.
 
+## Parte 21 · El genoma anotado (el ARCHITECTURE.md del demo (anexo I del Plan FDE))
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | Portada, propósito y qué no es | el folleto y sus límites |
+| 4–5 | Los cromosomas y el mapa | carpetas, dependencias y el diagrama |
+| 6–9 | El vocabulario y los contratos | glosario, contratos y restricciones |
+| 10–13 | Mutaciones y amenazas | decisiones DC1–DC10 y riesgos R1–R9 |
+| 14–17 | El sistema inmune | funciones de aptitud, dónde va un cambio, la plataforma y la revisión |
+| 18–20 | Otra especie | la red social: DC11–DC13, R10–R11 y convivir sin absorber |
+
+Una parte sin código, como la 17: cada paso escribe una sección del `ARCHITECTURE.md` del demo y la comprueba con un comando real. Vive en `src/Musa.Demo/ARCHITECTURE.md`, enlazado desde el README del demo.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -342,7 +356,9 @@ La primera parte con pruebas: los pasos 1 a 6 tienden la red de seguridad (14 pr
 - `feature/37-escena-13-organigrama`: los 20 pasos de la parte 19.
 - `feature/38-guia-escena-13`: la guía de la parte 19.
 - `feature/39-escena-14-variante`: los 20 pasos de la parte 20.
-- `feature/40-guia-escena-14`: la guía de la parte 20 y este README.
+- `feature/40-guia-escena-14`: la guía de la parte 20.
+- `feature/41-architecture-md`: los 20 pasos de la parte 21.
+- `feature/42-guia-architecture`: la guía de la parte 21 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -367,6 +383,7 @@ git log --reverse --oneline --no-merges feature/32-guia-escena-11..feature/33-re
 git log --reverse --oneline --no-merges feature/34-guia-readme..feature/35-escena-12-subdivision  # parte 18
 git log --reverse --oneline --no-merges feature/36-guia-escena-12..feature/37-escena-13-organigrama  # parte 19
 git log --reverse --oneline --no-merges feature/38-guia-escena-13..feature/39-escena-14-variante  # parte 20
+git log --reverse --oneline --no-merges feature/40-guia-escena-14..feature/41-architecture-md  # parte 21
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

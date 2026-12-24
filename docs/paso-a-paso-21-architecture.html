@@ -1,0 +1,515 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el genoma anotado</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 21 · guía para teclear a mano</p>
+<h1>El genoma<br>anotado</h1><p class="sub">el ARCHITECTURE.md del demo (anexo I del Plan FDE)</p>
+<p class="lead">La rama <code>feature/20-architecture-md</code> de <code>MusaEvolutivo</code> (2 commits, 2 archivos, 192 líneas) en <b>20 commits</b>: el folleto de entrada para quien herede el código. Qué es, qué no es, decisiones con sus descartes, riesgos con su respuesta, funciones de aptitud con su estado real y hacia dónde puede crecer. Ningún paso compila nada nuevo: cada uno escribe una sección y la comprueba contra el código. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–3</td><td>Portada, propósito y qué no es</td><td>el folleto y sus límites</td></tr><tr><td>4–5</td><td>Los cromosomas y el mapa</td><td>carpetas, dependencias y el diagrama</td></tr><tr><td>6–9</td><td>El vocabulario y los contratos</td><td>glosario, contratos y restricciones</td></tr><tr><td>10–13</td><td>Mutaciones y amenazas</td><td>decisiones DC1–DC10 y riesgos R1–R9</td></tr><tr><td>14–17</td><td>El sistema inmune</td><td>funciones de aptitud, dónde va un cambio, la plataforma y la revisión</td></tr><tr><td>18–20</td><td>Otra especie</td><td>la red social: DC11–DC13, R10–R11 y convivir sin absorber</td></tr>
+<tr><td><b>=</b></td><td><b>El ARCHITECTURE.md</b></td><td><b>El ARCHITECTURE.md</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 20</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/41-architecture-md</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Esta parte no tiene laboratorio ni compilación: es documentación. Cada paso tiene un <b>Compruébalo</b>,
+un comando real que demuestra lo que esa sección afirma. Un <code>ARCHITECTURE.md</code> que miente es peor que no tenerlo.</p>
+<p><b>Runtime:</b> los pasos 2, 8 y 14 corren el demo o las pruebas; si solo tienes el runtime de .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La portada del genoma</div><h2>ARCHITECTURE.md nace con su propósito de folleto</h2></div></div>
+<p class="analogia">Antes de leer un genoma, la anotación dice qué es y cómo usarla. El folleto empieza por su regla: se actualiza en el mismo commit que cambia la estructura.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 5 +++++
+ src/Musa.Demo/README.md       | 2 ++
+ 2 files changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,5 @@</span><span class="add">+# ARCHITECTURE.md · Musa demo en consola</span><span class="add">+</span><span class="add">+&gt; Folleto de entrada para quien herede este código. Dice qué es, qué **no** es, dónde va cada cambio, qué se decidió (y qué se descartó), qué riesgos se aceptaron y qué pruebas vigilan que todo siga cumpliendo lo prometido. Sigue la plantilla del anexo I del *Plan estratégico FDE v2*.</span><span class="add">+&gt;</span><span class="add">+&gt; Regla: este archivo se actualiza **en el mismo commit** que cambia la estructura. Una decisión que no está escrita no existe.</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -1,5 +1,7 @@</span><span class="ctx"> # Musa · demo en consola de código mantenible y evolutivo</span><span class="ctx"> </span><span class="add">+&gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md).</span><span class="add">+</span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="ctx"> Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad y la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n ARCHITECTURE src/Musa.Demo/README.md</b>
+3:&gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md).</pre></div><h3>Por qué así</h3><ul><li><b>Anexo I</b> del Plan estratégico FDE v2: el <code>ARCHITECTURE.md</code> es el folleto que deja intervenir el sistema sin leer todo el código.</li><li>Vive junto al README del demo (<code>src/Musa.Demo/</code>), como en la parte 17: la raíz de MusaParticulas cuenta el proceso de las partes. En MusaEvolutivo está en la raíz.</li><li>«Una decisión que no está escrita no existe»: es una de las reglas de la vía del Plan FDE.</li><li>Esta parte no tiene código: cada paso escribe una sección y <b>comprueba</b> lo que afirma.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+?? src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: ARCHITECTURE.md nace con su propósito de folleto&quot;</b></pre><p class='commit'>Commit de referencia: 8926446. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Para qué sirve</div><h2>propósito y criterio de éxito</h2></div></div>
+<p class="analogia">Un gen anotado dice qué proteína produce. Propósito y criterio de éxito: crecer sin reescribirse.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -3,3 +3,9 @@</span><span class="ctx"> &gt; Folleto de entrada para quien herede este código. Dice qué es, qué **no** es, dónde va cada cambio, qué se decidió (y qué se descartó), qué riesgos se aceptaron y qué pruebas vigilan que todo siga cumpliendo lo prometido. Sigue la plantilla del anexo I del *Plan estratégico FDE v2*.</span><span class="ctx"> &gt;</span><span class="ctx"> &gt; Regla: este archivo se actualiza **en el mismo commit** que cambia la estructura. Una decisión que no está escrita no existe.</span><span class="add">+</span><span class="add">+## Propósito</span><span class="add">+</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 14 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y tres evoluciones reales (ventas por subdivisión, organigrama, variantes).</span><span class="add">+</span><span class="add">+**Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+14
+
+<b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    22, Omitido:     0, Total:    22, Duración: 34 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El criterio de éxito se puede <b>medir</b>: «las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas» es lo que viste en la parte 20.</li><li>Se comprueba: 14 escenas y 22 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: propósito y criterio de éxito&quot;</b></pre><p class='commit'>Commit de referencia: 8e69a6d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Lo que no es</div><h2>qué NO es el demo</h2></div></div>
+<p class="analogia">La anotación también dice qué no codifica un gen. Lo que alguien podría suponer y no es cierto.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -9,3 +9,10 @@</span><span class="ctx"> Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 14 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y tres evoluciones reales (ventas por subdivisión, organigrama, variantes).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="add">+</span><span class="add">+## Qué NO es</span><span class="add">+</span><span class="add">+- **No es la API de Musa.** La API vive en [`../`](../README.md) con arquitectura celular (Kay entre células, Clean dentro; [D9](../docs/decisiones.md)). Este demo es el **laboratorio** donde se ensaya cada evolución antes de llevarla allá.</span><span class="add">+- **No escribe en la base.** Con `MUSA_CONN` solo hace `SELECT`. Pedidos, variantes, geografía y organigrama viven en memoria.</span><span class="add">+- **No es un marketplace (todavía).** Hay un solo vendedor (Musa), una sola moneda implícita y stock contable. La sección *Hacia la plataforma* dice cómo llegar sin caos.</span><span class="add">+- **No es la fuente de verdad** de ningún dato: eso es la base Musa (`sqlserver/01_crear_tablas.sql`).</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -cE &#x27;&quot;(INSERT|UPDATE|DELETE) &#x27; src/Musa.Demo/Datos/CatalogoSqlServer.cs   # sentencias que escriben</b>
+0</pre></div><h3>Por qué así</h3><ul><li>La sección más importante del anexo I, igual que el «qué NO hace» de la spec: lo que no está escrito queda fuera de alcance.</li><li>«No escribe en la base» se comprueba: <code>CatalogoSqlServer</code> no tiene ni un <code>INSERT</code>, <code>UPDATE</code> o <code>DELETE</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: qué NO es el demo&quot;</b></pre><p class='commit'>Commit de referencia: 3c315e8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Los cromosomas</div><h2>estilo y mapa de módulos</h2></div></div>
+<p class="analogia">El genoma se ordena en cromosomas. El demo, en carpetas: cada una con su responsabilidad y de quién puede depender.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -16,3 +16,17 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> - **No escribe en la base.** Con `MUSA_CONN` solo hace `SELECT`. Pedidos, variantes, geografía y organigrama viven en memoria.</span><span class="ctx"> - **No es un marketplace (todavía).** Hay un solo vendedor (Musa), una sola moneda implícita y stock contable. La sección *Hacia la plataforma* dice cómo llegar sin caos.</span><span class="ctx"> - **No es la fuente de verdad** de ningún dato: eso es la base Musa (`sqlserver/01_crear_tablas.sql`).</span><span class="add">+</span><span class="add">+## Estilo y mapa de módulos</span><span class="add">+</span><span class="add">+**Monolito en un solo proyecto, organizado por carpetas** (un organismo procariota: ver DC1).</span><span class="add">+</span><span class="add">+| Carpeta | Responsabilidad | Puede depender de |</span><span class="add">+|---|---|---|</span><span class="add">+| `Dominio/` | Las células y sus reglas: `Pedido`, `Variante`, descuentos, cargos de envío, `Organigrama`, `Subdivision`, `Resultado` | nada del demo (ver riesgo R1) |</span><span class="add">+| `Aplicacion/` | Casos de uso que orquestan sin calcular: `ServicioPedidos` | Dominio, contratos de Datos y Mensajeria |</span><span class="add">+| `Datos/` | Contratos de lectura (`ILectorCatalogo`, `ILectorVariantes`, `IRepositorioPedidos`…) y sus implementaciones en memoria o SQL Server | Dominio |</span><span class="add">+| `Mensajeria/` | El bus (`Channel`), las hormonas (`PedidoCreado`, `PedidoEnviado`) y los receptores (Inventario, Notificaciones, Lealtad, Analítica) | Dominio, Datos |</span><span class="add">+| `Escenas/` | Una clase por escena (`IEscena`); se descubren por reflexión | todo |</span><span class="add">+| `Program.cs` | **Raíz de composición**: el único lugar que conoce clases concretas | todo |</span><span class="add">+| `tests/Musa.Demo.Tests/` | Funciones de aptitud | el demo |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ ls src/Musa.Demo tests</b>
+src/Musa.Demo:
+Aplicacion
+ARCHITECTURE.md
+bin
+Datos
+Dominio
+Escenas
+Mensajeria
+Musa.Demo.csproj
+obj
+Program.cs
+README.md
+Ui.cs
+
+tests:
+Musa.Demo.Tests</pre></div><h3>Por qué así</h3><ul><li>La columna «Puede depender de» es la regla de dependencias: <code>Dominio/</code> no depende de nada (y el riesgo R1 dice dónde se rompe).</li><li><code>Program.cs</code> es la <b>raíz de composición</b>: el único lugar que conoce clases concretas (escena 5).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: estilo y mapa de módulos&quot;</b></pre><p class='commit'>Commit de referencia: 9f81922. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">El mapa</div><h2>el diagrama de contenedores en Mermaid</h2></div></div>
+<p class="analogia">Un diagrama del organismo: quién habla con quién, y por dónde viajan las hormonas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -30,3 +30,17 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> | `Escenas/` | Una clase por escena (`IEscena`); se descubren por reflexión | todo |</span><span class="ctx"> | `Program.cs` | **Raíz de composición**: el único lugar que conoce clases concretas | todo |</span><span class="ctx"> | `tests/Musa.Demo.Tests/` | Funciones de aptitud | el demo |</span><span class="add">+</span><span class="add">+```mermaid</span><span class="add">+flowchart LR</span><span class="add">+    U[Persona en consola] --&gt; P[Program.cs&lt;br/&gt;raíz de composición]</span><span class="add">+    P --&gt; E[Escenas 1–14]</span><span class="add">+    E --&gt; S[ServicioPedidos]</span><span class="add">+    S --&gt; D[Pedido · la célula]</span><span class="add">+    S --&gt; L[(ILectorCatalogo&lt;br/&gt;ILectorVariantes&lt;br/&gt;memoria o SQL solo lectura)]</span><span class="add">+    S -- PedidoCreado / PedidoEnviado --&gt; B{{Bus · Channel}}</span><span class="add">+    B --&gt; I[Inventario]</span><span class="add">+    B --&gt; N[Notificaciones]</span><span class="add">+    B --&gt; Y[Lealtad]</span><span class="add">+    B --&gt; A[Analítica]</span><span class="add">+```</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -rn &#x27;Suscribir&lt;&#x27; src/Musa.Demo/Program.cs src/Musa.Demo/Escenas</b>
+src/Musa.Demo/Program.cs: bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, proveedor.GetRequiredSer
+src/Musa.Demo/Program.cs: bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, proveedor.GetRequiredServic
+src/Musa.Demo/Program.cs: bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, proveedor.GetRequiredService&lt;
+src/Musa.Demo/Escenas/E10_Acoplamiento.cs: bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lealtad&quot;, lealtad.AlCrearseUnPedido);</pre></div><h3>Por qué así</h3><ul><li>Mermaid: GitHub lo dibuja a partir del texto, así que el diagrama se versiona y se revisa como código.</li><li>Se comprueba contra <code>Program.cs</code>: Inventario, Notificaciones y Analítica se suscriben ahí; Lealtad lo hace la escena 10.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el diagrama de contenedores en Mermaid&quot;</b></pre><p class='commit'>Commit de referencia: ae7921e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">El vocabulario de la célula</div><h2>el glosario de la célula (célula, membrana, hormona, foto)</h2></div></div>
+<p class="analogia">Una anotación sin glosario no se lee. Célula, membrana, hormona y foto: lo que significan aquí.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -44,3 +44,12 @@ flowchart LR</span><span class="ctx">     B --&gt; Y[Lealtad]</span><span class="ctx">     B --&gt; A[Analítica]</span><span class="ctx"> ```</span><span class="add">+</span><span class="add">+## Conceptos clave (glosario)</span><span class="add">+</span><span class="add">+| Término | Significa aquí | No confundir con |</span><span class="add">+|---|---|---|</span><span class="add">+| **Célula** | Objeto que protege su estado y solo cambia por mensajes (`Pedido`, `Organigrama`) | una clase con setters públicos |</span><span class="add">+| **Membrana** | Los métodos públicos que validan cada mensaje y responden `Resultado` | una excepción |</span><span class="add">+| **Hormona** | Evento de integración en el bus; quien publica no sabe quién escucha | `Pedido.EstadoCambiado`, que es un `event` local y síncrono |</span><span class="add">+| **Foto** | Dato copiado al pedido en el momento de la venta: `PrecioUnitario`, `SubdivisionEnvioId`, `Descripcion` | el valor actual del catálogo |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n &#x27;public Resultado &#x27; src/Musa.Demo/Dominio/Pedido.cs</b>
+69:    public Resultado AgregarLinea(Producto producto, int cantidad) =&gt; AgregarLinea(Variante.Unica(producto), cantidad);
+71:    public Resultado AgregarLinea(Variante variante, int cantidad)
+90:    public Resultado AplicarDescuento(decimal monto)
+102:    public Resultado Enviar()
+108:    public Resultado Completar() =&gt; Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);
+111:    public Resultado Cancelar()</pre></div><h3>Por qué así</h3><ul><li>La columna «No confundir con» es la que evita discusiones: una hormona no es <code>Pedido.EstadoCambiado</code>, que es un <code>event</code> local.</li><li>Se comprueba la membrana: los mensajes públicos de <code>Pedido</code> responden <code>Resultado</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el glosario de la célula (célula, membrana, hormona, foto)&quot;</b></pre><p class='commit'>Commit de referencia: 37b4271. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El vocabulario de lo que se vende</div><h2>el glosario de lo que se vende</h2></div></div>
+<p class="analogia">Producto, variante, ejemplar, subdivisión: el lenguaje común que entró con las escenas 12 a 14.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -53,3 +53,9 @@ flowchart LR</span><span class="ctx"> | **Membrana** | Los métodos públicos que validan cada mensaje y responden `Resultado` | una excepción |</span><span class="ctx"> | **Hormona** | Evento de integración en el bus; quien publica no sabe quién escucha | `Pedido.EstadoCambiado`, que es un `event` local y síncrono |</span><span class="ctx"> | **Foto** | Dato copiado al pedido en el momento de la venta: `PrecioUnitario`, `SubdivisionEnvioId`, `Descripcion` | el valor actual del catálogo |</span><span class="add">+| **Producto** | La idea: título, técnica, categoría | lo que se vende |</span><span class="add">+| **Variante** | Lo que entra al carrito, con su precio, stock y SKU (A4/A3, original/lámina) | ejemplar |</span><span class="add">+| **Variante única** | La que hereda el id de su producto: el caso de siempre | una variante &quot;por defecto&quot; con id nuevo |</span><span class="add">+| **Ejemplar** *(después)* | Una unidad física concreta (foto 7/25) | variante |</span><span class="add">+| **Subdivisión** | Región en Chile, provincia en Ecuador (ISO 3166-2). El cliente dijo &quot;estado&quot; | estado |</span><span class="add">+| **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n &#x27;HeredaElId\|static Variante Unica&#x27; src/Musa.Demo/Dominio/Variante.cs</b>
+20:    public static Variante Unica(Producto p) =&gt;
+23:    public bool HeredaElId =&gt; VarianteId == ProductoId;</pre></div><h3>Por qué así</h3><ul><li>Es el <b>lenguaje ubicuo</b> del Plan FDE (Descubrimiento): los mismos nombres en la conversación, en el código y aquí.</li><li>«Variante única: la que hereda el id de su producto» se comprueba en <code>Variante.cs</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el glosario de lo que se vende&quot;</b></pre><p class='commit'>Commit de referencia: 3ca92d2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Las reglas del intercambio</div><h2>los contratos entre módulos</h2></div></div>
+<p class="analogia">Lo que cada pieza promete a las demás: datos, mensajes, hormonas que solo crecen y receptores tolerantes.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -59,3 +59,10 @@ flowchart LR</span><span class="ctx"> | **Ejemplar** *(después)* | Una unidad física concreta (foto 7/25) | variante |</span><span class="ctx"> | **Subdivisión** | Región en Chile, provincia en Ecuador (ISO 3166-2). El cliente dijo &quot;estado&quot; | estado |</span><span class="ctx"> | **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |</span><span class="add">+</span><span class="add">+## Contratos</span><span class="add">+</span><span class="add">+- Entre módulos solo viajan **datos** (`record` inmutables) y **mensajes** (`Resultado`, eventos).</span><span class="add">+- Las hormonas **solo crecen**: un campo nuevo va **opcional y al final** (`SubdivisionEnvioId`, `Variantes`). Nunca se renombra ni se quita un campo.</span><span class="add">+- Todo receptor es **tolerante**: entiende el evento viejo y el nuevo (`Inventario`).</span><span class="add">+- Las reglas intercambiables cumplen su contrato de Liskov, por ejemplo `0 ≤ IReglaDescuento.Calcular(s) ≤ s`.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test --filter Toda_regla_de_descuento_respeta_su_contrato</b>
+Correctas! - Con error:     0, Superado:     5, Omitido:     0, Total:     5, Duración: 10 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>«Las hormonas solo crecen» es DC8; «todo receptor es tolerante» es el <code>Inventario</code> de la parte 20.</li><li>El contrato de Liskov se comprueba con su prueba: cinco casos en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: los contratos entre módulos&quot;</b></pre><p class='commit'>Commit de referencia: c257dd6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Los límites del ambiente</div><h2>las restricciones (del cliente y nuestras)</h2></div></div>
+<p class="analogia">Lo que el ambiente impone y lo que la célula eligió: restricciones del cliente y nuestras.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -66,3 +66,8 @@ flowchart LR</span><span class="ctx"> - Las hormonas **solo crecen**: un campo nuevo va **opcional y al final** (`SubdivisionEnvioId`, `Variantes`). Nunca se renombra ni se quita un campo.</span><span class="ctx"> - Todo receptor es **tolerante**: entiende el evento viejo y el nuevo (`Inventario`).</span><span class="ctx"> - Las reglas intercambiables cumplen su contrato de Liskov, por ejemplo `0 ≤ IReglaDescuento.Calcular(s) ≤ s`.</span><span class="add">+</span><span class="add">+## Restricciones</span><span class="add">+</span><span class="add">+- **Del cliente:** la base Musa no se modifica desde el demo; sus filas son reales (incluidas sus contradicciones).</span><span class="add">+- **Nuestras:** un solo proceso y un solo proyecto; el bus es en memoria (si el proceso cae, los eventos pendientes se pierden); `CatalogoEnMemoria` tiene una muestra de 12 de los 39 productos.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -cE &#x27;new\([0-9]+, &quot;[A-Z]+-[0-9]+&quot;&#x27; src/Musa.Demo/Datos/CatalogoEnMemoria.cs   # productos en memoria</b>
+12</pre></div><h3>Por qué así</h3><ul><li>Separar «del cliente» de «nuestras» dice qué se puede renegociar: las nuestras son decisiones, no leyes.</li><li>«Una muestra de 12 de los 39 productos» se comprueba contando los productos del catálogo en memoria.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: las restricciones (del cliente y nuestras)&quot;</b></pre><p class='commit'>Commit de referencia: 683d578. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Las mutaciones elegidas (1)</div><h2>decisiones DC1 a DC5, con sus descartes</h2></div></div>
+<p class="analogia">Cada decisión con lo que se descartó: DC1 a DC5, de las carpetas a la foto.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -71,3 +71,13 @@ flowchart LR</span><span class="ctx"> </span><span class="ctx"> - **Del cliente:** la base Musa no se modifica desde el demo; sus filas son reales (incluidas sus contradicciones).</span><span class="ctx"> - **Nuestras:** un solo proceso y un solo proyecto; el bus es en memoria (si el proceso cae, los eventos pendientes se pierden); `CatalogoEnMemoria` tiene una muestra de 12 de los 39 productos.</span><span class="add">+</span><span class="add">+## Decisiones</span><span class="add">+</span><span class="add">+| # | Decisión | Descartado | Revisar si |</span><span class="add">+|---|---|---|---|</span><span class="add">+| DC1 | Un proyecto con carpetas | Células con 4 capas como `prototipo-celular` (oculta los conceptos detrás de la estructura) | una escena necesita mostrar fronteras de ensamblado |</span><span class="add">+| DC2 | Filas reales de Musa en memoria; SQL solo lectura | Datos inventados (pierde credibilidad); escribir en la base (riesgo) | se necesita persistir pedidos |</span><span class="add">+| DC3 | Errores de negocio como `Resultado` | Excepciones para reglas esperadas | — (alineado con D4 de la API) |</span><span class="add">+| DC4 | Bus en memoria con `Channel` | `event` de C# para integrar módulos (acopla); broker real (infraestructura antes que negocio) | un receptor corre en otro proceso |</span><span class="add">+| DC5 | La foto en el detalle | Leer el catálogo al reportar (la historia cambia sola) | — |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n &#x27;Channel.Create&#x27; src/Musa.Demo/Mensajeria/Bus.cs</b>
+40:    private readonly Channel&lt;object&gt; _cola = Channel.CreateUnbounded&lt;object&gt;(new UnboundedChannelOptions { SingleReader = true });</pre></div><h3>Por qué así</h3><ul><li>La columna <b>Descartado</b> es la que impide que el siguiente equipo deshaga una decisión sin saberlo (K.6 del Plan FDE).</li><li>La columna «Revisar si» convierte una decisión en algo vivo: dice qué hecho la reabre.</li><li>DC4 (bus con <code>Channel</code>) se comprueba en <code>Bus.cs</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: decisiones DC1 a DC5, con sus descartes&quot;</b></pre><p class='commit'>Commit de referencia: 7036813. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Las mutaciones elegidas (2)</div><h2>decisiones DC6 a DC10 y el ritual de cada evolución</h2></div></div>
+<p class="analogia">DC6 a DC10 y el ritual de cada evolución: glosario, pruebas, expandir, cambiar lecturas, contraer.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -81,3 +81,10 @@ flowchart LR</span><span class="ctx"> | DC3 | Errores de negocio como `Resultado` | Excepciones para reglas esperadas | — (alineado con D4 de la API) |</span><span class="ctx"> | DC4 | Bus en memoria con `Channel` | `event` de C# para integrar módulos (acopla); broker real (infraestructura antes que negocio) | un receptor corre en otro proceso |</span><span class="ctx"> | DC5 | La foto en el detalle | Leer el catálogo al reportar (la historia cambia sola) | — |</span><span class="add">+| DC6 | Datos antes que despliegues: subdivisiones y variantes son filas | `if (pais == &quot;CL&quot;)`, `if (producto == 22)` | — |</span><span class="add">+| DC7 | La variante única hereda el id del producto | Columna `Talla` en Productos; `ProductoModa : Producto`; dos modelos separados para arte y moda | — |</span><span class="add">+| DC8 | Las hormonas evolucionan con campos opcionales al final | Renombrar campos; versionar todo el evento por cada cambio | un cambio no se puede expresar agregando |</span><span class="add">+| DC9 | Pruebas de caracterización **antes** de cada cambio estructural | Probar solo lo nuevo | — |</span><span class="add">+| DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |</span><span class="add">+</span><span class="add">+El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual con pruebas → expandir → cambiar lecturas → contraer**. En git se ve así: `1d8ed03` (pruebas) antes de `4626a0a` (variantes).</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ git log --oneline --reverse feature/38-guia-escena-13..feature/39-escena-14-variante | sed -n 5,8p</b>
+13ae935 test: el contrato de Liskov de los descuentos (escena 4)
+316f9cb test: el caso de uso da el 873.97 de la escena 8
+6015dca test: los envíos de la escena 11 y el organigrama sin ciclos
+f1b649e feat: Variante, lo que se vende (la única hereda el id del producto)</pre></div><h3>Por qué así</h3><ul><li>DC10 está <b>abierta</b>: una decisión pendiente también se escribe, con lo que la cerraría.</li><li>El ritual se ve en git. En MusaParticulas, la parte 20 hace las pruebas (pasos 1–6) antes de la variante (paso 7).</li><li>Ojo: los hashes del texto (<code>1d8ed03</code>, <code>4626a0a</code>) son los del repositorio SQLDeep, donde nació el demo. El texto se copió tal cual.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: decisiones DC6 a DC10 y el ritual de cada evolución&quot;</b></pre><p class='commit'>Commit de referencia: a2e8e69. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Las amenazas (1)</div><h2>riesgos R1 a R5, con su respuesta</h2></div></div>
+<p class="analogia">Un organismo sano conoce sus debilidades: R1 a R5, cada uno con severidad, frecuencia y respuesta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -88,3 +88,13 @@ flowchart LR</span><span class="ctx"> | DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |</span><span class="ctx"> </span><span class="ctx"> El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual con pruebas → expandir → cambiar lecturas → contraer**. En git se ve así: `1d8ed03` (pruebas) antes de `4626a0a` (variantes).</span><span class="add">+</span><span class="add">+## Riesgos conocidos</span><span class="add">+</span><span class="add">+| # | Riesgo | Severidad | Frecuencia | Respuesta |</span><span class="add">+|---|---|---|---|---|</span><span class="add">+| R1 | `Dominio/Notificador.cs` escribe en consola (`Ui.Info`): el núcleo depende de la interfaz | Media | Siempre | **Aceptado** en el demo; resolver antes de llevarlo a la API |</span><span class="add">+| R2 | Los contratos (`ILector…`) viven en `Datos/`, junto a sus implementaciones | Baja | Siempre | Aceptado; en la API viven en `Application` (D2) |</span><span class="add">+| R3 | `SiguienteId()` y `GuardarAsync()` están separados: dos ventas simultáneas pueden tomar el mismo id | Alta con piezas únicas | Baja hoy | **Resolver** antes de vender ejemplares con varios usuarios |</span><span class="add">+| R4 | Publicar la hormona no es parte de la transacción del pedido | Alta con dinero de terceros | Media | **Resolver** con bandeja de salida (*outbox*) antes de liquidar a vendedores |</span><span class="add">+| R5 | `ServicioPedidos` lee todos los clientes y variantes para usar uno | Media | Crece con el catálogo | Mitigar con lecturas por id al usar catálogos grandes |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n &#x27;Ui\.&#x27; src/Musa.Demo/Dominio/Notificador.cs</b>
+34:        Ui.Info($&quot;📧 [{Canal}] cliente {cliente.ClienteId}: {texto}&quot;);
+41:        Ui.Info($&quot;📱 [{Canal}] cliente {cliente.ClienteId}: {texto}&quot;);
+
+<b>$ grep -n &#x27;SiguienteId&#x27; src/Musa.Demo/Aplicacion/ServicioPedidos.cs</b>
+54:        var pedido = new Pedido(repositorio.SiguienteId(), cliente.ClienteId, solicitud.SucursalId,</pre></div><h3>Por qué así</h3><ul><li>La tabla de K.7 del Plan FDE: cada riesgo tiene <b>respuesta</b>.</li><li>R1 es real: <code>Notificador.cs</code>, en <code>Dominio/</code>, escribe en consola. La función de aptitud «núcleo limpio» falla por eso (lo cierra la parte siguiente).</li><li>R3 también: <code>SiguienteId()</code> se pide antes de guardar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: riesgos R1 a R5, con su respuesta&quot;</b></pre><p class='commit'>Commit de referencia: 980a53d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Las amenazas (2)</div><h2>riesgos R6 a R9</h2></div></div>
+<p class="analogia">R6 a R9: ids de categoría escritos a mano, montos sin moneda, un bus que no se detiene y un dato que contradice al negocio.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -98,3 +98,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R3 | `SiguienteId()` y `GuardarAsync()` están separados: dos ventas simultáneas pueden tomar el mismo id | Alta con piezas únicas | Baja hoy | **Resolver** antes de vender ejemplares con varios usuarios |</span><span class="ctx"> | R4 | Publicar la hormona no es parte de la transacción del pedido | Alta con dinero de terceros | Media | **Resolver** con bandeja de salida (*outbox*) antes de liquidar a vendedores |</span><span class="ctx"> | R5 | `ServicioPedidos` lee todos los clientes y variantes para usar uno | Media | Crece con el catálogo | Mitigar con lecturas por id al usar catálogos grandes |</span><span class="add">+| R6 | `Envio.cs` decide por ids de categoría (`[1, 2, 5]`) | Media | Crece con la taxonomía | Mitigar: reglas por capacidad (`Tiene(&quot;fragil&quot;)`) |</span><span class="add">+| R7 | Montos como `decimal` sin moneda | Alta al vender en € o MXN | Baja hoy | Tipo `Dinero(Monto, Moneda)` antes del primer vendedor extranjero |</span><span class="add">+| R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |</span><span class="add">+| R9 | Datos contradictorios: el óleo &quot;original&quot; tiene stock 399 | — | — | **Pregunta abierta** para el cliente, no un `if` |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n &#x27;Fragiles&#x27; src/Musa.Demo/Dominio/Envio.cs</b>
+29:    private static readonly int[] Fragiles = [1, 2, 5]; // Pintura, Escultura, Cerámica
+31:    public bool Aplica(ContextoEnvio c) =&gt; Fragiles.Contains(c.Producto.CategoriaId);</pre></div><h3>Por qué así</h3><ul><li>R6 se comprueba: <code>Envio.cs</code> decide lo frágil con <code>[1, 2, 5]</code>.</li><li>R9 (el óleo «original» con stock 399) se responde con una pregunta, no con un <code>if</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: riesgos R6 a R9&quot;</b></pre><p class='commit'>Commit de referencia: 52a9f74. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">El sistema inmune</div><h2>funciones de aptitud con su estado real</h2></div></div>
+<p class="analogia">Las defensas que vigilan, ciclo a ciclo, que el organismo sigue sano: las funciones de aptitud, con su estado real.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -102,3 +102,14 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R7 | Montos como `decimal` sin moneda | Alta al vender en € o MXN | Baja hoy | Tipo `Dinero(Monto, Moneda)` antes del primer vendedor extranjero |</span><span class="ctx"> | R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |</span><span class="ctx"> | R9 | Datos contradictorios: el óleo &quot;original&quot; tiene stock 399 | — | — | **Pregunta abierta** para el cliente, no un `if` |</span><span class="add">+</span><span class="add">+## Funciones de aptitud</span><span class="add">+</span><span class="add">+| Propiedad que protege | Cómo se mide | Umbral | Estado |</span><span class="add">+|---|---|---|---|</span><span class="add">+| Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="add">+| Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="add">+| Las 14 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Núcleo limpio | `Dominio/` no referencia `Datos`, `Mensajeria`, `Escenas` ni `Ui` | 0 referencias | ✗ pendiente; hoy falla por R1 |</span><span class="add">+| Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |</span><span class="add">+| Nunca se suman monedas distintas | pruebas de `Dinero` | 0 | ✗ llega con R7 |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    22, Omitido:     0, Total:    22, Duración: 58 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Una función de aptitud es una <b>prueba unitaria para la arquitectura</b> (Plan FDE): dice qué propiedad protege, cómo se mide y con qué umbral.</li><li>La columna <b>Estado</b> no se maquilla: «núcleo limpio» está en ✗ porque hoy falla (R1).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: funciones de aptitud con su estado real&quot;</b></pre><p class='commit'>Commit de referencia: 1acc24b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Dónde crece cada órgano</div><h2>dónde iría cada cambio</h2></div></div>
+<p class="analogia">Si piden X, va en Y: la tabla que deja intervenir el sistema sin leer todo el código.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -113,3 +113,17 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Núcleo limpio | `Dominio/` no referencia `Datos`, `Mensajeria`, `Escenas` ni `Ui` | 0 referencias | ✗ pendiente; hoy falla por R1 |</span><span class="ctx"> | Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |</span><span class="ctx"> | Nunca se suman monedas distintas | pruebas de `Dinero` | 0 | ✗ llega con R7 |</span><span class="add">+</span><span class="add">+## Dónde iría un cambio</span><span class="add">+</span><span class="add">+| Si piden… | Va en | Toca algo existente |</span><span class="add">+|---|---|---|</span><span class="add">+| Un descuento nuevo por tipo de cliente | clase `IReglaDescuento` + 1 línea en `Program.cs` | no |</span><span class="add">+| Un cargo de envío nuevo (prueba en casa, seguro) | clase `ICargoEnvio` + 1 línea | no |</span><span class="add">+| Un canal de aviso nuevo (SMS) | subclase de `Notificador` + 1 línea | no |</span><span class="add">+| Reaccionar a una venta (puntos, reporte, recomendación) | receptor nuevo + `bus.Suscribir` | no |</span><span class="add">+| Un país con subdivisiones | filas en `GeografiaEnMemoria` | no |</span><span class="add">+| Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |</span><span class="add">+| Devoluciones en N días | mensaje nuevo en `Pedido` + hormona nueva | sí: un estado nuevo en `EstadoPedido` |</span><span class="add">+| Una galería como vendedora | ver *Hacia la plataforma* | sí: es un salto de modelo |</span><span class="add">+| Una escena nueva | clase `IEscena` en `Escenas/` | no (se descubre sola) |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n &#x27;typeof(IEscena).Assembly&#x27; src/Musa.Demo/Program.cs</b>
+84:foreach (var escena in typeof(IEscena).Assembly.GetTypes()</pre></div><h3>Por qué así</h3><ul><li>Es la prueba del anexo I: «una persona nueva sabe dónde va un cambio sin abrir el código».</li><li>«Una escena nueva se descubre sola» se comprueba en <code>Program.cs</code>: la reflexión busca toda <code>IEscena</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: dónde iría cada cambio&quot;</b></pre><p class='commit'>Commit de referencia: 9fe0b14. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Hacia otra especie</div><h2>hacia la plataforma, escena por escena</h2></div></div>
+<p class="analogia">De tienda a plataforma: cada paso generaliza para que lo de hoy sea el caso más simple.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -127,3 +127,21 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Devoluciones en N días | mensaje nuevo en `Pedido` + hormona nueva | sí: un estado nuevo en `EstadoPedido` |</span><span class="ctx"> | Una galería como vendedora | ver *Hacia la plataforma* | sí: es un salto de modelo |</span><span class="ctx"> | Una escena nueva | clase `IEscena` en `Escenas/` | no (se descubre sola) |</span><span class="add">+</span><span class="add">+## Hacia la plataforma (Farfetch, Artsper o una mezcla)</span><span class="add">+</span><span class="add">+El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataforma** (tres partes: comprador, vendedor y Musa, que cobra comisión y servicios). Antes de construir: estación de Intención, ¿quién paga y por qué?</span><span class="add">+</span><span class="add">+**Regla:** cada paso generaliza de forma que lo actual sea el caso más simple.</span><span class="add">+</span><span class="add">+| Escena | Paso | El caso de hoy | Riesgo que cierra |</span><span class="add">+|---|---|---|---|</span><span class="add">+| 15 | `Dinero` con moneda | una sola moneda | R7 |</span><span class="add">+| 16 | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor | un pedido con un solo sub-pedido | — |</span><span class="add">+| 17 | **Ejemplar** y reserva | variante fungible = contador | R3 |</span><span class="add">+| 18 | **Creador** (artista, marca, editorial) | autor dentro del nombre | — |</span><span class="add">+| 19 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |</span><span class="add">+| 20 | **Negociación** como célula nueva | cero rondas = precio de lista | — |</span><span class="add">+| 21 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |</span><span class="add">+</span><span class="add">+Contextos destino (módulos de un monolito, como en D9; mitosis solo si un equipo lo justifica): **Catálogo · Vendedores · Comercial · Pedidos · Pagos y liquidaciones · Logística · Curación**. Cada uno escribe solo en sus tablas; los demás se enteran por hormonas. Pagos, búsqueda y traducciones se **compran** antes de construirse.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -rn &#x27;Moneda&#x27; src/Musa.Demo --include=&#x27;*.cs&#x27; | wc -l   # menciones de Moneda</b>
+0</pre></div><h3>Por qué así</h3><ul><li>El salto no es técnico: es de modelo de negocio (Intención del Plan FDE). Por eso la sección empieza con «¿quién paga y por qué?».</li><li>Es un plan, no código: la escena 15 (<code>Dinero</code>) todavía no existe; se comprueba que hoy no hay moneda en el código.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: hacia la plataforma, escena por escena&quot;</b></pre><p class='commit'>Commit de referencia: 9aba1f5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La revisión</div><h2>la lista de revisión del anexo I</h2></div></div>
+<p class="analogia">La anotación se revisa antes de publicarse: la lista del anexo I, con lo que falta marcado como falta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -145,3 +145,7 @@ El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataform</span><span class="ctx"> | 21 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |</span><span class="ctx"> </span><span class="ctx"> Contextos destino (módulos de un monolito, como en D9; mitosis solo si un equipo lo justifica): **Catálogo · Vendedores · Comercial · Pedidos · Pagos y liquidaciones · Logística · Curación**. Cada uno escribe solo en sus tablas; los demás se enteran por hormonas. Pagos, búsqueda y traducciones se **compran** antes de construirse.</span><span class="add">+</span><span class="add">+---</span><span class="add">+</span><span class="add">+Lista de revisión (anexo I): ☑ dice qué no es · ☑ cada decisión tiene descartes · ☑ cada riesgo tiene respuesta · ☑ una persona nueva sabe dónde va un cambio · ☐ revisado como documento vivo con fecha de corte.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -o &#x27;☑&#x27; src/Musa.Demo/ARCHITECTURE.md | wc -l   # casillas marcadas</b>
+4</pre></div><h3>Por qué así</h3><ul><li>Una casilla sin marcar es honesta: el documento todavía no se revisó con el cliente con fecha de corte.</li><li>Con este paso el documento queda igual al primer commit de MusaEvolutivo (<code>docs: ARCHITECTURE.md del demo</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: la lista de revisión del anexo I&quot;</b></pre><p class='commit'>Commit de referencia: 5fbf003. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Otra especie en el horizonte</div><h2>no es una red social; glosario y decisiones DC11 a DC13</h2></div></div>
+<p class="analogia">Llega otra pregunta: ¿y una red social para artistas? Primero, lo que el demo NO es, el vocabulario nuevo y tres decisiones propuestas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -15,6 +15,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> - **No es la API de Musa.** La API vive en [`../`](../README.md) con arquitectura celular (Kay entre células, Clean dentro; [D9](../docs/decisiones.md)). Este demo es el **laboratorio** donde se ensaya cada evolución antes de llevarla allá.</span><span class="ctx"> - **No escribe en la base.** Con `MUSA_CONN` solo hace `SELECT`. Pedidos, variantes, geografía y organigrama viven en memoria.</span><span class="ctx"> - **No es un marketplace (todavía).** Hay un solo vendedor (Musa), una sola moneda implícita y stock contable. La sección *Hacia la plataforma* dice cómo llegar sin caos.</span><span class="add">+- **No es una red social.** No hay cuentas, obras, publicaciones ni seguidores. La sección *Hacia la red social* explica por qué se diseñaría **al lado** del comercio y no dentro.</span><span class="ctx"> - **No es la fuente de verdad** de ningún dato: eso es la base Musa (`sqlserver/01_crear_tablas.sql`).</span><span class="ctx"> </span><span class="ctx"> ## Estilo y mapa de módulos</span><span class="hunk">@@ -59,6 +60,9 @@ flowchart LR</span><span class="ctx"> | **Ejemplar** *(después)* | Una unidad física concreta (foto 7/25) | variante |</span><span class="ctx"> | **Subdivisión** | Región en Chile, provincia en Ecuador (ISO 3166-2). El cliente dijo &quot;estado&quot; | estado |</span><span class="ctx"> | **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |</span><span class="add">+| **Cuenta** *(propuesto)* | Una persona u organización; comprador, creador, vendedor y seguidor son **roles** | `Cliente`, que hoy es solo comprador |</span><span class="add">+| **Obra** *(propuesto)* | Lo que un creador hizo, se venda o no | `Producto` (la obra puesta en venta) |</span><span class="add">+| **Publicación** *(propuesto)* | Un momento en el feed que muestra una obra, un proceso o un boceto | `Obra` |</span><span class="ctx"> </span><span class="ctx"> ## Contratos</span><span class="ctx"> </span><span class="hunk">@@ -86,6 +90,9 @@ flowchart LR</span><span class="ctx"> | DC8 | Las hormonas evolucionan con campos opcionales al final | Renombrar campos; versionar todo el evento por cada cambio | un cambio no se puede expresar agregando |</span><span class="ctx"> | DC9 | Pruebas de caracterización **antes** de cada cambio estructural | Probar solo lo nuevo | — |</span><span class="ctx"> | DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |</span><span class="add">+| DC11 *(propuesta)* | La red social es otro conjunto de contextos, unido al comercio por **un solo puente**: `Obra` ↔ `Producto` | Modelarla dentro del dominio de comercio (contadores de &quot;me gusta&quot; en `Productos`, `Cliente` con 60 columnas) | el puente necesita más de una relación |</span><span class="add">+| DC12 *(propuesta)* | **Cuenta con roles**; cada `Cliente` actual es una cuenta con rol comprador y Musa, una cuenta organización | Tablas separadas `Artistas`, `Seguidores`, `Vendedores` para la misma persona | el glosario G1 se cierra distinto |</span><span class="add">+| DC13 *(propuesta)* | El feed y las tendencias son **proyecciones** de eventos y el primer candidato a mitosis (D9) | Calcular el feed con joins al leer; separar Pedidos primero | el feed no escala dentro del monolito |</span><span class="ctx"> </span><span class="ctx"> El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual con pruebas → expandir → cambiar lecturas → contraer**. En git se ve así: `1d8ed03` (pruebas) antes de `4626a0a` (variantes).</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -rnE &#x27;class (Cuenta|Obra)\b&#x27; src/Musa.Demo --include=&#x27;*.cs&#x27; | wc -l</b>
+0</pre></div><h3>Por qué así</h3><ul><li>Empieza el segundo commit de MusaEvolutivo (<code>docs: hacia la red social</code>): el documento crece en el mismo lugar, no en otro archivo.</li><li>DC11: la red social se diseña <b>al lado</b> del comercio, unida por un solo puente (<code>Obra ↔ Producto</code>).</li><li>«No es una red social» se comprueba: no hay ni <code>Cuenta</code> ni <code>Obra</code> en el código.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: no es una red social; glosario y decisiones DC11 a DC13&quot;</b></pre><p class='commit'>Commit de referencia: b13bb25. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Las amenazas de la otra especie</div><h2>riesgos R10 y R11, y las funciones de aptitud de lo social</h2></div></div>
+<p class="analogia">Spam de avisos y un detector de IA que se equivoca con un humano: dos riesgos nuevos, y tres defensas pendientes.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -109,6 +109,8 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R7 | Montos como `decimal` sin moneda | Alta al vender en € o MXN | Baja hoy | Tipo `Dinero(Monto, Moneda)` antes del primer vendedor extranjero |</span><span class="ctx"> | R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |</span><span class="ctx"> | R9 | Datos contradictorios: el óleo &quot;original&quot; tiene stock 399 | — | — | **Pregunta abierta** para el cliente, no un `if` |</span><span class="add">+| R10 | `Notificaciones` avisa por **todos** los canales en **cada** evento | Alta con volumen social (spam) | Baja hoy | Preferencias, avisos en la app y resumen antes del primer &quot;seguir&quot; |</span><span class="add">+| R11 | Un detector de IA marca como generada la obra de un artista humano (autoinmunidad) | Alta: rompe la confianza de la comunidad | — | Procedencia como declaración + evidencia + revisión humana; nunca un booleano automático |</span><span class="ctx"> </span><span class="ctx"> ## Funciones de aptitud</span><span class="ctx"> </span><span class="hunk">@@ -120,6 +122,9 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Núcleo limpio | `Dominio/` no referencia `Datos`, `Mensajeria`, `Escenas` ni `Ui` | 0 referencias | ✗ pendiente; hoy falla por R1 |</span><span class="ctx"> | Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |</span><span class="ctx"> | Nunca se suman monedas distintas | pruebas de `Dinero` | 0 | ✗ llega con R7 |</span><span class="add">+| Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |</span><span class="add">+| Bloquear es absoluto | quien está bloqueado no ve, comenta ni menciona | 0 | ✗ llega con el grafo social |</span><span class="add">+| La autoría y la procedencia no se degradan | una republicación conserva al autor; &quot;no entrenar&quot; sobrevive a exportaciones | 0 | ✗ llega con la obra |</span><span class="ctx"> </span><span class="ctx"> ## Dónde iría un cambio</span><span class="ctx"> </span><span class="hunk">@@ -146,7 +151,7 @@ El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataform</span><span class="ctx"> | 15 | `Dinero` con moneda | una sola moneda | R7 |</span><span class="ctx"> | 16 | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor | un pedido con un solo sub-pedido | — |</span><span class="ctx"> | 17 | **Ejemplar** y reserva | variante fungible = contador | R3 |</span><span class="del">-| 18 | **Creador** (artista, marca, editorial) | autor dentro del nombre | — |</span><span class="add">+| 18 | **Creador** (artista, marca, editorial). Se adelanta: es el puente con la red social | autor dentro del nombre | — |</span><span class="ctx"> | 19 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |</span><span class="ctx"> | 20 | **Negociación** como célula nueva | cero rondas = precio de lista | — |</span><span class="ctx"> | 21 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n &#x27;foreach (var canal in canales)&#x27; src/Musa.Demo/Mensajeria/Receptores.cs</b>
+58:        foreach (var canal in canales) // late binding: cada canal responde a su manera</pre></div><h3>Por qué así</h3><ul><li>R10 es real hoy: <code>Notificaciones</code> avisa por <b>todos</b> los canales en <b>cada</b> evento.</li><li>R11 es la autoinmunidad: un sistema que ataca a quien debía proteger. La respuesta es procedencia con revisión humana, nunca un booleano automático.</li><li>La fila de la escena 18 cambia: el creador se adelanta porque es el puente con la red social.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: riesgos R10 y R11, y las funciones de aptitud de lo social&quot;</b></pre><p class='commit'>Commit de referencia: 56884f5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">Convivir, no absorber</div><h2>hacia la red social, al lado del comercio</h2></div></div>
+<p class="analogia">La red social es otra especie: protege personas y autoría, no dinero. Qué se reutiliza, qué contextos nacen, el glosario abierto y el tamaño justo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -158,6 +158,33 @@ El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataform</span><span class="ctx"> </span><span class="ctx"> Contextos destino (módulos de un monolito, como en D9; mitosis solo si un equipo lo justifica): **Catálogo · Vendedores · Comercial · Pedidos · Pagos y liquidaciones · Logística · Curación**. Cada uno escribe solo en sus tablas; los demás se enteran por hormonas. Pagos, búsqueda y traducciones se **compran** antes de construirse.</span><span class="ctx"> </span><span class="add">+## Hacia la red social (Cara, Artfol, DeviantArt, Behance, Artisteo)</span><span class="add">+</span><span class="add">+No es más comercio: es otra especie. El comercio protege **dinero** con transacciones escasas y consistencia fuerte. La red social protege **personas y autoría** con interacciones abundantes, lecturas masivas (el feed) y consistencia eventual. Por eso el código debe estar listo para **convivir** con ella, no para absorberla (DC11).</span><span class="add">+</span><span class="add">+| Reutiliza | Para |</span><span class="add">+|---|---|</span><span class="add">+| Bus, receptores y proyecciones (escenas 10 y 12) | aviso a seguidores, reputación, feed y tendencias |</span><span class="add">+| `Organigrama` (escena 13) | hilos de comentarios: árbol con `RespondeAId` y guardia de ciclos. **El grafo de seguidores no es un árbol**: A sigue a B y B sigue a A, así que se recorre con un conjunto de visitados, nunca con la recursión del organigrama |</span><span class="add">+| La célula con membrana | `Publicacion`, `Reto` y `Reporte` como células nuevas |</span><span class="add">+| Variante y la foto | &quot;comprar esta obra&quot; desde una publicación |</span><span class="add">+</span><span class="add">+**Contextos nuevos:** Cuentas y roles · Perfil y portafolio · Grafo social · Conversación · Comunidad (retos y concursos) · Confianza y seguridad · Feed (solo proyecciones). **Puente único:** `Obra` ↔ `Producto`; el comercio publica `ObraVendida` y el feed la muestra, y ningún contexto lee las tablas del otro.</span><span class="add">+</span><span class="add">+**Glosario abierto** (se cierra con el cliente antes de escribir código; fecha de corte por definir):</span><span class="add">+</span><span class="add">+| # | Pregunta | Propuesta provisional |</span><span class="add">+|---|---|---|</span><span class="add">+| G1 | ¿Cuenta, Cliente, Artista y Vendedor son una entidad o varias? | Cuenta con roles (DC12) |</span><span class="add">+| G2 | ¿Gombrich (autor), Marni (marca) y un ilustrador son el mismo concepto? | `Creador` con un rol |</span><span class="add">+| G3 | ¿&quot;Sin IA&quot; lo declara el artista, lo detecta un sistema o lo verifica la comunidad? | Procedencia con revisión humana (R11) |</span><span class="add">+| G4 | ¿El fan art es una obra derivada? ¿Se puede vender? | Relación &quot;inspirada en&quot; + política de derechos |</span><span class="add">+| G5 | &quot;Colección&quot; ya significa galería de portafolio, selección curada y temporada | Un nombre distinto por contexto |</span><span class="add">+</span><span class="add">+**Tamaño justo:** una red social con los 100 clientes de Musa está vacía (arranque en frío). La v1 sería perfil de creador + portafolio + seguir + aviso de obra nueva + &quot;comprar esta obra&quot;: la comunidad como embudo hacia el comercio. Los comentarios llegan después y con moderación y bloqueo desde el primer día; los retos, cuando haya comunidad; el feed con algoritmo, al final (primero cronológico, sin IA). Imágenes, miniaturas y CDN se compran.</span><span class="add">+</span><span class="add">+**Orden propuesto:** Creador (escena 18, adelantada) → Cuenta con roles → Obra ≠ Producto → Seguir + aviso de obra nueva (cierra R10) → Procedencia y &quot;sin IA&quot;. Siempre con el mismo ritual: glosario, pruebas que fijan lo actual, expandir, contraer.</span><span class="add">+</span><span class="ctx"> ---</span><span class="ctx"> </span><span class="ctx"> Lista de revisión (anexo I): ☑ dice qué no es · ☑ cada decisión tiene descartes · ☑ cada riesgo tiene respuesta · ☑ una persona nueva sabe dónde va un cambio · ☐ revisado como documento vivo con fecha de corte.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n &#x27;Recorrer\|camino.Contains&#x27; src/Musa.Demo/Dominio/Organigrama.cs</b>
+52:                if (camino.Contains(a))
+74:    public IEnumerable&lt;(Empleado Empleado, int Nivel)&gt; Recorrer(int empleadoId, int nivel = 0)
+79:            foreach (var x in Recorrer(hijo.EmpleadoId, nivel + 1))
+84:    public IEnumerable&lt;Empleado&gt; Descendientes(int empleadoId) =&gt; Recorrer(empleadoId).Skip(1).Select(x =&gt; x.Empleado);</pre></div><h3>Por qué así</h3><ul><li><b>El grafo de seguidores no es un árbol</b>: la guardia de ciclos del organigrama (parte 19) no basta; se recorre con un conjunto de visitados.</li><li><b>Tamaño justo</b> (Plan FDE): una red social con 100 clientes está vacía; la v1 es la comunidad como embudo hacia el comercio.</li><li>Con este paso el documento queda igual, línea a línea, al de <code>feature/20-architecture-md</code> de MusaEvolutivo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: hacia la red social, al lado del comercio&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/41-architecture-md</b></pre><p class='commit'>Commit de referencia: 9caa81b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>El ARCHITECTURE.md</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/20-architecture-md</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/ARCHITECTURE.md</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'># ARCHITECTURE.md · Musa demo en consola
+
+&gt; Folleto de entrada para quien herede este código. Dice qué es, qué **no** es, dónde va cada cambio, qué se decidió (y qué se descartó), qué riesgos se aceptaron y qué pruebas vigilan que todo siga cumpliendo lo prometido. Sigue la plantilla del anexo I del *Plan estratégico FDE v2*.
+&gt;
+&gt; Regla: este archivo se actualiza **en el mismo commit** que cambia la estructura. Una decisión que no está escrita no existe.
+
+## Propósito
+
+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 14 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y tres evoluciones reales (ventas por subdivisión, organigrama, variantes).
+
+**Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.
+
+## Qué NO es
+
+- **No es la API de Musa.** La API vive en [`../`](../README.md) con arquitectura celular (Kay entre células, Clean dentro; [D9](../docs/decisiones.md)). Este demo es el **laboratorio** donde se ensaya cada evolución antes de llevarla allá.
+- **No escribe en la base.** Con `MUSA_CONN` solo hace `SELECT`. Pedidos, variantes, geografía y organigrama viven en memoria.
+- **No es un marketplace (todavía).** Hay un solo vendedor (Musa), una sola moneda implícita y stock contable. La sección *Hacia la plataforma* dice cómo llegar sin caos.
+- **No es una red social.** No hay cuentas, obras, publicaciones ni seguidores. La sección *Hacia la red social* explica por qué se diseñaría **al lado** del comercio y no dentro.
+- **No es la fuente de verdad** de ningún dato: eso es la base Musa (`sqlserver/01_crear_tablas.sql`).
+
+## Estilo y mapa de módulos
+
+**Monolito en un solo proyecto, organizado por carpetas** (un organismo procariota: ver DC1).
+
+| Carpeta | Responsabilidad | Puede depender de |
+|---|---|---|
+| `Dominio/` | Las células y sus reglas: `Pedido`, `Variante`, descuentos, cargos de envío, `Organigrama`, `Subdivision`, `Resultado` | nada del demo (ver riesgo R1) |
+| `Aplicacion/` | Casos de uso que orquestan sin calcular: `ServicioPedidos` | Dominio, contratos de Datos y Mensajeria |
+| `Datos/` | Contratos de lectura (`ILectorCatalogo`, `ILectorVariantes`, `IRepositorioPedidos`…) y sus implementaciones en memoria o SQL Server | Dominio |
+| `Mensajeria/` | El bus (`Channel`), las hormonas (`PedidoCreado`, `PedidoEnviado`) y los receptores (Inventario, Notificaciones, Lealtad, Analítica) | Dominio, Datos |
+| `Escenas/` | Una clase por escena (`IEscena`); se descubren por reflexión | todo |
+| `Program.cs` | **Raíz de composición**: el único lugar que conoce clases concretas | todo |
+| `tests/Musa.Demo.Tests/` | Funciones de aptitud | el demo |
+
+```mermaid
+flowchart LR
+    U[Persona en consola] --&gt; P[Program.cs&lt;br/&gt;raíz de composición]
+    P --&gt; E[Escenas 1–14]
+    E --&gt; S[ServicioPedidos]
+    S --&gt; D[Pedido · la célula]
+    S --&gt; L[(ILectorCatalogo&lt;br/&gt;ILectorVariantes&lt;br/&gt;memoria o SQL solo lectura)]
+    S -- PedidoCreado / PedidoEnviado --&gt; B{{Bus · Channel}}
+    B --&gt; I[Inventario]
+    B --&gt; N[Notificaciones]
+    B --&gt; Y[Lealtad]
+    B --&gt; A[Analítica]
+```
+
+## Conceptos clave (glosario)
+
+| Término | Significa aquí | No confundir con |
+|---|---|---|
+| **Célula** | Objeto que protege su estado y solo cambia por mensajes (`Pedido`, `Organigrama`) | una clase con setters públicos |
+| **Membrana** | Los métodos públicos que validan cada mensaje y responden `Resultado` | una excepción |
+| **Hormona** | Evento de integración en el bus; quien publica no sabe quién escucha | `Pedido.EstadoCambiado`, que es un `event` local y síncrono |
+| **Foto** | Dato copiado al pedido en el momento de la venta: `PrecioUnitario`, `SubdivisionEnvioId`, `Descripcion` | el valor actual del catálogo |
+| **Producto** | La idea: título, técnica, categoría | lo que se vende |
+| **Variante** | Lo que entra al carrito, con su precio, stock y SKU (A4/A3, original/lámina) | ejemplar |
+| **Variante única** | La que hereda el id de su producto: el caso de siempre | una variante &quot;por defecto&quot; con id nuevo |
+| **Ejemplar** *(después)* | Una unidad física concreta (foto 7/25) | variante |
+| **Subdivisión** | Región en Chile, provincia en Ecuador (ISO 3166-2). El cliente dijo &quot;estado&quot; | estado |
+| **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |
+| **Cuenta** *(propuesto)* | Una persona u organización; comprador, creador, vendedor y seguidor son **roles** | `Cliente`, que hoy es solo comprador |
+| **Obra** *(propuesto)* | Lo que un creador hizo, se venda o no | `Producto` (la obra puesta en venta) |
+| **Publicación** *(propuesto)* | Un momento en el feed que muestra una obra, un proceso o un boceto | `Obra` |
+
+## Contratos
+
+- Entre módulos solo viajan **datos** (`record` inmutables) y **mensajes** (`Resultado`, eventos).
+- Las hormonas **solo crecen**: un campo nuevo va **opcional y al final** (`SubdivisionEnvioId`, `Variantes`). Nunca se renombra ni se quita un campo.
+- Todo receptor es **tolerante**: entiende el evento viejo y el nuevo (`Inventario`).
+- Las reglas intercambiables cumplen su contrato de Liskov, por ejemplo `0 ≤ IReglaDescuento.Calcular(s) ≤ s`.
+
+## Restricciones
+
+- **Del cliente:** la base Musa no se modifica desde el demo; sus filas son reales (incluidas sus contradicciones).
+- **Nuestras:** un solo proceso y un solo proyecto; el bus es en memoria (si el proceso cae, los eventos pendientes se pierden); `CatalogoEnMemoria` tiene una muestra de 12 de los 39 productos.
+
+## Decisiones
+
+| # | Decisión | Descartado | Revisar si |
+|---|---|---|---|
+| DC1 | Un proyecto con carpetas | Células con 4 capas como `prototipo-celular` (oculta los conceptos detrás de la estructura) | una escena necesita mostrar fronteras de ensamblado |
+| DC2 | Filas reales de Musa en memoria; SQL solo lectura | Datos inventados (pierde credibilidad); escribir en la base (riesgo) | se necesita persistir pedidos |
+| DC3 | Errores de negocio como `Resultado` | Excepciones para reglas esperadas | — (alineado con D4 de la API) |
+| DC4 | Bus en memoria con `Channel` | `event` de C# para integrar módulos (acopla); broker real (infraestructura antes que negocio) | un receptor corre en otro proceso |
+| DC5 | La foto en el detalle | Leer el catálogo al reportar (la historia cambia sola) | — |
+| DC6 | Datos antes que despliegues: subdivisiones y variantes son filas | `if (pais == &quot;CL&quot;)`, `if (producto == 22)` | — |
+| DC7 | La variante única hereda el id del producto | Columna `Talla` en Productos; `ProductoModa : Producto`; dos modelos separados para arte y moda | — |
+| DC8 | Las hormonas evolucionan con campos opcionales al final | Renombrar campos; versionar todo el evento por cada cambio | un cambio no se puede expresar agregando |
+| DC9 | Pruebas de caracterización **antes** de cada cambio estructural | Probar solo lo nuevo | — |
+| DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |
+| DC11 *(propuesta)* | La red social es otro conjunto de contextos, unido al comercio por **un solo puente**: `Obra` ↔ `Producto` | Modelarla dentro del dominio de comercio (contadores de &quot;me gusta&quot; en `Productos`, `Cliente` con 60 columnas) | el puente necesita más de una relación |
+| DC12 *(propuesta)* | **Cuenta con roles**; cada `Cliente` actual es una cuenta con rol comprador y Musa, una cuenta organización | Tablas separadas `Artistas`, `Seguidores`, `Vendedores` para la misma persona | el glosario G1 se cierra distinto |
+| DC13 *(propuesta)* | El feed y las tendencias son **proyecciones** de eventos y el primer candidato a mitosis (D9) | Calcular el feed con joins al leer; separar Pedidos primero | el feed no escala dentro del monolito |
+
+El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual con pruebas → expandir → cambiar lecturas → contraer**. En git se ve así: `1d8ed03` (pruebas) antes de `4626a0a` (variantes).
+
+## Riesgos conocidos
+
+| # | Riesgo | Severidad | Frecuencia | Respuesta |
+|---|---|---|---|---|
+| R1 | `Dominio/Notificador.cs` escribe en consola (`Ui.Info`): el núcleo depende de la interfaz | Media | Siempre | **Aceptado** en el demo; resolver antes de llevarlo a la API |
+| R2 | Los contratos (`ILector…`) viven en `Datos/`, junto a sus implementaciones | Baja | Siempre | Aceptado; en la API viven en `Application` (D2) |
+| R3 | `SiguienteId()` y `GuardarAsync()` están separados: dos ventas simultáneas pueden tomar el mismo id | Alta con piezas únicas | Baja hoy | **Resolver** antes de vender ejemplares con varios usuarios |
+| R4 | Publicar la hormona no es parte de la transacción del pedido | Alta con dinero de terceros | Media | **Resolver** con bandeja de salida (*outbox*) antes de liquidar a vendedores |
+| R5 | `ServicioPedidos` lee todos los clientes y variantes para usar uno | Media | Crece con el catálogo | Mitigar con lecturas por id al usar catálogos grandes |
+| R6 | `Envio.cs` decide por ids de categoría (`[1, 2, 5]`) | Media | Crece con la taxonomía | Mitigar: reglas por capacidad (`Tiene(&quot;fragil&quot;)`) |
+| R7 | Montos como `decimal` sin moneda | Alta al vender en € o MXN | Baja hoy | Tipo `Dinero(Monto, Moneda)` antes del primer vendedor extranjero |
+| R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |
+| R9 | Datos contradictorios: el óleo &quot;original&quot; tiene stock 399 | — | — | **Pregunta abierta** para el cliente, no un `if` |
+| R10 | `Notificaciones` avisa por **todos** los canales en **cada** evento | Alta con volumen social (spam) | Baja hoy | Preferencias, avisos en la app y resumen antes del primer &quot;seguir&quot; |
+| R11 | Un detector de IA marca como generada la obra de un artista humano (autoinmunidad) | Alta: rompe la confianza de la comunidad | — | Procedencia como declaración + evidencia + revisión humana; nunca un booleano automático |
+
+## Funciones de aptitud
+
+| Propiedad que protege | Cómo se mide | Umbral | Estado |
+|---|---|---|---|
+| Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |
+| Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |
+| Las 14 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |
+| Núcleo limpio | `Dominio/` no referencia `Datos`, `Mensajeria`, `Escenas` ni `Ui` | 0 referencias | ✗ pendiente; hoy falla por R1 |
+| Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |
+| Nunca se suman monedas distintas | pruebas de `Dinero` | 0 | ✗ llega con R7 |
+| Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |
+| Bloquear es absoluto | quien está bloqueado no ve, comenta ni menciona | 0 | ✗ llega con el grafo social |
+| La autoría y la procedencia no se degradan | una republicación conserva al autor; &quot;no entrenar&quot; sobrevive a exportaciones | 0 | ✗ llega con la obra |
+
+## Dónde iría un cambio
+
+| Si piden… | Va en | Toca algo existente |
+|---|---|---|
+| Un descuento nuevo por tipo de cliente | clase `IReglaDescuento` + 1 línea en `Program.cs` | no |
+| Un cargo de envío nuevo (prueba en casa, seguro) | clase `ICargoEnvio` + 1 línea | no |
+| Un canal de aviso nuevo (SMS) | subclase de `Notificador` + 1 línea | no |
+| Reaccionar a una venta (puntos, reporte, recomendación) | receptor nuevo + `bus.Suscribir` | no |
+| Un país con subdivisiones | filas en `GeografiaEnMemoria` | no |
+| Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |
+| Devoluciones en N días | mensaje nuevo en `Pedido` + hormona nueva | sí: un estado nuevo en `EstadoPedido` |
+| Una galería como vendedora | ver *Hacia la plataforma* | sí: es un salto de modelo |
+| Una escena nueva | clase `IEscena` en `Escenas/` | no (se descubre sola) |
+
+## Hacia la plataforma (Farfetch, Artsper o una mezcla)
+
+El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataforma** (tres partes: comprador, vendedor y Musa, que cobra comisión y servicios). Antes de construir: estación de Intención, ¿quién paga y por qué?
+
+**Regla:** cada paso generaliza de forma que lo actual sea el caso más simple.
+
+| Escena | Paso | El caso de hoy | Riesgo que cierra |
+|---|---|---|---|
+| 15 | `Dinero` con moneda | una sola moneda | R7 |
+| 16 | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor | un pedido con un solo sub-pedido | — |
+| 17 | **Ejemplar** y reserva | variante fungible = contador | R3 |
+| 18 | **Creador** (artista, marca, editorial). Se adelanta: es el puente con la red social | autor dentro del nombre | — |
+| 19 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |
+| 20 | **Negociación** como célula nueva | cero rondas = precio de lista | — |
+| 21 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |
+
+Contextos destino (módulos de un monolito, como en D9; mitosis solo si un equipo lo justifica): **Catálogo · Vendedores · Comercial · Pedidos · Pagos y liquidaciones · Logística · Curación**. Cada uno escribe solo en sus tablas; los demás se enteran por hormonas. Pagos, búsqueda y traducciones se **compran** antes de construirse.
+
+## Hacia la red social (Cara, Artfol, DeviantArt, Behance, Artisteo)
+
+No es más comercio: es otra especie. El comercio protege **dinero** con transacciones escasas y consistencia fuerte. La red social protege **personas y autoría** con interacciones abundantes, lecturas masivas (el feed) y consistencia eventual. Por eso el código debe estar listo para **convivir** con ella, no para absorberla (DC11).
+
+| Reutiliza | Para |
+|---|---|
+| Bus, receptores y proyecciones (escenas 10 y 12) | aviso a seguidores, reputación, feed y tendencias |
+| `Organigrama` (escena 13) | hilos de comentarios: árbol con `RespondeAId` y guardia de ciclos. **El grafo de seguidores no es un árbol**: A sigue a B y B sigue a A, así que se recorre con un conjunto de visitados, nunca con la recursión del organigrama |
+| La célula con membrana | `Publicacion`, `Reto` y `Reporte` como células nuevas |
+| Variante y la foto | &quot;comprar esta obra&quot; desde una publicación |
+
+**Contextos nuevos:** Cuentas y roles · Perfil y portafolio · Grafo social · Conversación · Comunidad (retos y concursos) · Confianza y seguridad · Feed (solo proyecciones). **Puente único:** `Obra` ↔ `Producto`; el comercio publica `ObraVendida` y el feed la muestra, y ningún contexto lee las tablas del otro.
+
+**Glosario abierto** (se cierra con el cliente antes de escribir código; fecha de corte por definir):
+
+| # | Pregunta | Propuesta provisional |
+|---|---|---|
+| G1 | ¿Cuenta, Cliente, Artista y Vendedor son una entidad o varias? | Cuenta con roles (DC12) |
+| G2 | ¿Gombrich (autor), Marni (marca) y un ilustrador son el mismo concepto? | `Creador` con un rol |
+| G3 | ¿&quot;Sin IA&quot; lo declara el artista, lo detecta un sistema o lo verifica la comunidad? | Procedencia con revisión humana (R11) |
+| G4 | ¿El fan art es una obra derivada? ¿Se puede vender? | Relación &quot;inspirada en&quot; + política de derechos |
+| G5 | &quot;Colección&quot; ya significa galería de portafolio, selección curada y temporada | Un nombre distinto por contexto |
+
+**Tamaño justo:** una red social con los 100 clientes de Musa está vacía (arranque en frío). La v1 sería perfil de creador + portafolio + seguir + aviso de obra nueva + &quot;comprar esta obra&quot;: la comunidad como embudo hacia el comercio. Los comentarios llegan después y con moderación y bloqueo desde el primer día; los retos, cuando haya comunidad; el feed con algoritmo, al final (primero cronológico, sin IA). Imágenes, miniaturas y CDN se compran.
+
+**Orden propuesto:** Creador (escena 18, adelantada) → Cuenta con roles → Obra ≠ Producto → Seguir + aviso de obra nueva (cierra R10) → Procedencia y &quot;sin IA&quot;. Siempre con el mismo ritual: glosario, pruebas que fijan lo actual, expandir, contraer.
+
+---
+
+Lista de revisión (anexo I): ☑ dice qué no es · ☑ cada decisión tiene descartes · ☑ cada riesgo tiene respuesta · ☑ una persona nueva sabe dónde va un cambio · ☐ revisado como documento vivo con fecha de corte.
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/21-nucleo-limpio-r1</code>, convierte en prueba la función de aptitud «núcleo limpio»,
+registra la deuda R1 y luego la cierra: el dominio deja de escribir en consola.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/20-architecture-md</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>grep -n '^## ' src/Musa.Demo/ARCHITECTURE.md</code></td><td>Ver las secciones del documento.</td></tr><tr><td><code>dotnet test</code></td><td>Las funciones de aptitud automatizadas.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
