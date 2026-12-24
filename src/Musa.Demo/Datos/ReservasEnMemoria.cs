@@ -27,7 +27,9 @@ public sealed class ReservasEnMemoria : IRegistroReservas
             if (_reservas.TryAdd(ejemplarId, (pedidoId, vence))) return true;                 // estaba libre: gané
             if (!_reservas.TryGetValue(ejemplarId, out var actual)) continue;                 // se liberó entre medio: reintento
             if (actual.PedidoId == pedidoId) return true;                                     // ya era mío
-            return false;                                                                     // es de otro, para siempre
+            if (actual.Vence > ahora) return false;                                           // es de otro y sigue vigente
+            // TryUpdate(clave, nuevo, esperado): solo escribe si el valor SIGUE siendo «actual». Si otro ganó antes, falla.
+            if (_reservas.TryUpdate(ejemplarId, (pedidoId, vence), actual)) return true;      // venció: compito por ella (CAS)
         }
     }
 
