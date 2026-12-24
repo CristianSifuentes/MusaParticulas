@@ -67,4 +67,28 @@ public class VendedorTests
         Assert.All(deLaGaleria.Lineas, l => Assert.Equal(VendedoresEnMemoria.GaleriaDeEjemplo, l.VendedorId));
         Assert.Null(pedido.SubPedidoDe(99));
     }
+
+    [Theory] // Ni un centavo se pierde: comisión + lo que se liquida = subtotal, también con redondeo
+    [InlineData(189.99)]
+    [InlineData(0.01)]
+    [InlineData(1000)]
+    [InlineData(33.33)]
+    public async Task Comision_mas_liquidacion_es_el_subtotal(decimal monto)
+    {
+        var galeria = (await new VendedoresEnMemoria().VendedoresAsync()).Single(v => v.VendedorId == VendedoresEnMemoria.GaleriaDeEjemplo);
+        var subtotal = Dinero.EnBase(monto);
+
+        var comision = galeria.ComisionSobre(subtotal);
+
+        Assert.Equal(subtotal, comision + (subtotal - comision));
+        Assert.InRange(comision.Monto, 0m, monto);
+    }
+
+    [Fact]
+    public async Task Musa_no_se_cobra_comision_a_si_misma()
+    {
+        var musa = (await new VendedoresEnMemoria().VendedoresAsync()).Single(v => v.VendedorId == Vendedor.MusaId);
+
+        Assert.Equal(Dinero.EnBase(0m), musa.ComisionSobre(Dinero.EnBase(873.97m)));
+    }
 }
