@@ -98,3 +98,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c
 | R3 | `SiguienteId()` y `GuardarAsync()` están separados: dos ventas simultáneas pueden tomar el mismo id | Alta con piezas únicas | Baja hoy | **Resolver** antes de vender ejemplares con varios usuarios |
 | R4 | Publicar la hormona no es parte de la transacción del pedido | Alta con dinero de terceros | Media | **Resolver** con bandeja de salida (*outbox*) antes de liquidar a vendedores |
 | R5 | `ServicioPedidos` lee todos los clientes y variantes para usar uno | Media | Crece con el catálogo | Mitigar con lecturas por id al usar catálogos grandes |
+| R6 | `Envio.cs` decide por ids de categoría (`[1, 2, 5]`) | Media | Crece con la taxonomía | Mitigar: reglas por capacidad (`Tiene("fragil")`) |
+| R7 | Montos como `decimal` sin moneda | Alta al vender en € o MXN | Baja hoy | Tipo `Dinero(Monto, Moneda)` antes del primer vendedor extranjero |
+| R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |
+| R9 | Datos contradictorios: el óleo "original" tiene stock 399 | — | — | **Pregunta abierta** para el cliente, no un `if` |
