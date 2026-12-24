@@ -1,0 +1,1066 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la desensibilización</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 29 · guía para teclear a mano</p>
+<h1>La<br>desensibilización</h1><p class="sub">escena 20: receptores idempotentes (cierra R18)</p>
+<p class="lead">La rama <code>feature/28-escena-20-idempotencia</code> de <code>MusaEvolutivo</code> (1 commit, 8 archivos, 291 líneas) en <b>20 commits</b>: con un broker, los eventos llegan «al menos una vez». Cada hormona gana una identidad que nace con ella, y cada receptor una memoria de lo que ya procesó: el mismo hecho dos veces produce un solo efecto, sin tocar ningún receptor. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–3</td><td>La identidad</td><td>R18 en vivo; <code>IHormona</code> y <code>EventoId</code> en las dos hormonas</td></tr><tr><td>4–6</td><td>La memoria</td><td><code>BandejaDeEntrada</code>: atómica, por receptor, y que olvida para reintentar</td></tr><tr><td>7–9</td><td>El bus protegido</td><td>la consulta antes de cada receptor, el reintento y la bandeja compartida</td></tr><tr><td>10–15</td><td>Lo nuevo, fijado</td><td>el problema y la solución: 91 pruebas en verde</td></tr><tr><td>16–20</td><td>La escena 20</td><td>lado a lado, identidad, reintento, la bandeja en SQL y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 20</b></td><td><b>la idempotencia</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 28</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/57-escena-20-idempotencia</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 a 8 se prueban en el laboratorio (plantilla A). El paso 1 muestra el problema con el bus de hoy; los pasos 4 y 7 muestran un agujero a propósito
+que el paso siguiente cierra. Desde el 9 corre <code>dotnet test</code> y desde el 16, <code>dotnet run -- --escena 20</code>. Los <code>EventoId</code> que se ven cambian en cada corrida.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se repite el estímulo y se mira si la célula responde dos veces.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Si el mismo hecho, entregado dos veces, produce dos efectos.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">El estímulo repetido</div><h2>IHormona, toda hormona tiene identidad</h2></div></div>
+<p class="analogia">Hoy, el mismo hecho entregado dos veces produce dos respuestas. R18, en vivo. Y nace la idea de identidad: IHormona.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,12 @@</span><span class="add">+// Mensajeria/BandejaDeEntrada.cs · la identidad de cada hormona y la memoria de cada receptor.</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 20 · DC21 (mínimo): toda hormona tiene identidad. El EventoId nace con el evento y viaja con él:</span><span class="add">+/// si el mismo hecho llega dos veces, trae el mismo id. Dos hechos distintos con el mismo contenido traen ids distintos.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface IHormona</span><span class="add">+{</span><span class="add">+    Guid EventoId { get; }</span><span class="add">+}</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var bus = new BusEnMemoria();
+var inventario = new Inventario(new VariantesEnMemoria(catalogo));
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, inventario.AlEnviarseUnPedido);
+var enviado = new PedidoEnviado(201, 6, [(2, 2)], [(2, 2)]);
+var antes = await inventario.StockDeAsync(2, ct);
+await bus.PublicarAsync(enviado, ct);
+await bus.PublicarAsync(enviado, ct); // el MISMO hecho, entregado dos veces («al menos una vez»)
+await bus.EsperarInactivoAsync(ct);
+Ui.Info($&quot;stock de la acuarela: {antes} → {await inventario.StockDeAsync(2, ct)} (un envío de 2 unidades)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 16
+   💡 Inventario: stock bajo de la variante 2 (16).
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 14
+   💡 Inventario: stock bajo de la variante 2 (14).
+   stock de la acuarela: 18 → 14 (un envío de 2 unidades)</pre></div><h3>Por qué así</h3><ul><li>El laboratorio muestra <b>R18 en vivo</b> con el bus de hoy: el mismo <code>PedidoEnviado</code> dos veces descuenta el stock dos veces (18 → 14).</li><li>En proceso nunca pasa (cada evento llega una vez). Con un broker («al menos una vez») pasa siempre: por eso se resuelve <b>antes</b> de conectarlo (DC24).</li><li>Sin caracterización nueva: las 85 pruebas anteriores son la red. La protección va a vivir en el bus, no en los receptores.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: IHormona, toda hormona tiene identidad&quot;</b></pre><p class='commit'>Commit de referencia: 1f91eeb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">La identidad nace con el hecho</div><h2>PedidoCreado tiene EventoId (nace solo, sin tocar constructores)</h2></div></div>
+<p class="analogia">PedidoCreado gana un EventoId que nace solo: ningún constructor cambia.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -8,9 +8,12 @@ namespace Musa.Demo.Mensajeria;</span><span class="ctx"> // record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.</span><span class="ctx"> // SubdivisionEnvioId llegó con la escena 12: es opcional al final, así los receptores viejos no cambian.</span><span class="ctx"> // Moneda llegó con la escena 16, con la misma regla. Un evento sin moneda está en la moneda base (lector tolerante).</span><span class="add">+// EventoId llegó con la escena 20 (DC21) sin tocar ningún constructor: nace solo, viaja con el evento y un duplicado lo repite.</span><span class="ctx"> public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null,</span><span class="del">-                                  string? Moneda = null)</span><span class="add">+                                  string? Moneda = null) : IHormona</span><span class="ctx"> {</span><span class="add">+    // init: se puede fijar al crear (o en un «with»), nunca después. Guid.NewGuid(): un id único que nace con el evento.</span><span class="add">+    public Guid EventoId { get; init; } = Guid.NewGuid();</span><span class="ctx">     // ?? : un evento viejo (sin moneda) se lee en la moneda base. Total sigue siendo decimal para los receptores de siempre.</span><span class="ctx">     public Dinero TotalConMoneda =&gt; new(Total, Moneda ?? Dinero.MonedaBase);</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var a = new PedidoCreado(201, 6, 100m);
+var b = new PedidoCreado(201, 6, 100m);
+Ui.Info($&quot;a: {a.EventoId} · b: {b.EventoId}&quot;);
+Ui.Info($&quot;¿mismo contenido? {a.PedidoId == b.PedidoId &amp;&amp; a.Total == b.Total} · ¿mismo hecho? {a.EventoId == b.EventoId}&quot;);
+Ui.Info($&quot;a reenviado (with): {(a with { }).EventoId} · ¿mismo hecho? {(a with { }).EventoId == a.EventoId}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   a: 69cd83a3-0e6c-45e6-89ee-7aed71387906 · b: ee5bb82c-4149-42e6-acd8-6dfb177bb1b4
+   ¿mismo contenido? True · ¿mismo hecho? False
+   a reenviado (with): 69cd83a3-0e6c-45e6-89ee-7aed71387906 · ¿mismo hecho? True</pre></div><h3>Por qué así</h3><ul><li><code>{ get; init; } = Guid.NewGuid()</code>: se genera al crear el evento. Ningún <code>new PedidoCreado(…)</code> del demo tuvo que cambiar.</li><li><b>Identidad, no contenido</b>: dos pedidos iguales son dos hechos (ids distintos). <code>a with { }</code> es el mismo hecho reenviado: conserva el id.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: PedidoCreado tiene EventoId (nace solo, sin tocar constructores)&quot;</b></pre><p class='commit'>Commit de referencia: 82af0cd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">La otra hormona</div><h2>PedidoEnviado tiene EventoId</h2></div></div>
+<p class="analogia">PedidoEnviado también tiene identidad.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -24,7 +24,10 @@ public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, in</span><span class="ctx"> // Un receptor viejo sigue leyendo Lineas (por producto); uno nuevo lee Variantes. En un bus real (JSON) agregar es</span><span class="ctx"> // compatible, renombrar o quitar no lo es.</span><span class="ctx"> public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas,</span><span class="del">-                                   IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt;? Variantes = null);</span><span class="add">+                                   IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt;? Variantes = null) : IHormona</span><span class="add">+{</span><span class="add">+    public Guid EventoId { get; init; } = Guid.NewGuid();</span><span class="add">+}</span><span class="ctx"> </span><span class="ctx"> // El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.</span><span class="ctx"> public interface IBusDeEventos</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var enviado = new PedidoEnviado(201, 6, [(2, 2)]);
+IHormona hormona = enviado; // las dos hormonas son IHormona: el bus las tratará igual
+Ui.Info($&quot;PedidoEnviado #{enviado.PedidoId} · EventoId {hormona.EventoId.ToString()[..8]}…&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   PedidoEnviado #201 · EventoId 0d893ec8…</pre></div><h3>Por qué así</h3><ul><li>El record pasa de una línea a tener cuerpo (<code>{ … }</code>): sus parámetros no cambian.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: PedidoEnviado tiene EventoId&quot;</b></pre><p class='commit'>Commit de referencia: c466657. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">La memoria del receptor</div><h2>BandejaDeEntrada recuerda los eventos procesados</h2></div></div>
+<p class="analogia">Una bandeja que recuerda qué hechos ya se procesaron. Pero recuerda por evento, no por receptor.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs | 16 +++++++++++++++-
+ 1 file changed, 15 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs</span><span class="hunk">@@ -1,4 +1,5 @@</span><span class="ctx"> // Mensajeria/BandejaDeEntrada.cs · la identidad de cada hormona y la memoria de cada receptor.</span><span class="add">+using System.Collections.Concurrent;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="hunk">@@ -9,4 +10,17 @@ namespace Musa.Demo.Mensajeria;</span><span class="ctx"> public interface IHormona</span><span class="ctx"> {</span><span class="ctx">     Guid EventoId { get; }</span><span class="del">-}</span><span class="ctx">\ No newline at end of file</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 20 · DC22: la bandeja de entrada. Recuerda, POR RECEPTOR, qué eventos ya procesó, para que un duplicado</span><span class="add">+/// no produzca dos efectos (R18). Vive del lado de quien recibe: con un broker, cada consumidor tendría la suya,</span><span class="add">+/// guardada en la MISMA transacción que su efecto (en SQL: tabla (Receptor, EventoId) con PK, insertada junto con el cambio).</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class BandejaDeEntrada</span><span class="add">+{</span><span class="add">+    private readonly ConcurrentDictionary&lt;Guid, byte&gt; _procesados = new();</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Atómico: entre dos entregas simultáneas del mismo evento, solo una obtiene true.&lt;/summary&gt;</span><span class="add">+    public bool PrimeraVez(string receptor, Guid eventoId) =&gt; _procesados.TryAdd(eventoId, 0);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bandeja = new BandejaDeEntrada();
+var id = Guid.NewGuid();
+Ui.Info($&quot;Lealtad, primera vez:     {bandeja.PrimeraVez(&quot;Lealtad&quot;, id)}&quot;);
+Ui.Info($&quot;Inventario, primera vez:  {bandeja.PrimeraVez(&quot;Inventario&quot;, id)}&quot;);
+Ui.Info($&quot;Lealtad, otra vez:        {bandeja.PrimeraVez(&quot;Lealtad&quot;, id)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Lealtad, primera vez:     True
+   Inventario, primera vez:  False
+   Lealtad, otra vez:        False</pre></div><h3>Por qué así</h3><ul><li><code>TryAdd</code> otra vez (parte 26): de muchas entregas simultáneas del mismo evento, solo una obtiene <code>true</code>.</li><li><b>El agujero</b>: la llave es solo el <code>EventoId</code>. Si Lealtad procesa un <code>PedidoCreado</code>, Notificaciones y Analítica lo ignorarían como «duplicado».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: BandejaDeEntrada recuerda los eventos procesados&quot;</b></pre><p class='commit'>Commit de referencia: 8400cad. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Cada célula, su memoria</div><h2>la bandeja recuerda por receptor</h2></div></div>
+<p class="analogia">La bandeja recuerda por receptor: que Lealtad lo procesó no le impide a Inventario procesarlo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs</span><span class="hunk">@@ -19,8 +19,9 @@ public interface IHormona</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public sealed class BandejaDeEntrada</span><span class="ctx"> {</span><span class="del">-    private readonly ConcurrentDictionary&lt;Guid, byte&gt; _procesados = new();</span><span class="add">+    // La llave es la TUPLA (receptor, evento). El valor no importa (byte 0): se usa como un conjunto concurrente.</span><span class="add">+    private readonly ConcurrentDictionary&lt;(string Receptor, Guid EventoId), byte&gt; _procesados = new();</span><span class="ctx"> </span><span class="ctx">     /// &lt;summary&gt;Atómico: entre dos entregas simultáneas del mismo evento, solo una obtiene true.&lt;/summary&gt;</span><span class="del">-    public bool PrimeraVez(string receptor, Guid eventoId) =&gt; _procesados.TryAdd(eventoId, 0);</span><span class="add">+    public bool PrimeraVez(string receptor, Guid eventoId) =&gt; _procesados.TryAdd((receptor, eventoId), 0);</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bandeja = new BandejaDeEntrada();
+var id = Guid.NewGuid();
+Ui.Info($&quot;Lealtad, primera vez:     {bandeja.PrimeraVez(&quot;Lealtad&quot;, id)}&quot;);
+Ui.Info($&quot;Inventario, primera vez:  {bandeja.PrimeraVez(&quot;Inventario&quot;, id)}&quot;);
+Ui.Info($&quot;Lealtad, otra vez:        {bandeja.PrimeraVez(&quot;Lealtad&quot;, id)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Lealtad, primera vez:     True
+   Inventario, primera vez:  True
+   Lealtad, otra vez:        False</pre></div><h3>Por qué así</h3><ul><li>Un <code>PedidoCreado</code> lo escuchan Notificaciones, Analítica y Lealtad: cada uno tiene que procesarlo una vez. La memoria es <b>por receptor</b>.</li><li>Con un broker real, cada consumidor tendría su propia bandeja en su propia base.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: la bandeja recuerda por receptor&quot;</b></pre><p class='commit'>Commit de referencia: 9a5f601. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Olvidar para reintentar</div><h2>la bandeja olvida (para reintentar) y cuenta lo procesado</h2></div></div>
+<p class="analogia">Si el receptor falló, se olvida el evento: una nueva entrega lo puede reintentar. Y se cuenta lo procesado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs</span><span class="hunk">@@ -24,4 +24,9 @@ public sealed class BandejaDeEntrada</span><span class="ctx"> </span><span class="ctx">     /// &lt;summary&gt;Atómico: entre dos entregas simultáneas del mismo evento, solo una obtiene true.&lt;/summary&gt;</span><span class="ctx">     public bool PrimeraVez(string receptor, Guid eventoId) =&gt; _procesados.TryAdd((receptor, eventoId), 0);</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Si el receptor falló, se olvida el evento para que una nueva entrega lo pueda reintentar.&lt;/summary&gt;</span><span class="add">+    public void Olvidar(string receptor, Guid eventoId) =&gt; _procesados.TryRemove((receptor, eventoId), out _);</span><span class="add">+</span><span class="add">+    public int Procesados(string receptor) =&gt; _procesados.Keys.Count(k =&gt; k.Receptor == receptor);</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bandeja = new BandejaDeEntrada();
+var id = Guid.NewGuid();
+bandeja.PrimeraVez(&quot;Lealtad&quot;, id);
+Ui.Info($&quot;Lealtad procesó: {bandeja.Procesados(&quot;Lealtad&quot;)}&quot;);
+bandeja.Olvidar(&quot;Lealtad&quot;, id); // el receptor falló: se olvida para poder reintentar
+Ui.Info($&quot;después de Olvidar: {bandeja.Procesados(&quot;Lealtad&quot;)} · ¿primera vez otra vez? {bandeja.PrimeraVez(&quot;Lealtad&quot;, id)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Lealtad procesó: 1
+   después de Olvidar: 0 · ¿primera vez otra vez? True</pre></div><h3>Por qué así</h3><ul><li>Recordar un evento que <b>falló</b> sería perderlo: la próxima entrega se ignoraría como duplicado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la bandeja olvida (para reintentar) y cuenta lo procesado&quot;</b></pre><p class='commit'>Commit de referencia: 98f5882. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El bus consulta la memoria</div><h2>BusEnMemoria consulta la bandeja antes de cada receptor</h2></div></div>
+<p class="analogia">Antes de cada receptor, el bus pregunta: ¿primera vez? Pero si el receptor falla, no olvida.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -45,9 +45,13 @@ public interface IBusDeEventos</span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores</span><span class="ctx"> /// ni sabe cuántos hay. En producción esto sería RabbitMQ, Azure Service Bus, Kafka…</span><span class="add">+/// Escena 20: con una BandejaDeEntrada, cada receptor procesa cada hormona una sola vez aunque llegue repetida (R18).</span><span class="add">+/// Sin ella (null), el bus se comporta como antes: es la forma de mostrar el problema.</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx"> {</span><span class="add">+    private readonly BandejaDeEntrada? _bandeja;</span><span class="add">+</span><span class="ctx">     // Channel&lt;object&gt;: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).</span><span class="ctx">     // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.</span><span class="ctx">     private readonly Channel&lt;object&gt; _cola = Channel.CreateUnbounded&lt;object&gt;(new UnboundedChannelOptions { SingleReader = true });</span><span class="hunk">@@ -61,7 +65,12 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx"> </span><span class="ctx">     // El corazón late desde que nace el bus: Task.Run arranca BombearAsync en otro hilo y no se espera.</span><span class="ctx">     // &quot;_ =&quot; descarta la Task a propósito (dice «sé que no la espero»).</span><span class="del">-    public BusEnMemoria() =&gt; _ = Task.Run(BombearAsync);</span><span class="add">+    // bandeja opcional: new BusEnMemoria() sigue compilando (las pruebas y escenas de siempre).</span><span class="add">+    public BusEnMemoria(BandejaDeEntrada? bandeja = null)</span><span class="add">+    {</span><span class="add">+        _bandeja = bandeja;</span><span class="add">+        _ = Task.Run(BombearAsync);</span><span class="add">+    }</span><span class="ctx"> </span><span class="ctx">     public void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador)</span><span class="ctx">     {</span><span class="hunk">@@ -99,6 +108,13 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx"> </span><span class="ctx">             foreach (var (receptor, _, manejar) in copia)</span><span class="ctx">             {</span><span class="add">+                // «as»: si el evento no es una IHormona, da null y el bus se comporta como antes.</span><span class="add">+                var hormona = evento as IHormona;</span><span class="add">+                if (_bandeja is not null &amp;&amp; hormona is not null &amp;&amp; !_bandeja.PrimeraVez(receptor, hormona.EventoId))</span><span class="add">+                {</span><span class="add">+                    Ui.Nota($&quot;{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})&quot;);</span><span class="add">+                    continue;</span><span class="add">+                }</span><span class="ctx">                 try { await manejar(evento, CancellationToken.None); }</span><span class="ctx">                 catch (Exception ex) { Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;); }</span><span class="ctx">                 // Un receptor que falla no tumba a los demás ni al que publicó.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var bus = new BusEnMemoria(new BandejaDeEntrada());
+var inventario = new Inventario(new VariantesEnMemoria(catalogo));
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, inventario.AlEnviarseUnPedido);
+var enviado = new PedidoEnviado(201, 6, [(2, 2)], [(2, 2)]);
+var antes = await inventario.StockDeAsync(2, ct);
+await bus.PublicarAsync(enviado, ct);
+await bus.PublicarAsync(enviado, ct); // el MISMO hecho, entregado dos veces («al menos una vez»)
+await bus.EsperarInactivoAsync(ct);
+Ui.Info($&quot;stock de la acuarela: {antes} → {await inventario.StockDeAsync(2, ct)} (un envío de 2 unidades)&quot;);
+var conBandeja = new BusEnMemoria(new BandejaDeEntrada());
+var intentos = 0;
+conBandeja.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt; ++intentos == 1 ? throw new InvalidOperationException(&quot;caída momentánea&quot;) : Task.CompletedTask);
+var evento = new PedidoCreado(202, 6, 50m);
+for (var i = 0; i &lt; 3; i++) await conBandeja.PublicarAsync(evento, ct);
+await conBandeja.EsperarInactivoAsync(ct);
+Ui.Info($&quot;receptor frágil, 3 entregas del mismo evento → {intentos} intento(s)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 16
+   💡 Inventario: stock bajo de la variante 2 (16).
+   💡 Inventario ignoró un duplicado de PedidoEnviado (fbfb7e73)
+   stock de la acuarela: 18 → 16 (un envío de 2 unidades)
+   ✗ Frágil falló con PedidoCreado: caída momentánea
+   💡 Frágil ignoró un duplicado de PedidoCreado (d8b4072a)
+   💡 Frágil ignoró un duplicado de PedidoCreado (d8b4072a)
+   receptor frágil, 3 entregas del mismo evento → 1 intento(s)</pre></div><h3>Por qué así</h3><ul><li>La protección vive en la <b>entrada</b> del bus, no en cada manejador: los cuatro receptores no se tocan.</li><li><code>new BusEnMemoria()</code> sigue compilando: el parámetro es opcional. Sin bandeja, el bus se comporta como antes (así se muestra el problema).</li><li><b>El agujero</b>: el receptor frágil falla una vez y el evento queda marcado como procesado. Las otras dos entregas se ignoran: <b>1 intento</b>, el evento perdido.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: BusEnMemoria consulta la bandeja antes de cada receptor&quot;</b></pre><p class='commit'>Commit de referencia: 10cadc6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Reintentar después de fallar</div><h2>si el receptor falla, la bandeja olvida el evento</h2></div></div>
+<p class="analogia">Si el receptor falla, el bus le pide a la bandeja que olvide el evento.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -116,7 +116,11 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">                     continue;</span><span class="ctx">                 }</span><span class="ctx">                 try { await manejar(evento, CancellationToken.None); }</span><span class="del">-                catch (Exception ex) { Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;); }</span><span class="add">+                catch (Exception ex)</span><span class="add">+                {</span><span class="add">+                    if (_bandeja is not null &amp;&amp; hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar</span><span class="add">+                    Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;);</span><span class="add">+                }</span><span class="ctx">                 // Un receptor que falla no tumba a los demás ni al que publicó.</span><span class="ctx">             }</span><span class="ctx">             Interlocked.Decrement(ref _pendientes); // esta hormona ya llegó a todos sus receptores</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var bus = new BusEnMemoria(new BandejaDeEntrada());
+var inventario = new Inventario(new VariantesEnMemoria(catalogo));
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, inventario.AlEnviarseUnPedido);
+var enviado = new PedidoEnviado(201, 6, [(2, 2)], [(2, 2)]);
+var antes = await inventario.StockDeAsync(2, ct);
+await bus.PublicarAsync(enviado, ct);
+await bus.PublicarAsync(enviado, ct); // el MISMO hecho, entregado dos veces («al menos una vez»)
+await bus.EsperarInactivoAsync(ct);
+Ui.Info($&quot;stock de la acuarela: {antes} → {await inventario.StockDeAsync(2, ct)} (un envío de 2 unidades)&quot;);
+var conBandeja = new BusEnMemoria(new BandejaDeEntrada());
+var intentos = 0;
+conBandeja.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt; ++intentos == 1 ? throw new InvalidOperationException(&quot;caída momentánea&quot;) : Task.CompletedTask);
+var evento = new PedidoCreado(202, 6, 50m);
+for (var i = 0; i &lt; 3; i++) await conBandeja.PublicarAsync(evento, ct);
+await conBandeja.EsperarInactivoAsync(ct);
+Ui.Info($&quot;receptor frágil, 3 entregas del mismo evento → {intentos} intento(s)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 16
+   💡 Inventario: stock bajo de la variante 2 (16).
+   💡 Inventario ignoró un duplicado de PedidoEnviado (9e1b9fb5)
+   stock de la acuarela: 18 → 16 (un envío de 2 unidades)
+   ✗ Frágil falló con PedidoCreado: caída momentánea
+   💡 Frágil ignoró un duplicado de PedidoCreado (f79c3f62)
+   receptor frágil, 3 entregas del mismo evento → 2 intento(s)</pre></div><h3>Por qué así</h3><ul><li>Falló → se olvidó → la segunda entrega reintentó y tuvo éxito → la tercera se ignoró. Al menos una vez, efecto una vez.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: si el receptor falla, la bandeja olvida el evento&quot;</b></pre><p class='commit'>Commit de referencia: 3814b08. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">El organismo, protegido</div><h2>Program le da al bus del demo una bandeja de entrada</h2></div></div>
+<p class="analogia">La raíz de composición le da al bus del demo una bandeja compartida.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -30,7 +30,9 @@ else</span><span class="ctx"> // Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).</span><span class="ctx"> servicios.AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;();</span><span class="ctx"> // Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.</span><span class="del">-servicios.AddSingleton&lt;IBusDeEventos, BusEnMemoria&gt;();</span><span class="add">+servicios.AddSingleton&lt;BandejaDeEntrada&gt;();                     // escena 20: cada receptor procesa cada hormona una vez (R18)</span><span class="add">+// Una fábrica (sp =&gt; …): el bus necesita la bandeja, y se la pide al mismo contenedor.</span><span class="add">+servicios.AddSingleton&lt;IBusDeEventos&gt;(sp =&gt; new BusEnMemoria(sp.GetRequiredService&lt;BandejaDeEntrada&gt;()));</span><span class="ctx"> // El reloj del sistema, registrado como cualquier dependencia: en las pruebas se cambia por uno fijo.</span><span class="ctx"> // AddSingleton(instancia): se registra un objeto ya creado, no un tipo.</span><span class="ctx"> servicios.AddSingleton(TimeProvider.System);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+19
+
+<b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    85, Omitido:     0, Total:    85, Duración: 210 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>AddSingleton&lt;IBusDeEventos&gt;(sp =&gt; …)</code>: una <b>fábrica</b>. El contenedor no sabría solo qué pasarle a un parámetro opcional.</li><li>Las 19 escenas y las 85 pruebas siguen iguales: en proceso nunca hay duplicados, así que la bandeja no cambia nada visible.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Program le da al bus del demo una bandeja de entrada&quot;</b></pre><p class='commit'>Commit de referencia: 209656e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">El problema, fijado</div><h2>sin bandeja, un duplicado produce dos efectos</h2></div></div>
+<p class="analogia">Una prueba que FIJA el problema: sin bandeja, un duplicado descuenta y cuenta dos veces.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/IdempotenciaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/IdempotenciaTests.cs | 53 ++++++++++++++++++++++++++++++
+ 1 file changed, 53 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/IdempotenciaTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,53 @@</span><span class="add">+// tests/Musa.Demo.Tests/IdempotenciaTests.cs · recibir dos veces el mismo evento no cambia nada.</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Funciones de aptitud de la escena 20 (R18): recibir dos veces el mismo evento no cambia nada.</span><span class="add">+/// Se compara el bus SIN bandeja (el problema) contra el bus CON bandeja (la solución), con los receptores reales.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+[Collection(nameof(ConsolaCompartida))]</span><span class="add">+public class IdempotenciaTests</span><span class="add">+{</span><span class="add">+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);</span><span class="add">+</span><span class="add">+    // El mismo PedidoCreado y el mismo PedidoEnviado, entregados dos veces, a los receptores REALES.</span><span class="add">+    private static async Task&lt;(int Stock, int Pedidos)&gt; EntregarDosVeces(BandejaDeEntrada? bandeja)</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(bandeja);</span><span class="add">+        var inventario = new Inventario(new VariantesEnMemoria(Catalogo));</span><span class="add">+        var analitica = new AnaliticaVentas(Catalogo, new GeografiaEnMemoria(), [new AgruparPorSubdivision(), new AgruparPorPais()]);</span><span class="add">+        bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, inventario.AlEnviarseUnPedido);</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, analitica.AlCrearseUnPedido);</span><span class="add">+</span><span class="add">+        var creado = new PedidoCreado(201, 6, 873.97m);</span><span class="add">+        var enviado = new PedidoEnviado(201, 6, [(2, 2)], [(2, 2)]);</span><span class="add">+        // TextWriter.Null: los receptores escriben en consola; aquí no interesa leerlo.</span><span class="add">+        var original = Console.Out;</span><span class="add">+        Console.SetOut(TextWriter.Null);</span><span class="add">+        try</span><span class="add">+        {</span><span class="add">+            foreach (var _ in new[] { 1, 2 }) // &quot;al menos una vez&quot;: el mismo hecho, entregado dos veces</span><span class="add">+            {</span><span class="add">+                await bus.PublicarAsync(creado);</span><span class="add">+                await bus.PublicarAsync(enviado);</span><span class="add">+            }</span><span class="add">+            await bus.EsperarInactivoAsync();</span><span class="add">+        }</span><span class="add">+        finally { Console.SetOut(original); }</span><span class="add">+</span><span class="add">+        return (await inventario.StockDeAsync(2), analitica.Resumen().Sum(r =&gt; r.Pedidos));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // El problema, fijado: sin bandeja, un duplicado produce dos efectos</span><span class="add">+    public async Task Sin_bandeja_un_duplicado_descuenta_y_cuenta_dos_veces()</span><span class="add">+    {</span><span class="add">+        var (stock, pedidos) = await EntregarDosVeces(null);</span><span class="add">+</span><span class="add">+        Assert.Equal(18 - 4, stock);</span><span class="add">+        Assert.Equal(2, pedidos);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    86, Omitido:     0, Total:    86, Duración: 238 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Fijar el problema también es una función de aptitud: si alguien «arregla» el bus sin bandeja, esta prueba avisa que el comportamiento cambió.</li><li>Usa los receptores <b>reales</b> (Inventario y Analítica), no dobles de prueba.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/IdempotenciaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: sin bandeja, un duplicado produce dos efectos&quot;</b></pre><p class='commit'>Commit de referencia: 8b8bfee. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">La solución, fijada</div><h2>con bandeja, un duplicado no cambia nada</h2></div></div>
+<p class="analogia">Con bandeja, el estado final es el de una sola entrega.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/IdempotenciaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/IdempotenciaTests.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/IdempotenciaTests.cs</span><span class="hunk">@@ -50,4 +50,13 @@ public class IdempotenciaTests</span><span class="ctx">         Assert.Equal(18 - 4, stock);</span><span class="ctx">         Assert.Equal(2, pedidos);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // La solución: con bandeja, el estado final es el de una sola entrega</span><span class="add">+    public async Task Con_bandeja_un_duplicado_no_cambia_nada()</span><span class="add">+    {</span><span class="add">+        var (stock, pedidos) = await EntregarDosVeces(new BandejaDeEntrada());</span><span class="add">+</span><span class="add">+        Assert.Equal(18 - 2, stock);</span><span class="add">+        Assert.Equal(1, pedidos);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    87, Omitido:     0, Total:    87, Duración: 262 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Las dos pruebas juntas son la función de aptitud «recibir dos veces el mismo evento no cambia nada» del ARCHITECTURE.md (parte 27).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/IdempotenciaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: con bandeja, un duplicado no cambia nada&quot;</b></pre><p class='commit'>Commit de referencia: be43f9f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Identidad, fijada</div><h2>dos hechos con el mismo contenido no son duplicados</h2></div></div>
+<p class="analogia">Dos pedidos iguales en contenido son dos hechos distintos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/IdempotenciaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/IdempotenciaTests.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/IdempotenciaTests.cs</span><span class="hunk">@@ -59,4 +59,16 @@ public class IdempotenciaTests</span><span class="ctx">         Assert.Equal(18 - 2, stock);</span><span class="ctx">         Assert.Equal(1, pedidos);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Identidad, no contenido: dos pedidos iguales son dos hechos distintos</span><span class="add">+    public void Dos_hechos_con_el_mismo_contenido_no_son_duplicados()</span><span class="add">+    {</span><span class="add">+        var bandeja = new BandejaDeEntrada();</span><span class="add">+        var a = new PedidoCreado(201, 6, 100m);</span><span class="add">+        var b = new PedidoCreado(201, 6, 100m);</span><span class="add">+</span><span class="add">+        Assert.NotEqual(a.EventoId, b.EventoId);</span><span class="add">+        Assert.True(bandeja.PrimeraVez(&quot;Lealtad&quot;, a.EventoId));</span><span class="add">+        Assert.True(bandeja.PrimeraVez(&quot;Lealtad&quot;, b.EventoId));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    88, Omitido:     0, Total:    88, Duración: 253 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Deduplicar por <b>contenido</b> sería un error: dos clientes pueden comprar lo mismo por el mismo monto.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/IdempotenciaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: dos hechos con el mismo contenido no son duplicados&quot;</b></pre><p class='commit'>Commit de referencia: 92ff0da. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">La memoria por receptor, fijada</div><h2>cada receptor tiene su propia memoria</h2></div></div>
+<p class="analogia">Que Lealtad ya lo procesó no le impide a Inventario procesarlo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/IdempotenciaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/IdempotenciaTests.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/IdempotenciaTests.cs</span><span class="hunk">@@ -71,4 +71,15 @@ public class IdempotenciaTests</span><span class="ctx">         Assert.True(bandeja.PrimeraVez(&quot;Lealtad&quot;, a.EventoId));</span><span class="ctx">         Assert.True(bandeja.PrimeraVez(&quot;Lealtad&quot;, b.EventoId));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // La bandeja es por receptor: que Lealtad ya lo procesó no le impide a Inventario procesarlo</span><span class="add">+    public void Cada_receptor_tiene_su_propia_memoria()</span><span class="add">+    {</span><span class="add">+        var bandeja = new BandejaDeEntrada();</span><span class="add">+        var id = Guid.NewGuid();</span><span class="add">+</span><span class="add">+        Assert.True(bandeja.PrimeraVez(&quot;Lealtad&quot;, id));</span><span class="add">+        Assert.True(bandeja.PrimeraVez(&quot;Inventario&quot;, id));</span><span class="add">+        Assert.False(bandeja.PrimeraVez(&quot;Lealtad&quot;, id));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    89, Omitido:     0, Total:    89, Duración: 258 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es la prueba que habría atrapado el agujero del paso 4.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/IdempotenciaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: cada receptor tiene su propia memoria&quot;</b></pre><p class='commit'>Commit de referencia: c2b344a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">La atomicidad, fijada</div><h2>100 entregas simultáneas del mismo evento procesan una</h2></div></div>
+<p class="analogia">De 100 entregas simultáneas del mismo evento, se procesa una.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/IdempotenciaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/IdempotenciaTests.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/IdempotenciaTests.cs</span><span class="hunk">@@ -82,4 +82,15 @@ public class IdempotenciaTests</span><span class="ctx">         Assert.True(bandeja.PrimeraVez(&quot;Inventario&quot;, id));</span><span class="ctx">         Assert.False(bandeja.PrimeraVez(&quot;Lealtad&quot;, id));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Atómica: de 100 entregas simultáneas del mismo evento, procesa una</span><span class="add">+    public async Task Entregas_simultaneas_del_mismo_evento_procesan_una()</span><span class="add">+    {</span><span class="add">+        var bandeja = new BandejaDeEntrada();</span><span class="add">+        var id = Guid.NewGuid();</span><span class="add">+</span><span class="add">+        var resultados = await Task.WhenAll(Enumerable.Range(0, 100).Select(_ =&gt; Task.Run(() =&gt; bandeja.PrimeraVez(&quot;Lealtad&quot;, id))));</span><span class="add">+</span><span class="add">+        Assert.Equal(1, resultados.Count(r =&gt; r));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    90, Omitido:     0, Total:    90, Duración: 259 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La misma técnica de las carreras de la parte 26: <code>Task.Run</code> × 100 y <code>Task.WhenAll</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/IdempotenciaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: 100 entregas simultáneas del mismo evento procesan una&quot;</b></pre><p class='commit'>Commit de referencia: 820b065. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">El reintento, fijado</div><h2>un receptor que falla puede reintentar</h2></div></div>
+<p class="analogia">Falló, reintentó y luego ignoró el duplicado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/IdempotenciaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/IdempotenciaTests.cs | 29 +++++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/IdempotenciaTests.cs</span><span class="hunk">@@ -93,4 +93,33 @@ public class IdempotenciaTests</span><span class="ctx"> </span><span class="ctx">         Assert.Equal(1, resultados.Count(r =&gt; r));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Si el receptor falla, la bandeja lo olvida: la siguiente entrega lo reintenta y esta vez sí cuenta</span><span class="add">+    public async Task Un_receptor_que_falla_puede_reintentar()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada());</span><span class="add">+        var intentos = 0;</span><span class="add">+        var exitos = 0;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt;</span><span class="add">+        {</span><span class="add">+            if (++intentos == 1) throw new InvalidOperationException(&quot;caída momentánea&quot;);</span><span class="add">+            exitos++;</span><span class="add">+            return Task.CompletedTask;</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        var evento = new PedidoCreado(201, 6, 100m);</span><span class="add">+        var original = Console.Out;</span><span class="add">+        Console.SetOut(TextWriter.Null);</span><span class="add">+        try</span><span class="add">+        {</span><span class="add">+            await bus.PublicarAsync(evento);</span><span class="add">+            await bus.PublicarAsync(evento);</span><span class="add">+            await bus.PublicarAsync(evento);</span><span class="add">+            await bus.EsperarInactivoAsync();</span><span class="add">+        }</span><span class="add">+        finally { Console.SetOut(original); }</span><span class="add">+</span><span class="add">+        Assert.Equal(2, intentos); // falló, reintentó y luego ignoró el tercer duplicado</span><span class="add">+        Assert.Equal(1, exitos);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    91, Omitido:     0, Total:    91, Duración: 281 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es la prueba que habría atrapado el agujero del paso 7.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/IdempotenciaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: un receptor que falla puede reintentar&quot;</b></pre><p class='commit'>Commit de referencia: ff37532. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La escena 20 nace</div><h2>E20_Idempotencia nace con el problema y la solución</h2></div></div>
+<p class="analogia">La escena muestra el problema y la solución lado a lado, con los receptores reales.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E20_Idempotencia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E20_Idempotencia.cs | 52 +++++++++++++++++++++++++++++++
+ 1 file changed, 52 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E20_Idempotencia.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,52 @@</span><span class="add">+// Escenas/E20_Idempotencia.cs · escena 20: el mismo hecho dos veces, un solo efecto.</span><span class="add">+using Musa.Demo.Datos;       // ILectorCatalogo, ILectorVariantes, ILectorGeografia</span><span class="add">+using Musa.Demo.Mensajeria;  // BusEnMemoria, BandejaDeEntrada, Inventario, AnaliticaVentas</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E20_Idempotencia(ILectorCatalogo catalogo, ILectorVariantes variantes, ILectorGeografia geografia,</span><span class="add">+                                     IEnumerable&lt;Dominio.IAgrupadorGeografico&gt; agrupadores) : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 20;</span><span class="add">+    public string Titulo =&gt; &quot;Receptores idempotentes: el mismo hecho dos veces, un solo efecto (R18)&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Fuera del proceso, los eventos llegan «al menos una vez». Cada receptor recuerda qué hechos ya procesó y no los repite.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Desensibilización: una célula que ya respondió a una hormona no reacciona igual al mismo estímulo repetido.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Tu broker entrega «al menos una vez». ¿Cómo evitas descontar el stock dos veces?&quot;,</span><span class="add">+        &quot;Cada evento trae un id que nace con él; cada consumidor tiene una bandeja de entrada con los ids que ya procesó, guardada &quot;</span><span class="add">+        + &quot;en la misma transacción que su efecto. Deduplico por identidad, no por contenido: dos pedidos iguales son dos hechos. &quot;</span><span class="add">+        + &quot;Si el manejador falla, el id se olvida para poder reintentar. No confío en un «exactamente una vez» del broker.&quot;);</span><span class="add">+</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;El problema: el mismo PedidoEnviado y el mismo PedidoCreado, entregados dos veces&quot;);</span><span class="add">+        var (stockSin, pedidosSin) = await Entregar(null, ct);</span><span class="add">+        Ui.Mal($&quot;Sin bandeja:  stock de la acuarela 18 → {stockSin} (descontó 4, no 2) · Analítica cuenta {pedidosSin} pedidos, no 1&quot;);</span><span class="add">+</span><span class="add">+        var propia = new BandejaDeEntrada();</span><span class="add">+        var (stockCon, pedidosCon) = await Entregar(propia, ct);</span><span class="add">+        Ui.Ok($&quot;Con bandeja:  stock de la acuarela 18 → {stockCon} · Analítica cuenta {pedidosCon} pedido&quot;);</span><span class="add">+        Ui.Info($&quot;La bandeja recuerda {propia.Procesados(&quot;Inventario&quot;)} hecho de Inventario y {propia.Procesados(&quot;Analítica&quot;)} de Analítica&quot;);</span><span class="add">+        Ui.Nota(&quot;Hoy, en proceso, no pasa: cada evento llega una vez. Con un broker sí pasa, y por eso se resuelve ANTES de conectarlo.&quot;);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Un bus propio, con o sin bandeja, y receptores propios: la escena no toca el estado del demo.</span><span class="add">+    private async Task&lt;(int Stock, int Pedidos)&gt; Entregar(BandejaDeEntrada? bandeja, CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(bandeja);</span><span class="add">+        var inventario = new Inventario(variantes);</span><span class="add">+        var analitica = new AnaliticaVentas(catalogo, geografia, agrupadores);</span><span class="add">+        bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, inventario.AlEnviarseUnPedido);</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, analitica.AlCrearseUnPedido);</span><span class="add">+</span><span class="add">+        var creado = new PedidoCreado(201, 6, 873.97m);</span><span class="add">+        var enviado = new PedidoEnviado(201, 6, [(2, 2)], [(2, 2)]);</span><span class="add">+        for (var i = 0; i &lt; 2; i++)</span><span class="add">+        {</span><span class="add">+            await bus.PublicarAsync(creado, ct);</span><span class="add">+            await bus.PublicarAsync(enviado, ct);</span><span class="add">+        }</span><span class="add">+        await bus.EsperarInactivoAsync(ct);</span><span class="add">+        return (await inventario.StockDeAsync(2, ct), analitica.Resumen().Sum(r =&gt; r.Pedidos));</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 20</b>
+══ 20. Receptores idempotentes: el mismo hecho dos veces, un solo efecto (R18) ═══
+  Idea:     Fuera del proceso, los eventos llegan «al menos una vez». Cada receptor recuerda qué hechos ya procesó y no los repite.
+  Analogía: Desensibilización: una célula que ya respondió a una hormona no reacciona igual al mismo estímulo repetido.
+
+▸ El problema: el mismo PedidoEnviado y el mismo PedidoCreado, entregados dos veces
+   ⚡ Analítica ← PedidoCreado #201: CL · Chile (todo el país)
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 16
+   💡 Inventario: stock bajo de la variante 2 (16).
+   ⚡ Analítica ← PedidoCreado #201: CL · Chile (todo el país)
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 14
+   💡 Inventario: stock bajo de la variante 2 (14).
+   ✗ Sin bandeja:  stock de la acuarela 18 → 14 (descontó 4, no 2) · Analítica cuenta 2 pedidos, no 1
+   ⚡ Analítica ← PedidoCreado #201: CL · Chile (todo el país)
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 16
+   💡 Inventario: stock bajo de la variante 2 (16).
+   💡 Analítica ignoró un duplicado de PedidoCreado (998c2dd1)
+   💡 Inventario ignoró un duplicado de PedidoEnviado (05b5bc1a)
+   ✓ Con bandeja:  stock de la acuarela 18 → 16 · Analítica cuenta 1 pedido
+   La bandeja recuerda 1 hecho de Inventario y 1 de Analítica
+   💡 Hoy, en proceso, no pasa: cada evento llega una vez. Con un broker sí pasa, y por eso se resuelve ANTES de conectarlo.
+
+  🎤 Entrevista: Tu broker entrega «al menos una vez». ¿Cómo evitas descontar el stock dos veces?
+     Responde:  Cada evento trae un id que nace con él; cada consumidor tiene una bandeja de entrada con los ids que ya procesó, guardada en la misma transacción que su efecto. Deduplico por identidad, no por contenido: dos pedidos iguales son dos hechos. Si el manejador falla, el id se olvida para poder reintentar. No confío en un «exactamente una vez» del broker.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+20</pre></div><h3>Por qué así</h3><ul><li>La escena arma sus <b>propios</b> buses y receptores: no toca el estado del demo.</li><li><code>--todas</code> cuenta 20.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E20_Idempotencia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E20_Idempotencia nace con el problema y la solución&quot;</b></pre><p class='commit'>Commit de referencia: 2f9b4c4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Identidad y reintento, en pantalla</div><h2>la escena muestra identidad contra contenido y el reintento</h2></div></div>
+<p class="analogia">Dos hechos con el mismo contenido cuentan; el mismo hecho reenviado, no. Y el receptor frágil reintenta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E20_Idempotencia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E20_Idempotencia.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E20_Idempotencia.cs</span><span class="hunk">@@ -28,6 +28,23 @@ public sealed class E20_Idempotencia(ILectorCatalogo catalogo, ILectorVariantes</span><span class="ctx">         Ui.Ok($&quot;Con bandeja:  stock de la acuarela 18 → {stockCon} · Analítica cuenta {pedidosCon} pedido&quot;);</span><span class="ctx">         Ui.Info($&quot;La bandeja recuerda {propia.Procesados(&quot;Inventario&quot;)} hecho de Inventario y {propia.Procesados(&quot;Analítica&quot;)} de Analítica&quot;);</span><span class="ctx">         Ui.Nota(&quot;Hoy, en proceso, no pasa: cada evento llega una vez. Con un broker sí pasa, y por eso se resuelve ANTES de conectarlo.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Identidad, no contenido&quot;);</span><span class="add">+        var a = new PedidoCreado(201, 6, 100m);</span><span class="add">+        var b = new PedidoCreado(201, 6, 100m);</span><span class="add">+        // [..8]: los primeros 8 caracteres del Guid, para que se lea en pantalla.</span><span class="add">+        Ui.Info($&quot;Dos eventos con el mismo contenido: {a.EventoId.ToString()[..8]} y {b.EventoId.ToString()[..8]} → dos hechos, los dos cuentan&quot;);</span><span class="add">+        Ui.Info($&quot;El mismo evento reenviado conserva su id: {a.EventoId.ToString()[..8]} = {(a with { }).EventoId.ToString()[..8]} → un hecho&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Un receptor que falla puede reintentar&quot;);</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada());</span><span class="add">+        var intentos = 0;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt;</span><span class="add">+            ++intentos == 1 ? throw new InvalidOperationException(&quot;caída momentánea&quot;) : Task.CompletedTask);</span><span class="add">+        var evento = new PedidoCreado(202, 6, 50m);</span><span class="add">+        for (var i = 0; i &lt; 3; i++) await bus.PublicarAsync(evento, ct);</span><span class="add">+        await bus.EsperarInactivoAsync(ct);</span><span class="add">+        Ui.Ok($&quot;3 entregas del mismo evento → {intentos} intentos: falló, la bandeja lo olvidó, reintentó y luego ignoró el duplicado&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Un bus propio, con o sin bandeja, y receptores propios: la escena no toca el estado del demo.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 20</b>
+══ 20. Receptores idempotentes: el mismo hecho dos veces, un solo efecto (R18) ═══
+  Idea:     Fuera del proceso, los eventos llegan «al menos una vez». Cada receptor recuerda qué hechos ya procesó y no los repite.
+  Analogía: Desensibilización: una célula que ya respondió a una hormona no reacciona igual al mismo estímulo repetido.
+
+▸ El problema: el mismo PedidoEnviado y el mismo PedidoCreado, entregados dos veces
+   ⚡ Analítica ← PedidoCreado #201: CL · Chile (todo el país)
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 16
+   💡 Inventario: stock bajo de la variante 2 (16).
+   ⚡ Analítica ← PedidoCreado #201: CL · Chile (todo el país)
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 14
+   💡 Inventario: stock bajo de la variante 2 (14).
+   ✗ Sin bandeja:  stock de la acuarela 18 → 14 (descontó 4, no 2) · Analítica cuenta 2 pedidos, no 1
+   ⚡ Analítica ← PedidoCreado #201: CL · Chile (todo el país)
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 16
+   💡 Inventario: stock bajo de la variante 2 (16).
+   💡 Analítica ignoró un duplicado de PedidoCreado (5e5076fe)
+   💡 Inventario ignoró un duplicado de PedidoEnviado (ab647f49)
+   ✓ Con bandeja:  stock de la acuarela 18 → 16 · Analítica cuenta 1 pedido
+   La bandeja recuerda 1 hecho de Inventario y 1 de Analítica
+   💡 Hoy, en proceso, no pasa: cada evento llega una vez. Con un broker sí pasa, y por eso se resuelve ANTES de conectarlo.
+
+▸ Identidad, no contenido
+   Dos eventos con el mismo contenido: b97cfc5c y 46190c03 → dos hechos, los dos cuentan
+   El mismo evento reenviado conserva su id: b97cfc5c = b97cfc5c → un hecho
+
+▸ Un receptor que falla puede reintentar
+   ✗ Frágil falló con PedidoCreado: caída momentánea
+   💡 Frágil ignoró un duplicado de PedidoCreado (9682b973)
+   ✓ 3 entregas del mismo evento → 2 intentos: falló, la bandeja lo olvidó, reintentó y luego ignoró el duplicado
+
+  🎤 Entrevista: Tu broker entrega «al menos una vez». ¿Cómo evitas descontar el stock dos veces?
+     Responde:  Cada evento trae un id que nace con él; cada consumidor tiene una bandeja de entrada con los ids que ya procesó, guardada en la misma transacción que su efecto. Deduplico por identidad, no por contenido: dos pedidos iguales son dos hechos. Si el manejador falla, el id se olvida para poder reintentar. No confío en un «exactamente una vez» del broker.</pre></div><h3>Por qué así</h3><ul><li>Los ids que se ven en pantalla son distintos en cada corrida: <code>Guid.NewGuid()</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E20_Idempotencia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra identidad contra contenido y el reintento&quot;</b></pre><p class='commit'>Commit de referencia: 595afe6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">El organismo, protegido</div><h2>la escena muestra la bandeja compartida del demo</h2></div></div>
+<p class="analogia">La escena consulta la bandeja compartida del demo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E20_Idempotencia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E20_Idempotencia.cs | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E20_Idempotencia.cs</span><span class="hunk">@@ -4,8 +4,9 @@ using Musa.Demo.Mensajeria;  // BusEnMemoria, BandejaDeEntrada, Inventario, Anal</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="add">+// La bandeja la da el contenedor: es la MISMA que usa el bus del demo (paso 9).</span><span class="ctx"> public sealed class E20_Idempotencia(ILectorCatalogo catalogo, ILectorVariantes variantes, ILectorGeografia geografia,</span><span class="del">-                                     IEnumerable&lt;Dominio.IAgrupadorGeografico&gt; agrupadores) : IEscena</span><span class="add">+                                     IEnumerable&lt;Dominio.IAgrupadorGeografico&gt; agrupadores, BandejaDeEntrada bandeja) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 20;</span><span class="ctx">     public string Titulo =&gt; &quot;Receptores idempotentes: el mismo hecho dos veces, un solo efecto (R18)&quot;;</span><span class="hunk">@@ -45,6 +46,12 @@ public sealed class E20_Idempotencia(ILectorCatalogo catalogo, ILectorVariantes</span><span class="ctx">         for (var i = 0; i &lt; 3; i++) await bus.PublicarAsync(evento, ct);</span><span class="ctx">         await bus.EsperarInactivoAsync(ct);</span><span class="ctx">         Ui.Ok($&quot;3 entregas del mismo evento → {intentos} intentos: falló, la bandeja lo olvidó, reintentó y luego ignoró el duplicado&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;El organismo ya está protegido&quot;);</span><span class="add">+        var total = bandeja.Procesados(&quot;Notificaciones&quot;) + bandeja.Procesados(&quot;Analítica&quot;) + bandeja.Procesados(&quot;Inventario&quot;);</span><span class="add">+        Ui.Info(total == 0</span><span class="add">+            ? &quot;El bus del demo ya usa la bandeja compartida (corre --todas para verla con los pedidos de las escenas anteriores)&quot;</span><span class="add">+            : $&quot;El bus del demo usa la bandeja compartida: {bandeja.Procesados(&quot;Notificaciones&quot;)} avisos, {bandeja.Procesados(&quot;Analítica&quot;)} hechos de Analítica y {bandeja.Procesados(&quot;Inventario&quot;)} de Inventario, cada uno procesado una sola vez&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Un bus propio, con o sin bandeja, y receptores propios: la escena no toca el estado del demo.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 20</b>
+══ 20. Receptores idempotentes: el mismo hecho dos veces, un solo efecto (R18) ═══
+  Idea:     Fuera del proceso, los eventos llegan «al menos una vez». Cada receptor recuerda qué hechos ya procesó y no los repite.
+  Analogía: Desensibilización: una célula que ya respondió a una hormona no reacciona igual al mismo estímulo repetido.
+
+▸ El problema: el mismo PedidoEnviado y el mismo PedidoCreado, entregados dos veces
+   ⚡ Analítica ← PedidoCreado #201: CL · Chile (todo el país)
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 16
+   💡 Inventario: stock bajo de la variante 2 (16).
+   ⚡ Analítica ← PedidoCreado #201: CL · Chile (todo el país)
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 14
+   💡 Inventario: stock bajo de la variante 2 (14).
+   ✗ Sin bandeja:  stock de la acuarela 18 → 14 (descontó 4, no 2) · Analítica cuenta 2 pedidos, no 1
+   ⚡ Analítica ← PedidoCreado #201: CL · Chile (todo el país)
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 16
+   💡 Inventario: stock bajo de la variante 2 (16).
+   💡 Analítica ignoró un duplicado de PedidoCreado (55392ad2)
+   💡 Inventario ignoró un duplicado de PedidoEnviado (a6fcda31)
+   ✓ Con bandeja:  stock de la acuarela 18 → 16 · Analítica cuenta 1 pedido
+   La bandeja recuerda 1 hecho de Inventario y 1 de Analítica
+   💡 Hoy, en proceso, no pasa: cada evento llega una vez. Con un broker sí pasa, y por eso se resuelve ANTES de conectarlo.
+
+▸ Identidad, no contenido
+   Dos eventos con el mismo contenido: 62d16769 y acaa7b32 → dos hechos, los dos cuentan
+   El mismo evento reenviado conserva su id: 62d16769 = 62d16769 → un hecho
+
+▸ Un receptor que falla puede reintentar
+   ✗ Frágil falló con PedidoCreado: caída momentánea
+   💡 Frágil ignoró un duplicado de PedidoCreado (70ab8d2d)
+   ✓ 3 entregas del mismo evento → 2 intentos: falló, la bandeja lo olvidó, reintentó y luego ignoró el duplicado
+
+▸ El organismo ya está protegido
+   El bus del demo ya usa la bandeja compartida (corre --todas para verla con los pedidos de las escenas anteriores)
+
+  🎤 Entrevista: Tu broker entrega «al menos una vez». ¿Cómo evitas descontar el stock dos veces?
+     Responde:  Cada evento trae un id que nace con él; cada consumidor tiene una bandeja de entrada con los ids que ya procesó, guardada en la misma transacción que su efecto. Deduplico por identidad, no por contenido: dos pedidos iguales son dos hechos. Si el manejador falla, el id se olvida para poder reintentar. No confío en un «exactamente una vez» del broker.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep &#x27;El bus del demo&#x27;</b>
+El bus del demo usa la bandeja compartida: 14 avisos, 14 hechos de Analítica y 2 de Inventario, cada uno procesado una sola vez</pre></div><h3>Por qué así</h3><ul><li>Corrida sola, la bandeja está vacía. Con <code>--todas</code>, cuenta los avisos y hechos de las escenas anteriores, cada uno procesado una vez.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E20_Idempotencia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la bandeja compartida del demo&quot;</b></pre><p class='commit'>Commit de referencia: a2c0b91. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La forma del diff</div><h2>la escena muestra la forma del diff y la bandeja en SQL</h2></div></div>
+<p class="analogia">Agregado, ajustado y sin tocar; y cómo se hace en SQL con un broker de verdad.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E20_Idempotencia.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E20_Idempotencia.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E20_Idempotencia.cs</span><span class="hunk">@@ -52,6 +52,16 @@ public sealed class E20_Idempotencia(ILectorCatalogo catalogo, ILectorVariantes</span><span class="ctx">         Ui.Info(total == 0</span><span class="ctx">             ? &quot;El bus del demo ya usa la bandeja compartida (corre --todas para verla con los pedidos de las escenas anteriores)&quot;</span><span class="ctx">             : $&quot;El bus del demo usa la bandeja compartida: {bandeja.Procesados(&quot;Notificaciones&quot;)} avisos, {bandeja.Procesados(&quot;Analítica&quot;)} hechos de Analítica y {bandeja.Procesados(&quot;Inventario&quot;)} de Inventario, cada uno procesado una sola vez&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   IHormona, EventoId (nace solo, sin tocar constructores), BandejaDeEntrada, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   BusEnMemoria consulta la bandeja antes de cada receptor; 2 líneas en Program.cs&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  los cuatro receptores, ServicioPedidos y las escenas 1–19: la protección vive en la entrada, no en cada manejador&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;En SQL, con un broker de verdad&quot;);</span><span class="add">+        Ui.Info(&quot;BandejaDeEntrada (Receptor, EventoId, ProcesadoEn) con PRIMARY KEY (Receptor, EventoId),&quot;);</span><span class="add">+        Ui.Info(&quot;insertada en la MISMA transacción que el efecto (el UPDATE del stock): si el INSERT choca con la PK, ya se procesó.&quot;);</span><span class="add">+        Ui.Nota(&quot;Falta DC23 (bandeja de SALIDA) y la cola de mensajes muertos (R19): llegan con las liquidaciones, donde mueven dinero.&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Un bus propio, con o sin bandeja, y receptores propios: la escena no toca el estado del demo.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 20</b>
+══ 20. Receptores idempotentes: el mismo hecho dos veces, un solo efecto (R18) ═══
+  Idea:     Fuera del proceso, los eventos llegan «al menos una vez». Cada receptor recuerda qué hechos ya procesó y no los repite.
+  Analogía: Desensibilización: una célula que ya respondió a una hormona no reacciona igual al mismo estímulo repetido.
+
+▸ El problema: el mismo PedidoEnviado y el mismo PedidoCreado, entregados dos veces
+   ⚡ Analítica ← PedidoCreado #201: CL · Chile (todo el país)
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 16
+   💡 Inventario: stock bajo de la variante 2 (16).
+   ⚡ Analítica ← PedidoCreado #201: CL · Chile (todo el país)
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 14
+   💡 Inventario: stock bajo de la variante 2 (14).
+   ✗ Sin bandeja:  stock de la acuarela 18 → 14 (descontó 4, no 2) · Analítica cuenta 2 pedidos, no 1
+   ⚡ Analítica ← PedidoCreado #201: CL · Chile (todo el país)
+   ⚡ Inventario ← PedidoEnviado #201: variante 2 −2 → quedan 16
+   💡 Inventario: stock bajo de la variante 2 (16).
+   💡 Analítica ignoró un duplicado de PedidoCreado (26086309)
+   💡 Inventario ignoró un duplicado de PedidoEnviado (4317ff06)
+   ✓ Con bandeja:  stock de la acuarela 18 → 16 · Analítica cuenta 1 pedido
+   La bandeja recuerda 1 hecho de Inventario y 1 de Analítica
+   💡 Hoy, en proceso, no pasa: cada evento llega una vez. Con un broker sí pasa, y por eso se resuelve ANTES de conectarlo.
+
+▸ Identidad, no contenido
+   Dos eventos con el mismo contenido: db746c71 y c4b59b6c → dos hechos, los dos cuentan
+   El mismo evento reenviado conserva su id: db746c71 = db746c71 → un hecho
+
+▸ Un receptor que falla puede reintentar
+   ✗ Frágil falló con PedidoCreado: caída momentánea
+   💡 Frágil ignoró un duplicado de PedidoCreado (9cc14e3e)
+   ✓ 3 entregas del mismo evento → 2 intentos: falló, la bandeja lo olvidó, reintentó y luego ignoró el duplicado
+
+▸ El organismo ya está protegido
+   El bus del demo ya usa la bandeja compartida (corre --todas para verla con los pedidos de las escenas anteriores)
+
+▸ La forma del diff
+   ✓ Agregado:   IHormona, EventoId (nace solo, sin tocar constructores), BandejaDeEntrada, esta escena
+   Ajustado:   BusEnMemoria consulta la bandeja antes de cada receptor; 2 líneas en Program.cs
+   ✓ Sin tocar:  los cuatro receptores, ServicioPedidos y las escenas 1–19: la protección vive en la entrada, no en cada manejador
+
+▸ En SQL, con un broker de verdad
+   BandejaDeEntrada (Receptor, EventoId, ProcesadoEn) con PRIMARY KEY (Receptor, EventoId),
+   insertada en la MISMA transacción que el efecto (el UPDATE del stock): si el INSERT choca con la PK, ya se procesó.
+   💡 Falta DC23 (bandeja de SALIDA) y la cola de mensajes muertos (R19): llegan con las liquidaciones, donde mueven dinero.
+
+  🎤 Entrevista: Tu broker entrega «al menos una vez». ¿Cómo evitas descontar el stock dos veces?
+     Responde:  Cada evento trae un id que nace con él; cada consumidor tiene una bandeja de entrada con los ids que ya procesó, guardada en la misma transacción que su efecto. Deduplico por identidad, no por contenido: dos pedidos iguales son dos hechos. Si el manejador falla, el id se olvida para poder reintentar. No confío en un «exactamente una vez» del broker.</pre></div><h3>Por qué así</h3><ul><li>En SQL, la bandeja es una tabla con <code>PRIMARY KEY (Receptor, EventoId)</code>, insertada en la <b>misma transacción</b> que el efecto: si el INSERT choca, ya se procesó.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E20_Idempotencia.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff y la bandeja en SQL&quot;</b></pre><p class='commit'>Commit de referencia: 3c46074. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>R18 resuelto, DC22 hecha y DC21 en parte; la escena 20 en el README</h2></div></div>
+<p class="analogia">R18 resuelto, DC22 hecha y DC21 en parte; la hoja de ruta se renumera; el README cuenta la escena.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md   | 17 +++++++++--------
+ src/Musa.Demo/README.md         | 15 +++++++++++++--
+ src/Musa.Demo/docs/evolucion.md | 10 ++++++----
+ 3 files changed, 28 insertions(+), 14 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 19 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y ocho evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 20 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y nueve evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -37,7 +37,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> ```mermaid</span><span class="ctx"> flowchart LR</span><span class="ctx">     U[Persona en consola] --&gt; P[Program.cs&lt;br/&gt;raíz de composición]</span><span class="del">-    P --&gt; E[Escenas 1–19]</span><span class="add">+    P --&gt; E[Escenas 1–20]</span><span class="ctx">     E --&gt; S[ServicioPedidos]</span><span class="ctx">     S --&gt; D[Pedido · la célula]</span><span class="ctx">     S --&gt; L[(ILectorCatalogo&lt;br/&gt;ILectorVariantes&lt;br/&gt;memoria o SQL solo lectura)]</span><span class="hunk">@@ -69,6 +69,7 @@ flowchart LR</span><span class="ctx"> | **Vendedor** | Quien vende: Musa (#1) o, mañana, una galería o boutique. Tiene una tasa de comisión | `Sucursal`, que es un local de Musa |</span><span class="ctx"> | **Sub-pedido** | La parte de un pedido que corresponde a un vendedor. El cliente paga un pedido; cada vendedor ve y envía su sub-pedido | un pedido aparte por vendedor |</span><span class="ctx"> | **Comisión** | Lo que Musa cobra por cada venta de otro vendedor; lo demás se **liquida** al vendedor | descuento |</span><span class="add">+| **Bandeja de entrada** | Lo que cada receptor recuerda de los eventos que ya procesó (por `EventoId`), para no repetir su efecto | deduplicar por contenido |</span><span class="ctx"> | **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |</span><span class="ctx"> | **Creador** | Quien hizo algo: artista, autor, marca o editorial (G2). Sin tipo fijo | `Cuenta` (Gombrich nunca tendrá una); `Vendedor` (quien vende) |</span><span class="ctx"> | **Autoría** | La relación producto–creador–rol. El rol vive aquí, no en la persona: Frida Kahlo es autora **y** artista de su diario | una columna `CreadorId` en Productos |</span><span class="hunk">@@ -109,8 +110,8 @@ flowchart LR</span><span class="ctx"> | DC19 | Musa es el **vendedor #1**: `VendedorId` opcional y al final en `Variante` y `DetallePedido` (foto), por defecto Musa. El sub-pedido es una vista del pedido agrupada por vendedor | Un pedido separado por vendedor (el cliente paga N veces); `if (vendedor == Musa)`; una plataforma nueva aparte | llegan estados de envío por vendedor (R17) |</span><span class="ctx"> | DC20 | Ejemplar + reserva **atómica** (compare-and-set; en SQL, `UPDATE` condicional con `@@ROWCOUNT = 1`). El pedido garantiza lo suyo (no repetir, moneda, estado); la reserva garantiza que nadie más lo tenga; si el pedido lo rechaza, la reserva se libera | &quot;Stock 1&quot; con un contador; leer y luego escribir; bloquear la tabla entera | la reserva pasa a la base (tabla `Ejemplares`) |</span><span class="ctx"> | DC26 | `Creador` + `Autoria(producto, creador, rol)`; las autorías se cargan como **datos revisados**, nunca extraídas de los nombres; lo que no se sabe queda sin registrar | `CreadorId` en Productos (un solo creador y un solo rol); partir los nombres por el guion (convierte «Obra Completa» en autor) | se confirma G2 o se decide G8 |</span><span class="del">-| DC21 *(propuesta)* | Cada hormona viaja en un **sobre**: `EventoId`, `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="del">-| DC22 *(propuesta)* | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="add">+| DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="add">+| DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="ctx"> | DC23 *(propuesta)* | **Bandeja de salida transaccional** (outbox) antes del primer broker: el evento se guarda con el pedido y se publica después (cierra R4) | Guardar y luego publicar (doble escritura) | — |</span><span class="ctx"> | DC24 *(propuesta)* | **Escalera del broker:** en proceso → outbox en proceso → broker gestionado (cola o tópico) cuando un receptor viva en otro proceso → streaming (Kafka) solo si se necesita reproducir la historia o alto volumen | Kafka o microservicios desde el inicio (desarrollo orientado al currículum) | el feed social se separa (DC13) |</span><span class="ctx"> | DC25 *(propuesta)* | El contrato de cada hormona se documenta en **AsyncAPI** y se prueba con eventos **grabados** de versiones anteriores | Tipos C# compartidos como único contrato | — |</span><span class="hunk">@@ -140,7 +141,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R12 | Un proveedor cambia su esquema sin avisar | Media | **Ocurrió** el 2026-12-19: REST Countries retiró la v3.1 | **Mitigado** (escena 15): lector tolerante + contrato grabado + `Resultado.Falla` con el código del proveedor |</span><span class="ctx"> | R13 | Límite de uso del proveedor (`429`) o caída prolongada | Media | Media | **Mitigar**: caché con vencimiento, circuit breaker y degradación decidida por el negocio según la criticidad |</span><span class="ctx"> | R14 | Datos personales enviados a un tercero (o a una API de práctica) | Alta | Baja | **Resolver antes**: solo los datos mínimos; las APIs de práctica nunca reciben datos de clientes |</span><span class="del">-| R18 | **Receptores no idempotentes:** con entrega &quot;al menos una vez&quot;, Inventario descontaría dos veces, Lealtad daría puntos dos veces, Analítica contaría dos veces y Notificaciones avisaría dos veces | Alta fuera del proceso | Nula hoy (en proceso, una vez) | **Resolver** (DC22) antes del primer broker |</span><span class="add">+| R18 | ~~Receptores no idempotentes~~ | — | — | **Resuelto** en proceso (escena 20, DC22): el mismo hecho dos veces produce un solo efecto. Con un broker, la bandeja se guarda en la misma transacción que el efecto |</span><span class="ctx"> | R19 | Si un receptor falla, `BusEnMemoria` lo registra en consola y sigue: el evento se pierde para ese receptor | Media | Baja hoy | Reintentos con espera creciente y cola de mensajes muertos |</span><span class="ctx"> | R20 | Los eventos no tienen identidad ni hora: no se pueden deduplicar, ordenar ni trazar | Media | — | DC21 |</span><span class="ctx"> | R21 | El canal es ilimitado (`CreateUnbounded`): sin contrapresión si un receptor se atrasa | Baja hoy | — | Canal acotado o broker |</span><span class="hunk">@@ -153,7 +154,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="del">-| Las 19 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 20 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="hunk">@@ -162,7 +163,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Nunca se suman monedas distintas | `DineroTests`: la suma mixta lanza; el pedido rechaza otra moneda; Analítica separa totales; Lealtad no da puntos sin tipo de cambio | 0 | ✓ automatizada |</span><span class="ctx"> | Ni un centavo se pierde entre vendedores | `VendedorTests`: la suma de los sub-pedidos es el subtotal; comisión + liquidación = subtotal, también con redondeo | 0 de diferencia | ✓ automatizada |</span><span class="ctx"> | Un vendedor solo ve lo suyo | `VendedorTests`: `SubPedidoDe` devuelve solo las líneas del vendedor | 0 líneas ajenas | ◐ en el dominio; falta en la API y en los datos |</span><span class="del">-| Recibir dos veces el mismo evento no cambia nada | entregar cada hormona dos veces a cada receptor; el estado final es el mismo | 0 efectos duplicados | ✗ llega con DC22 |</span><span class="add">+| Recibir dos veces el mismo evento no cambia nada | `IdempotenciaTests`: sin bandeja el stock baja 4 (el problema, fijado); con bandeja baja 2; 100 entregas simultáneas procesan una | 0 efectos duplicados | ✓ automatizada |</span><span class="ctx"> | Ningún evento se pierde en silencio | un receptor que falla N veces deja el evento en la cola de mensajes muertos | 0 perdidos | ✗ llega con R19 |</span><span class="ctx"> | Los eventos de ayer se siguen entendiendo | eventos grabados de la versión anterior pasados por los receptores actuales | 100 % | ◐ hoy por código (lector tolerante); falta grabarlos |</span><span class="ctx"> | Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |</span><span class="hunk">@@ -183,7 +184,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |</span><span class="ctx"> | Devoluciones en N días | mensaje nuevo en `Pedido` + hormona nueva | sí: un estado nuevo en `EstadoPedido` |</span><span class="ctx"> | Una galería como vendedora | escena 17 + R16 en [`docs/evolucion.md`](docs/evolucion.md) | sí: es un salto de modelo |</span><span class="del">-| Un receptor en otro proceso (broker) | primero DC21–DC23 (sobre, idempotencia, outbox); luego un adaptador de `IBusDeEventos` | no, si el orden se respeta |</span><span class="add">+| Un receptor en otro proceso (broker) | DC22 ya está; faltan DC23 (outbox) y R19 (mensajes muertos); luego un adaptador de `IBusDeEventos` | no, si el orden se respeta |</span><span class="ctx"> | Una escena nueva | clase `IEscena` en `Escenas/` | no (se descubre sola) |</span><span class="ctx"> </span><span class="ctx"> ## Evolución</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -3,11 +3,11 @@</span><span class="ctx"> &gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md). Hacia dónde puede crecer (plataforma, red social, distribuido): [`docs/evolucion.md`](docs/evolucion.md).</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="del">-Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero la 17 convierte a Musa en el vendedor #1 de una futura plataforma la 18 garantiza que una obra única nunca se venda dos veces y la 19 registra quién creó cada cosa sin inventarlo.</span><span class="add">+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero la 17 convierte a Musa en el vendedor #1 de una futura plataforma la 18 garantiza que una obra única nunca se venda dos veces la 19 registra quién creó cada cosa sin inventarlo y la 20 hace que un evento repetido no produzca dos efectos.</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 19 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 20 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud: lo que ya funcionaba sigue funcionando</span><span class="ctx"> ```</span><span class="hunk">@@ -35,6 +35,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 20 | **Receptores idempotentes** | Con «al menos una vez», el mismo hecho llega dos veces. Sin bandeja de entrada el stock baja 4 en vez de 2; con ella, un solo efecto (R18) | `Mensajeria/BandejaDeEntrada.cs` |</span><span class="ctx"> | 19 | **Creador** | El autor vive dentro del nombre («Modos de Ver - John Berger»); en «Botero - Obra Completa» Botero es el tema, no el autor. Autorías como datos revisados, con el rol en la relación | `Dominio/Creador.cs` |</span><span class="ctx"> | 18 | **Ejemplar y reserva** | Un contador dice cuántas quedan; un ejemplar dice cuál. 200 compradores a la vez por una obra única: la reserva ingenua la vende varias veces, la atómica una sola | `Aplicacion/ServicioEjemplares.cs` |</span><span class="ctx"> | 17 | **Musa, vendedor #1** | De tienda a plataforma: todo lo existente es del vendedor #1; un pedido con una galería se ve como dos sub-pedidos, con comisión y lo que se liquida | `Dominio/Vendedor.cs` |</span><span class="hunk">@@ -150,3 +151,13 @@ Quién hizo cada cosa, sin inventarlo. Es el puente entre el comercio y una futu</span><span class="ctx"> - **Lo que no se sabe no se inventa.** Las autorías se cargan como datos revisados a mano. Las obras de arte de Musa quedan «sin registrar»: los datos no dicen quién las pintó.</span><span class="ctx"> - **Tres conceptos separados.** Creador (catálogo), Vendedor (comercio, escena 17) y Cuenta (identidad).</span><span class="ctx"> - **Sin tocar nada existente.** La autoría es una relación nueva, no una columna en `Productos`. Las 79 pruebas anteriores siguen sin cambios y se suman 6.</span><span class="add">+</span><span class="add">+## Escena 20: receptores idempotentes</span><span class="add">+</span><span class="add">+Cierra R18, el riesgo alto antes de cualquier broker.</span><span class="add">+</span><span class="add">+- **El problema, en vivo.** El mismo `PedidoCreado` y el mismo `PedidoEnviado`, entregados dos veces, como hace un broker &quot;al menos una vez&quot;: sin bandeja de entrada, el stock de la acuarela baja de 18 a 14 (no a 16) y Analítica cuenta 2 pedidos.</span><span class="add">+- **Identidad (DC21, en parte).** Cada hormona trae un `EventoId` que nace solo con el evento, sin tocar ningún constructor. Un reenvío conserva el id; dos pedidos con el mismo contenido son dos hechos distintos.</span><span class="add">+- **Bandeja de entrada (DC22).** Por receptor, recuerda qué ids ya procesó; es atómica (100 entregas simultáneas procesan una). Si el receptor falla, el id se olvida para poder reintentar.</span><span class="add">+- **Dónde vive.** El bus la consulta antes de cada receptor, así que los cuatro receptores y las escenas 1–19 no cambiaron. Con un broker, cada consumidor guardaría su bandeja en la misma transacción que su efecto: en SQL, una tabla `(Receptor, EventoId)` con clave primaria.</span><span class="add">+- **La prueba fija también el problema.** `IdempotenciaTests` corre el mismo escenario sin bandeja (stock −4) y con bandeja (stock −2).</span><span class="dfile">src/Musa.Demo/docs/evolucion.md</span><span class="hunk">@@ -9,15 +9,17 @@ El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataform</span><span class="ctx"> </span><span class="ctx"> **Regla:** cada paso generaliza de forma que lo actual sea el caso más simple.</span><span class="ctx"> </span><span class="add">+La numeración se movió: las escenas 20 y 21 se usaron para cerrar R18 (idempotencia) y R16 (pedidos sin sucursal), que bloqueaban un broker y una galería real.</span><span class="add">+</span><span class="ctx"> | Escena | Paso | El caso de hoy | Riesgo que cierra |</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | 16 ✓ | `Dinero` con moneda (hecha; falta la conversión) | una sola moneda | R7 |</span><span class="ctx"> | 17 ✓ | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor (hecha; faltan el estado por sub-pedido y las liquidaciones) | un pedido con un solo sub-pedido | R16 (pendiente) |</span><span class="ctx"> | 18 ✓ | **Ejemplar** y reserva (hecha; falta pasar la reserva a la base) | variante fungible = contador | R3 |</span><span class="ctx"> | 19 ✓ | **Creador** (artista, marca, editorial): hecha con G1 y G2 provisionales; falta que una Cuenta «reclame» su Creador | autor dentro del nombre | — |</span><span class="del">-| 20 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |</span><span class="del">-| 21 | **Negociación** como célula nueva | cero rondas = precio de lista | — |</span><span class="del">-| 22 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |</span><span class="add">+| 22 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |</span><span class="add">+| 23 | **Negociación** como célula nueva | cero rondas = precio de lista | — |</span><span class="add">+| 24 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |</span><span class="ctx"> </span><span class="ctx"> Contextos destino (módulos de un monolito, como en D9; mitosis solo si un equipo lo justifica): **Catálogo · Vendedores · Comercial · Pedidos · Pagos y liquidaciones · Logística · Curación**. Cada uno escribe solo en sus tablas; los demás se enteran por hormonas. Pagos, búsqueda y traducciones se **compran** antes de construirse.</span><span class="ctx"> </span><span class="hunk">@@ -68,7 +70,7 @@ Hoy todo vive en un proceso y el bus es un `Channel` en memoria. Fuera del proce</span><span class="ctx"> </span><span class="ctx"> **Lo que falta, en orden (tamaño justo):**</span><span class="ctx"> </span><span class="del">-1. **Sobre + idempotencia** (DC21, DC22): `EventoId` en cada hormona y una bandeja de entrada por receptor. Es código pequeño y se prueba en proceso, entregando cada evento dos veces.</span><span class="add">+1. ✓ **Sobre + idempotencia** (DC21 en parte, DC22): `EventoId` en cada hormona y una bandeja de entrada por receptor. Hecho en la escena 20, probado entregando cada evento dos veces.</span><span class="ctx"> 2. **Bandeja de salida** (DC23): el evento se guarda con el pedido y un publicador lo envía después.</span><span class="ctx"> 3. **Reintentos y cola de mensajes muertos** (R19).</span><span class="ctx"> 4. **Recién entonces un broker**, y gestionado (DC24), cuando un receptor viva en otro proceso. Probado con **Testcontainers** (el repositorio ya usa Docker para SQL Server); en la nube, **LocalStack** o **Azurite** permiten ensayar sin costo.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    91, Omitido:     0, Total:    91, Duración: 296 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/28-escena-20-idempotencia</code> (sin contar comentarios), con 91 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+ M src/Musa.Demo/docs/evolucion.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: R18 resuelto, DC22 hecha y DC21 en parte; la escena 20 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/57-escena-20-idempotencia</b></pre><p class='commit'>Commit de referencia: 2276506. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Deduplicar por contenido</h3><pre class='diff'><span class='add'>// en PedidoCreado, un id «calculado» a partir del contenido:
+public Guid EventoId =&gt; new(MD5.HashData(Encoding.UTF8.GetBytes($&quot;{PedidoId}|{ClienteId}|{Total}&quot;)));</span></pre><pre class="term"><b>$ dotnet test</b>
+Con error! - Con error:     1, Superado:    90, Omitido:     0, Total:    91, Duración: 305 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.37]     Musa.Demo.Tests.IdempotenciaTests.Dos_hechos_con_el_mismo_contenido_no_son_duplicados [FAIL]</pre><p>Parece ingenioso: el mismo contenido da el mismo id, así que los duplicados se detectan solos. Pero <code>Dos_hechos_con_el_mismo_contenido_no_son_duplicados</code> se pone roja: dos clientes que compran lo mismo por el mismo monto serían «el mismo hecho» y el segundo se ignoraría. Se deduplica por <b>identidad</b>, nunca por contenido.</p></div><div class='evita'><h3>Experimento 2 · Una bandeja por escena</h3><pre class='diff'><span class='add'>// en Program.cs:
+servicios.AddTransient&lt;BandejaDeEntrada&gt;();</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas | grep &#x27;El bus del demo&#x27;</b>
+El bus del demo ya usa la bandeja compartida (corre --todas para verla con los pedidos de las escenas anteriores)</pre><p>Con <code>Transient</code>, la escena 20 recibe una bandeja <b>nueva</b>, distinta de la del bus: dice que está vacía aunque el bus procesó decenas de hormonas. El bus sigue protegido (tiene la suya), pero quien mira ve otra. Otra vez el lifetime es parte de la corrección (parte 26).</p></div></section><section class='sec'><h2>La escena 20: la idempotencia</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/28-escena-20-idempotencia</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Mensajeria/BandejaDeEntrada.cs · la identidad de cada hormona y la memoria de cada receptor.
+using System.Collections.Concurrent;
+
+namespace Musa.Demo.Mensajeria;
+
+/// &lt;summary&gt;
+/// Escena 20 · DC21 (mínimo): toda hormona tiene identidad. El EventoId nace con el evento y viaja con él:
+/// si el mismo hecho llega dos veces, trae el mismo id. Dos hechos distintos con el mismo contenido traen ids distintos.
+/// &lt;/summary&gt;
+public interface IHormona
+{
+    Guid EventoId { get; }
+}
+
+/// &lt;summary&gt;
+/// Escena 20 · DC22: la bandeja de entrada. Recuerda, POR RECEPTOR, qué eventos ya procesó, para que un duplicado
+/// no produzca dos efectos (R18). Vive del lado de quien recibe: con un broker, cada consumidor tendría la suya,
+/// guardada en la MISMA transacción que su efecto (en SQL: tabla (Receptor, EventoId) con PK, insertada junto con el cambio).
+/// &lt;/summary&gt;
+public sealed class BandejaDeEntrada
+{
+    // La llave es la TUPLA (receptor, evento). El valor no importa (byte 0): se usa como un conjunto concurrente.
+    private readonly ConcurrentDictionary&lt;(string Receptor, Guid EventoId), byte&gt; _procesados = new();
+
+    /// &lt;summary&gt;Atómico: entre dos entregas simultáneas del mismo evento, solo una obtiene true.&lt;/summary&gt;
+    public bool PrimeraVez(string receptor, Guid eventoId) =&gt; _procesados.TryAdd((receptor, eventoId), 0);
+
+    /// &lt;summary&gt;Si el receptor falló, se olvida el evento para que una nueva entrega lo pueda reintentar.&lt;/summary&gt;
+    public void Olvidar(string receptor, Guid eventoId) =&gt; _procesados.TryRemove((receptor, eventoId), out _);
+
+    public int Procesados(string receptor) =&gt; _procesados.Keys.Count(k =&gt; k.Receptor == receptor);
+}
+</span></pre><h3>src/Musa.Demo/Mensajeria/Bus.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Mensajeria/Bus.cs · las HORMONAS de integración y el TORRENTE SANGUÍNEO que las lleva.
+using System.Threading.Channels; // Channel: una cola asíncrona productor → consumidor, incluida en .NET
+using Musa.Demo.Dominio;         // Dinero
+
+namespace Musa.Demo.Mensajeria;
+
+// Hormonas de integración: lo que una célula publica para quien quiera escuchar.
+// record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.
+// SubdivisionEnvioId llegó con la escena 12: es opcional al final, así los receptores viejos no cambian.
+// Moneda llegó con la escena 16, con la misma regla. Un evento sin moneda está en la moneda base (lector tolerante).
+// EventoId llegó con la escena 20 (DC21) sin tocar ningún constructor: nace solo, viaja con el evento y un duplicado lo repite.
+public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null,
+                                  string? Moneda = null) : IHormona
+{
+    // init: se puede fijar al crear (o en un «with»), nunca después. Guid.NewGuid(): un id único que nace con el evento.
+    public Guid EventoId { get; init; } = Guid.NewGuid();
+    // ?? : un evento viejo (sin moneda) se lee en la moneda base. Total sigue siendo decimal para los receptores de siempre.
+    public Dinero TotalConMoneda =&gt; new(Total, Moneda ?? Dinero.MonedaBase);
+}
+// Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:
+// una tupla con nombres (ProductoId, Cantidad) por línea.
+
+// Variantes llegó con la escena 14, con la misma regla: se AGREGA un campo opcional al final; Lineas no se renombra ni se quita.
+// Un receptor viejo sigue leyendo Lineas (por producto); uno nuevo lee Variantes. En un bus real (JSON) agregar es
+// compatible, renombrar o quitar no lo es.
+public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas,
+                                   IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt;? Variantes = null) : IHormona
+{
+    public Guid EventoId { get; init; } = Guid.NewGuid();
+}
+
+// El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.
+public interface IBusDeEventos
+{
+    // Suscribir&lt;T&gt;: «avísame cuando circule una hormona de tipo T». El receptor es un nombre (para los errores);
+    // el manejador, una función que recibe el evento y un token y devuelve Task.
+    void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador);
+    // ValueTask: como Task, pero sin crear un objeto cuando la operación termina al instante (casi siempre).
+    // where T : notnull → no se publica un null: una hormona siempre es algo.
+    ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull;
+    // Para las demos y las pruebas: esperar a que no quede ninguna hormona circulando.
+    Task EsperarInactivoAsync(CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;
+/// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores
+/// ni sabe cuántos hay. En producción esto sería RabbitMQ, Azure Service Bus, Kafka…
+/// Escena 20: con una BandejaDeEntrada, cada receptor procesa cada hormona una sola vez aunque llegue repetida (R18).
+/// Sin ella (null), el bus se comporta como antes: es la forma de mostrar el problema.
+/// &lt;/summary&gt;
+public sealed class BusEnMemoria : IBusDeEventos
+{
+    private readonly BandejaDeEntrada? _bandeja;
+
+    // Channel&lt;object&gt;: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).
+    // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.
+    private readonly Channel&lt;object&gt; _cola = Channel.CreateUnbounded&lt;object&gt;(new UnboundedChannelOptions { SingleReader = true });
+    // Cada receptor: su nombre, el tipo de hormona que escucha y una función que recibe object.
+    // Una lista de tuplas con nombre; [] = lista vacía.
+    private readonly List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; _receptores = [];
+    // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.
+    private readonly Lock _candado = new();
+    // Cuántas hormonas circulan todavía. Se cambia con Interlocked (atómico): publican y bombean hilos distintos.
+    private int _pendientes;
+
+    // El corazón late desde que nace el bus: Task.Run arranca BombearAsync en otro hilo y no se espera.
+    // &quot;_ =&quot; descarta la Task a propósito (dice «sé que no la espero»).
+    // bandeja opcional: new BusEnMemoria() sigue compilando (las pruebas y escenas de siempre).
+    public BusEnMemoria(BandejaDeEntrada? bandeja = null)
+    {
+        _bandeja = bandeja;
+        _ = Task.Run(BombearAsync);
+    }
+
+    public void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador)
+    {
+        // El bus guarda receptores de muchos tipos en UNA lista, así que envuelve el manejador:
+        // la lambda recibe object y lo convierte a T con (T)evento antes de llamarlo.
+        lock (_candado)
+            _receptores.Add((receptor, typeof(T), (evento, ct) =&gt; manejador((T)evento, ct)));
+    }
+
+    // Publicar = dejar la hormona en la sangre. WriteAsync en un canal sin límite termina al instante.
+    public ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull
+    {
+        Interlocked.Increment(ref _pendientes);
+        return _cola.Writer.WriteAsync(evento, ct);
+    }
+
+    public async Task EsperarInactivoAsync(CancellationToken ct = default)
+    {
+        // Volatile.Read: lee el valor más reciente aunque lo haya escrito otro hilo.
+        // Consultar cada 20 ms es simple y suficiente para una demo (R8 en ARCHITECTURE.md).
+        while (Volatile.Read(ref _pendientes) &gt; 0)
+            await Task.Delay(20, ct);
+    }
+
+    // El corazón: saca cada hormona de la cola, en orden, y se la entrega a cada receptor de SU tipo.
+    private async Task BombearAsync()
+    {
+        // await foreach + ReadAllAsync: espera (sin ocupar un hilo) hasta que haya una hormona, la entrega y vuelve a esperar.
+        await foreach (var evento in _cola.Reader.ReadAllAsync())
+        {
+            // Se copia bajo el candado y se recorre la COPIA: si alguien se suscribe mientras tanto,
+            // no cambia la lista que estamos recorriendo (eso lanzaría InvalidOperationException).
+            List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; copia;
+            lock (_candado) copia = [.. _receptores.Where(r =&gt; r.Tipo == evento.GetType())]; // [.. x]: una lista nueva con x
+
+            foreach (var (receptor, _, manejar) in copia)
+            {
+                // «as»: si el evento no es una IHormona, da null y el bus se comporta como antes.
+                var hormona = evento as IHormona;
+                if (_bandeja is not null &amp;&amp; hormona is not null &amp;&amp; !_bandeja.PrimeraVez(receptor, hormona.EventoId))
+                {
+                    Ui.Nota($&quot;{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})&quot;);
+                    continue;
+                }
+                try { await manejar(evento, CancellationToken.None); }
+                catch (Exception ex)
+                {
+                    if (_bandeja is not null &amp;&amp; hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar
+                    Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;);
+                }
+                // Un receptor que falla no tumba a los demás ni al que publicó.
+            }
+            Interlocked.Decrement(ref _pendientes); // esta hormona ya llegó a todos sus receptores
+        }
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/IdempotenciaTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/IdempotenciaTests.cs · recibir dos veces el mismo evento no cambia nada.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Funciones de aptitud de la escena 20 (R18): recibir dos veces el mismo evento no cambia nada.
+/// Se compara el bus SIN bandeja (el problema) contra el bus CON bandeja (la solución), con los receptores reales.
+/// &lt;/summary&gt;
+[Collection(nameof(ConsolaCompartida))]
+public class IdempotenciaTests
+{
+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);
+
+    // El mismo PedidoCreado y el mismo PedidoEnviado, entregados dos veces, a los receptores REALES.
+    private static async Task&lt;(int Stock, int Pedidos)&gt; EntregarDosVeces(BandejaDeEntrada? bandeja)
+    {
+        var bus = new BusEnMemoria(bandeja);
+        var inventario = new Inventario(new VariantesEnMemoria(Catalogo));
+        var analitica = new AnaliticaVentas(Catalogo, new GeografiaEnMemoria(), [new AgruparPorSubdivision(), new AgruparPorPais()]);
+        bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, inventario.AlEnviarseUnPedido);
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, analitica.AlCrearseUnPedido);
+
+        var creado = new PedidoCreado(201, 6, 873.97m);
+        var enviado = new PedidoEnviado(201, 6, [(2, 2)], [(2, 2)]);
+        // TextWriter.Null: los receptores escriben en consola; aquí no interesa leerlo.
+        var original = Console.Out;
+        Console.SetOut(TextWriter.Null);
+        try
+        {
+            foreach (var _ in new[] { 1, 2 }) // &quot;al menos una vez&quot;: el mismo hecho, entregado dos veces
+            {
+                await bus.PublicarAsync(creado);
+                await bus.PublicarAsync(enviado);
+            }
+            await bus.EsperarInactivoAsync();
+        }
+        finally { Console.SetOut(original); }
+
+        return (await inventario.StockDeAsync(2), analitica.Resumen().Sum(r =&gt; r.Pedidos));
+    }
+
+    [Fact] // El problema, fijado: sin bandeja, un duplicado produce dos efectos
+    public async Task Sin_bandeja_un_duplicado_descuenta_y_cuenta_dos_veces()
+    {
+        var (stock, pedidos) = await EntregarDosVeces(null);
+
+        Assert.Equal(18 - 4, stock);
+        Assert.Equal(2, pedidos);
+    }
+
+    [Fact] // La solución: con bandeja, el estado final es el de una sola entrega
+    public async Task Con_bandeja_un_duplicado_no_cambia_nada()
+    {
+        var (stock, pedidos) = await EntregarDosVeces(new BandejaDeEntrada());
+
+        Assert.Equal(18 - 2, stock);
+        Assert.Equal(1, pedidos);
+    }
+
+    [Fact] // Identidad, no contenido: dos pedidos iguales son dos hechos distintos
+    public void Dos_hechos_con_el_mismo_contenido_no_son_duplicados()
+    {
+        var bandeja = new BandejaDeEntrada();
+        var a = new PedidoCreado(201, 6, 100m);
+        var b = new PedidoCreado(201, 6, 100m);
+
+        Assert.NotEqual(a.EventoId, b.EventoId);
+        Assert.True(bandeja.PrimeraVez(&quot;Lealtad&quot;, a.EventoId));
+        Assert.True(bandeja.PrimeraVez(&quot;Lealtad&quot;, b.EventoId));
+    }
+
+    [Fact] // La bandeja es por receptor: que Lealtad ya lo procesó no le impide a Inventario procesarlo
+    public void Cada_receptor_tiene_su_propia_memoria()
+    {
+        var bandeja = new BandejaDeEntrada();
+        var id = Guid.NewGuid();
+
+        Assert.True(bandeja.PrimeraVez(&quot;Lealtad&quot;, id));
+        Assert.True(bandeja.PrimeraVez(&quot;Inventario&quot;, id));
+        Assert.False(bandeja.PrimeraVez(&quot;Lealtad&quot;, id));
+    }
+
+    [Fact] // Atómica: de 100 entregas simultáneas del mismo evento, procesa una
+    public async Task Entregas_simultaneas_del_mismo_evento_procesan_una()
+    {
+        var bandeja = new BandejaDeEntrada();
+        var id = Guid.NewGuid();
+
+        var resultados = await Task.WhenAll(Enumerable.Range(0, 100).Select(_ =&gt; Task.Run(() =&gt; bandeja.PrimeraVez(&quot;Lealtad&quot;, id))));
+
+        Assert.Equal(1, resultados.Count(r =&gt; r));
+    }
+
+    [Fact] // Si el receptor falla, la bandeja lo olvida: la siguiente entrega lo reintenta y esta vez sí cuenta
+    public async Task Un_receptor_que_falla_puede_reintentar()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        var intentos = 0;
+        var exitos = 0;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt;
+        {
+            if (++intentos == 1) throw new InvalidOperationException(&quot;caída momentánea&quot;);
+            exitos++;
+            return Task.CompletedTask;
+        });
+
+        var evento = new PedidoCreado(201, 6, 100m);
+        var original = Console.Out;
+        Console.SetOut(TextWriter.Null);
+        try
+        {
+            await bus.PublicarAsync(evento);
+            await bus.PublicarAsync(evento);
+            await bus.PublicarAsync(evento);
+            await bus.EsperarInactivoAsync();
+        }
+        finally { Console.SetOut(original); }
+
+        Assert.Equal(2, intentos); // falló, reintentó y luego ignoró el tercer duplicado
+        Assert.Equal(1, exitos);
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E20_Idempotencia.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E20_Idempotencia.cs · escena 20: el mismo hecho dos veces, un solo efecto.
+using Musa.Demo.Datos;       // ILectorCatalogo, ILectorVariantes, ILectorGeografia
+using Musa.Demo.Mensajeria;  // BusEnMemoria, BandejaDeEntrada, Inventario, AnaliticaVentas
+
+namespace Musa.Demo.Escenas;
+
+// La bandeja la da el contenedor: es la MISMA que usa el bus del demo (paso 9).
+public sealed class E20_Idempotencia(ILectorCatalogo catalogo, ILectorVariantes variantes, ILectorGeografia geografia,
+                                     IEnumerable&lt;Dominio.IAgrupadorGeografico&gt; agrupadores, BandejaDeEntrada bandeja) : IEscena
+{
+    public int Numero =&gt; 20;
+    public string Titulo =&gt; &quot;Receptores idempotentes: el mismo hecho dos veces, un solo efecto (R18)&quot;;
+    public string Idea =&gt; &quot;Fuera del proceso, los eventos llegan «al menos una vez». Cada receptor recuerda qué hechos ya procesó y no los repite.&quot;;
+    public string Analogia =&gt; &quot;Desensibilización: una célula que ya respondió a una hormona no reacciona igual al mismo estímulo repetido.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Tu broker entrega «al menos una vez». ¿Cómo evitas descontar el stock dos veces?&quot;,
+        &quot;Cada evento trae un id que nace con él; cada consumidor tiene una bandeja de entrada con los ids que ya procesó, guardada &quot;
+        + &quot;en la misma transacción que su efecto. Deduplico por identidad, no por contenido: dos pedidos iguales son dos hechos. &quot;
+        + &quot;Si el manejador falla, el id se olvida para poder reintentar. No confío en un «exactamente una vez» del broker.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;El problema: el mismo PedidoEnviado y el mismo PedidoCreado, entregados dos veces&quot;);
+        var (stockSin, pedidosSin) = await Entregar(null, ct);
+        Ui.Mal($&quot;Sin bandeja:  stock de la acuarela 18 → {stockSin} (descontó 4, no 2) · Analítica cuenta {pedidosSin} pedidos, no 1&quot;);
+
+        var propia = new BandejaDeEntrada();
+        var (stockCon, pedidosCon) = await Entregar(propia, ct);
+        Ui.Ok($&quot;Con bandeja:  stock de la acuarela 18 → {stockCon} · Analítica cuenta {pedidosCon} pedido&quot;);
+        Ui.Info($&quot;La bandeja recuerda {propia.Procesados(&quot;Inventario&quot;)} hecho de Inventario y {propia.Procesados(&quot;Analítica&quot;)} de Analítica&quot;);
+        Ui.Nota(&quot;Hoy, en proceso, no pasa: cada evento llega una vez. Con un broker sí pasa, y por eso se resuelve ANTES de conectarlo.&quot;);
+
+        Ui.Paso(&quot;Identidad, no contenido&quot;);
+        var a = new PedidoCreado(201, 6, 100m);
+        var b = new PedidoCreado(201, 6, 100m);
+        // [..8]: los primeros 8 caracteres del Guid, para que se lea en pantalla.
+        Ui.Info($&quot;Dos eventos con el mismo contenido: {a.EventoId.ToString()[..8]} y {b.EventoId.ToString()[..8]} → dos hechos, los dos cuentan&quot;);
+        Ui.Info($&quot;El mismo evento reenviado conserva su id: {a.EventoId.ToString()[..8]} = {(a with { }).EventoId.ToString()[..8]} → un hecho&quot;);
+
+        Ui.Paso(&quot;Un receptor que falla puede reintentar&quot;);
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        var intentos = 0;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt;
+            ++intentos == 1 ? throw new InvalidOperationException(&quot;caída momentánea&quot;) : Task.CompletedTask);
+        var evento = new PedidoCreado(202, 6, 50m);
+        for (var i = 0; i &lt; 3; i++) await bus.PublicarAsync(evento, ct);
+        await bus.EsperarInactivoAsync(ct);
+        Ui.Ok($&quot;3 entregas del mismo evento → {intentos} intentos: falló, la bandeja lo olvidó, reintentó y luego ignoró el duplicado&quot;);
+
+        Ui.Paso(&quot;El organismo ya está protegido&quot;);
+        var total = bandeja.Procesados(&quot;Notificaciones&quot;) + bandeja.Procesados(&quot;Analítica&quot;) + bandeja.Procesados(&quot;Inventario&quot;);
+        Ui.Info(total == 0
+            ? &quot;El bus del demo ya usa la bandeja compartida (corre --todas para verla con los pedidos de las escenas anteriores)&quot;
+            : $&quot;El bus del demo usa la bandeja compartida: {bandeja.Procesados(&quot;Notificaciones&quot;)} avisos, {bandeja.Procesados(&quot;Analítica&quot;)} hechos de Analítica y {bandeja.Procesados(&quot;Inventario&quot;)} de Inventario, cada uno procesado una sola vez&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   IHormona, EventoId (nace solo, sin tocar constructores), BandejaDeEntrada, esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   BusEnMemoria consulta la bandeja antes de cada receptor; 2 líneas en Program.cs&quot;);
+        Ui.Ok(&quot;Sin tocar:  los cuatro receptores, ServicioPedidos y las escenas 1–19: la protección vive en la entrada, no en cada manejador&quot;);
+
+        Ui.Paso(&quot;En SQL, con un broker de verdad&quot;);
+        Ui.Info(&quot;BandejaDeEntrada (Receptor, EventoId, ProcesadoEn) con PRIMARY KEY (Receptor, EventoId),&quot;);
+        Ui.Info(&quot;insertada en la MISMA transacción que el efecto (el UPDATE del stock): si el INSERT choca con la PK, ya se procesó.&quot;);
+        Ui.Nota(&quot;Falta DC23 (bandeja de SALIDA) y la cola de mensajes muertos (R19): llegan con las liquidaciones, donde mueven dinero.&quot;);
+    }
+
+    // Un bus propio, con o sin bandeja, y receptores propios: la escena no toca el estado del demo.
+    private async Task&lt;(int Stock, int Pedidos)&gt; Entregar(BandejaDeEntrada? bandeja, CancellationToken ct)
+    {
+        var bus = new BusEnMemoria(bandeja);
+        var inventario = new Inventario(variantes);
+        var analitica = new AnaliticaVentas(catalogo, geografia, agrupadores);
+        bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, inventario.AlEnviarseUnPedido);
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, analitica.AlCrearseUnPedido);
+
+        var creado = new PedidoCreado(201, 6, 873.97m);
+        var enviado = new PedidoEnviado(201, 6, [(2, 2)], [(2, 2)]);
+        for (var i = 0; i &lt; 2; i++)
+        {
+            await bus.PublicarAsync(creado, ct);
+            await bus.PublicarAsync(enviado, ct);
+        }
+        await bus.EsperarInactivoAsync(ct);
+        return (await inventario.StockDeAsync(2, ct), analitica.Resumen().Sum(r =&gt; r.Pedidos));
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/29-escena-21-pedido-en-linea</code>, abre los pedidos en línea
+sin que desaparezcan de los reportes (cierra R16).</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/28-escena-20-idempotencia</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test --filter IdempotenciaTests</code></td><td>Las 6 pruebas de esta parte.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 20</code></td><td>Correr la escena 20.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --todas | grep 'El bus del demo'</code></td><td>La bandeja compartida, después de todas las escenas.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
