@@ -1,0 +1,33 @@
+// Aplicacion/ServicioEjemplares.cs · el caso de uso: apartar un ejemplar para un pedido.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Aplicacion;
+
+/// <summary>
+/// Caso de uso "apartar un ejemplar para un pedido". Orquesta dos garantías distintas:
+///   - que NADIE MÁS lo tenga: el registro de reservas, atómico (la base, en producción);
+///   - que el PEDIDO lo acepte: la membrana del Pedido (estado, moneda, que no esté repetido).
+/// Si el pedido lo rechaza después de reservar, la reserva se libera (compensación): nunca queda un ejemplar huérfano.
+/// </summary>
+public sealed class ServicioEjemplares(IRegistroReservas reservas, TimeProvider reloj)
+{
+    public static readonly TimeSpan DuracionReserva = TimeSpan.FromMinutes(15);
+
+    public Resultado<Ejemplar> Apartar(Pedido pedido, Variante variante, IEnumerable<Ejemplar> ejemplares)
+    {
+        var ahora = reloj.GetUtcNow();
+        // Se prueba ejemplar por ejemplar: el primero que se logra reservar es el que se lleva el pedido.
+        foreach (var ejemplar in ejemplares.Where(e => e.VarianteId == variante.VarianteId))
+        {
+            if (!reservas.IntentarReservar(ejemplar.EjemplarId, pedido.PedidoId, ahora + DuracionReserva, ahora))
+                continue;
+
+            var r = pedido.AgregarEjemplar(variante, ejemplar);
+            if (r.Exito) return Resultado<Ejemplar>.Ok(ejemplar);
+
+            return Resultado<Ejemplar>.Falla(r.Error!);
+        }
+        return Resultado<Ejemplar>.Falla($"«{variante.Descripcion}» está agotada: todos sus ejemplares están apartados o vendidos.");
+    }
+}
