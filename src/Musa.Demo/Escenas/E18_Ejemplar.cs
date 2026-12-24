@@ -64,6 +64,17 @@ public sealed class E18_Ejemplar(ServicioEjemplares servicio, Inventario inventa
         Ui.Ok($"12:16  pedido #911 la intenta de nuevo       → {(conReloj.Apartar(beto, Acuarela, [unica]).Exito ? "apartada: la de #910 venció" : "no")}");
         Ui.Ok($"       #911 confirma la venta               → {(conReloj.ConfirmarVenta(beto) ? "vendida: ya no vence" : "no")}");
         Ui.Nota("El tiempo se simula con un TimeProvider inyectado: «pasaron 16 minutos» tarda un instante, en la escena y en las pruebas.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Ejemplar, Pedido.AgregarEjemplar, IRegistroReservas + ReservasEnMemoria, ServicioEjemplares, RelojManual, esta escena");
+        Ui.Info("Ajustado:   Variante.PorEjemplar y DetallePedido.EjemplarId (opcionales, al final), AgregarLinea rechaza lo que se vende por ejemplar, 2 líneas en Program.cs");
+        Ui.Ok("Sin tocar:  ServicioPedidos, Inventario, descuentos, envío, el bus y las escenas 1–17: lo de siempre sigue siendo fungible");
+
+        Ui.Paso("La base (expandir) y la atomicidad en SQL");
+        Ui.Info("1. Ejemplares (EjemplarID, VarianteID, Numeracion, PedidoID NULL, ReservaVence NULL) y DetallePedidos.EjemplarID NULL");
+        Ui.Info("2. Apartar = UPDATE Ejemplares SET PedidoID = @p, ReservaVence = @v WHERE EjemplarID = @e AND (PedidoID IS NULL OR ReservaVence < @ahora)");
+        Ui.Info("   y gana solo quien obtiene @@ROWCOUNT = 1. Nunca «SELECT para ver si está libre» y luego «UPDATE».");
+        Ui.Nota("Esta es la misma idea que R3: quien asigna lo único (un id, un ejemplar) es la operación atómica, no un if previo.");
     }
 
     // 200 compradores, cada uno en su hilo, piden la misma variante a la vez. Devuelve cuántos ganaron.
