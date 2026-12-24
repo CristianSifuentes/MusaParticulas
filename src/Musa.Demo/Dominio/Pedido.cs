@@ -96,9 +96,8 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
         if (cantidad <= 0)
             return Resultado.Falla($"Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».");
         // Regla de NEGOCIO (no un bug): responde Resultado. Mezclar monedas en un pedido exigiría un tipo de cambio.
-        if (variante.Moneda != Moneda)
-            return Resultado.Falla($"«{variante.Descripcion}» está en {variante.Moneda} y el pedido en {Moneda}: "
-                                   + "no se mezclan monedas sin un tipo de cambio.");
+        // «is { } distinta»: si MonedaDistinta devolvió algo (no null), lo saca en «distinta» y lo devuelve.
+        if (MonedaDistinta(variante) is { } distinta) return distinta;
 
         // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.
         // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.
@@ -110,6 +109,12 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
                                           cantidad, variante.Precio, variante.VendedorId)); // el precio de HOY queda congelado
         return Resultado.Ok();
     }
+
+    // La regla de la moneda, en un solo lugar: la usan AgregarLinea y (desde el paso 5) AgregarEjemplar.
+    private Resultado? MonedaDistinta(Variante variante) => variante.Moneda == Moneda
+        ? null
+        : Resultado.Falla($"«{variante.Descripcion}» está en {variante.Moneda} y el pedido en {Moneda}: "
+                          + "no se mezclan monedas sin un tipo de cambio.");
 
     public Resultado AplicarDescuento(decimal monto)
     {
