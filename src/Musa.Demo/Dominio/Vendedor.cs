@@ -13,4 +13,7 @@ public sealed record Vendedor(int VendedorId, string Nombre, int PaisId, decimal
 {
     // const: un valor fijo en compilación, usable como valor por defecto de un parámetro (los pasos 5 y 6 lo necesitan).
     public const int MusaId = 1;
+
+    /// <summary>Lo que Musa se queda. Redondeo a centavos; el resto es lo que se le liquida al vendedor.</summary>
+    public Dinero ComisionSobre(Dinero subtotal) => new(subtotal.Monto * TasaComision, subtotal.Moneda);
 }
