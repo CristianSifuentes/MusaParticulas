@@ -37,6 +37,23 @@ public class ReceptoresTests
         Assert.Contains("Lealtad ← PedidoCreado #201: +8 puntos al cliente 6 (total 8)", salida);
     }
 
+    [Fact]
+    public async Task Analitica_suma_por_ubicacion()
+    {
+        var analitica = new AnaliticaVentas(Catalogo, new GeografiaEnMemoria(), [new AgruparPorSubdivision(), new AgruparPorPais()]);
+
+        await Capturar(async () =>
+        {
+            await analitica.AlCrearseUnPedido(new PedidoCreado(201, 6, 873.97m), default);
+            await analitica.AlCrearseUnPedido(new PedidoCreado(202, 6, 100m), default);
+        });
+
+        var (ubicacion, pedidos, total) = Assert.Single(analitica.Resumen());
+        Assert.Equal("CL · Chile (todo el país)", ubicacion);
+        Assert.Equal(2, pedidos);
+        Assert.Equal(973.97m, total);
+    }
+
     private sealed class Pasarela : IPasarelaEmail
     {
         public List<string> Textos { get; } = [];
