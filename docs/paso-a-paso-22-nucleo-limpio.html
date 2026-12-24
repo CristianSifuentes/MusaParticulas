@@ -1,0 +1,787 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el sistema inmune</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 22 · guía para teclear a mano</p>
+<h1>El sistema<br>inmune</h1><p class="sub">núcleo limpio: una prueba para la arquitectura, y la deuda R1 pagada</p>
+<p class="lead">La rama <code>feature/21-nucleo-limpio-r1</code> de <code>MusaEvolutivo</code> (2 commits, 6 archivos, 235 líneas) en <b>20 commits</b>: una prueba que lee el IL del dominio y encuentra lo que no debería estar ahí (la consola), la deuda registrada sin esconderla, y después pagada con puertos y adaptadores, sin que el cliente vea un solo carácter distinto. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–2</td><td>La huella del aviso</td><td>el texto exacto y el contador, fijados</td></tr><tr><td>3–8</td><td>El anticuerpo</td><td>núcleo limpio: firmas, SQL y DI, el IL, Ui y Console (rojo)</td></tr><tr><td>9–10</td><td>La historia clínica</td><td>la deuda registrada y la alarma</td></tr><tr><td>11–13</td><td>Puertos y adaptadores</td><td><code>IPasarela…</code>, <code>Salida/</code> y <code>Program</code></td></tr><tr><td>14–16</td><td>La cura</td><td>cada notificador por su puerto; deuda vacía</td></tr><tr><td>17–20</td><td>El alta</td><td>DC14, la pasarela falsa y el ARCHITECTURE.md al día</td></tr>
+<tr><td><b>=</b></td><td><b>El núcleo limpio</b></td><td><b>El núcleo limpio</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila sin advertencias. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 21</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/43-nucleo-limpio-r1</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Esta parte no usa el laboratorio: casi cada paso se comprueba con <code>dotnet test</code> (se muestra el resumen y, si algo falla, el mensaje).
+Los pasos 3 y 7 dan <b>verde y mienten</b>; el 8 se pone <b>rojo a propósito</b>; en el 14 y el 15 suena la <b>alarma</b> de la deuda. Todo eso es parte de la lección.</p>
+<p><b>Runtime:</b> si solo tienes el runtime de .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La huella del aviso</div><h2>el texto exacto de los avisos por email y WhatsApp</h2></div></div>
+<p class="analogia">Antes de tocar una célula, el sistema inmune registra su huella. El texto exacto que recibe el cliente, fijado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/NotificadorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/NotificadorTests.cs | 45 +++++++++++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/NotificadorTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,45 @@</span><span class="add">+// tests/Musa.Demo.Tests/NotificadorTests.cs · lo que ve el cliente, fijado antes de sacar la consola del dominio.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Caracterización de los avisos (escenas 2, 3 y 8): el texto exacto que ve el cliente y el contador heredado.</span><span class="add">+/// Se escribió ANTES de sacar la consola del dominio (R1). Después del cambio, estas expectativas no deben moverse.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+// [Collection]: las pruebas de esta colección no corren a la vez que otras de la misma colección (abajo, el porqué).</span><span class="add">+[Collection(nameof(ConsolaCompartida))]</span><span class="add">+public class NotificadorTests</span><span class="add">+{</span><span class="add">+    private static readonly Cliente Valentina = new(94, &quot;Valentina&quot;, &quot;Castro&quot;, 1, 4, &quot;Córdoba&quot;);</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Email_y_WhatsApp_dicen_exactamente_lo_mismo_que_en_la_escena_3()</span><span class="add">+    {</span><span class="add">+        // Hoy los notificadores ESCRIBEN en la consola: la única forma de ver qué dijeron es capturarla.</span><span class="add">+        var salida = Capturar(() =&gt;</span><span class="add">+        {</span><span class="add">+            new NotificadorEmail().Notificar(Valentina, &quot;tu certificado de autenticidad está listo&quot;);</span><span class="add">+            new NotificadorWhatsApp().Notificar(Valentina, &quot;tu certificado de autenticidad está listo&quot;);</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        Assert.Contains(&quot;📧 [Email] cliente 94: Hola Valentina, tu certificado de autenticidad está listo. — Musa, arte en línea&quot;, salida);</span><span class="add">+        Assert.Contains(&quot;📱 [WhatsApp] cliente 94: Hola Valentina, tu certificado de autenticidad está listo. — Musa, arte en línea&quot;, salida);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Cambia Console.Out por un StringWriter, corre la acción y lo devuelve; finally restaura la consola aunque algo falle.</span><span class="add">+    private static string Capturar(Action accion)</span><span class="add">+    {</span><span class="add">+        var original = Console.Out;</span><span class="add">+        var buffer = new StringWriter();</span><span class="add">+        Console.SetOut(buffer);</span><span class="add">+        try { accion(); }</span><span class="add">+        finally { Console.SetOut(original); }</span><span class="add">+        return buffer.ToString();</span><span class="add">+    }</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Las pruebas que redirigen la consola no corren en paralelo entre sí.&lt;/summary&gt;</span><span class="add">+// Console.Out es UNO para todo el proceso: dos pruebas capturándolo a la vez se robarían la salida.</span><span class="add">+[CollectionDefinition(nameof(ConsolaCompartida), DisableParallelization = true)]</span><span class="add">+public class ConsolaCompartida;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    23, Omitido:     0, Total:    23, Duración: 45 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El ritual de siempre (DC9): <b>primero fijar lo actual</b>. Lo que va a cambiar es cómo el dominio entrega el aviso, así que se fija el texto que llega.</li><li>La prueba tiene que <b>capturar la consola</b>: es la prueba de que el dominio depende de ella (R1).</li><li><code>[CollectionDefinition(…, DisableParallelization = true)]</code>: xUnit corre clases en paralelo, y <code>Console.Out</code> es uno solo para todo el proceso.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/NotificadorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el texto exacto de los avisos por email y WhatsApp&quot;</b></pre><p class='commit'>Commit de referencia: 4d00b1f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">La memoria heredada</div><h2>cada canal lleva su propio contador</h2></div></div>
+<p class="analogia">Cada canal recuerda cuántos avisos dio: el contador que hereda de la clase abstracta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/NotificadorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/NotificadorTests.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/NotificadorTests.cs</span><span class="hunk">@@ -27,6 +27,16 @@ public class NotificadorTests</span><span class="ctx">         Assert.Contains(&quot;📱 [WhatsApp] cliente 94: Hola Valentina, tu certificado de autenticidad está listo. — Musa, arte en línea&quot;, salida);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    [Fact]</span><span class="add">+    public void Cada_canal_lleva_su_propio_contador()</span><span class="add">+    {</span><span class="add">+        var email = new NotificadorEmail();</span><span class="add">+        Capturar(() =&gt; { email.Notificar(Valentina, &quot;uno&quot;); email.Notificar(Valentina, &quot;dos&quot;); });</span><span class="add">+</span><span class="add">+        Assert.Equal(2, email.Enviados);</span><span class="add">+        Assert.Equal(0, new NotificadorWhatsApp().Enviados);</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     // Cambia Console.Out por un StringWriter, corre la acción y lo devuelve; finally restaura la consola aunque algo falle.</span><span class="ctx">     private static string Capturar(Action accion)</span><span class="ctx">     {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    24, Omitido:     0, Total:    24, Duración: 36 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>Enviados</code> vive en la clase abstracta (escena 3): cada instancia hija tiene el suyo. El cambio no debe tocarlo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/NotificadorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: cada canal lleva su propio contador&quot;</b></pre><p class='commit'>Commit de referencia: 2d7fcf4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">El primer anticuerpo</div><h2>núcleo limpio, mirando las firmas del dominio</h2></div></div>
+<p class="analogia">El sistema inmune aprende a reconocer lo ajeno. Una prueba para la arquitectura: el dominio no depende de datos, mensajería ni escenas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/NucleoLimpioTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/NucleoLimpioTests.cs | 71 ++++++++++++++++++++++++++++++
+ 1 file changed, 71 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/NucleoLimpioTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,71 @@</span><span class="add">+// tests/Musa.Demo.Tests/NucleoLimpioTests.cs · una prueba para la ARQUITECTURA, no para el negocio.</span><span class="add">+using System.Reflection;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Función de aptitud de la ARQUITECTURA (ARCHITECTURE.md · &quot;Núcleo limpio&quot;):</span><span class="add">+/// nada en Musa.Demo.Dominio puede depender de datos, mensajería, escenas, la consola ni SQL.</span><span class="add">+/// Revisa las firmas: clase base, interfaces, campos, propiedades, parámetros y retornos.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class NucleoLimpioTests</span><span class="add">+{</span><span class="add">+    private static readonly string[] EspaciosProhibidos =</span><span class="add">+    [</span><span class="add">+        &quot;Musa.Demo.Datos&quot;, &quot;Musa.Demo.Mensajeria&quot;, &quot;Musa.Demo.Escenas&quot;, &quot;Musa.Demo.Aplicacion&quot;, &quot;Musa.Demo.Salida&quot;,</span><span class="add">+    ];</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void El_dominio_no_depende_de_nada_externo()</span><span class="add">+    {</span><span class="add">+        // Todos los tipos del ensamblado cuyo namespace es el del Pedido: el dominio entero.</span><span class="add">+        var dominio = typeof(Pedido).Assembly.GetTypes().Where(t =&gt; t.Namespace == typeof(Pedido).Namespace);</span><span class="add">+</span><span class="add">+        // Una consulta LINQ con dos from: por cada tipo del dominio, cada tipo que usa.</span><span class="add">+        var violaciones = (</span><span class="add">+            from tipo in dominio</span><span class="add">+            from usado in Referencias(tipo)</span><span class="add">+            where EsProhibido(usado)</span><span class="add">+            select $&quot;{RaizDe(tipo).Name} → {usado.FullName}&quot;).Distinct().ToList();</span><span class="add">+</span><span class="add">+        // El mensaje dice QUÉ depende de QUÉ: una prueba de arquitectura que falla debe decir dónde mirar.</span><span class="add">+        Assert.True(violaciones.Count == 0, &quot;El dominio depende de:\n&quot; + string.Join(&quot;\n&quot;, violaciones));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    private static bool EsProhibido(Type t) =&gt;</span><span class="add">+        EspaciosProhibidos.Any(e =&gt; t.Namespace?.StartsWith(e) == true);</span><span class="add">+</span><span class="add">+    // El compilador crea clases anidadas para lambdas y async: se reportan con el nombre de la clase que las contiene.</span><span class="add">+    private static Type RaizDe(Type t) =&gt; t.DeclaringType is null ? t : RaizDe(t.DeclaringType); // closures y async → su clase</span><span class="add">+</span><span class="add">+    // ── Lectura de dependencias: firmas + IL ───────────────────────────────────────────</span><span class="add">+</span><span class="add">+    private const BindingFlags Todo = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance</span><span class="add">+                                      | BindingFlags.Static | BindingFlags.DeclaredOnly;</span><span class="add">+</span><span class="add">+    // Todo tipo que aparece en la FIRMA de la clase (y, desde el paso 7, dentro de sus métodos).</span><span class="add">+    private static IEnumerable&lt;Type&gt; Referencias(Type tipo)</span><span class="add">+    {</span><span class="add">+        var tipos = new List&lt;Type?&gt; { tipo.BaseType };</span><span class="add">+        tipos.AddRange(tipo.GetInterfaces());</span><span class="add">+        tipos.AddRange(tipo.GetFields(Todo).Select(f =&gt; f.FieldType));</span><span class="add">+        tipos.AddRange(tipo.GetProperties(Todo).Select(p =&gt; p.PropertyType));</span><span class="add">+</span><span class="add">+        foreach (var metodo in tipo.GetMethods(Todo).Cast&lt;MethodBase&gt;().Concat(tipo.GetConstructors(Todo)))</span><span class="add">+        {</span><span class="add">+            if (metodo is MethodInfo mi) tipos.Add(mi.ReturnType);</span><span class="add">+            tipos.AddRange(metodo.GetParameters().Select(p =&gt; p.ParameterType));</span><span class="add">+        }</span><span class="add">+        // OfType&lt;Type&gt;() quita los null (BaseType de una interfaz); Expandir abre arreglos y genéricos.</span><span class="add">+        return tipos.OfType&lt;Type&gt;().SelectMany(Expandir);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // List&lt;Ui&gt; o Ui[] también cuentan: se abre cada tipo compuesto hasta sus piezas.</span><span class="add">+    private static IEnumerable&lt;Type&gt; Expandir(Type t)</span><span class="add">+    {</span><span class="add">+        yield return t;</span><span class="add">+        if (t.HasElementType) foreach (var e in Expandir(t.GetElementType()!)) yield return e;</span><span class="add">+        if (t.IsGenericType) foreach (var g in t.GetGenericArguments().SelectMany(Expandir)) yield return g;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    25, Omitido:     0, Total:    25, Duración: 39 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Una <b>función de aptitud</b> (Plan FDE): una prueba unitaria para la arquitectura. Es la que el ARCHITECTURE.md marcaba ✗ pendiente.</li><li>Se lee el ensamblado con <b>reflexión</b>: <code>GetTypes()</code>, <code>GetFields</code>, <code>GetMethods</code>… y se busca un namespace prohibido.</li><li><b>Pasa en verde.</b> Y es mentira: <code>NotificadorEmail</code> llama a <code>Ui.Info</code>. La llamada está <b>dentro</b> del método, no en su firma.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/NucleoLimpioTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: núcleo limpio, mirando las firmas del dominio&quot;</b></pre><p class='commit'>Commit de referencia: 5e46fdd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Más antígenos</div><h2>el dominio tampoco puede depender de SQL ni del contenedor de DI</h2></div></div>
+<p class="analogia">El anticuerpo aprende dos amenazas más: SQL y el contenedor de dependencias.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/NucleoLimpioTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/NucleoLimpioTests.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/NucleoLimpioTests.cs</span><span class="hunk">@@ -14,6 +14,7 @@ public class NucleoLimpioTests</span><span class="ctx">     private static readonly string[] EspaciosProhibidos =</span><span class="ctx">     [</span><span class="ctx">         &quot;Musa.Demo.Datos&quot;, &quot;Musa.Demo.Mensajeria&quot;, &quot;Musa.Demo.Escenas&quot;, &quot;Musa.Demo.Aplicacion&quot;, &quot;Musa.Demo.Salida&quot;,</span><span class="add">+        &quot;Microsoft.Data.SqlClient&quot;, &quot;Microsoft.Extensions.DependencyInjection&quot;,</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="ctx">     [Fact]</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    25, Omitido:     0, Total:    25, Duración: 34 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Un dominio que conoce <code>SqlClient</code> o el contenedor de DI ya no se prueba sin base ni sin arranque (Clean: <b>el modelo es un detalle</b>, y la base también).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/NucleoLimpioTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el dominio tampoco puede depender de SQL ni del contenedor de DI&quot;</b></pre><p class='commit'>Commit de referencia: 4c8bdfb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Leer el ADN (1)</div><h2>la tabla de instrucciones del IL y el tamaño de sus operandos</h2></div></div>
+<p class="analogia">Para ver lo que la célula hace por dentro hay que leer su ADN: el IL. Primero, el alfabeto: qué instrucción es cada código y cuánto mide.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/NucleoLimpioTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/NucleoLimpioTests.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/NucleoLimpioTests.cs</span><span class="hunk">@@ -1,5 +1,6 @@</span><span class="ctx"> // tests/Musa.Demo.Tests/NucleoLimpioTests.cs · una prueba para la ARQUITECTURA, no para el negocio.</span><span class="ctx"> using System.Reflection;</span><span class="add">+using System.Reflection.Emit; // OpCodes: la tabla de instrucciones del IL</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Tests;</span><span class="hunk">@@ -69,4 +70,20 @@ public class NucleoLimpioTests</span><span class="ctx">         if (t.HasElementType) foreach (var e in Expandir(t.GetElementType()!)) yield return e;</span><span class="ctx">         if (t.IsGenericType) foreach (var g in t.GetGenericArguments().SelectMany(Expandir)) yield return g;</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // Cada instrucción del IL tiene un código de 1 o 2 bytes; esta tabla traduce el código a la instrucción (con su tipo de operando).</span><span class="add">+    private static readonly Dictionary&lt;short, OpCode&gt; OpCodesPorValor = typeof(OpCodes)</span><span class="add">+        .GetFields(BindingFlags.Public | BindingFlags.Static).Select(f =&gt; (OpCode)f.GetValue(null)!)</span><span class="add">+        .ToDictionary(o =&gt; o.Value);</span><span class="add">+</span><span class="add">+    // Cuántos bytes ocupa el operando de cada instrucción: para saltar al inicio de la siguiente.</span><span class="add">+    private static int TamañoOperando(OperandType tipo, byte[] il, int i) =&gt; tipo switch</span><span class="add">+    {</span><span class="add">+        OperandType.InlineNone =&gt; 0,</span><span class="add">+        OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar =&gt; 1,</span><span class="add">+        OperandType.InlineVar =&gt; 2,</span><span class="add">+        OperandType.InlineI8 or OperandType.InlineR =&gt; 8,</span><span class="add">+        OperandType.InlineSwitch =&gt; 4 + 4 * BitConverter.ToInt32(il, i), // cuántos destinos + 4 bytes por destino</span><span class="add">+        _ =&gt; 4,</span><span class="add">+    };</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    25, Omitido:     0, Total:    25, Duración: 40 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El <b>IL</b> (lenguaje intermedio) es lo que el compilador de C# genera: un arreglo de bytes, instrucción tras instrucción.</li><li><code>typeof(OpCodes).GetFields(…)</code>: la tabla de todas las instrucciones, leída por reflexión de la propia librería de .NET.</li><li>Todavía no se usa: sigue en verde (y sigue mintiendo).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/NucleoLimpioTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: la tabla de instrucciones del IL y el tamaño de sus operandos&quot;</b></pre><p class='commit'>Commit de referencia: acea90c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Leer el ADN (2)</div><h2>TiposEnElCuerpo, los tipos que usa un método por dentro</h2></div></div>
+<p class="analogia">Con el alfabeto, se leen las palabras: cada instrucción que nombra un método, un campo o un tipo trae un token que se resuelve.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/NucleoLimpioTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/NucleoLimpioTests.cs | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/NucleoLimpioTests.cs</span><span class="hunk">@@ -76,6 +76,34 @@ public class NucleoLimpioTests</span><span class="ctx">         .GetFields(BindingFlags.Public | BindingFlags.Static).Select(f =&gt; (OpCode)f.GetValue(null)!)</span><span class="ctx">         .ToDictionary(o =&gt; o.Value);</span><span class="ctx"> </span><span class="add">+    // Recorre el IL de un método instrucción por instrucción. Las que nombran un método, campo o tipo traen un token de 4 bytes.</span><span class="add">+    private static IEnumerable&lt;Type&gt; TiposEnElCuerpo(MethodBase metodo)</span><span class="add">+    {</span><span class="add">+        var il = metodo.GetMethodBody()?.GetILAsByteArray();</span><span class="add">+        if (il is null) yield break; // abstractos e interfaces no tienen cuerpo</span><span class="add">+</span><span class="add">+        var genTipo = metodo.DeclaringType is { IsGenericType: true } d ? d.GetGenericArguments() : null;</span><span class="add">+        var genMetodo = metodo.IsGenericMethod ? metodo.GetGenericArguments() : null;</span><span class="add">+</span><span class="add">+        for (var i = 0; i &lt; il.Length;)</span><span class="add">+        {</span><span class="add">+            // 0xFE es el prefijo de las instrucciones de 2 bytes.</span><span class="add">+            var valor = il[i] == 0xFE ? (short)(0xFE00 | il[i + 1]) : il[i];</span><span class="add">+            i += il[i] == 0xFE ? 2 : 1;</span><span class="add">+            var op = OpCodesPorValor[valor];</span><span class="add">+</span><span class="add">+            if (op.OperandType is OperandType.InlineMethod or OperandType.InlineField or OperandType.InlineType or OperandType.InlineTok)</span><span class="add">+            {</span><span class="add">+                MemberInfo? miembro = null;</span><span class="add">+                try { miembro = metodo.Module.ResolveMember(BitConverter.ToInt32(il, i), genTipo, genMetodo); }</span><span class="add">+                catch (ArgumentException) { } // tokens de contexto genérico que no se resuelven aquí</span><span class="add">+                if (miembro is Type t) yield return t;</span><span class="add">+                else if (miembro?.DeclaringType is Type dueño) yield return dueño; // Ui.Info(...) → Ui</span><span class="add">+            }</span><span class="add">+            i += TamañoOperando(op.OperandType, il, i);</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     // Cuántos bytes ocupa el operando de cada instrucción: para saltar al inicio de la siguiente.</span><span class="ctx">     private static int TamañoOperando(OperandType tipo, byte[] il, int i) =&gt; tipo switch</span><span class="ctx">     {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    25, Omitido:     0, Total:    25, Duración: 93 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>Ui.Info(…)</code> en IL es <code>call</code> + un token de 4 bytes. <code>ResolveMember</code> lo convierte en el método, y su <code>DeclaringType</code> es <code>Ui</code>.</li><li>Escrito pero todavía no conectado a <code>Referencias</code>: verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/NucleoLimpioTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: TiposEnElCuerpo, los tipos que usa un método por dentro&quot;</b></pre><p class='commit'>Commit de referencia: cc3d446. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El anticuerpo lee el ADN</div><h2>el núcleo limpio también revisa los cuerpos de los métodos</h2></div></div>
+<p class="analogia">La prueba ya mira dentro de cada método. Y sigue en verde: lee el cuerpo, pero no sabe qué buscar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/NucleoLimpioTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/NucleoLimpioTests.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/NucleoLimpioTests.cs</span><span class="hunk">@@ -8,7 +8,7 @@ namespace Musa.Demo.Tests;</span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Función de aptitud de la ARQUITECTURA (ARCHITECTURE.md · &quot;Núcleo limpio&quot;):</span><span class="ctx"> /// nada en Musa.Demo.Dominio puede depender de datos, mensajería, escenas, la consola ni SQL.</span><span class="del">-/// Revisa las firmas: clase base, interfaces, campos, propiedades, parámetros y retornos.</span><span class="add">+/// Revisa firmas Y cuerpos de métodos (el IL), así que también atrapa una llamada estática escondida como Ui.Info(...).</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public class NucleoLimpioTests</span><span class="ctx"> {</span><span class="hunk">@@ -58,6 +58,7 @@ public class NucleoLimpioTests</span><span class="ctx">         {</span><span class="ctx">             if (metodo is MethodInfo mi) tipos.Add(mi.ReturnType);</span><span class="ctx">             tipos.AddRange(metodo.GetParameters().Select(p =&gt; p.ParameterType));</span><span class="add">+            tipos.AddRange(TiposEnElCuerpo(metodo));</span><span class="ctx">         }</span><span class="ctx">         // OfType&lt;Type&gt;() quita los null (BaseType de una interfaz); Expandir abre arreglos y genéricos.</span><span class="ctx">         return tipos.OfType&lt;Type&gt;().SelectMany(Expandir);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    25, Omitido:     0, Total:    25, Duración: 42 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Ahora sí encuentra <code>Ui</code> dentro de <code>NotificadorEmail</code>… y no lo marca: <code>Ui</code> vive en el namespace <b>raíz</b> <code>Musa.Demo</code>, que no está prohibido.</li><li>No se puede prohibir <code>Musa.Demo</code> entero: <code>Musa.Demo.Dominio</code> también empieza así. Segundo agujero; se cierra en el paso siguiente.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/NucleoLimpioTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el núcleo limpio también revisa los cuerpos de los métodos&quot;</b></pre><p class='commit'>Commit de referencia: 4b96451. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Reconocer lo ajeno</div><h2>Ui y Console prohibidos por tipo (la prueba encuentra R1)</h2></div></div>
+<p class="analogia">El anticuerpo reconoce por fin al intruso: Ui y Console, prohibidos por tipo. La prueba se pone roja.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/NucleoLimpioTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/NucleoLimpioTests.cs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/NucleoLimpioTests.cs</span><span class="hunk">@@ -18,6 +18,9 @@ public class NucleoLimpioTests</span><span class="ctx">         &quot;Microsoft.Data.SqlClient&quot;, &quot;Microsoft.Extensions.DependencyInjection&quot;,</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="add">+    // Ui vive en el espacio raíz «Musa.Demo» (no se puede prohibir entero: Dominio también empieza así). Se prohíbe por tipo.</span><span class="add">+    private static readonly Type[] TiposProhibidos = [typeof(Ui), typeof(Console)];</span><span class="add">+</span><span class="ctx">     [Fact]</span><span class="ctx">     public void El_dominio_no_depende_de_nada_externo()</span><span class="ctx">     {</span><span class="hunk">@@ -36,7 +39,7 @@ public class NucleoLimpioTests</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     private static bool EsProhibido(Type t) =&gt;</span><span class="del">-        EspaciosProhibidos.Any(e =&gt; t.Namespace?.StartsWith(e) == true);</span><span class="add">+        TiposProhibidos.Contains(t) || EspaciosProhibidos.Any(e =&gt; t.Namespace?.StartsWith(e) == true);</span><span class="ctx"> </span><span class="ctx">     // El compilador crea clases anidadas para lambdas y async: se reportan con el nombre de la clase que las contiene.</span><span class="ctx">     private static Type RaizDe(Type t) =&gt; t.DeclaringType is null ? t : RaizDe(t.DeclaringType); // closures y async → su clase</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+  El dominio depende de:
+  NotificadorEmail → Musa.Demo.Ui
+  NotificadorWhatsApp → Musa.Demo.Ui
+Con error! - Con error:     1, Superado:    24, Omitido:     0, Total:    25, Duración: 43 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.12]     Musa.Demo.Tests.NucleoLimpioTests.El_dominio_no_depende_de_nada_externo [FAIL]</pre></div><h3>Por qué así</h3><ul><li><b>Rojo</b>: <code>NotificadorEmail → Musa.Demo.Ui</code> y <code>NotificadorWhatsApp → Musa.Demo.Ui</code>. Es R1, encontrado por una prueba y no por un humano.</li><li>Un commit en rojo a propósito, para ver el anticuerpo funcionando. En MusaEvolutivo estos pasos 3 a 9 fueron un solo commit verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/NucleoLimpioTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: Ui y Console prohibidos por tipo (la prueba encuentra R1)&quot;</b></pre><p class='commit'>Commit de referencia: 609742c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La deuda, registrada</div><h2>la deuda conocida (R1) se registra, no se esconde</h2></div></div>
+<p class="analogia">Una infección conocida se registra en la historia clínica, no se esconde. Los dos notificadores, como deuda conocida.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/NucleoLimpioTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/NucleoLimpioTests.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/NucleoLimpioTests.cs</span><span class="hunk">@@ -21,6 +21,9 @@ public class NucleoLimpioTests</span><span class="ctx">     // Ui vive en el espacio raíz «Musa.Demo» (no se puede prohibir entero: Dominio también empieza así). Se prohíbe por tipo.</span><span class="ctx">     private static readonly Type[] TiposProhibidos = [typeof(Ui), typeof(Console)];</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;Deuda registrada, no escondida (R1). Cada excepción aquí debe tener un riesgo en ARCHITECTURE.md.&lt;/summary&gt;</span><span class="add">+    private static readonly string[] DeudaConocida = [&quot;NotificadorEmail&quot;, &quot;NotificadorWhatsApp&quot;];</span><span class="add">+</span><span class="ctx">     [Fact]</span><span class="ctx">     public void El_dominio_no_depende_de_nada_externo()</span><span class="ctx">     {</span><span class="hunk">@@ -30,6 +33,7 @@ public class NucleoLimpioTests</span><span class="ctx">         // Una consulta LINQ con dos from: por cada tipo del dominio, cada tipo que usa.</span><span class="ctx">         var violaciones = (</span><span class="ctx">             from tipo in dominio</span><span class="add">+            where !DeudaConocida.Contains(RaizDe(tipo).Name)</span><span class="ctx">             from usado in Referencias(tipo)</span><span class="ctx">             where EsProhibido(usado)</span><span class="ctx">             select $&quot;{RaizDe(tipo).Name} → {usado.FullName}&quot;).Distinct().ToList();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    25, Omitido:     0, Total:    25, Duración: 49 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Deuda registrada, no escondida</b>: cada excepción de la lista debe tener su riesgo en el ARCHITECTURE.md (R1).</li><li>Así la prueba entra en verde hoy y vigila todo lo demás: un tercer tipo que dependa de <code>Ui</code> la pondría roja.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/NucleoLimpioTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: la deuda conocida (R1) se registra, no se esconde&quot;</b></pre><p class='commit'>Commit de referencia: 77d0619. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La alarma de la curación</div><h2>una alarma avisa cuando la deuda se pague</h2></div></div>
+<p class="analogia">Si la infección se cura, alguien tiene que enterarse para borrarla de la historia. Una segunda prueba vigila la lista.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/NucleoLimpioTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/NucleoLimpioTests.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/NucleoLimpioTests.cs</span><span class="hunk">@@ -42,6 +42,16 @@ public class NucleoLimpioTests</span><span class="ctx">         Assert.True(violaciones.Count == 0, &quot;El dominio depende de:\n&quot; + string.Join(&quot;\n&quot;, violaciones));</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    [Fact]</span><span class="add">+    public void La_deuda_conocida_sigue_existiendo()</span><span class="add">+    {</span><span class="add">+        // Si alguien paga la deuda, esta prueba avisa para quitarla de la lista (y del ARCHITECTURE.md).</span><span class="add">+        var dominio = typeof(Pedido).Assembly.GetTypes().Where(t =&gt; t.Namespace == typeof(Pedido).Namespace);</span><span class="add">+        var conDeuda = dominio.Where(t =&gt; Referencias(t).Any(EsProhibido)).Select(t =&gt; RaizDe(t).Name).Distinct();</span><span class="add">+</span><span class="add">+        Assert.Equal(DeudaConocida.Order(), conDeuda.Order());</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     private static bool EsProhibido(Type t) =&gt;</span><span class="ctx">         TiposProhibidos.Contains(t) || EspaciosProhibidos.Any(e =&gt; t.Namespace?.StartsWith(e) == true);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    26, Omitido:     0, Total:    26, Duración: 47 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Sin esta prueba, la lista de excepciones envejece: alguien arregla <code>NotificadorEmail</code> y la excepción se queda, escondiendo una recaída.</li><li>Con este paso las pruebas quedan como el primer commit de MusaEvolutivo (<code>test: núcleo limpio como función de aptitud…</code>): 26 en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/NucleoLimpioTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: una alarma avisa cuando la deuda se pague&quot;</b></pre><p class='commit'>Commit de referencia: 15b9124. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Los receptores de la membrana</div><h2>los puertos IPasarelaEmail e IPasarelaWhatsApp en el dominio</h2></div></div>
+<p class="analogia">El dominio declara qué necesita para avisar, sin decir cómo: dos puertos, uno por canal.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Notificador.cs</b>
+
+<b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md        |  2 +-
+ src/Musa.Demo/Dominio/Notificador.cs | 10 ++++++++++
+ 2 files changed, 11 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -24,7 +24,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> </span><span class="ctx"> | Carpeta | Responsabilidad | Puede depender de |</span><span class="ctx"> |---|---|---|</span><span class="del">-| `Dominio/` | Las células y sus reglas: `Pedido`, `Variante`, descuentos, cargos de envío, `Organigrama`, `Subdivision`, `Resultado` | nada del demo (ver riesgo R1) |</span><span class="add">+| `Dominio/` | Las células y sus reglas: `Pedido`, `Variante`, descuentos, cargos de envío, `Organigrama`, `Subdivision`, `Resultado`, y los **puertos** de salida (`IPasarelaEmail`, `IPasarelaWhatsApp`) | nada del demo: lo vigila `NucleoLimpioTests` |</span><span class="ctx"> | `Aplicacion/` | Casos de uso que orquestan sin calcular: `ServicioPedidos` | Dominio, contratos de Datos y Mensajeria |</span><span class="ctx"> | `Datos/` | Contratos de lectura (`ILectorCatalogo`, `ILectorVariantes`, `IRepositorioPedidos`…) y sus implementaciones en memoria o SQL Server | Dominio |</span><span class="ctx"> | `Mensajeria/` | El bus (`Channel`), las hormonas (`PedidoCreado`, `PedidoEnviado`) y los receptores (Inventario, Notificaciones, Lealtad, Analítica) | Dominio, Datos |</span><span class="dfile">src/Musa.Demo/Dominio/Notificador.cs</span><span class="hunk">@@ -26,6 +26,16 @@ public abstract class Notificador</span><span class="ctx">     protected abstract void Enviar(Cliente cliente, string texto);</span><span class="ctx"> }</span><span class="ctx"> </span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Puertos: el dominio dice QUÉ entregar; la infraestructura decide CÓMO (la consola hoy; SMTP o la API de WhatsApp mañana).</span><span class="add">+/// En un sistema real recibirían la dirección o el teléfono, que el Cliente del demo no tiene.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+// Un puerto por canal: el aviso por correo no recibe un WhatsApp por error, y cada adaptador se cambia por separado.</span><span class="add">+public interface IPasarelaEmail { void Enviar(int clienteId, string texto); }</span><span class="add">+</span><span class="add">+/// &lt;inheritdoc cref=&quot;IPasarelaEmail&quot;/&gt;</span><span class="add">+public interface IPasarelaWhatsApp { void Enviar(int clienteId, string texto); }</span><span class="add">+</span><span class="ctx"> // &quot;: Notificador&quot; = HEREDA: recibe Notificar, Enviados y _enviados, y debe completar lo abstracto con override.</span><span class="ctx"> public sealed class NotificadorEmail : Notificador</span><span class="ctx"> {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    26, Omitido:     0, Total:    26, Duración: 60 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Puertos y adaptadores</b> (parte 3, escena 5): el dominio declara la interfaz; la infraestructura la implementa.</li><li><b>Un puerto por canal</b> (DC14) y no una <code>ISalida</code> con un <code>switch</code>: cada adaptador se cambia sin tocar al otro.</li><li>«El ARCHITECTURE.md se actualiza en el mismo commit que cambia la estructura»: la fila de <code>Dominio/</code> ya nombra los puertos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/Dominio/Notificador.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: los puertos IPasarelaEmail e IPasarelaWhatsApp en el dominio&quot;</b></pre><p class='commit'>Commit de referencia: c109793. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Los adaptadores</div><h2>Salida/, los adaptadores de consola de los puertos</h2></div></div>
+<p class="analogia">Fuera del núcleo nace un órgano nuevo: Salida/, que implementa los puertos con la consola.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Salida/PasarelasConsola.cs</b>
+
+<b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md            |  1 +
+ src/Musa.Demo/Salida/PasarelasConsola.cs | 17 +++++++++++++++++
+ 2 files changed, 18 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -28,6 +28,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> | `Aplicacion/` | Casos de uso que orquestan sin calcular: `ServicioPedidos` | Dominio, contratos de Datos y Mensajeria |</span><span class="ctx"> | `Datos/` | Contratos de lectura (`ILectorCatalogo`, `ILectorVariantes`, `IRepositorioPedidos`…) y sus implementaciones en memoria o SQL Server | Dominio |</span><span class="ctx"> | `Mensajeria/` | El bus (`Channel`), las hormonas (`PedidoCreado`, `PedidoEnviado`) y los receptores (Inventario, Notificaciones, Lealtad, Analítica) | Dominio, Datos |</span><span class="add">+| `Salida/` | **Adaptadores** de los puertos: hoy escriben en consola; mañana SMTP o la API de WhatsApp | Dominio, `Ui` |</span><span class="ctx"> | `Escenas/` | Una clase por escena (`IEscena`); se descubren por reflexión | todo |</span><span class="ctx"> | `Program.cs` | **Raíz de composición**: el único lugar que conoce clases concretas | todo |</span><span class="ctx"> | `tests/Musa.Demo.Tests/` | Funciones de aptitud | el demo |</span><span class="dfile">src/Musa.Demo/Salida/PasarelasConsola.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,17 @@</span><span class="add">+// Salida/PasarelasConsola.cs · los ADAPTADORES: implementan los puertos del dominio con la consola del demo.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+// Adaptadores: implementan los puertos del dominio con la consola del demo.</span><span class="add">+// Cambiar a SMTP o a la API de WhatsApp es otra clase aquí y una línea en Program.cs; el dominio no se entera.</span><span class="add">+</span><span class="add">+public sealed class EmailEnConsola : IPasarelaEmail</span><span class="add">+{</span><span class="add">+    public void Enviar(int clienteId, string texto) =&gt; Ui.Info($&quot;📧 [Email] cliente {clienteId}: {texto}&quot;);</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class WhatsAppEnConsola : IPasarelaWhatsApp</span><span class="add">+{</span><span class="add">+    public void Enviar(int clienteId, string texto) =&gt; Ui.Info($&quot;📱 [WhatsApp] cliente {clienteId}: {texto}&quot;);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    26, Omitido:     0, Total:    26, Duración: 41 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>Salida/</code> sí puede depender de <code>Ui</code>: es infraestructura. El núcleo limpio prohíbe que el <b>dominio</b> dependa de <code>Salida</code>, no al revés.</li><li>Los adaptadores escriben exactamente el mismo texto que hoy: <code>📧 [Email] cliente …</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+?? src/Musa.Demo/Salida/
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Salida/, los adaptadores de consola de los puertos&quot;</b></pre><p class='commit'>Commit de referencia: edd3269. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Conectar los vasos</div><h2>Program registra las pasarelas de consola</h2></div></div>
+<p class="analogia">La raíz de composición conecta cada puerto con su adaptador. Nadie los usa todavía.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -10,6 +10,7 @@ using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorio</span><span class="ctx"> using Musa.Demo.Dominio;                        // Notificador y sus canales</span><span class="ctx"> using Musa.Demo.Escenas;                        // IEscena</span><span class="ctx"> using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores</span><span class="add">+using Musa.Demo.Salida;                         // los adaptadores de consola de los puertos</span><span class="ctx"> </span><span class="ctx"> // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.</span><span class="ctx"> Console.OutputEncoding = Encoding.UTF8;</span><span class="hunk">@@ -44,6 +45,10 @@ servicios.AddTransient&lt;CalculadoraDescuentos&gt;();</span><span class="ctx"> // Scoped: uno por escena (una «petición»). Si mañana guarda algo por petición, no se mezcla entre escenas.</span><span class="ctx"> servicios.AddScoped&lt;ServicioPedidos&gt;();</span><span class="ctx"> </span><span class="add">+// Los notificadores reciben su pasarela; la consola es solo un adaptador.</span><span class="add">+servicios.AddSingleton&lt;IPasarelaEmail, EmailEnConsola&gt;();</span><span class="add">+servicios.AddSingleton&lt;IPasarelaWhatsApp, WhatsAppEnConsola&gt;();</span><span class="add">+</span><span class="ctx"> // Dos registros para el MISMO tipo: quien pida IEnumerable&lt;Notificador&gt; recibe los dos (en este orden).</span><span class="ctx"> servicios.AddSingleton&lt;Notificador, NotificadorEmail&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    26, Omitido:     0, Total:    26, Duración: 47 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>Program.cs</code> es la <b>raíz de composición</b>: el único archivo que sabe que hay consola detrás de <code>IPasarelaEmail</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Program registra las pasarelas de consola&quot;</b></pre><p class='commit'>Commit de referencia: 3c408a7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">La primera célula sana</div><h2>NotificadorEmail entrega por su puerto, no por la consola</h2></div></div>
+<p class="analogia">NotificadorEmail recibe su puerto y deja de escribir en consola. Y la alarma suena: la deuda ya no coincide.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Notificador.cs</b>
+
+<b>$ # edita tests/Musa.Demo.Tests/NotificadorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Notificador.cs      | 6 +++---
+ tests/Musa.Demo.Tests/NotificadorTests.cs | 8 +++++---
+ 2 files changed, 8 insertions(+), 6 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Notificador.cs</span><span class="hunk">@@ -37,11 +37,11 @@ public interface IPasarelaEmail { void Enviar(int clienteId, string texto); }</span><span class="ctx"> public interface IPasarelaWhatsApp { void Enviar(int clienteId, string texto); }</span><span class="ctx"> </span><span class="ctx"> // &quot;: Notificador&quot; = HEREDA: recibe Notificar, Enviados y _enviados, y debe completar lo abstracto con override.</span><span class="del">-public sealed class NotificadorEmail : Notificador</span><span class="add">+// Recibe su puerto por constructor. El Template Method no cambió: Notificar arma el texto, Enviar lo entrega.</span><span class="add">+public sealed class NotificadorEmail(IPasarelaEmail pasarela) : Notificador</span><span class="ctx"> {</span><span class="ctx">     public override string Canal =&gt; &quot;Email&quot;;</span><span class="del">-    protected override void Enviar(Cliente cliente, string texto) =&gt;</span><span class="del">-        Ui.Info($&quot;📧 [{Canal}] cliente {cliente.ClienteId}: {texto}&quot;);</span><span class="add">+    protected override void Enviar(Cliente cliente, string texto) =&gt; pasarela.Enviar(cliente.ClienteId, texto);</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> public sealed class NotificadorWhatsApp : Notificador</span><span class="dfile">tests/Musa.Demo.Tests/NotificadorTests.cs</span><span class="hunk">@@ -1,11 +1,13 @@</span><span class="ctx"> // tests/Musa.Demo.Tests/NotificadorTests.cs · lo que ve el cliente, fijado antes de sacar la consola del dominio.</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Salida;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Tests;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Caracterización de los avisos (escenas 2, 3 y 8): el texto exacto que ve el cliente y el contador heredado.</span><span class="del">-/// Se escribió ANTES de sacar la consola del dominio (R1). Después del cambio, estas expectativas no deben moverse.</span><span class="add">+/// Se escribió ANTES de sacar la consola del dominio (R1). El cambio solo tocó el ARMADO (cada canal recibe su pasarela);</span><span class="add">+/// las expectativas son las mismas.</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> // [Collection]: las pruebas de esta colección no corren a la vez que otras de la misma colección (abajo, el porqué).</span><span class="ctx"> [Collection(nameof(ConsolaCompartida))]</span><span class="hunk">@@ -19,7 +21,7 @@ public class NotificadorTests</span><span class="ctx">         // Hoy los notificadores ESCRIBEN en la consola: la única forma de ver qué dijeron es capturarla.</span><span class="ctx">         var salida = Capturar(() =&gt;</span><span class="ctx">         {</span><span class="del">-            new NotificadorEmail().Notificar(Valentina, &quot;tu certificado de autenticidad está listo&quot;);</span><span class="add">+            new NotificadorEmail(new EmailEnConsola()).Notificar(Valentina, &quot;tu certificado de autenticidad está listo&quot;);</span><span class="ctx">             new NotificadorWhatsApp().Notificar(Valentina, &quot;tu certificado de autenticidad está listo&quot;);</span><span class="ctx">         });</span><span class="ctx"> </span><span class="hunk">@@ -30,7 +32,7 @@ public class NotificadorTests</span><span class="ctx">     [Fact]</span><span class="ctx">     public void Cada_canal_lleva_su_propio_contador()</span><span class="ctx">     {</span><span class="del">-        var email = new NotificadorEmail();</span><span class="add">+        var email = new NotificadorEmail(new EmailEnConsola());</span><span class="ctx">         Capturar(() =&gt; { email.Notificar(Valentina, &quot;uno&quot;); email.Notificar(Valentina, &quot;dos&quot;); });</span><span class="ctx"> </span><span class="ctx">         Assert.Equal(2, email.Enviados);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+  Assert.Equal() Failure: Collections differ
+  ↓ (pos 0)
+  Expected: [&quot;NotificadorEmail&quot;, &quot;NotificadorWhatsApp&quot;]
+  Actual:   [&quot;NotificadorWhatsApp&quot;]
+  ↑ (pos 0)
+Con error! - Con error:     1, Superado:    25, Omitido:     0, Total:    26, Duración: 52 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.12]     Musa.Demo.Tests.NucleoLimpioTests.La_deuda_conocida_sigue_existiendo [FAIL]
+
+<b>$ dotnet run --project src/Musa.Demo -- --escena 3 | grep &#x27;cliente&#x27;</b>
+   📧 [Email] cliente 94: Hola Valentina, tu certificado de autenticidad está listo. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, tu certificado de autenticidad está listo. — Musa, arte en línea</pre></div><h3>Por qué así</h3><ul><li>El Template Method <b>no cambió</b>: <code>Notificar</code> arma el texto; <code>Enviar</code> ahora lo entrega al puerto.</li><li><code>NotificadorTests</code> cambia su <b>armado</b> (<code>new NotificadorEmail(new EmailEnConsola())</code>), no su texto esperado. Sigue en verde.</li><li><b>La alarma del paso 10 suena</b>: <code>La_deuda_conocida_sigue_existiendo</code> se pone roja porque <code>NotificadorEmail</code> ya está sano. Es lo que tenía que hacer.</li><li>La escena 3 imprime exactamente lo mismo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Notificador.cs
+ M tests/Musa.Demo.Tests/NotificadorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: NotificadorEmail entrega por su puerto, no por la consola&quot;</b></pre><p class='commit'>Commit de referencia: 9ea749b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La segunda célula sana</div><h2>NotificadorWhatsApp entrega por su puerto</h2></div></div>
+<p class="analogia">NotificadorWhatsApp también recibe su puerto. El dominio ya no conoce la consola.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Notificador.cs</b>
+
+<b>$ # edita tests/Musa.Demo.Tests/NotificadorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Notificador.cs      | 5 ++---
+ tests/Musa.Demo.Tests/NotificadorTests.cs | 4 ++--
+ 2 files changed, 4 insertions(+), 5 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Notificador.cs</span><span class="hunk">@@ -44,9 +44,8 @@ public sealed class NotificadorEmail(IPasarelaEmail pasarela) : Notificador</span><span class="ctx">     protected override void Enviar(Cliente cliente, string texto) =&gt; pasarela.Enviar(cliente.ClienteId, texto);</span><span class="ctx"> }</span><span class="ctx"> </span><span class="del">-public sealed class NotificadorWhatsApp : Notificador</span><span class="add">+public sealed class NotificadorWhatsApp(IPasarelaWhatsApp pasarela) : Notificador</span><span class="ctx"> {</span><span class="ctx">     public override string Canal =&gt; &quot;WhatsApp&quot;;</span><span class="del">-    protected override void Enviar(Cliente cliente, string texto) =&gt;</span><span class="del">-        Ui.Info($&quot;📱 [{Canal}] cliente {cliente.ClienteId}: {texto}&quot;);</span><span class="add">+    protected override void Enviar(Cliente cliente, string texto) =&gt; pasarela.Enviar(cliente.ClienteId, texto);</span><span class="ctx"> }</span><span class="dfile">tests/Musa.Demo.Tests/NotificadorTests.cs</span><span class="hunk">@@ -22,7 +22,7 @@ public class NotificadorTests</span><span class="ctx">         var salida = Capturar(() =&gt;</span><span class="ctx">         {</span><span class="ctx">             new NotificadorEmail(new EmailEnConsola()).Notificar(Valentina, &quot;tu certificado de autenticidad está listo&quot;);</span><span class="del">-            new NotificadorWhatsApp().Notificar(Valentina, &quot;tu certificado de autenticidad está listo&quot;);</span><span class="add">+            new NotificadorWhatsApp(new WhatsAppEnConsola()).Notificar(Valentina, &quot;tu certificado de autenticidad está listo&quot;);</span><span class="ctx">         });</span><span class="ctx"> </span><span class="ctx">         Assert.Contains(&quot;📧 [Email] cliente 94: Hola Valentina, tu certificado de autenticidad está listo. — Musa, arte en línea&quot;, salida);</span><span class="hunk">@@ -36,7 +36,7 @@ public class NotificadorTests</span><span class="ctx">         Capturar(() =&gt; { email.Notificar(Valentina, &quot;uno&quot;); email.Notificar(Valentina, &quot;dos&quot;); });</span><span class="ctx"> </span><span class="ctx">         Assert.Equal(2, email.Enviados);</span><span class="del">-        Assert.Equal(0, new NotificadorWhatsApp().Enviados);</span><span class="add">+        Assert.Equal(0, new NotificadorWhatsApp(new WhatsAppEnConsola()).Enviados);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Cambia Console.Out por un StringWriter, corre la acción y lo devuelve; finally restaura la consola aunque algo falle.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+  Assert.Equal() Failure: Collections differ
+  ↓ (pos 0)
+  Expected: [&quot;NotificadorEmail&quot;, &quot;NotificadorWhatsApp&quot;]
+  Actual:   []
+Con error! - Con error:     1, Superado:    25, Omitido:     0, Total:    26, Duración: 49 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.11]     Musa.Demo.Tests.NucleoLimpioTests.La_deuda_conocida_sigue_existiendo [FAIL]
+
+<b>$ dotnet run --project src/Musa.Demo -- --escena 3 | grep &#x27;cliente&#x27;</b>
+   📧 [Email] cliente 94: Hola Valentina, tu certificado de autenticidad está listo. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, tu certificado de autenticidad está listo. — Musa, arte en línea</pre></div><h3>Por qué así</h3><ul><li>Mismo cambio, mismo resultado: la caracterización en verde y la escena 3 igual.</li><li><code>El_dominio_no_depende_de_nada_externo</code> está verde <b>sin</b> necesitar la lista: el dominio está limpio. Solo falta borrar la deuda.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Notificador.cs
+ M tests/Musa.Demo.Tests/NotificadorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: NotificadorWhatsApp entrega por su puerto&quot;</b></pre><p class='commit'>Commit de referencia: 4924d97. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">El alta</div><h2>la deuda conocida queda vacía (cierra R1)</h2></div></div>
+<p class="analogia">La infección se curó: se borra de la historia clínica. Deuda vacía, R1 resuelto y el núcleo limpio en verde.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/NucleoLimpioTests.cs</b>
+
+<b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md              | 4 ++--
+ src/Musa.Demo/Program.cs                   | 2 +-
+ tests/Musa.Demo.Tests/NucleoLimpioTests.cs | 7 +++++--
+ 3 files changed, 8 insertions(+), 5 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -101,7 +101,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> </span><span class="ctx"> | # | Riesgo | Severidad | Frecuencia | Respuesta |</span><span class="ctx"> |---|---|---|---|---|</span><span class="del">-| R1 | `Dominio/Notificador.cs` escribe en consola (`Ui.Info`): el núcleo depende de la interfaz | Media | Siempre | **Aceptado** en el demo; resolver antes de llevarlo a la API |</span><span class="add">+| R1 | ~~`Dominio/Notificador.cs` escribía en consola (`Ui.Info`)~~ | — | — | **Resuelto** (DC14): puertos en el dominio, adaptadores en `Salida/`. Commits `a605191` (deuda registrada) → el siguiente (deuda pagada) |</span><span class="ctx"> | R2 | Los contratos (`ILector…`) viven en `Datos/`, junto a sus implementaciones | Baja | Siempre | Aceptado; en la API viven en `Application` (D2) |</span><span class="ctx"> | R3 | `SiguienteId()` y `GuardarAsync()` están separados: dos ventas simultáneas pueden tomar el mismo id | Alta con piezas únicas | Baja hoy | **Resolver** antes de vender ejemplares con varios usuarios |</span><span class="ctx"> | R4 | Publicar la hormona no es parte de la transacción del pedido | Alta con dinero de terceros | Media | **Resolver** con bandeja de salida (*outbox*) antes de liquidar a vendedores |</span><span class="hunk">@@ -120,7 +120,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="ctx"> | Las 14 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="del">-| Núcleo limpio | `Dominio/` no referencia `Datos`, `Mensajeria`, `Escenas` ni `Ui` | 0 referencias | ✗ pendiente; hoy falla por R1 |</span><span class="add">+| Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL ni DI | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | Una obra única nunca está en dos pedidos activos | prueba de concurrencia sobre `Ejemplar` | 0 | ✗ llega con el ejemplar |</span><span class="ctx"> | Nunca se suman monedas distintas | pruebas de `Dinero` | 0 | ✗ llega con R7 |</span><span class="ctx"> | Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |</span><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -45,7 +45,7 @@ servicios.AddTransient&lt;CalculadoraDescuentos&gt;();</span><span class="ctx"> // Scoped: uno por escena (una «petición»). Si mañana guarda algo por petición, no se mezcla entre escenas.</span><span class="ctx"> servicios.AddScoped&lt;ServicioPedidos&gt;();</span><span class="ctx"> </span><span class="del">-// Los notificadores reciben su pasarela; la consola es solo un adaptador.</span><span class="add">+// R1 cerrado: los notificadores reciben su pasarela; la consola es solo un adaptador.</span><span class="ctx"> servicios.AddSingleton&lt;IPasarelaEmail, EmailEnConsola&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;IPasarelaWhatsApp, WhatsAppEnConsola&gt;();</span><span class="ctx"> </span><span class="dfile">tests/Musa.Demo.Tests/NucleoLimpioTests.cs</span><span class="hunk">@@ -21,8 +21,11 @@ public class NucleoLimpioTests</span><span class="ctx">     // Ui vive en el espacio raíz «Musa.Demo» (no se puede prohibir entero: Dominio también empieza así). Se prohíbe por tipo.</span><span class="ctx">     private static readonly Type[] TiposProhibidos = [typeof(Ui), typeof(Console)];</span><span class="ctx"> </span><span class="del">-    /// &lt;summary&gt;Deuda registrada, no escondida (R1). Cada excepción aquí debe tener un riesgo en ARCHITECTURE.md.&lt;/summary&gt;</span><span class="del">-    private static readonly string[] DeudaConocida = [&quot;NotificadorEmail&quot;, &quot;NotificadorWhatsApp&quot;];</span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// Deuda registrada, no escondida. Cada excepción aquí debe tener un riesgo en ARCHITECTURE.md.</span><span class="add">+    /// Vacía desde que se cerró R1 (los notificadores escribían en consola; ahora usan puertos).</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    private static readonly string[] DeudaConocida = [];</span><span class="ctx"> </span><span class="ctx">     [Fact]</span><span class="ctx">     public void El_dominio_no_depende_de_nada_externo()</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    26, Omitido:     0, Total:    26, Duración: 90 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>DeudaConocida = []</code>: desde aquí, <b>cualquier</b> dependencia nueva del dominio hacia afuera pone la prueba en rojo.</li><li>En el ARCHITECTURE.md, R1 queda tachado y «núcleo limpio» pasa de ✗ a ✓ automatizada. Los hashes que cita (<code>a605191</code>) son los de SQLDeep.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/Program.cs
+ M tests/Musa.Demo.Tests/NucleoLimpioTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: la deuda conocida queda vacía (cierra R1)&quot;</b></pre><p class='commit'>Commit de referencia: 452af1b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La mutación elegida</div><h2>DC14, puertos por canal (con sus descartes)</h2></div></div>
+<p class="analogia">Toda decisión con lo que se descartó: DC14.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -90,6 +90,7 @@ flowchart LR</span><span class="ctx"> | DC7 | La variante única hereda el id del producto | Columna `Talla` en Productos; `ProductoModa : Producto`; dos modelos separados para arte y moda | — |</span><span class="ctx"> | DC8 | Las hormonas evolucionan con campos opcionales al final | Renombrar campos; versionar todo el evento por cada cambio | un cambio no se puede expresar agregando |</span><span class="ctx"> | DC9 | Pruebas de caracterización **antes** de cada cambio estructural | Probar solo lo nuevo | — |</span><span class="add">+| DC14 | Puertos por canal en el dominio, adaptadores en `Salida/` (cierra R1) | Una sola `ISalida` con `switch` por canal; dejar `Ui.Info` dentro del dominio | un canal necesita datos que el puerto no trae (dirección, teléfono) |</span><span class="ctx"> | DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |</span><span class="ctx"> | DC11 *(propuesta)* | La red social es otro conjunto de contextos, unido al comercio por **un solo puente**: `Obra` ↔ `Producto` | Modelarla dentro del dominio de comercio (contadores de &quot;me gusta&quot; en `Productos`, `Cliente` con 60 columnas) | el puente necesita más de una relación |</span><span class="ctx"> | DC12 *(propuesta)* | **Cuenta con roles**; cada `Cliente` actual es una cuenta con rol comprador y Musa, una cuenta organización | Tablas separadas `Artistas`, `Seguidores`, `Vendedores` para la misma persona | el glosario G1 se cierra distinto |</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>La columna «Revisar si» dice cuándo se reabre: cuando un canal necesite datos que el puerto no trae (la dirección, el teléfono).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC14, puertos por canal (con sus descartes)&quot;</b></pre><p class='commit'>Commit de referencia: 78ae6c5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Lo que la cura hizo posible</div><h2>el aviso se prueba con una pasarela falsa, sin consola</h2></div></div>
+<p class="analogia">Con el puerto, el aviso se prueba sin consola: una pasarela falsa que solo guarda lo que recibe.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/NotificadorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/NotificadorTests.cs | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/NotificadorTests.cs</span><span class="hunk">@@ -39,6 +39,25 @@ public class NotificadorTests</span><span class="ctx">         Assert.Equal(0, new NotificadorWhatsApp(new WhatsAppEnConsola()).Enviados);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    [Fact] // Lo que R1 hace posible: probar el aviso sin consola, con una pasarela falsa</span><span class="add">+    public void El_dominio_entrega_el_texto_a_su_pasarela_sin_saber_que_hay_detras()</span><span class="add">+    {</span><span class="add">+        var pasarela = new PasarelaEnMemoria();</span><span class="add">+</span><span class="add">+        new NotificadorEmail(pasarela).Notificar(Valentina, &quot;tu pedido salió&quot;);</span><span class="add">+</span><span class="add">+        var (clienteId, texto) = Assert.Single(pasarela.Entregados);</span><span class="add">+        Assert.Equal(94, clienteId);</span><span class="add">+        Assert.Equal(&quot;Hola Valentina, tu pedido salió. — Musa, arte en línea&quot;, texto);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Un doble de prueba: implementa el puerto guardando lo que recibe, en vez de mandarlo a algún lado.</span><span class="add">+    private sealed class PasarelaEnMemoria : IPasarelaEmail</span><span class="add">+    {</span><span class="add">+        public List&lt;(int ClienteId, string Texto)&gt; Entregados { get; } = [];</span><span class="add">+        public void Enviar(int clienteId, string texto) =&gt; Entregados.Add((clienteId, texto));</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     // Cambia Console.Out por un StringWriter, corre la acción y lo devuelve; finally restaura la consola aunque algo falle.</span><span class="ctx">     private static string Capturar(Action accion)</span><span class="ctx">     {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    27, Omitido:     0, Total:    27, Duración: 43 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Esto es lo que R1 impedía: antes, la única forma de ver el aviso era capturar <code>Console.Out</code>.</li><li><code>PasarelaEnMemoria</code> es un <b>doble de prueba</b>: implementa <code>IPasarelaEmail</code> guardando en una lista. No necesita la colección de consola.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/NotificadorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el aviso se prueba con una pasarela falsa, sin consola&quot;</b></pre><p class='commit'>Commit de referencia: 5a7d2f2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Dónde crece un canal</div><h2>un canal nuevo lleva su puerto y su adaptador</h2></div></div>
+<p class="analogia">Un canal nuevo ya no es solo una subclase: también su puerto y su adaptador.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -134,7 +134,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|</span><span class="ctx"> | Un descuento nuevo por tipo de cliente | clase `IReglaDescuento` + 1 línea en `Program.cs` | no |</span><span class="ctx"> | Un cargo de envío nuevo (prueba en casa, seguro) | clase `ICargoEnvio` + 1 línea | no |</span><span class="del">-| Un canal de aviso nuevo (SMS) | subclase de `Notificador` + 1 línea | no |</span><span class="add">+| Un canal de aviso nuevo (SMS) | subclase de `Notificador` + su puerto en `Dominio/` + su adaptador en `Salida/` + 1 línea | no |</span><span class="ctx"> | Reaccionar a una venta (puntos, reporte, recomendación) | receptor nuevo + `bus.Suscribir` | no |</span><span class="ctx"> | Un país con subdivisiones | filas en `GeografiaEnMemoria` | no |</span><span class="ctx"> | Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>La tabla de «Dónde iría un cambio» es la que lee quien hereda el código: si queda vieja, manda a la persona al lugar equivocado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: un canal nuevo lleva su puerto y su adaptador&quot;</b></pre><p class='commit'>Commit de referencia: 7007ea3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">Avisos de verdad</div><h2>enviar avisos de verdad es solo un adaptador</h2></div></div>
+<p class="analogia">Mandar correos reales ya no toca el dominio: un adaptador nuevo y una línea.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -135,6 +135,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Un descuento nuevo por tipo de cliente | clase `IReglaDescuento` + 1 línea en `Program.cs` | no |</span><span class="ctx"> | Un cargo de envío nuevo (prueba en casa, seguro) | clase `ICargoEnvio` + 1 línea | no |</span><span class="ctx"> | Un canal de aviso nuevo (SMS) | subclase de `Notificador` + su puerto en `Dominio/` + su adaptador en `Salida/` + 1 línea | no |</span><span class="add">+| Enviar avisos de verdad (SMTP) | adaptador nuevo en `Salida/` + 1 línea | no: el dominio no se entera |</span><span class="ctx"> | Reaccionar a una venta (puntos, reporte, recomendación) | receptor nuevo + `bus.Suscribir` | no |</span><span class="ctx"> | Un país con subdivisiones | filas en `GeografiaEnMemoria` | no |</span><span class="ctx"> | Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    27, Omitido:     0, Total:    27, Duración: 43 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es el argumento de arquitectura en una línea: <b>SMTP es un detalle</b>. El dominio no se entera.</li><li>Con este paso la rama queda igual a <code>feature/21-nucleo-limpio-r1</code> de MusaEvolutivo (sin contar comentarios), con las 27 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: enviar avisos de verdad es solo un adaptador&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/43-nucleo-limpio-r1</b></pre><p class='commit'>Commit de referencia: 74fac34. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Una recaída: la consola vuelve al dominio</h3><pre class='diff'><span class='add'>// en Pedido.Enviar(), una línea «solo para depurar»:
+Ui.Info($&quot;Enviando el pedido #{PedidoId}&quot;);</span></pre><pre class="term"><b>$ dotnet test</b>
+  Assert.Equal() Failure: Collections differ
+  Expected: []
+  Actual:   [&quot;Pedido&quot;]
+  ↑ (pos 0)
+  El dominio depende de:
+  Pedido → Musa.Demo.Ui
+Con error! - Con error:     2, Superado:    25, Omitido:     0, Total:    27, Duración: 51 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.12]     Musa.Demo.Tests.NucleoLimpioTests.La_deuda_conocida_sigue_existiendo [FAIL]
+[xUnit.net 00:00:00.13]     Musa.Demo.Tests.NucleoLimpioTests.El_dominio_no_depende_de_nada_externo [FAIL]</pre><p>Compila y el demo corre, pero <code>NucleoLimpioTests</code> se pone rojo y dice exactamente dónde: <code>Pedido → Musa.Demo.Ui</code>. Una línea «de depuración» es la forma más común de ensuciar un núcleo; el anticuerpo la atrapa en el primer <code>dotnet test</code>.</p></div><div class='evita'><h3>Experimento 2 · Pagar la deuda sin avisar</h3><pre class='diff'><span class='add'>// en NucleoLimpioTests, una excepción que ya no hace falta:
+private static readonly string[] DeudaConocida = [&quot;NotificadorEmail&quot;];</span></pre><pre class="term"><b>$ dotnet test</b>
+  Assert.Equal() Failure: Collections differ
+  ↓ (pos 0)
+  Expected: [&quot;NotificadorEmail&quot;]
+  Actual:   []
+Con error! - Con error:     1, Superado:    26, Omitido:     0, Total:    27, Duración: 49 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.12]     Musa.Demo.Tests.NucleoLimpioTests.La_deuda_conocida_sigue_existiendo [FAIL]</pre><p>La alarma del paso 10: una excepción que ya no corresponde a ninguna deuda real pone la prueba en rojo. La lista de excepciones no puede envejecer en silencio.</p></div></section><section class='sec'><h2>El núcleo limpio</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/21-nucleo-limpio-r1</code> de MusaEvolutivo.</p><h3>tests/Musa.Demo.Tests/NucleoLimpioTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/NucleoLimpioTests.cs · una prueba para la ARQUITECTURA, no para el negocio.
+using System.Reflection;
+using System.Reflection.Emit; // OpCodes: la tabla de instrucciones del IL
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Función de aptitud de la ARQUITECTURA (ARCHITECTURE.md · &quot;Núcleo limpio&quot;):
+/// nada en Musa.Demo.Dominio puede depender de datos, mensajería, escenas, la consola ni SQL.
+/// Revisa firmas Y cuerpos de métodos (el IL), así que también atrapa una llamada estática escondida como Ui.Info(...).
+/// &lt;/summary&gt;
+public class NucleoLimpioTests
+{
+    private static readonly string[] EspaciosProhibidos =
+    [
+        &quot;Musa.Demo.Datos&quot;, &quot;Musa.Demo.Mensajeria&quot;, &quot;Musa.Demo.Escenas&quot;, &quot;Musa.Demo.Aplicacion&quot;, &quot;Musa.Demo.Salida&quot;,
+        &quot;Microsoft.Data.SqlClient&quot;, &quot;Microsoft.Extensions.DependencyInjection&quot;,
+    ];
+
+    // Ui vive en el espacio raíz «Musa.Demo» (no se puede prohibir entero: Dominio también empieza así). Se prohíbe por tipo.
+    private static readonly Type[] TiposProhibidos = [typeof(Ui), typeof(Console)];
+
+    /// &lt;summary&gt;
+    /// Deuda registrada, no escondida. Cada excepción aquí debe tener un riesgo en ARCHITECTURE.md.
+    /// Vacía desde que se cerró R1 (los notificadores escribían en consola; ahora usan puertos).
+    /// &lt;/summary&gt;
+    private static readonly string[] DeudaConocida = [];
+
+    [Fact]
+    public void El_dominio_no_depende_de_nada_externo()
+    {
+        // Todos los tipos del ensamblado cuyo namespace es el del Pedido: el dominio entero.
+        var dominio = typeof(Pedido).Assembly.GetTypes().Where(t =&gt; t.Namespace == typeof(Pedido).Namespace);
+
+        // Una consulta LINQ con dos from: por cada tipo del dominio, cada tipo que usa.
+        var violaciones = (
+            from tipo in dominio
+            where !DeudaConocida.Contains(RaizDe(tipo).Name)
+            from usado in Referencias(tipo)
+            where EsProhibido(usado)
+            select $&quot;{RaizDe(tipo).Name} → {usado.FullName}&quot;).Distinct().ToList();
+
+        // El mensaje dice QUÉ depende de QUÉ: una prueba de arquitectura que falla debe decir dónde mirar.
+        Assert.True(violaciones.Count == 0, &quot;El dominio depende de:\n&quot; + string.Join(&quot;\n&quot;, violaciones));
+    }
+
+    [Fact]
+    public void La_deuda_conocida_sigue_existiendo()
+    {
+        // Si alguien paga la deuda, esta prueba avisa para quitarla de la lista (y del ARCHITECTURE.md).
+        var dominio = typeof(Pedido).Assembly.GetTypes().Where(t =&gt; t.Namespace == typeof(Pedido).Namespace);
+        var conDeuda = dominio.Where(t =&gt; Referencias(t).Any(EsProhibido)).Select(t =&gt; RaizDe(t).Name).Distinct();
+
+        Assert.Equal(DeudaConocida.Order(), conDeuda.Order());
+    }
+
+    private static bool EsProhibido(Type t) =&gt;
+        TiposProhibidos.Contains(t) || EspaciosProhibidos.Any(e =&gt; t.Namespace?.StartsWith(e) == true);
+
+    // El compilador crea clases anidadas para lambdas y async: se reportan con el nombre de la clase que las contiene.
+    private static Type RaizDe(Type t) =&gt; t.DeclaringType is null ? t : RaizDe(t.DeclaringType); // closures y async → su clase
+
+    // ── Lectura de dependencias: firmas + IL ───────────────────────────────────────────
+
+    private const BindingFlags Todo = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance
+                                      | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+    // Todo tipo que aparece en la FIRMA de la clase (y, desde el paso 7, dentro de sus métodos).
+    private static IEnumerable&lt;Type&gt; Referencias(Type tipo)
+    {
+        var tipos = new List&lt;Type?&gt; { tipo.BaseType };
+        tipos.AddRange(tipo.GetInterfaces());
+        tipos.AddRange(tipo.GetFields(Todo).Select(f =&gt; f.FieldType));
+        tipos.AddRange(tipo.GetProperties(Todo).Select(p =&gt; p.PropertyType));
+
+        foreach (var metodo in tipo.GetMethods(Todo).Cast&lt;MethodBase&gt;().Concat(tipo.GetConstructors(Todo)))
+        {
+            if (metodo is MethodInfo mi) tipos.Add(mi.ReturnType);
+            tipos.AddRange(metodo.GetParameters().Select(p =&gt; p.ParameterType));
+            tipos.AddRange(TiposEnElCuerpo(metodo));
+        }
+        // OfType&lt;Type&gt;() quita los null (BaseType de una interfaz); Expandir abre arreglos y genéricos.
+        return tipos.OfType&lt;Type&gt;().SelectMany(Expandir);
+    }
+
+    // List&lt;Ui&gt; o Ui[] también cuentan: se abre cada tipo compuesto hasta sus piezas.
+    private static IEnumerable&lt;Type&gt; Expandir(Type t)
+    {
+        yield return t;
+        if (t.HasElementType) foreach (var e in Expandir(t.GetElementType()!)) yield return e;
+        if (t.IsGenericType) foreach (var g in t.GetGenericArguments().SelectMany(Expandir)) yield return g;
+    }
+
+    // Cada instrucción del IL tiene un código de 1 o 2 bytes; esta tabla traduce el código a la instrucción (con su tipo de operando).
+    private static readonly Dictionary&lt;short, OpCode&gt; OpCodesPorValor = typeof(OpCodes)
+        .GetFields(BindingFlags.Public | BindingFlags.Static).Select(f =&gt; (OpCode)f.GetValue(null)!)
+        .ToDictionary(o =&gt; o.Value);
+
+    // Recorre el IL de un método instrucción por instrucción. Las que nombran un método, campo o tipo traen un token de 4 bytes.
+    private static IEnumerable&lt;Type&gt; TiposEnElCuerpo(MethodBase metodo)
+    {
+        var il = metodo.GetMethodBody()?.GetILAsByteArray();
+        if (il is null) yield break; // abstractos e interfaces no tienen cuerpo
+
+        var genTipo = metodo.DeclaringType is { IsGenericType: true } d ? d.GetGenericArguments() : null;
+        var genMetodo = metodo.IsGenericMethod ? metodo.GetGenericArguments() : null;
+
+        for (var i = 0; i &lt; il.Length;)
+        {
+            // 0xFE es el prefijo de las instrucciones de 2 bytes.
+            var valor = il[i] == 0xFE ? (short)(0xFE00 | il[i + 1]) : il[i];
+            i += il[i] == 0xFE ? 2 : 1;
+            var op = OpCodesPorValor[valor];
+
+            if (op.OperandType is OperandType.InlineMethod or OperandType.InlineField or OperandType.InlineType or OperandType.InlineTok)
+            {
+                MemberInfo? miembro = null;
+                try { miembro = metodo.Module.ResolveMember(BitConverter.ToInt32(il, i), genTipo, genMetodo); }
+                catch (ArgumentException) { } // tokens de contexto genérico que no se resuelven aquí
+                if (miembro is Type t) yield return t;
+                else if (miembro?.DeclaringType is Type dueño) yield return dueño; // Ui.Info(...) → Ui
+            }
+            i += TamañoOperando(op.OperandType, il, i);
+        }
+    }
+
+    // Cuántos bytes ocupa el operando de cada instrucción: para saltar al inicio de la siguiente.
+    private static int TamañoOperando(OperandType tipo, byte[] il, int i) =&gt; tipo switch
+    {
+        OperandType.InlineNone =&gt; 0,
+        OperandType.ShortInlineBrTarget or OperandType.ShortInlineI or OperandType.ShortInlineVar =&gt; 1,
+        OperandType.InlineVar =&gt; 2,
+        OperandType.InlineI8 or OperandType.InlineR =&gt; 8,
+        OperandType.InlineSwitch =&gt; 4 + 4 * BitConverter.ToInt32(il, i), // cuántos destinos + 4 bytes por destino
+        _ =&gt; 4,
+    };
+}
+</span></pre><h3>tests/Musa.Demo.Tests/NotificadorTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/NotificadorTests.cs · lo que ve el cliente, fijado antes de sacar la consola del dominio.
+using Musa.Demo.Dominio;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Caracterización de los avisos (escenas 2, 3 y 8): el texto exacto que ve el cliente y el contador heredado.
+/// Se escribió ANTES de sacar la consola del dominio (R1). El cambio solo tocó el ARMADO (cada canal recibe su pasarela);
+/// las expectativas son las mismas.
+/// &lt;/summary&gt;
+// [Collection]: las pruebas de esta colección no corren a la vez que otras de la misma colección (abajo, el porqué).
+[Collection(nameof(ConsolaCompartida))]
+public class NotificadorTests
+{
+    private static readonly Cliente Valentina = new(94, &quot;Valentina&quot;, &quot;Castro&quot;, 1, 4, &quot;Córdoba&quot;);
+
+    [Fact]
+    public void Email_y_WhatsApp_dicen_exactamente_lo_mismo_que_en_la_escena_3()
+    {
+        // Hoy los notificadores ESCRIBEN en la consola: la única forma de ver qué dijeron es capturarla.
+        var salida = Capturar(() =&gt;
+        {
+            new NotificadorEmail(new EmailEnConsola()).Notificar(Valentina, &quot;tu certificado de autenticidad está listo&quot;);
+            new NotificadorWhatsApp(new WhatsAppEnConsola()).Notificar(Valentina, &quot;tu certificado de autenticidad está listo&quot;);
+        });
+
+        Assert.Contains(&quot;📧 [Email] cliente 94: Hola Valentina, tu certificado de autenticidad está listo. — Musa, arte en línea&quot;, salida);
+        Assert.Contains(&quot;📱 [WhatsApp] cliente 94: Hola Valentina, tu certificado de autenticidad está listo. — Musa, arte en línea&quot;, salida);
+    }
+
+    [Fact]
+    public void Cada_canal_lleva_su_propio_contador()
+    {
+        var email = new NotificadorEmail(new EmailEnConsola());
+        Capturar(() =&gt; { email.Notificar(Valentina, &quot;uno&quot;); email.Notificar(Valentina, &quot;dos&quot;); });
+
+        Assert.Equal(2, email.Enviados);
+        Assert.Equal(0, new NotificadorWhatsApp(new WhatsAppEnConsola()).Enviados);
+    }
+
+    [Fact] // Lo que R1 hace posible: probar el aviso sin consola, con una pasarela falsa
+    public void El_dominio_entrega_el_texto_a_su_pasarela_sin_saber_que_hay_detras()
+    {
+        var pasarela = new PasarelaEnMemoria();
+
+        new NotificadorEmail(pasarela).Notificar(Valentina, &quot;tu pedido salió&quot;);
+
+        var (clienteId, texto) = Assert.Single(pasarela.Entregados);
+        Assert.Equal(94, clienteId);
+        Assert.Equal(&quot;Hola Valentina, tu pedido salió. — Musa, arte en línea&quot;, texto);
+    }
+
+    // Un doble de prueba: implementa el puerto guardando lo que recibe, en vez de mandarlo a algún lado.
+    private sealed class PasarelaEnMemoria : IPasarelaEmail
+    {
+        public List&lt;(int ClienteId, string Texto)&gt; Entregados { get; } = [];
+        public void Enviar(int clienteId, string texto) =&gt; Entregados.Add((clienteId, texto));
+    }
+
+    // Cambia Console.Out por un StringWriter, corre la acción y lo devuelve; finally restaura la consola aunque algo falle.
+    private static string Capturar(Action accion)
+    {
+        var original = Console.Out;
+        var buffer = new StringWriter();
+        Console.SetOut(buffer);
+        try { accion(); }
+        finally { Console.SetOut(original); }
+        return buffer.ToString();
+    }
+}
+
+/// &lt;summary&gt;Las pruebas que redirigen la consola no corren en paralelo entre sí.&lt;/summary&gt;
+// Console.Out es UNO para todo el proceso: dos pruebas capturándolo a la vez se robarían la salida.
+[CollectionDefinition(nameof(ConsolaCompartida), DisableParallelization = true)]
+public class ConsolaCompartida;
+</span></pre><h3>src/Musa.Demo/Dominio/Notificador.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Notificador.cs · avisar al cliente por distintos canales (clase abstracta + Template Method).
+namespace Musa.Demo.Dominio;
+
+// abstract: no se puede hacer &quot;new Notificador()&quot;. Existe para que otras clases HEREDEN de ella.
+// A diferencia de una interfaz, trae código (Notificar) y estado (_enviados) que todas las hijas comparten.
+/// &lt;summary&gt;
+/// Clase abstracta = esqueleto con código y estado compartidos (patrón Template Method).
+/// Notificar() es igual para todos; solo Enviar() cambia por canal.
+/// &lt;/summary&gt;
+public abstract class Notificador
+{
+    private int _enviados; // estado compartido: cada hija lo tiene, ninguna lo toca directamente
+
+    public int Enviados =&gt; _enviados;
+    public abstract string Canal { get; } // abstract: sin cuerpo; cada hija DEBE darlo
+
+    // El método plantilla: los pasos y su orden son fijos. No es virtual, así ninguna hija lo cambia.
+    public void Notificar(Cliente cliente, string mensaje)
+    {
+        var texto = $&quot;Hola {cliente.Nombre}, {mensaje}. — Musa, arte en línea&quot;;
+        Enviar(cliente, texto);                // el único paso que varía
+        Interlocked.Increment(ref _enviados); // ++ seguro aunque varios hilos notifiquen a la vez
+    }
+
+    // protected: solo las hijas lo ven (y lo implementan); desde afuera se llama Notificar.
+    protected abstract void Enviar(Cliente cliente, string texto);
+}
+
+/// &lt;summary&gt;
+/// Puertos: el dominio dice QUÉ entregar; la infraestructura decide CÓMO (la consola hoy; SMTP o la API de WhatsApp mañana).
+/// En un sistema real recibirían la dirección o el teléfono, que el Cliente del demo no tiene.
+/// &lt;/summary&gt;
+// Un puerto por canal: el aviso por correo no recibe un WhatsApp por error, y cada adaptador se cambia por separado.
+public interface IPasarelaEmail { void Enviar(int clienteId, string texto); }
+
+/// &lt;inheritdoc cref=&quot;IPasarelaEmail&quot;/&gt;
+public interface IPasarelaWhatsApp { void Enviar(int clienteId, string texto); }
+
+// &quot;: Notificador&quot; = HEREDA: recibe Notificar, Enviados y _enviados, y debe completar lo abstracto con override.
+// Recibe su puerto por constructor. El Template Method no cambió: Notificar arma el texto, Enviar lo entrega.
+public sealed class NotificadorEmail(IPasarelaEmail pasarela) : Notificador
+{
+    public override string Canal =&gt; &quot;Email&quot;;
+    protected override void Enviar(Cliente cliente, string texto) =&gt; pasarela.Enviar(cliente.ClienteId, texto);
+}
+
+public sealed class NotificadorWhatsApp(IPasarelaWhatsApp pasarela) : Notificador
+{
+    public override string Canal =&gt; &quot;WhatsApp&quot;;
+    protected override void Enviar(Cliente cliente, string texto) =&gt; pasarela.Enviar(cliente.ClienteId, texto);
+}
+</span></pre><h3>src/Musa.Demo/Salida/PasarelasConsola.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Salida/PasarelasConsola.cs · los ADAPTADORES: implementan los puertos del dominio con la consola del demo.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Salida;
+
+// Adaptadores: implementan los puertos del dominio con la consola del demo.
+// Cambiar a SMTP o a la API de WhatsApp es otra clase aquí y una línea en Program.cs; el dominio no se entera.
+
+public sealed class EmailEnConsola : IPasarelaEmail
+{
+    public void Enviar(int clienteId, string texto) =&gt; Ui.Info($&quot;📧 [Email] cliente {clienteId}: {texto}&quot;);
+}
+
+public sealed class WhatsAppEnConsola : IPasarelaWhatsApp
+{
+    public void Enviar(int clienteId, string texto) =&gt; Ui.Info($&quot;📱 [WhatsApp] cliente {clienteId}: {texto}&quot;);
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/22-escena-15-ente-externo</code>, prepara y trae la llegada de un ente externo que no controlamos.
+Con el núcleo limpio vigilado, cada escena nueva tiene que respetarlo.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/21-nucleo-limpio-r1</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test</code></td><td>Las 27 funciones de aptitud.</td></tr><tr><td><code>dotnet test --filter NucleoLimpioTests</code></td><td>Solo la prueba de arquitectura.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 3</code></td><td>Los avisos, iguales que antes.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
