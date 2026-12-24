@@ -15,5 +15,6 @@ public sealed record Vendedor(int VendedorId, string Nombre, int PaisId, decimal
     public const int MusaId = 1;
 
     /// <summary>Lo que Musa se queda. Redondeo a centavos; el resto es lo que se le liquida al vendedor.</summary>
-    public Dinero ComisionSobre(Dinero subtotal) => new(subtotal.Monto * TasaComision, subtotal.Moneda);
+    // Math.Round(…, 2): a centavos. Lo que se liquida es subtotal − comisión, así que entre los dos suman exacto.
+    public Dinero ComisionSobre(Dinero subtotal) => new(Math.Round(subtotal.Monto * TasaComision, 2), subtotal.Moneda);
 }
