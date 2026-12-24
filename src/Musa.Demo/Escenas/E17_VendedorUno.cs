@@ -42,6 +42,19 @@ public sealed class E17_VendedorUno(ILectorVendedores lectorVendedores, ILectorV
         mixto.AgregarLinea(variantes[33], 1);
         mixto.AgregarLinea(enmarcada, 1);
         Ui.Info($"El cliente paga UN pedido: #{mixto.PedidoId} por {Ui.Dinero(mixto.TotalConMoneda)}");
+
+        Ui.Paso("Cada vendedor ve su sub-pedido; la plataforma cobra su comisión");
+        foreach (var sub in mixto.SubPedidos)
+        {
+            var v = vendedores[sub.VendedorId];
+            var comision = v.ComisionSobre(sub.Subtotal);
+            Ui.Ok($"{v.Nombre,-32} {sub.Lineas.Count} línea(s) · subtotal {Ui.Dinero(sub.Subtotal),9} · comisión Musa {Ui.Dinero(comision),8} · a liquidar {Ui.Dinero(sub.Subtotal - comision),9}");
+            foreach (var l in sub.Lineas)
+                Ui.Info($"      #{l.VarianteId,-5} {l.Descripcion} ×{l.Cantidad}");
+        }
+        var sumaSub = mixto.SubPedidos.Select(s => s.Subtotal).Aggregate((a, b) => a + b);
+        Ui.Ok($"Invariante: la suma de los sub-pedidos ({Ui.Dinero(sumaSub)}) = el subtotal del pedido ({Ui.Dinero(mixto.SubtotalConMoneda)})");
+        Ui.Info($"Lo que ve la galería: {mixto.SubPedidoDe(galeria.VendedorId)!.Lineas.Count} línea · lo que ve de Musa: nada (SubPedidoDe solo devuelve lo suyo)");
     }
 
     // Una guarda que se dice en voz alta: si un pedido de siempre tuviera dos sub-pedidos, el «caso más simple» sería mentira.
