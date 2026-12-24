@@ -134,7 +134,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c
 |---|---|---|
 | Un descuento nuevo por tipo de cliente | clase `IReglaDescuento` + 1 línea en `Program.cs` | no |
 | Un cargo de envío nuevo (prueba en casa, seguro) | clase `ICargoEnvio` + 1 línea | no |
-| Un canal de aviso nuevo (SMS) | subclase de `Notificador` + 1 línea | no |
+| Un canal de aviso nuevo (SMS) | subclase de `Notificador` + su puerto en `Dominio/` + su adaptador en `Salida/` + 1 línea | no |
 | Reaccionar a una venta (puntos, reporte, recomendación) | receptor nuevo + `bus.Suscribir` | no |
 | Un país con subdivisiones | filas en `GeografiaEnMemoria` | no |
 | Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |
