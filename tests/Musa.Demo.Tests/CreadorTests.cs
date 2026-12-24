@@ -59,4 +59,8 @@ public class CreadorTests
             Assert.True(creadores.ContainsKey(a.CreadorId));
         });
     }
+
+    [Fact] // G8 abierta: Botero es el tema de su monografía, no su autor, y no se carga como creador
+    public async Task Botero_no_figura_como_autor_de_su_monografia() =>
+        Assert.DoesNotContain(await Lector.CreadoresAsync(), c => c.Nombre.Contains("Botero"));
 }
