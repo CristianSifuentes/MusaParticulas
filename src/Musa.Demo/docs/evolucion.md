@@ -72,3 +72,5 @@ Hoy todo vive en un proceso y el bus es un `Channel` en memoria. Fuera del proce
 3. **Reintentos y cola de mensajes muertos** (R19).
 4. **Recién entonces un broker**, y gestionado (DC24), cuando un receptor viva en otro proceso. Probado con **Testcontainers** (el repositorio ya usa Docker para SQL Server); en la nube, **LocalStack** o **Azurite** permiten ensayar sin costo.
 5. **Contratos de eventos** en AsyncAPI, con eventos grabados de la versión anterior (DC25).
+
+**Streams públicos** (Wikimedia EventStreams, firehoses, cripto): son entes externos que **empujan** en vez de responder. Se tratan como en la escena 15: un adaptador los convierte en un `IObservable`, una capa anticorrupción los traduce y **nunca** entran al dominio ni al bus de Musa como vienen. Sirven para practicar volumen, ventanas y contrapresión, nunca con datos de clientes.
