@@ -38,7 +38,10 @@ public sealed record Dinero
     public static Dinero operator -(Dinero a, Dinero b) => new(a.Monto - b.Monto, Comun(a, b));
     public static Dinero operator *(Dinero a, decimal factor) => new(a.Monto * factor, a.Moneda);
 
-    private static string Comun(Dinero a, Dinero b) => a.Moneda;
+    // throw como expresión: si las monedas difieren, no hay resultado posible.
+    private static string Comun(Dinero a, Dinero b) => a.Moneda == b.Moneda
+        ? a.Moneda
+        : throw new InvalidOperationException($"No se suman {a.Moneda} y {b.Moneda} sin un tipo de cambio.");
 
     // InvariantCulture: «140,000.00 CLP» en cualquier máquina, no «140.000,00» según la configuración regional.
     public override string ToString() => $"{Monto.ToString("#,##0.00", CultureInfo.InvariantCulture)} {Moneda}";
