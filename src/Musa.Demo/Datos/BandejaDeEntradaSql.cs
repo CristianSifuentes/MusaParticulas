@@ -1,5 +1,6 @@
 // Datos/BandejaDeEntradaSql.cs · la bandeja de entrada en una tabla: la clave primaria decide quién procesa.
 using Microsoft.Data.SqlClient;
+using Musa.Demo.Mensajeria;
 
 namespace Musa.Demo.Datos;
 
@@ -15,7 +16,7 @@ namespace Musa.Demo.Datos;
 /// INSERT. Si el proceso muere ENTRE el INSERT y el efecto, el evento queda como procesado sin efecto (como mucho una vez).
 /// Un efecto que SÍ vive en la base (bajar stock) va en la misma transacción que el INSERT: eso es «exactamente un efecto».
 /// </summary>
-public sealed class BandejaDeEntradaSql
+public sealed class BandejaDeEntradaSql : IBandejaDeEntrada
 {
     private readonly string _conexion;
 
@@ -37,6 +38,33 @@ public sealed class BandejaDeEntradaSql
             """, c);
         await cmd.ExecuteNonQueryAsync(ct);
         return new BandejaDeEntradaSql(conexion);
+    }
+
+    public async ValueTask<bool> PrimeraVezAsync(string receptor, Guid eventoId, CancellationToken ct = default)
+    {
+        await using var c = new SqlConnection(_conexion);
+        await c.OpenAsync(ct);
+        // ✗ Preguntar y después escribir: entre el SELECT y el INSERT, otra instancia puede preguntar lo mismo.
+        await using var existe = new SqlCommand("SELECT COUNT(*) FROM dbo.BandejaDeEntrada WHERE Receptor = @r AND EventoId = @e", c);
+        existe.Parameters.Add(new SqlParameter("@r", System.Data.SqlDbType.NVarChar, 100) { Value = receptor });
+        existe.Parameters.Add(new SqlParameter("@e", System.Data.SqlDbType.UniqueIdentifier) { Value = eventoId });
+        if ((int)(await existe.ExecuteScalarAsync(ct))! > 0) return false;
+        await using var cmd = new SqlCommand("INSERT INTO dbo.BandejaDeEntrada (Receptor, EventoId) VALUES (@r, @e)", c);
+        // Parámetros con tipo y largo explícitos: el plan se reutiliza y no hay conversiones implícitas.
+        cmd.Parameters.Add(new SqlParameter("@r", System.Data.SqlDbType.NVarChar, 100) { Value = receptor });
+        cmd.Parameters.Add(new SqlParameter("@e", System.Data.SqlDbType.UniqueIdentifier) { Value = eventoId });
+        await cmd.ExecuteNonQueryAsync(ct);
+        return true;
+    }
+
+    public async ValueTask OlvidarAsync(string receptor, Guid eventoId, CancellationToken ct = default)
+    {
+        await using var c = new SqlConnection(_conexion);
+        await c.OpenAsync(ct);
+        await using var cmd = new SqlCommand("DELETE FROM dbo.BandejaDeEntrada WHERE Receptor = @r AND EventoId = @e", c);
+        cmd.Parameters.Add(new SqlParameter("@r", System.Data.SqlDbType.NVarChar, 100) { Value = receptor });
+        cmd.Parameters.Add(new SqlParameter("@e", System.Data.SqlDbType.UniqueIdentifier) { Value = eventoId });
+        await cmd.ExecuteNonQueryAsync(ct);
     }
 
     public async Task<int> ProcesadosAsync(string receptor, CancellationToken ct = default)
