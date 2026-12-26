@@ -146,4 +146,19 @@ public class BandejaDeSalidaTests
         Assert.Equal(902, ((PedidoCreado)Assert.Single(recibidas)).PedidoId);
         Assert.Empty(bandeja.Pendientes);
     }
+
+    [Fact] // Muchos relevos a la vez no publican dos veces lo mismo
+    public async Task Varios_relevos_simultaneos_publican_cada_hormona_una_vez()
+    {
+        var bus = new BusEnMemoria();
+        var recibidas = Escuchar(bus);
+        var bandeja = new BandejaDeSalida();
+        bandeja.Encolar([.. Enumerable.Range(1, 100).Select(i => new PedidoCreado(i, 6, i))]);
+
+        var salieron = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => bandeja.DespacharAsync(bus))));
+        await bus.EsperarInactivoAsync();
+
+        Assert.Equal(100, salieron.Sum());
+        Assert.Equal(Enumerable.Range(1, 100), recibidas.Cast<PedidoCreado>().Select(e => e.PedidoId));
+    }
 }
