@@ -1,0 +1,42 @@
+// Escenas/E27_BandejaDeSalida.cs · escena 27: ninguna hormona se pierde entre guardar y publicar.
+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
+using Musa.Demo.Datos;       // PedidosEnMemoria y los puertos
+using Musa.Demo.Dominio;     // Pedido, CalculadoraDescuentos
+using Musa.Demo.Mensajeria;  // BusEnMemoria, BandejaDeEntrada, BandejaDeSalida, las hormonas
+using Musa.Demo.Salida;      // BrokerSimulado
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E27_BandejaDeSalida(ILectorVariantes variantes) : IEscena
+{
+    public int Numero => 27;
+    public string Titulo => "Bandeja de salida: ninguna hormona se pierde entre guardar y publicar (DC23)";
+    public string Idea => "Guardar y publicar son dos escrituras. La bandeja de salida las vuelve una: la hormona se guarda con el pedido y un relevo la publica después, hasta que salga.";
+    public string Analogia => "Una vesícula: la célula empaqueta la hormona en el mismo instante en que la fabrica. Si la membrana todavía no la suelta, la vesícula espera; la señal no se evapora.";
+    public (string, string) Entrevista => (
+        "Guardas un pedido y publicas un evento. ¿Qué pasa si el broker está caído o el proceso muere entre las dos líneas?",
+        "Que el pedido existe y nadie se entera: es una doble escritura. Uso una bandeja de salida: el evento se inserta en una "
+        + "tabla en la MISMA transacción que el pedido y un relevo lo publica después, en orden, con reintentos. Eso da «al menos "
+        + "una vez»: si la confirmación se pierde, lo republica con el mismo id, y la bandeja de entrada del receptor lo ignora. "
+        + "Lo que falla N veces va a mensajes muertos para que lo vea una persona.");
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // Un broker de mentira sobre un bus PROPIO, con bandeja de entrada: lo que pasa aquí no toca a las demás escenas.
+        var broker = new BrokerSimulado(new BusEnMemoria(new BandejaDeEntrada()));
+
+        Ui.Paso("Auditoría · dos escrituras seguidas");
+        Ui.Info("ServicioPedidos hacía:  await repositorio.GuardarAsync(pedido);  await bus.PublicarAsync(new PedidoCreado(…));");
+        Ui.Nota("En memoria, y con el bus en el mismo proceso, nunca falló. Con un broker de verdad, entre esas dos líneas cabe una caída.");
+
+        Ui.Paso("✗ Antes: guardar y luego publicar, con el broker caído");
+        var repoViejo = new PedidosEnMemoria();
+        var huerfano = Pedido.EnLinea(927, 8, DateTime.Now);
+        huerfano.AgregarLinea((await variantes.VariantesAsync(ct)).First(v => v.VarianteId == 22), 1);
+        await repoViejo.GuardarAsync(huerfano, ct: ct); // ct: con nombre, porque el segundo parámetro ahora son las hormonas
+        broker.FallarProximas = 1;
+        try { await broker.PublicarAsync(new PedidoCreado(huerfano.PedidoId, 8, huerfano.Total), ct); }
+        catch (InvalidOperationException ex) { Ui.Mal($"Publicar → {ex.Message}"); }
+        Ui.Mal($"El pedido #{huerfano.PedidoId} existe ({repoViejo.Obtener(927) is not null}), el cliente no recibió aviso y la hormona no está en ninguna parte");
+    }
+}
