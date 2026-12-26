@@ -45,6 +45,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 39 · El torrente sanguíneo | `feature/38-escena-30-rabbitmq` (2 commits) | `feature/77-escena-30-rabbitmq` | [`docs/paso-a-paso-39-escena-30.pdf`](docs/paso-a-paso-39-escena-30.pdf) · 66 págs. |
 | 40 · La competencia por el receptor | `feature/39-escena-31-pieza-unica` (2 commits) | `feature/79-escena-31-pieza-unica` | [`docs/paso-a-paso-40-escena-31.pdf`](docs/paso-a-paso-40-escena-31.pdf) · 62 págs. |
 | 41 · La mitosis | `feature/40-escena-32-proceso-aparte` (1 commits) | `feature/81-escena-32-proceso-aparte` | [`docs/paso-a-paso-41-escena-32.pdf`](docs/paso-a-paso-41-escena-32.pdf) · 57 págs. |
+| 42 · El receptor de membrana | `feature/41-escena-33-contrato` (2 commits) | `feature/83-escena-33-contrato` | [`docs/paso-a-paso-42-escena-33.pdf`](docs/paso-a-paso-42-escena-33.pdf) · 61 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -580,6 +581,18 @@ La rama original tiene dos commits: los pasos 1–2 son la caracterización. Cua
 
 Necesita Docker para la corrida en vivo del paso 11 (un RabbitMQ en localhost:5672) y para las pruebas de integración con broker (sin Docker se omiten). Dos agujeros mostrados y cerrados: la primera vuelta del relevo llega tarde (1→2) y apagarlo lanza (2→3).
 
+## Parte 42 · El receptor de membrana (escena 33: el contrato explícito de las hormonas)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | Grabar lo de hoy | las tres hormonas v0, byte a byte (193) |
+| 4–9 | El contrato | escribir v1, exigirlo, y un lector que se vuelve tolerante paso a paso |
+| 10–12 | Lo nuevo, fijado | 12 pruebas: 205 en verde |
+| 13–15 | En el cable | BusRabbitMq publica y lee con el contrato; los mensajes viejos contra RabbitMQ real |
+| 16–20 | La escena 33 | auditoría, v1, el despliegue, las reglas y la historia clínica |
+
+La rama original tiene dos commits: los pasos 1–3 son la caracterización. Tres agujeros mostrados y cerrados: un lector estricto que no entiende v0 (6→7), un sobre ilegible que escapa como otra excepción (7→8) y publicar v1 mientras el consumidor lee con el serializador viejo (13→14, contra RabbitMQ real). Las pruebas de integración necesitan Docker.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -665,7 +678,9 @@ Necesita Docker para la corrida en vivo del paso 11 (un RabbitMQ en localhost:56
 - `feature/79-escena-31-pieza-unica`: los 20 pasos de la parte 40.
 - `feature/80-guia-escena-31`: la guía de la parte 40.
 - `feature/81-escena-32-proceso-aparte`: los 20 pasos de la parte 41.
-- `feature/82-guia-escena-32`: la guía de la parte 41 y este README.
+- `feature/82-guia-escena-32`: la guía de la parte 41.
+- `feature/83-escena-33-contrato`: los 20 pasos de la parte 42.
+- `feature/84-guia-escena-33`: la guía de la parte 42 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -711,6 +726,7 @@ git log --reverse --oneline --no-merges feature/74-guia-escena-28..feature/75-es
 git log --reverse --oneline --no-merges feature/76-guia-escena-29..feature/77-escena-30-rabbitmq  # parte 39
 git log --reverse --oneline --no-merges feature/78-guia-escena-30..feature/79-escena-31-pieza-unica  # parte 40
 git log --reverse --oneline --no-merges feature/80-guia-escena-31..feature/81-escena-32-proceso-aparte  # parte 41
+git log --reverse --oneline --no-merges feature/82-guia-escena-32..feature/83-escena-33-contrato  # parte 42
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

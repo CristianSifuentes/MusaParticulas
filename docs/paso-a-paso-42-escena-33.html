@@ -1,0 +1,1053 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el receptor de membrana</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 42 · guía para teclear a mano</p>
+<h1>El receptor<br>de membrana</h1><p class="sub">escena 33: el contrato explícito de las hormonas</p>
+<p class="lead">La rama <code>feature/41-escena-33-contrato</code> de <code>MusaEvolutivo</code> (2 commits: la caracterización y la escena; 16 archivos, 518 líneas) en <b>20 commits</b>: mientras todo vivía en un proceso, el contrato era el tipo de C#. En el cable, el contrato es un documento: se escribe a mano, se graba, se versiona, y el lector entiende también lo que ya estaba en las colas. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–3</td><td>Grabar lo de hoy</td><td>las tres hormonas v0, byte a byte (193)</td></tr><tr><td>4–9</td><td>El contrato</td><td>escribir v1, exigirlo, y un lector que se vuelve tolerante paso a paso</td></tr><tr><td>10–12</td><td>Lo nuevo, fijado</td><td>12 pruebas: 205 en verde</td></tr><tr><td>13–15</td><td>En el cable</td><td>BusRabbitMq publica y lee con el contrato; los mensajes viejos contra RabbitMQ real</td></tr><tr><td>16–20</td><td>La escena 33</td><td>auditoría, v1, el despliegue, las reglas y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 33</b></td><td><b>el contrato de las hormonas</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 41</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/83-escena-33-contrato</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 a 3 son la caracterización (corre <code>dotnet test tests/Musa.Demo.Tests</code>). Los pasos 4 y 6 a 8 se prueban en el laboratorio
+(plantilla A), sin broker; los pasos 6 y 7 muestran un agujero a propósito que el paso siguiente cierra. El agujero del paso 13 se ve con <code>dotnet test</code>
+contra un RabbitMQ real (Testcontainers: necesita <b>Docker</b>; sin él, esas pruebas se omiten).
+Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714 de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using System.Text;
+using System.Text.Json;
+using Musa.Demo.Mensajeria;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se le acercan al receptor moléculas de dos recetas y se mira cuáles reconoce.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Qué viaja por el cable y quién lo entiende.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        var id = Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;);
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Grabar lo que viaja hoy</div><h2>graba el PedidoCreado v0 que publica hoy el adaptador de RabbitMQ</h2></div></div>
+<p class="analogia">Caracterización: el PedidoCreado que publicaba la escena 30, grabado byte a byte, y cómo lo lee hoy el consumidor.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Salida/Contratos/hormona-PedidoCreado.v0.json</b>
+
+<b>$ # edita src/Musa.Demo/Salida/Contratos/LEEME.md</b>
+
+<b>$ # crea tests/Musa.Demo.Tests/ContratoHormonasTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/Contratos/LEEME.md            |  8 +++++++
+ .../Salida/Contratos/hormona-PedidoCreado.v0.json  |  1 +
+ tests/Musa.Demo.Tests/ContratoHormonasTests.cs     | 27 ++++++++++++++++++++++
+ 3 files changed, 36 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/Contratos/LEEME.md</span><span class="hunk">@@ -11,3 +11,11 @@ Se incrustan en el ensamblado (`EmbeddedResource`), así la escena y las pruebas</span><span class="ctx"> Regla: cuando un proveedor cambie, se **graba** su respuesta nueva aquí y las pruebas dicen qué se rompió. Un archivo reconstruido se marca como tal; nunca se presenta como grabado.</span><span class="ctx"> </span><span class="ctx"> La v5 de REST Countries exige cuenta y API key (`Authorization: Bearer …`, 1.000 peticiones/mes en el plan gratuito). Su forma no está grabada y el adaptador no la adivina.</span><span class="add">+</span><span class="add">+## Hormonas grabadas (escena 33)</span><span class="add">+</span><span class="add">+`hormona-*.v0.json` son los cuerpos **exactos** que publicaba `BusRabbitMq` en la escena 30 (`System.Text.Json` con</span><span class="add">+`IncludeFields`), generados con ese mismo serializador, no escritos a mano. Los `EventoId` son fijos para poder compararlos.</span><span class="add">+Se conservan porque un mensaje así puede seguir en una cola cuando se despliega el lector nuevo: v1 tiene que entenderlos.</span><span class="add">+Fíjate en dos defectos del contrato implícito: `Item1`/`Item2` en vez de nombres, y `TotalConMoneda`, una propiedad</span><span class="add">+calculada que viajaba solo porque el contrato era el tipo de C#.</span><span class="dfile">src/Musa.Demo/Salida/Contratos/hormona-PedidoCreado.v0.json</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1 @@</span><span class="add">+{&quot;PedidoId&quot;:951,&quot;ClienteId&quot;:8,&quot;Total&quot;:64000,&quot;SubdivisionEnvioId&quot;:12,&quot;Moneda&quot;:&quot;CLP&quot;,&quot;EventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;,&quot;TotalConMoneda&quot;:{&quot;Monto&quot;:64000,&quot;Moneda&quot;:&quot;CLP&quot;}}</span><span class="ctx">\ No newline at end of file</span><span class="dfile">tests/Musa.Demo.Tests/ContratoHormonasTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,27 @@</span><span class="add">+// tests/Musa.Demo.Tests/ContratoHormonasTests.cs · primero lo que viaja hoy (v0, grabado); después, el contrato explícito.</span><span class="add">+using System.Text.Json;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 33 · DC25, el contrato explícito de las hormonas. Primero la CARACTERIZACIÓN: los mensajes que el adaptador de</span><span class="add">+/// RabbitMQ publicaba (v0, grabados) y cómo los lee hoy el consumidor. Se escribieron antes del cambio.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class ContratoHormonasTests</span><span class="add">+{</span><span class="add">+    // Las mismas opciones que usa BusRabbitMq desde la escena 30.</span><span class="add">+    private static readonly JsonSerializerOptions ComoEnLaEscena30 = new() { IncludeFields = true };</span><span class="add">+</span><span class="add">+    // ── Caracterización: v0, tal como viaja hoy ────────────────────────────────────────</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void PedidoCreado_v0_se_lee_con_el_serializador_de_hoy()</span><span class="add">+    {</span><span class="add">+        var e = JsonSerializer.Deserialize&lt;PedidoCreado&gt;(ContratosGrabados.Leer(&quot;hormona-PedidoCreado.v0.json&quot;), ComoEnLaEscena30)!;</span><span class="add">+</span><span class="add">+        Assert.Equal((Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;), 951, 8, 64000m, (int?)12, &quot;CLP&quot;),</span><span class="add">+                     (e.EventoId, e.PedidoId, e.ClienteId, e.Total, e.SubdivisionEnvioId, e.Moneda));</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   191, Omitido:     0, Total:   191, Duración: 607 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Grabado, no inventado</b>: el cuerpo sale del mismo serializador de la escena 30 (<code>IncludeFields</code>). Un EventoId fijo para poder comparar.</li><li>Fíjate en <code>TotalConMoneda</code>: una propiedad calculada que viaja solo porque el contrato era el tipo de C#.</li><li>El LEEME de <code>Contratos/</code> explica qué es grabado y qué no.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Salida/Contratos/LEEME.md
+?? src/Musa.Demo/Salida/Contratos/hormona-PedidoCreado.v0.json
+?? tests/Musa.Demo.Tests/ContratoHormonasTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: graba el PedidoCreado v0 que publica hoy el adaptador de RabbitMQ&quot;</b></pre><p class='commit'>Commit de referencia: c28ada6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Item1 e Item2</div><h2>graba el PedidoEnviado v0 (tuplas como Item1/Item2)</h2></div></div>
+<p class="analogia">El PedidoEnviado v0: las tuplas viajan como Item1/Item2.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Salida/Contratos/hormona-PedidoEnviado.v0.json</b>
+
+<b>$ # edita tests/Musa.Demo.Tests/ContratoHormonasTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/Contratos/hormona-PedidoEnviado.v0.json |  1 +
+ tests/Musa.Demo.Tests/ContratoHormonasTests.cs               | 11 +++++++++++
+ 2 files changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/Contratos/hormona-PedidoEnviado.v0.json</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1 @@</span><span class="add">+{&quot;PedidoId&quot;:951,&quot;ClienteId&quot;:8,&quot;Lineas&quot;:[{&quot;Item1&quot;:22,&quot;Item2&quot;:2},{&quot;Item1&quot;:33,&quot;Item2&quot;:1}],&quot;Variantes&quot;:[{&quot;Item1&quot;:22,&quot;Item2&quot;:2},{&quot;Item1&quot;:1004,&quot;Item2&quot;:1}],&quot;EventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;}</span><span class="ctx">\ No newline at end of file</span><span class="dfile">tests/Musa.Demo.Tests/ContratoHormonasTests.cs</span><span class="hunk">@@ -24,4 +24,15 @@ public class ContratoHormonasTests</span><span class="ctx">         Assert.Equal((Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;), 951, 8, 64000m, (int?)12, &quot;CLP&quot;),</span><span class="ctx">                      (e.EventoId, e.PedidoId, e.ClienteId, e.Total, e.SubdivisionEnvioId, e.Moneda));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void PedidoEnviado_v0_viaja_con_Item1_e_Item2()</span><span class="add">+    {</span><span class="add">+        var crudo = ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;);</span><span class="add">+        var e = JsonSerializer.Deserialize&lt;PedidoEnviado&gt;(crudo, ComoEnLaEscena30)!;</span><span class="add">+</span><span class="add">+        Assert.Contains(&quot;\&quot;Item1\&quot;&quot;, crudo);</span><span class="add">+        Assert.Equal([(22, 2), (33, 1)], e.Lineas);</span><span class="add">+        Assert.Equal([(22, 2), (1004, 1)], e.Variantes!);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   192, Omitido:     0, Total:   192, Duración: 566 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El consumidor tiene que <b>adivinar</b> cuál es el producto y cuál la cantidad.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/ContratoHormonasTests.cs
+?? src/Musa.Demo/Salida/Contratos/hormona-PedidoEnviado.v0.json
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: graba el PedidoEnviado v0 (tuplas como Item1/Item2)&quot;</b></pre><p class='commit'>Commit de referencia: dac12ab. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">La tercera hormona</div><h2>graba el SubPedidoEnviado v0</h2></div></div>
+<p class="analogia">El SubPedidoEnviado v0.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Salida/Contratos/hormona-SubPedidoEnviado.v0.json</b>
+
+<b>$ # edita tests/Musa.Demo.Tests/ContratoHormonasTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/Contratos/hormona-SubPedidoEnviado.v0.json | 1 +
+ tests/Musa.Demo.Tests/ContratoHormonasTests.cs                  | 9 +++++++++
+ 2 files changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/Contratos/hormona-SubPedidoEnviado.v0.json</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1 @@</span><span class="add">+{&quot;PedidoId&quot;:951,&quot;ClienteId&quot;:8,&quot;VendedorId&quot;:2,&quot;Variantes&quot;:[{&quot;Item1&quot;:1004,&quot;Item2&quot;:1}],&quot;EventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c03&quot;}</span><span class="ctx">\ No newline at end of file</span><span class="dfile">tests/Musa.Demo.Tests/ContratoHormonasTests.cs</span><span class="hunk">@@ -35,4 +35,13 @@ public class ContratoHormonasTests</span><span class="ctx">         Assert.Equal([(22, 2), (33, 1)], e.Lineas);</span><span class="ctx">         Assert.Equal([(22, 2), (1004, 1)], e.Variantes!);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void SubPedidoEnviado_v0_se_lee_con_el_serializador_de_hoy()</span><span class="add">+    {</span><span class="add">+        var e = JsonSerializer.Deserialize&lt;SubPedidoEnviado&gt;(ContratosGrabados.Leer(&quot;hormona-SubPedidoEnviado.v0.json&quot;), ComoEnLaEscena30)!;</span><span class="add">+</span><span class="add">+        Assert.Equal((951, 8, 2), (e.PedidoId, e.ClienteId, e.VendedorId));</span><span class="add">+        Assert.Equal([(1004, 1)], e.Variantes);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   193, Omitido:     0, Total:   193, Duración: 596 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual al primer commit del original (<code>82deafc</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/ContratoHormonasTests.cs
+?? src/Musa.Demo/Salida/Contratos/hormona-SubPedidoEnviado.v0.json
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: graba el SubPedidoEnviado v0&quot;</b></pre><p class='commit'>Commit de referencia: 718d270. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Escribir a mano</div><h2>ContratoHormonas escribe v1 a mano, con nombres estables</h2></div></div>
+<p class="analogia">ContratoHormonas: el nombre estable en el cable y un escritor v1, campo por campo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Salida/ContratoHormonas.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/ContratoHormonas.cs | 65 ++++++++++++++++++++++++++++++++
+ 1 file changed, 65 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/ContratoHormonas.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,65 @@</span><span class="add">+// Salida/ContratoHormonas.cs · el formato de las hormonas en el cable, escrito a mano: ya no lo decide el serializador.</span><span class="add">+using System.Text.Json;</span><span class="add">+using System.Text.Json.Nodes;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 33 · DC25, el contrato EXPLÍCITO de las hormonas en el cable. Hasta aquí el contrato era el tipo de C#: lo que</span><span class="add">+/// System.Text.Json decidiera (Item1/Item2 en las tuplas, y TotalConMoneda, una propiedad calculada, viajando de regalo).</span><span class="add">+/// Ahora el formato se escribe a mano, campo por campo, y es una capa anticorrupción en los dos sentidos:</span><span class="add">+///   - Escribir: siempre v1, camelCase, nombres explícitos, nada calculado. Documentado en docs/asyncapi.yaml.</span><span class="add">+///   - Leer: lector TOLERANTE. Entiende v1 y v0 (lo que publicaba la escena 30, grabado en Contratos/), ignora campos que no</span><span class="add">+///     conoce (un v2 que solo agregue campos se lee sin cambiar nada) y deja en null lo opcional que falte.</span><span class="add">+/// Reglas de evolución: agregar campos opcionales está bien; renombrar, quitar o cambiar el significado de uno NO es una</span><span class="add">+/// versión nueva: es una hormona nueva, con otro nombre. La routing key sigue siendo el nombre del tipo, para no tocar las</span><span class="add">+/// colas ya creadas (renombrarla sería romper a los suscriptores en producción).</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public static class ContratoHormonas</span><span class="add">+{</span><span class="add">+    public const int Version = 1;</span><span class="add">+</span><span class="add">+    // El nombre en el cable es estable aunque la clase de C# se renombre.</span><span class="add">+    public static string NombreDe(Type tipo) =&gt; tipo.Name switch</span><span class="add">+    {</span><span class="add">+        nameof(PedidoCreado) =&gt; &quot;musa.pedido.creado&quot;,</span><span class="add">+        nameof(PedidoEnviado) =&gt; &quot;musa.pedido.enviado&quot;,</span><span class="add">+        nameof(SubPedidoEnviado) =&gt; &quot;musa.subpedido.enviado&quot;,</span><span class="add">+        _ =&gt; throw new ArgumentException($&quot;{tipo.Name} no tiene contrato en el cable.&quot;, nameof(tipo)),</span><span class="add">+    };</span><span class="add">+</span><span class="add">+    public static byte[] Escribir(IHormona hormona)</span><span class="add">+    {</span><span class="add">+        var o = new JsonObject { [&quot;version&quot;] = Version, [&quot;eventoId&quot;] = hormona.EventoId };</span><span class="add">+        switch (hormona)</span><span class="add">+        {</span><span class="add">+            case PedidoCreado e:</span><span class="add">+                o[&quot;pedidoId&quot;] = e.PedidoId;</span><span class="add">+                o[&quot;clienteId&quot;] = e.ClienteId;</span><span class="add">+                o[&quot;total&quot;] = e.Total;</span><span class="add">+                o[&quot;moneda&quot;] = e.Moneda ?? Dinero.MonedaBase; // en el cable la moneda siempre va: nadie tiene que adivinarla</span><span class="add">+                if (e.SubdivisionEnvioId is { } sub) o[&quot;subdivisionEnvioId&quot;] = sub;</span><span class="add">+                break;</span><span class="add">+            case PedidoEnviado e:</span><span class="add">+                o[&quot;pedidoId&quot;] = e.PedidoId;</span><span class="add">+                o[&quot;clienteId&quot;] = e.ClienteId;</span><span class="add">+                o[&quot;lineas&quot;] = Pares(e.Lineas, &quot;productoId&quot;);</span><span class="add">+                if (e.Variantes is { } v) o[&quot;variantes&quot;] = Pares(v, &quot;varianteId&quot;);</span><span class="add">+                break;</span><span class="add">+            case SubPedidoEnviado e:</span><span class="add">+                o[&quot;pedidoId&quot;] = e.PedidoId;</span><span class="add">+                o[&quot;clienteId&quot;] = e.ClienteId;</span><span class="add">+                o[&quot;vendedorId&quot;] = e.VendedorId;</span><span class="add">+                o[&quot;variantes&quot;] = Pares(e.Variantes, &quot;varianteId&quot;);</span><span class="add">+                break;</span><span class="add">+            default:</span><span class="add">+                throw new ArgumentException($&quot;{hormona.GetType().Name} no tiene contrato en el cable.&quot;, nameof(hormona));</span><span class="add">+        }</span><span class="add">+        return JsonSerializer.SerializeToUtf8Bytes(o);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    private static JsonArray Pares(IEnumerable&lt;(int Id, int Cantidad)&gt; pares, string nombreId) =&gt;</span><span class="add">+        [.. pares.Select(x =&gt; new JsonObject { [nombreId] = x.Id, [&quot;cantidad&quot;] = x.Cantidad })];</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var e = new PedidoEnviado(951, 8, [(22, 2), (33, 1)], [(22, 2), (1004, 1)]) { EventoId = id };
+Ui.Mal($&quot;v0 · el tipo de C#:  {ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;)}&quot;);
+Ui.Ok($&quot;v1 · a mano:         {Encoding.UTF8.GetString(ContratoHormonas.Escribir(e))}&quot;);
+Ui.Info($&quot;Type en el sobre:    {ContratoHormonas.NombreDe(typeof(PedidoEnviado))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ v0 · el tipo de C#:  {&quot;PedidoId&quot;:951,&quot;ClienteId&quot;:8,&quot;Lineas&quot;:[{&quot;Item1&quot;:22,&quot;Item2&quot;:2},{&quot;Item1&quot;:33,&quot;Item2&quot;:1}],&quot;Variantes&quot;:[{&quot;Item1&quot;:22,&quot;Item2&quot;:2},{&quot;Item1&quot;:1004,&quot;Item2&quot;:1}],&quot;EventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;}
+   ✓ v1 · a mano:         {&quot;version&quot;:1,&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;,&quot;pedidoId&quot;:951,&quot;clienteId&quot;:8,&quot;lineas&quot;:[{&quot;productoId&quot;:22,&quot;cantidad&quot;:2},{&quot;productoId&quot;:33,&quot;cantidad&quot;:1}],&quot;variantes&quot;:[{&quot;varianteId&quot;:22,&quot;cantidad&quot;:2},{&quot;varianteId&quot;:1004,&quot;cantidad&quot;:1}]}
+   Type en el sobre:    musa.pedido.enviado</pre></div><h3>Por qué así</h3><ul><li><code>JsonObject</code> en vez del serializador: cada campo se decide aquí, no en la clase de C#.</li><li>La moneda siempre viaja: en el cable nadie tiene que adivinar el valor por defecto.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Salida/ContratoHormonas.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ContratoHormonas escribe v1 a mano, con nombres estables&quot;</b></pre><p class='commit'>Commit de referencia: 58f1db1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Grabar v1 y exigirlo</div><h2>el escritor produce exactamente el contrato v1</h2></div></div>
+<p class="analogia">Las tres grabaciones v1 y dos pruebas: el escritor las produce byte a byte, y v1 no lleva tuplas ni calculados.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Salida/Contratos/hormona-*.v1.json (3)</b>
+
+<b>$ # edita tests/Musa.Demo.Tests/ContratoHormonasTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>.../Salida/Contratos/hormona-PedidoCreado.v1.json  |  1 +
+ .../Salida/Contratos/hormona-PedidoEnviado.v1.json |  1 +
+ .../Contratos/hormona-SubPedidoEnviado.v1.json     |  1 +
+ tests/Musa.Demo.Tests/ContratoHormonasTests.cs     | 27 ++++++++++++++++++++++
+ 4 files changed, 30 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/Contratos/hormona-PedidoCreado.v1.json</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1 @@</span><span class="add">+{&quot;version&quot;:1,&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;,&quot;pedidoId&quot;:951,&quot;clienteId&quot;:8,&quot;total&quot;:64000,&quot;moneda&quot;:&quot;CLP&quot;,&quot;subdivisionEnvioId&quot;:12}</span><span class="ctx">\ No newline at end of file</span><span class="dfile">src/Musa.Demo/Salida/Contratos/hormona-PedidoEnviado.v1.json</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1 @@</span><span class="add">+{&quot;version&quot;:1,&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;,&quot;pedidoId&quot;:951,&quot;clienteId&quot;:8,&quot;lineas&quot;:[{&quot;productoId&quot;:22,&quot;cantidad&quot;:2},{&quot;productoId&quot;:33,&quot;cantidad&quot;:1}],&quot;variantes&quot;:[{&quot;varianteId&quot;:22,&quot;cantidad&quot;:2},{&quot;varianteId&quot;:1004,&quot;cantidad&quot;:1}]}</span><span class="ctx">\ No newline at end of file</span><span class="dfile">src/Musa.Demo/Salida/Contratos/hormona-SubPedidoEnviado.v1.json</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1 @@</span><span class="add">+{&quot;version&quot;:1,&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c03&quot;,&quot;pedidoId&quot;:951,&quot;clienteId&quot;:8,&quot;vendedorId&quot;:2,&quot;variantes&quot;:[{&quot;varianteId&quot;:1004,&quot;cantidad&quot;:1}]}</span><span class="ctx">\ No newline at end of file</span><span class="dfile">tests/Musa.Demo.Tests/ContratoHormonasTests.cs</span><span class="hunk">@@ -44,4 +44,31 @@ public class ContratoHormonasTests</span><span class="ctx">         Assert.Equal((951, 8, 2), (e.PedidoId, e.ClienteId, e.VendedorId));</span><span class="ctx">         Assert.Equal([(1004, 1)], e.Variantes);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // ── Funciones de aptitud de DC25: v1 explícito, v0 se sigue entendiendo ──────────────</span><span class="add">+</span><span class="add">+    // Los EventoId de las grabaciones: fijos, para poder comparar byte a byte.</span><span class="add">+    private static readonly Guid Id1 = Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;);</span><span class="add">+    private static readonly Guid Id2 = Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;);</span><span class="add">+    private static readonly Guid Id3 = Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c03&quot;);</span><span class="add">+</span><span class="add">+    [Fact] // Referencia: si el escritor cambia sin querer, esto se pone rojo. Cambiarlo a propósito = regrabar Y avisar.</span><span class="add">+    public void El_escritor_produce_exactamente_el_contrato_v1()</span><span class="add">+    {</span><span class="add">+        Assert.Equal(ContratosGrabados.Leer(&quot;hormona-PedidoCreado.v1.json&quot;),</span><span class="add">+            System.Text.Encoding.UTF8.GetString(ContratoHormonas.Escribir(new PedidoCreado(951, 8, 64000m, 12, &quot;CLP&quot;) { EventoId = Id1 })));</span><span class="add">+        Assert.Equal(ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v1.json&quot;),</span><span class="add">+            System.Text.Encoding.UTF8.GetString(ContratoHormonas.Escribir(new PedidoEnviado(951, 8, [(22, 2), (33, 1)], [(22, 2), (1004, 1)]) { EventoId = Id2 })));</span><span class="add">+        Assert.Equal(ContratosGrabados.Leer(&quot;hormona-SubPedidoEnviado.v1.json&quot;),</span><span class="add">+            System.Text.Encoding.UTF8.GetString(ContratoHormonas.Escribir(new SubPedidoEnviado(951, 8, 2, [(1004, 1)]) { EventoId = Id3 })));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Lo que v0 arrastraba sin querer ya no viaja</span><span class="add">+    public void V1_no_lleva_tuplas_ni_propiedades_calculadas()</span><span class="add">+    {</span><span class="add">+        var v1 = string.Concat(new[] { &quot;PedidoCreado&quot;, &quot;PedidoEnviado&quot;, &quot;SubPedidoEnviado&quot; }.Select(t =&gt; ContratosGrabados.Leer($&quot;hormona-{t}.v1.json&quot;)));</span><span class="add">+</span><span class="add">+        Assert.DoesNotContain(&quot;Item1&quot;, v1);</span><span class="add">+        Assert.DoesNotContain(&quot;TotalConMoneda&quot;, v1);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   195, Omitido:     0, Total:   195, Duración: 593 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Una prueba de referencia</b>: cambiar el contrato sin querer la pone roja; cambiarlo a propósito obliga a regrabar, y eso se ve en el diff.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/ContratoHormonasTests.cs
+?? src/Musa.Demo/Salida/Contratos/hormona-PedidoCreado.v1.json
+?? src/Musa.Demo/Salida/Contratos/hormona-PedidoEnviado.v1.json
+?? src/Musa.Demo/Salida/Contratos/hormona-SubPedidoEnviado.v1.json
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el escritor produce exactamente el contrato v1&quot;</b></pre><p class='commit'>Commit de referencia: 973a4fb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Leer</div><h2>ContratoHormonas lee v1</h2></div></div>
+<p class="analogia">El lector: v1 campo por campo. Pero es estricto, y lo que quedó en las colas (v0) ya no se entiende.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Salida/ContratoHormonas.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/ContratoHormonas.cs | 42 ++++++++++++++++++++++++++++++++
+ 1 file changed, 42 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/ContratoHormonas.cs</span><span class="hunk">@@ -60,6 +60,48 @@ public static class ContratoHormonas</span><span class="ctx">         return JsonSerializer.SerializeToUtf8Bytes(o);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    // ✗ Sin envolver: un tipo equivocado («pedidoId»:&quot;abc») sale como InvalidOperationException, no como JsonException.</span><span class="add">+    public static object Leer(Type tipo, ReadOnlySpan&lt;byte&gt; cuerpo) =&gt; LeerSinEnvolver(tipo, cuerpo);</span><span class="add">+</span><span class="add">+    private static object LeerSinEnvolver(Type tipo, ReadOnlySpan&lt;byte&gt; cuerpo)</span><span class="add">+    {</span><span class="add">+        var p = new Campos(JsonNode.Parse(cuerpo) as JsonObject ?? throw new JsonException(&quot;El cuerpo no es un objeto JSON.&quot;));</span><span class="add">+        var eventoId = p.GuidOpcional(&quot;eventoId&quot;) ?? throw new JsonException(&quot;Sin eventoId: no se puede saber si es un duplicado.&quot;);</span><span class="add">+        return tipo.Name switch</span><span class="add">+        {</span><span class="add">+            nameof(PedidoCreado) =&gt; new PedidoCreado(p.Entero(&quot;pedidoId&quot;), p.Entero(&quot;clienteId&quot;), p.Decimal(&quot;total&quot;),</span><span class="add">+                                                     p.EnteroOpcional(&quot;subdivisionEnvioId&quot;), p.TextoOpcional(&quot;moneda&quot;)) { EventoId = eventoId },</span><span class="add">+            nameof(PedidoEnviado) =&gt; new PedidoEnviado(p.Entero(&quot;pedidoId&quot;), p.Entero(&quot;clienteId&quot;), p.Pares(&quot;lineas&quot;, &quot;productoId&quot;)!,</span><span class="add">+                                                       p.Pares(&quot;variantes&quot;, &quot;varianteId&quot;, opcional: true)) { EventoId = eventoId },</span><span class="add">+            nameof(SubPedidoEnviado) =&gt; new SubPedidoEnviado(p.Entero(&quot;pedidoId&quot;), p.Entero(&quot;clienteId&quot;), p.Entero(&quot;vendedorId&quot;),</span><span class="add">+                                                             p.Pares(&quot;variantes&quot;, &quot;varianteId&quot;)!) { EventoId = eventoId },</span><span class="add">+            _ =&gt; throw new JsonException($&quot;No hay contrato para {tipo.Name}.&quot;),</span><span class="add">+        };</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     private static JsonArray Pares(IEnumerable&lt;(int Id, int Cantidad)&gt; pares, string nombreId) =&gt;</span><span class="ctx">         [.. pares.Select(x =&gt; new JsonObject { [nombreId] = x.Id, [&quot;cantidad&quot;] = x.Cantidad })];</span><span class="add">+</span><span class="add">+    private sealed class Campos(JsonObject raiz)</span><span class="add">+    {</span><span class="add">+        private JsonNode? Nodo(JsonObject o, string nombre) =&gt; o[nombre]; // ✗ exacto: «PedidoId» (v0) no es «pedidoId»</span><span class="add">+</span><span class="add">+        private JsonNode Obligatorio(string nombre) =&gt; Nodo(raiz, nombre) ?? throw new JsonException($&quot;Falta el campo obligatorio «{nombre}».&quot;);</span><span class="add">+</span><span class="add">+        public int Entero(string n) =&gt; Obligatorio(n).GetValue&lt;int&gt;();</span><span class="add">+        public decimal Decimal(string n) =&gt; Obligatorio(n).GetValue&lt;decimal&gt;();</span><span class="add">+        public int? EnteroOpcional(string n) =&gt; Nodo(raiz, n)?.GetValue&lt;int&gt;();</span><span class="add">+        public string? TextoOpcional(string n) =&gt; Nodo(raiz, n)?.GetValue&lt;string&gt;();</span><span class="add">+        public Guid? GuidOpcional(string n) =&gt; Nodo(raiz, n) is { } v ? Guid.Parse(v.GetValue&lt;string&gt;()) : null;</span><span class="add">+</span><span class="add">+        public IReadOnlyList&lt;(int, int)&gt;? Pares(string nombre, string nombreId, bool opcional = false)</span><span class="add">+        {</span><span class="add">+            var nodo = Nodo(raiz, nombre);</span><span class="add">+            if (nodo is null)</span><span class="add">+                return opcional ? null : throw new JsonException($&quot;Falta el campo obligatorio «{nombre}».&quot;);</span><span class="add">+            return [.. nodo.AsArray().Select(x =&gt; x!.AsObject()).Select(o =&gt;</span><span class="add">+                ((Nodo(o, nombreId) ?? throw new JsonException($&quot;Una línea de «{nombre}» no tiene {nombreId}.&quot;)).GetValue&lt;int&gt;(),</span><span class="add">+                 (Nodo(o, &quot;cantidad&quot;) ?? throw new JsonException($&quot;Una línea de «{nombre}» no tiene cantidad.&quot;)).GetValue&lt;int&gt;()))];</span><span class="add">+        }</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var (nombre, cuerpo) in new[]
+{
+    (&quot;v0 grabado&quot;, ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;)),
+    (&quot;v1 grabado&quot;, ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v1.json&quot;)),
+    (&quot;pedidoId \&quot;abc\&quot;&quot;, &quot;&quot;&quot;{&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;,&quot;pedidoId&quot;:&quot;abc&quot;,&quot;clienteId&quot;:8,&quot;lineas&quot;:[]}&quot;&quot;&quot;),
+})
+{
+    try
+    {
+        var leido = (PedidoEnviado)ContratoHormonas.Leer(typeof(PedidoEnviado), Encoding.UTF8.GetBytes(cuerpo));
+        Ui.Ok($&quot;{nombre,-16} → #{leido.PedidoId}, líneas {string.Join(&quot;, &quot;, leido.Lineas.Select(l =&gt; $&quot;{l.ProductoId}×{l.Cantidad}&quot;))}&quot;);
+    }
+    catch (JsonException ex) { Ui.Info($&quot;{nombre,-16} → JsonException (a muertos, sin reintentar): {ex.Message}&quot;); }
+    catch (Exception ex) { Ui.Mal($&quot;{nombre,-16} → {ex.GetType().Name} (BusRabbitMq lo REINTENTARÍA): {ex.Message}&quot;); }
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   v0 grabado       → JsonException (a muertos, sin reintentar): Sin eventoId: no se puede saber si es un duplicado.
+   ✓ v1 grabado       → #951, líneas 22×2, 33×1
+   ✗ pedidoId &quot;abc&quot;   → InvalidOperationException (BusRabbitMq lo REINTENTARÍA): An element of type &#x27;String&#x27; cannot be converted to a &#x27;System.Int32&#x27;.</pre></div><h3>Por qué así</h3><ul><li><b>El agujero</b>: el día del despliegue quedan mensajes v0 en las colas. Este lector busca «eventoId» exacto y el v0 dice «EventoId»: el mensaje se pierde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Salida/ContratoHormonas.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ContratoHormonas lee v1&quot;</b></pre><p class='commit'>Commit de referencia: f7f833d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Un lector tolerante</div><h2>el lector entiende v0 (PascalCase, Item1/Item2)</h2></div></div>
+<p class="analogia">Sin distinguir mayúsculas y entendiendo Item1/Item2. Pero un tipo equivocado sale como la excepción equivocada.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Salida/ContratoHormonas.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/ContratoHormonas.cs | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/ContratoHormonas.cs</span><span class="hunk">@@ -82,9 +82,11 @@ public static class ContratoHormonas</span><span class="ctx">     private static JsonArray Pares(IEnumerable&lt;(int Id, int Cantidad)&gt; pares, string nombreId) =&gt;</span><span class="ctx">         [.. pares.Select(x =&gt; new JsonObject { [nombreId] = x.Id, [&quot;cantidad&quot;] = x.Cantidad })];</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;Busca cada campo sin distinguir mayúsculas (v0 era PascalCase, v1 es camelCase).&lt;/summary&gt;</span><span class="ctx">     private sealed class Campos(JsonObject raiz)</span><span class="ctx">     {</span><span class="del">-        private JsonNode? Nodo(JsonObject o, string nombre) =&gt; o[nombre]; // ✗ exacto: «PedidoId» (v0) no es «pedidoId»</span><span class="add">+        private JsonNode? Nodo(JsonObject o, string nombre) =&gt;</span><span class="add">+            o.FirstOrDefault(kv =&gt; string.Equals(kv.Key, nombre, StringComparison.OrdinalIgnoreCase)).Value;</span><span class="ctx"> </span><span class="ctx">         private JsonNode Obligatorio(string nombre) =&gt; Nodo(raiz, nombre) ?? throw new JsonException($&quot;Falta el campo obligatorio «{nombre}».&quot;);</span><span class="ctx"> </span><span class="hunk">@@ -94,14 +96,15 @@ public static class ContratoHormonas</span><span class="ctx">         public string? TextoOpcional(string n) =&gt; Nodo(raiz, n)?.GetValue&lt;string&gt;();</span><span class="ctx">         public Guid? GuidOpcional(string n) =&gt; Nodo(raiz, n) is { } v ? Guid.Parse(v.GetValue&lt;string&gt;()) : null;</span><span class="ctx"> </span><span class="add">+        /// &lt;summary&gt;v1: [{&quot;productoId&quot;:22,&quot;cantidad&quot;:2}] · v0: [{&quot;Item1&quot;:22,&quot;Item2&quot;:2}]. Los dos se leen igual.&lt;/summary&gt;</span><span class="ctx">         public IReadOnlyList&lt;(int, int)&gt;? Pares(string nombre, string nombreId, bool opcional = false)</span><span class="ctx">         {</span><span class="ctx">             var nodo = Nodo(raiz, nombre);</span><span class="ctx">             if (nodo is null)</span><span class="ctx">                 return opcional ? null : throw new JsonException($&quot;Falta el campo obligatorio «{nombre}».&quot;);</span><span class="ctx">             return [.. nodo.AsArray().Select(x =&gt; x!.AsObject()).Select(o =&gt;</span><span class="del">-                ((Nodo(o, nombreId) ?? throw new JsonException($&quot;Una línea de «{nombre}» no tiene {nombreId}.&quot;)).GetValue&lt;int&gt;(),</span><span class="del">-                 (Nodo(o, &quot;cantidad&quot;) ?? throw new JsonException($&quot;Una línea de «{nombre}» no tiene cantidad.&quot;)).GetValue&lt;int&gt;()))];</span><span class="add">+                ((Nodo(o, nombreId) ?? Nodo(o, &quot;Item1&quot;) ?? throw new JsonException($&quot;Una línea de «{nombre}» no tiene {nombreId}.&quot;)).GetValue&lt;int&gt;(),</span><span class="add">+                 (Nodo(o, &quot;cantidad&quot;) ?? Nodo(o, &quot;Item2&quot;) ?? throw new JsonException($&quot;Una línea de «{nombre}» no tiene cantidad.&quot;)).GetValue&lt;int&gt;()))];</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var (nombre, cuerpo) in new[]
+{
+    (&quot;v0 grabado&quot;, ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;)),
+    (&quot;v1 grabado&quot;, ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v1.json&quot;)),
+    (&quot;pedidoId \&quot;abc\&quot;&quot;, &quot;&quot;&quot;{&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;,&quot;pedidoId&quot;:&quot;abc&quot;,&quot;clienteId&quot;:8,&quot;lineas&quot;:[]}&quot;&quot;&quot;),
+})
+{
+    try
+    {
+        var leido = (PedidoEnviado)ContratoHormonas.Leer(typeof(PedidoEnviado), Encoding.UTF8.GetBytes(cuerpo));
+        Ui.Ok($&quot;{nombre,-16} → #{leido.PedidoId}, líneas {string.Join(&quot;, &quot;, leido.Lineas.Select(l =&gt; $&quot;{l.ProductoId}×{l.Cantidad}&quot;))}&quot;);
+    }
+    catch (JsonException ex) { Ui.Info($&quot;{nombre,-16} → JsonException (a muertos, sin reintentar): {ex.Message}&quot;); }
+    catch (Exception ex) { Ui.Mal($&quot;{nombre,-16} → {ex.GetType().Name} (BusRabbitMq lo REINTENTARÍA): {ex.Message}&quot;); }
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ v0 grabado       → #951, líneas 22×2, 33×1
+   ✓ v1 grabado       → #951, líneas 22×2, 33×1
+   ✗ pedidoId &quot;abc&quot;   → InvalidOperationException (BusRabbitMq lo REINTENTARÍA): An element of type &#x27;String&#x27; cannot be converted to a &#x27;System.Int32&#x27;.</pre></div><h3>Por qué así</h3><ul><li><b>Lector tolerante</b>: acepta lo que conoce de las dos formas e ignora lo que no conoce.</li><li><b>El agujero</b>: «pedidoId»:"abc" sale como <code>InvalidOperationException</code>. BusRabbitMq solo manda a muertos sin reintentar lo que es <code>JsonException</code>: este sobre ilegible gastaría todos los reintentos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Salida/ContratoHormonas.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: el lector entiende v0 (PascalCase, Item1/Item2)&quot;</b></pre><p class='commit'>Commit de referencia: 578902c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Ilegible es ilegible</div><h2>un sobre con un tipo equivocado también es JsonException</h2></div></div>
+<p class="analogia">Cualquier falla al leer se envuelve en JsonException.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Salida/ContratoHormonas.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/ContratoHormonas.cs | 14 ++++++++++++--
+ 1 file changed, 12 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/ContratoHormonas.cs</span><span class="hunk">@@ -60,8 +60,18 @@ public static class ContratoHormonas</span><span class="ctx">         return JsonSerializer.SerializeToUtf8Bytes(o);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="del">-    // ✗ Sin envolver: un tipo equivocado («pedidoId»:&quot;abc») sale como InvalidOperationException, no como JsonException.</span><span class="del">-    public static object Leer(Type tipo, ReadOnlySpan&lt;byte&gt; cuerpo) =&gt; LeerSinEnvolver(tipo, cuerpo);</span><span class="add">+    /// &lt;summary&gt;Un sobre ilegible o sin un campo obligatorio es JsonException: el receptor lo manda a muertos sin reintentar.&lt;/summary&gt;</span><span class="add">+    public static object Leer(Type tipo, ReadOnlySpan&lt;byte&gt; cuerpo)</span><span class="add">+    {</span><span class="add">+        try</span><span class="add">+        {</span><span class="add">+            return LeerSinEnvolver(tipo, cuerpo);</span><span class="add">+        }</span><span class="add">+        catch (Exception ex) when (ex is not JsonException) // un tipo equivocado («pedidoId&quot;:&quot;abc») también es un sobre ilegible</span><span class="add">+        {</span><span class="add">+            throw new JsonException($&quot;Sobre ilegible para {tipo.Name}: {ex.Message}&quot;, ex);</span><span class="add">+        }</span><span class="add">+    }</span><span class="ctx"> </span><span class="ctx">     private static object LeerSinEnvolver(Type tipo, ReadOnlySpan&lt;byte&gt; cuerpo)</span><span class="ctx">     {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var (nombre, cuerpo) in new[]
+{
+    (&quot;v0 grabado&quot;, ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;)),
+    (&quot;v1 grabado&quot;, ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v1.json&quot;)),
+    (&quot;pedidoId \&quot;abc\&quot;&quot;, &quot;&quot;&quot;{&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;,&quot;pedidoId&quot;:&quot;abc&quot;,&quot;clienteId&quot;:8,&quot;lineas&quot;:[]}&quot;&quot;&quot;),
+})
+{
+    try
+    {
+        var leido = (PedidoEnviado)ContratoHormonas.Leer(typeof(PedidoEnviado), Encoding.UTF8.GetBytes(cuerpo));
+        Ui.Ok($&quot;{nombre,-16} → #{leido.PedidoId}, líneas {string.Join(&quot;, &quot;, leido.Lineas.Select(l =&gt; $&quot;{l.ProductoId}×{l.Cantidad}&quot;))}&quot;);
+    }
+    catch (JsonException ex) { Ui.Info($&quot;{nombre,-16} → JsonException (a muertos, sin reintentar): {ex.Message}&quot;); }
+    catch (Exception ex) { Ui.Mal($&quot;{nombre,-16} → {ex.GetType().Name} (BusRabbitMq lo REINTENTARÍA): {ex.Message}&quot;); }
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ v0 grabado       → #951, líneas 22×2, 33×1
+   ✓ v1 grabado       → #951, líneas 22×2, 33×1
+   pedidoId &quot;abc&quot;   → JsonException (a muertos, sin reintentar): Sobre ilegible para PedidoEnviado: An element of type &#x27;String&#x27; cannot be converted to a &#x27;System.Int32&#x27;.</pre></div><h3>Por qué así</h3><ul><li>Un sobre ilegible no mejora reintentándolo: va directo a muertos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Salida/ContratoHormonas.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: un sobre con un tipo equivocado también es JsonException&quot;</b></pre><p class='commit'>Commit de referencia: f403deb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">El id del sobre</div><h2>sin eventoId en el cuerpo, el lector usa el MessageId</h2></div></div>
+<p class="analogia">Si el cuerpo no trae eventoId, vale el MessageId del sobre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Salida/ContratoHormonas.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/ContratoHormonas.cs | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/ContratoHormonas.cs</span><span class="hunk">@@ -61,11 +61,11 @@ public static class ContratoHormonas</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     /// &lt;summary&gt;Un sobre ilegible o sin un campo obligatorio es JsonException: el receptor lo manda a muertos sin reintentar.&lt;/summary&gt;</span><span class="del">-    public static object Leer(Type tipo, ReadOnlySpan&lt;byte&gt; cuerpo)</span><span class="add">+    public static object Leer(Type tipo, ReadOnlySpan&lt;byte&gt; cuerpo, string? messageId = null)</span><span class="ctx">     {</span><span class="ctx">         try</span><span class="ctx">         {</span><span class="del">-            return LeerSinEnvolver(tipo, cuerpo);</span><span class="add">+            return LeerSinEnvolver(tipo, cuerpo, messageId);</span><span class="ctx">         }</span><span class="ctx">         catch (Exception ex) when (ex is not JsonException) // un tipo equivocado («pedidoId&quot;:&quot;abc») también es un sobre ilegible</span><span class="ctx">         {</span><span class="hunk">@@ -73,10 +73,12 @@ public static class ContratoHormonas</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> </span><span class="del">-    private static object LeerSinEnvolver(Type tipo, ReadOnlySpan&lt;byte&gt; cuerpo)</span><span class="add">+    private static object LeerSinEnvolver(Type tipo, ReadOnlySpan&lt;byte&gt; cuerpo, string? messageId)</span><span class="ctx">     {</span><span class="ctx">         var p = new Campos(JsonNode.Parse(cuerpo) as JsonObject ?? throw new JsonException(&quot;El cuerpo no es un objeto JSON.&quot;));</span><span class="del">-        var eventoId = p.GuidOpcional(&quot;eventoId&quot;) ?? throw new JsonException(&quot;Sin eventoId: no se puede saber si es un duplicado.&quot;);</span><span class="add">+        // Sin eventoId en el cuerpo vale el MessageId del sobre (DC21): sin ninguno de los dos, la bandeja de entrada no sirve.</span><span class="add">+        var eventoId = p.GuidOpcional(&quot;eventoId&quot;)</span><span class="add">+                       ?? (Guid.TryParse(messageId, out var g) ? g : throw new JsonException(&quot;Sin eventoId ni MessageId: no se puede saber si es un duplicado.&quot;));</span><span class="ctx">         return tipo.Name switch</span><span class="ctx">         {</span><span class="ctx">             nameof(PedidoCreado) =&gt; new PedidoCreado(p.Entero(&quot;pedidoId&quot;), p.Entero(&quot;clienteId&quot;), p.Decimal(&quot;total&quot;),</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Sin un id no hay idempotencia: la bandeja de entrada no puede saber si es un duplicado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Salida/ContratoHormonas.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: sin eventoId en el cuerpo, el lector usa el MessageId&quot;</b></pre><p class='commit'>Commit de referencia: ea9ec62. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Las dos versiones, fijadas</div><h2>las dos versiones se leen igual</h2></div></div>
+<p class="analogia">v0 y v1, de las tres hormonas, se leen igual.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/ContratoHormonasTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/ContratoHormonasTests.cs | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/ContratoHormonasTests.cs</span><span class="hunk">@@ -47,11 +47,29 @@ public class ContratoHormonasTests</span><span class="ctx"> </span><span class="ctx">     // ── Funciones de aptitud de DC25: v1 explícito, v0 se sigue entendiendo ──────────────</span><span class="ctx"> </span><span class="add">+    private static byte[] Grabado(string archivo) =&gt; System.Text.Encoding.UTF8.GetBytes(ContratosGrabados.Leer(archivo));</span><span class="ctx">     // Los EventoId de las grabaciones: fijos, para poder comparar byte a byte.</span><span class="ctx">     private static readonly Guid Id1 = Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;);</span><span class="ctx">     private static readonly Guid Id2 = Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;);</span><span class="ctx">     private static readonly Guid Id3 = Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c03&quot;);</span><span class="ctx"> </span><span class="add">+    [Theory] // Un mensaje viejo que siga en la cola se entiende igual que uno nuevo</span><span class="add">+    [InlineData(&quot;v0&quot;)]</span><span class="add">+    [InlineData(&quot;v1&quot;)]</span><span class="add">+    public void Las_dos_versiones_se_leen_igual(string version)</span><span class="add">+    {</span><span class="add">+        var c = (PedidoCreado)ContratoHormonas.Leer(typeof(PedidoCreado), Grabado($&quot;hormona-PedidoCreado.{version}.json&quot;));</span><span class="add">+        var e = (PedidoEnviado)ContratoHormonas.Leer(typeof(PedidoEnviado), Grabado($&quot;hormona-PedidoEnviado.{version}.json&quot;));</span><span class="add">+        var s = (SubPedidoEnviado)ContratoHormonas.Leer(typeof(SubPedidoEnviado), Grabado($&quot;hormona-SubPedidoEnviado.{version}.json&quot;));</span><span class="add">+</span><span class="add">+        Assert.Equal((Id1, 951, 8, 64000m, (int?)12, &quot;CLP&quot;), (c.EventoId, c.PedidoId, c.ClienteId, c.Total, c.SubdivisionEnvioId, c.Moneda));</span><span class="add">+        Assert.Equal(Id2, e.EventoId);</span><span class="add">+        Assert.Equal([(22, 2), (33, 1)], e.Lineas);</span><span class="add">+        Assert.Equal([(22, 2), (1004, 1)], e.Variantes!);</span><span class="add">+        Assert.Equal((Id3, 2), (s.EventoId, s.VendedorId));</span><span class="add">+        Assert.Equal([(1004, 1)], s.Variantes);</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     [Fact] // Referencia: si el escritor cambia sin querer, esto se pone rojo. Cambiarlo a propósito = regrabar Y avisar.</span><span class="ctx">     public void El_escritor_produce_exactamente_el_contrato_v1()</span><span class="ctx">     {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   197, Omitido:     0, Total:   197, Duración: 581 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es la prueba que habría atrapado el agujero del paso 6.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/ContratoHormonasTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: las dos versiones se leen igual&quot;</b></pre><p class='commit'>Commit de referencia: f5e6631. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">La tolerancia, fijada</div><h2>el lector ignora lo desconocido y toma el id del sobre</h2></div></div>
+<p class="analogia">Un campo desconocido se ignora; lo opcional que falta queda en null y el id sale del sobre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/ContratoHormonasTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/ContratoHormonasTests.cs | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/ContratoHormonasTests.cs</span><span class="hunk">@@ -89,4 +89,25 @@ public class ContratoHormonasTests</span><span class="ctx">         Assert.DoesNotContain(&quot;Item1&quot;, v1);</span><span class="ctx">         Assert.DoesNotContain(&quot;TotalConMoneda&quot;, v1);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Lector tolerante: un v2 que AGREGA campos se lee sin cambiar nada (mensaje construido, no grabado)</span><span class="add">+    public void Un_campo_desconocido_se_ignora()</span><span class="add">+    {</span><span class="add">+        var v2 = &quot;&quot;&quot;{&quot;version&quot;:2,&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c09&quot;,&quot;pedidoId&quot;:960,&quot;clienteId&quot;:8,&quot;total&quot;:10,&quot;moneda&quot;:&quot;USD&quot;,&quot;canal&quot;:&quot;app&quot;,&quot;cupon&quot;:{&quot;codigo&quot;:&quot;X&quot;}}&quot;&quot;&quot;u8;</span><span class="add">+</span><span class="add">+        var e = (PedidoCreado)ContratoHormonas.Leer(typeof(PedidoCreado), v2);</span><span class="add">+</span><span class="add">+        Assert.Equal((960, 10m, &quot;USD&quot;), (e.PedidoId, e.Total, e.Moneda));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Lo opcional que falta queda en null; sin eventoId, vale el MessageId del sobre (mensaje construido)</span><span class="add">+    public void Lo_opcional_falta_y_el_id_sale_del_sobre()</span><span class="add">+    {</span><span class="add">+        var minimo = &quot;&quot;&quot;{&quot;pedidoId&quot;:961,&quot;clienteId&quot;:8,&quot;lineas&quot;:[{&quot;productoId&quot;:22,&quot;cantidad&quot;:1}]}&quot;&quot;&quot;u8;</span><span class="add">+</span><span class="add">+        var e = (PedidoEnviado)ContratoHormonas.Leer(typeof(PedidoEnviado), minimo, messageId: Id2.ToString());</span><span class="add">+</span><span class="add">+        Assert.Null(e.Variantes);</span><span class="add">+        Assert.Equal(Id2, e.EventoId);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   199, Omitido:     0, Total:   199, Duración: 585 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Los mensajes de estas pruebas son <b>construidos</b>, no grabados: el código lo dice en cada comentario.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/ContratoHormonasTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el lector ignora lo desconocido y toma el id del sobre&quot;</b></pre><p class='commit'>Commit de referencia: 3b2a74c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Lo obligatorio, fijado</div><h2>lo obligatorio que falta no se inventa; los nombres en el cable</h2></div></div>
+<p class="analogia">Cinco sobres ilegibles son JsonException; cada hormona tiene su nombre estable.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/ContratoHormonasTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/ContratoHormonasTests.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/ContratoHormonasTests.cs</span><span class="hunk">@@ -110,4 +110,21 @@ public class ContratoHormonasTests</span><span class="ctx">         Assert.Null(e.Variantes);</span><span class="ctx">         Assert.Equal(Id2, e.EventoId);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Theory] // Lo obligatorio que falta es un sobre ilegible: JsonException → muertos sin reintentar</span><span class="add">+    [InlineData(&quot;&quot;&quot;{&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;,&quot;clienteId&quot;:8,&quot;total&quot;:10}&quot;&quot;&quot;)]</span><span class="add">+    [InlineData(&quot;&quot;&quot;{&quot;pedidoId&quot;:1,&quot;clienteId&quot;:8,&quot;total&quot;:10}&quot;&quot;&quot;)]</span><span class="add">+    [InlineData(&quot;&quot;&quot;[1,2,3]&quot;&quot;&quot;)]</span><span class="add">+    [InlineData(&quot;&quot;&quot;{&quot;eventoId&quot;:&quot;no-es-un-guid&quot;,&quot;pedidoId&quot;:1,&quot;clienteId&quot;:8,&quot;total&quot;:10}&quot;&quot;&quot;)]</span><span class="add">+    [InlineData(&quot;&quot;&quot;{&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;,&quot;pedidoId&quot;:&quot;abc&quot;,&quot;clienteId&quot;:8,&quot;total&quot;:10}&quot;&quot;&quot;)]</span><span class="add">+    public void Lo_obligatorio_que_falta_no_se_inventa(string cuerpo) =&gt;</span><span class="add">+        Assert.Throws&lt;JsonException&gt;(() =&gt; ContratoHormonas.Leer(typeof(PedidoCreado), System.Text.Encoding.UTF8.GetBytes(cuerpo)));</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Cada_hormona_tiene_un_nombre_estable_en_el_cable()</span><span class="add">+    {</span><span class="add">+        Assert.Equal(&quot;musa.pedido.creado&quot;, ContratoHormonas.NombreDe(typeof(PedidoCreado)));</span><span class="add">+        Assert.Equal(&quot;musa.pedido.enviado&quot;, ContratoHormonas.NombreDe(typeof(PedidoEnviado)));</span><span class="add">+        Assert.Equal(&quot;musa.subpedido.enviado&quot;, ContratoHormonas.NombreDe(typeof(SubPedidoEnviado)));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   205, Omitido:     0, Total:   205, Duración: 560 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El quinto caso es el agujero del paso 7.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/ContratoHormonasTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: lo obligatorio que falta no se inventa; los nombres en el cable&quot;</b></pre><p class='commit'>Commit de referencia: 1d0b9ca. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Publicar con el contrato</div><h2>BusRabbitMq publica según el contrato v1</h2></div></div>
+<p class="analogia">BusRabbitMq publica v1: Type con el nombre del contrato y el encabezado musa-version. Pero todavía lee con el serializador de antes.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Salida/BusRabbitMq.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/BusRabbitMq.cs | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/BusRabbitMq.cs</span><span class="hunk">@@ -12,7 +12,8 @@ namespace Musa.Demo.Salida;</span><span class="ctx"> /// nada de Dominio, Aplicacion ni los receptores sabe que existe. Cambiar de transporte = esta clase + una línea en Program.cs.</span><span class="ctx"> ///</span><span class="ctx"> /// Cómo se traducen las decisiones ya tomadas:</span><span class="del">-///   - DC21 · el sobre: EventoId viaja como MessageId, el tipo como Type, el cuerpo en JSON.</span><span class="add">+///   - DC21 · el sobre: EventoId viaja como MessageId, el nombre del contrato como Type («musa.pedido.creado»),</span><span class="add">+///     la versión en el encabezado «musa-version» y el cuerpo según ContratoHormonas (DC25, escena 33).</span><span class="ctx"> ///   - DC22 · la bandeja de entrada sigue del lado del receptor: el broker garantiza «al menos una vez», no «exactamente una».</span><span class="ctx"> ///   - DC33 · reintentos: el adaptador republica una copia a la misma cola con el encabezado «musa-entrega» (el conteo propio</span><span class="ctx"> ///     del broker no es portable entre versiones); en el último intento la rechaza sin reencolar y el BROKER la manda al</span><span class="hunk">@@ -146,15 +147,18 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable</span><span class="ctx">     public async ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull</span><span class="ctx">     {</span><span class="ctx">         var tipo = evento.GetType();</span><span class="add">+        // Escena 33 · solo las hormonas viajan por el broker: tienen contrato en el cable.</span><span class="add">+        var hormona = evento as IHormona ?? throw new ArgumentException($&quot;{tipo.Name} no es una hormona: no viaja por el broker.&quot;, nameof(evento));</span><span class="ctx">         // El sobre (DC21): identidad, tipo y formato viajan en las propiedades del mensaje, no dentro del JSON.</span><span class="ctx">         var propiedades = new BasicProperties</span><span class="ctx">         {</span><span class="del">-            MessageId = (evento as IHormona)?.EventoId.ToString(),</span><span class="del">-            Type = tipo.Name,</span><span class="add">+            MessageId = hormona.EventoId.ToString(),</span><span class="add">+            Type = ContratoHormonas.NombreDe(tipo), // el nombre del CONTRATO, no el de la clase de C#</span><span class="ctx">             ContentType = &quot;application/json&quot;,</span><span class="ctx">             Persistent = true,</span><span class="add">+            Headers = new Dictionary&lt;string, object?&gt; { [&quot;musa-version&quot;] = ContratoHormonas.Version },</span><span class="ctx">         };</span><span class="del">-        var cuerpo = JsonSerializer.SerializeToUtf8Bytes(evento, tipo, Json);</span><span class="add">+        var cuerpo = ContratoHormonas.Escribir(hormona); // routing key: el nombre del tipo, como antes (las colas no cambian)</span><span class="ctx">         // Cuántos receptores de ESTE proceso la van a procesar: EsperarInactivoAsync espera a que lleguen a cero.</span><span class="ctx">         Interlocked.Add(ref _pendientes, _receptoresPorTipo.GetValueOrDefault(tipo));</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   205, Omitido:     0, Total:   205, Duración: 641 ms - Musa.Demo.Tests.dll (net10.0)
+Con error! - Con error:     3, Superado:     8, Omitido:     0, Total:    11, Duración: 37 s - Musa.Demo.IntegracionTests.dll (net10.0)
+[xUnit.net 00:00:12.28]     Musa.Demo.IntegracionTests.ContratoRabbitMq.Sobre [FAIL]
+[xUnit.net 00:00:12.38]     Musa.Demo.IntegracionTests.ContratoRabbitMq.Duplicado [FAIL]
+[xUnit.net 00:00:37.54]     Musa.Demo.IntegracionTests.ProcesoRemotoTests.Notificaciones_en_otro_proceso_recibe_lo_que_publica_este_y_una_sola_vez [FAIL]</pre></div><h3>Por qué así</h3><ul><li><b>El agujero</b>: el publicador habla v1 y el consumidor sigue leyendo con <code>JsonSerializer</code>. Tres pruebas contra RabbitMQ real se ponen rojas: Sobre, Duplicado y la de dos procesos (escena 32).</li><li>La routing key sigue siendo el nombre del tipo: renombrarla dejaría sin mensajes a las colas que ya existen.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Salida/BusRabbitMq.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: BusRabbitMq publica según el contrato v1&quot;</b></pre><p class='commit'>Commit de referencia: 61c8713. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Leer con el contrato</div><h2>BusRabbitMq lee con el contrato</h2></div></div>
+<p class="analogia">El consumidor lee con ContratoHormonas (v1 y v0); el serializador directo se va.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Salida/BusRabbitMq.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/BusRabbitMq.cs | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/BusRabbitMq.cs</span><span class="hunk">@@ -25,8 +25,6 @@ namespace Musa.Demo.Salida;</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable</span><span class="ctx"> {</span><span class="del">-    private static readonly JsonSerializerOptions Json = new() { IncludeFields = true }; // las tuplas de las hormonas son campos</span><span class="del">-</span><span class="ctx">     private readonly IConnection _conexion;</span><span class="ctx">     private readonly IChannel _publicador;</span><span class="ctx">     private readonly SemaphoreSlim _turnoPublicar = new(1, 1); // un canal no se comparte entre publicaciones simultáneas</span><span class="hunk">@@ -92,7 +90,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable</span><span class="ctx">             T evento;</span><span class="ctx">             try</span><span class="ctx">             {</span><span class="del">-                evento = JsonSerializer.Deserialize&lt;T&gt;(entrega.Body.Span, Json)!;</span><span class="add">+                evento = (T)ContratoHormonas.Leer(typeof(T), entrega.Body.Span, entrega.BasicProperties.MessageId); // v1 y v0</span><span class="ctx">             }</span><span class="ctx">             catch (JsonException ex) // un sobre ilegible no mejora reintentándolo: directo a muertos</span><span class="ctx">             {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   205, Omitido:     0, Total:   205, Duración: 749 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    11, Omitido:     0, Total:    11, Duración: 10 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Las mismas pruebas, en verde. El adaptador ya no sabe cómo es una hormona por dentro: se lo dice el contrato.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Salida/BusRabbitMq.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: BusRabbitMq lee con el contrato&quot;</b></pre><p class='commit'>Commit de referencia: 0771418. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">El día del despliegue, fijado</div><h2>un PedidoEnviado v0 que quedó en la cola lo entiende el consumidor nuevo</h2></div></div>
+<p class="analogia">Contra RabbitMQ real: un cuerpo v0 publicado como lo haría la versión anterior lo lee el consumidor nuevo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.IntegracionTests/MensajesViejosTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>.../MensajesViejosTests.cs                         | 37 ++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/MensajesViejosTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,37 @@</span><span class="add">+// tests/Musa.Demo.IntegracionTests/MensajesViejosTests.cs · el día del despliegue, contra un broker de verdad.</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Demo.Salida;</span><span class="add">+using RabbitMQ.Client;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.IntegracionTests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 33 · el día del despliegue: en la cola quedan mensajes v0 (los publicó la versión anterior) y el consumidor ya es</span><span class="add">+/// el nuevo. Se publica el cuerpo v0 GRABADO, byte a byte, como lo haría el publicador viejo, y el lector nuevo lo entiende.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class MensajesViejosTests(RabbitMqReal rabbit) : IClassFixture&lt;RabbitMqReal&gt;</span><span class="add">+{</span><span class="add">+    [FactConDocker]</span><span class="add">+    public async Task Un_PedidoEnviado_v0_que_quedo_en_la_cola_lo_entiende_el_consumidor_nuevo()</span><span class="add">+    {</span><span class="add">+        var amqp = new Uri(rabbit.Contenedor.GetConnectionString());</span><span class="add">+        var prefijo = $&quot;viejos-{Guid.NewGuid():N}&quot;;</span><span class="add">+        await using var bus = await BusRabbitMq.ConectarAsync(amqp, new BandejaDeEntrada(), prefijo: prefijo);</span><span class="add">+        var recibido = new TaskCompletionSource&lt;PedidoEnviado&gt;();</span><span class="add">+        bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, (e, _) =&gt; { recibido.TrySetResult(e); return Task.CompletedTask; });</span><span class="add">+</span><span class="add">+        // El publicador viejo: Type = nombre del tipo C#, sin «musa-version», cuerpo con Item1/Item2.</span><span class="add">+        await using (var conexion = await new ConnectionFactory { Uri = amqp }.CreateConnectionAsync())</span><span class="add">+        await using (var canal = await conexion.CreateChannelAsync())</span><span class="add">+        {</span><span class="add">+            var v0 = System.Text.Encoding.UTF8.GetBytes(ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;));</span><span class="add">+            var props = new BasicProperties { Type = &quot;PedidoEnviado&quot;, MessageId = &quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;, Persistent = true };</span><span class="add">+            await canal.BasicPublishAsync($&quot;{prefijo}.hormonas&quot;, &quot;PedidoEnviado&quot;, mandatory: false, props, v0);</span><span class="add">+        }</span><span class="add">+</span><span class="add">+        var e = await recibido.Task.WaitAsync(TimeSpan.FromSeconds(20));</span><span class="add">+        Assert.Equal(951, e.PedidoId);</span><span class="add">+        Assert.Equal([(22, 2), (33, 1)], e.Lineas);</span><span class="add">+        Assert.Equal([(22, 2), (1004, 1)], e.Variantes!);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   205, Omitido:     0, Total:   205, Duración: 737 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    12, Omitido:     0, Total:    12, Duración: 13 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Publica con el cliente de RabbitMQ directo, sin <code>musa-version</code> y con Type = nombre de la clase: exactamente lo que hacía la escena 30.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.IntegracionTests/MensajesViejosTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: un PedidoEnviado v0 que quedó en la cola lo entiende el consumidor nuevo&quot;</b></pre><p class='commit'>Commit de referencia: 3dfac1a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La escena 33 nace</div><h2>E33_ContratoHormonas nace con la auditoría de v0</h2></div></div>
+<p class="analogia">La auditoría: v0, grabado, y sus tres defectos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E33_ContratoHormonas.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E33_ContratoHormonas.cs | 30 +++++++++++++++++++++++++++
+ 1 file changed, 30 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E33_ContratoHormonas.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,30 @@</span><span class="add">+// Escenas/E33_ContratoHormonas.cs · escena 33: lo que viaja ya no lo decide el serializador.</span><span class="add">+using System.Text;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E33_ContratoHormonas : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 33;</span><span class="add">+    public string Titulo =&gt; &quot;El contrato de las hormonas: lo que viaja ya no lo decide el serializador&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Mientras todo vivía en un proceso, el contrato era el tipo de C#. En el cable, el contrato es un documento: se escribe a mano, se versiona, y el lector entiende también lo que ya estaba en las colas.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Un receptor de membrana reconoce la forma de la molécula, no quién la fabricó. Si la célula cambia su receta interna, la molécula que suelta tiene que seguir teniendo la misma forma.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Tienes consumidores en producción y necesitas cambiar un evento. ¿Cómo lo haces sin romperlos?&quot;,</span><span class="add">+        &quot;El contrato es explícito y está documentado (AsyncAPI), con ejemplos grabados y una prueba que exige producirlos byte a byte. &quot;</span><span class="add">+        + &quot;Solo agrego campos opcionales; los lectores son tolerantes e ignoran lo que no conocen. Renombrar o quitar algo es un evento &quot;</span><span class="add">+        + &quot;nuevo, no una versión. Y el día del despliegue quedan mensajes viejos en las colas: los grabo y pruebo que el lector nuevo los entiende.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Auditoría · v0, lo que publicaba la escena 30 (grabado, no inventado)&quot;);</span><span class="add">+        Ui.Info(ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;));</span><span class="add">+        Ui.Info(ContratosGrabados.Leer(&quot;hormona-PedidoCreado.v0.json&quot;));</span><span class="add">+        Ui.Mal(&quot;Item1/Item2: el consumidor tiene que adivinar cuál es el producto y cuál la cantidad&quot;);</span><span class="add">+        Ui.Mal(&quot;TotalConMoneda viajaba sin que nadie lo decidiera: era una propiedad calculada del tipo de C#&quot;);</span><span class="add">+        Ui.Mal(&quot;Renombrar una propiedad en C# habría cambiado el mensaje sin que ninguna prueba lo notara&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 33</b>
+══ 33. El contrato de las hormonas: lo que viaja ya no lo decide el serializador ═══
+  Idea:     Mientras todo vivía en un proceso, el contrato era el tipo de C#. En el cable, el contrato es un documento: se escribe a mano, se versiona, y el lector entiende también lo que ya estaba en las colas.
+  Analogía: Un receptor de membrana reconoce la forma de la molécula, no quién la fabricó. Si la célula cambia su receta interna, la molécula que suelta tiene que seguir teniendo la misma forma.
+
+▸ Auditoría · v0, lo que publicaba la escena 30 (grabado, no inventado)
+   {&quot;PedidoId&quot;:951,&quot;ClienteId&quot;:8,&quot;Lineas&quot;:[{&quot;Item1&quot;:22,&quot;Item2&quot;:2},{&quot;Item1&quot;:33,&quot;Item2&quot;:1}],&quot;Variantes&quot;:[{&quot;Item1&quot;:22,&quot;Item2&quot;:2},{&quot;Item1&quot;:1004,&quot;Item2&quot;:1}],&quot;EventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;}
+   {&quot;PedidoId&quot;:951,&quot;ClienteId&quot;:8,&quot;Total&quot;:64000,&quot;SubdivisionEnvioId&quot;:12,&quot;Moneda&quot;:&quot;CLP&quot;,&quot;EventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;,&quot;TotalConMoneda&quot;:{&quot;Monto&quot;:64000,&quot;Moneda&quot;:&quot;CLP&quot;}}
+   ✗ Item1/Item2: el consumidor tiene que adivinar cuál es el producto y cuál la cantidad
+   ✗ TotalConMoneda viajaba sin que nadie lo decidiera: era una propiedad calculada del tipo de C#
+   ✗ Renombrar una propiedad en C# habría cambiado el mensaje sin que ninguna prueba lo notara
+
+  🎤 Entrevista: Tienes consumidores en producción y necesitas cambiar un evento. ¿Cómo lo haces sin romperlos?
+     Responde:  El contrato es explícito y está documentado (AsyncAPI), con ejemplos grabados y una prueba que exige producirlos byte a byte. Solo agrego campos opcionales; los lectores son tolerantes e ignoran lo que no conocen. Renombrar o quitar algo es un evento nuevo, no una versión. Y el día del despliegue quedan mensajes viejos en las colas: los grabo y pruebo que el lector nuevo los entiende.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+33</pre></div><h3>Por qué así</h3><ul><li>Lo que se audita es lo grabado: la escena lee los mismos archivos que las pruebas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E33_ContratoHormonas.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E33_ContratoHormonas nace con la auditoría de v0&quot;</b></pre><p class='commit'>Commit de referencia: 6c2d4f9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">v1, en pantalla</div><h2>la escena muestra v1 y el sobre</h2></div></div>
+<p class="analogia">El contrato escrito a mano y el sobre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E33_ContratoHormonas.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E33_ContratoHormonas.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E33_ContratoHormonas.cs</span><span class="hunk">@@ -25,6 +25,11 @@ public sealed class E33_ContratoHormonas : IEscena</span><span class="ctx">         Ui.Mal(&quot;Item1/Item2: el consumidor tiene que adivinar cuál es el producto y cuál la cantidad&quot;);</span><span class="ctx">         Ui.Mal(&quot;TotalConMoneda viajaba sin que nadie lo decidiera: era una propiedad calculada del tipo de C#&quot;);</span><span class="ctx">         Ui.Mal(&quot;Renombrar una propiedad en C# habría cambiado el mensaje sin que ninguna prueba lo notara&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;v1, escrito a mano campo por campo (ContratoHormonas)&quot;);</span><span class="add">+        Ui.Ok(ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v1.json&quot;));</span><span class="add">+        Ui.Ok(ContratosGrabados.Leer(&quot;hormona-PedidoCreado.v1.json&quot;));</span><span class="add">+        Ui.Info(&quot;Sobre: Type = «musa.pedido.enviado» · encabezado musa-version = 1 · MessageId = eventoId · routing key sin cambios&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 33</b>
+══ 33. El contrato de las hormonas: lo que viaja ya no lo decide el serializador ═══
+  Idea:     Mientras todo vivía en un proceso, el contrato era el tipo de C#. En el cable, el contrato es un documento: se escribe a mano, se versiona, y el lector entiende también lo que ya estaba en las colas.
+  Analogía: Un receptor de membrana reconoce la forma de la molécula, no quién la fabricó. Si la célula cambia su receta interna, la molécula que suelta tiene que seguir teniendo la misma forma.
+
+▸ Auditoría · v0, lo que publicaba la escena 30 (grabado, no inventado)
+   {&quot;PedidoId&quot;:951,&quot;ClienteId&quot;:8,&quot;Lineas&quot;:[{&quot;Item1&quot;:22,&quot;Item2&quot;:2},{&quot;Item1&quot;:33,&quot;Item2&quot;:1}],&quot;Variantes&quot;:[{&quot;Item1&quot;:22,&quot;Item2&quot;:2},{&quot;Item1&quot;:1004,&quot;Item2&quot;:1}],&quot;EventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;}
+   {&quot;PedidoId&quot;:951,&quot;ClienteId&quot;:8,&quot;Total&quot;:64000,&quot;SubdivisionEnvioId&quot;:12,&quot;Moneda&quot;:&quot;CLP&quot;,&quot;EventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;,&quot;TotalConMoneda&quot;:{&quot;Monto&quot;:64000,&quot;Moneda&quot;:&quot;CLP&quot;}}
+   ✗ Item1/Item2: el consumidor tiene que adivinar cuál es el producto y cuál la cantidad
+   ✗ TotalConMoneda viajaba sin que nadie lo decidiera: era una propiedad calculada del tipo de C#
+   ✗ Renombrar una propiedad en C# habría cambiado el mensaje sin que ninguna prueba lo notara
+
+▸ v1, escrito a mano campo por campo (ContratoHormonas)
+   ✓ {&quot;version&quot;:1,&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;,&quot;pedidoId&quot;:951,&quot;clienteId&quot;:8,&quot;lineas&quot;:[{&quot;productoId&quot;:22,&quot;cantidad&quot;:2},{&quot;productoId&quot;:33,&quot;cantidad&quot;:1}],&quot;variantes&quot;:[{&quot;varianteId&quot;:22,&quot;cantidad&quot;:2},{&quot;varianteId&quot;:1004,&quot;cantidad&quot;:1}]}
+   ✓ {&quot;version&quot;:1,&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;,&quot;pedidoId&quot;:951,&quot;clienteId&quot;:8,&quot;total&quot;:64000,&quot;moneda&quot;:&quot;CLP&quot;,&quot;subdivisionEnvioId&quot;:12}
+   Sobre: Type = «musa.pedido.enviado» · encabezado musa-version = 1 · MessageId = eventoId · routing key sin cambios
+
+  🎤 Entrevista: Tienes consumidores en producción y necesitas cambiar un evento. ¿Cómo lo haces sin romperlos?
+     Responde:  El contrato es explícito y está documentado (AsyncAPI), con ejemplos grabados y una prueba que exige producirlos byte a byte. Solo agrego campos opcionales; los lectores son tolerantes e ignoran lo que no conocen. Renombrar o quitar algo es un evento nuevo, no una versión. Y el día del despliegue quedan mensajes viejos en las colas: los grabo y pruebo que el lector nuevo los entiende.</pre></div><h3>Por qué así</h3><ul><li>Type, encabezado y MessageId: el sobre de DC21, completo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E33_ContratoHormonas.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra v1 y el sobre&quot;</b></pre><p class='commit'>Commit de referencia: 1925f4c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">El despliegue, en pantalla</div><h2>la escena lee v0 y v1</h2></div></div>
+<p class="analogia">En la cola hay de las dos versiones, y se leen igual.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E33_ContratoHormonas.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E33_ContratoHormonas.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E33_ContratoHormonas.cs</span><span class="hunk">@@ -30,6 +30,15 @@ public sealed class E33_ContratoHormonas : IEscena</span><span class="ctx">         Ui.Ok(ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v1.json&quot;));</span><span class="ctx">         Ui.Ok(ContratosGrabados.Leer(&quot;hormona-PedidoCreado.v1.json&quot;));</span><span class="ctx">         Ui.Info(&quot;Sobre: Type = «musa.pedido.enviado» · encabezado musa-version = 1 · MessageId = eventoId · routing key sin cambios&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;El día del despliegue: en la cola hay de las dos&quot;);</span><span class="add">+        foreach (var version in new[] { &quot;v0&quot;, &quot;v1&quot; })</span><span class="add">+        {</span><span class="add">+            var e = (PedidoEnviado)ContratoHormonas.Leer(typeof(PedidoEnviado),</span><span class="add">+                Encoding.UTF8.GetBytes(ContratosGrabados.Leer($&quot;hormona-PedidoEnviado.{version}.json&quot;)));</span><span class="add">+            Ui.Ok($&quot;{version} → PedidoEnviado #{e.PedidoId}: líneas {string.Join(&quot;, &quot;, e.Lineas.Select(l =&gt; $&quot;{l.ProductoId}×{l.Cantidad}&quot;))} · variantes {string.Join(&quot;, &quot;, e.Variantes!.Select(v =&gt; $&quot;{v.VarianteId}×{v.Cantidad}&quot;))}&quot;);</span><span class="add">+        }</span><span class="add">+        Ui.Nota(&quot;Probado también contra RabbitMQ real: un cuerpo v0 publicado como lo haría la versión anterior lo lee el consumidor nuevo (MensajesViejosTests).&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 33</b>
+══ 33. El contrato de las hormonas: lo que viaja ya no lo decide el serializador ═══
+  Idea:     Mientras todo vivía en un proceso, el contrato era el tipo de C#. En el cable, el contrato es un documento: se escribe a mano, se versiona, y el lector entiende también lo que ya estaba en las colas.
+  Analogía: Un receptor de membrana reconoce la forma de la molécula, no quién la fabricó. Si la célula cambia su receta interna, la molécula que suelta tiene que seguir teniendo la misma forma.
+
+▸ Auditoría · v0, lo que publicaba la escena 30 (grabado, no inventado)
+   {&quot;PedidoId&quot;:951,&quot;ClienteId&quot;:8,&quot;Lineas&quot;:[{&quot;Item1&quot;:22,&quot;Item2&quot;:2},{&quot;Item1&quot;:33,&quot;Item2&quot;:1}],&quot;Variantes&quot;:[{&quot;Item1&quot;:22,&quot;Item2&quot;:2},{&quot;Item1&quot;:1004,&quot;Item2&quot;:1}],&quot;EventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;}
+   {&quot;PedidoId&quot;:951,&quot;ClienteId&quot;:8,&quot;Total&quot;:64000,&quot;SubdivisionEnvioId&quot;:12,&quot;Moneda&quot;:&quot;CLP&quot;,&quot;EventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;,&quot;TotalConMoneda&quot;:{&quot;Monto&quot;:64000,&quot;Moneda&quot;:&quot;CLP&quot;}}
+   ✗ Item1/Item2: el consumidor tiene que adivinar cuál es el producto y cuál la cantidad
+   ✗ TotalConMoneda viajaba sin que nadie lo decidiera: era una propiedad calculada del tipo de C#
+   ✗ Renombrar una propiedad en C# habría cambiado el mensaje sin que ninguna prueba lo notara
+
+▸ v1, escrito a mano campo por campo (ContratoHormonas)
+   ✓ {&quot;version&quot;:1,&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;,&quot;pedidoId&quot;:951,&quot;clienteId&quot;:8,&quot;lineas&quot;:[{&quot;productoId&quot;:22,&quot;cantidad&quot;:2},{&quot;productoId&quot;:33,&quot;cantidad&quot;:1}],&quot;variantes&quot;:[{&quot;varianteId&quot;:22,&quot;cantidad&quot;:2},{&quot;varianteId&quot;:1004,&quot;cantidad&quot;:1}]}
+   ✓ {&quot;version&quot;:1,&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;,&quot;pedidoId&quot;:951,&quot;clienteId&quot;:8,&quot;total&quot;:64000,&quot;moneda&quot;:&quot;CLP&quot;,&quot;subdivisionEnvioId&quot;:12}
+   Sobre: Type = «musa.pedido.enviado» · encabezado musa-version = 1 · MessageId = eventoId · routing key sin cambios
+
+▸ El día del despliegue: en la cola hay de las dos
+   ✓ v0 → PedidoEnviado #951: líneas 22×2, 33×1 · variantes 22×2, 1004×1
+   ✓ v1 → PedidoEnviado #951: líneas 22×2, 33×1 · variantes 22×2, 1004×1
+   💡 Probado también contra RabbitMQ real: un cuerpo v0 publicado como lo haría la versión anterior lo lee el consumidor nuevo (MensajesViejosTests).
+
+  🎤 Entrevista: Tienes consumidores en producción y necesitas cambiar un evento. ¿Cómo lo haces sin romperlos?
+     Responde:  El contrato es explícito y está documentado (AsyncAPI), con ejemplos grabados y una prueba que exige producirlos byte a byte. Solo agrego campos opcionales; los lectores son tolerantes e ignoran lo que no conocen. Renombrar o quitar algo es un evento nuevo, no una versión. Y el día del despliegue quedan mensajes viejos en las colas: los grabo y pruebo que el lector nuevo los entiende.</pre></div><h3>Por qué así</h3><ul><li>Es la prueba del paso 10, en pantalla.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E33_ContratoHormonas.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena lee v0 y v1&quot;</b></pre><p class='commit'>Commit de referencia: 7dbf0eb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Las reglas y el diff</div><h2>la escena muestra las reglas de evolución y la forma del diff</h2></div></div>
+<p class="analogia">Las reglas de evolución y la forma del diff.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E33_ContratoHormonas.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E33_ContratoHormonas.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E33_ContratoHormonas.cs</span><span class="hunk">@@ -39,6 +39,18 @@ public sealed class E33_ContratoHormonas : IEscena</span><span class="ctx">             Ui.Ok($&quot;{version} → PedidoEnviado #{e.PedidoId}: líneas {string.Join(&quot;, &quot;, e.Lineas.Select(l =&gt; $&quot;{l.ProductoId}×{l.Cantidad}&quot;))} · variantes {string.Join(&quot;, &quot;, e.Variantes!.Select(v =&gt; $&quot;{v.VarianteId}×{v.Cantidad}&quot;))}&quot;);</span><span class="ctx">         }</span><span class="ctx">         Ui.Nota(&quot;Probado también contra RabbitMQ real: un cuerpo v0 publicado como lo haría la versión anterior lo lee el consumidor nuevo (MensajesViejosTests).&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Las reglas, escritas en docs/asyncapi.yaml&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregar un campo opcional: compatible (el lector ignora lo que no conoce; probado con un «v2» construido)&quot;);</span><span class="add">+        Ui.Mal(&quot;Renombrar, quitar o cambiar el significado de un campo: NO es una versión, es una hormona nueva con otro nombre&quot;);</span><span class="add">+        Ui.Ok(&quot;Falta algo obligatorio: el sobre es ilegible → mensajes muertos sin gastar reintentos&quot;);</span><span class="add">+        Ui.Ok(&quot;El escritor tiene que producir hormona-*.v1.json byte a byte: cambiar el contrato obliga a regrabar, y eso se ve en el diff&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   ContratoHormonas, las grabaciones v0 y v1, docs/asyncapi.yaml, ContratoHormonasTests, MensajesViejosTests, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   BusRabbitMq escribe y lee con el contrato (y ya no usa el serializador directo)&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  las hormonas de C#, los receptores, el bus en memoria y las escenas 1–32&quot;);</span><span class="add">+        Ui.Nota(&quot;Lo que esto habilita: Musa.Notificaciones podría depender solo del contrato, no del proyecto entero del demo (escena 32).&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 33</b>
+══ 33. El contrato de las hormonas: lo que viaja ya no lo decide el serializador ═══
+  Idea:     Mientras todo vivía en un proceso, el contrato era el tipo de C#. En el cable, el contrato es un documento: se escribe a mano, se versiona, y el lector entiende también lo que ya estaba en las colas.
+  Analogía: Un receptor de membrana reconoce la forma de la molécula, no quién la fabricó. Si la célula cambia su receta interna, la molécula que suelta tiene que seguir teniendo la misma forma.
+
+▸ Auditoría · v0, lo que publicaba la escena 30 (grabado, no inventado)
+   {&quot;PedidoId&quot;:951,&quot;ClienteId&quot;:8,&quot;Lineas&quot;:[{&quot;Item1&quot;:22,&quot;Item2&quot;:2},{&quot;Item1&quot;:33,&quot;Item2&quot;:1}],&quot;Variantes&quot;:[{&quot;Item1&quot;:22,&quot;Item2&quot;:2},{&quot;Item1&quot;:1004,&quot;Item2&quot;:1}],&quot;EventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;}
+   {&quot;PedidoId&quot;:951,&quot;ClienteId&quot;:8,&quot;Total&quot;:64000,&quot;SubdivisionEnvioId&quot;:12,&quot;Moneda&quot;:&quot;CLP&quot;,&quot;EventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;,&quot;TotalConMoneda&quot;:{&quot;Monto&quot;:64000,&quot;Moneda&quot;:&quot;CLP&quot;}}
+   ✗ Item1/Item2: el consumidor tiene que adivinar cuál es el producto y cuál la cantidad
+   ✗ TotalConMoneda viajaba sin que nadie lo decidiera: era una propiedad calculada del tipo de C#
+   ✗ Renombrar una propiedad en C# habría cambiado el mensaje sin que ninguna prueba lo notara
+
+▸ v1, escrito a mano campo por campo (ContratoHormonas)
+   ✓ {&quot;version&quot;:1,&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;,&quot;pedidoId&quot;:951,&quot;clienteId&quot;:8,&quot;lineas&quot;:[{&quot;productoId&quot;:22,&quot;cantidad&quot;:2},{&quot;productoId&quot;:33,&quot;cantidad&quot;:1}],&quot;variantes&quot;:[{&quot;varianteId&quot;:22,&quot;cantidad&quot;:2},{&quot;varianteId&quot;:1004,&quot;cantidad&quot;:1}]}
+   ✓ {&quot;version&quot;:1,&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;,&quot;pedidoId&quot;:951,&quot;clienteId&quot;:8,&quot;total&quot;:64000,&quot;moneda&quot;:&quot;CLP&quot;,&quot;subdivisionEnvioId&quot;:12}
+   Sobre: Type = «musa.pedido.enviado» · encabezado musa-version = 1 · MessageId = eventoId · routing key sin cambios
+
+▸ El día del despliegue: en la cola hay de las dos
+   ✓ v0 → PedidoEnviado #951: líneas 22×2, 33×1 · variantes 22×2, 1004×1
+   ✓ v1 → PedidoEnviado #951: líneas 22×2, 33×1 · variantes 22×2, 1004×1
+   💡 Probado también contra RabbitMQ real: un cuerpo v0 publicado como lo haría la versión anterior lo lee el consumidor nuevo (MensajesViejosTests).
+
+▸ Las reglas, escritas en docs/asyncapi.yaml
+   ✓ Agregar un campo opcional: compatible (el lector ignora lo que no conoce; probado con un «v2» construido)
+   ✗ Renombrar, quitar o cambiar el significado de un campo: NO es una versión, es una hormona nueva con otro nombre
+   ✓ Falta algo obligatorio: el sobre es ilegible → mensajes muertos sin gastar reintentos
+   ✓ El escritor tiene que producir hormona-*.v1.json byte a byte: cambiar el contrato obliga a regrabar, y eso se ve en el diff
+
+▸ La forma del diff
+   ✓ Agregado:   ContratoHormonas, las grabaciones v0 y v1, docs/asyncapi.yaml, ContratoHormonasTests, MensajesViejosTests, esta escena
+   Ajustado:   BusRabbitMq escribe y lee con el contrato (y ya no usa el serializador directo)
+   ✓ Sin tocar:  las hormonas de C#, los receptores, el bus en memoria y las escenas 1–32
+   💡 Lo que esto habilita: Musa.Notificaciones podría depender solo del contrato, no del proyecto entero del demo (escena 32).
+
+  🎤 Entrevista: Tienes consumidores en producción y necesitas cambiar un evento. ¿Cómo lo haces sin romperlos?
+     Responde:  El contrato es explícito y está documentado (AsyncAPI), con ejemplos grabados y una prueba que exige producirlos byte a byte. Solo agrego campos opcionales; los lectores son tolerantes e ignoran lo que no conocen. Renombrar o quitar algo es un evento nuevo, no una versión. Y el día del despliegue quedan mensajes viejos en las colas: los grabo y pruebo que el lector nuevo los entiende.</pre></div><h3>Por qué así</h3><ul><li>Renombrar no es una versión: es una hormona nueva.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E33_ContratoHormonas.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra las reglas de evolución y la forma del diff&quot;</b></pre><p class='commit'>Commit de referencia: b722bb2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>DC25, el contrato de las hormonas en AsyncAPI; la escena 33 en el README</h2></div></div>
+<p class="analogia">DC25 cerrada; asyncapi.yaml; la escena 33 en el README.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b>
+
+<b>$ # crea src/Musa.Demo/docs/asyncapi.yaml</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md    |   8 +--
+ src/Musa.Demo/README.md          |  14 +++-
+ src/Musa.Demo/docs/asyncapi.yaml | 141 +++++++++++++++++++++++++++++++++++++++
+ src/Musa.Demo/docs/evolucion.md  |   2 +-
+ 4 files changed, 159 insertions(+), 6 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 32 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 33 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso, el contrato de las hormonas).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -139,7 +139,7 @@ flowchart LR</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="ctx"> | DC23 | **Bandeja de salida transaccional** (outbox). Órdenes de pago (escena 24) y hormonas del bus (escena 27): el repositorio guarda el pedido y sus hormonas juntos; el relevo publica en orden de llegada, se detiene en la primera que no sale y tras 3 intentos la manda a mensajes muertos. «Al menos una vez» + bandeja de entrada (DC22) = un efecto | Guardar y luego publicar (doble escritura); transacción distribuida (2PC) entre la base y el broker | el relevo se vuelve cuello de botella (particionar por agregado o CDC) |</span><span class="ctx"> | DC24 *(en parte)* | **Escalera del broker** (hecho hasta el tercer peldaño con RabbitMQ, escena 30): en proceso → outbox en proceso → broker gestionado (cola o tópico) cuando un receptor viva en otro proceso → streaming (Kafka) solo si se necesita reproducir la historia o alto volumen | Kafka o microservicios desde el inicio (desarrollo orientado al currículum) | el feed social se separa (DC13) |</span><span class="del">-| DC25 *(propuesta)* | El contrato de cada hormona se documenta en **AsyncAPI** y se prueba con eventos **grabados** de versiones anteriores | Tipos C# compartidos como único contrato | — |</span><span class="add">+| DC25 | El contrato de cada hormona es **explícito** (`ContratoHormonas`): v1 escrito campo por campo, camelCase, sin propiedades calculadas, nombre estable en `Type` (`musa.pedido.creado`) y `musa-version`; documentado en `docs/asyncapi.yaml`; lector tolerante que entiende v0 (grabado de la escena 30) y v1 e ignora lo desconocido; el escritor debe producir `hormona-*.v1.json` byte a byte (escena 33) | Tipos C# compartidos como único contrato (v0: `Item1`/`Item2`, `TotalConMoneda` de regalo); versionar renombrando campos; cambiar la routing key | un consumidor externo pide otro formato (Avro, CloudEvents) |</span><span class="ctx"> | DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |</span><span class="ctx"> | DC11 *(propuesta)* | La red social es otro conjunto de contextos, unido al comercio por **un solo puente**: `Obra` ↔ `Producto` | Modelarla dentro del dominio de comercio (contadores de &quot;me gusta&quot; en `Productos`, `Cliente` con 60 columnas) | el puente necesita más de una relación |</span><span class="ctx"> | DC12 *(propuesta)* | **Cuenta con roles**; cada `Cliente` actual es una cuenta con rol comprador y Musa, una cuenta organización | Tablas separadas `Artistas`, `Seguidores`, `Vendedores` para la misma persona | el glosario G1 se cierra distinto |</span><span class="hunk">@@ -181,7 +181,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="ctx"> | Un receptor en otro proceso recibe una vez | `ProcesoRemotoTests`: lanza `Musa.Notificaciones` como proceso aparte contra RabbitMQ en un contenedor, publica el mismo evento dos veces → un aviso, el duplicado ignorado; `RelevoBandejaDeSalidaTests`: el relevo vacía la bandeja cuando el broker vuelve y apagarlo no pierde nada | 1 efecto, 0 perdidos | ✓ automatizada (la de procesos necesita Docker) |</span><span class="ctx"> | El broker se comporta como el bus en memoria | `ContratoDelBus`: las mismas 5 pruebas (sobre, abanico, duplicado, pasajero, venenoso) contra `BusEnMemoria` y contra RabbitMQ 4 en un contenedor | 10/10 | ✓ automatizada (la mitad necesita Docker) |</span><span class="del">-| Las 32 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 33 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="hunk">@@ -200,7 +200,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Ningún umbral se compara en la escala equivocada | `UmbralesTests`: caracterización de los bordes (2,000 · 500 · 15/25/40/10); en USD el camino con `Dinero` da lo mismo que el `decimal`; 2,500 CLP contra el umbral en USD falla; con el umbral en CLP funciona | 0 comparaciones entre monedas | ✓ automatizada |</span><span class="ctx"> | Recibir dos veces el mismo evento no cambia nada | `IdempotenciaTests`: sin bandeja el stock baja 4 (el problema, fijado); con bandeja baja 2; 100 entregas simultáneas procesan una | 0 efectos duplicados | ✓ automatizada |</span><span class="ctx"> | Ningún evento se pierde en silencio | `LiquidacionTests`, `BandejaDeSalidaTests` y `MensajesMuertosTests`: pagos, publicación y receptores; lo pasajero se reintenta solo, lo venenoso queda muerto solo para su receptor, reintentar lo procesa una vez | 0 perdidos | ✓ automatizada |</span><span class="del">-| Los eventos de ayer se siguen entendiendo | eventos grabados de la versión anterior pasados por los receptores actuales | 100 % | ◐ hoy por código (lector tolerante); falta grabarlos |</span><span class="add">+| Los eventos de ayer se siguen entendiendo | `ContratoHormonasTests`: v0 grabado y v1 se leen igual; el escritor produce v1 byte a byte; un v2 con campos nuevos se lee; lo obligatorio que falta o con tipo equivocado → `JsonException`; `MensajesViejosTests`: un v0 en la cola de RabbitMQ real lo lee el consumidor nuevo | 100 % | ✓ automatizada |</span><span class="ctx"> | Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |</span><span class="ctx"> | Bloquear es absoluto | quien está bloqueado no ve, comenta ni menciona | 0 | ✗ llega con el grafo social |</span><span class="ctx"> | La autoría y la procedencia no se degradan | una republicación conserva al autor; &quot;no entrenar&quot; sobrevive a exportaciones | 0 | ✗ llega con la obra |</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -7,7 +7,7 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La esce</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 32 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 33 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud + el contrato del bus (la parte de RabbitMQ necesita Docker; sin él se salta)</span><span class="ctx"> ```</span><span class="hunk">@@ -49,6 +49,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 33 | **El contrato de las hormonas** | v0 (grabado de la escena 30) viajaba con `Item1`/`Item2` y una propiedad calculada; v1 se escribe a mano, se documenta en AsyncAPI y el lector entiende las dos versiones, también en una cola de RabbitMQ real | `Salida/ContratoHormonas.cs`, `docs/asyncapi.yaml` |</span><span class="ctx"> | 32 | **Un receptor en otro proceso** | Notificaciones vive en `src/Musa.Notificaciones` (Generic Host); misma cola, mismo código; probado lanzando el proceso de verdad contra RabbitMQ; el relevo de la bandeja de salida corre solo | `src/Musa.Notificaciones/ReceptorRemoto.cs` |</span><span class="ctx"> | 31 | **Negociar una pieza única** | Negociar no aparta la obra; aceptar sí, y primero se aparta: si se vendió mientras negociaban, no se acepta y la negociación sigue abierta; 100 compradores de lista contra la aceptación → 1 dueño | `Aplicacion/ServicioPiezaNegociada.cs` |</span><span class="ctx"> | 30 | **Un broker de verdad** | `BusRabbitMq` detrás de `IBusDeEventos`; el mismo contrato (5 pruebas) pasa contra el bus en memoria y contra RabbitMQ 4 en un contenedor; con `MUSA_BUS` las 30 escenas corren sobre RabbitMQ | `Salida/BusRabbitMq.cs` |</span><span class="hunk">@@ -323,3 +324,14 @@ El siguiente peldaño después del broker: una célula se muda de proceso sin ca</span><span class="ctx"> - **Probado con dos procesos de verdad.** `ProcesoRemotoTests` lanza `dotnet Musa.Notificaciones.dll` contra RabbitMQ en un contenedor y publica el mismo evento dos veces: el otro proceso avisa una vez e ignora el duplicado. A mano: con el worker apagado, el aviso espera en la cola y llega cuando vuelve.</span><span class="ctx"> - **El relevo, solo.** `RelevoBandejaDeSalida` despacha lo pendiente cada 5 s con un `PeriodicTimer` cuando hay broker; ya no depende de que alguien cree un pedido.</span><span class="ctx"> - **Lo que deja de ser cierto.** La bandeja de entrada vive en la memoria de cada proceso: con dos instancias de Notificaciones, un duplicado que llegue a la otra no se detecta. Para escalar, va a una tabla compartida. Y Notificaciones referencia el proyecto entero del demo: lo que debería compartir son los contratos de las hormonas (DC25).</span><span class="add">+</span><span class="add">+## Escena 33: el contrato de las hormonas</span><span class="add">+</span><span class="add">+Cierra DC25. Mientras todo vivía en un proceso, el contrato era el tipo de C#; en el cable eso deja de alcanzar.</span><span class="add">+</span><span class="add">+- **v0, grabado.** Los cuerpos que publicaba la escena 30, generados con ese mismo serializador (`Salida/Contratos/hormona-*.v0.json`): tuplas como `Item1`/`Item2` y `TotalConMoneda`, una propiedad calculada que viajaba de regalo.</span><span class="add">+- **v1, escrito a mano.** `ContratoHormonas` escribe campo por campo, en camelCase, con nombres explícitos (`productoId`, `cantidad`). El sobre lleva `Type = musa.pedido.creado` y `musa-version = 1`; la routing key no cambia, para no tocar las colas existentes.</span><span class="add">+- **Lector tolerante.** Entiende v0 y v1, ignora campos que no conoce y deja en null lo opcional que falte. Lo obligatorio que falte, o con un tipo equivocado, es un sobre ilegible: va a muertos sin gastar reintentos.</span><span class="add">+- **Referencia.** El escritor tiene que producir `hormona-*.v1.json` byte a byte: cambiar el contrato obliga a regrabar, y eso se ve en el diff.</span><span class="add">+- **El día del despliegue.** `MensajesViejosTests` publica un cuerpo v0 en RabbitMQ real, como el publicador anterior, y el consumidor nuevo lo entiende.</span><span class="add">+- **Documentado.** `docs/asyncapi.yaml` (AsyncAPI 3.0): canales, mensajes, campos obligatorios y las reglas de evolución.</span><span class="dfile">src/Musa.Demo/docs/asyncapi.yaml</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,141 @@</span><span class="add">+asyncapi: 3.0.0</span><span class="add">+info:</span><span class="add">+  title: Musa · hormonas</span><span class="add">+  version: 1.0.0</span><span class="add">+  description: |</span><span class="add">+    El contrato de los eventos que Musa publica por RabbitMQ (escena 33, DC25). Lo escribe y lo lee</span><span class="add">+    `src/Musa.Demo/Salida/ContratoHormonas.cs`; los ejemplos exactos están grabados en</span><span class="add">+    `src/Musa.Demo/Salida/Contratos/hormona-*.v1.json` y una prueba exige que el escritor los produzca byte a byte.</span><span class="add">+</span><span class="add">+    Reglas de evolución:</span><span class="add">+    - Agregar un campo OPCIONAL es compatible: los lectores ignoran lo que no conocen.</span><span class="add">+    - Renombrar, quitar o cambiar el significado de un campo NO es una versión nueva: es una hormona nueva, con otro nombre.</span><span class="add">+    - La versión anterior (v0, publicada por la escena 30: PascalCase, tuplas como Item1/Item2) se sigue leyendo.</span><span class="add">+    - Entrega «al menos una vez»: los consumidores son idempotentes por `eventoId`.</span><span class="add">+</span><span class="add">+defaultContentType: application/json</span><span class="add">+</span><span class="add">+servers:</span><span class="add">+  local:</span><span class="add">+    host: localhost:5672</span><span class="add">+    protocol: amqp</span><span class="add">+    description: RabbitMQ local (docker run -p 5672:5672 rabbitmq:4-management)</span><span class="add">+</span><span class="add">+channels:</span><span class="add">+  hormonas:</span><span class="add">+    address: musa.hormonas</span><span class="add">+    description: |</span><span class="add">+      Exchange de tipo topic. La routing key es el nombre del tipo (PedidoCreado, PedidoEnviado, SubPedidoEnviado);</span><span class="add">+      cada receptor tiene su cola quorum «musa.&lt;Receptor&gt;.&lt;Tipo&gt;» con dead-letter exchange «musa.muertos».</span><span class="add">+    bindings:</span><span class="add">+      amqp:</span><span class="add">+        is: routingKey</span><span class="add">+        exchange:</span><span class="add">+          name: musa.hormonas</span><span class="add">+          type: topic</span><span class="add">+          durable: true</span><span class="add">+          autoDelete: false</span><span class="add">+        bindingVersion: 0.3.0</span><span class="add">+    messages:</span><span class="add">+      pedidoCreado:</span><span class="add">+        $ref: &#x27;#/components/messages/pedidoCreado&#x27;</span><span class="add">+      pedidoEnviado:</span><span class="add">+        $ref: &#x27;#/components/messages/pedidoEnviado&#x27;</span><span class="add">+      subPedidoEnviado:</span><span class="add">+        $ref: &#x27;#/components/messages/subPedidoEnviado&#x27;</span><span class="add">+</span><span class="add">+operations:</span><span class="add">+  publicarPedidoCreado:</span><span class="add">+    action: send</span><span class="add">+    channel:</span><span class="add">+      $ref: &#x27;#/channels/hormonas&#x27;</span><span class="add">+    messages:</span><span class="add">+      - $ref: &#x27;#/channels/hormonas/messages/pedidoCreado&#x27;</span><span class="add">+  publicarPedidoEnviado:</span><span class="add">+    action: send</span><span class="add">+    channel:</span><span class="add">+      $ref: &#x27;#/channels/hormonas&#x27;</span><span class="add">+    messages:</span><span class="add">+      - $ref: &#x27;#/channels/hormonas/messages/pedidoEnviado&#x27;</span><span class="add">+  publicarSubPedidoEnviado:</span><span class="add">+    action: send</span><span class="add">+    channel:</span><span class="add">+      $ref: &#x27;#/channels/hormonas&#x27;</span><span class="add">+    messages:</span><span class="add">+      - $ref: &#x27;#/channels/hormonas/messages/subPedidoEnviado&#x27;</span><span class="add">+</span><span class="add">+components:</span><span class="add">+  messages:</span><span class="add">+    pedidoCreado:</span><span class="add">+      name: musa.pedido.creado</span><span class="add">+      title: Se creó un pedido</span><span class="add">+      headers:</span><span class="add">+        $ref: &#x27;#/components/schemas/encabezados&#x27;</span><span class="add">+      payload:</span><span class="add">+        type: object</span><span class="add">+        required: [version, eventoId, pedidoId, clienteId, total, moneda]</span><span class="add">+        properties:</span><span class="add">+          version: { type: integer, const: 1 }</span><span class="add">+          eventoId: { type: string, format: uuid }</span><span class="add">+          pedidoId: { type: integer }</span><span class="add">+          clienteId: { type: integer }</span><span class="add">+          total: { type: number, description: Total con descuento, en la moneda del pedido }</span><span class="add">+          moneda: { type: string, pattern: &#x27;^[A-Z]{3}$&#x27;, description: Código ISO 4217 }</span><span class="add">+          subdivisionEnvioId: { type: integer, description: Opcional. Foto de la subdivisión de envío }</span><span class="add">+      examples:</span><span class="add">+        - name: grabado</span><span class="add">+          payload: { version: 1, eventoId: 0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01, pedidoId: 951, clienteId: 8, total: 64000, moneda: CLP, subdivisionEnvioId: 12 }</span><span class="add">+    pedidoEnviado:</span><span class="add">+      name: musa.pedido.enviado</span><span class="add">+      title: Salió el pedido entero (todas sus partes)</span><span class="add">+      headers:</span><span class="add">+        $ref: &#x27;#/components/schemas/encabezados&#x27;</span><span class="add">+      payload:</span><span class="add">+        type: object</span><span class="add">+        required: [version, eventoId, pedidoId, clienteId, lineas]</span><span class="add">+        properties:</span><span class="add">+          version: { type: integer, const: 1 }</span><span class="add">+          eventoId: { type: string, format: uuid }</span><span class="add">+          pedidoId: { type: integer }</span><span class="add">+          clienteId: { type: integer }</span><span class="add">+          lineas:</span><span class="add">+            type: array</span><span class="add">+            items:</span><span class="add">+              type: object</span><span class="add">+              required: [productoId, cantidad]</span><span class="add">+              properties:</span><span class="add">+                productoId: { type: integer }</span><span class="add">+                cantidad: { type: integer }</span><span class="add">+          variantes:</span><span class="add">+            description: Opcional (llegó con la escena 14). Si falta, cada producto es su variante única.</span><span class="add">+            $ref: &#x27;#/components/schemas/lineasPorVariante&#x27;</span><span class="add">+    subPedidoEnviado:</span><span class="add">+      name: musa.subpedido.enviado</span><span class="add">+      title: Salió la parte de un vendedor</span><span class="add">+      headers:</span><span class="add">+        $ref: &#x27;#/components/schemas/encabezados&#x27;</span><span class="add">+      payload:</span><span class="add">+        type: object</span><span class="add">+        required: [version, eventoId, pedidoId, clienteId, vendedorId, variantes]</span><span class="add">+        properties:</span><span class="add">+          version: { type: integer, const: 1 }</span><span class="add">+          eventoId: { type: string, format: uuid }</span><span class="add">+          pedidoId: { type: integer }</span><span class="add">+          clienteId: { type: integer }</span><span class="add">+          vendedorId: { type: integer }</span><span class="add">+          variantes:</span><span class="add">+            $ref: &#x27;#/components/schemas/lineasPorVariante&#x27;</span><span class="add">+  schemas:</span><span class="add">+    encabezados:</span><span class="add">+      type: object</span><span class="add">+      properties:</span><span class="add">+        musa-version: { type: integer, description: Versión del cuerpo (1) }</span><span class="add">+        musa-entrega: { type: integer, description: Número de intento cuando el adaptador reintenta (escena 30) }</span><span class="add">+    lineasPorVariante:</span><span class="add">+      type: array</span><span class="add">+      items:</span><span class="add">+        type: object</span><span class="add">+        required: [varianteId, cantidad]</span><span class="add">+        properties:</span><span class="add">+          varianteId: { type: integer }</span><span class="add">+          cantidad: { type: integer }</span><span class="dfile">src/Musa.Demo/docs/evolucion.md</span><span class="hunk">@@ -82,7 +82,7 @@ Hoy todo vive en un proceso y el bus es un `Channel` en memoria. Fuera del proce</span><span class="ctx"> 2. ✓ **Bandeja de salida** (DC23): órdenes de pago (escena 24) y hormonas del bus (escena 27). El pedido y su hormona se guardan juntos; el relevo publica en orden, reintenta y manda a mensajes muertos.</span><span class="ctx"> 3. ✓ **Reintentos y cola de mensajes muertos** (R19): pagos (24), publicación (27) y receptores (28). Lo pasajero se reintenta solo; lo venenoso queda por receptor hasta que una persona lo reintente.</span><span class="ctx"> 4. ✓ **Recién entonces un broker** (escena 30): `BusRabbitMq` detrás de `IBusDeEventos`, con el mismo contrato que el bus en memoria; `MUSA_BUS` corre todo el demo sobre RabbitMQ. Notificaciones ya vive en su propio proceso (escena 32) y el relevo de la bandeja de salida corre solo. Falta la bandeja de entrada compartida para varias instancias y, en la nube, un broker gestionado (DC24). Probado con **Testcontainers** (el repositorio ya usa Docker para SQL Server); en la nube, **LocalStack** o **Azurite** permiten ensayar sin costo.</span><span class="del">-5. **Contratos de eventos** en AsyncAPI, con eventos grabados de la versión anterior (DC25).</span><span class="add">+5. ✓ **Contratos de eventos** (DC25, escena 33): `ContratoHormonas` escribe v1 explícito y lee v0 y v1; `docs/asyncapi.yaml`; grabaciones v0 (reales) y v1 (referencia) con pruebas, también contra RabbitMQ real.</span><span class="ctx"> </span><span class="ctx"> **Streams públicos** (Wikimedia EventStreams, firehoses, cripto): son entes externos que **empujan** en vez de responder. Se tratan como en la escena 15: un adaptador los convierte en un `IObservable`, una capa anticorrupción los traduce y **nunca** entran al dominio ni al bus de Musa como vienen. Sirven para practicar volumen, ventanas y contrapresión, nunca con datos de clientes.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   205, Omitido:     0, Total:   205, Duración: 725 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    12, Omitido:     0, Total:    12, Duración: 11 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/41-escena-33-contrato</code> (sin contar comentarios): 205 pruebas unitarias y 12 de integración.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+ M src/Musa.Demo/docs/evolucion.md
+?? src/Musa.Demo/docs/asyncapi.yaml
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC25, el contrato de las hormonas en AsyncAPI; la escena 33 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/83-escena-33-contrato</b></pre><p class='commit'>Commit de referencia: 779046f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Un lector que no conoce Item1</h3><pre class='diff'><span class='add'>// en ContratoHormonas.Campos.Pares, «v0 ya no existe»: quita el respaldo de Item1
+((Nodo(o, nombreId) ?? throw new JsonException(…)</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Con error! - Con error:     1, Superado:   204, Omitido:     0, Total:   205, Duración: 613 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.19]     Musa.Demo.Tests.ContratoHormonasTests.Las_dos_versiones_se_leen_igual(version: &quot;v0&quot;) [FAIL]</pre><p><code>Las_dos_versiones_se_leen_igual("v0")</code> se pone roja: lo que quedó en las colas el día del despliegue ya no se entiende. «v0 ya no existe» no lo decides tú: lo decide la última cola que todavía tenga uno.</p></div><div class='evita'><h3>Experimento 2 · Un escritor que cambia sin avisar</h3><pre class='diff'><span class='add'>// en ContratoHormonas.Escribir, «da igual, el lector no distingue mayúsculas»
+[&quot;EventoId&quot;] = hormona.EventoId</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Con error! - Con error:     1, Superado:   204, Omitido:     0, Total:   205, Duración: 596 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.23]     Musa.Demo.Tests.ContratoHormonasTests.El_escritor_produce_exactamente_el_contrato_v1 [FAIL]</pre><p><code>El_escritor_produce_exactamente_el_contrato_v1</code> se pone roja, aunque el lector tolerante de Musa lo seguiría entendiendo. El contrato no es lo que Musa entiende: es lo que publicó en asyncapi.yaml, y otros consumidores pueden no ser tolerantes.</p></div></section><section class='sec'><h2>La escena 33: el contrato de las hormonas</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/41-escena-33-contrato</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Salida/ContratoHormonas.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Salida/ContratoHormonas.cs · el formato de las hormonas en el cable, escrito a mano: ya no lo decide el serializador.
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Salida;
+
+/// &lt;summary&gt;
+/// Escena 33 · DC25, el contrato EXPLÍCITO de las hormonas en el cable. Hasta aquí el contrato era el tipo de C#: lo que
+/// System.Text.Json decidiera (Item1/Item2 en las tuplas, y TotalConMoneda, una propiedad calculada, viajando de regalo).
+/// Ahora el formato se escribe a mano, campo por campo, y es una capa anticorrupción en los dos sentidos:
+///   - Escribir: siempre v1, camelCase, nombres explícitos, nada calculado. Documentado en docs/asyncapi.yaml.
+///   - Leer: lector TOLERANTE. Entiende v1 y v0 (lo que publicaba la escena 30, grabado en Contratos/), ignora campos que no
+///     conoce (un v2 que solo agregue campos se lee sin cambiar nada) y deja en null lo opcional que falte.
+/// Reglas de evolución: agregar campos opcionales está bien; renombrar, quitar o cambiar el significado de uno NO es una
+/// versión nueva: es una hormona nueva, con otro nombre. La routing key sigue siendo el nombre del tipo, para no tocar las
+/// colas ya creadas (renombrarla sería romper a los suscriptores en producción).
+/// &lt;/summary&gt;
+public static class ContratoHormonas
+{
+    public const int Version = 1;
+
+    // El nombre en el cable es estable aunque la clase de C# se renombre.
+    public static string NombreDe(Type tipo) =&gt; tipo.Name switch
+    {
+        nameof(PedidoCreado) =&gt; &quot;musa.pedido.creado&quot;,
+        nameof(PedidoEnviado) =&gt; &quot;musa.pedido.enviado&quot;,
+        nameof(SubPedidoEnviado) =&gt; &quot;musa.subpedido.enviado&quot;,
+        _ =&gt; throw new ArgumentException($&quot;{tipo.Name} no tiene contrato en el cable.&quot;, nameof(tipo)),
+    };
+
+    public static byte[] Escribir(IHormona hormona)
+    {
+        var o = new JsonObject { [&quot;version&quot;] = Version, [&quot;eventoId&quot;] = hormona.EventoId };
+        switch (hormona)
+        {
+            case PedidoCreado e:
+                o[&quot;pedidoId&quot;] = e.PedidoId;
+                o[&quot;clienteId&quot;] = e.ClienteId;
+                o[&quot;total&quot;] = e.Total;
+                o[&quot;moneda&quot;] = e.Moneda ?? Dinero.MonedaBase; // en el cable la moneda siempre va: nadie tiene que adivinarla
+                if (e.SubdivisionEnvioId is { } sub) o[&quot;subdivisionEnvioId&quot;] = sub;
+                break;
+            case PedidoEnviado e:
+                o[&quot;pedidoId&quot;] = e.PedidoId;
+                o[&quot;clienteId&quot;] = e.ClienteId;
+                o[&quot;lineas&quot;] = Pares(e.Lineas, &quot;productoId&quot;);
+                if (e.Variantes is { } v) o[&quot;variantes&quot;] = Pares(v, &quot;varianteId&quot;);
+                break;
+            case SubPedidoEnviado e:
+                o[&quot;pedidoId&quot;] = e.PedidoId;
+                o[&quot;clienteId&quot;] = e.ClienteId;
+                o[&quot;vendedorId&quot;] = e.VendedorId;
+                o[&quot;variantes&quot;] = Pares(e.Variantes, &quot;varianteId&quot;);
+                break;
+            default:
+                throw new ArgumentException($&quot;{hormona.GetType().Name} no tiene contrato en el cable.&quot;, nameof(hormona));
+        }
+        return JsonSerializer.SerializeToUtf8Bytes(o);
+    }
+
+    /// &lt;summary&gt;Un sobre ilegible o sin un campo obligatorio es JsonException: el receptor lo manda a muertos sin reintentar.&lt;/summary&gt;
+    public static object Leer(Type tipo, ReadOnlySpan&lt;byte&gt; cuerpo, string? messageId = null)
+    {
+        try
+        {
+            return LeerSinEnvolver(tipo, cuerpo, messageId);
+        }
+        catch (Exception ex) when (ex is not JsonException) // un tipo equivocado («pedidoId&quot;:&quot;abc») también es un sobre ilegible
+        {
+            throw new JsonException($&quot;Sobre ilegible para {tipo.Name}: {ex.Message}&quot;, ex);
+        }
+    }
+
+    private static object LeerSinEnvolver(Type tipo, ReadOnlySpan&lt;byte&gt; cuerpo, string? messageId)
+    {
+        var p = new Campos(JsonNode.Parse(cuerpo) as JsonObject ?? throw new JsonException(&quot;El cuerpo no es un objeto JSON.&quot;));
+        // Sin eventoId en el cuerpo vale el MessageId del sobre (DC21): sin ninguno de los dos, la bandeja de entrada no sirve.
+        var eventoId = p.GuidOpcional(&quot;eventoId&quot;)
+                       ?? (Guid.TryParse(messageId, out var g) ? g : throw new JsonException(&quot;Sin eventoId ni MessageId: no se puede saber si es un duplicado.&quot;));
+        return tipo.Name switch
+        {
+            nameof(PedidoCreado) =&gt; new PedidoCreado(p.Entero(&quot;pedidoId&quot;), p.Entero(&quot;clienteId&quot;), p.Decimal(&quot;total&quot;),
+                                                     p.EnteroOpcional(&quot;subdivisionEnvioId&quot;), p.TextoOpcional(&quot;moneda&quot;)) { EventoId = eventoId },
+            nameof(PedidoEnviado) =&gt; new PedidoEnviado(p.Entero(&quot;pedidoId&quot;), p.Entero(&quot;clienteId&quot;), p.Pares(&quot;lineas&quot;, &quot;productoId&quot;)!,
+                                                       p.Pares(&quot;variantes&quot;, &quot;varianteId&quot;, opcional: true)) { EventoId = eventoId },
+            nameof(SubPedidoEnviado) =&gt; new SubPedidoEnviado(p.Entero(&quot;pedidoId&quot;), p.Entero(&quot;clienteId&quot;), p.Entero(&quot;vendedorId&quot;),
+                                                             p.Pares(&quot;variantes&quot;, &quot;varianteId&quot;)!) { EventoId = eventoId },
+            _ =&gt; throw new JsonException($&quot;No hay contrato para {tipo.Name}.&quot;),
+        };
+    }
+
+    private static JsonArray Pares(IEnumerable&lt;(int Id, int Cantidad)&gt; pares, string nombreId) =&gt;
+        [.. pares.Select(x =&gt; new JsonObject { [nombreId] = x.Id, [&quot;cantidad&quot;] = x.Cantidad })];
+
+    /// &lt;summary&gt;Busca cada campo sin distinguir mayúsculas (v0 era PascalCase, v1 es camelCase).&lt;/summary&gt;
+    private sealed class Campos(JsonObject raiz)
+    {
+        private JsonNode? Nodo(JsonObject o, string nombre) =&gt;
+            o.FirstOrDefault(kv =&gt; string.Equals(kv.Key, nombre, StringComparison.OrdinalIgnoreCase)).Value;
+
+        private JsonNode Obligatorio(string nombre) =&gt; Nodo(raiz, nombre) ?? throw new JsonException($&quot;Falta el campo obligatorio «{nombre}».&quot;);
+
+        public int Entero(string n) =&gt; Obligatorio(n).GetValue&lt;int&gt;();
+        public decimal Decimal(string n) =&gt; Obligatorio(n).GetValue&lt;decimal&gt;();
+        public int? EnteroOpcional(string n) =&gt; Nodo(raiz, n)?.GetValue&lt;int&gt;();
+        public string? TextoOpcional(string n) =&gt; Nodo(raiz, n)?.GetValue&lt;string&gt;();
+        public Guid? GuidOpcional(string n) =&gt; Nodo(raiz, n) is { } v ? Guid.Parse(v.GetValue&lt;string&gt;()) : null;
+
+        /// &lt;summary&gt;v1: [{&quot;productoId&quot;:22,&quot;cantidad&quot;:2}] · v0: [{&quot;Item1&quot;:22,&quot;Item2&quot;:2}]. Los dos se leen igual.&lt;/summary&gt;
+        public IReadOnlyList&lt;(int, int)&gt;? Pares(string nombre, string nombreId, bool opcional = false)
+        {
+            var nodo = Nodo(raiz, nombre);
+            if (nodo is null)
+                return opcional ? null : throw new JsonException($&quot;Falta el campo obligatorio «{nombre}».&quot;);
+            return [.. nodo.AsArray().Select(x =&gt; x!.AsObject()).Select(o =&gt;
+                ((Nodo(o, nombreId) ?? Nodo(o, &quot;Item1&quot;) ?? throw new JsonException($&quot;Una línea de «{nombre}» no tiene {nombreId}.&quot;)).GetValue&lt;int&gt;(),
+                 (Nodo(o, &quot;cantidad&quot;) ?? Nodo(o, &quot;Item2&quot;) ?? throw new JsonException($&quot;Una línea de «{nombre}» no tiene cantidad.&quot;)).GetValue&lt;int&gt;()))];
+        }
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/ContratoHormonasTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/ContratoHormonasTests.cs · primero lo que viaja hoy (v0, grabado); después, el contrato explícito.
+using System.Text.Json;
+using Musa.Demo.Mensajeria;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Escena 33 · DC25, el contrato explícito de las hormonas. Primero la CARACTERIZACIÓN: los mensajes que el adaptador de
+/// RabbitMQ publicaba (v0, grabados) y cómo los lee hoy el consumidor. Se escribieron antes del cambio.
+/// &lt;/summary&gt;
+public class ContratoHormonasTests
+{
+    // Las mismas opciones que usa BusRabbitMq desde la escena 30.
+    private static readonly JsonSerializerOptions ComoEnLaEscena30 = new() { IncludeFields = true };
+
+    // ── Caracterización: v0, tal como viaja hoy ────────────────────────────────────────
+
+    [Fact]
+    public void PedidoCreado_v0_se_lee_con_el_serializador_de_hoy()
+    {
+        var e = JsonSerializer.Deserialize&lt;PedidoCreado&gt;(ContratosGrabados.Leer(&quot;hormona-PedidoCreado.v0.json&quot;), ComoEnLaEscena30)!;
+
+        Assert.Equal((Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;), 951, 8, 64000m, (int?)12, &quot;CLP&quot;),
+                     (e.EventoId, e.PedidoId, e.ClienteId, e.Total, e.SubdivisionEnvioId, e.Moneda));
+    }
+
+    [Fact]
+    public void PedidoEnviado_v0_viaja_con_Item1_e_Item2()
+    {
+        var crudo = ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;);
+        var e = JsonSerializer.Deserialize&lt;PedidoEnviado&gt;(crudo, ComoEnLaEscena30)!;
+
+        Assert.Contains(&quot;\&quot;Item1\&quot;&quot;, crudo);
+        Assert.Equal([(22, 2), (33, 1)], e.Lineas);
+        Assert.Equal([(22, 2), (1004, 1)], e.Variantes!);
+    }
+
+    [Fact]
+    public void SubPedidoEnviado_v0_se_lee_con_el_serializador_de_hoy()
+    {
+        var e = JsonSerializer.Deserialize&lt;SubPedidoEnviado&gt;(ContratosGrabados.Leer(&quot;hormona-SubPedidoEnviado.v0.json&quot;), ComoEnLaEscena30)!;
+
+        Assert.Equal((951, 8, 2), (e.PedidoId, e.ClienteId, e.VendedorId));
+        Assert.Equal([(1004, 1)], e.Variantes);
+    }
+
+    // ── Funciones de aptitud de DC25: v1 explícito, v0 se sigue entendiendo ──────────────
+
+    private static byte[] Grabado(string archivo) =&gt; System.Text.Encoding.UTF8.GetBytes(ContratosGrabados.Leer(archivo));
+    // Los EventoId de las grabaciones: fijos, para poder comparar byte a byte.
+    private static readonly Guid Id1 = Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;);
+    private static readonly Guid Id2 = Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;);
+    private static readonly Guid Id3 = Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c03&quot;);
+
+    [Theory] // Un mensaje viejo que siga en la cola se entiende igual que uno nuevo
+    [InlineData(&quot;v0&quot;)]
+    [InlineData(&quot;v1&quot;)]
+    public void Las_dos_versiones_se_leen_igual(string version)
+    {
+        var c = (PedidoCreado)ContratoHormonas.Leer(typeof(PedidoCreado), Grabado($&quot;hormona-PedidoCreado.{version}.json&quot;));
+        var e = (PedidoEnviado)ContratoHormonas.Leer(typeof(PedidoEnviado), Grabado($&quot;hormona-PedidoEnviado.{version}.json&quot;));
+        var s = (SubPedidoEnviado)ContratoHormonas.Leer(typeof(SubPedidoEnviado), Grabado($&quot;hormona-SubPedidoEnviado.{version}.json&quot;));
+
+        Assert.Equal((Id1, 951, 8, 64000m, (int?)12, &quot;CLP&quot;), (c.EventoId, c.PedidoId, c.ClienteId, c.Total, c.SubdivisionEnvioId, c.Moneda));
+        Assert.Equal(Id2, e.EventoId);
+        Assert.Equal([(22, 2), (33, 1)], e.Lineas);
+        Assert.Equal([(22, 2), (1004, 1)], e.Variantes!);
+        Assert.Equal((Id3, 2), (s.EventoId, s.VendedorId));
+        Assert.Equal([(1004, 1)], s.Variantes);
+    }
+
+    [Fact] // Referencia: si el escritor cambia sin querer, esto se pone rojo. Cambiarlo a propósito = regrabar Y avisar.
+    public void El_escritor_produce_exactamente_el_contrato_v1()
+    {
+        Assert.Equal(ContratosGrabados.Leer(&quot;hormona-PedidoCreado.v1.json&quot;),
+            System.Text.Encoding.UTF8.GetString(ContratoHormonas.Escribir(new PedidoCreado(951, 8, 64000m, 12, &quot;CLP&quot;) { EventoId = Id1 })));
+        Assert.Equal(ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v1.json&quot;),
+            System.Text.Encoding.UTF8.GetString(ContratoHormonas.Escribir(new PedidoEnviado(951, 8, [(22, 2), (33, 1)], [(22, 2), (1004, 1)]) { EventoId = Id2 })));
+        Assert.Equal(ContratosGrabados.Leer(&quot;hormona-SubPedidoEnviado.v1.json&quot;),
+            System.Text.Encoding.UTF8.GetString(ContratoHormonas.Escribir(new SubPedidoEnviado(951, 8, 2, [(1004, 1)]) { EventoId = Id3 })));
+    }
+
+    [Fact] // Lo que v0 arrastraba sin querer ya no viaja
+    public void V1_no_lleva_tuplas_ni_propiedades_calculadas()
+    {
+        var v1 = string.Concat(new[] { &quot;PedidoCreado&quot;, &quot;PedidoEnviado&quot;, &quot;SubPedidoEnviado&quot; }.Select(t =&gt; ContratosGrabados.Leer($&quot;hormona-{t}.v1.json&quot;)));
+
+        Assert.DoesNotContain(&quot;Item1&quot;, v1);
+        Assert.DoesNotContain(&quot;TotalConMoneda&quot;, v1);
+    }
+
+    [Fact] // Lector tolerante: un v2 que AGREGA campos se lee sin cambiar nada (mensaje construido, no grabado)
+    public void Un_campo_desconocido_se_ignora()
+    {
+        var v2 = &quot;&quot;&quot;{&quot;version&quot;:2,&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c09&quot;,&quot;pedidoId&quot;:960,&quot;clienteId&quot;:8,&quot;total&quot;:10,&quot;moneda&quot;:&quot;USD&quot;,&quot;canal&quot;:&quot;app&quot;,&quot;cupon&quot;:{&quot;codigo&quot;:&quot;X&quot;}}&quot;&quot;&quot;u8;
+
+        var e = (PedidoCreado)ContratoHormonas.Leer(typeof(PedidoCreado), v2);
+
+        Assert.Equal((960, 10m, &quot;USD&quot;), (e.PedidoId, e.Total, e.Moneda));
+    }
+
+    [Fact] // Lo opcional que falta queda en null; sin eventoId, vale el MessageId del sobre (mensaje construido)
+    public void Lo_opcional_falta_y_el_id_sale_del_sobre()
+    {
+        var minimo = &quot;&quot;&quot;{&quot;pedidoId&quot;:961,&quot;clienteId&quot;:8,&quot;lineas&quot;:[{&quot;productoId&quot;:22,&quot;cantidad&quot;:1}]}&quot;&quot;&quot;u8;
+
+        var e = (PedidoEnviado)ContratoHormonas.Leer(typeof(PedidoEnviado), minimo, messageId: Id2.ToString());
+
+        Assert.Null(e.Variantes);
+        Assert.Equal(Id2, e.EventoId);
+    }
+
+    [Theory] // Lo obligatorio que falta es un sobre ilegible: JsonException → muertos sin reintentar
+    [InlineData(&quot;&quot;&quot;{&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;,&quot;clienteId&quot;:8,&quot;total&quot;:10}&quot;&quot;&quot;)]
+    [InlineData(&quot;&quot;&quot;{&quot;pedidoId&quot;:1,&quot;clienteId&quot;:8,&quot;total&quot;:10}&quot;&quot;&quot;)]
+    [InlineData(&quot;&quot;&quot;[1,2,3]&quot;&quot;&quot;)]
+    [InlineData(&quot;&quot;&quot;{&quot;eventoId&quot;:&quot;no-es-un-guid&quot;,&quot;pedidoId&quot;:1,&quot;clienteId&quot;:8,&quot;total&quot;:10}&quot;&quot;&quot;)]
+    [InlineData(&quot;&quot;&quot;{&quot;eventoId&quot;:&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;,&quot;pedidoId&quot;:&quot;abc&quot;,&quot;clienteId&quot;:8,&quot;total&quot;:10}&quot;&quot;&quot;)]
+    public void Lo_obligatorio_que_falta_no_se_inventa(string cuerpo) =&gt;
+        Assert.Throws&lt;JsonException&gt;(() =&gt; ContratoHormonas.Leer(typeof(PedidoCreado), System.Text.Encoding.UTF8.GetBytes(cuerpo)));
+
+    [Fact]
+    public void Cada_hormona_tiene_un_nombre_estable_en_el_cable()
+    {
+        Assert.Equal(&quot;musa.pedido.creado&quot;, ContratoHormonas.NombreDe(typeof(PedidoCreado)));
+        Assert.Equal(&quot;musa.pedido.enviado&quot;, ContratoHormonas.NombreDe(typeof(PedidoEnviado)));
+        Assert.Equal(&quot;musa.subpedido.enviado&quot;, ContratoHormonas.NombreDe(typeof(SubPedidoEnviado)));
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E33_ContratoHormonas.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E33_ContratoHormonas.cs · escena 33: lo que viaja ya no lo decide el serializador.
+using System.Text;
+using Musa.Demo.Mensajeria;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E33_ContratoHormonas : IEscena
+{
+    public int Numero =&gt; 33;
+    public string Titulo =&gt; &quot;El contrato de las hormonas: lo que viaja ya no lo decide el serializador&quot;;
+    public string Idea =&gt; &quot;Mientras todo vivía en un proceso, el contrato era el tipo de C#. En el cable, el contrato es un documento: se escribe a mano, se versiona, y el lector entiende también lo que ya estaba en las colas.&quot;;
+    public string Analogia =&gt; &quot;Un receptor de membrana reconoce la forma de la molécula, no quién la fabricó. Si la célula cambia su receta interna, la molécula que suelta tiene que seguir teniendo la misma forma.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Tienes consumidores en producción y necesitas cambiar un evento. ¿Cómo lo haces sin romperlos?&quot;,
+        &quot;El contrato es explícito y está documentado (AsyncAPI), con ejemplos grabados y una prueba que exige producirlos byte a byte. &quot;
+        + &quot;Solo agrego campos opcionales; los lectores son tolerantes e ignoran lo que no conocen. Renombrar o quitar algo es un evento &quot;
+        + &quot;nuevo, no una versión. Y el día del despliegue quedan mensajes viejos en las colas: los grabo y pruebo que el lector nuevo los entiende.&quot;);
+
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Auditoría · v0, lo que publicaba la escena 30 (grabado, no inventado)&quot;);
+        Ui.Info(ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;));
+        Ui.Info(ContratosGrabados.Leer(&quot;hormona-PedidoCreado.v0.json&quot;));
+        Ui.Mal(&quot;Item1/Item2: el consumidor tiene que adivinar cuál es el producto y cuál la cantidad&quot;);
+        Ui.Mal(&quot;TotalConMoneda viajaba sin que nadie lo decidiera: era una propiedad calculada del tipo de C#&quot;);
+        Ui.Mal(&quot;Renombrar una propiedad en C# habría cambiado el mensaje sin que ninguna prueba lo notara&quot;);
+
+        Ui.Paso(&quot;v1, escrito a mano campo por campo (ContratoHormonas)&quot;);
+        Ui.Ok(ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v1.json&quot;));
+        Ui.Ok(ContratosGrabados.Leer(&quot;hormona-PedidoCreado.v1.json&quot;));
+        Ui.Info(&quot;Sobre: Type = «musa.pedido.enviado» · encabezado musa-version = 1 · MessageId = eventoId · routing key sin cambios&quot;);
+
+        Ui.Paso(&quot;El día del despliegue: en la cola hay de las dos&quot;);
+        foreach (var version in new[] { &quot;v0&quot;, &quot;v1&quot; })
+        {
+            var e = (PedidoEnviado)ContratoHormonas.Leer(typeof(PedidoEnviado),
+                Encoding.UTF8.GetBytes(ContratosGrabados.Leer($&quot;hormona-PedidoEnviado.{version}.json&quot;)));
+            Ui.Ok($&quot;{version} → PedidoEnviado #{e.PedidoId}: líneas {string.Join(&quot;, &quot;, e.Lineas.Select(l =&gt; $&quot;{l.ProductoId}×{l.Cantidad}&quot;))} · variantes {string.Join(&quot;, &quot;, e.Variantes!.Select(v =&gt; $&quot;{v.VarianteId}×{v.Cantidad}&quot;))}&quot;);
+        }
+        Ui.Nota(&quot;Probado también contra RabbitMQ real: un cuerpo v0 publicado como lo haría la versión anterior lo lee el consumidor nuevo (MensajesViejosTests).&quot;);
+
+        Ui.Paso(&quot;Las reglas, escritas en docs/asyncapi.yaml&quot;);
+        Ui.Ok(&quot;Agregar un campo opcional: compatible (el lector ignora lo que no conoce; probado con un «v2» construido)&quot;);
+        Ui.Mal(&quot;Renombrar, quitar o cambiar el significado de un campo: NO es una versión, es una hormona nueva con otro nombre&quot;);
+        Ui.Ok(&quot;Falta algo obligatorio: el sobre es ilegible → mensajes muertos sin gastar reintentos&quot;);
+        Ui.Ok(&quot;El escritor tiene que producir hormona-*.v1.json byte a byte: cambiar el contrato obliga a regrabar, y eso se ve en el diff&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   ContratoHormonas, las grabaciones v0 y v1, docs/asyncapi.yaml, ContratoHormonasTests, MensajesViejosTests, esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   BusRabbitMq escribe y lee con el contrato (y ya no usa el serializador directo)&quot;);
+        Ui.Ok(&quot;Sin tocar:  las hormonas de C#, los receptores, el bus en memoria y las escenas 1–32&quot;);
+        Ui.Nota(&quot;Lo que esto habilita: Musa.Notificaciones podría depender solo del contrato, no del proyecto entero del demo (escena 32).&quot;);
+        return Task.CompletedTask;
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/42-escena-34-fallas-permanentes</code>, separa las fallas que se
+arreglan reintentando de las que <b>nunca</b> se van a arreglar.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/41-escena-33-contrato</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test tests/Musa.Demo.Tests --filter ContratoHormonasTests</code></td><td>Las 15 pruebas del contrato (3 de caracterización).</td></tr><tr><td><code>dotnet test tests/Musa.Demo.IntegracionTests --filter MensajesViejosTests</code></td><td>El día del despliegue, contra RabbitMQ real.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 33</code></td><td>Correr la escena 33.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
