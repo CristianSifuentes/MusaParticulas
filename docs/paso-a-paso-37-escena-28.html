@@ -1,0 +1,1269 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el granuloma</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 37 · guía para teclear a mano</p>
+<h1>El<br>granuloma</h1><p class="sub">escena 28: mensajes muertos por receptor (cierra R19)</p>
+<p class="lead">La rama <code>feature/36-escena-28-mensajes-muertos</code> de <code>MusaEvolutivo</code> (2 commits: la caracterización y la escena; 7 archivos, 331 líneas) en <b>20 commits</b>: lo pasajero se reintenta solo, con espera creciente; lo que nunca va a funcionar se aparta, por receptor, con el evento entero, para que una persona decida. Ni se pierde en silencio ni se reintenta para siempre. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–2</td><td>Lo que hace hoy el bus</td><td>caracterización: un intento por hormona y la regla de la escena 20 (165 pruebas)</td></tr><tr><td>3–5</td><td>Reintentar</td><td>la política, el refactor de la entrega y los reintentos con espera creciente</td></tr><tr><td>6–9</td><td>El granuloma</td><td>mensajes muertos por receptor, reintentar a mano, lo resuelto se va y Program</td></tr><tr><td>10–13</td><td>Lo nuevo, fijado</td><td>4 pruebas: 169 en verde</td></tr><tr><td>14–20</td><td>La escena 28</td><td>pasajero, venenoso, la cola, la decisión, los brokers y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 28</b></td><td><b>los mensajes muertos</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 36</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/73-escena-28-mensajes-muertos</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 y 2 son la caracterización (corre <code>dotnet test</code>). Los pasos 3 a 8 se prueban en el laboratorio (plantilla A);
+los pasos 5 y 7 muestran un agujero a propósito que el paso siguiente cierra. Desde el 14 corre <code>dotnet run -- --escena 28</code>.
+Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714 de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se infecta un tejido y se mira si el organismo lo resuelve, lo encapsula o lo olvida.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Qué pasa con una hormona cuando su receptor falla.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Lo que hace hoy el bus</div><h2>caracterización, un receptor que falla no detiene a nadie</h2></div></div>
+<p class="analogia">Caracterización: un receptor que falla no detiene a nadie, y se intenta una vez por hormona.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/MensajesMuertosTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/MensajesMuertosTests.cs | 44 +++++++++++++++++++++++++++
+ 1 file changed, 44 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/MensajesMuertosTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,44 @@</span><span class="add">+// tests/Musa.Demo.Tests/MensajesMuertosTests.cs · primero qué hace hoy el bus cuando un receptor falla; después, que nada se pierda.</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 28 · R19 del lado de los RECEPTORES. Primero la CARACTERIZACIÓN: qué hace hoy el bus cuando un receptor falla.</span><span class="add">+/// Se escribieron antes del cambio: con la configuración de siempre, nada de esto debe moverse.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+[Collection(nameof(ConsolaCompartida))] // se captura la consola: el bus avisa ahí de cada falla</span><span class="add">+public class MensajesMuertosTests</span><span class="add">+{</span><span class="add">+    private static async Task&lt;string&gt; Capturar(Func&lt;Task&gt; accion)</span><span class="add">+    {</span><span class="add">+        var original = Console.Out;</span><span class="add">+        var escritor = new StringWriter();</span><span class="add">+        Console.SetOut(escritor);</span><span class="add">+        try { await accion(); }</span><span class="add">+        finally { Console.SetOut(original); }</span><span class="add">+        return escritor.ToString();</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // ── Caracterización ──────────────────────────────────────────────────────────────</span><span class="add">+</span><span class="add">+    [Fact] // Un receptor que falla no tumba a los demás, ni al que publica, ni a las hormonas que siguen</span><span class="add">+    public async Task Un_receptor_que_falla_no_detiene_a_nadie()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada());</span><span class="add">+        var otros = new List&lt;int&gt;();</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt; throw new InvalidOperationException(&quot;siempre&quot;));</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Sano&quot;, (e, _) =&gt; { lock (otros) otros.Add(e.PedidoId); return Task.CompletedTask; });</span><span class="add">+</span><span class="add">+        var salida = await Capturar(async () =&gt;</span><span class="add">+        {</span><span class="add">+            await bus.PublicarAsync(new PedidoCreado(901, 6, 10m));</span><span class="add">+            await bus.PublicarAsync(new PedidoCreado(902, 6, 20m));</span><span class="add">+            await bus.EsperarInactivoAsync();</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        Assert.Equal([901, 902], otros);</span><span class="add">+        // Split cuenta apariciones: n trozos = n − 1 separadores. Un solo intento por hormona.</span><span class="add">+        Assert.Equal(2, salida.Split(&quot;Frágil falló con PedidoCreado: siempre&quot;).Length - 1); // un intento por hormona</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   164, Omitido:     0, Total:   164, Duración: 455 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Fija hasta cuántas veces aparece el aviso de falla: <b>una por hormona</b>. Con la configuración de siempre, eso no debe cambiar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/MensajesMuertosTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización, un receptor que falla no detiene a nadie&quot;</b></pre><p class='commit'>Commit de referencia: 8e3192e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">La regla de la escena 20, fijada</div><h2>caracterización, la bandeja de entrada reintenta solo con una nueva entrega</h2></div></div>
+<p class="analogia">Caracterización: tres entregas de un evento que falla una vez son dos intentos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/MensajesMuertosTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/MensajesMuertosTests.cs | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/MensajesMuertosTests.cs</span><span class="hunk">@@ -41,4 +41,22 @@ public class MensajesMuertosTests</span><span class="ctx">         // Split cuenta apariciones: n trozos = n − 1 separadores. Un solo intento por hormona.</span><span class="ctx">         Assert.Equal(2, salida.Split(&quot;Frágil falló con PedidoCreado: siempre&quot;).Length - 1); // un intento por hormona</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Escena 20: con bandeja de entrada, solo una NUEVA entrega del mismo evento lo reintenta</span><span class="add">+    public async Task Tres_entregas_de_un_evento_que_falla_una_vez_son_dos_intentos()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada());</span><span class="add">+        var intentos = 0;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt;</span><span class="add">+            ++intentos == 1 ? throw new InvalidOperationException(&quot;caída momentánea&quot;) : Task.CompletedTask);</span><span class="add">+        var evento = new PedidoCreado(202, 6, 50m);</span><span class="add">+</span><span class="add">+        await Capturar(async () =&gt;</span><span class="add">+        {</span><span class="add">+            for (var i = 0; i &lt; 3; i++) await bus.PublicarAsync(evento);</span><span class="add">+            await bus.EsperarInactivoAsync();</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        Assert.Equal(2, intentos);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   165, Omitido:     0, Total:   165, Duración: 468 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual al primer commit del original (<code>b1e58b8</code>).</li><li>Hoy, reintentar depende de que <b>alguien</b> reenvíe el evento. Nadie lo hace solo: ese es R19.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/MensajesMuertosTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización, la bandeja de entrada reintenta solo con una nueva entrega&quot;</b></pre><p class='commit'>Commit de referencia: b55f796. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Cuántas veces y cuánto esperar</div><h2>PoliticaDeReintentos (por defecto, un intento)</h2></div></div>
+<p class="analogia">PoliticaDeReintentos: intentos y espera base, que se duplica. Caso más simple: un intento.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -51,6 +51,16 @@ public interface IBusDeEventos</span><span class="ctx">     Task EsperarInactivoAsync(CancellationToken ct = default);</span><span class="ctx"> }</span><span class="ctx"> </span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 28 · R19. Cuántas veces se intenta un receptor con la MISMA entrega antes de rendirse, y cuánto se espera entre</span><span class="add">+/// intentos (se duplica cada vez). Caso más simple: un intento, que es lo que el bus hacía siempre.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera)</span><span class="add">+{</span><span class="add">+    // static readonly: UNA instancia compartida con nombre. Es inmutable (un record), así que compartirla es seguro.</span><span class="add">+    public static readonly PoliticaDeReintentos UnIntento = new(1, TimeSpan.Zero);</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores</span><span class="ctx"> /// ni sabe cuántos hay. En producción esto sería RabbitMQ, Azure Service Bus, Kafka…</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Ui.Info($&quot;por defecto: {PoliticaDeReintentos.UnIntento}&quot;);
+var tres = new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50));
+for (var intento = 1; intento &lt; tres.Intentos; intento++)
+    Ui.Info($&quot;tras el intento {intento}, espera {(tres.Espera * Math.Pow(2, intento - 1)).TotalMilliseconds} ms&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   por defecto: PoliticaDeReintentos { Intentos = 1, Espera = 00:00:00 }
+   tras el intento 1, espera 50 ms
+   tras el intento 2, espera 100 ms</pre></div><h3>Por qué así</h3><ul><li><code>UnIntento</code> es lo que el bus hacía siempre: con ella, nada cambia.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: PoliticaDeReintentos (por defecto, un intento)&quot;</b></pre><p class='commit'>Commit de referencia: 39fd37f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Un receptor, un método</div><h2>la entrega a un receptor en su propio método</h2></div></div>
+<p class="analogia">Refactor: la entrega a un receptor sale de BombearAsync a EntregarAsync. Sin cambio de comportamiento.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 40 +++++++++++++++++++++++++---------------
+ 1 file changed, 25 insertions(+), 15 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -126,23 +126,33 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">             lock (_candado) copia = [.. _receptores.Where(r =&gt; r.Tipo == evento.GetType())]; // [.. x]: una lista nueva con x</span><span class="ctx"> </span><span class="ctx">             foreach (var (receptor, _, manejar) in copia)</span><span class="del">-            {</span><span class="del">-                // «as»: si el evento no es una IHormona, da null y el bus se comporta como antes.</span><span class="del">-                var hormona = evento as IHormona;</span><span class="del">-                if (_bandeja is not null &amp;&amp; hormona is not null &amp;&amp; !_bandeja.PrimeraVez(receptor, hormona.EventoId))</span><span class="del">-                {</span><span class="del">-                    Ui.Nota($&quot;{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})&quot;);</span><span class="del">-                    continue;</span><span class="del">-                }</span><span class="del">-                try { await manejar(evento, CancellationToken.None); }</span><span class="del">-                catch (Exception ex)</span><span class="del">-                {</span><span class="del">-                    if (_bandeja is not null &amp;&amp; hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar</span><span class="del">-                    Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;);</span><span class="del">-                }</span><span class="add">+                await EntregarAsync(receptor, evento, manejar, CancellationToken.None);</span><span class="ctx">                 // Un receptor que falla no tumba a los demás ni al que publicó.</span><span class="del">-            }</span><span class="ctx">             Interlocked.Decrement(ref _pendientes); // esta hormona ya llegó a todos sus receptores</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // Escena 28: la entrega a UN receptor, en su propio método (la usan el corazón y, desde el paso 7, ReintentarAsync).</span><span class="add">+    // true = la procesó (o ya la había procesado); false = se rindió.</span><span class="add">+    private async Task&lt;bool&gt; EntregarAsync(string receptor, object evento, Func&lt;object, CancellationToken, Task&gt; manejar, CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        // «as»: si el evento no es una IHormona, da null y el bus se comporta como antes.</span><span class="add">+        var hormona = evento as IHormona;</span><span class="add">+        if (_bandeja is not null &amp;&amp; hormona is not null &amp;&amp; !_bandeja.PrimeraVez(receptor, hormona.EventoId))</span><span class="add">+        {</span><span class="add">+            Ui.Nota($&quot;{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})&quot;);</span><span class="add">+            return true;</span><span class="add">+        }</span><span class="add">+        try</span><span class="add">+        {</span><span class="add">+            await manejar(evento, ct);</span><span class="add">+            return true;</span><span class="add">+        }</span><span class="add">+        catch (Exception ex)</span><span class="add">+        {</span><span class="add">+            if (_bandeja is not null &amp;&amp; hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar</span><span class="add">+            Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;);</span><span class="add">+            return false;</span><span class="add">+        }</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bus = new BusEnMemoria(new BandejaDeEntrada());
+var sanos = 0;
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt; throw new InvalidOperationException(&quot;siempre&quot;));
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Sano&quot;, (_, _) =&gt; { Interlocked.Increment(ref sanos); return Task.CompletedTask; });
+await bus.PublicarAsync(new PedidoCreado(901, 6, 10m), ct);
+await bus.PublicarAsync(new PedidoCreado(902, 6, 20m), ct);
+await bus.EsperarInactivoAsync(ct);
+Ui.Info($&quot;Sano procesó {sanos}: lo mismo que antes del cambio&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ Frágil falló con PedidoCreado: siempre
+   ✗ Frágil falló con PedidoCreado: siempre
+   Sano procesó 2: lo mismo que antes del cambio</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   165, Omitido:     0, Total:   165, Duración: 442 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Primero el refactor, después el cambio</b>: mover el código sin cambiar lo que hace, con la caracterización de los pasos 1 y 2 como red.</li><li><code>continue</code> pasa a <code>return true</code>: «ya lo había procesado» cuenta como entregado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: la entrega a un receptor en su propio método&quot;</b></pre><p class='commit'>Commit de referencia: 6e88995. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Lo pasajero se resuelve solo</div><h2>el bus reintenta según la política, con espera creciente</h2></div></div>
+<p class="analogia">El bus reintenta según su política, con espera creciente. Pero lo que se rinde sigue perdiéndose.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 35 +++++++++++++++++++++++++----------
+ 1 file changed, 25 insertions(+), 10 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -70,6 +70,7 @@ public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera)</span><span class="ctx"> public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx"> {</span><span class="ctx">     private readonly BandejaDeEntrada? _bandeja;</span><span class="add">+    private readonly PoliticaDeReintentos _politica;</span><span class="ctx"> </span><span class="ctx">     // Channel&lt;object&gt;: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).</span><span class="ctx">     // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.</span><span class="hunk">@@ -85,9 +86,11 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">     // El corazón late desde que nace el bus: Task.Run arranca BombearAsync en otro hilo y no se espera.</span><span class="ctx">     // &quot;_ =&quot; descarta la Task a propósito (dice «sé que no la espero»).</span><span class="ctx">     // bandeja opcional: new BusEnMemoria() sigue compilando (las pruebas y escenas de siempre).</span><span class="del">-    public BusEnMemoria(BandejaDeEntrada? bandeja = null)</span><span class="add">+    // Escena 28: la política, opcional y AL FINAL. Sin ella, un intento: el bus de siempre (y la escena 20).</span><span class="add">+    public BusEnMemoria(BandejaDeEntrada? bandeja = null, PoliticaDeReintentos? politica = null)</span><span class="ctx">     {</span><span class="ctx">         _bandeja = bandeja;</span><span class="add">+        _politica = politica ?? PoliticaDeReintentos.UnIntento;</span><span class="ctx">         _ = Task.Run(BombearAsync);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="hunk">@@ -143,16 +146,28 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">             Ui.Nota($&quot;{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})&quot;);</span><span class="ctx">             return true;</span><span class="ctx">         }</span><span class="del">-        try</span><span class="add">+        for (var intento = 1; ; intento++) // sin condición: sale con return</span><span class="ctx">         {</span><span class="del">-            await manejar(evento, ct);</span><span class="del">-            return true;</span><span class="del">-        }</span><span class="del">-        catch (Exception ex)</span><span class="del">-        {</span><span class="del">-            if (_bandeja is not null &amp;&amp; hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar</span><span class="del">-            Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;);</span><span class="del">-            return false;</span><span class="add">+            try</span><span class="add">+            {</span><span class="add">+                await manejar(evento, ct);</span><span class="add">+                return true;</span><span class="add">+            }</span><span class="add">+            // «when»: cancelar a propósito no es una falla del receptor; esa sí se deja subir.</span><span class="add">+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)</span><span class="add">+            {</span><span class="add">+                if (intento &lt; _politica.Intentos)</span><span class="add">+                {</span><span class="add">+                    // Espera creciente: 1×, 2×, 4×… la espera base. TimeSpan × double da otro TimeSpan.</span><span class="add">+                    var espera = _politica.Espera * Math.Pow(2, intento - 1);</span><span class="add">+                    Ui.Nota($&quot;{receptor} falló con {evento.GetType().Name} (intento {intento} de {_politica.Intentos}): {ex.Message}. Reintenta en {espera.TotalMilliseconds:0} ms&quot;);</span><span class="add">+                    await Task.Delay(espera, ct);</span><span class="add">+                    continue;</span><span class="add">+                }</span><span class="add">+                if (_bandeja is not null &amp;&amp; hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar</span><span class="add">+                Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;);</span><span class="add">+                return false;</span><span class="add">+            }</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(1)));
+var lento = 0;
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lento&quot;, (_, _) =&gt; ++lento &lt; 3 ? throw new TimeoutException(&quot;tardó demasiado&quot;) : Task.CompletedTask);
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Roto&quot;, (e, _) =&gt; throw new InvalidOperationException($&quot;el cliente {e.ClienteId} no existe&quot;));
+await bus.PublicarAsync(new PedidoCreado(901, 999, 10m), ct);
+await bus.EsperarInactivoAsync(ct);
+Ui.Ok($&quot;Lento lo logró en {lento} intentos&quot;);
+Ui.Mal(&quot;¿Y lo que Roto no pudo procesar? En ningún lado: solo esa línea en la consola.&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   💡 Lento falló con PedidoCreado (intento 1 de 3): tardó demasiado. Reintenta en 1 ms
+   💡 Lento falló con PedidoCreado (intento 2 de 3): tardó demasiado. Reintenta en 2 ms
+   💡 Roto falló con PedidoCreado (intento 1 de 3): el cliente 999 no existe. Reintenta en 1 ms
+   💡 Roto falló con PedidoCreado (intento 2 de 3): el cliente 999 no existe. Reintenta en 2 ms
+   ✗ Roto falló con PedidoCreado: el cliente 999 no existe
+   ✓ Lento lo logró en 3 intentos
+   ✗ ¿Y lo que Roto no pudo procesar? En ningún lado: solo esa línea en la consola.</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   165, Omitido:     0, Total:   165, Duración: 437 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Opcional y al final: <code>new BusEnMemoria()</code> y <code>new BusEnMemoria(bandeja)</code> siguen compilando y se comportan igual (un intento).</li><li><code>when (… || !ct.IsCancellationRequested)</code>: una cancelación pedida no se trata como falla del receptor.</li><li><b>El agujero</b>: lo que falla siempre se rinde a los 3 intentos y queda solo una línea en la consola. Nadie puede reintentarlo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el bus reintenta según la política, con espera creciente&quot;</b></pre><p class='commit'>Commit de referencia: 5411b0d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">El granuloma</div><h2>lo que se rinde queda en mensajes muertos, por receptor</h2></div></div>
+<p class="analogia">Lo que se rinde queda como MensajeMuerto, por receptor, con el evento entero y el motivo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -61,11 +61,16 @@ public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera)</span><span class="ctx">     public static readonly PoliticaDeReintentos UnIntento = new(1, TimeSpan.Zero);</span><span class="ctx"> }</span><span class="ctx"> </span><span class="add">+/// &lt;summary&gt;Una hormona que un receptor no pudo procesar. Se guarda entera para que una persona la pueda reintentar.&lt;/summary&gt;</span><span class="add">+public sealed record MensajeMuerto(string Receptor, object Evento, int Intentos, string Motivo, DateTimeOffset Momento);</span><span class="add">+</span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores</span><span class="ctx"> /// ni sabe cuántos hay. En producción esto sería RabbitMQ, Azure Service Bus, Kafka…</span><span class="ctx"> /// Escena 20: con una BandejaDeEntrada, cada receptor procesa cada hormona una sola vez aunque llegue repetida (R18).</span><span class="ctx"> /// Sin ella (null), el bus se comporta como antes: es la forma de mostrar el problema.</span><span class="add">+/// Escena 28: un receptor que falla se reintenta según la política y, si se rinde, la hormona queda en mensajes muertos</span><span class="add">+/// POR RECEPTOR (los demás ya la procesaron). Nada se pierde en silencio; una persona la reintenta cuando lo arregla.</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx"> {</span><span class="hunk">@@ -78,6 +83,7 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">     // Cada receptor: su nombre, el tipo de hormona que escucha y una función que recibe object.</span><span class="ctx">     // Una lista de tuplas con nombre; [] = lista vacía.</span><span class="ctx">     private readonly List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; _receptores = [];</span><span class="add">+    private readonly List&lt;MensajeMuerto&gt; _muertos = []; // escena 28: lo que cada receptor no pudo procesar</span><span class="ctx">     // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.</span><span class="ctx">     private readonly Lock _candado = new();</span><span class="ctx">     // Cuántas hormonas circulan todavía. Se cambia con Interlocked (atómico): publican y bombean hilos distintos.</span><span class="hunk">@@ -94,6 +100,9 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">         _ = Task.Run(BombearAsync);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    // Una COPIA tomada bajo el candado: quien la recorre no ve la lista cambiar.</span><span class="add">+    public IReadOnlyList&lt;MensajeMuerto&gt; MensajesMuertos { get { lock (_candado) return [.. _muertos]; } }</span><span class="add">+</span><span class="ctx">     public void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador)</span><span class="ctx">     {</span><span class="ctx">         // El bus guarda receptores de muchos tipos en UNA lista, así que envuelve el manejador:</span><span class="hunk">@@ -166,6 +175,7 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">                 }</span><span class="ctx">                 if (_bandeja is not null &amp;&amp; hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar</span><span class="ctx">                 Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;);</span><span class="add">+                lock (_candado) _muertos.Add(new MensajeMuerto(receptor, evento, intento, ex.Message, DateTimeOffset.UtcNow));</span><span class="ctx">                 return false;</span><span class="ctx">             }</span><span class="ctx">         }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(1)));
+var lento = 0;
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lento&quot;, (_, _) =&gt; ++lento &lt; 3 ? throw new TimeoutException(&quot;tardó demasiado&quot;) : Task.CompletedTask);
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Roto&quot;, (e, _) =&gt; throw new InvalidOperationException($&quot;el cliente {e.ClienteId} no existe&quot;));
+await bus.PublicarAsync(new PedidoCreado(901, 999, 10m), ct);
+await bus.EsperarInactivoAsync(ct);
+Ui.Ok($&quot;Lento lo logró en {lento} intentos&quot;);
+foreach (var m in bus.MensajesMuertos)
+    Ui.Mal($&quot;mensajes muertos: {m.Receptor} · {m.Evento.GetType().Name} #{((PedidoCreado)m.Evento).PedidoId} · {m.Intentos} intentos · {m.Motivo}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   💡 Lento falló con PedidoCreado (intento 1 de 3): tardó demasiado. Reintenta en 1 ms
+   💡 Lento falló con PedidoCreado (intento 2 de 3): tardó demasiado. Reintenta en 2 ms
+   💡 Roto falló con PedidoCreado (intento 1 de 3): el cliente 999 no existe. Reintenta en 1 ms
+   💡 Roto falló con PedidoCreado (intento 2 de 3): el cliente 999 no existe. Reintenta en 2 ms
+   ✗ Roto falló con PedidoCreado: el cliente 999 no existe
+   ✓ Lento lo logró en 3 intentos
+   ✗ mensajes muertos: Roto · PedidoCreado #901 · 3 intentos · el cliente 999 no existe</pre></div><h3>Por qué así</h3><ul><li><b>Por receptor</b>: los demás ya procesaron la hormona. Solo el que falló la tiene pendiente.</li><li>Se guarda el evento <b>entero</b>, no un resumen: para poder reintentarlo tal cual.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: lo que se rinde queda en mensajes muertos, por receptor&quot;</b></pre><p class='commit'>Commit de referencia: 1ec877c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Una persona decide</div><h2>BusEnMemoria.ReintentarAsync, la acción de una persona</h2></div></div>
+<p class="analogia">ReintentarAsync: después de arreglar la causa, se reentrega solo a ese receptor. Pero una reentrega exitosa no lo saca de la cola.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -126,6 +126,22 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">             await Task.Delay(20, ct);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// La acción de una PERSONA, después de arreglar la causa: vuelve a entregar la hormona solo a ese receptor.</span><span class="add">+    /// Pasa por la bandeja de entrada, así que reintentar algo ya procesado no produce un segundo efecto.</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    public async Task&lt;bool&gt; ReintentarAsync(MensajeMuerto muerto, CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        Func&lt;object, CancellationToken, Task&gt;? manejar;</span><span class="add">+        lock (_candado)</span><span class="add">+        {</span><span class="add">+            if (!_muertos.Remove(muerto)) return false; // ya no está: alguien lo reintentó o una reentrega lo resolvió</span><span class="add">+            // FirstOrDefault sobre tuplas: si no hay, da la tupla por defecto, y su .Manejar es null.</span><span class="add">+            manejar = _receptores.FirstOrDefault(r =&gt; r.Receptor == muerto.Receptor &amp;&amp; r.Tipo == muerto.Evento.GetType()).Manejar;</span><span class="add">+        }</span><span class="add">+        return manejar is not null &amp;&amp; await EntregarAsync(muerto.Receptor, muerto.Evento, manejar, ct);</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     // El corazón: saca cada hormona de la cola, en orden, y se la entrega a cada receptor de SU tipo.</span><span class="ctx">     private async Task BombearAsync()</span><span class="ctx">     {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bus = new BusEnMemoria(new BandejaDeEntrada());
+var caido = true;
+var facturas = 0;
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt;
+{
+    if (caido) throw new InvalidOperationException(&quot;servicio de facturas caído&quot;);
+    facturas++;
+    return Task.CompletedTask;
+});
+await bus.PublicarAsync(new PedidoCreado(944, 8, 90m), ct);
+await bus.EsperarInactivoAsync(ct);
+caido = false; // una persona arregló el servicio
+var muerto = bus.MensajesMuertos[0];
+Ui.Ok($&quot;reintentar #944 → {await bus.ReintentarAsync(muerto, ct)} · facturas: {facturas}&quot;);
+Ui.Info($&quot;reintentarlo otra vez → {await bus.ReintentarAsync(muerto, ct)} · facturas: {facturas}&quot;);
+caido = true;
+var otro = new PedidoCreado(945, 8, 30m);
+await bus.PublicarAsync(otro, ct);
+await bus.EsperarInactivoAsync(ct);
+caido = false;
+await bus.PublicarAsync(otro, ct); // el MISMO evento, reentregado: esta vez sale
+await bus.EsperarInactivoAsync(ct);
+Ui.Info($&quot;#945 se reentregó y salió (facturas: {facturas}) · ¿sigue en mensajes muertos? {bus.MensajesMuertos.Any(m =&gt; ((PedidoCreado)m.Evento).PedidoId == 945)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ Facturación falló con PedidoCreado: servicio de facturas caído
+   ✓ reintentar #944 → True · facturas: 1
+   reintentarlo otra vez → False · facturas: 1
+   ✗ Facturación falló con PedidoCreado: servicio de facturas caído
+   #945 se reentregó y salió (facturas: 2) · ¿sigue en mensajes muertos? True</pre></div><h3>Por qué así</h3><ul><li>Reintentar dos veces el mismo muerto no produce dos facturas: la segunda vez ya no está en la cola.</li><li><b>El agujero</b>: si el broker reentrega el mismo evento y esta vez sale, el muerto <b>sigue</b> en la cola. Una persona podría reintentar algo ya resuelto.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: BusEnMemoria.ReintentarAsync, la acción de una persona&quot;</b></pre><p class='commit'>Commit de referencia: a2ee815. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Lo resuelto se va</div><h2>una entrega exitosa saca al evento de los mensajes muertos</h2></div></div>
+<p class="analogia">QuitarMuerto: si una entrega posterior lo logra (o era un duplicado), deja de estar muerto.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -169,6 +169,7 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">         if (_bandeja is not null &amp;&amp; hormona is not null &amp;&amp; !_bandeja.PrimeraVez(receptor, hormona.EventoId))</span><span class="ctx">         {</span><span class="ctx">             Ui.Nota($&quot;{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})&quot;);</span><span class="add">+            QuitarMuerto(receptor, evento);</span><span class="ctx">             return true;</span><span class="ctx">         }</span><span class="ctx">         for (var intento = 1; ; intento++) // sin condición: sale con return</span><span class="hunk">@@ -176,6 +177,7 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">             try</span><span class="ctx">             {</span><span class="ctx">                 await manejar(evento, ct);</span><span class="add">+                QuitarMuerto(receptor, evento); // si una entrega posterior lo logró, ya no está muerto</span><span class="ctx">                 return true;</span><span class="ctx">             }</span><span class="ctx">             // «when»: cancelar a propósito no es una falla del receptor; esa sí se deja subir.</span><span class="hunk">@@ -196,4 +198,13 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">             }</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // Por identidad (EventoId) si es una hormona; si no, por referencia: el mismo objeto.</span><span class="add">+    private void QuitarMuerto(string receptor, object evento)</span><span class="add">+    {</span><span class="add">+        var id = (evento as IHormona)?.EventoId;</span><span class="add">+        lock (_candado)</span><span class="add">+            _muertos.RemoveAll(m =&gt; m.Receptor == receptor</span><span class="add">+                                    &amp;&amp; (id is { } e ? (m.Evento as IHormona)?.EventoId == e : ReferenceEquals(m.Evento, evento)));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bus = new BusEnMemoria(new BandejaDeEntrada());
+var caido = true;
+var facturas = 0;
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt;
+{
+    if (caido) throw new InvalidOperationException(&quot;servicio de facturas caído&quot;);
+    facturas++;
+    return Task.CompletedTask;
+});
+await bus.PublicarAsync(new PedidoCreado(944, 8, 90m), ct);
+await bus.EsperarInactivoAsync(ct);
+caido = false; // una persona arregló el servicio
+var muerto = bus.MensajesMuertos[0];
+Ui.Ok($&quot;reintentar #944 → {await bus.ReintentarAsync(muerto, ct)} · facturas: {facturas}&quot;);
+Ui.Info($&quot;reintentarlo otra vez → {await bus.ReintentarAsync(muerto, ct)} · facturas: {facturas}&quot;);
+caido = true;
+var otro = new PedidoCreado(945, 8, 30m);
+await bus.PublicarAsync(otro, ct);
+await bus.EsperarInactivoAsync(ct);
+caido = false;
+await bus.PublicarAsync(otro, ct); // el MISMO evento, reentregado: esta vez sale
+await bus.EsperarInactivoAsync(ct);
+Ui.Info($&quot;#945 se reentregó y salió (facturas: {facturas}) · ¿sigue en mensajes muertos? {bus.MensajesMuertos.Any(m =&gt; ((PedidoCreado)m.Evento).PedidoId == 945)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ Facturación falló con PedidoCreado: servicio de facturas caído
+   ✓ reintentar #944 → True · facturas: 1
+   reintentarlo otra vez → False · facturas: 1
+   ✗ Facturación falló con PedidoCreado: servicio de facturas caído
+   #945 se reentregó y salió (facturas: 2) · ¿sigue en mensajes muertos? False</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   165, Omitido:     0, Total:   165, Duración: 479 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>id is { } e ? … : ReferenceEquals(…)</code>: una hormona se reconoce por su identidad; cualquier otro objeto, por ser el mismo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: una entrega exitosa saca al evento de los mensajes muertos&quot;</b></pre><p class='commit'>Commit de referencia: 8ddd5ac. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">El organismo, protegido</div><h2>Program le da al bus del demo 3 intentos con espera creciente</h2></div></div>
+<p class="analogia">Program le da al bus del demo 3 intentos con espera creciente.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -33,7 +33,9 @@ servicios.AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;();</span><span class="ctx"> // Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.</span><span class="ctx"> servicios.AddSingleton&lt;BandejaDeEntrada&gt;();                     // escena 20: cada receptor procesa cada hormona una vez (R18)</span><span class="ctx"> // Una fábrica (sp =&gt; …): el bus necesita la bandeja, y se la pide al mismo contenedor.</span><span class="del">-servicios.AddSingleton&lt;IBusDeEventos&gt;(sp =&gt; new BusEnMemoria(sp.GetRequiredService&lt;BandejaDeEntrada&gt;()));</span><span class="add">+// Escena 28 · R19: 3 intentos con espera creciente; lo que no sale queda en mensajes muertos, por receptor.</span><span class="add">+servicios.AddSingleton&lt;IBusDeEventos&gt;(sp =&gt; new BusEnMemoria(sp.GetRequiredService&lt;BandejaDeEntrada&gt;(),</span><span class="add">+                                                             new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50))));</span><span class="ctx"> // El reloj del sistema, registrado como cualquier dependencia: en las pruebas se cambia por uno fijo.</span><span class="ctx"> // AddSingleton(instancia): se registra un objeto ya creado, no un tipo.</span><span class="ctx"> servicios.AddSingleton(TimeProvider.System);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+27
+
+<b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   165, Omitido:     0, Total:   165, Duración: 431 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Las 27 escenas no cambian su salida: en el demo ningún receptor falla.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Program le da al bus del demo 3 intentos con espera creciente&quot;</b></pre><p class='commit'>Commit de referencia: 4a6b924. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Lo pasajero, fijado</div><h2>una falla pasajera se reintenta y no queda muerta</h2></div></div>
+<p class="analogia">Una falla pasajera se reintenta y no queda muerta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/MensajesMuertosTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/MensajesMuertosTests.cs | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/MensajesMuertosTests.cs</span><span class="hunk">@@ -59,4 +59,22 @@ public class MensajesMuertosTests</span><span class="ctx"> </span><span class="ctx">         Assert.Equal(2, intentos);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // ── Funciones de aptitud de R19: nada se pierde en silencio, nada se procesa dos veces ──</span><span class="add">+</span><span class="add">+    private static readonly PoliticaDeReintentos TresRapidos = new(3, TimeSpan.FromMilliseconds(1));</span><span class="add">+</span><span class="add">+    [Fact] // Una falla pasajera se resuelve sola, sin que nadie la vea</span><span class="add">+    public async Task Una_falla_pasajera_se_reintenta_y_no_queda_muerta()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada(), TresRapidos);</span><span class="add">+        var intentos = 0;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt;</span><span class="add">+            ++intentos &lt; 3 ? throw new TimeoutException(&quot;lento&quot;) : Task.CompletedTask);</span><span class="add">+</span><span class="add">+        await Capturar(async () =&gt; { await bus.PublicarAsync(new PedidoCreado(901, 6, 10m)); await bus.EsperarInactivoAsync(); });</span><span class="add">+</span><span class="add">+        Assert.Equal(3, intentos);</span><span class="add">+        Assert.Empty(bus.MensajesMuertos);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   166, Omitido:     0, Total:   166, Duración: 479 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>TresRapidos</code>: 1 ms de espera, para que la prueba no tarde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/MensajesMuertosTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: una falla pasajera se reintenta y no queda muerta&quot;</b></pre><p class='commit'>Commit de referencia: bc153d2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Lo venenoso, fijado</div><h2>un mensaje venenoso queda muerto solo para su receptor</h2></div></div>
+<p class="analogia">Queda muerto solo para su receptor, con el evento entero; los demás lo procesaron.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/MensajesMuertosTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/MensajesMuertosTests.cs | 28 +++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/MensajesMuertosTests.cs</span><span class="hunk">@@ -77,4 +77,32 @@ public class MensajesMuertosTests</span><span class="ctx">         Assert.Equal(3, intentos);</span><span class="ctx">         Assert.Empty(bus.MensajesMuertos);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Un mensaje venenoso: se rinde tras la política y queda POR RECEPTOR; los demás ya lo procesaron</span><span class="add">+    public async Task Un_mensaje_venenoso_queda_muerto_solo_para_su_receptor()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada(), TresRapidos);</span><span class="add">+        var intentos = 0;</span><span class="add">+        var sanos = 0;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, (e, _) =&gt;</span><span class="add">+        {</span><span class="add">+            intentos++;</span><span class="add">+            return e.ClienteId == 999 ? throw new InvalidOperationException(&quot;el cliente 999 no existe&quot;) : Task.CompletedTask;</span><span class="add">+        });</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, (_, _) =&gt; { sanos++; return Task.CompletedTask; });</span><span class="add">+        var venenoso = new PedidoCreado(901, 999, 10m);</span><span class="add">+</span><span class="add">+        await Capturar(async () =&gt;</span><span class="add">+        {</span><span class="add">+            await bus.PublicarAsync(venenoso);</span><span class="add">+            await bus.PublicarAsync(new PedidoCreado(902, 6, 20m)); // el que sigue pasa</span><span class="add">+            await bus.EsperarInactivoAsync();</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        var muerto = Assert.Single(bus.MensajesMuertos);</span><span class="add">+        Assert.Equal((&quot;Notificaciones&quot;, 3, &quot;el cliente 999 no existe&quot;), (muerto.Receptor, muerto.Intentos, muerto.Motivo));</span><span class="add">+        Assert.Same(venenoso, muerto.Evento); // el evento ENTERO, no una copia: para poder reintentarlo tal cual</span><span class="add">+        Assert.Equal(4, intentos); // 3 del venenoso + 1 del sano</span><span class="add">+        Assert.Equal(2, sanos);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   167, Omitido:     0, Total:   167, Duración: 498 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>Assert.Same</code>: el muerto guarda el <b>mismo</b> objeto que se publicó.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/MensajesMuertosTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: un mensaje venenoso queda muerto solo para su receptor&quot;</b></pre><p class='commit'>Commit de referencia: 9370217. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Reintentar, fijado</div><h2>reintentar un muerto lo procesa una vez y solo en su receptor</h2></div></div>
+<p class="analogia">Se procesa una vez y solo en su receptor; la segunda vez ya no está.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/MensajesMuertosTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/MensajesMuertosTests.cs | 29 +++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/MensajesMuertosTests.cs</span><span class="hunk">@@ -105,4 +105,33 @@ public class MensajesMuertosTests</span><span class="ctx">         Assert.Equal(4, intentos); // 3 del venenoso + 1 del sano</span><span class="ctx">         Assert.Equal(2, sanos);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Una persona arregla la causa y reintenta: se procesa una vez, solo en ese receptor</span><span class="add">+    public async Task Reintentar_un_muerto_lo_procesa_una_vez_y_solo_en_su_receptor()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada(), TresRapidos);</span><span class="add">+        var caido = true;</span><span class="add">+        var efectos = 0;</span><span class="add">+        var otros = 0;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt;</span><span class="add">+        {</span><span class="add">+            if (caido) throw new InvalidOperationException(&quot;servicio de facturas caído&quot;);</span><span class="add">+            efectos++;</span><span class="add">+            return Task.CompletedTask;</span><span class="add">+        });</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, (_, _) =&gt; { otros++; return Task.CompletedTask; });</span><span class="add">+</span><span class="add">+        await Capturar(async () =&gt;</span><span class="add">+        {</span><span class="add">+            await bus.PublicarAsync(new PedidoCreado(901, 6, 10m));</span><span class="add">+            await bus.EsperarInactivoAsync();</span><span class="add">+            caido = false;</span><span class="add">+            var muerto = Assert.Single(bus.MensajesMuertos);</span><span class="add">+            Assert.True(await bus.ReintentarAsync(muerto));</span><span class="add">+            Assert.False(await bus.ReintentarAsync(muerto)); // ya no está en la cola</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        Assert.Equal((1, 1), (efectos, otros));</span><span class="add">+        Assert.Empty(bus.MensajesMuertos);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   168, Omitido:     0, Total:   168, Duración: 552 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>(efectos, otros) == (1, 1)</code>: Facturación una vez, y Analítica no se volvió a enterar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/MensajesMuertosTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: reintentar un muerto lo procesa una vez y solo en su receptor&quot;</b></pre><p class='commit'>Commit de referencia: 67bac70. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">La reentrega, fijada</div><h2>una reentrega exitosa lo saca de los muertos</h2></div></div>
+<p class="analogia">Una reentrega exitosa lo saca de los muertos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/MensajesMuertosTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/MensajesMuertosTests.cs | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/MensajesMuertosTests.cs</span><span class="hunk">@@ -134,4 +134,25 @@ public class MensajesMuertosTests</span><span class="ctx">         Assert.Equal((1, 1), (efectos, otros));</span><span class="ctx">         Assert.Empty(bus.MensajesMuertos);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Si una entrega posterior del mismo evento lo logra, deja de estar muerto</span><span class="add">+    public async Task Una_reentrega_exitosa_lo_saca_de_los_muertos()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada());</span><span class="add">+        var intentos = 0;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt;</span><span class="add">+            ++intentos == 1 ? throw new InvalidOperationException(&quot;caída momentánea&quot;) : Task.CompletedTask);</span><span class="add">+        var evento = new PedidoCreado(202, 6, 50m);</span><span class="add">+</span><span class="add">+        await Capturar(async () =&gt;</span><span class="add">+        {</span><span class="add">+            await bus.PublicarAsync(evento);</span><span class="add">+            await bus.EsperarInactivoAsync();</span><span class="add">+            Assert.Single(bus.MensajesMuertos);</span><span class="add">+            await bus.PublicarAsync(evento);</span><span class="add">+            await bus.EsperarInactivoAsync();</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        Assert.Empty(bus.MensajesMuertos);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   169, Omitido:     0, Total:   169, Duración: 625 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es la prueba que habría atrapado el agujero del paso 7.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/MensajesMuertosTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: una reentrega exitosa lo saca de los muertos&quot;</b></pre><p class='commit'>Commit de referencia: 1f2d5b6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">La escena 28 nace</div><h2>E28_MensajesMuertos nace con sus receptores y la auditoría</h2></div></div>
+<p class="analogia">Un bus propio con tres receptores (uno real, uno sano y uno de ejemplo) y la auditoría.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E28_MensajesMuertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E28_MensajesMuertos.cs | 42 ++++++++++++++++++++++++++++
+ 1 file changed, 42 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E28_MensajesMuertos.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,42 @@</span><span class="add">+// Escenas/E28_MensajesMuertos.cs · escena 28: un receptor que falla siempre no se pierde en silencio.</span><span class="add">+using Musa.Demo.Mensajeria;  // BusEnMemoria, PoliticaDeReintentos, MensajeMuerto, Notificaciones</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+// Notificaciones, el receptor REAL: busca al cliente y falla de verdad si no existe.</span><span class="add">+public sealed class E28_MensajesMuertos(Notificaciones notificaciones) : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 28;</span><span class="add">+    public string Titulo =&gt; &quot;Mensajes muertos: un receptor que falla siempre no se pierde en silencio (R19)&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Lo pasajero se reintenta solo; lo que nunca va a funcionar se aparta, por receptor, para que lo vea una persona. Ni se pierde ni se reintenta para siempre.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;El sistema inmune: una infección leve se resuelve sola; un patógeno que no se puede destruir se encapsula en un granuloma. Queda aislado y a la vista, y el resto del organismo sigue funcionando.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Un consumidor de tu cola falla siempre con un mensaje. ¿Qué haces?&quot;,</span><span class="add">+        &quot;Distingo lo pasajero de lo venenoso. Reintento unas pocas veces con espera creciente; si no sale, lo muevo a una cola de &quot;</span><span class="add">+        + &quot;mensajes muertos por consumidor (los demás ya lo procesaron), con el motivo y el mensaje entero. Alerto, una persona &quot;</span><span class="add">+        + &quot;arregla la causa y lo reenvía solo a ese consumidor; la idempotencia evita un segundo efecto. Nunca lo reintento para &quot;</span><span class="add">+        + &quot;siempre: bloquea la fila y gasta recursos.&quot;);</span><span class="add">+</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        // Un bus PROPIO, con bandeja de entrada y 3 intentos cortos: lo que pasa aquí no toca a las demás escenas.</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(20)));</span><span class="add">+        var analitica = 0;</span><span class="add">+        var facturacionCaida = false;</span><span class="add">+        var facturas = 0;</span><span class="add">+        var lenta = 0;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, notificaciones.AlCrearseUnPedido);</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, (_, _) =&gt; { Interlocked.Increment(ref analitica); return Task.CompletedTask; });</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (e, _) =&gt; // EJEMPLO: un servicio externo de facturas</span><span class="add">+        {</span><span class="add">+            if (e.PedidoId == 941 &amp;&amp; ++lenta &lt; 3) throw new TimeoutException(&quot;el servicio de facturas tardó demasiado&quot;);</span><span class="add">+            if (facturacionCaida) throw new InvalidOperationException(&quot;servicio de facturas caído&quot;);</span><span class="add">+            Interlocked.Increment(ref facturas);</span><span class="add">+            return Task.CompletedTask;</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Auditoría · hasta hoy, una falla se escribía en consola y se olvidaba&quot;);</span><span class="add">+        Ui.Info(&quot;BusEnMemoria: catch → Ui.Mal(\&quot;… falló con …\&quot;) y sigue. La escena 20 la reintentaba solo si alguien REENVIABA el evento.&quot;);</span><span class="add">+        Ui.Nota(&quot;Nadie lo reenvía solo. Con un receptor que falla siempre, esa hormona se perdía para él sin que nadie lo supiera.&quot;);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 28</b>
+══ 28. Mensajes muertos: un receptor que falla siempre no se pierde en silencio (R19) ═══
+  Idea:     Lo pasajero se reintenta solo; lo que nunca va a funcionar se aparta, por receptor, para que lo vea una persona. Ni se pierde ni se reintenta para siempre.
+  Analogía: El sistema inmune: una infección leve se resuelve sola; un patógeno que no se puede destruir se encapsula en un granuloma. Queda aislado y a la vista, y el resto del organismo sigue funcionando.
+
+▸ Auditoría · hasta hoy, una falla se escribía en consola y se olvidaba
+   BusEnMemoria: catch → Ui.Mal(&quot;… falló con …&quot;) y sigue. La escena 20 la reintentaba solo si alguien REENVIABA el evento.
+   💡 Nadie lo reenvía solo. Con un receptor que falla siempre, esa hormona se perdía para él sin que nadie lo supiera.
+
+  🎤 Entrevista: Un consumidor de tu cola falla siempre con un mensaje. ¿Qué haces?
+     Responde:  Distingo lo pasajero de lo venenoso. Reintento unas pocas veces con espera creciente; si no sale, lo muevo a una cola de mensajes muertos por consumidor (los demás ya lo procesaron), con el motivo y el mensaje entero. Alerto, una persona arregla la causa y lo reenvía solo a ese consumidor; la idempotencia evita un segundo efecto. Nunca lo reintento para siempre: bloquea la fila y gasta recursos.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+28</pre></div><h3>Por qué así</h3><ul><li>Notificaciones es el receptor <b>real</b>: falla de verdad con un cliente que no existe.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E28_MensajesMuertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E28_MensajesMuertos nace con sus receptores y la auditoría&quot;</b></pre><p class='commit'>Commit de referencia: d6a935d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Lo pasajero, en pantalla</div><h2>la escena muestra lo pasajero, resuelto solo</h2></div></div>
+<p class="analogia">Facturación tarda dos veces y lo logra al tercer intento.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E28_MensajesMuertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E28_MensajesMuertos.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E28_MensajesMuertos.cs</span><span class="hunk">@@ -38,5 +38,10 @@ public sealed class E28_MensajesMuertos(Notificaciones notificaciones) : IEscena</span><span class="ctx">         Ui.Paso(&quot;Auditoría · hasta hoy, una falla se escribía en consola y se olvidaba&quot;);</span><span class="ctx">         Ui.Info(&quot;BusEnMemoria: catch → Ui.Mal(\&quot;… falló con …\&quot;) y sigue. La escena 20 la reintentaba solo si alguien REENVIABA el evento.&quot;);</span><span class="ctx">         Ui.Nota(&quot;Nadie lo reenvía solo. Con un receptor que falla siempre, esa hormona se perdía para él sin que nadie lo supiera.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;1 · Lo pasajero: se reintenta solo, con espera creciente&quot;);</span><span class="add">+        await bus.PublicarAsync(new PedidoCreado(941, 8, 120m), ct);</span><span class="add">+        await bus.EsperarInactivoAsync(ct);</span><span class="add">+        Ui.Ok($&quot;Facturación lo logró al tercer intento · mensajes muertos: {bus.MensajesMuertos.Count}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 28</b>
+══ 28. Mensajes muertos: un receptor que falla siempre no se pierde en silencio (R19) ═══
+  Idea:     Lo pasajero se reintenta solo; lo que nunca va a funcionar se aparta, por receptor, para que lo vea una persona. Ni se pierde ni se reintenta para siempre.
+  Analogía: El sistema inmune: una infección leve se resuelve sola; un patógeno que no se puede destruir se encapsula en un granuloma. Queda aislado y a la vista, y el resto del organismo sigue funcionando.
+
+▸ Auditoría · hasta hoy, una falla se escribía en consola y se olvidaba
+   BusEnMemoria: catch → Ui.Mal(&quot;… falló con …&quot;) y sigue. La escena 20 la reintentaba solo si alguien REENVIABA el evento.
+   💡 Nadie lo reenvía solo. Con un receptor que falla siempre, esa hormona se perdía para él sin que nadie lo supiera.
+
+▸ 1 · Lo pasajero: se reintenta solo, con espera creciente
+   ⚡ Notificaciones ← PedidoCreado #941
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #941 por $120.00. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #941 por $120.00. — Musa, arte en línea
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): el servicio de facturas tardó demasiado. Reintenta en 20 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): el servicio de facturas tardó demasiado. Reintenta en 40 ms
+   ✓ Facturación lo logró al tercer intento · mensajes muertos: 0
+
+  🎤 Entrevista: Un consumidor de tu cola falla siempre con un mensaje. ¿Qué haces?
+     Responde:  Distingo lo pasajero de lo venenoso. Reintento unas pocas veces con espera creciente; si no sale, lo muevo a una cola de mensajes muertos por consumidor (los demás ya lo procesaron), con el motivo y el mensaje entero. Alerto, una persona arregla la causa y lo reenvía solo a ese consumidor; la idempotencia evita un segundo efecto. Nunca lo reintento para siempre: bloquea la fila y gasta recursos.</pre></div><h3>Por qué así</h3><ul><li>Nadie ve nada: 0 mensajes muertos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E28_MensajesMuertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra lo pasajero, resuelto solo&quot;</b></pre><p class='commit'>Commit de referencia: d880313. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Lo venenoso, en pantalla</div><h2>la escena muestra lo venenoso, aislado</h2></div></div>
+<p class="analogia">Un cliente que no existe: Notificaciones se rinde; los demás siguen.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E28_MensajesMuertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E28_MensajesMuertos.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E28_MensajesMuertos.cs</span><span class="hunk">@@ -43,5 +43,12 @@ public sealed class E28_MensajesMuertos(Notificaciones notificaciones) : IEscena</span><span class="ctx">         await bus.PublicarAsync(new PedidoCreado(941, 8, 120m), ct);</span><span class="ctx">         await bus.EsperarInactivoAsync(ct);</span><span class="ctx">         Ui.Ok($&quot;Facturación lo logró al tercer intento · mensajes muertos: {bus.MensajesMuertos.Count}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;2 · Lo venenoso: un PedidoCreado de un cliente que no existe&quot;);</span><span class="add">+        await bus.PublicarAsync(new PedidoCreado(942, 999, 50m), ct);</span><span class="add">+        await bus.PublicarAsync(new PedidoCreado(943, 8, 75m), ct);</span><span class="add">+        await bus.EsperarInactivoAsync(ct);</span><span class="add">+        Ui.Ok($&quot;Analítica procesó los 3 ({analitica}), Facturación también ({facturas}): un receptor enfermo no contagia a los demás&quot;);</span><span class="add">+        Ui.Nota(&quot;El error no es de red: Notificaciones busca al cliente con First() y el 999 no está. Reintentarlo mil veces no lo arregla.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 28</b>
+══ 28. Mensajes muertos: un receptor que falla siempre no se pierde en silencio (R19) ═══
+  Idea:     Lo pasajero se reintenta solo; lo que nunca va a funcionar se aparta, por receptor, para que lo vea una persona. Ni se pierde ni se reintenta para siempre.
+  Analogía: El sistema inmune: una infección leve se resuelve sola; un patógeno que no se puede destruir se encapsula en un granuloma. Queda aislado y a la vista, y el resto del organismo sigue funcionando.
+
+▸ Auditoría · hasta hoy, una falla se escribía en consola y se olvidaba
+   BusEnMemoria: catch → Ui.Mal(&quot;… falló con …&quot;) y sigue. La escena 20 la reintentaba solo si alguien REENVIABA el evento.
+   💡 Nadie lo reenvía solo. Con un receptor que falla siempre, esa hormona se perdía para él sin que nadie lo supiera.
+
+▸ 1 · Lo pasajero: se reintenta solo, con espera creciente
+   ⚡ Notificaciones ← PedidoCreado #941
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #941 por $120.00. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #941 por $120.00. — Musa, arte en línea
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): el servicio de facturas tardó demasiado. Reintenta en 20 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): el servicio de facturas tardó demasiado. Reintenta en 40 ms
+   ✓ Facturación lo logró al tercer intento · mensajes muertos: 0
+
+▸ 2 · Lo venenoso: un PedidoCreado de un cliente que no existe
+   💡 Notificaciones falló con PedidoCreado (intento 1 de 3): Sequence contains no matching element. Reintenta en 20 ms
+   💡 Notificaciones falló con PedidoCreado (intento 2 de 3): Sequence contains no matching element. Reintenta en 40 ms
+   ✗ Notificaciones falló con PedidoCreado: Sequence contains no matching element
+   ⚡ Notificaciones ← PedidoCreado #943
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #943 por $75.00. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #943 por $75.00. — Musa, arte en línea
+   ✓ Analítica procesó los 3 (3), Facturación también (3): un receptor enfermo no contagia a los demás
+   💡 El error no es de red: Notificaciones busca al cliente con First() y el 999 no está. Reintentarlo mil veces no lo arregla.
+
+  🎤 Entrevista: Un consumidor de tu cola falla siempre con un mensaje. ¿Qué haces?
+     Responde:  Distingo lo pasajero de lo venenoso. Reintento unas pocas veces con espera creciente; si no sale, lo muevo a una cola de mensajes muertos por consumidor (los demás ya lo procesaron), con el motivo y el mensaje entero. Alerto, una persona arregla la causa y lo reenvía solo a ese consumidor; la idempotencia evita un segundo efecto. Nunca lo reintento para siempre: bloquea la fila y gasta recursos.</pre></div><h3>Por qué así</h3><ul><li>Reintentar mil veces un <code>First()</code> que no encuentra al cliente no lo arregla.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E28_MensajesMuertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra lo venenoso, aislado&quot;</b></pre><p class='commit'>Commit de referencia: 626daf2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La cola, en pantalla</div><h2>la escena muestra la cola de mensajes muertos</h2></div></div>
+<p class="analogia">Facturación se cae; la cola de mensajes muertos, por receptor.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E28_MensajesMuertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E28_MensajesMuertos.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E28_MensajesMuertos.cs</span><span class="hunk">@@ -50,5 +50,14 @@ public sealed class E28_MensajesMuertos(Notificaciones notificaciones) : IEscena</span><span class="ctx">         await bus.EsperarInactivoAsync(ct);</span><span class="ctx">         Ui.Ok($&quot;Analítica procesó los 3 ({analitica}), Facturación también ({facturas}): un receptor enfermo no contagia a los demás&quot;);</span><span class="ctx">         Ui.Nota(&quot;El error no es de red: Notificaciones busca al cliente con First() y el 999 no está. Reintentarlo mil veces no lo arregla.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;3 · Facturación se cae un rato&quot;);</span><span class="add">+        facturacionCaida = true;</span><span class="add">+        await bus.PublicarAsync(new PedidoCreado(944, 8, 90m), ct);</span><span class="add">+        await bus.EsperarInactivoAsync(ct);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La cola de mensajes muertos, por receptor&quot;);</span><span class="add">+        foreach (var m in bus.MensajesMuertos)</span><span class="add">+            Ui.Mal($&quot;{m.Receptor,-15} {m.Evento.GetType().Name} #{((PedidoCreado)m.Evento).PedidoId} · {m.Intentos} intentos · {m.Motivo}&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 28</b>
+══ 28. Mensajes muertos: un receptor que falla siempre no se pierde en silencio (R19) ═══
+  Idea:     Lo pasajero se reintenta solo; lo que nunca va a funcionar se aparta, por receptor, para que lo vea una persona. Ni se pierde ni se reintenta para siempre.
+  Analogía: El sistema inmune: una infección leve se resuelve sola; un patógeno que no se puede destruir se encapsula en un granuloma. Queda aislado y a la vista, y el resto del organismo sigue funcionando.
+
+▸ Auditoría · hasta hoy, una falla se escribía en consola y se olvidaba
+   BusEnMemoria: catch → Ui.Mal(&quot;… falló con …&quot;) y sigue. La escena 20 la reintentaba solo si alguien REENVIABA el evento.
+   💡 Nadie lo reenvía solo. Con un receptor que falla siempre, esa hormona se perdía para él sin que nadie lo supiera.
+
+▸ 1 · Lo pasajero: se reintenta solo, con espera creciente
+   ⚡ Notificaciones ← PedidoCreado #941
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #941 por $120.00. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #941 por $120.00. — Musa, arte en línea
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): el servicio de facturas tardó demasiado. Reintenta en 20 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): el servicio de facturas tardó demasiado. Reintenta en 40 ms
+   ✓ Facturación lo logró al tercer intento · mensajes muertos: 0
+
+▸ 2 · Lo venenoso: un PedidoCreado de un cliente que no existe
+   💡 Notificaciones falló con PedidoCreado (intento 1 de 3): Sequence contains no matching element. Reintenta en 20 ms
+   💡 Notificaciones falló con PedidoCreado (intento 2 de 3): Sequence contains no matching element. Reintenta en 40 ms
+   ✗ Notificaciones falló con PedidoCreado: Sequence contains no matching element
+   ⚡ Notificaciones ← PedidoCreado #943
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #943 por $75.00. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #943 por $75.00. — Musa, arte en línea
+   ✓ Analítica procesó los 3 (3), Facturación también (3): un receptor enfermo no contagia a los demás
+   💡 El error no es de red: Notificaciones busca al cliente con First() y el 999 no está. Reintentarlo mil veces no lo arregla.
+
+▸ 3 · Facturación se cae un rato
+   ⚡ Notificaciones ← PedidoCreado #944
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #944 por $90.00. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #944 por $90.00. — Musa, arte en línea
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): servicio de facturas caído. Reintenta en 20 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): servicio de facturas caído. Reintenta en 40 ms
+   ✗ Facturación falló con PedidoCreado: servicio de facturas caído
+
+▸ La cola de mensajes muertos, por receptor
+   ✗ Notificaciones  PedidoCreado #942 · 3 intentos · Sequence contains no matching element
+   ✗ Facturación     PedidoCreado #944 · 3 intentos · servicio de facturas caído
+
+  🎤 Entrevista: Un consumidor de tu cola falla siempre con un mensaje. ¿Qué haces?
+     Responde:  Distingo lo pasajero de lo venenoso. Reintento unas pocas veces con espera creciente; si no sale, lo muevo a una cola de mensajes muertos por consumidor (los demás ya lo procesaron), con el motivo y el mensaje entero. Alerto, una persona arregla la causa y lo reenvía solo a ese consumidor; la idempotencia evita un segundo efecto. Nunca lo reintento para siempre: bloquea la fila y gasta recursos.</pre></div><h3>Por qué así</h3><ul><li>Cada muerto dice su receptor, su evento, sus intentos y el motivo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E28_MensajesMuertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la cola de mensajes muertos&quot;</b></pre><p class='commit'>Commit de referencia: b58b777. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La decisión, en pantalla</div><h2>la escena muestra la decisión de una persona</h2></div></div>
+<p class="analogia">Facturación vuelve: reintentar #944 la procesa una vez; el #942 espera a quien sepa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E28_MensajesMuertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E28_MensajesMuertos.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E28_MensajesMuertos.cs</span><span class="hunk">@@ -59,5 +59,12 @@ public sealed class E28_MensajesMuertos(Notificaciones notificaciones) : IEscena</span><span class="ctx">         Ui.Paso(&quot;La cola de mensajes muertos, por receptor&quot;);</span><span class="ctx">         foreach (var m in bus.MensajesMuertos)</span><span class="ctx">             Ui.Mal($&quot;{m.Receptor,-15} {m.Evento.GetType().Name} #{((PedidoCreado)m.Evento).PedidoId} · {m.Intentos} intentos · {m.Motivo}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Una persona decide, caso por caso&quot;);</span><span class="add">+        facturacionCaida = false;</span><span class="add">+        var factura = bus.MensajesMuertos.First(m =&gt; m.Receptor == &quot;Facturación&quot;);</span><span class="add">+        Ui.Ok($&quot;Facturación volvió → reintentar #944: {(await bus.ReintentarAsync(factura, ct) ? &quot;procesado&quot; : &quot;no&quot;)} · facturas: {facturas}&quot;);</span><span class="add">+        Ui.Info($&quot;Reintentarlo otra vez → {(await bus.ReintentarAsync(factura, ct) ? &quot;procesado&quot; : &quot;ya no está en la cola: no hay segunda factura&quot;)}&quot;);</span><span class="add">+        Ui.Info($&quot;El de Notificaciones (#942) queda para quien sepa si el cliente 999 debe existir: {bus.MensajesMuertos.Count} en la cola&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 28</b>
+══ 28. Mensajes muertos: un receptor que falla siempre no se pierde en silencio (R19) ═══
+  Idea:     Lo pasajero se reintenta solo; lo que nunca va a funcionar se aparta, por receptor, para que lo vea una persona. Ni se pierde ni se reintenta para siempre.
+  Analogía: El sistema inmune: una infección leve se resuelve sola; un patógeno que no se puede destruir se encapsula en un granuloma. Queda aislado y a la vista, y el resto del organismo sigue funcionando.
+
+▸ Auditoría · hasta hoy, una falla se escribía en consola y se olvidaba
+   BusEnMemoria: catch → Ui.Mal(&quot;… falló con …&quot;) y sigue. La escena 20 la reintentaba solo si alguien REENVIABA el evento.
+   💡 Nadie lo reenvía solo. Con un receptor que falla siempre, esa hormona se perdía para él sin que nadie lo supiera.
+
+▸ 1 · Lo pasajero: se reintenta solo, con espera creciente
+   ⚡ Notificaciones ← PedidoCreado #941
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #941 por $120.00. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #941 por $120.00. — Musa, arte en línea
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): el servicio de facturas tardó demasiado. Reintenta en 20 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): el servicio de facturas tardó demasiado. Reintenta en 40 ms
+   ✓ Facturación lo logró al tercer intento · mensajes muertos: 0
+
+▸ 2 · Lo venenoso: un PedidoCreado de un cliente que no existe
+   💡 Notificaciones falló con PedidoCreado (intento 1 de 3): Sequence contains no matching element. Reintenta en 20 ms
+   💡 Notificaciones falló con PedidoCreado (intento 2 de 3): Sequence contains no matching element. Reintenta en 40 ms
+   ✗ Notificaciones falló con PedidoCreado: Sequence contains no matching element
+   ⚡ Notificaciones ← PedidoCreado #943
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #943 por $75.00. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #943 por $75.00. — Musa, arte en línea
+   ✓ Analítica procesó los 3 (3), Facturación también (3): un receptor enfermo no contagia a los demás
+   💡 El error no es de red: Notificaciones busca al cliente con First() y el 999 no está. Reintentarlo mil veces no lo arregla.
+
+▸ 3 · Facturación se cae un rato
+   ⚡ Notificaciones ← PedidoCreado #944
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #944 por $90.00. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #944 por $90.00. — Musa, arte en línea
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): servicio de facturas caído. Reintenta en 20 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): servicio de facturas caído. Reintenta en 40 ms
+   ✗ Facturación falló con PedidoCreado: servicio de facturas caído
+
+▸ La cola de mensajes muertos, por receptor
+   ✗ Notificaciones  PedidoCreado #942 · 3 intentos · Sequence contains no matching element
+   ✗ Facturación     PedidoCreado #944 · 3 intentos · servicio de facturas caído
+
+▸ Una persona decide, caso por caso
+   ✓ Facturación volvió → reintentar #944: procesado · facturas: 4
+   Reintentarlo otra vez → ya no está en la cola: no hay segunda factura
+   El de Notificaciones (#942) queda para quien sepa si el cliente 999 debe existir: 1 en la cola
+
+  🎤 Entrevista: Un consumidor de tu cola falla siempre con un mensaje. ¿Qué haces?
+     Responde:  Distingo lo pasajero de lo venenoso. Reintento unas pocas veces con espera creciente; si no sale, lo muevo a una cola de mensajes muertos por consumidor (los demás ya lo procesaron), con el motivo y el mensaje entero. Alerto, una persona arregla la causa y lo reenvía solo a ese consumidor; la idempotencia evita un segundo efecto. Nunca lo reintento para siempre: bloquea la fila y gasta recursos.</pre></div><h3>Por qué así</h3><ul><li>Cada muerto se decide caso por caso: no hay un «reintentar todos».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E28_MensajesMuertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la decisión de una persona&quot;</b></pre><p class='commit'>Commit de referencia: 288d679. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La forma del diff</div><h2>la escena muestra la forma del diff y los brokers</h2></div></div>
+<p class="analogia">Agregado, ajustado y sin tocar; los mensajes muertos en un broker de verdad y en SQL.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E28_MensajesMuertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E28_MensajesMuertos.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E28_MensajesMuertos.cs</span><span class="hunk">@@ -66,5 +66,15 @@ public sealed class E28_MensajesMuertos(Notificaciones notificaciones) : IEscena</span><span class="ctx">         Ui.Ok($&quot;Facturación volvió → reintentar #944: {(await bus.ReintentarAsync(factura, ct) ? &quot;procesado&quot; : &quot;no&quot;)} · facturas: {facturas}&quot;);</span><span class="ctx">         Ui.Info($&quot;Reintentarlo otra vez → {(await bus.ReintentarAsync(factura, ct) ? &quot;procesado&quot; : &quot;ya no está en la cola: no hay segunda factura&quot;)}&quot;);</span><span class="ctx">         Ui.Info($&quot;El de Notificaciones (#942) queda para quien sepa si el cliente 999 debe existir: {bus.MensajesMuertos.Count} en la cola&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   PoliticaDeReintentos, MensajeMuerto, BusEnMemoria.MensajesMuertos y ReintentarAsync, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   BusEnMemoria (reintenta según la política; un parámetro opcional al final) y 1 línea en Program.cs (3 intentos)&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  IBusDeEventos, los receptores, las hormonas y la escena 20 (su bus usa un intento: el caso de siempre)&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Con un broker de verdad&quot;);</span><span class="add">+        Ui.Info(&quot;Azure Service Bus: subcola de mensajes muertos por suscripción (MaxDeliveryCount). RabbitMQ: dead-letter exchange.&quot;);</span><span class="add">+        Ui.Info(&quot;En SQL, del lado del receptor: MensajesMuertos (Receptor, EventoId, Contenido JSON, Intentos, Motivo, Momento) y una alerta.&quot;);</span><span class="add">+        Ui.Nota(&quot;Aquí los reintentos detienen la fila mientras esperan; en un broker cada mensaje se reintenta por separado. Pendiente: no reintentar lo que se sabe permanente.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 28</b>
+══ 28. Mensajes muertos: un receptor que falla siempre no se pierde en silencio (R19) ═══
+  Idea:     Lo pasajero se reintenta solo; lo que nunca va a funcionar se aparta, por receptor, para que lo vea una persona. Ni se pierde ni se reintenta para siempre.
+  Analogía: El sistema inmune: una infección leve se resuelve sola; un patógeno que no se puede destruir se encapsula en un granuloma. Queda aislado y a la vista, y el resto del organismo sigue funcionando.
+
+▸ Auditoría · hasta hoy, una falla se escribía en consola y se olvidaba
+   BusEnMemoria: catch → Ui.Mal(&quot;… falló con …&quot;) y sigue. La escena 20 la reintentaba solo si alguien REENVIABA el evento.
+   💡 Nadie lo reenvía solo. Con un receptor que falla siempre, esa hormona se perdía para él sin que nadie lo supiera.
+
+▸ 1 · Lo pasajero: se reintenta solo, con espera creciente
+   ⚡ Notificaciones ← PedidoCreado #941
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #941 por $120.00. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #941 por $120.00. — Musa, arte en línea
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): el servicio de facturas tardó demasiado. Reintenta en 20 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): el servicio de facturas tardó demasiado. Reintenta en 40 ms
+   ✓ Facturación lo logró al tercer intento · mensajes muertos: 0
+
+▸ 2 · Lo venenoso: un PedidoCreado de un cliente que no existe
+   💡 Notificaciones falló con PedidoCreado (intento 1 de 3): Sequence contains no matching element. Reintenta en 20 ms
+   💡 Notificaciones falló con PedidoCreado (intento 2 de 3): Sequence contains no matching element. Reintenta en 40 ms
+   ✗ Notificaciones falló con PedidoCreado: Sequence contains no matching element
+   ⚡ Notificaciones ← PedidoCreado #943
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #943 por $75.00. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #943 por $75.00. — Musa, arte en línea
+   ✓ Analítica procesó los 3 (3), Facturación también (3): un receptor enfermo no contagia a los demás
+   💡 El error no es de red: Notificaciones busca al cliente con First() y el 999 no está. Reintentarlo mil veces no lo arregla.
+
+▸ 3 · Facturación se cae un rato
+   ⚡ Notificaciones ← PedidoCreado #944
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #944 por $90.00. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #944 por $90.00. — Musa, arte en línea
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): servicio de facturas caído. Reintenta en 20 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): servicio de facturas caído. Reintenta en 40 ms
+   ✗ Facturación falló con PedidoCreado: servicio de facturas caído
+
+▸ La cola de mensajes muertos, por receptor
+   ✗ Notificaciones  PedidoCreado #942 · 3 intentos · Sequence contains no matching element
+   ✗ Facturación     PedidoCreado #944 · 3 intentos · servicio de facturas caído
+
+▸ Una persona decide, caso por caso
+   ✓ Facturación volvió → reintentar #944: procesado · facturas: 4
+   Reintentarlo otra vez → ya no está en la cola: no hay segunda factura
+   El de Notificaciones (#942) queda para quien sepa si el cliente 999 debe existir: 1 en la cola
+
+▸ La forma del diff
+   ✓ Agregado:   PoliticaDeReintentos, MensajeMuerto, BusEnMemoria.MensajesMuertos y ReintentarAsync, esta escena
+   Ajustado:   BusEnMemoria (reintenta según la política; un parámetro opcional al final) y 1 línea en Program.cs (3 intentos)
+   ✓ Sin tocar:  IBusDeEventos, los receptores, las hormonas y la escena 20 (su bus usa un intento: el caso de siempre)
+
+▸ Con un broker de verdad
+   Azure Service Bus: subcola de mensajes muertos por suscripción (MaxDeliveryCount). RabbitMQ: dead-letter exchange.
+   En SQL, del lado del receptor: MensajesMuertos (Receptor, EventoId, Contenido JSON, Intentos, Motivo, Momento) y una alerta.
+   💡 Aquí los reintentos detienen la fila mientras esperan; en un broker cada mensaje se reintenta por separado. Pendiente: no reintentar lo que se sabe permanente.
+
+  🎤 Entrevista: Un consumidor de tu cola falla siempre con un mensaje. ¿Qué haces?
+     Responde:  Distingo lo pasajero de lo venenoso. Reintento unas pocas veces con espera creciente; si no sale, lo muevo a una cola de mensajes muertos por consumidor (los demás ya lo procesaron), con el motivo y el mensaje entero. Alerto, una persona arregla la causa y lo reenvía solo a ese consumidor; la idempotencia evita un segundo efecto. Nunca lo reintento para siempre: bloquea la fila y gasta recursos.</pre></div><h3>Por qué así</h3><ul><li>Aquí los reintentos detienen la fila mientras esperan; en un broker cada mensaje se reintenta por separado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E28_MensajesMuertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff y los brokers&quot;</b></pre><p class='commit'>Commit de referencia: 3a8ca7f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>R19 cerrado del lado de los receptores, DC33; la escena 28 en el README</h2></div></div>
+<p class="analogia">R19 cerrado del lado de los receptores; DC33; el README cuenta la escena.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md   | 11 ++++++-----
+ src/Musa.Demo/README.md         | 14 +++++++++++++-
+ src/Musa.Demo/docs/evolucion.md |  2 +-
+ 3 files changed, 20 insertions(+), 7 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 27 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 28 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -127,6 +127,7 @@ flowchart LR</span><span class="ctx"> | DC29 | La negociación es una **célula aparte** que produce un `AcuerdoDePrecio`; el pedido lo valida (`AgregarAcordado`) y guarda el precio como foto, con `NegociacionId` para auditar | Un campo `Descuento` editable en la línea; negociar dentro del pedido | se negocian piezas únicas (combinar con la reserva) |</span><span class="ctx"> | DC31 | **Estado por sub-pedido**: `SubPedido.Estado` (opcional, al final, con los mismos estados); el pedido pasa a `Enviado` cuando salió la última parte y `Enviar()` despacha lo que falte. Lo parcial se avisa con una hormona **nueva**, `SubPedidoEnviado`; `PedidoEnviado` conserva su significado. La liquidación mira el estado del sub-pedido | Un estado nuevo `EnviadoParcial` en `EstadoPedido` (rompe a quien hace `switch`); publicar `PedidoEnviado` por cada parte (cambia su significado y descuenta inventario de más); pedidos separados por vendedor | llegan devoluciones o cancelaciones por parte (G10) |</span><span class="ctx"> | DC32 | **Umbrales por moneda** (`Umbral`): cada umbral o monto fijo dice su moneda y se define por moneda; un porcentaje no tiene moneda (cuerpo por defecto en `IReglaDescuento.Calcular(Dinero)`). Constructores públicos sin cambios; otra moneda entra por `ConUmbral` | Convertir al tipo de cambio del día (umbral que oscila y con centavos); un `if (moneda == &quot;USD&quot;)` en cada regla; cambiar la firma `Calcular(decimal)` de golpe | el negocio pide umbrales por país en vez de por moneda |</span><span class="add">+| DC33 | **Reintentos y mensajes muertos por receptor**: `PoliticaDeReintentos` (opcional en el bus, por defecto un intento: lo de siempre; en Program.cs, 3 con espera creciente). Si se rinde, `MensajeMuerto` con el evento entero y el motivo, solo para ese receptor; `ReintentarAsync` es una acción humana y pasa por la bandeja de entrada | Reintentar para siempre; descartar tras N fallas; una sola cola de muertos para todos los receptores (se perdería quién falló) | el bus pasa a un broker con DLQ nativa |</span><span class="ctx"> | DC30 | Liquidar: el sistema propone (solo lo despachado, solo lo del vendedor), una **persona** firma, aprobar y encolar son un solo paso y el pago ocurre en una **vuelta posterior** con **clave de idempotencia**; tras 3 fallas, **mensajes muertos**; el libro mayor **solo agrega** | Pagar en el mismo paso que se aprueba; reintentar sin clave; corregir saldos con UPDATE | cambia el proveedor de pagos o su forma de idempotencia |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="hunk">@@ -160,7 +161,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R13 | Límite de uso del proveedor (`429`) o caída prolongada | Media | Media | **Mitigar**: caché con vencimiento, circuit breaker y degradación decidida por el negocio según la criticidad |</span><span class="ctx"> | R14 | Datos personales enviados a un tercero (o a una API de práctica) | Alta | Baja | **Resolver antes**: solo los datos mínimos; las APIs de práctica nunca reciben datos de clientes |</span><span class="ctx"> | R18 | ~~Receptores no idempotentes~~ | — | — | **Resuelto** en proceso (escena 20, DC22): el mismo hecho dos veces produce un solo efecto. Con un broker, la bandeja se guarda en la misma transacción que el efecto |</span><span class="del">-| R19 | Si un receptor falla, `BusEnMemoria` lo registra en consola y sigue: el evento se pierde para ese receptor | Media | Baja hoy | **Resuelto para pagos** (escena 24) **y para publicar** (escena 27: lo que no sale tras 3 intentos va a mensajes muertos). Falta el lado de los **receptores**: la bandeja de entrada permite reintentar (escena 20), pero si un receptor falla siempre, nadie lo reintenta ni lo ve |</span><span class="add">+| R19 | ~~Si un receptor falla, el evento se pierde para ese receptor~~ | — | — | **Resuelto** (escenas 24, 27 y 28, DC33): pagos, publicación y receptores tienen reintentos y mensajes muertos. Pendiente: no reintentar lo que se sabe permanente, y los reintentos en memoria detienen la fila (en un broker no) |</span><span class="ctx"> | R20 | Los eventos no tienen identidad ni hora: no se pueden deduplicar, ordenar ni trazar | Media | — | DC21 |</span><span class="ctx"> | R21 | El canal es ilimitado (`CreateUnbounded`): sin contrapresión si un receptor se atrasa | Baja hoy | — | Canal acotado o broker |</span><span class="ctx"> | R10 | `Notificaciones` avisa por **todos** los canales en **cada** evento | Alta con volumen social (spam) | Baja hoy | Preferencias, avisos en la app y resumen antes del primer &quot;seguir&quot; |</span><span class="hunk">@@ -172,7 +173,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="del">-| Las 27 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 28 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="hunk">@@ -188,7 +189,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Cada vendedor despacha lo suyo sin romper a nadie | `EstadoSubPedidoTests`: caracterización del envío entero (un solo cambio de estado, un solo `PedidoEnviado`); con una parte enviada el pedido sigue en proceso y no acepta cambios; `PedidoEnviado` sale una vez y al final; la galería se liquida cuando sale lo suyo | 100 % | ✓ automatizada |</span><span class="ctx"> | Ningún umbral se compara en la escala equivocada | `UmbralesTests`: caracterización de los bordes (2,000 · 500 · 15/25/40/10); en USD el camino con `Dinero` da lo mismo que el `decimal`; 2,500 CLP contra el umbral en USD falla; con el umbral en CLP funciona | 0 comparaciones entre monedas | ✓ automatizada |</span><span class="ctx"> | Recibir dos veces el mismo evento no cambia nada | `IdempotenciaTests`: sin bandeja el stock baja 4 (el problema, fijado); con bandeja baja 2; 100 entregas simultáneas procesan una | 0 efectos duplicados | ✓ automatizada |</span><span class="del">-| Ningún evento se pierde en silencio | lo que falla N veces queda en mensajes muertos | 0 perdidos | ◐ pagos y publicación sí (`LiquidacionTests`, `BandejaDeSalidaTests`: broker caído, orden de llegada, confirmación perdida, 3 fallas, 8 relevos a la vez); los receptores que fallan siempre, todavía no |</span><span class="add">+| Ningún evento se pierde en silencio | `LiquidacionTests`, `BandejaDeSalidaTests` y `MensajesMuertosTests`: pagos, publicación y receptores; lo pasajero se reintenta solo, lo venenoso queda muerto solo para su receptor, reintentar lo procesa una vez | 0 perdidos | ✓ automatizada |</span><span class="ctx"> | Los eventos de ayer se siguen entendiendo | eventos grabados de la versión anterior pasados por los receptores actuales | 100 % | ◐ hoy por código (lector tolerante); falta grabarlos |</span><span class="ctx"> | Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |</span><span class="ctx"> | Bloquear es absoluto | quien está bloqueado no ve, comenta ni menciona | 0 | ✗ llega con el grafo social |</span><span class="hunk">@@ -210,7 +211,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |</span><span class="ctx"> | Devoluciones en N días | mensaje nuevo en `Pedido` + hormona nueva | sí: un estado nuevo en `EstadoPedido` |</span><span class="ctx"> | Una galería como vendedora | escena 17 + R16 en [`docs/evolucion.md`](docs/evolucion.md) | sí: es un salto de modelo |</span><span class="del">-| Un receptor en otro proceso (broker) | DC22 y DC23 ya están; falta R19 del lado de los receptores; luego un adaptador de `IBusDeEventos` y el relevo como `BackgroundService` | no, si el orden se respeta |</span><span class="add">+| Un receptor en otro proceso (broker) | DC22, DC23 y DC33 ya están; falta un adaptador de `IBusDeEventos` y el relevo como `BackgroundService` | no, si el orden se respeta |</span><span class="ctx"> | Una escena nueva | clase `IEscena` en `Escenas/` | no (se descubre sola) |</span><span class="ctx"> </span><span class="ctx"> ## Evolución</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -7,7 +7,7 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La esce</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 27 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 28 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud: lo que ya funcionaba sigue funcionando</span><span class="ctx"> ```</span><span class="hunk">@@ -35,6 +35,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 28 | **Mensajes muertos** | Lo pasajero se reintenta solo con espera creciente; un `PedidoCreado` de un cliente inexistente queda muerto solo para Notificaciones; una persona arregla Facturación y lo reintenta sin segunda factura | `Mensajeria/Bus.cs` (`PoliticaDeReintentos`) |</span><span class="ctx"> | 27 | **Bandeja de salida** | Con el broker caído, «guardar y luego publicar» deja un pedido sin aviso. Ahora la hormona se guarda con el pedido y un relevo la publica en orden; si la confirmación se pierde, se republica y la bandeja de entrada la ignora; tras 3 fallas, mensajes muertos | `Mensajeria/BandejaDeSalida.cs` |</span><span class="ctx"> | 26 | **Umbrales con moneda** | «10 % desde 2,000» eran dólares sin decirlo: 64,000 CLP daban 6,400 CLP de descuento. `Umbral` por moneda; un porcentaje no tiene moneda; sin la moneda, la regla falla con nombre | `Dominio/Umbral.cs` |</span><span class="ctx"> | 25 | **Estado por sub-pedido** | La galería despacha el lunes y Musa el viernes: el pedido sigue en proceso, no acepta cambios, la galería ya se puede liquidar y `PedidoEnviado` sale una sola vez, con la última parte | `Dominio/Pedido.cs` (`EnviarSubPedido`) |</span><span class="hunk">@@ -249,3 +250,14 @@ Cierra DC23 para las hormonas (en pagos ya estaba desde la escena 24) y con eso</span><span class="ctx"> - **Lo de siempre no se movió.** El constructor de `ServicioPedidos` y los 4 métodos de `IRepositorioPedidos` que enseña la escena 4 son los mismos; una prueba de caracterización lo vigila.</span><span class="ctx"> - **En SQL.** `INSERT Pedidos` + `INSERT BandejaDeSalida` en la misma transacción; el relevo, un `BackgroundService` con `PeriodicTimer` (o CDC).</span><span class="ctx"> - **Falta.** R19 del lado de los receptores: uno que falla siempre no tiene todavía quién lo reintente ni lo vea.</span><span class="add">+</span><span class="add">+## Escena 28: mensajes muertos</span><span class="add">+</span><span class="add">+Cierra R19 del lado de los receptores. Hasta aquí, un receptor que fallaba se escribía en consola y la hormona se perdía para él.</span><span class="add">+</span><span class="add">+- **Lo pasajero.** `PoliticaDeReintentos(3, 20 ms)`: Facturación (EJEMPLO) tarda dos veces y al tercer intento lo logra, con espera creciente (20 ms, 40 ms). No queda nada pendiente.</span><span class="add">+- **Lo venenoso.** Un `PedidoCreado` del cliente 999: Notificaciones lo busca con `First()` y no está. Tras 3 intentos queda en mensajes muertos **solo para Notificaciones**; Analítica y Facturación ya lo procesaron y la hormona siguiente pasa.</span><span class="add">+- **Una persona decide.** Facturación se cae, el #944 queda muerto; vuelve, se reintenta y se procesa una vez. Reintentarlo de nuevo no hace una segunda factura: ya no está en la cola y la bandeja de entrada lo cuidaría igual.</span><span class="add">+- **Lo de siempre no se movió.** La política es un parámetro opcional al final del bus y por defecto es un intento: la escena 20 se ve igual. `Program.cs` usa 3.</span><span class="add">+- **Con un broker.** Azure Service Bus tiene una subcola de mensajes muertos por suscripción; RabbitMQ, un dead-letter exchange.</span><span class="add">+- **Pendiente.** No reintentar lo que se sabe permanente; y aquí los reintentos detienen la fila mientras esperan (en un broker, no).</span><span class="dfile">src/Musa.Demo/docs/evolucion.md</span><span class="hunk">@@ -78,7 +78,7 @@ Hoy todo vive en un proceso y el bus es un `Channel` en memoria. Fuera del proce</span><span class="ctx"> </span><span class="ctx"> 1. ✓ **Sobre + idempotencia** (DC21 en parte, DC22): `EventoId` en cada hormona y una bandeja de entrada por receptor. Hecho en la escena 20, probado entregando cada evento dos veces.</span><span class="ctx"> 2. ✓ **Bandeja de salida** (DC23): órdenes de pago (escena 24) y hormonas del bus (escena 27). El pedido y su hormona se guardan juntos; el relevo publica en orden, reintenta y manda a mensajes muertos.</span><span class="del">-3. ◐ **Reintentos y cola de mensajes muertos** (R19): hechos para los pagos y para publicar; falta el lado de los receptores (uno que falla siempre).</span><span class="add">+3. ✓ **Reintentos y cola de mensajes muertos** (R19): pagos (24), publicación (27) y receptores (28). Lo pasajero se reintenta solo; lo venenoso queda por receptor hasta que una persona lo reintente.</span><span class="ctx"> 4. **Recién entonces un broker**, y gestionado (DC24), cuando un receptor viva en otro proceso. Probado con **Testcontainers** (el repositorio ya usa Docker para SQL Server); en la nube, **LocalStack** o **Azurite** permiten ensayar sin costo.</span><span class="ctx"> 5. **Contratos de eventos** en AsyncAPI, con eventos grabados de la versión anterior (DC25).</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   169, Omitido:     0, Total:   169, Duración: 545 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/36-escena-28-mensajes-muertos</code> (sin contar comentarios), con 169 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+ M src/Musa.Demo/docs/evolucion.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: R19 cerrado del lado de los receptores, DC33; la escena 28 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/73-escena-28-mensajes-muertos</b></pre><p class='commit'>Commit de referencia: aaed6bd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Rendirse sin olvidar</h3><pre class='diff'><span class='add'>// en EntregarAsync, al rendirse, borra:
+if (_bandeja is not null &amp;&amp; hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId);</span></pre><pre class="term"><b>$ dotnet test</b>
+Con error! - Con error:     3, Superado:   166, Omitido:     0, Total:   169, Duración: 573 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.37]     Musa.Demo.Tests.MensajesMuertosTests.Reintentar_un_muerto_lo_procesa_una_vez_y_solo_en_su_receptor [FAIL]
+[xUnit.net 00:00:00.48]     Musa.Demo.Tests.MensajesMuertosTests.Tres_entregas_de_un_evento_que_falla_una_vez_son_dos_intentos [FAIL]
+[xUnit.net 00:00:00.51]     Musa.Demo.Tests.IdempotenciaTests.Un_receptor_que_falla_puede_reintentar [FAIL]</pre><p>Se pone roja la caracterización de la escena 20 y también <code>Reintentar_un_muerto…</code>: la bandeja de entrada cree que el evento ya se procesó, así que reintentar «funciona» y no hace nada. Un mensaje muerto que nadie puede reintentar es otra forma de perderlo en silencio.</p></div><div class='evita'><h3>Experimento 2 · No sacar lo resuelto</h3><pre class='diff'><span class='add'>// en EntregarAsync, tras un éxito, borra:
+QuitarMuerto(receptor, evento);</span></pre><pre class="term"><b>$ dotnet test</b>
+Con error! - Con error:     1, Superado:   168, Omitido:     0, Total:   169, Duración: 586 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.48]     Musa.Demo.Tests.MensajesMuertosTests.Una_reentrega_exitosa_lo_saca_de_los_muertos [FAIL]</pre><p><code>Una_reentrega_exitosa_lo_saca_de_los_muertos</code> se pone roja: la cola muestra como pendiente algo ya resuelto. Una cola de mensajes muertos que miente deja de mirarse, y entonces vuelve el problema de fondo: lo que falla, nadie lo ve.</p></div></section><section class='sec'><h2>La escena 28: los mensajes muertos</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/36-escena-28-mensajes-muertos</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Mensajeria/Bus.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Mensajeria/Bus.cs · las HORMONAS de integración y el TORRENTE SANGUÍNEO que las lleva.
+using System.Threading.Channels; // Channel: una cola asíncrona productor → consumidor, incluida en .NET
+using Musa.Demo.Dominio;         // Dinero
+
+namespace Musa.Demo.Mensajeria;
+
+// Hormonas de integración: lo que una célula publica para quien quiera escuchar.
+// record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.
+// SubdivisionEnvioId llegó con la escena 12: es opcional al final, así los receptores viejos no cambian.
+// Moneda llegó con la escena 16, con la misma regla. Un evento sin moneda está en la moneda base (lector tolerante).
+// EventoId llegó con la escena 20 (DC21) sin tocar ningún constructor: nace solo, viaja con el evento y un duplicado lo repite.
+public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null,
+                                  string? Moneda = null) : IHormona
+{
+    // init: se puede fijar al crear (o en un «with»), nunca después. Guid.NewGuid(): un id único que nace con el evento.
+    public Guid EventoId { get; init; } = Guid.NewGuid();
+    // ?? : un evento viejo (sin moneda) se lee en la moneda base. Total sigue siendo decimal para los receptores de siempre.
+    public Dinero TotalConMoneda =&gt; new(Total, Moneda ?? Dinero.MonedaBase);
+}
+// Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:
+// una tupla con nombres (ProductoId, Cantidad) por línea.
+
+// Variantes llegó con la escena 14, con la misma regla: se AGREGA un campo opcional al final; Lineas no se renombra ni se quita.
+// Un receptor viejo sigue leyendo Lineas (por producto); uno nuevo lee Variantes. En un bus real (JSON) agregar es
+// compatible, renombrar o quitar no lo es.
+public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas,
+                                   IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt;? Variantes = null) : IHormona
+{
+    public Guid EventoId { get; init; } = Guid.NewGuid();
+}
+
+// Escena 25 · R17. Una hormona NUEVA en vez de cambiar el significado de la vieja: PedidoEnviado sigue diciendo
+// &quot;salió el pedido entero&quot; y llega una sola vez; SubPedidoEnviado dice &quot;salió la parte de este vendedor&quot;.
+// Quien quiera enterarse por partes se suscribe a la nueva; nadie que ya escuchaba se entera de nada distinto.
+public sealed record SubPedidoEnviado(int PedidoId, int ClienteId, int VendedorId,
+                                      IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt; Variantes) : IHormona
+{
+    public Guid EventoId { get; init; } = Guid.NewGuid();
+}
+
+// El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.
+public interface IBusDeEventos
+{
+    // Suscribir&lt;T&gt;: «avísame cuando circule una hormona de tipo T». El receptor es un nombre (para los errores);
+    // el manejador, una función que recibe el evento y un token y devuelve Task.
+    void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador);
+    // ValueTask: como Task, pero sin crear un objeto cuando la operación termina al instante (casi siempre).
+    // where T : notnull → no se publica un null: una hormona siempre es algo.
+    ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull;
+    // Para las demos y las pruebas: esperar a que no quede ninguna hormona circulando.
+    Task EsperarInactivoAsync(CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;
+/// Escena 28 · R19. Cuántas veces se intenta un receptor con la MISMA entrega antes de rendirse, y cuánto se espera entre
+/// intentos (se duplica cada vez). Caso más simple: un intento, que es lo que el bus hacía siempre.
+/// &lt;/summary&gt;
+public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera)
+{
+    // static readonly: UNA instancia compartida con nombre. Es inmutable (un record), así que compartirla es seguro.
+    public static readonly PoliticaDeReintentos UnIntento = new(1, TimeSpan.Zero);
+}
+
+/// &lt;summary&gt;Una hormona que un receptor no pudo procesar. Se guarda entera para que una persona la pueda reintentar.&lt;/summary&gt;
+public sealed record MensajeMuerto(string Receptor, object Evento, int Intentos, string Motivo, DateTimeOffset Momento);
+
+/// &lt;summary&gt;
+/// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores
+/// ni sabe cuántos hay. En producción esto sería RabbitMQ, Azure Service Bus, Kafka…
+/// Escena 20: con una BandejaDeEntrada, cada receptor procesa cada hormona una sola vez aunque llegue repetida (R18).
+/// Sin ella (null), el bus se comporta como antes: es la forma de mostrar el problema.
+/// Escena 28: un receptor que falla se reintenta según la política y, si se rinde, la hormona queda en mensajes muertos
+/// POR RECEPTOR (los demás ya la procesaron). Nada se pierde en silencio; una persona la reintenta cuando lo arregla.
+/// &lt;/summary&gt;
+public sealed class BusEnMemoria : IBusDeEventos
+{
+    private readonly BandejaDeEntrada? _bandeja;
+    private readonly PoliticaDeReintentos _politica;
+
+    // Channel&lt;object&gt;: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).
+    // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.
+    private readonly Channel&lt;object&gt; _cola = Channel.CreateUnbounded&lt;object&gt;(new UnboundedChannelOptions { SingleReader = true });
+    // Cada receptor: su nombre, el tipo de hormona que escucha y una función que recibe object.
+    // Una lista de tuplas con nombre; [] = lista vacía.
+    private readonly List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; _receptores = [];
+    private readonly List&lt;MensajeMuerto&gt; _muertos = []; // escena 28: lo que cada receptor no pudo procesar
+    // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.
+    private readonly Lock _candado = new();
+    // Cuántas hormonas circulan todavía. Se cambia con Interlocked (atómico): publican y bombean hilos distintos.
+    private int _pendientes;
+
+    // El corazón late desde que nace el bus: Task.Run arranca BombearAsync en otro hilo y no se espera.
+    // &quot;_ =&quot; descarta la Task a propósito (dice «sé que no la espero»).
+    // bandeja opcional: new BusEnMemoria() sigue compilando (las pruebas y escenas de siempre).
+    // Escena 28: la política, opcional y AL FINAL. Sin ella, un intento: el bus de siempre (y la escena 20).
+    public BusEnMemoria(BandejaDeEntrada? bandeja = null, PoliticaDeReintentos? politica = null)
+    {
+        _bandeja = bandeja;
+        _politica = politica ?? PoliticaDeReintentos.UnIntento;
+        _ = Task.Run(BombearAsync);
+    }
+
+    // Una COPIA tomada bajo el candado: quien la recorre no ve la lista cambiar.
+    public IReadOnlyList&lt;MensajeMuerto&gt; MensajesMuertos { get { lock (_candado) return [.. _muertos]; } }
+
+    public void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador)
+    {
+        // El bus guarda receptores de muchos tipos en UNA lista, así que envuelve el manejador:
+        // la lambda recibe object y lo convierte a T con (T)evento antes de llamarlo.
+        lock (_candado)
+            _receptores.Add((receptor, typeof(T), (evento, ct) =&gt; manejador((T)evento, ct)));
+    }
+
+    // Publicar = dejar la hormona en la sangre. WriteAsync en un canal sin límite termina al instante.
+    public ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull
+    {
+        Interlocked.Increment(ref _pendientes);
+        return _cola.Writer.WriteAsync(evento, ct);
+    }
+
+    public async Task EsperarInactivoAsync(CancellationToken ct = default)
+    {
+        // Volatile.Read: lee el valor más reciente aunque lo haya escrito otro hilo.
+        // Consultar cada 20 ms es simple y suficiente para una demo (R8 en ARCHITECTURE.md).
+        while (Volatile.Read(ref _pendientes) &gt; 0)
+            await Task.Delay(20, ct);
+    }
+
+    /// &lt;summary&gt;
+    /// La acción de una PERSONA, después de arreglar la causa: vuelve a entregar la hormona solo a ese receptor.
+    /// Pasa por la bandeja de entrada, así que reintentar algo ya procesado no produce un segundo efecto.
+    /// &lt;/summary&gt;
+    public async Task&lt;bool&gt; ReintentarAsync(MensajeMuerto muerto, CancellationToken ct = default)
+    {
+        Func&lt;object, CancellationToken, Task&gt;? manejar;
+        lock (_candado)
+        {
+            if (!_muertos.Remove(muerto)) return false; // ya no está: alguien lo reintentó o una reentrega lo resolvió
+            // FirstOrDefault sobre tuplas: si no hay, da la tupla por defecto, y su .Manejar es null.
+            manejar = _receptores.FirstOrDefault(r =&gt; r.Receptor == muerto.Receptor &amp;&amp; r.Tipo == muerto.Evento.GetType()).Manejar;
+        }
+        return manejar is not null &amp;&amp; await EntregarAsync(muerto.Receptor, muerto.Evento, manejar, ct);
+    }
+
+    // El corazón: saca cada hormona de la cola, en orden, y se la entrega a cada receptor de SU tipo.
+    private async Task BombearAsync()
+    {
+        // await foreach + ReadAllAsync: espera (sin ocupar un hilo) hasta que haya una hormona, la entrega y vuelve a esperar.
+        await foreach (var evento in _cola.Reader.ReadAllAsync())
+        {
+            // Se copia bajo el candado y se recorre la COPIA: si alguien se suscribe mientras tanto,
+            // no cambia la lista que estamos recorriendo (eso lanzaría InvalidOperationException).
+            List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; copia;
+            lock (_candado) copia = [.. _receptores.Where(r =&gt; r.Tipo == evento.GetType())]; // [.. x]: una lista nueva con x
+
+            foreach (var (receptor, _, manejar) in copia)
+                await EntregarAsync(receptor, evento, manejar, CancellationToken.None);
+                // Un receptor que falla no tumba a los demás ni al que publicó.
+            Interlocked.Decrement(ref _pendientes); // esta hormona ya llegó a todos sus receptores
+        }
+    }
+
+    // Escena 28: la entrega a UN receptor, en su propio método (la usan el corazón y, desde el paso 7, ReintentarAsync).
+    // true = la procesó (o ya la había procesado); false = se rindió.
+    private async Task&lt;bool&gt; EntregarAsync(string receptor, object evento, Func&lt;object, CancellationToken, Task&gt; manejar, CancellationToken ct)
+    {
+        // «as»: si el evento no es una IHormona, da null y el bus se comporta como antes.
+        var hormona = evento as IHormona;
+        if (_bandeja is not null &amp;&amp; hormona is not null &amp;&amp; !_bandeja.PrimeraVez(receptor, hormona.EventoId))
+        {
+            Ui.Nota($&quot;{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})&quot;);
+            QuitarMuerto(receptor, evento);
+            return true;
+        }
+        for (var intento = 1; ; intento++) // sin condición: sale con return
+        {
+            try
+            {
+                await manejar(evento, ct);
+                QuitarMuerto(receptor, evento); // si una entrega posterior lo logró, ya no está muerto
+                return true;
+            }
+            // «when»: cancelar a propósito no es una falla del receptor; esa sí se deja subir.
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+            {
+                if (intento &lt; _politica.Intentos)
+                {
+                    // Espera creciente: 1×, 2×, 4×… la espera base. TimeSpan × double da otro TimeSpan.
+                    var espera = _politica.Espera * Math.Pow(2, intento - 1);
+                    Ui.Nota($&quot;{receptor} falló con {evento.GetType().Name} (intento {intento} de {_politica.Intentos}): {ex.Message}. Reintenta en {espera.TotalMilliseconds:0} ms&quot;);
+                    await Task.Delay(espera, ct);
+                    continue;
+                }
+                if (_bandeja is not null &amp;&amp; hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar
+                Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;);
+                lock (_candado) _muertos.Add(new MensajeMuerto(receptor, evento, intento, ex.Message, DateTimeOffset.UtcNow));
+                return false;
+            }
+        }
+    }
+
+    // Por identidad (EventoId) si es una hormona; si no, por referencia: el mismo objeto.
+    private void QuitarMuerto(string receptor, object evento)
+    {
+        var id = (evento as IHormona)?.EventoId;
+        lock (_candado)
+            _muertos.RemoveAll(m =&gt; m.Receptor == receptor
+                                    &amp;&amp; (id is { } e ? (m.Evento as IHormona)?.EventoId == e : ReferenceEquals(m.Evento, evento)));
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/MensajesMuertosTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/MensajesMuertosTests.cs · primero qué hace hoy el bus cuando un receptor falla; después, que nada se pierda.
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Escena 28 · R19 del lado de los RECEPTORES. Primero la CARACTERIZACIÓN: qué hace hoy el bus cuando un receptor falla.
+/// Se escribieron antes del cambio: con la configuración de siempre, nada de esto debe moverse.
+/// &lt;/summary&gt;
+[Collection(nameof(ConsolaCompartida))] // se captura la consola: el bus avisa ahí de cada falla
+public class MensajesMuertosTests
+{
+    private static async Task&lt;string&gt; Capturar(Func&lt;Task&gt; accion)
+    {
+        var original = Console.Out;
+        var escritor = new StringWriter();
+        Console.SetOut(escritor);
+        try { await accion(); }
+        finally { Console.SetOut(original); }
+        return escritor.ToString();
+    }
+
+    // ── Caracterización ──────────────────────────────────────────────────────────────
+
+    [Fact] // Un receptor que falla no tumba a los demás, ni al que publica, ni a las hormonas que siguen
+    public async Task Un_receptor_que_falla_no_detiene_a_nadie()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        var otros = new List&lt;int&gt;();
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt; throw new InvalidOperationException(&quot;siempre&quot;));
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Sano&quot;, (e, _) =&gt; { lock (otros) otros.Add(e.PedidoId); return Task.CompletedTask; });
+
+        var salida = await Capturar(async () =&gt;
+        {
+            await bus.PublicarAsync(new PedidoCreado(901, 6, 10m));
+            await bus.PublicarAsync(new PedidoCreado(902, 6, 20m));
+            await bus.EsperarInactivoAsync();
+        });
+
+        Assert.Equal([901, 902], otros);
+        // Split cuenta apariciones: n trozos = n − 1 separadores. Un solo intento por hormona.
+        Assert.Equal(2, salida.Split(&quot;Frágil falló con PedidoCreado: siempre&quot;).Length - 1); // un intento por hormona
+    }
+
+    [Fact] // Escena 20: con bandeja de entrada, solo una NUEVA entrega del mismo evento lo reintenta
+    public async Task Tres_entregas_de_un_evento_que_falla_una_vez_son_dos_intentos()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        var intentos = 0;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt;
+            ++intentos == 1 ? throw new InvalidOperationException(&quot;caída momentánea&quot;) : Task.CompletedTask);
+        var evento = new PedidoCreado(202, 6, 50m);
+
+        await Capturar(async () =&gt;
+        {
+            for (var i = 0; i &lt; 3; i++) await bus.PublicarAsync(evento);
+            await bus.EsperarInactivoAsync();
+        });
+
+        Assert.Equal(2, intentos);
+    }
+
+    // ── Funciones de aptitud de R19: nada se pierde en silencio, nada se procesa dos veces ──
+
+    private static readonly PoliticaDeReintentos TresRapidos = new(3, TimeSpan.FromMilliseconds(1));
+
+    [Fact] // Una falla pasajera se resuelve sola, sin que nadie la vea
+    public async Task Una_falla_pasajera_se_reintenta_y_no_queda_muerta()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), TresRapidos);
+        var intentos = 0;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt;
+            ++intentos &lt; 3 ? throw new TimeoutException(&quot;lento&quot;) : Task.CompletedTask);
+
+        await Capturar(async () =&gt; { await bus.PublicarAsync(new PedidoCreado(901, 6, 10m)); await bus.EsperarInactivoAsync(); });
+
+        Assert.Equal(3, intentos);
+        Assert.Empty(bus.MensajesMuertos);
+    }
+
+    [Fact] // Un mensaje venenoso: se rinde tras la política y queda POR RECEPTOR; los demás ya lo procesaron
+    public async Task Un_mensaje_venenoso_queda_muerto_solo_para_su_receptor()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), TresRapidos);
+        var intentos = 0;
+        var sanos = 0;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, (e, _) =&gt;
+        {
+            intentos++;
+            return e.ClienteId == 999 ? throw new InvalidOperationException(&quot;el cliente 999 no existe&quot;) : Task.CompletedTask;
+        });
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, (_, _) =&gt; { sanos++; return Task.CompletedTask; });
+        var venenoso = new PedidoCreado(901, 999, 10m);
+
+        await Capturar(async () =&gt;
+        {
+            await bus.PublicarAsync(venenoso);
+            await bus.PublicarAsync(new PedidoCreado(902, 6, 20m)); // el que sigue pasa
+            await bus.EsperarInactivoAsync();
+        });
+
+        var muerto = Assert.Single(bus.MensajesMuertos);
+        Assert.Equal((&quot;Notificaciones&quot;, 3, &quot;el cliente 999 no existe&quot;), (muerto.Receptor, muerto.Intentos, muerto.Motivo));
+        Assert.Same(venenoso, muerto.Evento); // el evento ENTERO, no una copia: para poder reintentarlo tal cual
+        Assert.Equal(4, intentos); // 3 del venenoso + 1 del sano
+        Assert.Equal(2, sanos);
+    }
+
+    [Fact] // Una persona arregla la causa y reintenta: se procesa una vez, solo en ese receptor
+    public async Task Reintentar_un_muerto_lo_procesa_una_vez_y_solo_en_su_receptor()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), TresRapidos);
+        var caido = true;
+        var efectos = 0;
+        var otros = 0;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt;
+        {
+            if (caido) throw new InvalidOperationException(&quot;servicio de facturas caído&quot;);
+            efectos++;
+            return Task.CompletedTask;
+        });
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, (_, _) =&gt; { otros++; return Task.CompletedTask; });
+
+        await Capturar(async () =&gt;
+        {
+            await bus.PublicarAsync(new PedidoCreado(901, 6, 10m));
+            await bus.EsperarInactivoAsync();
+            caido = false;
+            var muerto = Assert.Single(bus.MensajesMuertos);
+            Assert.True(await bus.ReintentarAsync(muerto));
+            Assert.False(await bus.ReintentarAsync(muerto)); // ya no está en la cola
+        });
+
+        Assert.Equal((1, 1), (efectos, otros));
+        Assert.Empty(bus.MensajesMuertos);
+    }
+
+    [Fact] // Si una entrega posterior del mismo evento lo logra, deja de estar muerto
+    public async Task Una_reentrega_exitosa_lo_saca_de_los_muertos()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        var intentos = 0;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Frágil&quot;, (_, _) =&gt;
+            ++intentos == 1 ? throw new InvalidOperationException(&quot;caída momentánea&quot;) : Task.CompletedTask);
+        var evento = new PedidoCreado(202, 6, 50m);
+
+        await Capturar(async () =&gt;
+        {
+            await bus.PublicarAsync(evento);
+            await bus.EsperarInactivoAsync();
+            Assert.Single(bus.MensajesMuertos);
+            await bus.PublicarAsync(evento);
+            await bus.EsperarInactivoAsync();
+        });
+
+        Assert.Empty(bus.MensajesMuertos);
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E28_MensajesMuertos.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E28_MensajesMuertos.cs · escena 28: un receptor que falla siempre no se pierde en silencio.
+using Musa.Demo.Mensajeria;  // BusEnMemoria, PoliticaDeReintentos, MensajeMuerto, Notificaciones
+
+namespace Musa.Demo.Escenas;
+
+// Notificaciones, el receptor REAL: busca al cliente y falla de verdad si no existe.
+public sealed class E28_MensajesMuertos(Notificaciones notificaciones) : IEscena
+{
+    public int Numero =&gt; 28;
+    public string Titulo =&gt; &quot;Mensajes muertos: un receptor que falla siempre no se pierde en silencio (R19)&quot;;
+    public string Idea =&gt; &quot;Lo pasajero se reintenta solo; lo que nunca va a funcionar se aparta, por receptor, para que lo vea una persona. Ni se pierde ni se reintenta para siempre.&quot;;
+    public string Analogia =&gt; &quot;El sistema inmune: una infección leve se resuelve sola; un patógeno que no se puede destruir se encapsula en un granuloma. Queda aislado y a la vista, y el resto del organismo sigue funcionando.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Un consumidor de tu cola falla siempre con un mensaje. ¿Qué haces?&quot;,
+        &quot;Distingo lo pasajero de lo venenoso. Reintento unas pocas veces con espera creciente; si no sale, lo muevo a una cola de &quot;
+        + &quot;mensajes muertos por consumidor (los demás ya lo procesaron), con el motivo y el mensaje entero. Alerto, una persona &quot;
+        + &quot;arregla la causa y lo reenvía solo a ese consumidor; la idempotencia evita un segundo efecto. Nunca lo reintento para &quot;
+        + &quot;siempre: bloquea la fila y gasta recursos.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // Un bus PROPIO, con bandeja de entrada y 3 intentos cortos: lo que pasa aquí no toca a las demás escenas.
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(20)));
+        var analitica = 0;
+        var facturacionCaida = false;
+        var facturas = 0;
+        var lenta = 0;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, notificaciones.AlCrearseUnPedido);
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, (_, _) =&gt; { Interlocked.Increment(ref analitica); return Task.CompletedTask; });
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (e, _) =&gt; // EJEMPLO: un servicio externo de facturas
+        {
+            if (e.PedidoId == 941 &amp;&amp; ++lenta &lt; 3) throw new TimeoutException(&quot;el servicio de facturas tardó demasiado&quot;);
+            if (facturacionCaida) throw new InvalidOperationException(&quot;servicio de facturas caído&quot;);
+            Interlocked.Increment(ref facturas);
+            return Task.CompletedTask;
+        });
+
+        Ui.Paso(&quot;Auditoría · hasta hoy, una falla se escribía en consola y se olvidaba&quot;);
+        Ui.Info(&quot;BusEnMemoria: catch → Ui.Mal(\&quot;… falló con …\&quot;) y sigue. La escena 20 la reintentaba solo si alguien REENVIABA el evento.&quot;);
+        Ui.Nota(&quot;Nadie lo reenvía solo. Con un receptor que falla siempre, esa hormona se perdía para él sin que nadie lo supiera.&quot;);
+
+        Ui.Paso(&quot;1 · Lo pasajero: se reintenta solo, con espera creciente&quot;);
+        await bus.PublicarAsync(new PedidoCreado(941, 8, 120m), ct);
+        await bus.EsperarInactivoAsync(ct);
+        Ui.Ok($&quot;Facturación lo logró al tercer intento · mensajes muertos: {bus.MensajesMuertos.Count}&quot;);
+
+        Ui.Paso(&quot;2 · Lo venenoso: un PedidoCreado de un cliente que no existe&quot;);
+        await bus.PublicarAsync(new PedidoCreado(942, 999, 50m), ct);
+        await bus.PublicarAsync(new PedidoCreado(943, 8, 75m), ct);
+        await bus.EsperarInactivoAsync(ct);
+        Ui.Ok($&quot;Analítica procesó los 3 ({analitica}), Facturación también ({facturas}): un receptor enfermo no contagia a los demás&quot;);
+        Ui.Nota(&quot;El error no es de red: Notificaciones busca al cliente con First() y el 999 no está. Reintentarlo mil veces no lo arregla.&quot;);
+
+        Ui.Paso(&quot;3 · Facturación se cae un rato&quot;);
+        facturacionCaida = true;
+        await bus.PublicarAsync(new PedidoCreado(944, 8, 90m), ct);
+        await bus.EsperarInactivoAsync(ct);
+
+        Ui.Paso(&quot;La cola de mensajes muertos, por receptor&quot;);
+        foreach (var m in bus.MensajesMuertos)
+            Ui.Mal($&quot;{m.Receptor,-15} {m.Evento.GetType().Name} #{((PedidoCreado)m.Evento).PedidoId} · {m.Intentos} intentos · {m.Motivo}&quot;);
+
+        Ui.Paso(&quot;Una persona decide, caso por caso&quot;);
+        facturacionCaida = false;
+        var factura = bus.MensajesMuertos.First(m =&gt; m.Receptor == &quot;Facturación&quot;);
+        Ui.Ok($&quot;Facturación volvió → reintentar #944: {(await bus.ReintentarAsync(factura, ct) ? &quot;procesado&quot; : &quot;no&quot;)} · facturas: {facturas}&quot;);
+        Ui.Info($&quot;Reintentarlo otra vez → {(await bus.ReintentarAsync(factura, ct) ? &quot;procesado&quot; : &quot;ya no está en la cola: no hay segunda factura&quot;)}&quot;);
+        Ui.Info($&quot;El de Notificaciones (#942) queda para quien sepa si el cliente 999 debe existir: {bus.MensajesMuertos.Count} en la cola&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   PoliticaDeReintentos, MensajeMuerto, BusEnMemoria.MensajesMuertos y ReintentarAsync, esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   BusEnMemoria (reintenta según la política; un parámetro opcional al final) y 1 línea en Program.cs (3 intentos)&quot;);
+        Ui.Ok(&quot;Sin tocar:  IBusDeEventos, los receptores, las hormonas y la escena 20 (su bus usa un intento: el caso de siempre)&quot;);
+
+        Ui.Paso(&quot;Con un broker de verdad&quot;);
+        Ui.Info(&quot;Azure Service Bus: subcola de mensajes muertos por suscripción (MaxDeliveryCount). RabbitMQ: dead-letter exchange.&quot;);
+        Ui.Info(&quot;En SQL, del lado del receptor: MensajesMuertos (Receptor, EventoId, Contenido JSON, Intentos, Motivo, Momento) y una alerta.&quot;);
+        Ui.Nota(&quot;Aquí los reintentos detienen la fila mientras esperan; en un broker cada mensaje se reintenta por separado. Pendiente: no reintentar lo que se sabe permanente.&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/37-escena-29-acuerdo-unico</code>, hace que un acuerdo de precio
+se use una sola vez <b>entre pedidos</b>, con un registro atómico como la reserva de la escena 18.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/36-escena-28-mensajes-muertos</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test --filter MensajesMuertosTests</code></td><td>Las 6 pruebas de esta parte (2 de caracterización).</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 28</code></td><td>Correr la escena 28.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
