@@ -40,4 +40,24 @@ public class UmbralesTests
         Assert.Equal(40m, new EnvioInternacional().Calcular(c));
         Assert.Equal(10m, new EmbalajeFragil().Calcular(c));
     }
+
+    // ── Funciones de aptitud de R15: un umbral dice su moneda y nunca se convierte solo ──
+
+    [Fact] // Caso más simple: en la moneda base, el camino nuevo da lo mismo que el de siempre
+    public void En_la_moneda_base_el_descuento_con_moneda_es_el_de_siempre()
+    {
+        IReglaDescuento[] reglas = [new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()];
+        foreach (var r in reglas)
+            foreach (var subtotal in new[] { 0m, 1999.99m, 2000m, 2500m })
+                Assert.Equal(Dinero.EnBase(r.Calcular(subtotal)), r.Calcular(Dinero.EnBase(subtotal)).Valor);
+    }
+
+    [Fact] // El bug que R15 evita: 2,500 CLP (unos 3 USD) no llegan al umbral de 2,000 USD
+    public void Corporativo_no_compara_pesos_contra_un_umbral_en_dolares()
+    {
+        var r = new DescuentoCorporativo().Calcular(new Dinero(2500m, "CLP"));
+
+        Assert.False(r.Exito);
+        Assert.Contains("no está definido en CLP", r.Error);
+    }
 }
