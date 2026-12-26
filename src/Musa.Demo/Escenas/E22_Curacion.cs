@@ -47,5 +47,31 @@ public sealed class E22_Curacion(ServicioPedidos pedidos, IBusDeEventos bus, Ten
         // SequenceEqual: mismos elementos en el mismo orden (las tuplas se comparan por valor).
         if (reconstruida.SequenceEqual(enVivo)) Ui.Ok("Coincide con la vista en vivo: la proyección es desechable");
         else Ui.Mal("No coincide: algún envío no quedó en los pedidos guardados (eso es justo lo que una bandeja de salida evitaría)");
+
+        Ui.Paso("Colecciones curadas, con fechas (EJEMPLOS, no datos de Musa)");
+        var reloj = new RelojManual(new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero)); // «hoy» fijo: la salida no depende del día
+        Coleccion[] colecciones =
+        [
+            new(1, "Paisajes de los Andes", "Equipo Musa", new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero), new(2027, 1, 15, 0, 0, 0, TimeSpan.Zero), [1, 15, 2, 999]),
+            new(2, "Exposición de invierno", "Equipo Musa", new(2027, 6, 21, 0, 0, 0, TimeSpan.Zero), new(2027, 8, 31, 0, 0, 0, TimeSpan.Zero), [33, 36]),
+            new(3, "Galería de la semana: Cerro Alegre", "Galería Cerro Alegre", new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), new(2026, 12, 22, 0, 0, 0, TimeSpan.Zero), [33], Patrocinada: true),
+        ];
+        var catalogoActual = await catalogo.ProductosAsync(ct);
+        foreach (var c in colecciones)
+        {
+            var visibles = c.Visibles(catalogoActual);
+            var texto = $"{c.Etiqueta,-48} {visibles.Count} obras visibles de {c.ProductoIds.Count}";
+            if (c.VigenteEn(reloj.GetUtcNow())) Ui.Ok(texto); else Ui.Info($"{texto} · no vigente hoy");
+        }
+        Ui.Nota("«Paisajes» pide el producto #999, que no existe: lo omite sin romperse. El catálogo nunca supo que fue curado.");
+        Ui.Nota("La galería pagó su lugar (un Boost): se etiqueta PATROCINADA y no se mezcla con «más vendidos».");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   módulo Curacion/ (Tendencias, Coleccion), una suscripción al bus, esta escena");
+        Ui.Ok("Sin tocar:  Producto, Pedido, ServicioPedidos, los demás receptores y las escenas 1–21 (Curación no escribe en consola)");
+        Ui.Info("Vigilado:   CuracionTests revisa que el módulo Curacion/ no dependa de nada que escriba (servicios, repositorios, publicar)");
+
+        Ui.Paso("En la base");
+        Ui.Info("La proyección vive en su propia tabla (o vista materializada) y se recalcula por lotes: nunca consulta en vivo las tablas de pedidos (Plan FDE: nada de cargas analíticas sobre sistemas operacionales)");
     }
 }
