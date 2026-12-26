@@ -1,6 +1,7 @@
 // Escenas/E05_Inyeccion.cs · escena 5: inyección de dependencias y los tres tiempos de vida.
 using Microsoft.Extensions.DependencyInjection; // IServiceScopeFactory, CreateScope, GetRequiredService
 using Musa.Demo.Aplicacion;                     // ServicioPedidos
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

@@ -2,6 +2,7 @@
 using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
 using Musa.Demo.Datos;       // ILectorCatalogo
 using Musa.Demo.Mensajeria;  // IBusDeEventos, PedidoCreado, los receptores
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

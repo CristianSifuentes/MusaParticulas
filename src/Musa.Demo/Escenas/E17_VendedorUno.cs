@@ -1,6 +1,7 @@
 // Escenas/E17_VendedorUno.cs · escena 17: de tienda a plataforma sin reescribir el pedido.
 using Musa.Demo.Datos;     // ILectorVendedores, ILectorVariantes, VendedoresEnMemoria
 using Musa.Demo.Dominio;   // Vendedor, Pedido, SubPedido, Variante
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

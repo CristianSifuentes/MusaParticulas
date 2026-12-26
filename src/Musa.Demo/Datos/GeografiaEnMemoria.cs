@@ -1,4 +1,5 @@
 // Datos/GeografiaEnMemoria.cs · un puerto nuevo y su adaptador en memoria: dónde queda cada ciudad.
+using Musa.Demo.Puertos;
 using Musa.Demo.Dominio;
 
 namespace Musa.Demo.Datos;

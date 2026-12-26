@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using Musa.Demo.Datos;   // ILectorCatalogo, ILectorVariantes
 using Musa.Demo.Dominio; // Notificador, Cliente
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Mensajeria;
 

@@ -1,6 +1,7 @@
 // Aplicacion/ServicioAcuerdos.cs · el caso de uso «comprar a precio acordado»: tomar el acuerdo, y soltarlo si no se usa.
 using Musa.Demo.Datos;
 using Musa.Demo.Dominio;
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Aplicacion;
 

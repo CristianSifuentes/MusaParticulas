@@ -1,6 +1,7 @@
 // Escenas/E06_Asincronia.cs · escena 6: esperar sin bloquear (async/await), varias esperas a la vez y cancelar.
 using System.Diagnostics; // Stopwatch
 using Musa.Demo.Datos;    // ILectorCatalogo
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

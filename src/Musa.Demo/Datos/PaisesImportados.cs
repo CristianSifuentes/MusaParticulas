@@ -1,5 +1,6 @@
 // Datos/PaisesImportados.cs · el escalón 0: los países se importan, no se consultan en cada operación.
 using Musa.Demo.Dominio;
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Datos;
 

@@ -1,6 +1,7 @@
 // Escenas/E01_AlanKay.cs · escena 1: los objetos son células que se mandan mensajes (Alan Kay).
 using Musa.Demo.Datos;   // ILectorCatalogo
 using Musa.Demo.Dominio; // Pedido, Resultado, Notificador
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

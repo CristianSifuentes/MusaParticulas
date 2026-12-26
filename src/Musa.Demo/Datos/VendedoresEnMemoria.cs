@@ -1,4 +1,5 @@
 // Datos/VendedoresEnMemoria.cs · un puerto nuevo y su adaptador en memoria: la futura tabla Vendedores.
+using Musa.Demo.Puertos;
 using Musa.Demo.Dominio;
 
 namespace Musa.Demo.Datos;

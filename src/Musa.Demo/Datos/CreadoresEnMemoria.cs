@@ -1,4 +1,5 @@
 // Datos/CreadoresEnMemoria.cs · un puerto nuevo y su adaptador en memoria: las futuras tablas Creadores y Autorias.
+using Musa.Demo.Puertos;
 using Musa.Demo.Dominio;
 
 namespace Musa.Demo.Datos;

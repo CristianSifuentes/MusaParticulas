@@ -1,4 +1,5 @@
 // Datos/VariantesEnMemoria.cs · un puerto nuevo y su adaptador en memoria: la futura tabla Variantes.
+using Musa.Demo.Puertos;
 using Musa.Demo.Dominio;
 
 namespace Musa.Demo.Datos;
