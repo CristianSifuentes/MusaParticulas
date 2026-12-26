@@ -3,6 +3,7 @@ using Musa.Demo.Aplicacion;
 using Musa.Demo.Datos;
 using Musa.Demo.Dominio;
 using Musa.Demo.Mensajeria;
+using Musa.Demo.Salida;
 
 namespace Musa.Demo.Tests;
 
@@ -10,6 +11,7 @@ namespace Musa.Demo.Tests;
 /// Escena 27 · DC23, la bandeja de salida para las hormonas del bus. Primero la CARACTERIZACIÓN: qué publica hoy el caso
 /// de uso, en qué orden, y la superficie que enseña la escena 4. Se escribieron antes del cambio.
 /// </summary>
+[Collection(nameof(ConsolaCompartida))] // el bus escribe en consola cuando un receptor ignora un duplicado
 public class BandejaDeSalidaTests
 {
     private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);
@@ -68,5 +70,26 @@ public class BandejaDeSalidaTests
             typeof(IRepositorioPedidos).GetMethods().Where(m => !m.IsSpecialName).Select(m => m.Name));
         Assert.Equal(["ILectorCatalogo", "ILectorVariantes", "IRepositorioPedidos", "CalculadoraDescuentos", "IBusDeEventos", "ILectorGeografia", "TimeProvider"],
             typeof(ServicioPedidos).GetConstructors().Single().GetParameters().Select(p => p.ParameterType.Name));
+    }
+
+    // ── Funciones de aptitud: ninguna hormona se pierde, ninguna produce dos efectos ─────
+
+    [Fact] // El problema que cierra: el broker no está al guardar
+    public async Task Con_el_broker_caido_el_pedido_se_crea_y_la_hormona_espera()
+    {
+        var broker = new BrokerSimulado(new BusEnMemoria()) { FallarProximas = 1 };
+        var recibidas = Escuchar(broker);
+        var repo = new PedidosEnMemoria();
+
+        var r = await Servicio(repo, broker).CrearAsync(new SolicitudPedido(6, 5, 5, [(22, 1)]));
+
+        Assert.True(r.Exito);
+        Assert.NotNull(repo.Obtener(r.Valor!.PedidoId));
+        var pendiente = Assert.IsType<PedidoCreado>(Assert.Single(repo.BandejaDeSalida.Pendientes));
+
+        Assert.Equal(1, await repo.BandejaDeSalida.DespacharAsync(broker)); // la próxima vuelta
+        await broker.EsperarInactivoAsync();
+        Assert.Equal(pendiente.EventoId, Assert.Single(recibidas).EventoId);
+        Assert.Empty(repo.BandejaDeSalida.Pendientes);
     }
 }
