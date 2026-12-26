@@ -55,5 +55,11 @@ public sealed record Coleccion(int ColeccionId, string Titulo, string Curador, D
     // Intervalo semiabierto [Desde, Hasta): el último instante no cuenta, así dos exposiciones seguidas no se pisan.
     public bool VigenteEn(DateTimeOffset momento) => Desde <= momento && momento < Hasta;
 
+    public IReadOnlyList<Producto> Visibles(IEnumerable<Producto> catalogo)
+    {
+        var porId = catalogo.ToDictionary(p => p.ProductoId);
+        return [.. ProductoIds.Select(id => porId[id])];
+    }
+
     public string Etiqueta => Patrocinada ? $"{Titulo} · PATROCINADA" : Titulo;
 }
