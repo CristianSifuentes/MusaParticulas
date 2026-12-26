@@ -1,8 +1,8 @@
-// Datos/BandejaDeEntradaSql.cs · la bandeja de entrada en una tabla: la clave primaria decide quién procesa.
+// Musa.Plataforma/BandejaDeEntradaSql.cs · la bandeja de entrada en una tabla: la clave primaria decide quién procesa.
+using Musa.Contratos;
 using Microsoft.Data.SqlClient;
-using Musa.Demo.Mensajeria;
 
-namespace Musa.Demo.Datos;
+namespace Musa.Plataforma;
 
 /// <summary>
 /// Escena 35 · la bandeja de entrada COMPARTIDA: una tabla con PRIMARY KEY (Receptor, EventoId). Dos instancias de un

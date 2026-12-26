@@ -1,16 +1,9 @@
-// Mensajeria/BandejaDeEntrada.cs · la identidad de cada hormona y la memoria de cada receptor.
+// Musa.Plataforma/BandejaDeEntrada.cs · la identidad de cada hormona y la memoria de cada receptor.
 using System.Collections.Concurrent;
 
-namespace Musa.Demo.Mensajeria;
+using Musa.Contratos;
 
-/// <summary>
-/// Escena 20 · DC21 (mínimo): toda hormona tiene identidad. El EventoId nace con el evento y viaja con él:
-/// si el mismo hecho llega dos veces, trae el mismo id. Dos hechos distintos con el mismo contenido traen ids distintos.
-/// </summary>
-public interface IHormona
-{
-    Guid EventoId { get; }
-}
+namespace Musa.Plataforma;
 
 /// <summary>
 /// Escena 35 · el contrato de una bandeja de entrada, para que pueda vivir fuera del proceso. Asíncrono porque la

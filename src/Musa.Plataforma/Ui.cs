@@ -1,7 +1,8 @@
-// Ui.cs · la única voz de la consola: todo lo que se escribe en pantalla pasa por aquí.
+// Musa.Plataforma/Ui.cs · la única voz de la consola: todo lo que se escribe en pantalla pasa por aquí.
+using Musa.Contratos;
 using System.Globalization; // CultureInfo
 
-namespace Musa.Demo; // namespace "de archivo" (C# 10): todo el archivo vive en Musa.Demo, sin llaves extra
+namespace Musa.Plataforma;
 
 /// <summary>Salida de consola con colores. Un solo lugar para el "cómo se ve" (cohesión).</summary>
 public static class Ui // static: no se crea con "new" ni se hereda; solo agrupa funciones
@@ -45,7 +46,7 @@ public static class Ui // static: no se crea con "new" ni se hereda; solo agrupa
 
     /// <summary>La moneda base se sigue viendo como siempre ("$873.97"); cualquier otra se nombra ("140,000.00 CLP").</summary>
     // Una sobrecarga: Dominio.Dinero con el namespace, porque dentro de Ui «Dinero» ya es el nombre de este método.
-    public static string Dinero(Dominio.Dinero d) => d.Moneda == Dominio.Dinero.MonedaBase ? Dinero(d.Monto) : d.ToString();
+    public static string Dinero(Contratos.Dinero d) => d.Moneda == Contratos.Dinero.MonedaBase ? Dinero(d.Monto) : d.ToString();
 
     // private: nadie fuera de Ui escribe en consola por su cuenta.
     private static void Escribir(ConsoleColor color, string texto)

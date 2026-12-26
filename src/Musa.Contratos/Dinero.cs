@@ -1,7 +1,7 @@
-// Dominio/Dinero.cs · un VALUE OBJECT: un monto que sabe en qué moneda está.
+// Musa.Contratos/Dinero.cs · un VALUE OBJECT: un monto que sabe en qué moneda está.
 using System.Globalization;
 
-namespace Musa.Demo.Dominio;
+namespace Musa.Contratos;
 
 /// <summary>
 /// Escena 16 · cierra R7: un monto sin moneda es media verdad. "100" no significa nada; "100 USD" y "100 CLP" sí,

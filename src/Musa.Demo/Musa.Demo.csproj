@@ -18,8 +18,6 @@
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
     <!-- IHttpClientFactory + la resiliencia estándar (Polly): tiempo de espera, reintentos y circuit breaker. -->
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.0.0" />
-    <!-- Escena 30 · el cliente oficial de RabbitMQ (la versión 7 es async de punta a punta). -->
-    <PackageReference Include="RabbitMQ.Client" Version="7.3.1" />
     <PackageReference Include="System.Reactive" Version="6.0.1" />
   </ItemGroup>
 
@@ -27,6 +25,18 @@
     <!-- Respuestas grabadas de entes externos (escena 15): la escena y las pruebas corren sin red. -->
     <!-- LogicalName: el nombre con el que se leen desde el código (Contratos.<archivo>.json). -->
     <EmbeddedResource Include="Salida/Contratos/*.json" LogicalName="Contratos.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Escena 36 · el contrato y la plataforma salieron a sus propios proyectos; el demo los usa como cualquier otro proceso. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Musa.Contratos\Musa.Contratos.csproj" />
+    <ProjectReference Include="..\Musa.Plataforma\Musa.Plataforma.csproj" />
+  </ItemGroup>
+
+  <!-- Using globales: los archivos del demo no cambian sus «using Musa.Demo…»; lo movido se encuentra igual. -->
+  <ItemGroup>
+    <Using Include="Musa.Contratos" />
+    <Using Include="Musa.Plataforma" />
   </ItemGroup>
 
 </Project>
