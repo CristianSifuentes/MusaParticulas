@@ -38,6 +38,12 @@ public sealed class E35_BandejaCompartida : IEscena
 
         Ui.Paso("Para verlo en vivo");
         Ui.Info("MUSA_BANDEJA=\"Server=…;Database=MusaMensajeria;…\" MUSA_BUS=amqp://… dotnet run --project src/Musa.Notificaciones   (en dos terminales)");
+
+        Ui.Paso("Lo que esto NO resuelve (escrito)");
+        Ui.Mal("Un email no vive en la base: si el proceso muere entre el INSERT y el envío, el evento queda «procesado» sin aviso (como mucho una vez).");
+        Ui.Info("→ Un efecto que SÍ vive en la base (bajar stock) va en la misma transacción que el INSERT: un solo efecto, garantizado.");
+        Ui.Mal("Es lo primero que escribe en una base en todo el demo (DC2 decía «solo lectura»).");
+        Ui.Info("→ Por eso tiene su propia conexión (MUSA_BANDEJA) y su propia tabla, en una base de mensajería: nunca toca las 9 tablas de Musa.");
     }
 
     // Dos buses en memoria hacen de dos instancias; el mismo evento llega una vez a cada una.
