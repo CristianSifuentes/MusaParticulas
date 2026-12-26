@@ -5,7 +5,9 @@ using Musa.Demo.Dominio;     // Pedido, Variante
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos, ILectorVariantes lectorVariantes) : IEscena
+// Cada dependencia llega cuando la escena la usa: un parámetro primario sin leer es la advertencia CS9113.
+public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos, ILectorCatalogo catalogo, ILectorVariantes lectorVariantes,
+                                      IRepositorioPedidos repositorio) : IEscena
 {
     public int Numero => 21;
     public string Titulo => "Pedidos en línea: sin sucursal ni empleado, sin desaparecer de los reportes (R16)";
@@ -45,5 +47,17 @@ public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos, ILectorVariantes 
         mixto.AgregarLinea(new Variante(1004, 33, "GRAB-001-GCA", "Xilografía Selva",
             new Dictionary<string, string> { ["presentación"] = "enmarcada" }, 189.99m, 3, VendedorId: 2), 1);
         Ui.Ok($"Pedido.EnLinea #{mixto.PedidoId}: {mixto.SubPedidos.Count} sub-pedidos (Musa y la galería de ejemplo), sin local ni empleado");
+
+        Ui.Paso("El riesgo escondido: los reportes");
+        var sucursales = await catalogo.SucursalesAsync(ct);
+        var todos = repositorio.Todos();
+        var interno = ReporteVentasPorSucursal.ConJoinInterno(todos, sucursales);
+        var izquierdo = ReporteVentasPorSucursal.Calcular(todos, sucursales);
+        Ui.Mal($"INNER JOIN:  {interno.Sum(r => r.Pedidos)} de {todos.Count} pedidos · {Ui.Dinero(interno.Sum(r => r.Total))} de {Ui.Dinero(todos.Sum(p => p.Total))} → los pedidos en línea desaparecen, sin error");
+        Ui.Ok($"LEFT JOIN:   {izquierdo.Sum(r => r.Pedidos)} de {todos.Count} pedidos · {Ui.Dinero(izquierdo.Sum(r => r.Total))}");
+        // {sucursal,-32}: alineado a la izquierda en 32 columnas; {n,3}: a la derecha en 3.
+        foreach (var (sucursal, n, total) in izquierdo)
+            Ui.Info($"   {sucursal,-32} {n,3} pedidos  {Ui.Dinero(total),12}");
+        Ui.Nota("Escena 13 (ventas por rama del organigrama): un pedido en línea no es de ningún empleado y no se suma a ninguna rama. Es correcto, pero hay que saberlo.");
     }
 }
