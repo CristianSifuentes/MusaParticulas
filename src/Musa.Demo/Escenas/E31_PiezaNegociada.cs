@@ -25,8 +25,7 @@ public sealed class E31_PiezaNegociada : IEscena
     private static readonly Variante Oleo = new(1007, 1, "PINT-001-ORIG", "Óleo Atardecer en los Andes",
         new Dictionary<string, string> { ["edición"] = "original" }, 1250m, 1, PorEjemplar: true);
 
-    // Sin async hasta el paso 18: un método async sin ningún await es la advertencia CS1998.
-    public Task EjecutarAsync(CancellationToken ct)
+    public async Task EjecutarAsync(CancellationToken ct)
     {
         // Registros y servicios PROPIOS de la escena, con un reloj fijo: la salida no depende del día.
         var ahora = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
@@ -57,7 +56,17 @@ public sealed class E31_PiezaNegociada : IEscena
         Ui.Ok($"Cliente 6 compra el óleo a $1,250 → {(aLista.Apartar(Pedido.EnLinea(943, 6, DateTime.Now), Oleo, [oleo]).Exito ? "apartado" : "no")}");
         Ui.Mal($"La galería acepta la oferta de $1,150 del cliente 7 → {servicio.AceptarYApartar(n2, Parte.Vendedor, [oleo], 944, ahora).Error}");
         Ui.Info($"Negociación {n2.Estado}: no se prometió nada. La galería puede rechazarla o la deja vencer.");
-        return Task.CompletedTask;
+
+        Ui.Paso("4 · La carrera: 100 compradores a precio de lista contra la aceptación, en el mismo instante");
+        var reservas3 = new ReservasEnMemoria();
+        var servicio3 = new ServicioPiezaNegociada(reservas3, new AcuerdosEnMemoria());
+        var lista3 = new ServicioEjemplares(reservas3, new RelojManual(ahora));
+        var unica = Ejemplar.Unico(6003, Acuarela.VarianteId);
+        var n3 = Negociar(43, 8, Acuarela, piso: 330m, ahora, (300m, 360m, 345m));
+        var compras = Enumerable.Range(1, 100).Select(i => Task.Run(() => lista3.Apartar(Pedido.EnLinea(10_000 + i, 6, DateTime.Now), Acuarela, [unica]).Exito, ct));
+        var aceptar = Task.Run(() => servicio3.AceptarYApartar(n3, Parte.Vendedor, [unica], 945, ahora).Exito, ct);
+        var resultados = await Task.WhenAll(compras.Append(aceptar));
+        Ui.Ok($"{resultados.Count(x => x)} dueño · ganó {(resultados[^1] ? "la oferta aceptada" : "un comprador de lista")} · negociación {n3.Estado}");
     }
 
     // Una tupla con nombres como parámetro: los tres montos de la conversación, en orden.
