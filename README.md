@@ -46,6 +46,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 40 · La competencia por el receptor | `feature/39-escena-31-pieza-unica` (2 commits) | `feature/79-escena-31-pieza-unica` | [`docs/paso-a-paso-40-escena-31.pdf`](docs/paso-a-paso-40-escena-31.pdf) · 62 págs. |
 | 41 · La mitosis | `feature/40-escena-32-proceso-aparte` (1 commits) | `feature/81-escena-32-proceso-aparte` | [`docs/paso-a-paso-41-escena-32.pdf`](docs/paso-a-paso-41-escena-32.pdf) · 57 págs. |
 | 42 · El receptor de membrana | `feature/41-escena-33-contrato` (2 commits) | `feature/83-escena-33-contrato` | [`docs/paso-a-paso-42-escena-33.pdf`](docs/paso-a-paso-42-escena-33.pdf) · 61 págs. |
+| 43 · El sistema inmune | `feature/42-escena-34-fallas-permanentes` (2 commits) | `feature/85-escena-34-fallas-permanentes` | [`docs/paso-a-paso-43-escena-34.pdf`](docs/paso-a-paso-43-escena-34.pdf) · 53 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -593,6 +594,18 @@ Necesita Docker para la corrida en vivo del paso 11 (un RabbitMQ en localhost:56
 
 La rama original tiene dos commits: los pasos 1–3 son la caracterización. Tres agujeros mostrados y cerrados: un lector estricto que no entiende v0 (6→7), un sobre ilegible que escapa como otra excepción (7→8) y publicar v1 mientras el consumidor lee con el serializador viejo (13→14, contra RabbitMQ real). Las pruebas de integración necesitan Docker.
 
+## Parte 43 · El sistema inmune (escena 34: lo permanente no se reintenta)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–2 | Lo de hoy | caracterización: tres intentos para un cliente que no existe (207) |
+| 3–8 | Decir y decidir | FallaPermanente, el receptor que la lanza, la política que escucha y su criterio (lista blanca) |
+| 9–11 | En todos lados | RabbitMQ, Program y Musa.Notificaciones con la misma regla |
+| 12–16 | Fijado | 5 pruebas unitarias más la sexta cláusula del contrato del bus: 214 + 14 |
+| 17–20 | La escena 34 | auditoría, la política con y sin criterio, RabbitMQ y la historia clínica |
+
+La rama original tiene dos commits: los pasos 1–2 son la caracterización. Dos agujeros mostrados y cerrados: la política que no escucha al receptor (4→6) y un criterio por exclusión que mata lo pasajero (6→7). Las pruebas de integración contra RabbitMQ necesitan Docker.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -680,7 +693,9 @@ La rama original tiene dos commits: los pasos 1–3 son la caracterización. Tre
 - `feature/81-escena-32-proceso-aparte`: los 20 pasos de la parte 41.
 - `feature/82-guia-escena-32`: la guía de la parte 41.
 - `feature/83-escena-33-contrato`: los 20 pasos de la parte 42.
-- `feature/84-guia-escena-33`: la guía de la parte 42 y este README.
+- `feature/84-guia-escena-33`: la guía de la parte 42.
+- `feature/85-escena-34-fallas-permanentes`: los 20 pasos de la parte 43.
+- `feature/86-guia-escena-34`: la guía de la parte 43 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -727,6 +742,7 @@ git log --reverse --oneline --no-merges feature/76-guia-escena-29..feature/77-es
 git log --reverse --oneline --no-merges feature/78-guia-escena-30..feature/79-escena-31-pieza-unica  # parte 40
 git log --reverse --oneline --no-merges feature/80-guia-escena-31..feature/81-escena-32-proceso-aparte  # parte 41
 git log --reverse --oneline --no-merges feature/82-guia-escena-32..feature/83-escena-33-contrato  # parte 42
+git log --reverse --oneline --no-merges feature/84-guia-escena-33..feature/85-escena-34-fallas-permanentes  # parte 43
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
