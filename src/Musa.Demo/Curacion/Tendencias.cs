@@ -27,5 +27,6 @@ public sealed class Tendencias
     }
 
     public IReadOnlyList<(int ProductoId, int Unidades)> MasVendidos(int cuantos) =>
-        [.. _unidadesPorProducto.OrderByDescending(p => p.Value).Take(cuantos).Select(p => (p.Key, p.Value))];
+        // ThenBy: el desempate es parte del contrato. Sin él, dos productos empatados salen en el orden interno del diccionario.
+        [.. _unidadesPorProducto.OrderByDescending(p => p.Value).ThenBy(p => p.Key).Take(cuantos).Select(p => (p.Key, p.Value))];
 }
