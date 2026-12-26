@@ -14,6 +14,8 @@ namespace Musa.Demo.Tests;
 public class EstadoSubPedidoTests
 {
     private static readonly DateTime Fecha = new(2026, 12, 19);
+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);
+    private static readonly Vendedor Galeria = new(2, "Galería", 2, 0.20m);
     private static readonly Variante Enmarcada = new(1004, 33, "GRAB-001-GCA", "Xilografía Selva", Variante.SinAtributos, 189.99m, 3, VendedorId: 2);
     private static readonly Variante Bloc = new(22, 22, "MAT-003", "Bloc de Acuarela 300 g", Variante.SinAtributos, 22.99m, 180);
 
@@ -24,6 +26,17 @@ public class EstadoSubPedidoTests
         p.AgregarLinea(Bloc, 2);
         p.AgregarLinea(Enmarcada, 1);
         return p;
+    }
+
+    // Una tupla con nombres como retorno: el servicio y lo que la prueba necesita mirar después.
+    private static (ServicioPedidos Servicio, PedidosEnMemoria Repo, BusEnMemoria Bus) Armar()
+    {
+        var repo = new PedidosEnMemoria();
+        var bus = new BusEnMemoria();
+        var servicio = new ServicioPedidos(Catalogo, new VariantesEnMemoria(Catalogo), repo,
+            new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),
+            bus, new GeografiaEnMemoria(), TimeProvider.System);
+        return (servicio, repo, bus);
     }
 
     // ── Caracterización: el pedido se envía entero ────────────────────────────────────
@@ -52,5 +65,31 @@ public class EstadoSubPedidoTests
         completado.Enviar();
         completado.Completar();
         Assert.False(completado.Cancelar().Exito);
+    }
+
+    [Fact]
+    public async Task EnviarAsync_publica_un_solo_PedidoEnviado_con_todas_las_lineas()
+    {
+        var (servicio, repo, bus) = Armar();
+        var recibidos = new List<PedidoEnviado>();
+        // lock: el bus entrega en otro hilo; la lista no es segura para escribir desde dos hilos a la vez.
+        bus.Suscribir<PedidoEnviado>("prueba", (e, _) => { lock (recibidos) recibidos.Add(e); return Task.CompletedTask; });
+        await repo.GuardarAsync(Mixto(933));
+
+        Assert.True((await servicio.EnviarAsync(933)).Exito);
+        await bus.EsperarInactivoAsync();
+
+        var e = Assert.Single(recibidos);
+        Assert.Equal([(22, 2), (1004, 1)], e.Variantes!);
+    }
+
+    [Fact]
+    public void Una_liquidacion_toma_la_parte_de_la_galeria_cuando_el_pedido_entero_salio()
+    {
+        var p = Mixto(934);
+        Assert.Contains("despachó", Liquidacion.Proponer(1, Galeria, [p]).Error);
+
+        p.Enviar();
+        Assert.Equal(189.99m, Assert.Single(Liquidacion.Proponer(1, Galeria, [p]).Valor!.Lineas).Subtotal.Monto);
     }
 }
