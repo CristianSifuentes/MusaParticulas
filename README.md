@@ -42,6 +42,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 36 · La vesícula | `feature/35-escena-27-bandeja-de-salida` (2 commits) | `feature/71-escena-27-bandeja-de-salida` | [`docs/paso-a-paso-36-escena-27.pdf`](docs/paso-a-paso-36-escena-27.pdf) · 68 págs. |
 | 37 · El granuloma | `feature/36-escena-28-mensajes-muertos` (2 commits) | `feature/73-escena-28-mensajes-muertos` | [`docs/paso-a-paso-37-escena-28.pdf`](docs/paso-a-paso-37-escena-28.pdf) · 63 págs. |
 | 38 · La llave de un solo uso | `feature/37-escena-29-acuerdo-unico` (2 commits) | `feature/75-escena-29-acuerdo-unico` | [`docs/paso-a-paso-38-escena-29.pdf`](docs/paso-a-paso-38-escena-29.pdf) · 52 págs. |
+| 39 · El torrente sanguíneo | `feature/38-escena-30-rabbitmq` (2 commits) | `feature/77-escena-30-rabbitmq` | [`docs/paso-a-paso-39-escena-30.pdf`](docs/paso-a-paso-39-escena-30.pdf) · 66 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -541,6 +542,18 @@ La rama original tiene dos commits: los pasos 1–2 son la caracterización (un 
 
 La rama original tiene dos commits: los pasos 1–2 son la caracterización (lo que la célula garantiza y lo que no puede ver). Dos agujeros mostrados y cerrados: liberar un acuerdo ajeno (4→5) y un acuerdo que queda tomado cuando el pedido lo rechaza (6→7). La regla nueva no toca la célula: vive en un caso de uso y un registro atómico.
 
+## Parte 39 · El torrente sanguíneo (escena 30: RabbitMQ como adaptador del bus, con el mismo contrato)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | El contrato | un proyecto de integración y las cinco cláusulas, contra el bus en memoria |
+| 4–9 | El adaptador | topología, el sobre, una cola por receptor, idempotencia, reintentos y dead-letter |
+| 10–12 | Cambiar de transporte | MUSA_BUS en Program y el contrato contra RabbitMQ real (Testcontainers) |
+| 13–19 | La escena 30 | la escalera, la traducción, el contrato, en vivo y el demo entero sobre el broker |
+| 20 | La historia clínica | DC35 y el README |
+
+Necesita Docker para los laboratorios (pasos 4–9, un RabbitMQ en localhost:5672) y para la mitad de las pruebas de integración (sin Docker se omiten). Dos agujeros mostrados y cerrados: un duplicado con dos efectos (6→7) y lo venenoso descartado sin rastro (8→9). El contrato se escribe una vez y se corre contra los dos transportes.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -620,7 +633,9 @@ La rama original tiene dos commits: los pasos 1–2 son la caracterización (lo 
 - `feature/73-escena-28-mensajes-muertos`: los 20 pasos de la parte 37.
 - `feature/74-guia-escena-28`: la guía de la parte 37.
 - `feature/75-escena-29-acuerdo-unico`: los 20 pasos de la parte 38.
-- `feature/76-guia-escena-29`: la guía de la parte 38 y este README.
+- `feature/76-guia-escena-29`: la guía de la parte 38.
+- `feature/77-escena-30-rabbitmq`: los 20 pasos de la parte 39.
+- `feature/78-guia-escena-30`: la guía de la parte 39 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -663,6 +678,7 @@ git log --reverse --oneline --no-merges feature/68-guia-escena-25..feature/69-es
 git log --reverse --oneline --no-merges feature/70-guia-escena-26..feature/71-escena-27-bandeja-de-salida  # parte 36
 git log --reverse --oneline --no-merges feature/72-guia-escena-27..feature/73-escena-28-mensajes-muertos  # parte 37
 git log --reverse --oneline --no-merges feature/74-guia-escena-28..feature/75-escena-29-acuerdo-unico  # parte 38
+git log --reverse --oneline --no-merges feature/76-guia-escena-29..feature/77-escena-30-rabbitmq  # parte 39
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
