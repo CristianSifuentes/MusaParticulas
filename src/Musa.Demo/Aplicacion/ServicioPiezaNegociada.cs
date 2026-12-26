@@ -30,8 +30,13 @@ public sealed class ServicioPiezaNegociada(IRegistroReservas reservas, IRegistro
         if (ejemplar is null)
             return Resultado<Pedido>.Falla($"«{variante.Descripcion}» ya no está disponible: se vendió o la apartó otro comprador. La negociación sigue abierta.");
 
+        // 2. Aceptar. Si la célula dice que no, se suelta la obra (compensación).
         var acuerdo = negociacion.Aceptar(quien, ahora);
-        if (!acuerdo.Exito) return Resultado<Pedido>.Falla(acuerdo.Error!); // ✗ la obra queda apartada
+        if (!acuerdo.Exito)
+        {
+            reservas.Liberar(ejemplar.EjemplarId, pedidoId);
+            return Resultado<Pedido>.Falla(acuerdo.Error!);
+        }
 
         // 3. Con la obra apartada y el acuerdo recién nacido, nada de esto puede fallar por una regla de negocio:
         //    si falla, es un error de programación y se lanza (Resultado es para reglas, no para bugs).
