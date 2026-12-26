@@ -92,4 +92,40 @@ public class EstadoSubPedidoTests
         p.Enviar();
         Assert.Equal(189.99m, Assert.Single(Liquidacion.Proponer(1, Galeria, [p]).Valor!.Lineas).Subtotal.Monto);
     }
+
+    // ── Funciones de aptitud de R17: cada vendedor despacha lo suyo ────────────────────
+
+    [Fact] // Caso más simple: con un solo vendedor, enviar su parte ES enviar el pedido
+    public void Con_un_solo_vendedor_enviar_su_parte_es_enviar_el_pedido()
+    {
+        var p = Pedido.EnLinea(940, 8, Fecha);
+        p.AgregarLinea(Bloc, 1);
+        var cambios = 0;
+        p.EstadoCambiado += (_, _) => cambios++;
+
+        Assert.True(p.EnviarSubPedido(Vendedor.MusaId).Exito);
+
+        Assert.Equal(EstadoPedido.Enviado, p.Estado);
+        Assert.Equal(1, cambios);
+    }
+
+    [Fact]
+    public void La_galeria_despacha_primero_y_el_pedido_sigue_en_proceso()
+    {
+        var p = Mixto(941);
+        var cambios = new List<EstadoPedido>();
+        p.EstadoCambiado += (_, e) => cambios.Add(e.Nuevo);
+
+        Assert.True(p.EnviarSubPedido(Galeria.VendedorId).Exito);
+
+        Assert.Equal(EstadoPedido.EnProceso, p.Estado);
+        Assert.True(p.EnviadoEnParte);
+        Assert.Equal(EstadoPedido.Enviado, p.SubPedidoDe(Galeria.VendedorId)!.Estado);
+        Assert.Equal(EstadoPedido.EnProceso, p.SubPedidoDe(Vendedor.MusaId)!.Estado);
+        Assert.Empty(cambios); // quien escuchaba "el pedido cambió de estado" no se entera de nada todavía
+
+        Assert.True(p.EnviarSubPedido(Vendedor.MusaId).Exito);
+        Assert.Equal(EstadoPedido.Enviado, p.Estado);
+        Assert.Equal([EstadoPedido.Enviado], cambios);
+    }
 }
