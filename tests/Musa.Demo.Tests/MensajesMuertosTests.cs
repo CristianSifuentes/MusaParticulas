@@ -105,4 +105,33 @@ public class MensajesMuertosTests
         Assert.Equal(4, intentos); // 3 del venenoso + 1 del sano
         Assert.Equal(2, sanos);
     }
+
+    [Fact] // Una persona arregla la causa y reintenta: se procesa una vez, solo en ese receptor
+    public async Task Reintentar_un_muerto_lo_procesa_una_vez_y_solo_en_su_receptor()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), TresRapidos);
+        var caido = true;
+        var efectos = 0;
+        var otros = 0;
+        bus.Suscribir<PedidoCreado>("Facturación", (_, _) =>
+        {
+            if (caido) throw new InvalidOperationException("servicio de facturas caído");
+            efectos++;
+            return Task.CompletedTask;
+        });
+        bus.Suscribir<PedidoCreado>("Analítica", (_, _) => { otros++; return Task.CompletedTask; });
+
+        await Capturar(async () =>
+        {
+            await bus.PublicarAsync(new PedidoCreado(901, 6, 10m));
+            await bus.EsperarInactivoAsync();
+            caido = false;
+            var muerto = Assert.Single(bus.MensajesMuertos);
+            Assert.True(await bus.ReintentarAsync(muerto));
+            Assert.False(await bus.ReintentarAsync(muerto)); // ya no está en la cola
+        });
+
+        Assert.Equal((1, 1), (efectos, otros));
+        Assert.Empty(bus.MensajesMuertos);
+    }
 }
