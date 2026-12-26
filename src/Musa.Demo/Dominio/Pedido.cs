@@ -212,6 +212,23 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
         return Transicion(EstadoPedido.EnProceso, EstadoPedido.Enviado);
     }
 
+    /// <summary>
+    /// Escena 25 · cierra R17. Cada vendedor despacha SU parte cuando la tiene lista. El pedido pasa a Enviado (y la hormona
+    /// de siempre puede salir) solo cuando salió la última parte: lo que significaba "Enviado" no cambia.
+    /// </summary>
+    public Resultado EnviarSubPedido(int vendedorId)
+    {
+        if (Estado != EstadoPedido.EnProceso) return Resultado.Falla($"El pedido ya está {Estado}.");
+        // «is not { } sub»: si SubPedidoDe dio null, falla; si no, lo saca en «sub».
+        if (SubPedidoDe(vendedorId) is not { } sub) return Resultado.Falla($"El pedido no tiene nada del vendedor #{vendedorId}.");
+        if (sub.Estado != EstadoPedido.EnProceso) return Resultado.Falla($"La parte del vendedor #{vendedorId} ya está {sub.Estado}.");
+
+        _estadoSub[vendedorId] = EstadoPedido.Enviado;
+        // El estado del pedido se DERIVA: pasa a Enviado (y dispara EstadoCambiado) solo con la última parte.
+        if (SubPedidos.All(s => s.Estado == EstadoPedido.Enviado)) CambiarA(EstadoPedido.Enviado);
+        return Resultado.Ok();
+    }
+
     public Resultado Completar() => Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);
 
     // Se cancela desde EnProceso o Enviado. «is A or B»: un patrón que compara con varios valores.
