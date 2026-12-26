@@ -75,6 +75,9 @@ public sealed class Liquidacion
     public Resultado<OrdenDePago> Aprobar(string persona)
     {
         if (Estado != EstadoLiquidacion.Propuesta) return Resultado<OrdenDePago>.Falla($"La liquidación está {Estado}.");
+        // OrdinalIgnoreCase: «Sistema» y «SISTEMA» tampoco firman.
+        if (string.IsNullOrWhiteSpace(persona) || persona.Trim().Equals("sistema", StringComparison.OrdinalIgnoreCase))
+            return Resultado<OrdenDePago>.Falla("Una liquidación la aprueba una persona con nombre, nunca el sistema.");
         Estado = EstadoLiquidacion.Aprobada;
         AprobadaPor = persona.Trim();
         // Aprobar DEVUELVE la orden de pago, no paga: quién y cuándo se paga lo decide el servicio (bandeja de salida).
