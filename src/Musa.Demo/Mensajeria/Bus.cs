@@ -54,11 +54,19 @@ public interface IBusDeEventos
 /// <summary>
 /// Escena 28 · R19. Cuántas veces se intenta un receptor con la MISMA entrega antes de rendirse, y cuánto se espera entre
 /// intentos (se duplica cada vez). Caso más simple: un intento, que es lo que el bus hacía siempre.
+/// Escena 34: EsPermanente (opcional, al final) dice qué fallas NO se reintentan: van directo a mensajes muertos.
+/// Sin él, todo se reintenta como en la escena 28.
 /// </summary>
-public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera)
+public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera, Func<Exception, bool>? EsPermanente = null)
 {
     // static readonly: UNA instancia compartida con nombre. Es inmutable (un record), así que compartirla es seguro.
     public static readonly PoliticaDeReintentos UnIntento = new(1, TimeSpan.Zero);
+
+    /// <summary>El criterio de Musa: solo lo que el receptor declaró permanente. Un timeout o un servicio caído se reintentan.</summary>
+    public static bool FallaDeclaradaPermanente(Exception ex) => ex is not TimeoutException; // ✗ por exclusión: «todo lo que no sea un timeout»
+
+    // «!= true»: sin criterio (null) nada es permanente; con criterio, solo lo que el criterio diga.
+    public bool Reintenta(Exception ex, int intento) => intento < Intentos && EsPermanente?.Invoke(ex) != true;
 }
 
 /// <summary>Una hormona que un receptor no pudo procesar. Se guarda entera para que una persona la pueda reintentar.</summary>
