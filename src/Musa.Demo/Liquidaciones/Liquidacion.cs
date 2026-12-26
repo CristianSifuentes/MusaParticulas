@@ -34,6 +34,7 @@ public sealed class Liquidacion
     public int VendedorId { get; }
     public IReadOnlyList<LineaLiquidacion> Lineas { get; }
     public EstadoLiquidacion Estado { get; private set; } = EstadoLiquidacion.Propuesta;
+    public string? AprobadaPor { get; private set; }
 
     // Aggregate: suma los netos con el + de Dinero (sin semilla: Proponer garantiza al menos una línea desde el paso 3).
     public Dinero Total => Lineas.Select(l => l.Neto).Aggregate((a, b) => a + b);
@@ -68,5 +69,15 @@ public sealed class Liquidacion
 
         var lineas = subPedidos.Select(s => new LineaLiquidacion(s.PedidoId, s.Sub!.Subtotal, vendedor.ComisionSobre(s.Sub.Subtotal))).ToList();
         return Resultado<Liquidacion>.Ok(new Liquidacion(id, vendedor.VendedorId, lineas));
+    }
+
+    /// <summary>Una PERSONA firma. "sistema" no firma: el modelo propone, el sistema valida, el humano firma.</summary>
+    public Resultado<OrdenDePago> Aprobar(string persona)
+    {
+        if (Estado != EstadoLiquidacion.Propuesta) return Resultado<OrdenDePago>.Falla($"La liquidación está {Estado}.");
+        Estado = EstadoLiquidacion.Aprobada;
+        AprobadaPor = persona.Trim();
+        // Aprobar DEVUELVE la orden de pago, no paga: quién y cuándo se paga lo decide el servicio (bandeja de salida).
+        return Resultado<OrdenDePago>.Ok(new OrdenDePago(ClaveIdempotencia, LiquidacionId, VendedorId, Total));
     }
 }
