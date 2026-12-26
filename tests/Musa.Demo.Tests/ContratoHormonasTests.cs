@@ -35,4 +35,13 @@ public class ContratoHormonasTests
         Assert.Equal([(22, 2), (33, 1)], e.Lineas);
         Assert.Equal([(22, 2), (1004, 1)], e.Variantes!);
     }
+
+    [Fact]
+    public void SubPedidoEnviado_v0_se_lee_con_el_serializador_de_hoy()
+    {
+        var e = JsonSerializer.Deserialize<SubPedidoEnviado>(ContratosGrabados.Leer("hormona-SubPedidoEnviado.v0.json"), ComoEnLaEscena30)!;
+
+        Assert.Equal((951, 8, 2), (e.PedidoId, e.ClienteId, e.VendedorId));
+        Assert.Equal([(1004, 1)], e.Variantes);
+    }
 }
