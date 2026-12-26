@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Musa.Contratos/Musa.Contratos.csproj" />
     <Project Path="src/Musa.Demo/Musa.Demo.csproj" />
     <Project Path="src/Musa.Notificaciones/Musa.Notificaciones.csproj" />
   </Folder>
