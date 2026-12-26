@@ -22,4 +22,17 @@ public sealed class ServicioAcuerdos(IRegistroAcuerdos registro)
         if (!r.Exito) registro.Liberar(acuerdo.NegociacionId, pedido.PedidoId); // compensación
         return r;
     }
+
+    /// <summary>
+    /// G12 (provisional): si el pedido se cancela, sus acuerdos vuelven a estar disponibles. Si ya vencieron, la membrana
+    /// del próximo pedido los rechazará igual. Solo libera lo de un pedido Cancelado.
+    /// </summary>
+    public int LiberarDe(Pedido pedido)
+    {
+        if (pedido.Estado != EstadoPedido.Cancelado) return 0;
+        // NegociacionId!.Value: el Where ya descartó los null; «!» se lo dice al compilador.
+        var acuerdos = pedido.Lineas.Where(l => l.NegociacionId is not null).Select(l => l.NegociacionId!.Value).ToList();
+        foreach (var id in acuerdos) registro.Liberar(id, pedido.PedidoId);
+        return acuerdos.Count;
+    }
 }
