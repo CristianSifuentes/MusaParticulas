@@ -33,6 +33,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 27 · La evolución de las especies | `feature/26-evolucion-distribuida` (1 commits) | `feature/53-evolucion-distribuida` | [`docs/paso-a-paso-27-evolucion.pdf`](docs/paso-a-paso-27-evolucion.pdf) · 31 págs. |
 | 28 · La expresión génica | `feature/27-escena-19-creador` (1 commits) | `feature/55-escena-19-creador` | [`docs/paso-a-paso-28-escena-19.pdf`](docs/paso-a-paso-28-escena-19.pdf) · 49 págs. |
 | 29 · La desensibilización | `feature/28-escena-20-idempotencia` (1 commits) | `feature/57-escena-20-idempotencia` | [`docs/paso-a-paso-29-escena-20.pdf`](docs/paso-a-paso-29-escena-20.pdf) · 54 págs. |
+| 30 · La difusión simple | `feature/29-escena-21-pedido-en-linea` (1 commits) | `feature/59-escena-21-pedido-en-linea` | [`docs/paso-a-paso-30-escena-21.pdf`](docs/paso-a-paso-30-escena-21.pdf) · 57 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -421,6 +422,18 @@ Sin caracterización nueva: la autoría es una relación nueva y nada existente 
 
 El paso 1 muestra R18 en vivo con el bus de siempre (18 → 14). Dos agujeros mostrados y cerrados: una bandeja que recuerda por evento y no por receptor (4→5) y un receptor que falla y pierde el evento (7→8). Los cuatro receptores no se tocan: la protección vive en la entrada del bus.
 
+## Parte 30 · La difusión simple (escena 21: pedidos en línea (cierra R16))
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–4 | La membrana se relaja | `int?`, la regla «los dos o ninguno», `EsDeMostrador` y `Pedido.EnLinea` |
+| 5–6 | El caso de uso | la solicitud opcional y la regla que responde con `Resultado` |
+| 7–8 | Los reportes | INNER JOIN (✗, pierde ventas sin error) y LEFT JOIN con la fila «En línea» |
+| 9–14 | Lo nuevo, fijado | 7 pruebas: 98 en verde |
+| 15–20 | La escena 21 | auditoría, en línea, la galería, los dos reportes, la base y la historia clínica |
+
+El paso 1 relaja la membrana y deja pasar un pedido a medias; el 2 lo cierra. El 5 deja que el caso de uso lance y el 6 lo hace responder con un Resultado. El riesgo de verdad está en los reportes: el paso 7 muestra un INNER JOIN que pierde los pedidos en línea sin ningún error, y el 8 lo resuelve con un LEFT JOIN.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -482,7 +495,9 @@ El paso 1 muestra R18 en vivo con el bus de siempre (18 → 14). Dos agujeros mo
 - `feature/55-escena-19-creador`: los 20 pasos de la parte 28.
 - `feature/56-guia-escena-19`: la guía de la parte 28.
 - `feature/57-escena-20-idempotencia`: los 20 pasos de la parte 29.
-- `feature/58-guia-escena-20`: la guía de la parte 29 y este README.
+- `feature/58-guia-escena-20`: la guía de la parte 29.
+- `feature/59-escena-21-pedido-en-linea`: los 20 pasos de la parte 30.
+- `feature/60-guia-escena-21`: la guía de la parte 30 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -516,6 +531,7 @@ git log --reverse --oneline --no-merges feature/50-guia-escena-17..feature/51-es
 git log --reverse --oneline --no-merges feature/52-guia-escena-18..feature/53-evolucion-distribuida  # parte 27
 git log --reverse --oneline --no-merges feature/54-guia-evolucion..feature/55-escena-19-creador  # parte 28
 git log --reverse --oneline --no-merges feature/56-guia-escena-19..feature/57-escena-20-idempotencia  # parte 29
+git log --reverse --oneline --no-merges feature/58-guia-escena-20..feature/59-escena-21-pedido-en-linea  # parte 30
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

@@ -1,0 +1,1265 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la difusión simple</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 30 · guía para teclear a mano</p>
+<h1>La difusión<br>simple</h1><p class="sub">escena 21: pedidos en línea (cierra R16)</p>
+<p class="lead">La rama <code>feature/29-escena-21-pedido-en-linea</code> de <code>MusaEvolutivo</code> (1 commit, 8 archivos, 229 líneas) en <b>20 commits</b>: la base suponía que toda venta ocurre en un local y la registra un empleado. Se relaja con una regla clara (los dos o ninguno) y se protege lo que de verdad estaba en riesgo: los reportes, donde un INNER JOIN haría desaparecer ventas sin ningún error. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–4</td><td>La membrana se relaja</td><td><code>int?</code>, la regla «los dos o ninguno», <code>EsDeMostrador</code> y <code>Pedido.EnLinea</code></td></tr><tr><td>5–6</td><td>El caso de uso</td><td>la solicitud opcional y la regla que responde con <code>Resultado</code></td></tr><tr><td>7–8</td><td>Los reportes</td><td>INNER JOIN (✗, pierde ventas sin error) y LEFT JOIN con la fila «En línea»</td></tr><tr><td>9–14</td><td>Lo nuevo, fijado</td><td>7 pruebas: 98 en verde</td></tr><tr><td>15–20</td><td>La escena 21</td><td>auditoría, en línea, la galería, los dos reportes, la base y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 21</b></td><td><b>los pedidos en línea</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, desde el paso 1) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 29</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/59-escena-21-pedido-en-linea</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 a 8 se prueban en el laboratorio (plantilla A). Los pasos 1 y 5 muestran un agujero a propósito que el paso siguiente cierra,
+y el 7 muestra el reporte que pierde ventas antes de que exista el bueno. Desde el 9 corre <code>dotnet test</code> y desde el 15, <code>dotnet run -- --escena 21</code>.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se deja entrar la señal sin transportador y se mira quién la cuenta.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Si un pedido sin local entra, y si los reportes lo ven.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La membrana se relaja</div><h2>Pedido acepta sucursal y empleado opcionales (int?)</h2></div></div>
+<p class="analogia">Sucursal y empleado pasan a int?: un pedido puede nacer sin local. Pero también a medias, y nadie lo impide.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -32,7 +32,9 @@ public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido</span><span class="ctx"> /// nadie escribe Estado, Descuento ni las líneas directamente; solo se envían mensajes</span><span class="ctx"> /// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="del">-public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido,</span><span class="add">+// Escena 21: int? (Nullable&lt;int&gt;) en sucursal y empleado. Un int entra donde se espera int? (conversión implícita),</span><span class="add">+// así que nadie que ya crea pedidos tuvo que cambiar.</span><span class="add">+public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? empleadoId, DateTime fechaPedido,</span><span class="ctx">                           int? subdivisionEnvioId = null, string moneda = Dinero.MonedaBase)</span><span class="ctx"> {</span><span class="ctx">     // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).</span><span class="hunk">@@ -42,8 +44,8 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl</span><span class="ctx">     // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).</span><span class="ctx">     public int PedidoId { get; } = pedidoId;</span><span class="ctx">     public int ClienteId { get; } = clienteId;</span><span class="del">-    public int SucursalId { get; } = sucursalId;</span><span class="del">-    public int EmpleadoId { get; } = empleadoId;</span><span class="add">+    public int? SucursalId { get; } = sucursalId;</span><span class="add">+    public int? EmpleadoId { get; } = empleadoId;</span><span class="ctx">     public DateTime FechaPedido { get; } = fechaPedido;</span><span class="ctx"> </span><span class="ctx">     /// &lt;summary&gt;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var fecha = new DateTime(2026, 12, 19);
+var mostrador = new Pedido(901, 8, 4, 4, fecha);
+var enLinea = new Pedido(902, 8, null, null, fecha);
+Ui.Info($&quot;#{mostrador.PedidoId}: sucursal {mostrador.SucursalId} · empleado {mostrador.EmpleadoId}&quot;);
+Ui.Info($&quot;#{enLinea.PedidoId}: sucursal {enLinea.SucursalId?.ToString() ?? &quot;—&quot;} · empleado {enLinea.EmpleadoId?.ToString() ?? &quot;—&quot;}&quot;);
+var aMedias = new Pedido(903, 8, 4, null, fecha);
+Ui.Mal($&quot;#{aMedias.PedidoId}: sucursal {aMedias.SucursalId} · empleado {aMedias.EmpleadoId?.ToString() ?? &quot;—&quot;} → nadie lo impidió&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #901: sucursal 4 · empleado 4
+   #902: sucursal — · empleado —
+   ✗ #903: sucursal 4 · empleado — → nadie lo impidió</pre></div><h3>Por qué así</h3><ul><li><code>int?</code> es <code>Nullable&lt;int&gt;</code>. Hay conversión implícita de <code>int</code> a <code>int?</code>: el servicio, las escenas 1–20 y las 91 pruebas compilan sin tocarlas.</li><li>Sin caracterización nueva: las pruebas de siempre crean pedidos con sucursal y empleado, y eso es exactamente lo que hay que conservar.</li><li><b>El agujero</b>: el laboratorio crea un pedido con sucursal y <b>sin</b> empleado. Ni el compilador ni la célula lo impiden.</li></ul><div class='ojo'><b>Ojo:</b> Desde este paso <code>dotnet build</code> muestra <b>1 advertencia</b>, CS8714, en <code>E13_Organigrama.cs</code>: la escena 13 agrupa los pedidos por <code>EmpleadoId</code> y los pone en un <code>ToDictionary</code>, cuya llave no puede ser <code>null</code>. El original de MusaEvolutivo tiene la misma advertencia (y nunca la corrigió), así que se conserva para que el código siga siendo idéntico. No es ruido: si esa escena recibiera un pedido en línea, <code>ToDictionary</code> lanzaría <code>ArgumentNullException</code>. La escena 13 solo agrupa pedidos de mostrador, por eso hoy no pasa.</div><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Pedido acepta sucursal y empleado opcionales (int?)&quot;</b></pre><p class='commit'>Commit de referencia: d67689f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Los dos o ninguno</div><h2>la regla «los dos o ninguno» en el constructor de Pedido</h2></div></div>
+<p class="analogia">La célula rechaza un pedido a medias: lanza, como el CHECK que lo prohibiría en la base.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -44,7 +44,11 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em</span><span class="ctx">     // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).</span><span class="ctx">     public int PedidoId { get; } = pedidoId;</span><span class="ctx">     public int ClienteId { get; } = clienteId;</span><span class="del">-    public int? SucursalId { get; } = sucursalId;</span><span class="add">+    // La regla «los dos o ninguno», en el inicializador: ?: elige y «throw» es una expresión (C# 7). (a is null) == (b is null):</span><span class="add">+    // verdadero si los dos faltan o los dos están.</span><span class="add">+    public int? SucursalId { get; } = (sucursalId is null) == (empleadoId is null)</span><span class="add">+        ? sucursalId</span><span class="add">+        : throw new ArgumentException(&quot;Un pedido lleva sucursal Y empleado (mostrador) o ninguno de los dos (en línea).&quot;);</span><span class="ctx">     public int? EmpleadoId { get; } = empleadoId;</span><span class="ctx">     public DateTime FechaPedido { get; } = fechaPedido;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var fecha = new DateTime(2026, 12, 19);
+var mostrador = new Pedido(901, 8, 4, 4, fecha);
+var enLinea = new Pedido(902, 8, null, null, fecha);
+Ui.Info($&quot;#{mostrador.PedidoId}: sucursal {mostrador.SucursalId} · empleado {mostrador.EmpleadoId}&quot;);
+Ui.Info($&quot;#{enLinea.PedidoId}: sucursal {enLinea.SucursalId?.ToString() ?? &quot;—&quot;} · empleado {enLinea.EmpleadoId?.ToString() ?? &quot;—&quot;}&quot;);
+try { _ = new Pedido(903, 8, 4, null, fecha); Ui.Mal(&quot;sucursal sin empleado: aceptado&quot;); }
+catch (ArgumentException ex) { Ui.Ok($&quot;sucursal sin empleado → lanza: {ex.Message}&quot;); }
+try { _ = new Pedido(904, 8, null, 4, fecha); Ui.Mal(&quot;empleado sin sucursal: aceptado&quot;); }
+catch (ArgumentException ex) { Ui.Ok($&quot;empleado sin sucursal → lanza: {ex.Message}&quot;); }</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #901: sucursal 4 · empleado 4
+   #902: sucursal — · empleado —
+   ✓ sucursal sin empleado → lanza: Un pedido lleva sucursal Y empleado (mostrador) o ninguno de los dos (en línea).
+   ✓ empleado sin sucursal → lanza: Un pedido lleva sucursal Y empleado (mostrador) o ninguno de los dos (en línea).</pre></div><h3>Por qué así</h3><ul><li><code>(a is null) == (b is null)</code>: verdadero si faltan los dos o están los dos. Cualquier otra combinación lanza.</li><li>En el constructor es un <b>error de programación</b> (lanza): nadie debería llegar aquí con datos a medias. La regla de negocio, con <code>Resultado</code>, llega en el paso 6.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: la regla «los dos o ninguno» en el constructor de Pedido&quot;</b></pre><p class='commit'>Commit de referencia: c0a3d5c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">¿De mostrador?</div><h2>Pedido.EsDeMostrador</h2></div></div>
+<p class="analogia">Una propiedad calculada dice de dónde viene el pedido.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -50,6 +50,8 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em</span><span class="ctx">         ? sucursalId</span><span class="ctx">         : throw new ArgumentException(&quot;Un pedido lleva sucursal Y empleado (mostrador) o ninguno de los dos (en línea).&quot;);</span><span class="ctx">     public int? EmpleadoId { get; } = empleadoId;</span><span class="add">+    // Una propiedad calculada (=&gt;): se evalúa cada vez que se lee, no guarda nada.</span><span class="add">+    public bool EsDeMostrador =&gt; SucursalId is not null;</span><span class="ctx">     public DateTime FechaPedido { get; } = fechaPedido;</span><span class="ctx"> </span><span class="ctx">     /// &lt;summary&gt;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var fecha = new DateTime(2026, 12, 19);
+var mostrador = new Pedido(901, 8, 4, 4, fecha);
+var enLinea = new Pedido(902, 8, null, null, fecha);
+Ui.Info($&quot;#{mostrador.PedidoId}: sucursal {mostrador.SucursalId} · empleado {mostrador.EmpleadoId}&quot;);
+Ui.Info($&quot;#{enLinea.PedidoId}: sucursal {enLinea.SucursalId?.ToString() ?? &quot;—&quot;} · empleado {enLinea.EmpleadoId?.ToString() ?? &quot;—&quot;}&quot;);
+Ui.Info($&quot;¿de mostrador? #{mostrador.PedidoId}: {mostrador.EsDeMostrador} · #{enLinea.PedidoId}: {enLinea.EsDeMostrador}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #901: sucursal 4 · empleado 4
+   #902: sucursal — · empleado —
+   ¿de mostrador? #901: True · #902: False</pre></div><h3>Por qué así</h3><ul><li><code>=&gt;</code> en una propiedad: se calcula cada vez. No hay un <code>bool</code> que se pueda desincronizar de <code>SucursalId</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Pedido.EsDeMostrador&quot;</b></pre><p class='commit'>Commit de referencia: 75d8390. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">La intención en el nombre</div><h2>Pedido.EnLinea, la fábrica del pedido sin local</h2></div></div>
+<p class="analogia">Una fábrica estática: Pedido.EnLinea en vez de dos null sueltos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -37,6 +37,15 @@ public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido</span><span class="ctx"> public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? empleadoId, DateTime fechaPedido,</span><span class="ctx">                           int? subdivisionEnvioId = null, string moneda = Dinero.MonedaBase)</span><span class="ctx"> {</span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// Escena 21 · cierra R16. Un pedido de MOSTRADOR (los de siempre) tiene sucursal y empleado; uno EN LÍNEA no tiene ninguno.</span><span class="add">+    /// Tener uno sin el otro es un error de programación, como el CHECK que lo prohibiría en la base.</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    // Un método de FÁBRICA estático: el nombre dice la intención (EnLinea) en vez de dos null sueltos.</span><span class="add">+    public static Pedido EnLinea(int pedidoId, int clienteId, DateTime fechaPedido, int? subdivisionEnvioId = null,</span><span class="add">+                                 string moneda = Dinero.MonedaBase) =&gt;</span><span class="add">+        new(pedidoId, clienteId, null, null, fechaPedido, subdivisionEnvioId, moneda);</span><span class="add">+</span><span class="ctx">     // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).</span><span class="ctx">     // [] es una colección vacía (C# 12); que es una List lo dice la declaración.</span><span class="ctx">     private readonly List&lt;DetallePedido&gt; _lineas = [];</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var fecha = new DateTime(2026, 12, 19);
+var web = Pedido.EnLinea(905, 8, fecha); // la intención en el nombre, sin dos null sueltos
+Ui.Info($&quot;Pedido.EnLinea #{web.PedidoId}: sucursal {web.SucursalId?.ToString() ?? &quot;—&quot;} · empleado {web.EmpleadoId?.ToString() ?? &quot;—&quot;} · mostrador: {web.EsDeMostrador}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Pedido.EnLinea #905: sucursal — · empleado — · mostrador: False</pre></div><h3>Por qué así</h3><ul><li><code>Pedido.EnLinea(id, cliente, fecha)</code> se lee mejor que <code>new Pedido(id, cliente, null, null, fecha)</code>: el nombre dice la intención y no se puede poner uno solo de los dos <code>null</code>.</li><li><code>new(…)</code> sin el tipo: C# lo deduce del tipo de retorno (<i>target-typed new</i>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Pedido.EnLinea, la fábrica del pedido sin local&quot;</b></pre><p class='commit'>Commit de referencia: 6072ffc. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La solicitud también se relaja</div><h2>SolicitudPedido acepta un pedido en línea (null y null)</h2></div></div>
+<p class="analogia">SolicitudPedido acepta null y null. Pero una solicitud a medias hace que el caso de uso LANCE.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Aplicacion/ServicioPedidos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioPedidos.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPedidos.cs</span><span class="hunk">@@ -9,7 +9,8 @@ namespace Musa.Demo.Aplicacion;</span><span class="ctx"> // No es un Pedido: todavía nadie verificó que el cliente o los productos existan.</span><span class="ctx"> // Escena 14: cada línea pide una VARIANTE. Para los productos de siempre el id de su variante única es el mismo</span><span class="ctx"> // ProductoId, así que las solicitudes de las escenas 8, 10 y 12 no cambiaron ni un número.</span><span class="del">-public sealed record SolicitudPedido(int ClienteId, int SucursalId, int EmpleadoId,</span><span class="add">+// Escena 21: SucursalId y EmpleadoId son opcionales (null y null = pedido en línea). Las solicitudes de siempre no cambian.</span><span class="add">+public sealed record SolicitudPedido(int ClienteId, int? SucursalId, int? EmpleadoId,</span><span class="ctx">                                      IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt; Lineas,</span><span class="ctx">                                      int? SubdivisionEnvioId = null); // dirección de envío, si el cliente la da</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var repo = new PedidosEnMemoria();
+var servicio = new ServicioPedidos(catalogo, new VariantesEnMemoria(catalogo), repo,
+    new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),
+    new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);
+var enLinea = await servicio.CrearAsync(new SolicitudPedido(6, null, null, [(2, 1)]), ct);
+Ui.Ok($&quot;en línea: pedido #{enLinea.Valor!.PedidoId} · mostrador: {enLinea.Valor.EsDeMostrador}&quot;);
+try
+{
+    var aMedias = await servicio.CrearAsync(new SolicitudPedido(6, 4, null, [(2, 1)]), ct);
+    Ui.Ok($&quot;a medias → Resultado.Falla: {aMedias.Error}&quot;);
+}
+catch (ArgumentException ex) { Ui.Mal($&quot;a medias → el caso de uso LANZA en vez de responder: {ex.Message}&quot;); }</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ en línea: pedido #201 · mostrador: False
+   ✗ a medias → el caso de uso LANZA en vez de responder: Un pedido lleva sucursal Y empleado (mostrador) o ninguno de los dos (en línea).</pre></div><h3>Por qué así</h3><ul><li>Un pedido en línea entra completo por el caso de uso.</li><li><b>El agujero</b>: una solicitud con sucursal y sin empleado llega hasta el constructor de <code>Pedido</code>, que lanza. Quien llama esperaba un <code>Resultado</code> y recibe una excepción.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioPedidos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: SolicitudPedido acepta un pedido en línea (null y null)&quot;</b></pre><p class='commit'>Commit de referencia: 4c2e132. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">La regla de negocio responde</div><h2>ServicioPedidos rechaza una solicitud a medias con un Resultado</h2></div></div>
+<p class="analogia">ServicioPedidos valida antes de crear la célula y responde con Resultado.Falla.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Aplicacion/ServicioPedidos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioPedidos.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPedidos.cs</span><span class="hunk">@@ -45,6 +45,9 @@ public sealed class ServicioPedidos(</span><span class="ctx"> </span><span class="ctx">         var cliente = clientesTarea.Result.FirstOrDefault(c =&gt; c.ClienteId == solicitud.ClienteId); // .Result es seguro: ya terminó</span><span class="ctx">         if (cliente is null) return Resultado&lt;Pedido&gt;.Falla($&quot;El cliente {solicitud.ClienteId} no existe.&quot;);</span><span class="add">+        // La misma regla que el constructor, pero aquí es de NEGOCIO: quien llama recibe un Resultado, no una excepción.</span><span class="add">+        if ((solicitud.SucursalId is null) != (solicitud.EmpleadoId is null))</span><span class="add">+            return Resultado&lt;Pedido&gt;.Falla(&quot;Un pedido de mostrador lleva sucursal y empleado; uno en línea, ninguno de los dos.&quot;);</span><span class="ctx"> </span><span class="ctx">         // Envío explícito o, si no lo hay, la subdivisión de la ciudad del cliente. Se guarda como foto.</span><span class="ctx">         // ?? : si lo de la izquierda es null, usa lo de la derecha. ?. : si Resolver da null, todo da null.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var repo = new PedidosEnMemoria();
+var servicio = new ServicioPedidos(catalogo, new VariantesEnMemoria(catalogo), repo,
+    new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),
+    new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);
+var enLinea = await servicio.CrearAsync(new SolicitudPedido(6, null, null, [(2, 1)]), ct);
+Ui.Ok($&quot;en línea: pedido #{enLinea.Valor!.PedidoId} · mostrador: {enLinea.Valor.EsDeMostrador}&quot;);
+try
+{
+    var aMedias = await servicio.CrearAsync(new SolicitudPedido(6, 4, null, [(2, 1)]), ct);
+    Ui.Ok($&quot;a medias → Resultado.Falla: {aMedias.Error}&quot;);
+}
+catch (ArgumentException ex) { Ui.Mal($&quot;a medias → el caso de uso LANZA en vez de responder: {ex.Message}&quot;); }</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ en línea: pedido #201 · mostrador: False
+   ✓ a medias → Resultado.Falla: Un pedido de mostrador lleva sucursal y empleado; uno en línea, ninguno de los dos.</pre></div><h3>Por qué así</h3><ul><li><b>Dos capas, dos formas</b>: en el caso de uso es una regla de negocio y responde (<code>Resultado.Falla</code>); en la célula es un invariante y lanza. Es defensa en profundidad, como el descuento de la parte 5.</li><li><code>!=</code> entre los dos <code>is null</code>: exactamente uno de los dos falta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioPedidos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: ServicioPedidos rechaza una solicitud a medias con un Resultado&quot;</b></pre><p class='commit'>Commit de referencia: 47caf8f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El riesgo escondido</div><h2>ReporteVentasPorSucursal con la versión INNER JOIN (✗, para comparar)</h2></div></div>
+<p class="analogia">Un reporte con INNER JOIN: el pedido en línea desaparece, sin ningún error.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Aplicacion/ReporteVentasPorSucursal.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>.../Aplicacion/ReporteVentasPorSucursal.cs         | 23 ++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ReporteVentasPorSucursal.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,23 @@</span><span class="add">+// Aplicacion/ReporteVentasPorSucursal.cs · el riesgo escondido de R16: los reportes, no el pedido.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Aplicacion;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 21 · el riesgo escondido de R16 no está en el pedido, está en los REPORTES: el día que existan pedidos en línea,</span><span class="add">+/// un JOIN interno con Sucursales los hace desaparecer sin ningún error. Este reporte usa la versión LEFT JOIN y</span><span class="add">+/// pone los pedidos sin sucursal en su propia fila. Función de aptitud: la suma del reporte es la suma de los pedidos.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+// static: no guarda estado; es una función pura de (pedidos, sucursales) → filas.</span><span class="add">+public static class ReporteVentasPorSucursal</span><span class="add">+{</span><span class="add">+    /// &lt;summary&gt;✗ Lo que haría un INNER JOIN: solo sobreviven los pedidos que tienen sucursal.&lt;/summary&gt;</span><span class="add">+    // Sintaxis de consulta de LINQ: «join … on … equals …» es un JOIN INTERNO. Un SucursalId null no es igual a ninguno.</span><span class="add">+    // [.. secuencia]: expresión de colección (C# 12) que materializa la consulta en la lista que pide el tipo de retorno.</span><span class="add">+    public static IReadOnlyList&lt;(string Sucursal, int Pedidos, decimal Total)&gt; ConJoinInterno(IEnumerable&lt;Pedido&gt; pedidos, IEnumerable&lt;Sucursal&gt; sucursales) =&gt;</span><span class="add">+        [.. from p in pedidos</span><span class="add">+            join s in sucursales on p.SucursalId equals s.SucursalId</span><span class="add">+            group p by s.NombreSucursal into g</span><span class="add">+            orderby g.Key</span><span class="add">+            select (g.Key, g.Count(), g.Sum(p =&gt; p.Total))];</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var repo = new PedidosEnMemoria();
+var servicio = new ServicioPedidos(catalogo, new VariantesEnMemoria(catalogo), repo,
+    new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),
+    new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);
+await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(22, 2)]), ct);
+await servicio.CrearAsync(new SolicitudPedido(6, null, null, [(2, 1)]), ct);
+var sucursales = await catalogo.SucursalesAsync(ct);
+var interno = ReporteVentasPorSucursal.ConJoinInterno(repo.Todos(), sucursales);
+Ui.Mal($&quot;INNER JOIN: {interno.Sum(r =&gt; r.Pedidos)} de {repo.Todos().Count} pedidos · {interno.Sum(r =&gt; r.Total):N2} de {repo.Todos().Sum(p =&gt; p.Total):N2}, sin ningún error&quot;);
+foreach (var (sucursal, n, total) in interno) Ui.Info($&quot;   {sucursal,-32} {n,3}  {total,10:N2}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ INNER JOIN: 1 de 2 pedidos · 45.98 de 416.47, sin ningún error
+      Sucursal Santiago Centro           1       45.98</pre></div><h3>Por qué así</h3><ul><li>El riesgo de R16 nunca estuvo en el pedido: está en <b>lo que depende de la columna</b>. Un reporte con <code>INNER JOIN Sucursales</code> pierde los pedidos en línea y nadie se entera.</li><li>La versión ✗ se queda en el código a propósito: la escena y una prueba la comparan con la buena.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Aplicacion/ReporteVentasPorSucursal.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ReporteVentasPorSucursal con la versión INNER JOIN (✗, para comparar)&quot;</b></pre><p class='commit'>Commit de referencia: 2c48181. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Nadie desaparece</div><h2>ReporteVentasPorSucursal.Calcular con LEFT JOIN y la fila «En línea»</h2></div></div>
+<p class="analogia">La versión LEFT JOIN: los pedidos sin sucursal tienen su propia fila.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Aplicacion/ReporteVentasPorSucursal.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ReporteVentasPorSucursal.cs | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ReporteVentasPorSucursal.cs</span><span class="hunk">@@ -11,6 +11,9 @@ namespace Musa.Demo.Aplicacion;</span><span class="ctx"> // static: no guarda estado; es una función pura de (pedidos, sucursales) → filas.</span><span class="ctx"> public static class ReporteVentasPorSucursal</span><span class="ctx"> {</span><span class="add">+    // const: el nombre de la fila es parte del contrato (las pruebas lo buscan por este nombre).</span><span class="add">+    public const string EnLinea = &quot;En línea (sin sucursal)&quot;;</span><span class="add">+</span><span class="ctx">     /// &lt;summary&gt;✗ Lo que haría un INNER JOIN: solo sobreviven los pedidos que tienen sucursal.&lt;/summary&gt;</span><span class="ctx">     // Sintaxis de consulta de LINQ: «join … on … equals …» es un JOIN INTERNO. Un SucursalId null no es igual a ninguno.</span><span class="ctx">     // [.. secuencia]: expresión de colección (C# 12) que materializa la consulta en la lista que pide el tipo de retorno.</span><span class="hunk">@@ -20,4 +23,16 @@ public static class ReporteVentasPorSucursal</span><span class="ctx">             group p by s.NombreSucursal into g</span><span class="ctx">             orderby g.Key</span><span class="ctx">             select (g.Key, g.Count(), g.Sum(p =&gt; p.Total))];</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;✓ LEFT JOIN: todo pedido aparece, con o sin sucursal.&lt;/summary&gt;</span><span class="add">+    public static IReadOnlyList&lt;(string Sucursal, int Pedidos, decimal Total)&gt; Calcular(IEnumerable&lt;Pedido&gt; pedidos, IEnumerable&lt;Sucursal&gt; sucursales)</span><span class="add">+    {</span><span class="add">+        var nombres = sucursales.ToDictionary(s =&gt; s.SucursalId, s =&gt; s.NombreSucursal);</span><span class="add">+        // «is int id»: patrón que a la vez pregunta si NO es null y saca el valor. Si es null, cae en la fila «En línea».</span><span class="add">+        // GetValueOrDefault: una sucursal que no está en la tabla tampoco desaparece; sale con su número.</span><span class="add">+        return [.. pedidos</span><span class="add">+            .GroupBy(p =&gt; p.SucursalId is int id ? nombres.GetValueOrDefault(id, $&quot;Sucursal #{id}&quot;) : EnLinea)</span><span class="add">+            .OrderBy(g =&gt; g.Key == EnLinea).ThenBy(g =&gt; g.Key) // false antes que true: «En línea» queda al final</span><span class="add">+            .Select(g =&gt; (g.Key, g.Count(), g.Sum(p =&gt; p.Total)))];</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var repo = new PedidosEnMemoria();
+var servicio = new ServicioPedidos(catalogo, new VariantesEnMemoria(catalogo), repo,
+    new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),
+    new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);
+await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(22, 2)]), ct);
+await servicio.CrearAsync(new SolicitudPedido(6, null, null, [(2, 1)]), ct);
+var sucursales = await catalogo.SucursalesAsync(ct);
+var interno = ReporteVentasPorSucursal.ConJoinInterno(repo.Todos(), sucursales);
+Ui.Mal($&quot;INNER JOIN: {interno.Sum(r =&gt; r.Pedidos)} de {repo.Todos().Count} pedidos · {interno.Sum(r =&gt; r.Total):N2} de {repo.Todos().Sum(p =&gt; p.Total):N2}, sin ningún error&quot;);
+foreach (var (sucursal, n, total) in interno) Ui.Info($&quot;   {sucursal,-32} {n,3}  {total,10:N2}&quot;);
+var izquierdo = ReporteVentasPorSucursal.Calcular(repo.Todos(), sucursales);
+Ui.Ok($&quot;LEFT JOIN:  {izquierdo.Sum(r =&gt; r.Pedidos)} de {repo.Todos().Count} pedidos · {izquierdo.Sum(r =&gt; r.Total):N2}&quot;);
+foreach (var (sucursal, n, total) in izquierdo) Ui.Info($&quot;   {sucursal,-32} {n,3}  {total,10:N2}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ INNER JOIN: 1 de 2 pedidos · 45.98 de 416.47, sin ningún error
+      Sucursal Santiago Centro           1       45.98
+   ✓ LEFT JOIN:  2 de 2 pedidos · 416.47
+      Sucursal Santiago Centro           1       45.98
+      En línea (sin sucursal)            1      370.49</pre></div><h3>Por qué así</h3><ul><li><code>p.SucursalId is int id</code>: un patrón que pregunta y desenvuelve a la vez. Si es <code>null</code>, el pedido cae en la fila <code>EnLinea</code>.</li><li><code>OrderBy(g =&gt; g.Key == EnLinea)</code>: <code>false</code> va antes que <code>true</code>, así que «En línea» queda al final.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ReporteVentasPorSucursal.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ReporteVentasPorSucursal.Calcular con LEFT JOIN y la fila «En línea»&quot;</b></pre><p class='commit'>Commit de referencia: 3fb5dbf. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Lo de siempre, fijado</div><h2>el pedido de siempre es de mostrador</h2></div></div>
+<p class="analogia">Primera prueba: el pedido de siempre es de mostrador.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PedidoEnLineaTests.cs | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,26 @@</span><span class="add">+// tests/Musa.Demo.Tests/PedidoEnLineaTests.cs · pedidos sin sucursal ni empleado, y reportes que no los pierden.</span><span class="add">+using Musa.Demo.Aplicacion;</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Funciones de aptitud de la escena 21 (R16). Sin caracterización nueva: las 91 anteriores crean pedidos con</span><span class="add">+/// sucursal y empleado y siguen en verde sin cambios, que es justo lo que había que conservar.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class PedidoEnLineaTests</span><span class="add">+{</span><span class="add">+    private static readonly DateTime Fecha = new(2026, 12, 19);</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void El_pedido_de_siempre_es_de_mostrador()</span><span class="add">+    {</span><span class="add">+        var p = new Pedido(901, 8, 4, 4, Fecha);</span><span class="add">+</span><span class="add">+        Assert.True(p.EsDeMostrador);</span><span class="add">+        // Comparar dos valores de una vez con una tupla: (4, 4) contra (int?, int?).</span><span class="add">+        Assert.Equal((4, 4), (p.SucursalId, p.EmpleadoId));</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    92, Omitido:     0, Total:    92, Duración: 291 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Comparar <code>(4, 4)</code> con <code>(p.SucursalId, p.EmpleadoId)</code>: una tupla de dos <code>int?</code> se compara campo por campo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/PedidoEnLineaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el pedido de siempre es de mostrador&quot;</b></pre><p class='commit'>Commit de referencia: 99a0c43. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">El pedido en línea, fijado</div><h2>un pedido en línea no tiene sucursal ni empleado</h2></div></div>
+<p class="analogia">Sin sucursal, sin empleado, y no es de mostrador.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PedidoEnLineaTests.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</span><span class="hunk">@@ -23,4 +23,14 @@ public class PedidoEnLineaTests</span><span class="ctx">         // Comparar dos valores de una vez con una tupla: (4, 4) contra (int?, int?).</span><span class="ctx">         Assert.Equal((4, 4), (p.SucursalId, p.EmpleadoId));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Un_pedido_en_linea_no_tiene_sucursal_ni_empleado()</span><span class="add">+    {</span><span class="add">+        var p = Pedido.EnLinea(902, 8, Fecha);</span><span class="add">+</span><span class="add">+        Assert.False(p.EsDeMostrador);</span><span class="add">+        Assert.Null(p.SucursalId);</span><span class="add">+        Assert.Null(p.EmpleadoId);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    93, Omitido:     0, Total:    93, Duración: 287 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Usa la fábrica <code>Pedido.EnLinea</code>, no dos <code>null</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PedidoEnLineaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: un pedido en línea no tiene sucursal ni empleado&quot;</b></pre><p class='commit'>Commit de referencia: 9fd22ef. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">El CHECK, fijado</div><h2>sucursal y empleado van juntos</h2></div></div>
+<p class="analogia">Una teoría con dos casos: sucursal sin empleado y empleado sin sucursal lanzan.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PedidoEnLineaTests.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</span><span class="hunk">@@ -33,4 +33,11 @@ public class PedidoEnLineaTests</span><span class="ctx">         Assert.Null(p.SucursalId);</span><span class="ctx">         Assert.Null(p.EmpleadoId);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // [Theory] + [InlineData]: la misma prueba con varios datos. Cada InlineData cuenta como una prueba.</span><span class="add">+    [Theory] // El CHECK en código: los dos o ninguno</span><span class="add">+    [InlineData(4, null)]</span><span class="add">+    [InlineData(null, 4)]</span><span class="add">+    public void Sucursal_y_empleado_van_juntos(int? sucursal, int? empleado) =&gt;</span><span class="add">+        Assert.Throws&lt;ArgumentException&gt;(() =&gt; new Pedido(903, 8, sucursal, empleado, Fecha));</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    95, Omitido:     0, Total:    95, Duración: 287 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>[Theory]</code> + <code>[InlineData]</code>: la misma prueba con varios datos. Es la prueba que habría atrapado el agujero del paso 1.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PedidoEnLineaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: sucursal y empleado van juntos&quot;</b></pre><p class='commit'>Commit de referencia: 57245af. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">El caso de uso, fijado</div><h2>el caso de uso crea pedidos en línea y rechaza los a medias</h2></div></div>
+<p class="analogia">Crea el pedido en línea y rechaza el de a medias con un Resultado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PedidoEnLineaTests.cs | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</span><span class="hunk">@@ -13,6 +13,13 @@ namespace Musa.Demo.Tests;</span><span class="ctx"> public class PedidoEnLineaTests</span><span class="ctx"> {</span><span class="ctx">     private static readonly DateTime Fecha = new(2026, 12, 19);</span><span class="add">+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);</span><span class="add">+</span><span class="add">+    // El caso de uso real, armado a mano con piezas en memoria (como lo haría el contenedor).</span><span class="add">+    private static ServicioPedidos Servicio(IRepositorioPedidos? repo = null) =&gt;</span><span class="add">+        new(Catalogo, new VariantesEnMemoria(Catalogo), repo ?? new PedidosEnMemoria(),</span><span class="add">+            new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),</span><span class="add">+            new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);</span><span class="ctx"> </span><span class="ctx">     [Fact]</span><span class="ctx">     public void El_pedido_de_siempre_es_de_mostrador()</span><span class="hunk">@@ -40,4 +47,18 @@ public class PedidoEnLineaTests</span><span class="ctx">     [InlineData(null, 4)]</span><span class="ctx">     public void Sucursal_y_empleado_van_juntos(int? sucursal, int? empleado) =&gt;</span><span class="ctx">         Assert.Throws&lt;ArgumentException&gt;(() =&gt; new Pedido(903, 8, sucursal, empleado, Fecha));</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task El_caso_de_uso_crea_pedidos_en_linea_y_rechaza_los_a_medias()</span><span class="add">+    {</span><span class="add">+        var servicio = Servicio();</span><span class="add">+</span><span class="add">+        var enLinea = await servicio.CrearAsync(new SolicitudPedido(6, null, null, [(2, 1)]));</span><span class="add">+        var aMedias = await servicio.CrearAsync(new SolicitudPedido(6, 4, null, [(2, 1)]));</span><span class="add">+</span><span class="add">+        Assert.True(enLinea.Exito, enLinea.Error);</span><span class="add">+        Assert.False(enLinea.Valor!.EsDeMostrador);</span><span class="add">+        Assert.False(aMedias.Exito);</span><span class="add">+        Assert.Contains(&quot;ninguno de los dos&quot;, aMedias.Error);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    96, Omitido:     0, Total:    96, Duración: 281 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El servicio se arma a mano con piezas en memoria. Es la prueba que habría atrapado el agujero del paso 5.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PedidoEnLineaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el caso de uso crea pedidos en línea y rechaza los a medias&quot;</b></pre><p class='commit'>Commit de referencia: 196cf46. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Ningún pedido desaparece</div><h2>el reporte por sucursal suma todos los pedidos</h2></div></div>
+<p class="analogia">La función de aptitud del reporte: su suma es la suma de los pedidos. Y el problema del INNER JOIN, fijado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PedidoEnLineaTests.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</span><span class="hunk">@@ -61,4 +61,21 @@ public class PedidoEnLineaTests</span><span class="ctx">         Assert.False(aMedias.Exito);</span><span class="ctx">         Assert.Contains(&quot;ninguno de los dos&quot;, aMedias.Error);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Función de aptitud: ningún pedido desaparece de un reporte</span><span class="add">+    public async Task El_reporte_por_sucursal_suma_todos_los_pedidos()</span><span class="add">+    {</span><span class="add">+        var repo = new PedidosEnMemoria();</span><span class="add">+        var servicio = Servicio(repo);</span><span class="add">+        await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(22, 2)]));</span><span class="add">+        await servicio.CrearAsync(new SolicitudPedido(6, null, null, [(2, 1)]));</span><span class="add">+        var sucursales = await Catalogo.SucursalesAsync();</span><span class="add">+</span><span class="add">+        var reporte = ReporteVentasPorSucursal.Calcular(repo.Todos(), sucursales);</span><span class="add">+        var interno = ReporteVentasPorSucursal.ConJoinInterno(repo.Todos(), sucursales);</span><span class="add">+</span><span class="add">+        Assert.Equal(repo.Todos().Sum(p =&gt; p.Total), reporte.Sum(r =&gt; r.Total));</span><span class="add">+        Assert.Contains(reporte, r =&gt; r.Sucursal == ReporteVentasPorSucursal.EnLinea &amp;&amp; r.Pedidos == 1);</span><span class="add">+        Assert.True(interno.Sum(r =&gt; r.Total) &lt; repo.Todos().Sum(p =&gt; p.Total)); // el problema, fijado</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    97, Omitido:     0, Total:    97, Duración: 295 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Esta es la función de aptitud nueva del ARCHITECTURE.md: «ningún pedido desaparece de un reporte».</li><li>La última línea fija el <b>problema</b>: si alguien cambia el INNER JOIN, la prueba avisa.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PedidoEnLineaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el reporte por sucursal suma todos los pedidos&quot;</b></pre><p class='commit'>Commit de referencia: 776473a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">La galería, fijada</div><h2>un pedido en línea puede tener varios vendedores</h2></div></div>
+<p class="analogia">Un pedido en línea con dos vendedores: dos sub-pedidos, sin local.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PedidoEnLineaTests.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</span><span class="hunk">@@ -78,4 +78,15 @@ public class PedidoEnLineaTests</span><span class="ctx">         Assert.Contains(reporte, r =&gt; r.Sucursal == ReporteVentasPorSucursal.EnLinea &amp;&amp; r.Pedidos == 1);</span><span class="ctx">         Assert.True(interno.Sum(r =&gt; r.Total) &lt; repo.Todos().Sum(p =&gt; p.Total)); // el problema, fijado</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Una galería en línea: sub-pedidos sin local</span><span class="add">+    public void Un_pedido_en_linea_puede_tener_varios_vendedores()</span><span class="add">+    {</span><span class="add">+        var p = Pedido.EnLinea(904, 8, Fecha);</span><span class="add">+        p.AgregarLinea(new Variante(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Variante.SinAtributos, 22.99m, 180), 1);</span><span class="add">+        p.AgregarLinea(new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2), 1);</span><span class="add">+</span><span class="add">+        Assert.Equal(2, p.SubPedidos.Count);</span><span class="add">+        Assert.False(p.EsDeMostrador);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    98, Omitido:     0, Total:    98, Duración: 284 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Conecta con la escena 17: en una plataforma, en línea es la forma natural de vender.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PedidoEnLineaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: un pedido en línea puede tener varios vendedores&quot;</b></pre><p class='commit'>Commit de referencia: 9d92619. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La escena 21 nace</div><h2>E21_PedidoEnLinea nace con la auditoría y el caso más simple</h2></div></div>
+<p class="analogia">La auditoría del supuesto y el caso más simple: los pedidos de siempre son de mostrador.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs | 31 ++++++++++++++++++++++++++++++
+ 1 file changed, 31 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,31 @@</span><span class="add">+// Escenas/E21_PedidoEnLinea.cs · escena 21: vender sin local ni empleado, sin perder ventas en los reportes.</span><span class="add">+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido, ReporteVentasPorSucursal</span><span class="add">+using Musa.Demo.Datos;       // ILectorCatalogo, ILectorVariantes, IRepositorioPedidos</span><span class="add">+using Musa.Demo.Dominio;     // Pedido, Variante</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos) : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 21;</span><span class="add">+    public string Titulo =&gt; &quot;Pedidos en línea: sin sucursal ni empleado, sin desaparecer de los reportes (R16)&quot;;</span><span class="add">+    public string Idea =&gt; &quot;La base suponía que toda venta ocurre en un local con un empleado. Se relaja con una regla clara (los dos o ninguno) y se protegen los reportes.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Una célula que también absorbe por difusión, sin transportador: la señal entra igual, y quien la mide no puede contar solo lo que pasó por la proteína.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Una columna NOT NULL tiene que volverse opcional. ¿Qué te preocupa?&quot;,</span><span class="add">+        &quot;Menos la columna que lo que depende de ella. Pongo una regla explícita (sucursal y empleado van juntos o no va ninguno: un CHECK) &quot;</span><span class="add">+        + &quot;y reviso los reportes: un INNER JOIN con Sucursales hace desaparecer los pedidos en línea sin dar ningún error. &quot;</span><span class="add">+        + &quot;Los paso a LEFT JOIN con una fila propia y lo vigilo con una prueba: la suma del reporte es la suma de los pedidos.&quot;);</span><span class="add">+</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Auditoría · el supuesto «siempre vende Musa en un local»&quot;);</span><span class="add">+        Ui.Info(&quot;Base:    Pedidos.SucursalID y Pedidos.EmpleadoID son NOT NULL (los 200 pedidos de Musa los tienen)&quot;);</span><span class="add">+        Ui.Info(&quot;Código:  Pedido(int sucursalId, int empleadoId) · SolicitudPedido igual · escena 13: ventas por rama del organigrama&quot;);</span><span class="add">+        Ui.Nota(&quot;Un pedido en línea a una galería (escena 17) no ocurre en ningún local ni lo registra un empleado de Musa.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Caso más simple: los pedidos de siempre son de mostrador&quot;);</span><span class="add">+        var deMostrador = await pedidos.CrearAsync(new SolicitudPedido(8, 4, 4, [(22, 1)]), ct);</span><span class="add">+        Ui.Ok($&quot;Pedido #{deMostrador.Valor!.PedidoId} · sucursal {deMostrador.Valor.SucursalId} · empleado {deMostrador.Valor.EmpleadoId} · mostrador: {deMostrador.Valor.EsDeMostrador}&quot;);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 21</b>
+══ 21. Pedidos en línea: sin sucursal ni empleado, sin desaparecer de los reportes (R16) ═══
+  Idea:     La base suponía que toda venta ocurre en un local con un empleado. Se relaja con una regla clara (los dos o ninguno) y se protegen los reportes.
+  Analogía: Una célula que también absorbe por difusión, sin transportador: la señal entra igual, y quien la mide no puede contar solo lo que pasó por la proteína.
+
+▸ Auditoría · el supuesto «siempre vende Musa en un local»
+   Base:    Pedidos.SucursalID y Pedidos.EmpleadoID son NOT NULL (los 200 pedidos de Musa los tienen)
+   Código:  Pedido(int sucursalId, int empleadoId) · SolicitudPedido igual · escena 13: ventas por rama del organigrama
+   💡 Un pedido en línea a una galería (escena 17) no ocurre en ningún local ni lo registra un empleado de Musa.
+
+▸ Caso más simple: los pedidos de siempre son de mostrador
+   ✓ Pedido #201 · sucursal 4 · empleado 4 · mostrador: True
+
+  🎤 Entrevista: Una columna NOT NULL tiene que volverse opcional. ¿Qué te preocupa?
+     Responde:  Menos la columna que lo que depende de ella. Pongo una regla explícita (sucursal y empleado van juntos o no va ninguno: un CHECK) y reviso los reportes: un INNER JOIN con Sucursales hace desaparecer los pedidos en línea sin dar ningún error. Los paso a LEFT JOIN con una fila propia y lo vigilo con una prueba: la suma del reporte es la suma de los pedidos.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+21</pre></div><h3>Por qué así</h3><ul><li>La escena empieza por la <b>auditoría</b>: dónde vive el supuesto (la base, el código, la escena 13) antes de cambiarlo.</li><li>El constructor primario recibe solo <code>ServicioPedidos</code>: las demás dependencias llegan cuando la escena las usa (un parámetro sin leer es la advertencia CS9113).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E21_PedidoEnLinea nace con la auditoría y el caso más simple&quot;</b></pre><p class='commit'>Commit de referencia: b787d76. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">En línea y a medias, en pantalla</div><h2>la escena muestra el pedido en línea y los dos rechazos</h2></div></div>
+<p class="analogia">Un pedido en línea entra; uno a medias se rechaza en las dos capas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs</span><span class="hunk">@@ -27,5 +27,15 @@ public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos) : IEscena</span><span class="ctx">         Ui.Paso(&quot;Caso más simple: los pedidos de siempre son de mostrador&quot;);</span><span class="ctx">         var deMostrador = await pedidos.CrearAsync(new SolicitudPedido(8, 4, 4, [(22, 1)]), ct);</span><span class="ctx">         Ui.Ok($&quot;Pedido #{deMostrador.Valor!.PedidoId} · sucursal {deMostrador.Valor.SucursalId} · empleado {deMostrador.Valor.EmpleadoId} · mostrador: {deMostrador.Valor.EsDeMostrador}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Nuevo: un pedido en línea (sucursal y empleado nulos, los dos)&quot;);</span><span class="add">+        var enLinea = await pedidos.CrearAsync(new SolicitudPedido(6, null, null, [(2, 1), (33, 1)]), ct);</span><span class="add">+        Ui.Ok($&quot;Pedido #{enLinea.Valor!.PedidoId} · sucursal — · empleado — · mostrador: {enLinea.Valor.EsDeMostrador} · total {Ui.Dinero(enLinea.Valor.TotalConMoneda)}&quot;);</span><span class="add">+        var mitad = await pedidos.CrearAsync(new SolicitudPedido(6, 4, null, [(2, 1)]), ct);</span><span class="add">+        Ui.Mal($&quot;Sucursal sin empleado → {mitad.Error}&quot;);</span><span class="add">+        // _ = : se descarta el pedido; solo interesa ver que el constructor lanza.</span><span class="add">+        try { _ = new Pedido(999, 6, 4, null, DateTime.Now); }</span><span class="add">+        catch (ArgumentException ex) { Ui.Mal($&quot;new Pedido(… sucursal 4, empleado null …) → lanza: {ex.Message}&quot;); }</span><span class="add">+        Ui.Nota(&quot;En el caso de uso es una regla de negocio (Resultado); en el constructor, un error de programación (lanza), como un CHECK.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 21</b>
+══ 21. Pedidos en línea: sin sucursal ni empleado, sin desaparecer de los reportes (R16) ═══
+  Idea:     La base suponía que toda venta ocurre en un local con un empleado. Se relaja con una regla clara (los dos o ninguno) y se protegen los reportes.
+  Analogía: Una célula que también absorbe por difusión, sin transportador: la señal entra igual, y quien la mide no puede contar solo lo que pasó por la proteína.
+
+▸ Auditoría · el supuesto «siempre vende Musa en un local»
+   Base:    Pedidos.SucursalID y Pedidos.EmpleadoID son NOT NULL (los 200 pedidos de Musa los tienen)
+   Código:  Pedido(int sucursalId, int empleadoId) · SolicitudPedido igual · escena 13: ventas por rama del organigrama
+   💡 Un pedido en línea a una galería (escena 17) no ocurre en ningún local ni lo registra un empleado de Musa.
+
+▸ Caso más simple: los pedidos de siempre son de mostrador
+   ✓ Pedido #201 · sucursal 4 · empleado 4 · mostrador: True
+
+▸ Nuevo: un pedido en línea (sucursal y empleado nulos, los dos)
+   ⚡ Notificaciones ← PedidoCreado #201
+   ✓ Pedido #202 · sucursal — · empleado — · mostrador: False · total $503.48
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #201 por $22.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #201 por $22.99. — Musa, arte en línea
+   ✗ Sucursal sin empleado → Un pedido de mostrador lleva sucursal y empleado; uno en línea, ninguno de los dos.
+   ✗ new Pedido(… sucursal 4, empleado null …) → lanza: Un pedido lleva sucursal Y empleado (mostrador) o ninguno de los dos (en línea).
+   💡 En el caso de uso es una regla de negocio (Resultado); en el constructor, un error de programación (lanza), como un CHECK.
+
+  🎤 Entrevista: Una columna NOT NULL tiene que volverse opcional. ¿Qué te preocupa?
+     Responde:  Menos la columna que lo que depende de ella. Pongo una regla explícita (sucursal y empleado van juntos o no va ninguno: un CHECK) y reviso los reportes: un INNER JOIN con Sucursales hace desaparecer los pedidos en línea sin dar ningún error. Los paso a LEFT JOIN con una fila propia y lo vigilo con una prueba: la suma del reporte es la suma de los pedidos.</pre></div><h3>Por qué así</h3><ul><li>Las dos formas de fallar, lado a lado: el caso de uso responde y el constructor lanza.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el pedido en línea y los dos rechazos&quot;</b></pre><p class='commit'>Commit de referencia: 7b8d9bb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La galería, en pantalla</div><h2>la escena muestra un pedido en línea con una galería</h2></div></div>
+<p class="analogia">Pedido.EnLinea con una línea de Musa y una de la galería: dos sub-pedidos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs</span><span class="hunk">@@ -5,7 +5,7 @@ using Musa.Demo.Dominio;     // Pedido, Variante</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos) : IEscena</span><span class="add">+public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos, ILectorVariantes lectorVariantes) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 21;</span><span class="ctx">     public string Titulo =&gt; &quot;Pedidos en línea: sin sucursal ni empleado, sin desaparecer de los reportes (R16)&quot;;</span><span class="hunk">@@ -37,5 +37,13 @@ public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos) : IEscena</span><span class="ctx">         try { _ = new Pedido(999, 6, 4, null, DateTime.Now); }</span><span class="ctx">         catch (ArgumentException ex) { Ui.Mal($&quot;new Pedido(… sucursal 4, empleado null …) → lanza: {ex.Message}&quot;); }</span><span class="ctx">         Ui.Nota(&quot;En el caso de uso es una regla de negocio (Resultado); en el constructor, un error de programación (lanza), como un CHECK.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Y con una galería: en línea es la forma natural&quot;);</span><span class="add">+        var variantes = (await lectorVariantes.VariantesAsync(ct)).ToDictionary(v =&gt; v.VarianteId);</span><span class="add">+        var mixto = Pedido.EnLinea(912, 8, DateTime.Now);</span><span class="add">+        mixto.AgregarLinea(variantes[22], 1);</span><span class="add">+        mixto.AgregarLinea(new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,</span><span class="add">+            new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: 2), 1);</span><span class="add">+        Ui.Ok($&quot;Pedido.EnLinea #{mixto.PedidoId}: {mixto.SubPedidos.Count} sub-pedidos (Musa y la galería de ejemplo), sin local ni empleado&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 21</b>
+══ 21. Pedidos en línea: sin sucursal ni empleado, sin desaparecer de los reportes (R16) ═══
+  Idea:     La base suponía que toda venta ocurre en un local con un empleado. Se relaja con una regla clara (los dos o ninguno) y se protegen los reportes.
+  Analogía: Una célula que también absorbe por difusión, sin transportador: la señal entra igual, y quien la mide no puede contar solo lo que pasó por la proteína.
+
+▸ Auditoría · el supuesto «siempre vende Musa en un local»
+   Base:    Pedidos.SucursalID y Pedidos.EmpleadoID son NOT NULL (los 200 pedidos de Musa los tienen)
+   Código:  Pedido(int sucursalId, int empleadoId) · SolicitudPedido igual · escena 13: ventas por rama del organigrama
+   💡 Un pedido en línea a una galería (escena 17) no ocurre en ningún local ni lo registra un empleado de Musa.
+
+▸ Caso más simple: los pedidos de siempre son de mostrador
+   ✓ Pedido #201 · sucursal 4 · empleado 4 · mostrador: True
+
+▸ Nuevo: un pedido en línea (sucursal y empleado nulos, los dos)
+   ⚡ Notificaciones ← PedidoCreado #201
+   ✓ Pedido #202 · sucursal — · empleado — · mostrador: False · total $503.48
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #201 por $22.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #201 por $22.99. — Musa, arte en línea
+   ✗ Sucursal sin empleado → Un pedido de mostrador lleva sucursal y empleado; uno en línea, ninguno de los dos.
+   ✗ new Pedido(… sucursal 4, empleado null …) → lanza: Un pedido lleva sucursal Y empleado (mostrador) o ninguno de los dos (en línea).
+   💡 En el caso de uso es una regla de negocio (Resultado); en el constructor, un error de programación (lanza), como un CHECK.
+
+▸ Y con una galería: en línea es la forma natural
+   ⚡ Analítica ← PedidoCreado #201: CL · Región Biobío (CL-BI)
+   ✓ Pedido.EnLinea #912: 2 sub-pedidos (Musa y la galería de ejemplo), sin local ni empleado
+
+  🎤 Entrevista: Una columna NOT NULL tiene que volverse opcional. ¿Qué te preocupa?
+     Responde:  Menos la columna que lo que depende de ella. Pongo una regla explícita (sucursal y empleado van juntos o no va ninguno: un CHECK) y reviso los reportes: un INNER JOIN con Sucursales hace desaparecer los pedidos en línea sin dar ningún error. Los paso a LEFT JOIN con una fila propia y lo vigilo con una prueba: la suma del reporte es la suma de los pedidos.</pre></div><h3>Por qué así</h3><ul><li>El constructor gana <code>ILectorVariantes</code> justo cuando la escena lo usa.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra un pedido en línea con una galería&quot;</b></pre><p class='commit'>Commit de referencia: f6a44d6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Los reportes, en pantalla</div><h2>la escena compara los dos reportes con los pedidos del demo</h2></div></div>
+<p class="analogia">INNER JOIN contra LEFT JOIN con los pedidos del demo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs | 16 +++++++++++++++-
+ 1 file changed, 15 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs</span><span class="hunk">@@ -5,7 +5,9 @@ using Musa.Demo.Dominio;     // Pedido, Variante</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos, ILectorVariantes lectorVariantes) : IEscena</span><span class="add">+// Cada dependencia llega cuando la escena la usa: un parámetro primario sin leer es la advertencia CS9113.</span><span class="add">+public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos, ILectorCatalogo catalogo, ILectorVariantes lectorVariantes,</span><span class="add">+                                      IRepositorioPedidos repositorio) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 21;</span><span class="ctx">     public string Titulo =&gt; &quot;Pedidos en línea: sin sucursal ni empleado, sin desaparecer de los reportes (R16)&quot;;</span><span class="hunk">@@ -45,5 +47,17 @@ public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos, ILectorVariantes</span><span class="ctx">         mixto.AgregarLinea(new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,</span><span class="ctx">             new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: 2), 1);</span><span class="ctx">         Ui.Ok($&quot;Pedido.EnLinea #{mixto.PedidoId}: {mixto.SubPedidos.Count} sub-pedidos (Musa y la galería de ejemplo), sin local ni empleado&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;El riesgo escondido: los reportes&quot;);</span><span class="add">+        var sucursales = await catalogo.SucursalesAsync(ct);</span><span class="add">+        var todos = repositorio.Todos();</span><span class="add">+        var interno = ReporteVentasPorSucursal.ConJoinInterno(todos, sucursales);</span><span class="add">+        var izquierdo = ReporteVentasPorSucursal.Calcular(todos, sucursales);</span><span class="add">+        Ui.Mal($&quot;INNER JOIN:  {interno.Sum(r =&gt; r.Pedidos)} de {todos.Count} pedidos · {Ui.Dinero(interno.Sum(r =&gt; r.Total))} de {Ui.Dinero(todos.Sum(p =&gt; p.Total))} → los pedidos en línea desaparecen, sin error&quot;);</span><span class="add">+        Ui.Ok($&quot;LEFT JOIN:   {izquierdo.Sum(r =&gt; r.Pedidos)} de {todos.Count} pedidos · {Ui.Dinero(izquierdo.Sum(r =&gt; r.Total))}&quot;);</span><span class="add">+        // {sucursal,-32}: alineado a la izquierda en 32 columnas; {n,3}: a la derecha en 3.</span><span class="add">+        foreach (var (sucursal, n, total) in izquierdo)</span><span class="add">+            Ui.Info($&quot;   {sucursal,-32} {n,3} pedidos  {Ui.Dinero(total),12}&quot;);</span><span class="add">+        Ui.Nota(&quot;Escena 13 (ventas por rama del organigrama): un pedido en línea no es de ningún empleado y no se suma a ninguna rama. Es correcto, pero hay que saberlo.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 21</b>
+══ 21. Pedidos en línea: sin sucursal ni empleado, sin desaparecer de los reportes (R16) ═══
+  Idea:     La base suponía que toda venta ocurre en un local con un empleado. Se relaja con una regla clara (los dos o ninguno) y se protegen los reportes.
+  Analogía: Una célula que también absorbe por difusión, sin transportador: la señal entra igual, y quien la mide no puede contar solo lo que pasó por la proteína.
+
+▸ Auditoría · el supuesto «siempre vende Musa en un local»
+   Base:    Pedidos.SucursalID y Pedidos.EmpleadoID son NOT NULL (los 200 pedidos de Musa los tienen)
+   Código:  Pedido(int sucursalId, int empleadoId) · SolicitudPedido igual · escena 13: ventas por rama del organigrama
+   💡 Un pedido en línea a una galería (escena 17) no ocurre en ningún local ni lo registra un empleado de Musa.
+
+▸ Caso más simple: los pedidos de siempre son de mostrador
+   ✓ Pedido #201 · sucursal 4 · empleado 4 · mostrador: True
+
+▸ Nuevo: un pedido en línea (sucursal y empleado nulos, los dos)
+   ⚡ Notificaciones ← PedidoCreado #201
+   ✓ Pedido #202 · sucursal — · empleado — · mostrador: False · total $503.48
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #201 por $22.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #201 por $22.99. — Musa, arte en línea
+   ✗ Sucursal sin empleado → Un pedido de mostrador lleva sucursal y empleado; uno en línea, ninguno de los dos.
+   ✗ new Pedido(… sucursal 4, empleado null …) → lanza: Un pedido lleva sucursal Y empleado (mostrador) o ninguno de los dos (en línea).
+   💡 En el caso de uso es una regla de negocio (Resultado); en el constructor, un error de programación (lanza), como un CHECK.
+
+▸ Y con una galería: en línea es la forma natural
+   ✓ Pedido.EnLinea #912: 2 sub-pedidos (Musa y la galería de ejemplo), sin local ni empleado
+
+▸ El riesgo escondido: los reportes
+   ⚡ Analítica ← PedidoCreado #201: CL · Región Biobío (CL-BI)
+   ⚡ Notificaciones ← PedidoCreado #202
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #202 por $503.48. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #202 por $503.48. — Musa, arte en línea
+   ✗ INNER JOIN:  1 de 2 pedidos · $22.99 de $526.47 → los pedidos en línea desaparecen, sin error
+   ✓ LEFT JOIN:   2 de 2 pedidos · $526.47
+      Sucursal Santiago Centro           1 pedidos        $22.99
+      En línea (sin sucursal)            1 pedidos       $503.48
+   💡 Escena 13 (ventas por rama del organigrama): un pedido en línea no es de ningún empleado y no se suma a ninguna rama. Es correcto, pero hay que saberlo.
+
+  🎤 Entrevista: Una columna NOT NULL tiene que volverse opcional. ¿Qué te preocupa?
+     Responde:  Menos la columna que lo que depende de ella. Pongo una regla explícita (sucursal y empleado van juntos o no va ninguno: un CHECK) y reviso los reportes: un INNER JOIN con Sucursales hace desaparecer los pedidos en línea sin dar ningún error. Los paso a LEFT JOIN con una fila propia y lo vigilo con una prueba: la suma del reporte es la suma de los pedidos.</pre></div><h3>Por qué así</h3><ul><li>Sola, la escena compara los pedidos que acaba de crear. Con <code>--todas</code>, suma también los de las escenas anteriores.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena compara los dos reportes con los pedidos del demo&quot;</b></pre><p class='commit'>Commit de referencia: a68461d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La forma del diff</div><h2>la escena muestra la forma del diff y el cambio en la base</h2></div></div>
+<p class="analogia">Agregado, ajustado y sin tocar; y la base en un solo despliegue.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs</span><span class="hunk">@@ -59,5 +59,16 @@ public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos, ILectorCatalogo c</span><span class="ctx">         foreach (var (sucursal, n, total) in izquierdo)</span><span class="ctx">             Ui.Info($&quot;   {sucursal,-32} {n,3} pedidos  {Ui.Dinero(total),12}&quot;);</span><span class="ctx">         Ui.Nota(&quot;Escena 13 (ventas por rama del organigrama): un pedido en línea no es de ningún empleado y no se suma a ninguna rama. Es correcto, pero hay que saberlo.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   Pedido.EnLinea, EsDeMostrador, ReporteVentasPorSucursal (con su versión ✗ para comparar), esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   Pedido.SucursalId/EmpleadoId y SolicitudPedido a int? con la regla «los dos o ninguno»; ServicioPedidos la valida&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  quienes pasan sucursal y empleado (escenas 1–20 y sus pruebas): un int entra donde se espera int?&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La base, en un solo despliegue (relajar no requiere migrar datos)&quot;);</span><span class="add">+        Ui.Info(&quot;1. ALTER COLUMN SucursalID / EmpleadoID NULL&quot;);</span><span class="add">+        Ui.Info(&quot;2. CHECK ((SucursalID IS NULL AND EmpleadoID IS NULL) OR (SucursalID IS NOT NULL AND EmpleadoID IS NOT NULL))&quot;);</span><span class="add">+        Ui.Info(&quot;3. ANTES de desplegar: buscar cada INNER JOIN Sucursales/Empleados en reportes y vistas, y decidir LEFT JOIN o filtro explícito&quot;);</span><span class="add">+        Ui.Nota(&quot;Pendiente: el envío de un pedido en línea sale desde el país del VENDEDOR, no de una sucursal (EnvioInternacional usa la sucursal).&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 21</b>
+══ 21. Pedidos en línea: sin sucursal ni empleado, sin desaparecer de los reportes (R16) ═══
+  Idea:     La base suponía que toda venta ocurre en un local con un empleado. Se relaja con una regla clara (los dos o ninguno) y se protegen los reportes.
+  Analogía: Una célula que también absorbe por difusión, sin transportador: la señal entra igual, y quien la mide no puede contar solo lo que pasó por la proteína.
+
+▸ Auditoría · el supuesto «siempre vende Musa en un local»
+   Base:    Pedidos.SucursalID y Pedidos.EmpleadoID son NOT NULL (los 200 pedidos de Musa los tienen)
+   Código:  Pedido(int sucursalId, int empleadoId) · SolicitudPedido igual · escena 13: ventas por rama del organigrama
+   💡 Un pedido en línea a una galería (escena 17) no ocurre en ningún local ni lo registra un empleado de Musa.
+
+▸ Caso más simple: los pedidos de siempre son de mostrador
+   ✓ Pedido #201 · sucursal 4 · empleado 4 · mostrador: True
+
+▸ Nuevo: un pedido en línea (sucursal y empleado nulos, los dos)
+   ⚡ Notificaciones ← PedidoCreado #201
+   ✓ Pedido #202 · sucursal — · empleado — · mostrador: False · total $503.48
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #201 por $22.99. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #201 por $22.99. — Musa, arte en línea
+   ✗ Sucursal sin empleado → Un pedido de mostrador lleva sucursal y empleado; uno en línea, ninguno de los dos.
+   ✗ new Pedido(… sucursal 4, empleado null …) → lanza: Un pedido lleva sucursal Y empleado (mostrador) o ninguno de los dos (en línea).
+   💡 En el caso de uso es una regla de negocio (Resultado); en el constructor, un error de programación (lanza), como un CHECK.
+
+▸ Y con una galería: en línea es la forma natural
+   ⚡ Analítica ← PedidoCreado #201: CL · Región Biobío (CL-BI)
+   ✓ Pedido.EnLinea #912: 2 sub-pedidos (Musa y la galería de ejemplo), sin local ni empleado
+
+▸ El riesgo escondido: los reportes
+   ⚡ Notificaciones ← PedidoCreado #202
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #202 por $503.48. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #202 por $503.48. — Musa, arte en línea
+   ✗ INNER JOIN:  1 de 2 pedidos · $22.99 de $526.47 → los pedidos en línea desaparecen, sin error
+   ✓ LEFT JOIN:   2 de 2 pedidos · $526.47
+      Sucursal Santiago Centro           1 pedidos        $22.99
+      En línea (sin sucursal)            1 pedidos       $503.48
+   💡 Escena 13 (ventas por rama del organigrama): un pedido en línea no es de ningún empleado y no se suma a ninguna rama. Es correcto, pero hay que saberlo.
+
+▸ La forma del diff
+   ✓ Agregado:   Pedido.EnLinea, EsDeMostrador, ReporteVentasPorSucursal (con su versión ✗ para comparar), esta escena
+   Ajustado:   Pedido.SucursalId/EmpleadoId y SolicitudPedido a int? con la regla «los dos o ninguno»; ServicioPedidos la valida
+   ✓ Sin tocar:  quienes pasan sucursal y empleado (escenas 1–20 y sus pruebas): un int entra donde se espera int?
+
+▸ La base, en un solo despliegue (relajar no requiere migrar datos)
+   1. ALTER COLUMN SucursalID / EmpleadoID NULL
+   2. CHECK ((SucursalID IS NULL AND EmpleadoID IS NULL) OR (SucursalID IS NOT NULL AND EmpleadoID IS NOT NULL))
+   3. ANTES de desplegar: buscar cada INNER JOIN Sucursales/Empleados en reportes y vistas, y decidir LEFT JOIN o filtro explícito
+   💡 Pendiente: el envío de un pedido en línea sale desde el país del VENDEDOR, no de una sucursal (EnvioInternacional usa la sucursal).
+
+  🎤 Entrevista: Una columna NOT NULL tiene que volverse opcional. ¿Qué te preocupa?
+     Responde:  Menos la columna que lo que depende de ella. Pongo una regla explícita (sucursal y empleado van juntos o no va ninguno: un CHECK) y reviso los reportes: un INNER JOIN con Sucursales hace desaparecer los pedidos en línea sin dar ningún error. Los paso a LEFT JOIN con una fila propia y lo vigilo con una prueba: la suma del reporte es la suma de los pedidos.</pre></div><h3>Por qué así</h3><ul><li>Relajar una columna no requiere migrar datos: un solo despliegue. Lo que sí requiere trabajo es <b>revisar los JOIN</b> antes.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff y el cambio en la base&quot;</b></pre><p class='commit'>Commit de referencia: e07441e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>R16 resuelto, DC27 y la escena 21 en el README</h2></div></div>
+<p class="analogia">R16 resuelto y DC27; la función de aptitud del reporte; el README cuenta la escena.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md   | 10 ++++++----
+ src/Musa.Demo/README.md         | 16 ++++++++++++++--
+ src/Musa.Demo/docs/evolucion.md |  3 ++-
+ 3 files changed, 22 insertions(+), 7 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 20 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y nueve evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 21 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y diez evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -37,7 +37,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> ```mermaid</span><span class="ctx"> flowchart LR</span><span class="ctx">     U[Persona en consola] --&gt; P[Program.cs&lt;br/&gt;raíz de composición]</span><span class="del">-    P --&gt; E[Escenas 1–20]</span><span class="add">+    P --&gt; E[Escenas 1–21]</span><span class="ctx">     E --&gt; S[ServicioPedidos]</span><span class="ctx">     S --&gt; D[Pedido · la célula]</span><span class="ctx">     S --&gt; L[(ILectorCatalogo&lt;br/&gt;ILectorVariantes&lt;br/&gt;memoria o SQL solo lectura)]</span><span class="hunk">@@ -110,6 +110,7 @@ flowchart LR</span><span class="ctx"> | DC19 | Musa es el **vendedor #1**: `VendedorId` opcional y al final en `Variante` y `DetallePedido` (foto), por defecto Musa. El sub-pedido es una vista del pedido agrupada por vendedor | Un pedido separado por vendedor (el cliente paga N veces); `if (vendedor == Musa)`; una plataforma nueva aparte | llegan estados de envío por vendedor (R17) |</span><span class="ctx"> | DC20 | Ejemplar + reserva **atómica** (compare-and-set; en SQL, `UPDATE` condicional con `@@ROWCOUNT = 1`). El pedido garantiza lo suyo (no repetir, moneda, estado); la reserva garantiza que nadie más lo tenga; si el pedido lo rechaza, la reserva se libera | &quot;Stock 1&quot; con un contador; leer y luego escribir; bloquear la tabla entera | la reserva pasa a la base (tabla `Ejemplares`) |</span><span class="ctx"> | DC26 | `Creador` + `Autoria(producto, creador, rol)`; las autorías se cargan como **datos revisados**, nunca extraídas de los nombres; lo que no se sabe queda sin registrar | `CreadorId` en Productos (un solo creador y un solo rol); partir los nombres por el guion (convierte «Obra Completa» en autor) | se confirma G2 o se decide G8 |</span><span class="add">+| DC27 | Sucursal y empleado pasan a opcionales con la regla **los dos o ninguno** (mostrador / en línea); los reportes usan LEFT JOIN y una fila &quot;en línea&quot; | Moverlos ya al sub-pedido de Musa (sin necesidad hoy); dejarlos NOT NULL con un &quot;empleado web&quot; ficticio (datos falsos) | un mismo pedido mezcla mostrador y en línea |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="ctx"> | DC23 *(propuesta)* | **Bandeja de salida transaccional** (outbox) antes del primer broker: el evento se guarda con el pedido y se publica después (cierra R4) | Guardar y luego publicar (doble escritura) | — |</span><span class="hunk">@@ -136,7 +137,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R15 | Los umbrales y montos fijos están en moneda base implícita: Corporativo «desde 2,000», envío 15 / 25 / 40, Lealtad «1 punto cada 100» | Alta al cobrar en otra moneda | Baja hoy | **Mitigar** cuando llegue el cobro en otra moneda: umbrales como `Dinero` o por moneda; hoy solo se crean pedidos en la base |</span><span class="ctx"> | R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |</span><span class="ctx"> | R9 | Datos contradictorios: el óleo &quot;original&quot; tiene stock 399 | — | — | **Pregunta abierta** para el cliente, no un `if` |</span><span class="del">-| R16 | `Pedidos.SucursalID` y `EmpleadoID` son NOT NULL: suponen que vende Musa y que un empleado registra | Alta con ventas de terceros | Baja hoy | **Resolver** al abrir la primera galería: pasan al sub-pedido de Musa y dejan de ser obligatorios (contraer) |</span><span class="add">+| R16 | ~~`Pedidos.SucursalID` y `EmpleadoID` NOT NULL~~ | — | — | **Resuelto** (escena 21, DC27): pedidos en línea sin sucursal ni empleado; el riesgo real eran los INNER JOIN de los reportes. Pendiente: el envío en línea sale del país del vendedor |</span><span class="ctx"> | R17 | El estado es del pedido entero; en una plataforma cada vendedor envía por separado | Media | Baja hoy | **Después**: estado por sub-pedido y la hormona `SubPedidoEnviado` |</span><span class="ctx"> | R12 | Un proveedor cambia su esquema sin avisar | Media | **Ocurrió** el 2026-12-19: REST Countries retiró la v3.1 | **Mitigado** (escena 15): lector tolerante + contrato grabado + `Resultado.Falla` con el código del proveedor |</span><span class="ctx"> | R13 | Límite de uso del proveedor (`429`) o caída prolongada | Media | Media | **Mitigar**: caché con vencimiento, circuit breaker y degradación decidida por el negocio según la criticidad |</span><span class="hunk">@@ -154,13 +155,14 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="del">-| Las 20 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 21 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="ctx"> | Nunca un doble cobro | la clave de idempotencia se genera una vez por pedido y se reutiliza en cada intento | 0 | ✗ llega con la pasarela de pagos |</span><span class="ctx"> | Una obra única nunca está en dos pedidos activos | `EjemplarTests`: 2, 50 y 200 compradores concurrentes → 1 ganador; edición de 5 con 50 → 5 ganadores distintos; vencimiento, confirmación y compensación | 0 dobles ventas | ✓ automatizada |</span><span class="ctx"> | Nunca se suman monedas distintas | `DineroTests`: la suma mixta lanza; el pedido rechaza otra moneda; Analítica separa totales; Lealtad no da puntos sin tipo de cambio | 0 | ✓ automatizada |</span><span class="add">+| Ningún pedido desaparece de un reporte | `PedidoEnLineaTests`: la suma del reporte por sucursal es la suma de los pedidos, con pedidos en línea | 0 de diferencia | ✓ automatizada |</span><span class="ctx"> | Ni un centavo se pierde entre vendedores | `VendedorTests`: la suma de los sub-pedidos es el subtotal; comisión + liquidación = subtotal, también con redondeo | 0 de diferencia | ✓ automatizada |</span><span class="ctx"> | Un vendedor solo ve lo suyo | `VendedorTests`: `SubPedidoDe` devuelve solo las líneas del vendedor | 0 líneas ajenas | ◐ en el dominio; falta en la API y en los datos |</span><span class="ctx"> | Recibir dos veces el mismo evento no cambia nada | `IdempotenciaTests`: sin bandeja el stock baja 4 (el problema, fijado); con bandeja baja 2; 100 entregas simultáneas procesan una | 0 efectos duplicados | ✓ automatizada |</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -3,11 +3,11 @@</span><span class="ctx"> &gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md). Hacia dónde puede crecer (plataforma, red social, distribuido): [`docs/evolucion.md`](docs/evolucion.md).</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="del">-Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero la 17 convierte a Musa en el vendedor #1 de una futura plataforma la 18 garantiza que una obra única nunca se venda dos veces la 19 registra quién creó cada cosa sin inventarlo y la 20 hace que un evento repetido no produzca dos efectos.</span><span class="add">+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero la 17 convierte a Musa en el vendedor #1 de una futura plataforma la 18 garantiza que una obra única nunca se venda dos veces la 19 registra quién creó cada cosa sin inventarlo la 20 hace que un evento repetido no produzca dos efectos y la 21 abre los pedidos en línea sin que desaparezcan de los reportes.</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 20 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 21 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud: lo que ya funcionaba sigue funcionando</span><span class="ctx"> ```</span><span class="hunk">@@ -35,6 +35,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 21 | **Pedidos en línea** | Sucursal y empleado van juntos o no va ninguno; un INNER JOIN haría desaparecer los pedidos en línea de los reportes sin ningún error (R16) | `Aplicacion/ReporteVentasPorSucursal.cs` |</span><span class="ctx"> | 20 | **Receptores idempotentes** | Con «al menos una vez», el mismo hecho llega dos veces. Sin bandeja de entrada el stock baja 4 en vez de 2; con ella, un solo efecto (R18) | `Mensajeria/BandejaDeEntrada.cs` |</span><span class="ctx"> | 19 | **Creador** | El autor vive dentro del nombre («Modos de Ver - John Berger»); en «Botero - Obra Completa» Botero es el tema, no el autor. Autorías como datos revisados, con el rol en la relación | `Dominio/Creador.cs` |</span><span class="ctx"> | 18 | **Ejemplar y reserva** | Un contador dice cuántas quedan; un ejemplar dice cuál. 200 compradores a la vez por una obra única: la reserva ingenua la vende varias veces, la atómica una sola | `Aplicacion/ServicioEjemplares.cs` |</span><span class="hunk">@@ -161,3 +162,14 @@ Cierra R18, el riesgo alto antes de cualquier broker.</span><span class="ctx"> - **Bandeja de entrada (DC22).** Por receptor, recuerda qué ids ya procesó; es atómica (100 entregas simultáneas procesan una). Si el receptor falla, el id se olvida para poder reintentar.</span><span class="ctx"> - **Dónde vive.** El bus la consulta antes de cada receptor, así que los cuatro receptores y las escenas 1–19 no cambiaron. Con un broker, cada consumidor guardaría su bandeja en la misma transacción que su efecto: en SQL, una tabla `(Receptor, EventoId)` con clave primaria.</span><span class="ctx"> - **La prueba fija también el problema.** `IdempotenciaTests` corre el mismo escenario sin bandeja (stock −4) y con bandeja (stock −2).</span><span class="add">+</span><span class="add">+## Escena 21: pedidos en línea</span><span class="add">+</span><span class="add">+Cierra R16, que bloqueaba vender con una galería real.</span><span class="add">+</span><span class="add">+- **El supuesto.** `Pedidos.SucursalID` y `EmpleadoID` son NOT NULL: toda venta ocurría en un local y la registraba un empleado. Un pedido en línea a una galería no tiene ninguno de los dos.</span><span class="add">+- **La regla.** Los dos o ninguno: mostrador (los de siempre) o en línea (`Pedido.EnLinea`). En el caso de uso, una solicitud a medias es un `Resultado.Falla`; en el constructor, un error de programación que lanza, como el `CHECK` que lo prohibiría en la base.</span><span class="add">+- **Sin tocar a nadie.** `SucursalId` y `EmpleadoId` pasan a `int?`, y un `int` entra donde se espera `int?`: las escenas 1–20 y sus pruebas no cambiaron.</span><span class="add">+- **El riesgo de verdad estaba en los reportes.** Un `INNER JOIN` con `Sucursales` hace desaparecer los pedidos en línea sin dar ningún error. `ReporteVentasPorSucursal` usa la versión `LEFT JOIN` con una fila &quot;En línea&quot;, y una prueba exige que la suma del reporte sea la suma de los pedidos.</span><span class="add">+- **En la base**, un solo despliegue: `ALTER COLUMN … NULL`, el `CHECK` de los dos o ninguno y, antes de desplegar, revisar cada `INNER JOIN` con `Sucursales` o `Empleados` en reportes y vistas.</span><span class="add">+- **Pendiente.** El envío de un pedido en línea sale desde el país del vendedor, no de una sucursal.</span><span class="dfile">src/Musa.Demo/docs/evolucion.md</span><span class="hunk">@@ -14,7 +14,8 @@ La numeración se movió: las escenas 20 y 21 se usaron para cerrar R18 (idempot</span><span class="ctx"> | Escena | Paso | El caso de hoy | Riesgo que cierra |</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | 16 ✓ | `Dinero` con moneda (hecha; falta la conversión) | una sola moneda | R7 |</span><span class="del">-| 17 ✓ | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor (hecha; faltan el estado por sub-pedido y las liquidaciones) | un pedido con un solo sub-pedido | R16 (pendiente) |</span><span class="add">+| 17 ✓ | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor (hecha; faltan el estado por sub-pedido y las liquidaciones) | un pedido con un solo sub-pedido | — |</span><span class="add">+| 21 ✓ | Pedidos **en línea** sin sucursal ni empleado, y reportes que no los pierden | todos los pedidos son de mostrador | R16 |</span><span class="ctx"> | 18 ✓ | **Ejemplar** y reserva (hecha; falta pasar la reserva a la base) | variante fungible = contador | R3 |</span><span class="ctx"> | 19 ✓ | **Creador** (artista, marca, editorial): hecha con G1 y G2 provisionales; falta que una Cuenta «reclame» su Creador | autor dentro del nombre | — |</span><span class="ctx"> | 22 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    98, Omitido:     0, Total:    98, Duración: 285 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/29-escena-21-pedido-en-linea</code> (sin contar comentarios), con 98 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+ M src/Musa.Demo/docs/evolucion.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: R16 resuelto, DC27 y la escena 21 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/59-escena-21-pedido-en-linea</b></pre><p class='commit'>Commit de referencia: 534f819. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · El reporte vuelve al INNER JOIN</h3><pre class='diff'><span class='add'>// al inicio de Calcular, en ReporteVentasPorSucursal.cs:
+return ConJoinInterno(pedidos, sucursales);</span></pre><pre class="term"><b>$ dotnet test</b>
+Con error! - Con error:     1, Superado:    97, Omitido:     0, Total:    98, Duración: 307 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.13]     Musa.Demo.Tests.PedidoEnLineaTests.El_reporte_por_sucursal_suma_todos_los_pedidos [FAIL]</pre><p>Compila (con una advertencia de código inalcanzable) y la escena seguiría corriendo sin ningún error: justo el peligro. Pero <code>El_reporte_por_sucursal_suma_todos_los_pedidos</code> se pone roja: la suma del reporte ya no es la suma de los pedidos. Esa prueba es la única que nota que una venta desapareció.</p></div><div class='evita'><h3>Experimento 2 · Sin la regla en el caso de uso</h3><pre class='diff'><span class='add'>// en ServicioPedidos.cs, borra el if de «los dos o ninguno»</span></pre><pre class="term"><b>$ dotnet test</b>
+Con error! - Con error:     1, Superado:    97, Omitido:     0, Total:    98, Duración: 283 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.13]     Musa.Demo.Tests.PedidoEnLineaTests.El_caso_de_uso_crea_pedidos_en_linea_y_rechaza_los_a_medias [FAIL]</pre><p>La célula sigue protegida (lanza), así que ningún pedido a medias llega a existir. Pero <code>El_caso_de_uso_crea_pedidos_en_linea_y_rechaza_los_a_medias</code> se pone roja: quien llama esperaba un <code>Resultado</code> y recibe una <code>ArgumentException</code>. Las dos capas no son redundantes: cada una falla de la forma que espera quien la usa.</p></div></section><section class='sec'><h2>La escena 21: los pedidos en línea</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/29-escena-21-pedido-en-linea</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Dominio/Pedido.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Pedido.cs · la célula viva de Musa: un pedido y sus líneas (tablas Pedidos + DetallePedidos).
+namespace Musa.Demo.Dominio;
+
+// enum: un conjunto cerrado de valores con nombre. Un pedido está en uno, y solo uno, de estos estados.
+public enum EstadoPedido { EnProceso, Enviado, Completado, Cancelado }
+
+// Subtotal es una propiedad calculada dentro del record: cantidad × precio, siempre al día.
+/// &lt;summary&gt;
+/// Una fila de DetallePedidos. Guarda el PrecioUnitario del momento (no el Precio actual).
+/// Escena 14: la línea es de una VARIANTE. Descripcion es la foto de la variante vendida;
+/// ProductoId se conserva a propósito para que &quot;ventas por producto&quot; no necesite un join.
+/// Escena 17: VendedorId es foto de quién vendió la línea (opcional y al final: las de siempre son de Musa).
+/// Escena 18: EjemplarId dice QUÉ unidad física se vendió (nulo en las líneas fungibles de siempre).
+/// &lt;/summary&gt;
+public sealed record DetallePedido(int ProductoId, int VarianteId, string Descripcion, int Cantidad, decimal PrecioUnitario,
+                                   int VendedorId = Vendedor.MusaId, int? EjemplarId = null)
+{
+    public decimal Subtotal =&gt; Cantidad * PrecioUnitario;
+}
+
+// Lo que viaja con el aviso «cambié de estado». &quot;: EventArgs&quot; HEREDA de la clase base de .NET para datos de un evento.
+public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido nuevo) : EventArgs
+{
+    public EstadoPedido Anterior { get; } = anterior;
+    public EstadoPedido Nuevo { get; } = nuevo;
+}
+
+// Constructor primario (C# 12): los parámetros entre paréntesis existen en toda la clase.
+// sealed: nadie hereda de Pedido, así la membrana no se puede saltar con una subclase.
+/// &lt;summary&gt;
+/// La célula de Musa (Alan Kay). El estado vive detrás de la membrana:
+/// nadie escribe Estado, Descuento ni las líneas directamente; solo se envían mensajes
+/// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.
+/// &lt;/summary&gt;
+// Escena 21: int? (Nullable&lt;int&gt;) en sucursal y empleado. Un int entra donde se espera int? (conversión implícita),
+// así que nadie que ya crea pedidos tuvo que cambiar.
+public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? empleadoId, DateTime fechaPedido,
+                          int? subdivisionEnvioId = null, string moneda = Dinero.MonedaBase)
+{
+    /// &lt;summary&gt;
+    /// Escena 21 · cierra R16. Un pedido de MOSTRADOR (los de siempre) tiene sucursal y empleado; uno EN LÍNEA no tiene ninguno.
+    /// Tener uno sin el otro es un error de programación, como el CHECK que lo prohibiría en la base.
+    /// &lt;/summary&gt;
+    // Un método de FÁBRICA estático: el nombre dice la intención (EnLinea) en vez de dos null sueltos.
+    public static Pedido EnLinea(int pedidoId, int clienteId, DateTime fechaPedido, int? subdivisionEnvioId = null,
+                                 string moneda = Dinero.MonedaBase) =&gt;
+        new(pedidoId, clienteId, null, null, fechaPedido, subdivisionEnvioId, moneda);
+
+    // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
+    // [] es una colección vacía (C# 12); que es una List lo dice la declaración.
+    private readonly List&lt;DetallePedido&gt; _lineas = [];
+
+    // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).
+    public int PedidoId { get; } = pedidoId;
+    public int ClienteId { get; } = clienteId;
+    // La regla «los dos o ninguno», en el inicializador: ?: elige y «throw» es una expresión (C# 7). (a is null) == (b is null):
+    // verdadero si los dos faltan o los dos están.
+    public int? SucursalId { get; } = (sucursalId is null) == (empleadoId is null)
+        ? sucursalId
+        : throw new ArgumentException(&quot;Un pedido lleva sucursal Y empleado (mostrador) o ninguno de los dos (en línea).&quot;);
+    public int? EmpleadoId { get; } = empleadoId;
+    // Una propiedad calculada (=&gt;): se evalúa cada vez que se lee, no guarda nada.
+    public bool EsDeMostrador =&gt; SucursalId is not null;
+    public DateTime FechaPedido { get; } = fechaPedido;
+
+    /// &lt;summary&gt;
+    /// Foto de dónde se entrega, tomada al crear el pedido (como PrecioUnitario en el Ej. 39).
+    /// Si el cliente se muda después, la venta histórica NO se mueve con él.
+    /// &lt;/summary&gt;
+    public int? SubdivisionEnvioId { get; } = subdivisionEnvioId;
+
+    /// &lt;summary&gt;
+    /// Escena 16 · la moneda del pedido es una foto, como el precio: se fija al crearlo y todas sus líneas la comparten.
+    /// Opcional y al final del constructor: los pedidos de siempre quedan en la moneda base.
+    /// &lt;/summary&gt;
+    public string Moneda { get; } = new Dinero(0m, moneda).Moneda; // valida el código ISO al nacer
+
+    // La membrana: todos pueden LEER el estado; solo la propia célula lo cambia (private set).
+    public EstadoPedido Estado { get; private set; } = EstadoPedido.EnProceso;
+    public decimal Descuento { get; private set; }
+    // Hacia afuera, una vista de solo lectura: quien la reciba no puede hacer .Add().
+    public IReadOnlyList&lt;DetallePedido&gt; Lineas =&gt; _lineas.AsReadOnly();
+    // Calculadas: no se guardan, se deducen cada vez, así nunca quedan desactualizadas.
+    public decimal Subtotal =&gt; _lineas.Sum(l =&gt; l.Subtotal);
+    public decimal Total =&gt; Subtotal - Descuento;
+    // Las mismas cuentas, con su moneda: quien las lea ya no tiene que adivinarla.
+    public Dinero SubtotalConMoneda =&gt; new(Subtotal, Moneda);
+    public Dinero TotalConMoneda =&gt; new(Total, Moneda);
+
+    /// &lt;summary&gt;Escena 17: el pedido visto por vendedor. Hoy siempre hay uno solo: el de Musa.&lt;/summary&gt;
+    // Calculada, como Subtotal: se agrupan las líneas por vendedor cada vez que se pide. Nada que mantener sincronizado.
+    public IReadOnlyList&lt;SubPedido&gt; SubPedidos =&gt;
+        [.. _lineas.GroupBy(l =&gt; l.VendedorId).OrderBy(g =&gt; g.Key)
+                   .Select(g =&gt; new SubPedido(g.Key, g.ToList(), new Dinero(g.Sum(l =&gt; l.Subtotal), Moneda)))];
+
+    /// &lt;summary&gt;Lo único que un vendedor puede ver del pedido: su parte. Nunca las líneas de otro vendedor.&lt;/summary&gt;
+    public SubPedido? SubPedidoDe(int vendedorId) =&gt; SubPedidos.FirstOrDefault(s =&gt; s.VendedorId == vendedorId);
+
+    // event: desde afuera solo se puede suscribir (+=) o desuscribir (-=); dispararlo, solo Pedido.
+    // EventHandler&lt;T&gt; es la firma estándar de .NET: (quién avisa, qué pasó). El ? dice que puede no haber nadie.
+    /// &lt;summary&gt;Hormona local: avisa a quien esté suscrito, sin saber quién es.&lt;/summary&gt;
+    public event EventHandler&lt;EstadoCambiadoEventArgs&gt;? EstadoCambiado;
+
+    // Cada mensaje responde Resultado: la membrana dice «sí» o «no, porque…».
+    /// &lt;summary&gt;El mensaje de siempre. La membrana lo traduce a la variante única: quien lo envía no cambia.&lt;/summary&gt;
+    // Una sobrecarga: mismo nombre, otro tipo de parámetro. C# elige cuál según lo que le pases.
+    public Resultado AgregarLinea(Producto producto, int cantidad) =&gt; AgregarLinea(Variante.Unica(producto), cantidad);
+
+    public Resultado AgregarLinea(Variante variante, int cantidad)
+    {
+        // Guardas: primero todo lo que hace decir «no»; así el camino feliz queda limpio abajo.
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla($&quot;El pedido ya está {Estado}: no acepta más líneas.&quot;);
+        if (cantidad &lt;= 0)
+            return Resultado.Falla($&quot;Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».&quot;);
+        if (variante.PorEjemplar)
+            return Resultado.Falla($&quot;«{variante.Descripcion}» se vende por ejemplar: cada unidad es una obra distinta (AgregarEjemplar).&quot;);
+        // Regla de NEGOCIO (no un bug): responde Resultado. Mezclar monedas en un pedido exigiría un tipo de cambio.
+        // «is { } distinta»: si MonedaDistinta devolvió algo (no null), lo saca en «distinta» y lo devuelve.
+        if (MonedaDistinta(variante) is { } distinta) return distinta;
+
+        // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.
+        // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.
+        // «&amp;&amp; l.EjemplarId is null»: una línea de ejemplar nunca acumula cantidad; las fungibles sí.
+        var i = _lineas.FindIndex(l =&gt; l.VarianteId == variante.VarianteId &amp;&amp; l.EjemplarId is null);
+        if (i &gt;= 0)
+            _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio
+        else
+            _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, variante.Descripcion,
+                                          cantidad, variante.Precio, variante.VendedorId)); // el precio de HOY queda congelado
+        return Resultado.Ok();
+    }
+
+    /// &lt;summary&gt;
+    /// Escena 18 · un ejemplar concreto: siempre una línea propia, cantidad 1, nunca dos veces el mismo.
+    /// Que nadie MÁS lo tenga no lo puede saber el pedido: eso lo garantiza la reserva (ServicioEjemplares).
+    /// &lt;/summary&gt;
+    public Resultado AgregarEjemplar(Variante variante, Ejemplar ejemplar)
+    {
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla($&quot;El pedido ya está {Estado}: no acepta más líneas.&quot;);
+        if (!variante.PorEjemplar)
+            return Resultado.Falla($&quot;«{variante.Descripcion}» no se vende por ejemplar: usa AgregarLinea.&quot;);
+        if (ejemplar.VarianteId != variante.VarianteId)
+            return Resultado.Falla($&quot;El ejemplar {ejemplar.Numeracion} no es de «{variante.Descripcion}».&quot;);
+        if (MonedaDistinta(variante) is { } distinta) return distinta;
+        if (_lineas.Any(l =&gt; l.EjemplarId == ejemplar.EjemplarId))
+            return Resultado.Falla($&quot;El ejemplar {ejemplar.Numeracion} ya está en este pedido.&quot;);
+
+        // La descripción lleva la numeración: «… · 3/5». Es la foto de QUÉ obra se vendió.
+        _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId, $&quot;{variante.Descripcion} · {ejemplar.Numeracion}&quot;,
+                                      1, variante.Precio, variante.VendedorId, ejemplar.EjemplarId));
+        return Resultado.Ok();
+    }
+
+    // La regla de la moneda, en un solo lugar: la usan AgregarLinea y (desde el paso 5) AgregarEjemplar.
+    private Resultado? MonedaDistinta(Variante variante) =&gt; variante.Moneda == Moneda
+        ? null
+        : Resultado.Falla($&quot;«{variante.Descripcion}» está en {variante.Moneda} y el pedido en {Moneda}: &quot;
+                          + &quot;no se mezclan monedas sin un tipo de cambio.&quot;);
+
+    public Resultado AplicarDescuento(decimal monto)
+    {
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla(&quot;Solo se descuenta un pedido en proceso.&quot;);
+        // {monto:N2}: el número con separador de miles y 2 decimales.
+        if (monto &lt; 0 || monto &gt; Subtotal)
+            return Resultado.Falla($&quot;Descuento ${monto:N2} fuera de rango (0 – ${Subtotal:N2}).&quot;);
+        Descuento = monto; // solo aquí adentro se puede escribir: private set
+        return Resultado.Ok();
+    }
+
+    // El ciclo de vida: EnProceso → Enviado → Completado.
+    public Resultado Enviar()
+    {
+        if (_lineas.Count == 0) return Resultado.Falla(&quot;Un pedido sin líneas no se puede enviar.&quot;);
+        return Transicion(EstadoPedido.EnProceso, EstadoPedido.Enviado);
+    }
+
+    public Resultado Completar() =&gt; Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);
+
+    // Se cancela desde EnProceso o Enviado. «is A or B»: un patrón que compara con varios valores.
+    public Resultado Cancelar()
+    {
+        if (Estado is EstadoPedido.Completado or EstadoPedido.Cancelado)
+            return Resultado.Falla($&quot;No se puede cancelar un pedido {Estado}.&quot;);
+        CambiarA(EstadoPedido.Cancelado);
+        return Resultado.Ok();
+    }
+
+    // private: la regla «solo se pasa de A a B» se escribe una vez y la usan Enviar y Completar.
+    private Resultado Transicion(EstadoPedido desde, EstadoPedido hacia)
+    {
+        if (Estado != desde)
+            return Resultado.Falla($&quot;Solo un pedido {desde} pasa a {hacia} (este está {Estado}).&quot;);
+        CambiarA(hacia);
+        return Resultado.Ok();
+    }
+
+    // El ÚNICO lugar que escribe Estado, y por eso el único que avisa.
+    private void CambiarA(EstadoPedido nuevo)
+    {
+        var anterior = Estado;
+        Estado = nuevo;
+        EstadoCambiado?.Invoke(this, new EstadoCambiadoEventArgs(anterior, nuevo)); // ?.: si nadie escucha, no hace nada
+    }
+}
+</span></pre><h3>src/Musa.Demo/Aplicacion/ServicioPedidos.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Aplicacion/ServicioPedidos.cs · el CASO DE USO: coordina a los órganos sin hacer el trabajo de ninguno.
+using Musa.Demo.Datos;       // los puertos: ILectorCatalogo, ILectorVariantes, IRepositorioPedidos
+using Musa.Demo.Dominio;     // la célula Pedido, Resultado y las reglas de descuento
+using Musa.Demo.Mensajeria;  // IBusDeEventos y las hormonas
+
+namespace Musa.Demo.Aplicacion;
+
+// Lo que llega de afuera (una pantalla, una API): solo datos, ids y cantidades. Un DTO de entrada.
+// No es un Pedido: todavía nadie verificó que el cliente o los productos existan.
+// Escena 14: cada línea pide una VARIANTE. Para los productos de siempre el id de su variante única es el mismo
+// ProductoId, así que las solicitudes de las escenas 8, 10 y 12 no cambiaron ni un número.
+// Escena 21: SucursalId y EmpleadoId son opcionales (null y null = pedido en línea). Las solicitudes de siempre no cambian.
+public sealed record SolicitudPedido(int ClienteId, int? SucursalId, int? EmpleadoId,
+                                     IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt; Lineas,
+                                     int? SubdivisionEnvioId = null); // dirección de envío, si el cliente la da
+
+/// &lt;summary&gt;
+/// Caso de uso &quot;crear y enviar un pedido&quot;. Orquesta, no calcula:
+///   - las reglas del pedido viven en Pedido (la célula),
+///   - el descuento en CalculadoraDescuentos,
+///   - guardar en IRepositorioPedidos,
+///   - avisar a otros en IBusDeEventos.
+/// Depende SOLO de abstracciones (inversión de dependencias): no sabe si el catálogo
+/// es memoria o SQL Server, ni quién escucha sus eventos.
+/// &lt;/summary&gt;
+// Constructor primario con un parámetro por renglón: se lee como la lista de lo que el caso de uso necesita.
+// Todo son PUERTOS o piezas del dominio: ninguna clase de infraestructura.
+public sealed class ServicioPedidos(
+    ILectorCatalogo catalogo,
+    ILectorVariantes variantes,
+    IRepositorioPedidos repositorio,
+    CalculadoraDescuentos descuentos,
+    IBusDeEventos bus,
+    ILectorGeografia geografia,
+    TimeProvider reloj)
+{
+    // Task&lt;Resultado&lt;Pedido&gt;&gt;: asíncrono (lee el catálogo) y con respuesta de negocio: el pedido, o por qué no.
+    public async Task&lt;Resultado&lt;Pedido&gt;&gt; CrearAsync(SolicitudPedido solicitud, CancellationToken ct = default)
+    {
+        // Dos lecturas independientes de E/S → en paralelo, sin bloquear hilos.
+        // Se ARRANCAN las dos (sin await) y después se espera a ambas: el tiempo total es el de la más lenta.
+        var clientesTarea = catalogo.ClientesAsync(ct);
+        var variantesTarea = variantes.VariantesAsync(ct);
+        await Task.WhenAll(clientesTarea, variantesTarea);
+
+        var cliente = clientesTarea.Result.FirstOrDefault(c =&gt; c.ClienteId == solicitud.ClienteId); // .Result es seguro: ya terminó
+        if (cliente is null) return Resultado&lt;Pedido&gt;.Falla($&quot;El cliente {solicitud.ClienteId} no existe.&quot;);
+        // La misma regla que el constructor, pero aquí es de NEGOCIO: quien llama recibe un Resultado, no una excepción.
+        if ((solicitud.SucursalId is null) != (solicitud.EmpleadoId is null))
+            return Resultado&lt;Pedido&gt;.Falla(&quot;Un pedido de mostrador lleva sucursal y empleado; uno en línea, ninguno de los dos.&quot;);
+
+        // Envío explícito o, si no lo hay, la subdivisión de la ciudad del cliente. Se guarda como foto.
+        // ?? : si lo de la izquierda es null, usa lo de la derecha. ?. : si Resolver da null, todo da null.
+        var subdivisionEnvio = solicitud.SubdivisionEnvioId
+                               ?? (await geografia.ResolverAsync(cliente.PaisId, cliente.Ciudad, ct))?.SubdivisionId;
+
+        // La célula nace aquí, con su identidad. Desde ahora, ella decide.
+        var pedido = new Pedido(repositorio.SiguienteId(), cliente.ClienteId, solicitud.SucursalId,
+                                solicitud.EmpleadoId, reloj.GetLocalNow().DateTime, subdivisionEnvio); // la hora la da el reloj inyectado
+
+        // Deconstruir la tupla de cada línea en dos variables.
+        foreach (var (varianteId, cantidad) in solicitud.Lineas)
+        {
+            var variante = variantesTarea.Result.FirstOrDefault(v =&gt; v.VarianteId == varianteId);
+            if (variante is null) return Resultado&lt;Pedido&gt;.Falla($&quot;La variante {varianteId} no existe.&quot;);
+
+            var r = pedido.AgregarLinea(variante, cantidad); // el caso de uso PIDE; la célula decide
+            if (!r.Exito) return Resultado&lt;Pedido&gt;.Falla(r.Error!); // ! : aquí Error no es null (Exito es false)
+        }
+
+        // La regla la elige la calculadora y la calcula la regla; el caso de uso solo las une.
+        var regla = descuentos.ReglaPara(cliente.TipoClienteId);
+        var d = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));
+        if (!d.Exito) return Resultado&lt;Pedido&gt;.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido
+
+        await repositorio.GuardarAsync(pedido, ct); // solo se guarda lo que la célula aceptó entero
+        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total, pedido.SubdivisionEnvioId,
+                                                 pedido.Moneda), ct); // después de guardar
+        return Resultado&lt;Pedido&gt;.Ok(pedido);
+    }
+
+    public async Task&lt;Resultado&gt; EnviarAsync(int pedidoId, CancellationToken ct = default)
+    {
+        var pedido = repositorio.Obtener(pedidoId);
+        if (pedido is null) return Resultado.Falla($&quot;El pedido {pedidoId} no existe.&quot;);
+
+        var r = pedido.Enviar(); // la célula decide si puede enviarse
+        if (!r.Exito) return r;  // su «no» sale tal cual
+
+        await repositorio.GuardarAsync(pedido, ct);
+        // [.. secuencia]: una lista nueva con las tuplas de cada línea. Dos listas: la vieja y la nueva.
+        await bus.PublicarAsync(new PedidoEnviado(pedido.PedidoId, pedido.ClienteId,
+            [.. pedido.Lineas.Select(l =&gt; (l.ProductoId, l.Cantidad))],          // lo que los receptores viejos ya leían
+            [.. pedido.Lineas.Select(l =&gt; (l.VarianteId, l.Cantidad))]), ct);    // lo nuevo, agregado al final
+        return Resultado.Ok();
+    }
+}
+</span></pre><h3>src/Musa.Demo/Aplicacion/ReporteVentasPorSucursal.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Aplicacion/ReporteVentasPorSucursal.cs · el riesgo escondido de R16: los reportes, no el pedido.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Aplicacion;
+
+/// &lt;summary&gt;
+/// Escena 21 · el riesgo escondido de R16 no está en el pedido, está en los REPORTES: el día que existan pedidos en línea,
+/// un JOIN interno con Sucursales los hace desaparecer sin ningún error. Este reporte usa la versión LEFT JOIN y
+/// pone los pedidos sin sucursal en su propia fila. Función de aptitud: la suma del reporte es la suma de los pedidos.
+/// &lt;/summary&gt;
+// static: no guarda estado; es una función pura de (pedidos, sucursales) → filas.
+public static class ReporteVentasPorSucursal
+{
+    // const: el nombre de la fila es parte del contrato (las pruebas lo buscan por este nombre).
+    public const string EnLinea = &quot;En línea (sin sucursal)&quot;;
+
+    /// &lt;summary&gt;✗ Lo que haría un INNER JOIN: solo sobreviven los pedidos que tienen sucursal.&lt;/summary&gt;
+    // Sintaxis de consulta de LINQ: «join … on … equals …» es un JOIN INTERNO. Un SucursalId null no es igual a ninguno.
+    // [.. secuencia]: expresión de colección (C# 12) que materializa la consulta en la lista que pide el tipo de retorno.
+    public static IReadOnlyList&lt;(string Sucursal, int Pedidos, decimal Total)&gt; ConJoinInterno(IEnumerable&lt;Pedido&gt; pedidos, IEnumerable&lt;Sucursal&gt; sucursales) =&gt;
+        [.. from p in pedidos
+            join s in sucursales on p.SucursalId equals s.SucursalId
+            group p by s.NombreSucursal into g
+            orderby g.Key
+            select (g.Key, g.Count(), g.Sum(p =&gt; p.Total))];
+
+    /// &lt;summary&gt;✓ LEFT JOIN: todo pedido aparece, con o sin sucursal.&lt;/summary&gt;
+    public static IReadOnlyList&lt;(string Sucursal, int Pedidos, decimal Total)&gt; Calcular(IEnumerable&lt;Pedido&gt; pedidos, IEnumerable&lt;Sucursal&gt; sucursales)
+    {
+        var nombres = sucursales.ToDictionary(s =&gt; s.SucursalId, s =&gt; s.NombreSucursal);
+        // «is int id»: patrón que a la vez pregunta si NO es null y saca el valor. Si es null, cae en la fila «En línea».
+        // GetValueOrDefault: una sucursal que no está en la tabla tampoco desaparece; sale con su número.
+        return [.. pedidos
+            .GroupBy(p =&gt; p.SucursalId is int id ? nombres.GetValueOrDefault(id, $&quot;Sucursal #{id}&quot;) : EnLinea)
+            .OrderBy(g =&gt; g.Key == EnLinea).ThenBy(g =&gt; g.Key) // false antes que true: «En línea» queda al final
+            .Select(g =&gt; (g.Key, g.Count(), g.Sum(p =&gt; p.Total)))];
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/PedidoEnLineaTests.cs · pedidos sin sucursal ni empleado, y reportes que no los pierden.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Funciones de aptitud de la escena 21 (R16). Sin caracterización nueva: las 91 anteriores crean pedidos con
+/// sucursal y empleado y siguen en verde sin cambios, que es justo lo que había que conservar.
+/// &lt;/summary&gt;
+public class PedidoEnLineaTests
+{
+    private static readonly DateTime Fecha = new(2026, 12, 19);
+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);
+
+    // El caso de uso real, armado a mano con piezas en memoria (como lo haría el contenedor).
+    private static ServicioPedidos Servicio(IRepositorioPedidos? repo = null) =&gt;
+        new(Catalogo, new VariantesEnMemoria(Catalogo), repo ?? new PedidosEnMemoria(),
+            new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),
+            new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);
+
+    [Fact]
+    public void El_pedido_de_siempre_es_de_mostrador()
+    {
+        var p = new Pedido(901, 8, 4, 4, Fecha);
+
+        Assert.True(p.EsDeMostrador);
+        // Comparar dos valores de una vez con una tupla: (4, 4) contra (int?, int?).
+        Assert.Equal((4, 4), (p.SucursalId, p.EmpleadoId));
+    }
+
+    [Fact]
+    public void Un_pedido_en_linea_no_tiene_sucursal_ni_empleado()
+    {
+        var p = Pedido.EnLinea(902, 8, Fecha);
+
+        Assert.False(p.EsDeMostrador);
+        Assert.Null(p.SucursalId);
+        Assert.Null(p.EmpleadoId);
+    }
+
+    // [Theory] + [InlineData]: la misma prueba con varios datos. Cada InlineData cuenta como una prueba.
+    [Theory] // El CHECK en código: los dos o ninguno
+    [InlineData(4, null)]
+    [InlineData(null, 4)]
+    public void Sucursal_y_empleado_van_juntos(int? sucursal, int? empleado) =&gt;
+        Assert.Throws&lt;ArgumentException&gt;(() =&gt; new Pedido(903, 8, sucursal, empleado, Fecha));
+
+    [Fact]
+    public async Task El_caso_de_uso_crea_pedidos_en_linea_y_rechaza_los_a_medias()
+    {
+        var servicio = Servicio();
+
+        var enLinea = await servicio.CrearAsync(new SolicitudPedido(6, null, null, [(2, 1)]));
+        var aMedias = await servicio.CrearAsync(new SolicitudPedido(6, 4, null, [(2, 1)]));
+
+        Assert.True(enLinea.Exito, enLinea.Error);
+        Assert.False(enLinea.Valor!.EsDeMostrador);
+        Assert.False(aMedias.Exito);
+        Assert.Contains(&quot;ninguno de los dos&quot;, aMedias.Error);
+    }
+
+    [Fact] // Función de aptitud: ningún pedido desaparece de un reporte
+    public async Task El_reporte_por_sucursal_suma_todos_los_pedidos()
+    {
+        var repo = new PedidosEnMemoria();
+        var servicio = Servicio(repo);
+        await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(22, 2)]));
+        await servicio.CrearAsync(new SolicitudPedido(6, null, null, [(2, 1)]));
+        var sucursales = await Catalogo.SucursalesAsync();
+
+        var reporte = ReporteVentasPorSucursal.Calcular(repo.Todos(), sucursales);
+        var interno = ReporteVentasPorSucursal.ConJoinInterno(repo.Todos(), sucursales);
+
+        Assert.Equal(repo.Todos().Sum(p =&gt; p.Total), reporte.Sum(r =&gt; r.Total));
+        Assert.Contains(reporte, r =&gt; r.Sucursal == ReporteVentasPorSucursal.EnLinea &amp;&amp; r.Pedidos == 1);
+        Assert.True(interno.Sum(r =&gt; r.Total) &lt; repo.Todos().Sum(p =&gt; p.Total)); // el problema, fijado
+    }
+
+    [Fact] // Una galería en línea: sub-pedidos sin local
+    public void Un_pedido_en_linea_puede_tener_varios_vendedores()
+    {
+        var p = Pedido.EnLinea(904, 8, Fecha);
+        p.AgregarLinea(new Variante(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Variante.SinAtributos, 22.99m, 180), 1);
+        p.AgregarLinea(new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2), 1);
+
+        Assert.Equal(2, p.SubPedidos.Count);
+        Assert.False(p.EsDeMostrador);
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E21_PedidoEnLinea.cs · escena 21: vender sin local ni empleado, sin perder ventas en los reportes.
+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido, ReporteVentasPorSucursal
+using Musa.Demo.Datos;       // ILectorCatalogo, ILectorVariantes, IRepositorioPedidos
+using Musa.Demo.Dominio;     // Pedido, Variante
+
+namespace Musa.Demo.Escenas;
+
+// Cada dependencia llega cuando la escena la usa: un parámetro primario sin leer es la advertencia CS9113.
+public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos, ILectorCatalogo catalogo, ILectorVariantes lectorVariantes,
+                                      IRepositorioPedidos repositorio) : IEscena
+{
+    public int Numero =&gt; 21;
+    public string Titulo =&gt; &quot;Pedidos en línea: sin sucursal ni empleado, sin desaparecer de los reportes (R16)&quot;;
+    public string Idea =&gt; &quot;La base suponía que toda venta ocurre en un local con un empleado. Se relaja con una regla clara (los dos o ninguno) y se protegen los reportes.&quot;;
+    public string Analogia =&gt; &quot;Una célula que también absorbe por difusión, sin transportador: la señal entra igual, y quien la mide no puede contar solo lo que pasó por la proteína.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Una columna NOT NULL tiene que volverse opcional. ¿Qué te preocupa?&quot;,
+        &quot;Menos la columna que lo que depende de ella. Pongo una regla explícita (sucursal y empleado van juntos o no va ninguno: un CHECK) &quot;
+        + &quot;y reviso los reportes: un INNER JOIN con Sucursales hace desaparecer los pedidos en línea sin dar ningún error. &quot;
+        + &quot;Los paso a LEFT JOIN con una fila propia y lo vigilo con una prueba: la suma del reporte es la suma de los pedidos.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Auditoría · el supuesto «siempre vende Musa en un local»&quot;);
+        Ui.Info(&quot;Base:    Pedidos.SucursalID y Pedidos.EmpleadoID son NOT NULL (los 200 pedidos de Musa los tienen)&quot;);
+        Ui.Info(&quot;Código:  Pedido(int sucursalId, int empleadoId) · SolicitudPedido igual · escena 13: ventas por rama del organigrama&quot;);
+        Ui.Nota(&quot;Un pedido en línea a una galería (escena 17) no ocurre en ningún local ni lo registra un empleado de Musa.&quot;);
+
+        Ui.Paso(&quot;Caso más simple: los pedidos de siempre son de mostrador&quot;);
+        var deMostrador = await pedidos.CrearAsync(new SolicitudPedido(8, 4, 4, [(22, 1)]), ct);
+        Ui.Ok($&quot;Pedido #{deMostrador.Valor!.PedidoId} · sucursal {deMostrador.Valor.SucursalId} · empleado {deMostrador.Valor.EmpleadoId} · mostrador: {deMostrador.Valor.EsDeMostrador}&quot;);
+
+        Ui.Paso(&quot;Nuevo: un pedido en línea (sucursal y empleado nulos, los dos)&quot;);
+        var enLinea = await pedidos.CrearAsync(new SolicitudPedido(6, null, null, [(2, 1), (33, 1)]), ct);
+        Ui.Ok($&quot;Pedido #{enLinea.Valor!.PedidoId} · sucursal — · empleado — · mostrador: {enLinea.Valor.EsDeMostrador} · total {Ui.Dinero(enLinea.Valor.TotalConMoneda)}&quot;);
+        var mitad = await pedidos.CrearAsync(new SolicitudPedido(6, 4, null, [(2, 1)]), ct);
+        Ui.Mal($&quot;Sucursal sin empleado → {mitad.Error}&quot;);
+        // _ = : se descarta el pedido; solo interesa ver que el constructor lanza.
+        try { _ = new Pedido(999, 6, 4, null, DateTime.Now); }
+        catch (ArgumentException ex) { Ui.Mal($&quot;new Pedido(… sucursal 4, empleado null …) → lanza: {ex.Message}&quot;); }
+        Ui.Nota(&quot;En el caso de uso es una regla de negocio (Resultado); en el constructor, un error de programación (lanza), como un CHECK.&quot;);
+
+        Ui.Paso(&quot;Y con una galería: en línea es la forma natural&quot;);
+        var variantes = (await lectorVariantes.VariantesAsync(ct)).ToDictionary(v =&gt; v.VarianteId);
+        var mixto = Pedido.EnLinea(912, 8, DateTime.Now);
+        mixto.AgregarLinea(variantes[22], 1);
+        mixto.AgregarLinea(new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,
+            new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: 2), 1);
+        Ui.Ok($&quot;Pedido.EnLinea #{mixto.PedidoId}: {mixto.SubPedidos.Count} sub-pedidos (Musa y la galería de ejemplo), sin local ni empleado&quot;);
+
+        Ui.Paso(&quot;El riesgo escondido: los reportes&quot;);
+        var sucursales = await catalogo.SucursalesAsync(ct);
+        var todos = repositorio.Todos();
+        var interno = ReporteVentasPorSucursal.ConJoinInterno(todos, sucursales);
+        var izquierdo = ReporteVentasPorSucursal.Calcular(todos, sucursales);
+        Ui.Mal($&quot;INNER JOIN:  {interno.Sum(r =&gt; r.Pedidos)} de {todos.Count} pedidos · {Ui.Dinero(interno.Sum(r =&gt; r.Total))} de {Ui.Dinero(todos.Sum(p =&gt; p.Total))} → los pedidos en línea desaparecen, sin error&quot;);
+        Ui.Ok($&quot;LEFT JOIN:   {izquierdo.Sum(r =&gt; r.Pedidos)} de {todos.Count} pedidos · {Ui.Dinero(izquierdo.Sum(r =&gt; r.Total))}&quot;);
+        // {sucursal,-32}: alineado a la izquierda en 32 columnas; {n,3}: a la derecha en 3.
+        foreach (var (sucursal, n, total) in izquierdo)
+            Ui.Info($&quot;   {sucursal,-32} {n,3} pedidos  {Ui.Dinero(total),12}&quot;);
+        Ui.Nota(&quot;Escena 13 (ventas por rama del organigrama): un pedido en línea no es de ningún empleado y no se suma a ninguna rama. Es correcto, pero hay que saberlo.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   Pedido.EnLinea, EsDeMostrador, ReporteVentasPorSucursal (con su versión ✗ para comparar), esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   Pedido.SucursalId/EmpleadoId y SolicitudPedido a int? con la regla «los dos o ninguno»; ServicioPedidos la valida&quot;);
+        Ui.Ok(&quot;Sin tocar:  quienes pasan sucursal y empleado (escenas 1–20 y sus pruebas): un int entra donde se espera int?&quot;);
+
+        Ui.Paso(&quot;La base, en un solo despliegue (relajar no requiere migrar datos)&quot;);
+        Ui.Info(&quot;1. ALTER COLUMN SucursalID / EmpleadoID NULL&quot;);
+        Ui.Info(&quot;2. CHECK ((SucursalID IS NULL AND EmpleadoID IS NULL) OR (SucursalID IS NOT NULL AND EmpleadoID IS NOT NULL))&quot;);
+        Ui.Info(&quot;3. ANTES de desplegar: buscar cada INNER JOIN Sucursales/Empleados en reportes y vistas, y decidir LEFT JOIN o filtro explícito&quot;);
+        Ui.Nota(&quot;Pendiente: el envío de un pedido en línea sale desde el país del VENDEDOR, no de una sucursal (EnvioInternacional usa la sucursal).&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/30-escena-22-curacion</code>, calcula colecciones, exposiciones y tendencias
+como una <b>proyección de eventos</b>, sin escribirlas en el producto.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/29-escena-21-pedido-en-linea</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test --filter PedidoEnLineaTests</code></td><td>Las 7 pruebas de esta parte.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 21</code></td><td>Correr la escena 21.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --todas</code></td><td>Los reportes con los pedidos de todas las escenas.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
