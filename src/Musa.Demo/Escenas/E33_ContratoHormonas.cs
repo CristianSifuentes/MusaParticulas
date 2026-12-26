@@ -25,6 +25,11 @@ public sealed class E33_ContratoHormonas : IEscena
         Ui.Mal("Item1/Item2: el consumidor tiene que adivinar cuál es el producto y cuál la cantidad");
         Ui.Mal("TotalConMoneda viajaba sin que nadie lo decidiera: era una propiedad calculada del tipo de C#");
         Ui.Mal("Renombrar una propiedad en C# habría cambiado el mensaje sin que ninguna prueba lo notara");
+
+        Ui.Paso("v1, escrito a mano campo por campo (ContratoHormonas)");
+        Ui.Ok(ContratosGrabados.Leer("hormona-PedidoEnviado.v1.json"));
+        Ui.Ok(ContratosGrabados.Leer("hormona-PedidoCreado.v1.json"));
+        Ui.Info("Sobre: Type = «musa.pedido.enviado» · encabezado musa-version = 1 · MessageId = eventoId · routing key sin cambios");
         return Task.CompletedTask;
     }
 }
