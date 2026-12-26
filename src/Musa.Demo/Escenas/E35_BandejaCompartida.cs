@@ -30,6 +30,11 @@ public sealed class E35_BandejaCompartida : IEscena
         Ui.Info("PrimeraVez = INSERT … → entra: es la primera vez · choca con la clave (error 2627): es un duplicado");
         Ui.Info("Olvidar    = DELETE … → si el receptor falló, otra entrega lo puede reintentar");
         Ui.Nota("Mismo patrón que la reserva (escena 18) y el acuerdo (29): lo que se decide una sola vez, lo decide la base.");
+
+        Ui.Paso("Probado con SQL Server y dos procesos de verdad (IntegracionTests/BandejaCompartidaTests)");
+        Ui.Ok("Un SQL Server DE PRUEBA en su propio contenedor (Testcontainers), con una base «MusaMensajeria_…» por prueba: nunca la base de Musa");
+        Ui.Ok("50 instancias a la vez con el mismo evento → 1 gana");
+        Ui.Ok("Dos procesos Musa.Notificaciones compiten por la cola y comparten la tabla → copias del mismo evento repartidas entre los dos, 1 solo aviso");
     }
 
     // Dos buses en memoria hacen de dos instancias; el mismo evento llega una vez a cada una.
