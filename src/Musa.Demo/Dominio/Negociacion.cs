@@ -92,6 +92,20 @@ public sealed class Negociacion
         return Resultado.Ok();
     }
 
+    /// <summary>Acepta la última propuesta de la OTRA parte. Si es el vendedor, el sistema valida que no esté bajo su piso.</summary>
+    public Resultado<AcuerdoDePrecio> Aceptar(Parte quien, DateTimeOffset ahora)
+    {
+        if (Expirar(ahora) is { } vencida) return Resultado<AcuerdoDePrecio>.Falla(vencida.Error!);
+        if (Estado != EstadoNegociacion.Abierta) return Resultado<AcuerdoDePrecio>.Falla($"La negociación está {Estado}.");
+        // «is not { } ultima»: no hay última propuesta (null). Si la hay, la saca en «ultima».
+        if (Ultima is not { } ultima || ultima.Parte == quien)
+            return Resultado<AcuerdoDePrecio>.Falla("Solo se acepta la última propuesta de la otra parte.");
+
+        Estado = EstadoNegociacion.Aceptada;
+        Acuerdo = new AcuerdoDePrecio(NegociacionId, ClienteId, Variante.VarianteId, ultima.Monto, ahora + VigenciaDelAcuerdo);
+        return Resultado<AcuerdoDePrecio>.Ok(Acuerdo);
+    }
+
     // Las reglas comunes a Ofertar y Contraofertar, en un solo lugar. null = todo en orden.
     private Resultado? Validar(DateTimeOffset ahora, Parte quien, Dinero monto)
     {
