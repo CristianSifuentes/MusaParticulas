@@ -45,6 +45,12 @@ public sealed class Negociacion
     public static Resultado<Negociacion> Abrir(int id, int clienteId, Variante variante, Dinero piso, DateTimeOffset ahora,
                                                TimeSpan duracion, int topeDeRondas = 3)
     {
+        if (piso.Moneda != variante.Moneda)
+            return Resultado<Negociacion>.Falla($"El piso está en {piso.Moneda} y la variante en {variante.Moneda}.");
+        if (piso.Monto <= 0 || piso.Monto > variante.Precio)
+            return Resultado<Negociacion>.Falla("El piso del vendedor tiene que estar entre 0 y el precio de lista.");
+        if (topeDeRondas < 1)
+            return Resultado<Negociacion>.Falla("Una negociación necesita al menos una ronda.");
         return Resultado<Negociacion>.Ok(new Negociacion(id, clienteId, variante, piso, ahora + duracion, topeDeRondas));
     }
 }
