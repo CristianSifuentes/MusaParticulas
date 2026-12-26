@@ -109,3 +109,10 @@ public interface IRegistroReservas
     void Liberar(int ejemplarId, int pedidoId);
     int? ApartadoPor(int ejemplarId, DateTimeOffset ahora);
 }
+
+/// <summary>Lectura de creadores y autorías (futuras tablas Creadores y Autorias). Interfaz nueva; nada existente la necesita.</summary>
+public interface ILectorCreadores
+{
+    Task<IReadOnlyList<Creador>> CreadoresAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<Autoria>> AutoriasAsync(CancellationToken ct = default);
+}
