@@ -7,6 +7,7 @@ using Musa.Demo.Datos;
 using Musa.Demo.Dominio;
 using Musa.Demo.Mensajeria;
 using Musa.Demo.Salida;
+using Musa.Notificaciones;
 
 // Escena 32 · la célula Notificaciones en su PROPIO proceso. Es la misma clase que corre dentro del demo:
 // cambió dónde vive, no lo que hace. Escucha la cola «musa.Notificaciones.PedidoCreado» del broker de MUSA_BUS.
@@ -26,5 +27,7 @@ builder.Services.AddSingleton<Notificador, NotificadorEmail>();
 builder.Services.AddSingleton<Notificador, NotificadorWhatsApp>();
 builder.Services.AddSingleton<Notificaciones>();
 builder.Services.AddSingleton<BandejaDeEntrada>(); // la de ESTE proceso: ver la nota en ReceptorRemoto
+builder.Services.AddSingleton(new Uri(amqp));
+builder.Services.AddHostedService<ReceptorRemoto>(); // el host lo arranca al iniciar y lo cancela al apagar
 
 await builder.Build().RunAsync();
