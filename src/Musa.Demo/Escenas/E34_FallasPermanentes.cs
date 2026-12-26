@@ -3,7 +3,7 @@ using Musa.Demo.Mensajeria;
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E34_FallasPermanentes : IEscena
+public sealed class E34_FallasPermanentes(Notificaciones notificaciones) : IEscena
 {
     public int Numero => 34;
     public string Titulo => "Lo permanente no se reintenta: el receptor dice qué pasó, la política decide";
@@ -15,8 +15,7 @@ public sealed class E34_FallasPermanentes : IEscena
         + "dominio dice cuál es, con un tipo de excepción propio; la política de reintentos decide qué hace con él. Lo permanente va "
         + "directo a mensajes muertos: no gasta reintentos, no retrasa la fila y llega antes a una persona.");
 
-    // Sin async hasta el paso 18: un método async sin ningún await es la advertencia CS1998.
-    public Task EjecutarAsync(CancellationToken ct)
+    public async Task EjecutarAsync(CancellationToken ct)
     {
         Ui.Paso("Auditoría · lo que dejó escrito la escena 28");
         Ui.Info("Notificaciones buscaba al cliente con First(): si no existía, «Sequence contains no matching element» (un error del runtime, en inglés).");
@@ -25,6 +24,25 @@ public sealed class E34_FallasPermanentes : IEscena
         Ui.Paso("1 · El receptor dice QUÉ pasó, con nombre");
         Ui.Ok("Notificaciones: FirstOrDefault(...) ?? throw new FallaPermanente(\"el cliente 999 no existe\")");
         Ui.Nota("El receptor no decide si se reintenta: solo dice que reintentar no cambiaría nada.");
-        return Task.CompletedTask;
+
+        Ui.Paso("2 · La política decide qué hacer con eso");
+        foreach (var (nombre, politica) in new[]
+                 {
+                     ("Sin criterio (escena 28)", new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(20))),
+                     ("Con criterio (Program.cs)", new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(20), PoliticaDeReintentos.FallaDeclaradaPermanente)),
+                 })
+        {
+            Ui.Info($"{nombre}:");
+            // Un bus propio por política: los dos casos no se mezclan.
+            var bus = new BusEnMemoria(new BandejaDeEntrada(), politica);
+            var intentos = 0;
+            var lento = 0;
+            bus.Suscribir<PedidoCreado>("Notificaciones", async (e, c) => { intentos++; await notificaciones.AlCrearseUnPedido(e, c); });
+            bus.Suscribir<PedidoCreado>("Facturación", (_, _) => ++lento < 3 ? throw new TimeoutException("el servicio de facturas tardó demasiado") : Task.CompletedTask);
+            await bus.PublicarAsync(new PedidoCreado(951, 999, 50m), ct);
+            await bus.EsperarInactivoAsync(ct);
+            Ui.Ok($"   Notificaciones: {intentos} intento(s) para el cliente 999 · Facturación: {lento} intentos para el timeout · muertos: {bus.MensajesMuertos.Count}");
+        }
+        Ui.Nota("Con criterio, lo permanente no gastó reintentos ni retrasó la fila; el timeout se siguió reintentando igual.");
     }
 }
