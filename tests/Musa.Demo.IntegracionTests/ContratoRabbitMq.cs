@@ -57,4 +57,7 @@ public sealed class ContratoRabbitMq(RabbitMqReal rabbit) : ContratoDelBus, ICla
 
     [FactConDocker] public Task Sobre() => El_sobre_llega_entero();
     [FactConDocker] public Task Abanico() => Cada_receptor_recibe_su_copia();
+    [FactConDocker] public Task Duplicado() => Un_duplicado_no_produce_un_segundo_efecto();
+    [FactConDocker] public Task Pasajero() => Lo_pasajero_se_reintenta_y_no_muere();
+    [FactConDocker] public Task Venenoso() => Lo_venenoso_muere_solo_para_su_receptor();
 }
