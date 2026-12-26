@@ -31,6 +31,10 @@ public sealed class E38_Puertos : IEscena
         Ui.Ok("Datos/ no declara interfaces; cada puerto tiene al menos una implementación");
         Ui.Ok("Los puertos no conocen Datos/ ni Salida/");
 
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Movido:     Datos/Contratos.cs → Puertos/Puertos.cs (git mv) y las otras 6 interfaces, con sus comentarios");
+        Ui.Info("Ajustado:   «using» en 38 archivos; ningún cuerpo de método cambió");
+        Ui.Ok("Sin tocar:  las implementaciones, los servicios, los receptores y la salida de las escenas 1–37");
         return Task.CompletedTask;
     }
 }
