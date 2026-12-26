@@ -1,4 +1,6 @@
 // tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs · primero lo que la célula ya garantiza; después, «una vez entre todos».
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
 using Musa.Demo.Dominio;
 
 namespace Musa.Demo.Tests;
@@ -29,5 +31,23 @@ public class AcuerdoUnicoTests
     {
         Assert.True(Pedido.EnLinea(902, 8, T0.DateTime).AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);
         Assert.True(Pedido.EnLinea(903, 8, T0.DateTime).AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);
+    }
+
+    // ── Funciones de aptitud: un acuerdo, una compra ─────────────────────────────────
+
+    [Theory] // La carrera: muchos pedidos del mismo cliente a la vez con el mismo acuerdo. Gana uno.
+    [InlineData(2)]
+    [InlineData(200)]
+    public async Task Entre_muchos_pedidos_a_la_vez_el_acuerdo_lo_usa_uno(int pedidos)
+    {
+        var servicio = new ServicioAcuerdos(new AcuerdosEnMemoria());
+        var todos = Enumerable.Range(1, pedidos).Select(i => Pedido.EnLinea(1000 + i, 8, T0.DateTime)).ToList();
+
+        // Task.Run por pedido: de verdad en paralelo, como 200 compradores en el mismo segundo.
+        var r = await Task.WhenAll(todos.Select(p => Task.Run(() => servicio.Usar(p, Enmarcada, Acuerdo, T0))));
+
+        Assert.Equal(1, r.Count(x => x.Exito));
+        Assert.Equal(1, todos.Count(p => p.Lineas.Count == 1));
+        Assert.All(r.Where(x => !x.Exito), x => Assert.Contains("ya se usó en el pedido #", x.Error));
     }
 }
