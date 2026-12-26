@@ -7,7 +7,8 @@ using Musa.Demo.Salida;      // BrokerSimulado
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E27_BandejaDeSalida(ILectorVariantes variantes) : IEscena
+public sealed class E27_BandejaDeSalida(ILectorCatalogo catalogo, ILectorVariantes variantes, CalculadoraDescuentos descuentos,
+                                        ILectorGeografia geografia) : IEscena
 {
     public int Numero => 27;
     public string Titulo => "Bandeja de salida: ninguna hormona se pierde entre guardar y publicar (DC23)";
@@ -24,6 +25,13 @@ public sealed class E27_BandejaDeSalida(ILectorVariantes variantes) : IEscena
     {
         // Un broker de mentira sobre un bus PROPIO, con bandeja de entrada: lo que pasa aquí no toca a las demás escenas.
         var broker = new BrokerSimulado(new BusEnMemoria(new BandejaDeEntrada()));
+        var avisos = 0;
+        broker.Suscribir<PedidoCreado>("Notificaciones", (e, _) =>
+        {
+            Interlocked.Increment(ref avisos); // el receptor corre en otro hilo
+            Ui.Hormona($"Notificaciones ← PedidoCreado #{e.PedidoId} ({e.EventoId.ToString()[..8]})");
+            return Task.CompletedTask;
+        });
 
         Ui.Paso("Auditoría · dos escrituras seguidas");
         Ui.Info("ServicioPedidos hacía:  await repositorio.GuardarAsync(pedido);  await bus.PublicarAsync(new PedidoCreado(…));");
@@ -38,5 +46,19 @@ public sealed class E27_BandejaDeSalida(ILectorVariantes variantes) : IEscena
         try { await broker.PublicarAsync(new PedidoCreado(huerfano.PedidoId, 8, huerfano.Total), ct); }
         catch (InvalidOperationException ex) { Ui.Mal($"Publicar → {ex.Message}"); }
         Ui.Mal($"El pedido #{huerfano.PedidoId} existe ({repoViejo.Obtener(927) is not null}), el cliente no recibió aviso y la hormona no está en ninguna parte");
+
+        Ui.Paso("✓ Ahora: el pedido y su hormona se guardan juntos");
+        var repo = new PedidosEnMemoria();
+        var servicio = new ServicioPedidos(catalogo, variantes, repo, descuentos, broker, geografia, TimeProvider.System);
+        broker.FallarProximas = 1;
+        var pedido = (await servicio.CrearAsync(new SolicitudPedido(8, null, null, [(22, 1)]), ct)).Valor!;
+        Ui.Ok($"CrearAsync → pedido #{pedido.PedidoId} creado · en la bandeja de salida: {Describir(repo.BandejaDeSalida.Pendientes)}");
+        Ui.Info($"Avisos enviados: {avisos}. El broker sigue caído; nada se perdió.");
+        Ui.Info("… el broker vuelve. La próxima vuelta del relevo:");
+        Ui.Ok($"{await repo.BandejaDeSalida.DespacharAsync(broker, ct)} hormona publicada");
+        await broker.EsperarInactivoAsync(ct);
     }
+
+    private static string Describir(IReadOnlyList<IHormona> hormonas) =>
+        hormonas.Count == 0 ? "vacía" : string.Join(", ", hormonas.Select(h => $"{h.GetType().Name} {h.EventoId.ToString()[..8]}"));
 }
