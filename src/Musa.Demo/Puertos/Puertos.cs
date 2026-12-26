@@ -63,3 +63,15 @@ public interface IRegistroAcuerdos
     // int? : null si nadie lo usa.
     int? UsadoPor(int negociacionId);
 }
+
+/// <summary>
+/// Segregación de interfaces: la geografía es un contrato aparte; no engordamos ILectorCatalogo
+/// ni obligamos a quien solo lee productos a conocer subdivisiones.
+/// </summary>
+public interface ILectorGeografia
+{
+    Task<IReadOnlyList<Subdivision>> SubdivisionesAsync(CancellationToken ct = default);
+
+    /// <summary>Traduce la Ciudad (texto libre) a una subdivisión. Null si el país no se reporta por subdivisión.</summary>
+    Task<Subdivision?> ResolverAsync(int paisId, string? ciudad, CancellationToken ct = default);
+}
