@@ -8,14 +8,19 @@ namespace Musa.Demo.Mensajeria;
 ///
 /// Lo que garantiza es «al menos una vez»: si se publica y la confirmación se pierde, se vuelve a publicar con el MISMO
 /// EventoId, y la bandeja de entrada de cada receptor (escena 20) lo ignora. Por eso la una sin la otra no sirve.
+/// R19 (lado de salida): tras MaxIntentos, la hormona pasa a mensajes muertos para que la vea una persona.
 /// </summary>
 public sealed class BandejaDeSalida
 {
+    public const int MaxIntentos = 3;
+
     private readonly Lock _candado = new();
     // Cada hormona con sus intentos fallidos: la fila de la vesícula.
     private readonly List<(IHormona Hormona, int Intentos)> _pendientes = [];
+    private readonly List<(IHormona Hormona, string Motivo)> _muertas = [];
 
     public IReadOnlyList<IHormona> Pendientes { get { lock (_candado) return [.. _pendientes.Select(p => p.Hormona)]; } }
+    public IReadOnlyList<(IHormona Hormona, string Motivo)> MensajesMuertos { get { lock (_candado) return [.. _muertas]; } }
 
     /// <summary>Solo lo llama quien guarda, dentro de su transacción. Aquí no se publica nada.</summary>
     public void Encolar(IEnumerable<IHormona> hormonas)
@@ -44,8 +49,18 @@ public sealed class BandejaDeSalida
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _ = ex;
-                return publicadas; // queda primera en la fila: la próxima vuelta la reintenta
+                lock (_candado)
+                {
+                    var intentos = _pendientes[0].Intentos + 1;
+                    if (intentos < MaxIntentos)
+                    {
+                        _pendientes[0] = (hormona, intentos);
+                        return publicadas; // queda primera en la fila: la próxima vuelta la reintenta
+                    }
+                    _pendientes.RemoveAt(0);
+                    _muertas.Add((hormona, $"{intentos} intentos: {ex.Message}"));
+                }
+                continue; // la muerta deja pasar a las que siguen
             }
             lock (_candado) _pendientes.RemoveAt(0);
             publicadas++;
