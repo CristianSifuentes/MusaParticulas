@@ -25,4 +25,12 @@ public class PuertosTests
     [Fact]
     public void Los_consumidores_solo_usan_interfaces_de_Datos() =>
         Assert.Empty(UsosDe("Musa.Demo.Datos").Where(u => !u.Usado.IsInterface).Select(u => $"{u.Consumidor.Name} → {u.Usado.Name}").Distinct());
+
+    // ── Funciones de aptitud de R2: los puertos viven del lado de quien los usa ───────────
+
+    private static Type[] TiposDe(string espacio) => [.. typeof(Pedido).Assembly.GetTypes().Where(t => t.Namespace == espacio && !t.IsNested)];
+
+    [Fact] // Los consumidores ya no ven Datos/ para nada: piden por un puerto y no saben quién lo cumple
+    public void Los_consumidores_no_referencian_Datos() =>
+        Assert.Empty(UsosDe("Musa.Demo.Datos").Select(u => $"{u.Consumidor.Name} → {u.Usado.Name}").Distinct());
 }
