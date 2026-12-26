@@ -63,6 +63,20 @@ public sealed class E23_Negociacion : IEscena
         larga.Ofertar(D(100m), reloj.GetUtcNow()); larga.Contraofertar(D(185m), reloj.GetUtcNow());
         larga.Ofertar(D(110m), reloj.GetUtcNow()); larga.Contraofertar(D(180m), reloj.GetUtcNow());
         Mostrar("Tercera oferta con tope 2", larga.Ofertar(D(120m), reloj.GetUtcNow()));
+
+        Ui.Paso("Lo que este paso NO decide");
+        Ui.Nota("G9 · ¿El piso es por variante o por negociación? ¿Quién lo define en una galería? Provisional: por negociación, lo define el vendedor.");
+        Ui.Nota("Un acuerdo se puede usar en un solo pedido de verdad: hoy lo garantiza el pedido; entre pedidos hace falta un registro atómico, como la reserva (escena 18).");
+        Ui.Nota("Negociar una pieza ÚNICA exige combinar el acuerdo con su reserva: todavía no está soportado y la membrana lo dice.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Negociacion (célula), AcuerdoDePrecio, Pedido.AgregarAcordado, DetallePedido.NegociacionId (opcional, al final), esta escena");
+        Ui.Info("Ajustado:   AgregarLinea no fusiona una línea de lista con una negociada");
+        Ui.Ok("Sin tocar:  ServicioPedidos, comisiones, el bus y las escenas 1–22: comprar a precio de lista es como siempre");
+
+        Ui.Paso("La base (expandir)");
+        Ui.Info("Negociaciones (Id, ClienteID, VarianteID, Estado, Vence, PisoVendedor) · Propuestas (NegociacionID, Ronda, Parte, Monto, Momento), solo se agregan filas");
+        Ui.Info("DetallePedidos.NegociacionID NULL: de qué acuerdo salió el precio (trazabilidad para auditar descuentos)");
         return Task.CompletedTask;
     }
 
