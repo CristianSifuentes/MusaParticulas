@@ -54,9 +54,17 @@ public sealed class Liquidacion
     public static Resultado<Liquidacion> Proponer(int id, Vendedor vendedor, IEnumerable<Pedido> pedidos)
     {
         var lista = pedidos.ToList(); // se recorre varias veces: se materializa una sola vez
+        // «is not (A or B)»: patrón negado y combinado (C# 9).
+        if (lista.Any(p => p.Estado is not (EstadoPedido.Enviado or EstadoPedido.Completado)))
+            return Resultado<Liquidacion>.Falla("Solo se liquida lo que ya se despachó.");
+        if (lista.Select(p => p.PedidoId).Distinct().Count() != lista.Count)
+            return Resultado<Liquidacion>.Falla("Un pedido no se liquida dos veces en la misma liquidación.");
 
         // Solo el sub-pedido de ESTE vendedor (escena 17): lo de Musa u otros vendedores ni siquiera se ve.
         var subPedidos = lista.Select(p => (p.PedidoId, Sub: p.SubPedidoDe(vendedor.VendedorId))).Where(s => s.Sub is not null).ToList();
+        if (subPedidos.Count == 0) return Resultado<Liquidacion>.Falla("No hay nada de este vendedor que liquidar.");
+        if (subPedidos.Select(s => s.Sub!.Subtotal.Moneda).Distinct().Count() > 1)
+            return Resultado<Liquidacion>.Falla("Una liquidación va en una sola moneda.");
 
         var lineas = subPedidos.Select(s => new LineaLiquidacion(s.PedidoId, s.Sub!.Subtotal, vendedor.ComisionSobre(s.Sub.Subtotal))).ToList();
         return Resultado<Liquidacion>.Ok(new Liquidacion(id, vendedor.VendedorId, lineas));
