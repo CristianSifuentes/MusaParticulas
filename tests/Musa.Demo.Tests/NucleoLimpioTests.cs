@@ -60,7 +60,8 @@ public class NucleoLimpioTests
         TiposProhibidos.Contains(t) || EspaciosProhibidos.Any(e => t.Namespace?.StartsWith(e) == true);
 
     // El compilador crea clases anidadas para lambdas y async: se reportan con el nombre de la clase que las contiene.
-    private static Type RaizDe(Type t) => t.DeclaringType is null ? t : RaizDe(t.DeclaringType); // closures y async → su clase
+    // internal (no private): CuracionTests (escena 22) reutiliza este lector. Visible en todo el proyecto de pruebas, no fuera.
+    internal static Type RaizDe(Type t) => t.DeclaringType is null ? t : RaizDe(t.DeclaringType); // closures y async → su clase
 
     // ── Lectura de dependencias: firmas + IL ───────────────────────────────────────────
 
@@ -68,7 +69,7 @@ public class NucleoLimpioTests
                                       | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
     // Todo tipo que aparece en la FIRMA de la clase (y, desde el paso 7, dentro de sus métodos).
-    private static IEnumerable<Type> Referencias(Type tipo)
+    internal static IEnumerable<Type> Referencias(Type tipo)
     {
         var tipos = new List<Type?> { tipo.BaseType };
         tipos.AddRange(tipo.GetInterfaces());
