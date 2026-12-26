@@ -77,4 +77,14 @@ public class CuracionTests
         Assert.False(c.VigenteEn(Hoy.AddDays(2)));
         Assert.False(c.VigenteEn(Hoy.AddDays(-2)));
     }
+
+    [Fact] // Solo IDs: un producto que ya no existe se omite, sin romperse
+    public async Task Una_coleccion_omite_productos_que_ya_no_existen()
+    {
+        var c = new Coleccion(1, "Paisajes", "Equipo Musa", Hoy, Hoy.AddDays(30), [1, 15, 999]);
+
+        var visibles = c.Visibles(await new CatalogoEnMemoria(TimeSpan.Zero).ProductosAsync());
+
+        Assert.Equal([1, 15], visibles.Select(p => p.ProductoId));
+    }
 }
