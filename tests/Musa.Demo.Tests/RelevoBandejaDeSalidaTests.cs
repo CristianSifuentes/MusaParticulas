@@ -29,4 +29,17 @@ public class RelevoBandejaDeSalidaTests
         Assert.Equal([901, 902], recibidas);
         Assert.True(relevo.Vueltas >= 3); // dos vueltas fallaron, otra publicó
     }
+
+    [Fact] // Apagar a mitad no pierde nada: lo que no salió sigue en la bandeja
+    public async Task Apagarlo_deja_lo_pendiente_en_la_bandeja()
+    {
+        var broker = new BrokerSimulado(new BusEnMemoria()) { FallarProximas = int.MaxValue };
+        var bandeja = new BandejaDeSalida();
+        bandeja.Encolar([new PedidoCreado(903, 6, 10m)]);
+        using var apagar = new CancellationTokenSource(TimeSpan.FromMilliseconds(30));
+
+        await new RelevoBandejaDeSalida(bandeja, broker, TimeSpan.FromHours(1)).CorrerAsync(apagar.Token);
+
+        Assert.Single(bandeja.Pendientes);
+    }
 }
