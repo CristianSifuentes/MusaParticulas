@@ -1,0 +1,15 @@
+// tests/Musa.Demo.IntegracionTests/ContratoEnMemoria.cs · el contrato contra el bus en memoria: la referencia.
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.IntegracionTests;
+
+/// <summary>El contrato contra el bus en memoria: corre siempre, sin Docker. Es la referencia.</summary>
+public sealed class ContratoEnMemoria : ContratoDelBus
+{
+    protected override Task<IBusDeEventos> CrearAsync(BandejaDeEntrada bandeja, PoliticaDeReintentos politica) =>
+        Task.FromResult<IBusDeEventos>(new BusEnMemoria(bandeja, politica));
+
+    protected override Task<int> MuertosAsync(IBusDeEventos bus) => Task.FromResult(((BusEnMemoria)bus).MensajesMuertos.Count);
+
+    [Fact] public Task Sobre() => El_sobre_llega_entero();
+}

@@ -1,0 +1,40 @@
+// tests/Musa.Demo.IntegracionTests/ContratoDelBus.cs · el contrato de IBusDeEventos: se escribe UNA vez y se corre contra cada transporte.
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.IntegracionTests;
+
+/// <summary>
+/// Escena 30 · el CONTRATO de IBusDeEventos, escrito una vez y corrido contra cada transporte. Si el bus en memoria y el
+/// adaptador de RabbitMQ pasan las mismas pruebas, cambiar de uno a otro no cambia el comportamiento que ven los receptores.
+/// (La forma de esperar y de contar los muertos es lo único que cada transporte aporta.)
+/// </summary>
+// abstract: no se corre sola. Cada transporte hereda y aporta cómo crearse y cómo contar sus muertos.
+public abstract class ContratoDelBus
+{
+    protected static readonly PoliticaDeReintentos TresIntentos = new(3, TimeSpan.FromMilliseconds(1));
+
+    protected abstract Task<IBusDeEventos> CrearAsync(BandejaDeEntrada bandeja, PoliticaDeReintentos politica);
+    protected abstract Task<int> MuertosAsync(IBusDeEventos bus);
+
+    // protected y sin [Fact]: son las PRUEBAS del contrato; cada transporte las expone con sus propios [Fact].
+    protected async Task El_sobre_llega_entero()
+    {
+        var bus = await CrearAsync(new BandejaDeEntrada(), TresIntentos);
+        PedidoCreado? creado = null;
+        PedidoEnviado? enviado = null;
+        bus.Suscribir<PedidoCreado>("Prueba", (e, _) => { creado = e; return Task.CompletedTask; });
+        bus.Suscribir<PedidoEnviado>("Prueba", (e, _) => { enviado = e; return Task.CompletedTask; });
+        var c = new PedidoCreado(901, 6, 64_000m, 12, "CLP");
+        var v = new PedidoEnviado(901, 6, [(22, 2), (33, 1)], [(22, 2), (1004, 1)]);
+
+        await bus.PublicarAsync(c);
+        await bus.PublicarAsync(v);
+        // Un tope de 20 s: con un broker de verdad, «esperar» puede no terminar nunca si algo se perdió.
+        await bus.EsperarInactivoAsync(new CancellationTokenSource(TimeSpan.FromSeconds(20)).Token);
+
+        Assert.Equal((c.EventoId, 901, 6, 64_000m, (int?)12, "CLP"), (creado!.EventoId, creado.PedidoId, creado.ClienteId, creado.Total, creado.SubdivisionEnvioId, creado.Moneda));
+        Assert.Equal(v.EventoId, enviado!.EventoId);
+        Assert.Equal([(22, 2), (33, 1)], enviado.Lineas);
+        Assert.Equal([(22, 2), (1004, 1)], enviado.Variantes!);
+    }
+}
