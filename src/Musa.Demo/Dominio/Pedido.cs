@@ -98,6 +98,9 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
                    .Select(g => new SubPedido(g.Key, g.ToList(), new Dinero(g.Sum(l => l.Subtotal), Moneda),
                                               _estadoSub.GetValueOrDefault(g.Key, EstadoPedido.EnProceso)))];
 
+    /// <summary>Ya salió la parte de algún vendedor, pero no todas: el pedido sigue EnProceso y ya no admite cambios.</summary>
+    public bool EnviadoEnParte => Estado == EstadoPedido.EnProceso && _estadoSub.Values.Any(e => e == EstadoPedido.Enviado);
+
     /// <summary>Lo único que un vendedor puede ver del pedido: su parte. Nunca las líneas de otro vendedor.</summary>
     public SubPedido? SubPedidoDe(int vendedorId) => SubPedidos.FirstOrDefault(s => s.VendedorId == vendedorId);
 
@@ -114,8 +117,7 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
     public Resultado AgregarLinea(Variante variante, int cantidad)
     {
         // Guardas: primero todo lo que hace decir «no»; así el camino feliz queda limpio abajo.
-        if (Estado != EstadoPedido.EnProceso)
-            return Resultado.Falla($"El pedido ya está {Estado}: no acepta más líneas.");
+        if (Cerrado() is { } cerrado) return cerrado;
         if (cantidad <= 0)
             return Resultado.Falla($"Cantidad inválida ({cantidad}) para «{variante.NombreProducto}».");
         if (variante.PorEjemplar)
@@ -143,8 +145,7 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
     /// </summary>
     public Resultado AgregarEjemplar(Variante variante, Ejemplar ejemplar)
     {
-        if (Estado != EstadoPedido.EnProceso)
-            return Resultado.Falla($"El pedido ya está {Estado}: no acepta más líneas.");
+        if (Cerrado() is { } cerrado) return cerrado;
         if (!variante.PorEjemplar)
             return Resultado.Falla($"«{variante.Descripcion}» no se vende por ejemplar: usa AgregarLinea.");
         if (ejemplar.VarianteId != variante.VarianteId)
@@ -166,8 +167,7 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
     /// </summary>
     public Resultado AgregarAcordado(Variante variante, AcuerdoDePrecio acuerdo, DateTimeOffset ahora)
     {
-        if (Estado != EstadoPedido.EnProceso)
-            return Resultado.Falla($"El pedido ya está {Estado}: no acepta más líneas.");
+        if (Cerrado() is { } cerrado) return cerrado;
         if (acuerdo.ClienteId != ClienteId)
             return Resultado.Falla("Ese precio se acordó con otro cliente.");
         if (acuerdo.VarianteId != variante.VarianteId)
@@ -188,6 +188,12 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
         return Resultado.Ok();
     }
 
+    // La membrana de las tres formas de agregar, en un solo lugar: cerrado, o ya salió una parte. ?: encadenado.
+    private Resultado? Cerrado() =>
+        Estado != EstadoPedido.EnProceso ? Resultado.Falla($"El pedido ya está {Estado}: no acepta más líneas.")
+        : EnviadoEnParte ? Resultado.Falla("Ya salió parte del pedido: no acepta más líneas.")
+        : null;
+
     // La regla de la moneda, en un solo lugar: la usan AgregarLinea y (desde el paso 5) AgregarEjemplar.
     private Resultado? MonedaDistinta(Variante variante) => variante.Moneda == Moneda
         ? null
@@ -196,7 +202,7 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
 
     public Resultado AplicarDescuento(decimal monto)
     {
-        if (Estado != EstadoPedido.EnProceso)
+        if (Estado != EstadoPedido.EnProceso || EnviadoEnParte)
             return Resultado.Falla("Solo se descuenta un pedido en proceso.");
         // {monto:N2}: el número con separador de miles y 2 decimales.
         if (monto < 0 || monto > Subtotal)
