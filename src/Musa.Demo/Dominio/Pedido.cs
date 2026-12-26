@@ -123,7 +123,8 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
         // ¿Ya había una línea de esa VARIANTE? Se suma la cantidad en vez de duplicar la línea.
         // Antes se juntaba por ProductoId: el A4 y el A3 del mismo bloc habrían sido UNA línea.
         // «&& l.EjemplarId is null»: una línea de ejemplar nunca acumula cantidad; las fungibles sí.
-        var i = _lineas.FindIndex(l => l.VarianteId == variante.VarianteId && l.EjemplarId is null);
+        // «&& l.NegociacionId is null» (escena 23): una unidad a precio de lista nunca se suma a una línea negociada.
+        var i = _lineas.FindIndex(l => l.VarianteId == variante.VarianteId && l.EjemplarId is null && l.NegociacionId is null);
         if (i >= 0)
             _lineas[i] = _lineas[i] with { Cantidad = _lineas[i].Cantidad + cantidad }; // with: una copia con un cambio
         else
