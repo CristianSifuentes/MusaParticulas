@@ -18,6 +18,8 @@ namespace Musa.Demo.Datos;
 /// </summary>
 public sealed class BandejaDeEntradaSql : IBandejaDeEntrada
 {
+    // Los números de error de SQL Server para «ya existe»: clave primaria (2627) e índice único (2601).
+    private const int ClaveDuplicada = 2627, IndiceUnicoDuplicado = 2601;
     private readonly string _conexion;
 
     // Constructor privado: la única forma de obtener una es CrearAsync, que deja la tabla lista.
@@ -44,17 +46,19 @@ public sealed class BandejaDeEntradaSql : IBandejaDeEntrada
     {
         await using var c = new SqlConnection(_conexion);
         await c.OpenAsync(ct);
-        // ✗ Preguntar y después escribir: entre el SELECT y el INSERT, otra instancia puede preguntar lo mismo.
-        await using var existe = new SqlCommand("SELECT COUNT(*) FROM dbo.BandejaDeEntrada WHERE Receptor = @r AND EventoId = @e", c);
-        existe.Parameters.Add(new SqlParameter("@r", System.Data.SqlDbType.NVarChar, 100) { Value = receptor });
-        existe.Parameters.Add(new SqlParameter("@e", System.Data.SqlDbType.UniqueIdentifier) { Value = eventoId });
-        if ((int)(await existe.ExecuteScalarAsync(ct))! > 0) return false;
         await using var cmd = new SqlCommand("INSERT INTO dbo.BandejaDeEntrada (Receptor, EventoId) VALUES (@r, @e)", c);
         // Parámetros con tipo y largo explícitos: el plan se reutiliza y no hay conversiones implícitas.
         cmd.Parameters.Add(new SqlParameter("@r", System.Data.SqlDbType.NVarChar, 100) { Value = receptor });
         cmd.Parameters.Add(new SqlParameter("@e", System.Data.SqlDbType.UniqueIdentifier) { Value = eventoId });
-        await cmd.ExecuteNonQueryAsync(ct);
-        return true;
+        try
+        {
+            await cmd.ExecuteNonQueryAsync(ct);
+            return true;
+        }
+        catch (SqlException ex) when (ex.Number is ClaveDuplicada or IndiceUnicoDuplicado)
+        {
+            return false; // otra instancia (o una entrega anterior) ya lo procesó
+        }
     }
 
     public async ValueTask OlvidarAsync(string receptor, Guid eventoId, CancellationToken ct = default)
