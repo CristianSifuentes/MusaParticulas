@@ -1,0 +1,970 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la mitosis</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 41 · guía para teclear a mano</p>
+<h1>La<br>mitosis</h1><p class="sub">escena 32: Notificaciones en su propio proceso</p>
+<p class="lead">La rama <code>feature/40-escena-32-proceso-aparte</code> de <code>MusaEvolutivo</code> (1 commit; 13 archivos, 301 líneas) en <b>20 commits</b>: la célula Notificaciones sale del demo y vive en su propio proceso. No cambió la clase: cambió dónde vive. Lo único que comparten los dos procesos es el broker. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–5</td><td>El relevo</td><td>la bandeja de salida se vacía sola: al arrancar, en cada tic y con un apagado ordenado</td></tr><tr><td>6–8</td><td>El demo se hace a un lado</td><td>MUSA_RECEPTORES_REMOTOS, el relevo en segundo plano y el encabezado</td></tr><tr><td>9–11</td><td>La casa nueva</td><td>Musa.Notificaciones: Generic Host, la misma célula y ReceptorRemoto, en vivo</td></tr><tr><td>12–13</td><td>Dos procesos, fijados</td><td>la prueba lanza el otro proceso y lee su consola</td></tr><tr><td>14–20</td><td>La escena 32</td><td>lo que hizo falta, la prueba, lo que deja de ser cierto, en vivo y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 32</b></td><td><b>el proceso aparte</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 40</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/81-escena-32-proceso-aparte</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 a 3 se prueban en el laboratorio (plantilla A): un relevo con una vuelta por hora y un apagado a los 300 ms; los pasos 1 y 2 muestran un agujero a propósito
+que el paso siguiente cierra. El paso 11 se ve en vivo con <b>Docker</b>:</p>
+<pre class='term'><b>$ docker run -d --rm --name musa-rabbit -p 5672:5672 rabbitmq:4-management</b></pre>
+<p>La prueba de integración nueva levanta su propio contenedor con Testcontainers y se omite si no hay Docker.
+Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714 de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se deja la célula sola un rato y se mira si hace su trabajo sin que nadie la despierte.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Si el relevo despacha al arrancar y si se apaga en orden.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Una célula que da vueltas</div><h2>RelevoBandejaDeSalida, despachar lo pendiente cada intervalo</h2></div></div>
+<p class="analogia">RelevoBandejaDeSalida: cada intervalo despacha lo pendiente. Pero la primera vuelta llega después del primer tic.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Mensajeria/RelevoBandejaDeSalida.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/RelevoBandejaDeSalida.cs | 26 +++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/RelevoBandejaDeSalida.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,26 @@</span><span class="add">+// Mensajeria/RelevoBandejaDeSalida.cs · la bandeja de salida se vacía sola, cada tanto, sin esperar a que se cree un pedido.</span><span class="add">+namespace Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 32 · el relevo de la bandeja de salida como un proceso que da vueltas. El caso de uso ya intenta publicar</span><span class="add">+/// enseguida (escena 27); esto es la red de seguridad: cada «intervalo» despacha lo que quedó pendiente (el broker estaba</span><span class="add">+/// caído, el proceso se reinició). No depende de Microsoft.Extensions.Hosting: un BackgroundService lo envuelve en una</span><span class="add">+/// línea donde haya un host (Musa.Notificaciones), y el demo lo corre como una tarea más.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class RelevoBandejaDeSalida(BandejaDeSalida bandeja, IBusDeEventos bus, TimeSpan intervalo, TimeProvider? reloj = null)</span><span class="add">+{</span><span class="add">+    public int Vueltas { get; private set; }</span><span class="add">+</span><span class="add">+    public async Task CorrerAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        // PeriodicTimer: un tic cada «intervalo», sin solaparse (la vuelta siguiente espera a que termine la anterior).</span><span class="add">+        // TimeProvider: en las pruebas se puede cambiar el reloj; en producción es el del sistema.</span><span class="add">+        using var timer = new PeriodicTimer(intervalo, reloj ?? TimeProvider.System);</span><span class="add">+        // ✗ while: la primera vuelta llega después del primer tic. Lo pendiente al arrancar espera un intervalo entero.</span><span class="add">+        while (await timer.WaitForNextTickAsync(ct))</span><span class="add">+        {</span><span class="add">+            Vueltas++;</span><span class="add">+            await bandeja.DespacharAsync(bus, ct);</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bus = new BusEnMemoria();
+var recibidos = 0;
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lab&quot;, (_, _) =&gt; { Interlocked.Increment(ref recibidos); return Task.CompletedTask; });
+var bandeja = new BandejaDeSalida();
+bandeja.Encolar([new PedidoCreado(951, 8, 120m)]); // quedó pendiente: el broker estaba caído
+var relevo = new RelevoBandejaDeSalida(bandeja, bus, TimeSpan.FromHours(1)); // una vuelta por hora
+using var apagar = new CancellationTokenSource(TimeSpan.FromMilliseconds(300)); // el host se apaga a los 300 ms
+try
+{
+    await relevo.CorrerAsync(apagar.Token);
+    Ui.Ok(&quot;apagar: CorrerAsync terminó sin lanzar&quot;);
+}
+catch (OperationCanceledException)
+{
+    Ui.Mal(&quot;apagar: CorrerAsync LANZÓ OperationCanceledException (un host lo registraría como falla)&quot;);
+}
+await bus.EsperarInactivoAsync();
+Ui.Info($&quot;vueltas {relevo.Vueltas} · pendientes en la bandeja {bandeja.Pendientes.Count} · recibidos {recibidos}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ apagar: CorrerAsync LANZÓ OperationCanceledException (un host lo registraría como falla)
+   vueltas 0 · pendientes en la bandeja 1 · recibidos 0</pre></div><h3>Por qué así</h3><ul><li>Hasta ahora la bandeja de salida se vaciaba cuando el caso de uso creaba un pedido (escena 27). Si el broker estaba caído y nadie compra, lo pendiente se queda ahí. <b>Un relevo periódico</b> no depende de nadie.</li><li><code>PeriodicTimer</code>: un tic por intervalo, sin solaparse. <code>TimeProvider</code>: el reloj se puede cambiar en las pruebas.</li><li><b>El agujero</b>: con <code>while</code>, la primera vuelta espera un intervalo entero. Con una vuelta por hora, lo pendiente al arrancar espera una hora (0 vueltas en el laboratorio). Y al apagar, lanza.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Mensajeria/RelevoBandejaDeSalida.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: RelevoBandejaDeSalida, despachar lo pendiente cada intervalo&quot;</b></pre><p class='commit'>Commit de referencia: 18b723c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">La primera vuelta, al arrancar</div><h2>el relevo despacha al arrancar (do…while)</h2></div></div>
+<p class="analogia">do…while: se despacha al arrancar y después en cada tic. Pero apagarlo sigue lanzando.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/RelevoBandejaDeSalida.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/RelevoBandejaDeSalida.cs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/RelevoBandejaDeSalida.cs</span><span class="hunk">@@ -16,11 +16,12 @@ public sealed class RelevoBandejaDeSalida(BandejaDeSalida bandeja, IBusDeEventos</span><span class="ctx">         // PeriodicTimer: un tic cada «intervalo», sin solaparse (la vuelta siguiente espera a que termine la anterior).</span><span class="ctx">         // TimeProvider: en las pruebas se puede cambiar el reloj; en producción es el del sistema.</span><span class="ctx">         using var timer = new PeriodicTimer(intervalo, reloj ?? TimeProvider.System);</span><span class="del">-        // ✗ while: la primera vuelta llega después del primer tic. Lo pendiente al arrancar espera un intervalo entero.</span><span class="del">-        while (await timer.WaitForNextTickAsync(ct))</span><span class="add">+        // do…while: la primera vuelta es al arrancar; después, una por tic.</span><span class="add">+        do</span><span class="ctx">         {</span><span class="ctx">             Vueltas++;</span><span class="ctx">             await bandeja.DespacharAsync(bus, ct);</span><span class="ctx">         }</span><span class="add">+        while (await timer.WaitForNextTickAsync(ct)); // ✗ al apagar, esto LANZA OperationCanceledException</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bus = new BusEnMemoria();
+var recibidos = 0;
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lab&quot;, (_, _) =&gt; { Interlocked.Increment(ref recibidos); return Task.CompletedTask; });
+var bandeja = new BandejaDeSalida();
+bandeja.Encolar([new PedidoCreado(951, 8, 120m)]); // quedó pendiente: el broker estaba caído
+var relevo = new RelevoBandejaDeSalida(bandeja, bus, TimeSpan.FromHours(1)); // una vuelta por hora
+using var apagar = new CancellationTokenSource(TimeSpan.FromMilliseconds(300)); // el host se apaga a los 300 ms
+try
+{
+    await relevo.CorrerAsync(apagar.Token);
+    Ui.Ok(&quot;apagar: CorrerAsync terminó sin lanzar&quot;);
+}
+catch (OperationCanceledException)
+{
+    Ui.Mal(&quot;apagar: CorrerAsync LANZÓ OperationCanceledException (un host lo registraría como falla)&quot;);
+}
+await bus.EsperarInactivoAsync();
+Ui.Info($&quot;vueltas {relevo.Vueltas} · pendientes en la bandeja {bandeja.Pendientes.Count} · recibidos {recibidos}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ apagar: CorrerAsync LANZÓ OperationCanceledException (un host lo registraría como falla)
+   vueltas 1 · pendientes en la bandeja 0 · recibidos 1</pre></div><h3>Por qué así</h3><ul><li><code>do…while</code> es justo esto: el cuerpo primero, la condición después.</li><li><b>El agujero</b>: al cancelar, <code>WaitForNextTickAsync</code> lanza <code>OperationCanceledException</code>. Un host lo registraría como una falla del servicio, cuando solo se estaba apagando.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/RelevoBandejaDeSalida.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: el relevo despacha al arrancar (do…while)&quot;</b></pre><p class='commit'>Commit de referencia: d6edce0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Apagarse en orden</div><h2>el relevo se apaga sin lanzar</h2></div></div>
+<p class="analogia">La cancelación pedida se atrapa con un filtro when; cualquier otra falla sigue subiendo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/RelevoBandejaDeSalida.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/RelevoBandejaDeSalida.cs | 17 ++++++++++++-----
+ 1 file changed, 12 insertions(+), 5 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/RelevoBandejaDeSalida.cs</span><span class="hunk">@@ -16,12 +16,19 @@ public sealed class RelevoBandejaDeSalida(BandejaDeSalida bandeja, IBusDeEventos</span><span class="ctx">         // PeriodicTimer: un tic cada «intervalo», sin solaparse (la vuelta siguiente espera a que termine la anterior).</span><span class="ctx">         // TimeProvider: en las pruebas se puede cambiar el reloj; en producción es el del sistema.</span><span class="ctx">         using var timer = new PeriodicTimer(intervalo, reloj ?? TimeProvider.System);</span><span class="del">-        // do…while: la primera vuelta es al arrancar; después, una por tic.</span><span class="del">-        do</span><span class="add">+        try</span><span class="ctx">         {</span><span class="del">-            Vueltas++;</span><span class="del">-            await bandeja.DespacharAsync(bus, ct);</span><span class="add">+            do</span><span class="add">+            {</span><span class="add">+                Vueltas++;</span><span class="add">+                await bandeja.DespacharAsync(bus, ct); // seguro de repetir: lo publicado ya no está en la bandeja</span><span class="add">+            }</span><span class="add">+            while (await timer.WaitForNextTickAsync(ct));</span><span class="add">+        }</span><span class="add">+        // «when»: solo se traga la cancelación que pidió quien lo apaga; cualquier otra falla sigue subiendo.</span><span class="add">+        catch (OperationCanceledException) when (ct.IsCancellationRequested)</span><span class="add">+        {</span><span class="add">+            // apagado ordenado: lo que no salió sigue en la bandeja para la próxima vez</span><span class="ctx">         }</span><span class="del">-        while (await timer.WaitForNextTickAsync(ct)); // ✗ al apagar, esto LANZA OperationCanceledException</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bus = new BusEnMemoria();
+var recibidos = 0;
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lab&quot;, (_, _) =&gt; { Interlocked.Increment(ref recibidos); return Task.CompletedTask; });
+var bandeja = new BandejaDeSalida();
+bandeja.Encolar([new PedidoCreado(951, 8, 120m)]); // quedó pendiente: el broker estaba caído
+var relevo = new RelevoBandejaDeSalida(bandeja, bus, TimeSpan.FromHours(1)); // una vuelta por hora
+using var apagar = new CancellationTokenSource(TimeSpan.FromMilliseconds(300)); // el host se apaga a los 300 ms
+try
+{
+    await relevo.CorrerAsync(apagar.Token);
+    Ui.Ok(&quot;apagar: CorrerAsync terminó sin lanzar&quot;);
+}
+catch (OperationCanceledException)
+{
+    Ui.Mal(&quot;apagar: CorrerAsync LANZÓ OperationCanceledException (un host lo registraría como falla)&quot;);
+}
+await bus.EsperarInactivoAsync();
+Ui.Info($&quot;vueltas {relevo.Vueltas} · pendientes en la bandeja {bandeja.Pendientes.Count} · recibidos {recibidos}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ apagar: CorrerAsync terminó sin lanzar
+   vueltas 1 · pendientes en la bandeja 0 · recibidos 1</pre></div><h3>Por qué así</h3><ul><li>El filtro <code>when</code> distingue «me pidieron parar» de «algo se rompió»: solo lo primero se traga.</li><li>Lo que no salió sigue en la bandeja: el relevo es seguro de repetir y de cortar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/RelevoBandejaDeSalida.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: el relevo se apaga sin lanzar&quot;</b></pre><p class='commit'>Commit de referencia: d537aee. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">El broker vuelve, fijado</div><h2>cuando el broker vuelve, el relevo vacía la bandeja solo</h2></div></div>
+<p class="analogia">Un broker que falla dos veces: el relevo insiste solo y vacía la bandeja.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/RelevoBandejaDeSalidaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>.../Musa.Demo.Tests/RelevoBandejaDeSalidaTests.cs  | 32 ++++++++++++++++++++++
+ 1 file changed, 32 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/RelevoBandejaDeSalidaTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,32 @@</span><span class="add">+// tests/Musa.Demo.Tests/RelevoBandejaDeSalidaTests.cs · el relevo periódico, con un broker que falla y se recupera.</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Escena 32 · el relevo periódico: la red de seguridad de la bandeja de salida cuando el broker estuvo caído.&lt;/summary&gt;</span><span class="add">+public class RelevoBandejaDeSalidaTests</span><span class="add">+{</span><span class="add">+    [Fact]</span><span class="add">+    public async Task Cuando_el_broker_vuelve_el_relevo_vacia_la_bandeja_solo()</span><span class="add">+    {</span><span class="add">+        // El broker simulado falla las 2 primeras publicaciones: el relevo tiene que insistir sin que nadie se lo pida.</span><span class="add">+        var broker = new BrokerSimulado(new BusEnMemoria()) { FallarProximas = 2 };</span><span class="add">+        var recibidas = new List&lt;int&gt;();</span><span class="add">+        broker.Suscribir&lt;PedidoCreado&gt;(&quot;Prueba&quot;, (e, _) =&gt; { lock (recibidas) recibidas.Add(e.PedidoId); return Task.CompletedTask; });</span><span class="add">+        var bandeja = new BandejaDeSalida();</span><span class="add">+        bandeja.Encolar([new PedidoCreado(901, 6, 10m), new PedidoCreado(902, 6, 20m)]);</span><span class="add">+        using var apagar = new CancellationTokenSource();</span><span class="add">+</span><span class="add">+        var relevo = new RelevoBandejaDeSalida(bandeja, broker, TimeSpan.FromMilliseconds(10));</span><span class="add">+        var corriendo = relevo.CorrerAsync(apagar.Token); // sin await: corre en segundo plano mientras la prueba mira</span><span class="add">+        for (var i = 0; i &lt; 200 &amp;&amp; bandeja.Pendientes.Count &gt; 0; i++) await Task.Delay(10);</span><span class="add">+        await broker.EsperarInactivoAsync();</span><span class="add">+        apagar.Cancel();</span><span class="add">+        await corriendo; // se apaga sin lanzar</span><span class="add">+</span><span class="add">+        Assert.Empty(bandeja.Pendientes);</span><span class="add">+        Assert.Equal([901, 902], recibidas);</span><span class="add">+        Assert.True(relevo.Vueltas &gt;= 3); // dos vueltas fallaron, otra publicó</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   189, Omitido:     0, Total:   189, Duración: 629 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>BrokerSimulado</code> (escena 27) con <code>FallarProximas = 2</code>: dos vueltas fallan, la tercera publica.</li><li><code>var corriendo = relevo.CorrerAsync(…)</code> sin <code>await</code>: la prueba lo deja correr y mira desde afuera.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/RelevoBandejaDeSalidaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: cuando el broker vuelve, el relevo vacía la bandeja solo&quot;</b></pre><p class='commit'>Commit de referencia: 5a22106. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Apagar a mitad, fijado</div><h2>apagar el relevo deja lo pendiente en la bandeja</h2></div></div>
+<p class="analogia">Apagarlo con el broker caído no pierde nada.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/RelevoBandejaDeSalidaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/RelevoBandejaDeSalidaTests.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/RelevoBandejaDeSalidaTests.cs</span><span class="hunk">@@ -29,4 +29,17 @@ public class RelevoBandejaDeSalidaTests</span><span class="ctx">         Assert.Equal([901, 902], recibidas);</span><span class="ctx">         Assert.True(relevo.Vueltas &gt;= 3); // dos vueltas fallaron, otra publicó</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Apagar a mitad no pierde nada: lo que no salió sigue en la bandeja</span><span class="add">+    public async Task Apagarlo_deja_lo_pendiente_en_la_bandeja()</span><span class="add">+    {</span><span class="add">+        var broker = new BrokerSimulado(new BusEnMemoria()) { FallarProximas = int.MaxValue };</span><span class="add">+        var bandeja = new BandejaDeSalida();</span><span class="add">+        bandeja.Encolar([new PedidoCreado(903, 6, 10m)]);</span><span class="add">+        using var apagar = new CancellationTokenSource(TimeSpan.FromMilliseconds(30));</span><span class="add">+</span><span class="add">+        await new RelevoBandejaDeSalida(bandeja, broker, TimeSpan.FromHours(1)).CorrerAsync(apagar.Token);</span><span class="add">+</span><span class="add">+        Assert.Single(bandeja.Pendientes);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   190, Omitido:     0, Total:   190, Duración: 591 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es la prueba que habría atrapado el agujero del paso 2 (y, con el intervalo de una hora, la del paso 1).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/RelevoBandejaDeSalidaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: apagar el relevo deja lo pendiente en la bandeja&quot;</b></pre><p class='commit'>Commit de referencia: 9df1d2e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Un receptor que vive afuera</div><h2>Program no suscribe a los receptores que viven en otro proceso</h2></div></div>
+<p class="analogia">MUSA_RECEPTORES_REMOTOS: si Notificaciones vive en otro proceso, el demo no la suscribe.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -138,7 +138,12 @@ await using var proveedor = servicios.BuildServiceProvider(</span><span class="ctx"> // Conectar receptores a las hormonas. Ventas no se entera de quién escucha.</span><span class="ctx"> // El método del receptor se pasa SIN paréntesis: es un grupo de métodos que se convierte en el delegado Func&lt;…&gt;.</span><span class="ctx"> var bus = proveedor.GetRequiredService&lt;IBusDeEventos&gt;();</span><span class="del">-bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, proveedor.GetRequiredService&lt;Notificaciones&gt;().AlCrearseUnPedido);</span><span class="add">+// Escena 32 · un receptor puede vivir en OTRO proceso (Musa.Notificaciones). Entonces este no se suscribe: la cola es la misma.</span><span class="add">+// MUSA_RECEPTORES_REMOTOS=Notificaciones,Otra → una lista separada por comas, sin espacios sueltos ni entradas vacías.</span><span class="add">+var remotos = (Environment.GetEnvironmentVariable(&quot;MUSA_RECEPTORES_REMOTOS&quot;) ?? &quot;&quot;)</span><span class="add">+              .Split(&#x27;,&#x27;, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);</span><span class="add">+if (!remotos.Contains(&quot;Notificaciones&quot;))</span><span class="add">+    bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, proveedor.GetRequiredService&lt;Notificaciones&gt;().AlCrearseUnPedido);</span><span class="ctx"> bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, proveedor.GetRequiredService&lt;Inventario&gt;().AlEnviarseUnPedido);</span><span class="ctx"> bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, proveedor.GetRequiredService&lt;AnaliticaVentas&gt;().AlCrearseUnPedido);</span><span class="ctx"> bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Curación&quot;, proveedor.GetRequiredService&lt;Tendencias&gt;().AlEnviarseUnPedido);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+31</pre></div><h3>Por qué así</h3><ul><li>Si los dos procesos se suscribieran con el mismo nombre, competirían por la misma cola (consumidores en competencia) y cada aviso lo atendería uno solo. Aquí el demo se hace a un lado.</li><li><code>Split</code> con <code>RemoveEmptyEntries | TrimEntries</code>: «Notificaciones, Otra» y «Notificaciones,,» funcionan igual.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Program no suscribe a los receptores que viven en otro proceso&quot;</b></pre><p class='commit'>Commit de referencia: dd5564c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El relevo, en el demo</div><h2>con un broker, el demo corre el relevo en segundo plano</h2></div></div>
+<p class="analogia">Con un broker, el relevo corre en segundo plano cada 5 s.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -153,6 +153,12 @@ bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Curación&quot;, proveedor.GetRequiredService&lt;Tendencia</span><span class="ctx"> using var cancelar = new CancellationTokenSource();</span><span class="ctx"> Console.CancelKeyPress += (_, e) =&gt; { e.Cancel = true; cancelar.Cancel(); };</span><span class="ctx"> </span><span class="add">+// Escena 32 · con un broker, el relevo de la bandeja de salida da vueltas en segundo plano (en memoria no hace falta).</span><span class="add">+// «_ =»: la tarea se descarta a propósito; termina sola cuando se cancela «cancelar» (Ctrl+C).</span><span class="add">+if (!string.IsNullOrWhiteSpace(amqp))</span><span class="add">+    _ = new RelevoBandejaDeSalida(proveedor.GetRequiredService&lt;IRepositorioPedidos&gt;().BandejaDeSalida, bus, TimeSpan.FromSeconds(5))</span><span class="add">+        .CorrerAsync(cancelar.Token);</span><span class="add">+</span><span class="ctx"> // Se pide al contenedor como cualquier consumidor: Program no sabe (ni le importa) qué adaptador llegó.</span><span class="ctx"> var catalogo = proveedor.GetRequiredService&lt;ILectorCatalogo&gt;();</span><span class="ctx"> Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>En memoria no hace falta: el bus en memoria no se cae.</li><li><code>_ =</code>: la tarea se descarta a propósito. Termina sola cuando se cancela <code>cancelar</code>, gracias al paso 3.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: con un broker, el demo corre el relevo en segundo plano&quot;</b></pre><p class='commit'>Commit de referencia: 828ba2d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">El encabezado lo dice</div><h2>el encabezado dice qué receptores viven en otro proceso</h2></div></div>
+<p class="analogia">El encabezado del demo dice qué receptores viven en otro proceso.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -163,7 +163,7 @@ if (!string.IsNullOrWhiteSpace(amqp))</span><span class="ctx"> var catalogo = proveedor.GetRequiredService&lt;ILectorCatalogo&gt;();</span><span class="ctx"> Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);</span><span class="ctx"> Ui.Info($&quot;Catálogo: {catalogo.Origen}&quot;);</span><span class="del">-Ui.Info($&quot;Bus:      {(string.IsNullOrWhiteSpace(amqp) ? &quot;en memoria (Channel)&quot; : &quot;RabbitMQ (MUSA_BUS)&quot;)}&quot;);</span><span class="add">+Ui.Info($&quot;Bus:      {(string.IsNullOrWhiteSpace(amqp) ? &quot;en memoria (Channel)&quot; : &quot;RabbitMQ (MUSA_BUS)&quot;)}{(remotos.Length == 0 ? &quot;&quot; : $&quot; · receptores en otro proceso: {string.Join(&quot;, &quot;, remotos)}&quot;)}&quot;);</span><span class="ctx"> </span><span class="ctx"> // Los números de escena que existen de verdad, ordenados: --todas y la T ya no suponen «de 1 a 11».</span><span class="ctx"> int[] numeros;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ MUSA_RECEPTORES_REMOTOS=Notificaciones dotnet run --project src/Musa.Demo -- --escena 1 | grep Bus:</b>
+   Bus:      en memoria (Channel) · receptores en otro proceso: Notificaciones</pre></div><h3>Por qué así</h3><ul><li>Que el demo diga en qué configuración corre ahorra una tarde de depuración.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el encabezado dice qué receptores viven en otro proceso&quot;</b></pre><p class='commit'>Commit de referencia: 4fa8c07. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Una casa nueva</div><h2>Musa.Notificaciones nace, un Generic Host que exige un broker</h2></div></div>
+<p class="analogia">El proyecto Musa.Notificaciones: un Generic Host que exige MUSA_BUS y todavía no hace nada.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita MusaDemo.slnx</b>
+
+<b>$ # crea src/Musa.Notificaciones/Musa.Notificaciones.csproj</b>
+
+<b>$ # crea src/Musa.Notificaciones/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>MusaDemo.slnx                                      |  1 +
+ src/Musa.Notificaciones/Musa.Notificaciones.csproj | 20 ++++++++++++++++++++
+ src/Musa.Notificaciones/Program.cs                 | 17 +++++++++++++++++
+ 3 files changed, 38 insertions(+)</p><pre class="diff"><span class="dfile">MusaDemo.slnx</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> &lt;Solution&gt;</span><span class="ctx">   &lt;Folder Name=&quot;/src/&quot;&gt;</span><span class="ctx">     &lt;Project Path=&quot;src/Musa.Demo/Musa.Demo.csproj&quot; /&gt;</span><span class="add">+    &lt;Project Path=&quot;src/Musa.Notificaciones/Musa.Notificaciones.csproj&quot; /&gt;</span><span class="ctx">   &lt;/Folder&gt;</span><span class="ctx">   &lt;Folder Name=&quot;/tests/&quot;&gt;</span><span class="ctx">     &lt;Project Path=&quot;tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj&quot; /&gt;</span><span class="dfile">src/Musa.Notificaciones/Musa.Notificaciones.csproj</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,20 @@</span><span class="add">+&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;</span><span class="add">+</span><span class="add">+  &lt;!-- Escena 32 · la célula Notificaciones en su propio proceso: un host de .NET (Generic Host). --&gt;</span><span class="add">+  &lt;PropertyGroup&gt;</span><span class="add">+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;</span><span class="add">+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;</span><span class="add">+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;</span><span class="add">+    &lt;Nullable&gt;enable&lt;/Nullable&gt;</span><span class="add">+  &lt;/PropertyGroup&gt;</span><span class="add">+</span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;PackageReference Include=&quot;Microsoft.Extensions.Hosting&quot; Version=&quot;10.0.14&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;!-- Reusa la clase de siempre. Deuda nombrada en la escena: lo que debe compartirse son los contratos, no el proyecto. --&gt;</span><span class="add">+    &lt;ProjectReference Include=&quot;..\Musa.Demo\Musa.Demo.csproj&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="add">+&lt;/Project&gt;</span><span class="dfile">src/Musa.Notificaciones/Program.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,17 @@</span><span class="add">+// src/Musa.Notificaciones/Program.cs · el mismo receptor, en otra casa.</span><span class="add">+using System.Text;</span><span class="add">+using Microsoft.Extensions.Hosting;</span><span class="add">+using Microsoft.Extensions.Logging;</span><span class="add">+</span><span class="add">+// Escena 32 · la célula Notificaciones en su PROPIO proceso. Es la misma clase que corre dentro del demo:</span><span class="add">+// cambió dónde vive, no lo que hace. Escucha la cola «musa.Notificaciones.PedidoCreado» del broker de MUSA_BUS.</span><span class="add">+Console.OutputEncoding = Encoding.UTF8;</span><span class="add">+// Sin broker este proceso no tiene a quién escuchar: falla al arrancar, con un mensaje que dice qué falta.</span><span class="add">+var amqp = Environment.GetEnvironmentVariable(&quot;MUSA_BUS&quot;)</span><span class="add">+           ?? throw new InvalidOperationException(&quot;Falta MUSA_BUS (amqp://usuario:clave@host:5672): este proceso solo vive junto a un broker.&quot;);</span><span class="add">+</span><span class="add">+// Generic Host: contenedor, configuración, logging y el ciclo de vida (Ctrl+C → apagado ordenado), sin ASP.NET.</span><span class="add">+var builder = Host.CreateApplicationBuilder(args);</span><span class="add">+builder.Logging.ClearProviders(); // la salida es la de las células, como en el demo</span><span class="add">+</span><span class="add">+await builder.Build().RunAsync();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Se ha restaurado ~/MusaParticulas/src/Musa.Notificaciones/Musa.Notificaciones.csproj (en 183 ms).
+  3 de 4 proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Notificaciones</b>
+Unhandled exception. System.InvalidOperationException: Falta MUSA_BUS (amqp://usuario:clave@host:5672): este proceso solo vive junto a un broker.</pre></div><h3>Por qué así</h3><ul><li><b>Generic Host</b> (<code>Host.CreateApplicationBuilder</code>): contenedor, configuración, logging y ciclo de vida, sin ASP.NET.</li><li>Sin <code>MUSA_BUS</code> falla al arrancar, con un mensaje que dice qué falta: este proceso solo tiene sentido junto a un broker.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M MusaDemo.slnx
+?? src/Musa.Notificaciones/
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Musa.Notificaciones nace, un Generic Host que exige un broker&quot;</b></pre><p class='commit'>Commit de referencia: 275ae90. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">El mismo ADN</div><h2>el host registra la célula Notificaciones y sus canales</h2></div></div>
+<p class="analogia">Las piezas de la célula Notificaciones, registradas en el host nuevo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Notificaciones/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Notificaciones/Program.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Notificaciones/Program.cs</span><span class="hunk">@@ -1,7 +1,12 @@</span><span class="ctx"> // src/Musa.Notificaciones/Program.cs · el mismo receptor, en otra casa.</span><span class="ctx"> using System.Text;</span><span class="add">+using Microsoft.Extensions.DependencyInjection;</span><span class="ctx"> using Microsoft.Extensions.Hosting;</span><span class="ctx"> using Microsoft.Extensions.Logging;</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Demo.Salida;</span><span class="ctx"> </span><span class="ctx"> // Escena 32 · la célula Notificaciones en su PROPIO proceso. Es la misma clase que corre dentro del demo:</span><span class="ctx"> // cambió dónde vive, no lo que hace. Escucha la cola «musa.Notificaciones.PedidoCreado» del broker de MUSA_BUS.</span><span class="hunk">@@ -13,5 +18,13 @@ var amqp = Environment.GetEnvironmentVariable(&quot;MUSA_BUS&quot;)</span><span class="ctx"> // Generic Host: contenedor, configuración, logging y el ciclo de vida (Ctrl+C → apagado ordenado), sin ASP.NET.</span><span class="ctx"> var builder = Host.CreateApplicationBuilder(args);</span><span class="ctx"> builder.Logging.ClearProviders(); // la salida es la de las células, como en el demo</span><span class="add">+// Las mismas piezas que registra el demo para esta célula, y ninguna más.</span><span class="add">+builder.Services.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());</span><span class="add">+builder.Services.AddSingleton&lt;IPasarelaEmail, EmailEnConsola&gt;();</span><span class="add">+builder.Services.AddSingleton&lt;IPasarelaWhatsApp, WhatsAppEnConsola&gt;();</span><span class="add">+builder.Services.AddSingleton&lt;Notificador, NotificadorEmail&gt;();</span><span class="add">+builder.Services.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();</span><span class="add">+builder.Services.AddSingleton&lt;Notificaciones&gt;();</span><span class="add">+builder.Services.AddSingleton&lt;BandejaDeEntrada&gt;(); // la de ESTE proceso: ver la nota en ReceptorRemoto</span><span class="ctx"> </span><span class="ctx"> await builder.Build().RunAsync();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Solo lo que esta célula necesita: el catálogo, las dos pasarelas, los dos notificadores y su bandeja de entrada.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Notificaciones/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el host registra la célula Notificaciones y sus canales&quot;</b></pre><p class='commit'>Commit de referencia: 416aea3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">La membrana propia</div><h2>ReceptorRemoto, la célula escucha el broker desde su propio proceso</h2></div></div>
+<p class="analogia">ReceptorRemoto: un BackgroundService que conecta el bus de RabbitMQ y suscribe la célula con el MISMO nombre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Notificaciones/ReceptorRemoto.cs</b>
+
+<b>$ # edita src/Musa.Notificaciones/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Notificaciones/Program.cs        |  3 +++
+ src/Musa.Notificaciones/ReceptorRemoto.cs | 29 +++++++++++++++++++++++++++++
+ 2 files changed, 32 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Notificaciones/Program.cs</span><span class="hunk">@@ -7,6 +7,7 @@ using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> using Musa.Demo.Mensajeria;</span><span class="ctx"> using Musa.Demo.Salida;</span><span class="add">+using Musa.Notificaciones;</span><span class="ctx"> </span><span class="ctx"> // Escena 32 · la célula Notificaciones en su PROPIO proceso. Es la misma clase que corre dentro del demo:</span><span class="ctx"> // cambió dónde vive, no lo que hace. Escucha la cola «musa.Notificaciones.PedidoCreado» del broker de MUSA_BUS.</span><span class="hunk">@@ -26,5 +27,7 @@ builder.Services.AddSingleton&lt;Notificador, NotificadorEmail&gt;();</span><span class="ctx"> builder.Services.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();</span><span class="ctx"> builder.Services.AddSingleton&lt;Notificaciones&gt;();</span><span class="ctx"> builder.Services.AddSingleton&lt;BandejaDeEntrada&gt;(); // la de ESTE proceso: ver la nota en ReceptorRemoto</span><span class="add">+builder.Services.AddSingleton(new Uri(amqp));</span><span class="add">+builder.Services.AddHostedService&lt;ReceptorRemoto&gt;(); // el host lo arranca al iniciar y lo cancela al apagar</span><span class="ctx"> </span><span class="ctx"> await builder.Build().RunAsync();</span><span class="dfile">src/Musa.Notificaciones/ReceptorRemoto.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,29 @@</span><span class="add">+// src/Musa.Notificaciones/ReceptorRemoto.cs · el adaptador entre el host y la célula.</span><span class="add">+using Microsoft.Extensions.Hosting;</span><span class="add">+using Musa.Demo;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+namespace Musa.Notificaciones;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// El adaptador entre el host y la célula: conecta el bus de RabbitMQ y suscribe Notificaciones con el MISMO nombre de</span><span class="add">+/// receptor que usa el demo. Por eso la cola es la misma: si los dos procesos se suscriben, compiten por los mensajes</span><span class="add">+/// (consumidores en competencia) y cada aviso lo procesa uno solo.</span><span class="add">+/// Nota: la bandeja de entrada vive en la memoria de ESTE proceso. Con dos instancias, un duplicado que llegue a la otra no</span><span class="add">+/// se detecta: para escalar, la bandeja va a una tabla compartida (Receptor, EventoId) con PK, como dice la escena 20.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+// Demo.Mensajeria.Notificaciones con prefijo: dentro del namespace Musa.Notificaciones, «Notificaciones» sería el namespace.</span><span class="add">+public sealed class ReceptorRemoto(Uri amqp, BandejaDeEntrada bandeja, Demo.Mensajeria.Notificaciones notificaciones) : BackgroundService</span><span class="add">+{</span><span class="add">+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)</span><span class="add">+    {</span><span class="add">+        await using var bus = await BusRabbitMq.ConectarAsync(amqp, bandeja, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50)),</span><span class="add">+                                                              ct: stoppingToken);</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, notificaciones.AlCrearseUnPedido);</span><span class="add">+        Ui.Ok($&quot;Notificaciones escuchando en otro proceso (pid {Environment.ProcessId})&quot;);</span><span class="add">+        // Esperar hasta que el host pida apagar: mientras tanto, el consumidor de RabbitMQ trabaja solo.</span><span class="add">+        try { await Task.Delay(Timeout.Infinite, stoppingToken); }</span><span class="add">+        catch (OperationCanceledException) { Ui.Info(&quot;Notificaciones: apagado ordenado&quot;); }</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ # Terminal 1
+MUSA_BUS=amqp://guest:guest@localhost:5672 dotnet run --project src/Musa.Notificaciones
+# Terminal 2
+MUSA_BUS=amqp://guest:guest@localhost:5672 MUSA_RECEPTORES_REMOTOS=Notificaciones dotnet run --project src/Musa.Demo -- --escena 8</b>
+── Terminal 2 (el demo) ──
+   Bus:      RabbitMQ (MUSA_BUS) · receptores en otro proceso: Notificaciones
+── Terminal 1 (Musa.Notificaciones, otro proceso) ──
+   ✓ Notificaciones escuchando en otro proceso (pid 37130)
+   ⚡ Notificaciones ← PedidoCreado #201
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #201 por $873.97. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #201 por $873.97. — Musa, arte en línea</pre></div><h3>Por qué así</h3><ul><li>El mismo nombre de receptor → la misma cola <code>musa.Notificaciones.PedidoCreado</code>. El broker no sabe en qué proceso está quien escucha.</li><li><code>Demo.Mensajeria.Notificaciones</code> con prefijo: dentro del namespace <code>Musa.Notificaciones</code>, el nombre suelto sería el namespace.</li><li>La corrida de abajo son dos terminales de verdad contra un RabbitMQ en localhost: los avisos de la escena 8 salen en la Terminal 1.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Notificaciones/Program.cs
+?? src/Musa.Notificaciones/ReceptorRemoto.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ReceptorRemoto, la célula escucha el broker desde su propio proceso&quot;</b></pre><p class='commit'>Commit de referencia: 27594e3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Compilar antes de lanzar</div><h2>las pruebas de integración compilan Musa.Notificaciones</h2></div></div>
+<p class="analogia">El proyecto de integración compila Musa.Notificaciones antes de correr, sin cargarlo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj</span><span class="hunk">@@ -23,6 +23,8 @@</span><span class="ctx"> </span><span class="ctx">   &lt;ItemGroup&gt;</span><span class="ctx">     &lt;ProjectReference Include=&quot;..\..\src\Musa.Demo\Musa.Demo.csproj&quot; /&gt;</span><span class="add">+    &lt;!-- Solo para que se compile antes: la prueba lo lanza como OTRO proceso, no lo carga. --&gt;</span><span class="add">+    &lt;ProjectReference Include=&quot;..\..\src\Musa.Notificaciones\Musa.Notificaciones.csproj&quot; ReferenceOutputAssembly=&quot;false&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="ctx"> &lt;/Project&gt;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li><code>ReferenceOutputAssembly="false"</code>: «compílalo antes que yo, pero no lo cargues». La prueba lo lanzará como otro proceso.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;build: las pruebas de integración compilan Musa.Notificaciones&quot;</b></pre><p class='commit'>Commit de referencia: f72c2b9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Dos procesos, fijados</div><h2>Notificaciones en otro proceso recibe lo publicado, una sola vez</h2></div></div>
+<p class="analogia">La prueba lanza Musa.Notificaciones con dotnet, publica dos veces y lee lo que imprime el otro proceso.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.IntegracionTests/ProcesoRemotoTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>.../ProcesoRemotoTests.cs                          | 68 ++++++++++++++++++++++
+ 1 file changed, 68 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/ProcesoRemotoTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,68 @@</span><span class="add">+// tests/Musa.Demo.IntegracionTests/ProcesoRemotoTests.cs · dos procesos de verdad, un solo broker.</span><span class="add">+using System.Collections.Concurrent;</span><span class="add">+using System.Diagnostics;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.IntegracionTests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 32 · un receptor en OTRO proceso de verdad: la prueba lanza Musa.Notificaciones con `dotnet`, le da el broker</span><span class="add">+/// del contenedor y publica desde aquí. Lo único que comparten los dos procesos es RabbitMQ.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class ProcesoRemotoTests(RabbitMqReal rabbit) : IClassFixture&lt;RabbitMqReal&gt;</span><span class="add">+{</span><span class="add">+    private static string RutaDelProceso()</span><span class="add">+    {</span><span class="add">+        // tests/Musa.Demo.IntegracionTests/bin/&lt;conf&gt;/net10.0 → src/Musa.Notificaciones/bin/&lt;conf&gt;/net10.0</span><span class="add">+        var aqui = AppContext.BaseDirectory;</span><span class="add">+        var ruta = aqui.Replace(Path.Combine(&quot;tests&quot;, &quot;Musa.Demo.IntegracionTests&quot;), Path.Combine(&quot;src&quot;, &quot;Musa.Notificaciones&quot;));</span><span class="add">+        return Path.Combine(ruta, &quot;Musa.Notificaciones.dll&quot;);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [FactConDocker]</span><span class="add">+    public async Task Notificaciones_en_otro_proceso_recibe_lo_que_publica_este_y_una_sola_vez()</span><span class="add">+    {</span><span class="add">+        var amqp = rabbit.Contenedor.GetConnectionString();</span><span class="add">+        var salida = new ConcurrentQueue&lt;string&gt;();</span><span class="add">+        var inicio = new ProcessStartInfo(&quot;dotnet&quot;, $&quot;\&quot;{RutaDelProceso()}\&quot;&quot;)</span><span class="add">+        {</span><span class="add">+            RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false,</span><span class="add">+            Environment = { [&quot;MUSA_BUS&quot;] = amqp },</span><span class="add">+        };</span><span class="add">+        using var proceso = Process.Start(inicio)!;</span><span class="add">+        proceso.OutputDataReceived += (_, e) =&gt; { if (e.Data is not null) salida.Enqueue(e.Data); };</span><span class="add">+        proceso.ErrorDataReceived += (_, e) =&gt; { if (e.Data is not null) salida.Enqueue(&quot;ERR &quot; + e.Data); };</span><span class="add">+        proceso.BeginOutputReadLine();</span><span class="add">+        proceso.BeginErrorReadLine();</span><span class="add">+        try</span><span class="add">+        {</span><span class="add">+            await Esperar(() =&gt; salida.Any(l =&gt; l.Contains(&quot;escuchando en otro proceso&quot;)), salida);</span><span class="add">+</span><span class="add">+            await using var bus = await BusRabbitMq.ConectarAsync(new Uri(amqp));</span><span class="add">+            var evento = new PedidoCreado(951, 8, 120m);</span><span class="add">+            await bus.PublicarAsync(evento);</span><span class="add">+            await bus.PublicarAsync(evento); // el mismo hecho, dos veces</span><span class="add">+</span><span class="add">+            await Esperar(() =&gt; salida.Any(l =&gt; l.Contains(&quot;ignoró un duplicado&quot;)), salida);</span><span class="add">+            Assert.Single(salida, l =&gt; l.Contains(&quot;Notificaciones ← PedidoCreado #951&quot;));</span><span class="add">+            Assert.Contains(salida, l =&gt; l.Contains(&quot;[Email] cliente 8&quot;) &amp;&amp; l.Contains(&quot;#951&quot;));</span><span class="add">+            Assert.NotEqual(Environment.ProcessId, proceso.Id);</span><span class="add">+        }</span><span class="add">+        finally</span><span class="add">+        {</span><span class="add">+            proceso.Kill(entireProcessTree: true);</span><span class="add">+            await proceso.WaitForExitAsync();</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    private static async Task Esperar(Func&lt;bool&gt; condicion, ConcurrentQueue&lt;string&gt; salida)</span><span class="add">+    {</span><span class="add">+        for (var i = 0; i &lt; 300; i++)</span><span class="add">+        {</span><span class="add">+            if (condicion()) return;</span><span class="add">+            await Task.Delay(100);</span><span class="add">+        }</span><span class="add">+        Assert.Fail(&quot;El proceso remoto no respondió a tiempo. Su salida:\n&quot; + string.Join(&quot;\n&quot;, salida));</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   190, Omitido:     0, Total:   190, Duración: 676 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    11, Omitido:     0, Total:    11, Duración: 11 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>Process.Start</code> con la salida redirigida: la prueba lee la consola del otro proceso.</li><li><code>Kill(entireProcessTree: true)</code> en el <code>finally</code>: pase lo que pase, no queda un proceso huérfano.</li><li>Con <code>[FactConDocker]</code>: sin Docker se omite.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.IntegracionTests/ProcesoRemotoTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: Notificaciones en otro proceso recibe lo publicado, una sola vez&quot;</b></pre><p class='commit'>Commit de referencia: 5cb67e5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">La escena 32 nace</div><h2>E32_ProcesoAparte nace con lo que hizo falta</h2></div></div>
+<p class="analogia">Lo que hizo falta: un host y el mismo nombre de receptor.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E32_ProcesoAparte.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E32_ProcesoAparte.cs | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E32_ProcesoAparte.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,25 @@</span><span class="add">+// Escenas/E32_ProcesoAparte.cs · escena 32: un receptor en otro proceso.</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E32_ProcesoAparte : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 32;</span><span class="add">+    public string Titulo =&gt; &quot;Un receptor en otro proceso: la misma célula, otra casa&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Notificaciones sale del demo y vive en su propio proceso. No cambió la clase: cambió dónde vive. Lo que comparten los dos procesos es el broker, nada más.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Mitosis: la célula hija lleva el mismo ADN y responde a las mismas hormonas, pero ya tiene su propia membrana. Si una enferma, la otra sigue.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Cuándo sacas un módulo de tu monolito a un servicio aparte, y qué se rompe?&quot;,</span><span class="add">+        &quot;Cuando lo justifica algo concreto: escalarlo por separado, otro equipo, otra cadencia de despliegue o aislar sus fallas. &quot;</span><span class="add">+        + &quot;Si ya habla solo por eventos, mudarlo es cambiar dónde corre, no qué hace. Lo que se rompe son los supuestos de memoria &quot;</span><span class="add">+        + &quot;compartida: la bandeja de entrada de cada proceso ya no ve los duplicados del otro (va a una tabla compartida), y el &quot;</span><span class="add">+        + &quot;relevo de la bandeja de salida tiene que correr solo, no depender de que alguien cree un pedido.&quot;);</span><span class="add">+</span><span class="add">+    // Sin await: la escena cuenta lo que pasó y dónde verlo; la prueba con dos procesos vive en ProcesoRemotoTests.</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Lo que hizo falta (casi nada, porque ya hablaba por hormonas)&quot;);</span><span class="add">+        Ui.Ok(&quot;src/Musa.Notificaciones: un host de .NET (Generic Host) con UN BackgroundService que suscribe la célula de siempre&quot;);</span><span class="add">+        Ui.Ok(&quot;Mismo nombre de receptor → misma cola «musa.Notificaciones.PedidoCreado»: el broker no sabe ni le importa en qué proceso está&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 32</b>
+══ 32. Un receptor en otro proceso: la misma célula, otra casa ═══════
+  Idea:     Notificaciones sale del demo y vive en su propio proceso. No cambió la clase: cambió dónde vive. Lo que comparten los dos procesos es el broker, nada más.
+  Analogía: Mitosis: la célula hija lleva el mismo ADN y responde a las mismas hormonas, pero ya tiene su propia membrana. Si una enferma, la otra sigue.
+
+▸ Lo que hizo falta (casi nada, porque ya hablaba por hormonas)
+   ✓ src/Musa.Notificaciones: un host de .NET (Generic Host) con UN BackgroundService que suscribe la célula de siempre
+   ✓ Mismo nombre de receptor → misma cola «musa.Notificaciones.PedidoCreado»: el broker no sabe ni le importa en qué proceso está
+
+  🎤 Entrevista: ¿Cuándo sacas un módulo de tu monolito a un servicio aparte, y qué se rompe?
+     Responde:  Cuando lo justifica algo concreto: escalarlo por separado, otro equipo, otra cadencia de despliegue o aislar sus fallas. Si ya habla solo por eventos, mudarlo es cambiar dónde corre, no qué hace. Lo que se rompe son los supuestos de memoria compartida: la bandeja de entrada de cada proceso ya no ve los duplicados del otro (va a una tabla compartida), y el relevo de la bandeja de salida tiene que correr solo, no depender de que alguien cree un pedido.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+32</pre></div><h3>Por qué así</h3><ul><li>Casi nada, porque la célula ya hablaba solo por hormonas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E32_ProcesoAparte.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E32_ProcesoAparte nace con lo que hizo falta&quot;</b></pre><p class='commit'>Commit de referencia: ec810a6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Los cambios del demo, en pantalla</div><h2>la escena muestra los cambios del demo</h2></div></div>
+<p class="analogia">MUSA_RECEPTORES_REMOTOS y el relevo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E32_ProcesoAparte.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E32_ProcesoAparte.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E32_ProcesoAparte.cs</span><span class="hunk">@@ -20,6 +20,8 @@ public sealed class E32_ProcesoAparte : IEscena</span><span class="ctx">         Ui.Paso(&quot;Lo que hizo falta (casi nada, porque ya hablaba por hormonas)&quot;);</span><span class="ctx">         Ui.Ok(&quot;src/Musa.Notificaciones: un host de .NET (Generic Host) con UN BackgroundService que suscribe la célula de siempre&quot;);</span><span class="ctx">         Ui.Ok(&quot;Mismo nombre de receptor → misma cola «musa.Notificaciones.PedidoCreado»: el broker no sabe ni le importa en qué proceso está&quot;);</span><span class="add">+        Ui.Ok(&quot;MUSA_RECEPTORES_REMOTOS=Notificaciones → el demo deja de suscribirla; el resto sigue igual&quot;);</span><span class="add">+        Ui.Ok(&quot;RelevoBandejaDeSalida: cada 5 s despacha lo pendiente (PeriodicTimer), sin depender de que se cree un pedido&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 32</b>
+══ 32. Un receptor en otro proceso: la misma célula, otra casa ═══════
+  Idea:     Notificaciones sale del demo y vive en su propio proceso. No cambió la clase: cambió dónde vive. Lo que comparten los dos procesos es el broker, nada más.
+  Analogía: Mitosis: la célula hija lleva el mismo ADN y responde a las mismas hormonas, pero ya tiene su propia membrana. Si una enferma, la otra sigue.
+
+▸ Lo que hizo falta (casi nada, porque ya hablaba por hormonas)
+   ✓ src/Musa.Notificaciones: un host de .NET (Generic Host) con UN BackgroundService que suscribe la célula de siempre
+   ✓ Mismo nombre de receptor → misma cola «musa.Notificaciones.PedidoCreado»: el broker no sabe ni le importa en qué proceso está
+   ✓ MUSA_RECEPTORES_REMOTOS=Notificaciones → el demo deja de suscribirla; el resto sigue igual
+   ✓ RelevoBandejaDeSalida: cada 5 s despacha lo pendiente (PeriodicTimer), sin depender de que se cree un pedido
+
+  🎤 Entrevista: ¿Cuándo sacas un módulo de tu monolito a un servicio aparte, y qué se rompe?
+     Responde:  Cuando lo justifica algo concreto: escalarlo por separado, otro equipo, otra cadencia de despliegue o aislar sus fallas. Si ya habla solo por eventos, mudarlo es cambiar dónde corre, no qué hace. Lo que se rompe son los supuestos de memoria compartida: la bandeja de entrada de cada proceso ya no ve los duplicados del otro (va a una tabla compartida), y el relevo de la bandeja de salida tiene que correr solo, no depender de que alguien cree un pedido.</pre></div><h3>Por qué así</h3><ul><li>Cada línea de la escena corresponde a un paso de esta guía.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E32_ProcesoAparte.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra los cambios del demo&quot;</b></pre><p class='commit'>Commit de referencia: 8e14881. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La prueba, en pantalla</div><h2>la escena cuenta la prueba con dos procesos</h2></div></div>
+<p class="analogia">Dos procesos de verdad, una sola notificación.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E32_ProcesoAparte.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E32_ProcesoAparte.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E32_ProcesoAparte.cs</span><span class="hunk">@@ -22,6 +22,10 @@ public sealed class E32_ProcesoAparte : IEscena</span><span class="ctx">         Ui.Ok(&quot;Mismo nombre de receptor → misma cola «musa.Notificaciones.PedidoCreado»: el broker no sabe ni le importa en qué proceso está&quot;);</span><span class="ctx">         Ui.Ok(&quot;MUSA_RECEPTORES_REMOTOS=Notificaciones → el demo deja de suscribirla; el resto sigue igual&quot;);</span><span class="ctx">         Ui.Ok(&quot;RelevoBandejaDeSalida: cada 5 s despacha lo pendiente (PeriodicTimer), sin depender de que se cree un pedido&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Probado con dos procesos de verdad (ProcesoRemotoTests)&quot;);</span><span class="add">+        Ui.Info(&quot;RabbitMQ en un contenedor → la prueba lanza «dotnet Musa.Notificaciones.dll» con MUSA_BUS → publica PedidoCreado #951 dos veces&quot;);</span><span class="add">+        Ui.Ok(&quot;El otro proceso (otro pid) avisa por email y WhatsApp una vez, e ignora el duplicado con su bandeja de entrada&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 32</b>
+══ 32. Un receptor en otro proceso: la misma célula, otra casa ═══════
+  Idea:     Notificaciones sale del demo y vive en su propio proceso. No cambió la clase: cambió dónde vive. Lo que comparten los dos procesos es el broker, nada más.
+  Analogía: Mitosis: la célula hija lleva el mismo ADN y responde a las mismas hormonas, pero ya tiene su propia membrana. Si una enferma, la otra sigue.
+
+▸ Lo que hizo falta (casi nada, porque ya hablaba por hormonas)
+   ✓ src/Musa.Notificaciones: un host de .NET (Generic Host) con UN BackgroundService que suscribe la célula de siempre
+   ✓ Mismo nombre de receptor → misma cola «musa.Notificaciones.PedidoCreado»: el broker no sabe ni le importa en qué proceso está
+   ✓ MUSA_RECEPTORES_REMOTOS=Notificaciones → el demo deja de suscribirla; el resto sigue igual
+   ✓ RelevoBandejaDeSalida: cada 5 s despacha lo pendiente (PeriodicTimer), sin depender de que se cree un pedido
+
+▸ Probado con dos procesos de verdad (ProcesoRemotoTests)
+   RabbitMQ en un contenedor → la prueba lanza «dotnet Musa.Notificaciones.dll» con MUSA_BUS → publica PedidoCreado #951 dos veces
+   ✓ El otro proceso (otro pid) avisa por email y WhatsApp una vez, e ignora el duplicado con su bandeja de entrada
+
+  🎤 Entrevista: ¿Cuándo sacas un módulo de tu monolito a un servicio aparte, y qué se rompe?
+     Responde:  Cuando lo justifica algo concreto: escalarlo por separado, otro equipo, otra cadencia de despliegue o aislar sus fallas. Si ya habla solo por eventos, mudarlo es cambiar dónde corre, no qué hace. Lo que se rompe son los supuestos de memoria compartida: la bandeja de entrada de cada proceso ya no ve los duplicados del otro (va a una tabla compartida), y el relevo de la bandeja de salida tiene que correr solo, no depender de que alguien cree un pedido.</pre></div><h3>Por qué así</h3><ul><li>Lo que la escena afirma lo comprueba <code>dotnet test</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E32_ProcesoAparte.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena cuenta la prueba con dos procesos&quot;</b></pre><p class='commit'>Commit de referencia: 73f7c66. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Lo que deja de ser cierto</div><h2>la escena nombra lo que deja de ser cierto</h2></div></div>
+<p class="analogia">La bandeja de entrada por proceso y la referencia al proyecto entero.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E32_ProcesoAparte.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E32_ProcesoAparte.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E32_ProcesoAparte.cs</span><span class="hunk">@@ -26,6 +26,13 @@ public sealed class E32_ProcesoAparte : IEscena</span><span class="ctx">         Ui.Paso(&quot;Probado con dos procesos de verdad (ProcesoRemotoTests)&quot;);</span><span class="ctx">         Ui.Info(&quot;RabbitMQ en un contenedor → la prueba lanza «dotnet Musa.Notificaciones.dll» con MUSA_BUS → publica PedidoCreado #951 dos veces&quot;);</span><span class="ctx">         Ui.Ok(&quot;El otro proceso (otro pid) avisa por email y WhatsApp una vez, e ignora el duplicado con su bandeja de entrada&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Lo que deja de ser cierto al separar procesos&quot;);</span><span class="add">+        Ui.Mal(&quot;La bandeja de entrada vive en la memoria de cada proceso: con DOS instancias de Notificaciones compitiendo por la cola,&quot;);</span><span class="add">+        Ui.Mal(&quot;un duplicado que llegue a la otra instancia no se detecta.&quot;);</span><span class="add">+        Ui.Info(&quot;→ Para escalar: BandejaDeEntrada (Receptor, EventoId) PRIMARY KEY en una base compartida, insertada con el efecto (escena 20).&quot;);</span><span class="add">+        Ui.Mal(&quot;Notificaciones referencia el proyecto entero del demo para reusar la clase.&quot;);</span><span class="add">+        Ui.Info(&quot;→ Lo que de verdad debe compartirse son los CONTRATOS de las hormonas (DC25), no el código: es el siguiente paso.&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 32</b>
+══ 32. Un receptor en otro proceso: la misma célula, otra casa ═══════
+  Idea:     Notificaciones sale del demo y vive en su propio proceso. No cambió la clase: cambió dónde vive. Lo que comparten los dos procesos es el broker, nada más.
+  Analogía: Mitosis: la célula hija lleva el mismo ADN y responde a las mismas hormonas, pero ya tiene su propia membrana. Si una enferma, la otra sigue.
+
+▸ Lo que hizo falta (casi nada, porque ya hablaba por hormonas)
+   ✓ src/Musa.Notificaciones: un host de .NET (Generic Host) con UN BackgroundService que suscribe la célula de siempre
+   ✓ Mismo nombre de receptor → misma cola «musa.Notificaciones.PedidoCreado»: el broker no sabe ni le importa en qué proceso está
+   ✓ MUSA_RECEPTORES_REMOTOS=Notificaciones → el demo deja de suscribirla; el resto sigue igual
+   ✓ RelevoBandejaDeSalida: cada 5 s despacha lo pendiente (PeriodicTimer), sin depender de que se cree un pedido
+
+▸ Probado con dos procesos de verdad (ProcesoRemotoTests)
+   RabbitMQ en un contenedor → la prueba lanza «dotnet Musa.Notificaciones.dll» con MUSA_BUS → publica PedidoCreado #951 dos veces
+   ✓ El otro proceso (otro pid) avisa por email y WhatsApp una vez, e ignora el duplicado con su bandeja de entrada
+
+▸ Lo que deja de ser cierto al separar procesos
+   ✗ La bandeja de entrada vive en la memoria de cada proceso: con DOS instancias de Notificaciones compitiendo por la cola,
+   ✗ un duplicado que llegue a la otra instancia no se detecta.
+   → Para escalar: BandejaDeEntrada (Receptor, EventoId) PRIMARY KEY en una base compartida, insertada con el efecto (escena 20).
+   ✗ Notificaciones referencia el proyecto entero del demo para reusar la clase.
+   → Lo que de verdad debe compartirse son los CONTRATOS de las hormonas (DC25), no el código: es el siguiente paso.
+
+  🎤 Entrevista: ¿Cuándo sacas un módulo de tu monolito a un servicio aparte, y qué se rompe?
+     Responde:  Cuando lo justifica algo concreto: escalarlo por separado, otro equipo, otra cadencia de despliegue o aislar sus fallas. Si ya habla solo por eventos, mudarlo es cambiar dónde corre, no qué hace. Lo que se rompe son los supuestos de memoria compartida: la bandeja de entrada de cada proceso ya no ve los duplicados del otro (va a una tabla compartida), y el relevo de la bandeja de salida tiene que correr solo, no depender de que alguien cree un pedido.</pre></div><h3>Por qué así</h3><ul><li>Separar procesos rompe los supuestos de memoria compartida. Nombrarlo es el primer paso para pagarlo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E32_ProcesoAparte.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena nombra lo que deja de ser cierto&quot;</b></pre><p class='commit'>Commit de referencia: 78ef693. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Cómo verlo en vivo</div><h2>la escena explica cómo verlo en vivo</h2></div></div>
+<p class="analogia">Dos terminales y un broker.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E32_ProcesoAparte.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E32_ProcesoAparte.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E32_ProcesoAparte.cs</span><span class="hunk">@@ -33,6 +33,12 @@ public sealed class E32_ProcesoAparte : IEscena</span><span class="ctx">         Ui.Info(&quot;→ Para escalar: BandejaDeEntrada (Receptor, EventoId) PRIMARY KEY en una base compartida, insertada con el efecto (escena 20).&quot;);</span><span class="ctx">         Ui.Mal(&quot;Notificaciones referencia el proyecto entero del demo para reusar la clase.&quot;);</span><span class="ctx">         Ui.Info(&quot;→ Lo que de verdad debe compartirse son los CONTRATOS de las hormonas (DC25), no el código: es el siguiente paso.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Para verlo en vivo&quot;);</span><span class="add">+        Ui.Info(&quot;docker run -d --rm --name musa-rabbit -p 5672:5672 rabbitmq:4-management&quot;);</span><span class="add">+        Ui.Info(&quot;Terminal 1:  MUSA_BUS=amqp://guest:guest@localhost:5672 dotnet run --project src/Musa.Notificaciones&quot;);</span><span class="add">+        Ui.Info(&quot;Terminal 2:  MUSA_BUS=amqp://guest:guest@localhost:5672 MUSA_RECEPTORES_REMOTOS=Notificaciones dotnet run --project src/Musa.Demo -- --escena 8&quot;);</span><span class="add">+        Ui.Nota(&quot;Los avisos de la escena 8 aparecen en la Terminal 1. Apaga la Terminal 1, corre la escena otra vez y vuelve a encenderla: los avisos llegan igual, tarde.&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 32</b>
+══ 32. Un receptor en otro proceso: la misma célula, otra casa ═══════
+  Idea:     Notificaciones sale del demo y vive en su propio proceso. No cambió la clase: cambió dónde vive. Lo que comparten los dos procesos es el broker, nada más.
+  Analogía: Mitosis: la célula hija lleva el mismo ADN y responde a las mismas hormonas, pero ya tiene su propia membrana. Si una enferma, la otra sigue.
+
+▸ Lo que hizo falta (casi nada, porque ya hablaba por hormonas)
+   ✓ src/Musa.Notificaciones: un host de .NET (Generic Host) con UN BackgroundService que suscribe la célula de siempre
+   ✓ Mismo nombre de receptor → misma cola «musa.Notificaciones.PedidoCreado»: el broker no sabe ni le importa en qué proceso está
+   ✓ MUSA_RECEPTORES_REMOTOS=Notificaciones → el demo deja de suscribirla; el resto sigue igual
+   ✓ RelevoBandejaDeSalida: cada 5 s despacha lo pendiente (PeriodicTimer), sin depender de que se cree un pedido
+
+▸ Probado con dos procesos de verdad (ProcesoRemotoTests)
+   RabbitMQ en un contenedor → la prueba lanza «dotnet Musa.Notificaciones.dll» con MUSA_BUS → publica PedidoCreado #951 dos veces
+   ✓ El otro proceso (otro pid) avisa por email y WhatsApp una vez, e ignora el duplicado con su bandeja de entrada
+
+▸ Lo que deja de ser cierto al separar procesos
+   ✗ La bandeja de entrada vive en la memoria de cada proceso: con DOS instancias de Notificaciones compitiendo por la cola,
+   ✗ un duplicado que llegue a la otra instancia no se detecta.
+   → Para escalar: BandejaDeEntrada (Receptor, EventoId) PRIMARY KEY en una base compartida, insertada con el efecto (escena 20).
+   ✗ Notificaciones referencia el proyecto entero del demo para reusar la clase.
+   → Lo que de verdad debe compartirse son los CONTRATOS de las hormonas (DC25), no el código: es el siguiente paso.
+
+▸ Para verlo en vivo
+   docker run -d --rm --name musa-rabbit -p 5672:5672 rabbitmq:4-management
+   Terminal 1:  MUSA_BUS=amqp://guest:guest@localhost:5672 dotnet run --project src/Musa.Notificaciones
+   Terminal 2:  MUSA_BUS=amqp://guest:guest@localhost:5672 MUSA_RECEPTORES_REMOTOS=Notificaciones dotnet run --project src/Musa.Demo -- --escena 8
+   💡 Los avisos de la escena 8 aparecen en la Terminal 1. Apaga la Terminal 1, corre la escena otra vez y vuelve a encenderla: los avisos llegan igual, tarde.
+
+  🎤 Entrevista: ¿Cuándo sacas un módulo de tu monolito a un servicio aparte, y qué se rompe?
+     Responde:  Cuando lo justifica algo concreto: escalarlo por separado, otro equipo, otra cadencia de despliegue o aislar sus fallas. Si ya habla solo por eventos, mudarlo es cambiar dónde corre, no qué hace. Lo que se rompe son los supuestos de memoria compartida: la bandeja de entrada de cada proceso ya no ve los duplicados del otro (va a una tabla compartida), y el relevo de la bandeja de salida tiene que correr solo, no depender de que alguien cree un pedido.</pre></div><h3>Por qué así</h3><ul><li>Es la misma corrida del paso 11.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E32_ProcesoAparte.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena explica cómo verlo en vivo&quot;</b></pre><p class='commit'>Commit de referencia: 89af026. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La forma del diff</div><h2>la escena muestra la forma del diff</h2></div></div>
+<p class="analogia">Agregado, ajustado y sin tocar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E32_ProcesoAparte.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E32_ProcesoAparte.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E32_ProcesoAparte.cs</span><span class="hunk">@@ -39,6 +39,11 @@ public sealed class E32_ProcesoAparte : IEscena</span><span class="ctx">         Ui.Info(&quot;Terminal 1:  MUSA_BUS=amqp://guest:guest@localhost:5672 dotnet run --project src/Musa.Notificaciones&quot;);</span><span class="ctx">         Ui.Info(&quot;Terminal 2:  MUSA_BUS=amqp://guest:guest@localhost:5672 MUSA_RECEPTORES_REMOTOS=Notificaciones dotnet run --project src/Musa.Demo -- --escena 8&quot;);</span><span class="ctx">         Ui.Nota(&quot;Los avisos de la escena 8 aparecen en la Terminal 1. Apaga la Terminal 1, corre la escena otra vez y vuelve a encenderla: los avisos llegan igual, tarde.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   el proyecto Musa.Notificaciones (host + ReceptorRemoto), RelevoBandejaDeSalida, ProcesoRemotoTests, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   Program.cs (MUSA_RECEPTORES_REMOTOS y el relevo cuando hay broker)&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  la célula Notificaciones, los notificadores, el bus, las hormonas y las escenas 1–31&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 32</b>
+══ 32. Un receptor en otro proceso: la misma célula, otra casa ═══════
+  Idea:     Notificaciones sale del demo y vive en su propio proceso. No cambió la clase: cambió dónde vive. Lo que comparten los dos procesos es el broker, nada más.
+  Analogía: Mitosis: la célula hija lleva el mismo ADN y responde a las mismas hormonas, pero ya tiene su propia membrana. Si una enferma, la otra sigue.
+
+▸ Lo que hizo falta (casi nada, porque ya hablaba por hormonas)
+   ✓ src/Musa.Notificaciones: un host de .NET (Generic Host) con UN BackgroundService que suscribe la célula de siempre
+   ✓ Mismo nombre de receptor → misma cola «musa.Notificaciones.PedidoCreado»: el broker no sabe ni le importa en qué proceso está
+   ✓ MUSA_RECEPTORES_REMOTOS=Notificaciones → el demo deja de suscribirla; el resto sigue igual
+   ✓ RelevoBandejaDeSalida: cada 5 s despacha lo pendiente (PeriodicTimer), sin depender de que se cree un pedido
+
+▸ Probado con dos procesos de verdad (ProcesoRemotoTests)
+   RabbitMQ en un contenedor → la prueba lanza «dotnet Musa.Notificaciones.dll» con MUSA_BUS → publica PedidoCreado #951 dos veces
+   ✓ El otro proceso (otro pid) avisa por email y WhatsApp una vez, e ignora el duplicado con su bandeja de entrada
+
+▸ Lo que deja de ser cierto al separar procesos
+   ✗ La bandeja de entrada vive en la memoria de cada proceso: con DOS instancias de Notificaciones compitiendo por la cola,
+   ✗ un duplicado que llegue a la otra instancia no se detecta.
+   → Para escalar: BandejaDeEntrada (Receptor, EventoId) PRIMARY KEY en una base compartida, insertada con el efecto (escena 20).
+   ✗ Notificaciones referencia el proyecto entero del demo para reusar la clase.
+   → Lo que de verdad debe compartirse son los CONTRATOS de las hormonas (DC25), no el código: es el siguiente paso.
+
+▸ Para verlo en vivo
+   docker run -d --rm --name musa-rabbit -p 5672:5672 rabbitmq:4-management
+   Terminal 1:  MUSA_BUS=amqp://guest:guest@localhost:5672 dotnet run --project src/Musa.Notificaciones
+   Terminal 2:  MUSA_BUS=amqp://guest:guest@localhost:5672 MUSA_RECEPTORES_REMOTOS=Notificaciones dotnet run --project src/Musa.Demo -- --escena 8
+   💡 Los avisos de la escena 8 aparecen en la Terminal 1. Apaga la Terminal 1, corre la escena otra vez y vuelve a encenderla: los avisos llegan igual, tarde.
+
+▸ La forma del diff
+   ✓ Agregado:   el proyecto Musa.Notificaciones (host + ReceptorRemoto), RelevoBandejaDeSalida, ProcesoRemotoTests, esta escena
+   Ajustado:   Program.cs (MUSA_RECEPTORES_REMOTOS y el relevo cuando hay broker)
+   ✓ Sin tocar:  la célula Notificaciones, los notificadores, el bus, las hormonas y las escenas 1–31
+
+  🎤 Entrevista: ¿Cuándo sacas un módulo de tu monolito a un servicio aparte, y qué se rompe?
+     Responde:  Cuando lo justifica algo concreto: escalarlo por separado, otro equipo, otra cadencia de despliegue o aislar sus fallas. Si ya habla solo por eventos, mudarlo es cambiar dónde corre, no qué hace. Lo que se rompe son los supuestos de memoria compartida: la bandeja de entrada de cada proceso ya no ve los duplicados del otro (va a una tabla compartida), y el relevo de la bandeja de salida tiene que correr solo, no depender de que alguien cree un pedido.</pre></div><h3>Por qué así</h3><ul><li>La clase <code>Notificaciones</code> no cambió ni una línea: cambió dónde vive.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E32_ProcesoAparte.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff&quot;</b></pre><p class='commit'>Commit de referencia: 388cbd3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>DC37, mudar una célula sin reescribirla; la escena 32 en el README</h2></div></div>
+<p class="analogia">DC37; la escena 32 en el README.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md   | 11 +++++++----
+ src/Musa.Demo/README.md         | 20 +++++++++++++++++++-
+ src/Musa.Demo/docs/evolucion.md |  2 +-
+ 3 files changed, 27 insertions(+), 6 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 31 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 32 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -16,7 +16,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> - **No escribe en la base.** Con `MUSA_CONN` solo hace `SELECT`. Pedidos, variantes, geografía y organigrama viven en memoria.</span><span class="ctx"> - **No es un marketplace (todavía).** El modelo ya conoce vendedores y sub-pedidos (escena 17), pero Musa es el único vendedor real, todo se cobra en la moneda base, el estado es del pedido entero y no hay liquidaciones. [`docs/evolucion.md`](docs/evolucion.md) dice cómo llegar sin caos.</span><span class="ctx"> - **No es una red social.** No hay cuentas, obras, publicaciones ni seguidores. [`docs/evolucion.md`](docs/evolucion.md) explica por qué se diseñaría **al lado** del comercio y no dentro.</span><span class="del">-- **No es distribuido (por defecto).** Un solo proceso y un bus en memoria. Con `MUSA_BUS=amqp://…` el mismo demo usa RabbitMQ (escena 30), pero los receptores siguen en el mismo proceso.</span><span class="add">+- **No es distribuido (por defecto).** Un solo proceso y un bus en memoria. Con `MUSA_BUS=amqp://…` usa RabbitMQ (escena 30) y Notificaciones puede vivir en su propio proceso, `src/Musa.Notificaciones` (escena 32).</span><span class="ctx"> - **No es la fuente de verdad** de ningún dato: eso es la base Musa (`sqlserver/01_crear_tablas.sql`).</span><span class="ctx"> </span><span class="ctx"> ## Estilo y mapa de módulos</span><span class="hunk">@@ -34,6 +34,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> | `Liquidaciones/` | Segundo contexto con carpeta propia: pagar a los vendedores. Propone el sistema, firma una persona, paga una vuelta posterior (bandeja de salida), con clave de idempotencia, mensajes muertos y libro mayor de solo agregar | Dominio; nunca consola ni HTTP (lo vigila `LiquidacionTests`) |</span><span class="ctx"> | `Escenas/` | Una clase por escena (`IEscena`); se descubren por reflexión | todo |</span><span class="ctx"> | `Program.cs` | **Raíz de composición**: el único lugar que conoce clases concretas | todo |</span><span class="add">+| `src/Musa.Notificaciones/` | La célula Notificaciones en su propio proceso: un Generic Host con un `BackgroundService` que la suscribe a RabbitMQ | Musa.Demo (deuda: debería depender solo de los contratos, DC25), Microsoft.Extensions.Hosting |</span><span class="ctx"> | `tests/Musa.Demo.Tests/` | Funciones de aptitud | el demo |</span><span class="ctx"> | `tests/Musa.Demo.IntegracionTests/` | El contrato de `IBusDeEventos`, corrido contra el bus en memoria y contra RabbitMQ real (Testcontainers; se salta sin Docker) | el demo, Testcontainers |</span><span class="ctx"> </span><span class="hunk">@@ -132,6 +133,7 @@ flowchart LR</span><span class="ctx"> | DC34 | **Uso único del acuerdo** fuera de la célula: `ServicioAcuerdos` lo toma con `IRegistroAcuerdos` (atómico) antes de `AgregarAcordado`, compensa si el pedido lo rechaza y lo libera si el pedido se cancela (G12 provisional). En SQL, `UPDATE AcuerdosDePrecio … WHERE PedidoID IS NULL` con `@@ROWCOUNT = 1` | Validarlo en el pedido (no ve los demás); `SELECT` y luego `INSERT`; índice UNIQUE filtrado en `DetallePedidos` (bloquearía la liberación al cancelar) | G12 se cierra con «no se recupera» (entonces el índice basta) |</span><span class="ctx"> | DC35 | **RabbitMQ como adaptador** de `IBusDeEventos`, elegido en la raíz de composición con `MUSA_BUS`. Sobre en `MessageId`/`Type`, exchange topic, una cola quorum por receptor y tipo, confirmaciones del publicador; reintentos contados por el adaptador (copia con `musa-entrega` a la cola de ESE receptor) y dead-letter exchange al rendirse | Contar con `x-delivery-count` del broker (no llegó en RabbitMQ 4 con AMQP 0.9.1 en las pruebas); `requeue` infinito; un exchange por receptor; Service Bus primero (necesita cuenta en la nube) | un receptor vive en otro proceso o la carga pide particionar |</span><span class="ctx"> | DC36 | **Negociar no aparta; aceptar sí**, y en ese orden: `ServicioPiezaNegociada` aparta la obra (reserva atómica, por la vigencia del acuerdo) ANTES de aceptar; si ya no está, no acepta y la negociación sigue abierta; si la célula no acepta, suelta la obra. `Pedido.AgregarEjemplarAcordado` junta las reglas del ejemplar y del acuerdo | Apartar al abrir la negociación (exclusividad gratis por una oferta baja); aceptar y luego intentar apartar (se promete algo ya vendido); poner la disponibilidad dentro de `Negociacion` | G13 se responde con otro plazo o sin apartado |</span><span class="add">+| DC37 | **Mudar una célula, no reescribirla**: Notificaciones corre en `src/Musa.Notificaciones` (Generic Host + un `BackgroundService`) con el MISMO nombre de receptor, así que comparte la cola y el broker reparte (consumidores en competencia). El relevo de la bandeja de salida corre solo (`PeriodicTimer`, cada 5 s) cuando hay broker | Un servicio nuevo con su propio modelo de Notificaciones; HTTP entre procesos; depender de que alguien cree un pedido para vaciar la bandeja | dos instancias de un receptor (la bandeja de entrada pasa a una tabla compartida) |</span><span class="ctx"> | DC30 | Liquidar: el sistema propone (solo lo despachado, solo lo del vendedor), una **persona** firma, aprobar y encolar son un solo paso y el pago ocurre en una **vuelta posterior** con **clave de idempotencia**; tras 3 fallas, **mensajes muertos**; el libro mayor **solo agrega** | Pagar en el mismo paso que se aprueba; reintentar sin clave; corregir saldos con UPDATE | cambia el proveedor de pagos o su forma de idempotencia |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="hunk">@@ -177,8 +179,9 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="add">+| Un receptor en otro proceso recibe una vez | `ProcesoRemotoTests`: lanza `Musa.Notificaciones` como proceso aparte contra RabbitMQ en un contenedor, publica el mismo evento dos veces → un aviso, el duplicado ignorado; `RelevoBandejaDeSalidaTests`: el relevo vacía la bandeja cuando el broker vuelve y apagarlo no pierde nada | 1 efecto, 0 perdidos | ✓ automatizada (la de procesos necesita Docker) |</span><span class="ctx"> | El broker se comporta como el bus en memoria | `ContratoDelBus`: las mismas 5 pruebas (sobre, abanico, duplicado, pasajero, venenoso) contra `BusEnMemoria` y contra RabbitMQ 4 en un contenedor | 10/10 | ✓ automatizada (la mitad necesita Docker) |</span><span class="del">-| Las 31 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 32 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="hunk">@@ -218,7 +221,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |</span><span class="ctx"> | Devoluciones en N días | mensaje nuevo en `Pedido` + hormona nueva | sí: un estado nuevo en `EstadoPedido` |</span><span class="ctx"> | Una galería como vendedora | escena 17 + R16 en [`docs/evolucion.md`](docs/evolucion.md) | sí: es un salto de modelo |</span><span class="del">-| Un receptor en otro proceso (broker) | Ya está el adaptador (`BusRabbitMq`, escena 30) y su contrato; falta mover el receptor a otro proceso y el relevo de la bandeja de salida como `BackgroundService` | no: la idempotencia, la bandeja de salida y los muertos ya lo esperan |</span><span class="add">+| Un receptor en otro proceso (broker) | Hecho para Notificaciones (escena 32): mismo nombre de receptor = misma cola; `MUSA_RECEPTORES_REMOTOS` lo saca del demo. Para escalar a varias instancias, la bandeja de entrada va a una tabla compartida | no |</span><span class="ctx"> | Una escena nueva | clase `IEscena` en `Escenas/` | no (se descubre sola) |</span><span class="ctx"> </span><span class="ctx"> ## Evolución</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -7,7 +7,7 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La esce</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 31 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 32 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud + el contrato del bus (la parte de RabbitMQ necesita Docker; sin él se salta)</span><span class="ctx"> ```</span><span class="hunk">@@ -19,6 +19,13 @@ docker run -d --rm --name musa-rabbit -p 5672:5672 rabbitmq:4-management</span><span class="ctx"> MUSA_BUS=amqp://guest:guest@localhost:5672 dotnet run --project src/Musa.Demo -- --todas</span><span class="ctx"> ```</span><span class="ctx"> </span><span class="add">+Y con Notificaciones en su propio proceso (escena 32), en dos terminales:</span><span class="add">+</span><span class="add">+```bash</span><span class="add">+MUSA_BUS=amqp://guest:guest@localhost:5672 dotnet run --project src/Musa.Notificaciones</span><span class="add">+MUSA_BUS=amqp://guest:guest@localhost:5672 MUSA_RECEPTORES_REMOTOS=Notificaciones dotnet run --project src/Musa.Demo -- --escena 8</span><span class="add">+```</span><span class="add">+</span><span class="ctx"> Por defecto usa filas **reales** copiadas de la base Musa, guardadas en memoria. También puede leer la base real (**solo SELECT**: nunca inserta, actualiza ni borra):</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="hunk">@@ -42,6 +49,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 32 | **Un receptor en otro proceso** | Notificaciones vive en `src/Musa.Notificaciones` (Generic Host); misma cola, mismo código; probado lanzando el proceso de verdad contra RabbitMQ; el relevo de la bandeja de salida corre solo | `src/Musa.Notificaciones/ReceptorRemoto.cs` |</span><span class="ctx"> | 31 | **Negociar una pieza única** | Negociar no aparta la obra; aceptar sí, y primero se aparta: si se vendió mientras negociaban, no se acepta y la negociación sigue abierta; 100 compradores de lista contra la aceptación → 1 dueño | `Aplicacion/ServicioPiezaNegociada.cs` |</span><span class="ctx"> | 30 | **Un broker de verdad** | `BusRabbitMq` detrás de `IBusDeEventos`; el mismo contrato (5 pruebas) pasa contra el bus en memoria y contra RabbitMQ 4 en un contenedor; con `MUSA_BUS` las 30 escenas corren sobre RabbitMQ | `Salida/BusRabbitMq.cs` |</span><span class="ctx"> | 29 | **Acuerdo de uso único** | El mismo precio acordado entraba en dos pedidos: cada pedido solo se ve a sí mismo. `ServicioAcuerdos` lo toma de forma atómica (200 pedidos a la vez → 1), lo suelta si el pedido lo rechaza y lo libera al cancelar | `Aplicacion/ServicioAcuerdos.cs` |</span><span class="hunk">@@ -305,3 +313,13 @@ Cierra el último pendiente de la escena 23. Una oferta por una obra única junt</span><span class="ctx"> - **La carrera.** 100 compradores a precio de lista contra la aceptación: un solo dueño, y la negociación queda aceptada solo si ganó la obra.</span><span class="ctx"> - **Vencen juntos.** Si no paga en 24 horas, la reserva y el acuerdo vencen a la vez y la obra vuelve a la venta.</span><span class="ctx"> - **G13 (provisional).** ¿Aceptar aparta la obra, y por cuánto? Hoy: sí, 24 h.</span><span class="add">+</span><span class="add">+## Escena 32: un receptor en otro proceso</span><span class="add">+</span><span class="add">+El siguiente peldaño después del broker: una célula se muda de proceso sin cambiar lo que hace.</span><span class="add">+</span><span class="add">+- **La misma clase.** `src/Musa.Notificaciones` es un Generic Host de .NET con un solo `BackgroundService` (`ReceptorRemoto`) que suscribe la célula `Notificaciones` de siempre a RabbitMQ.</span><span class="add">+- **La misma cola.** Usa el mismo nombre de receptor que el demo, así que la cola es `musa.Notificaciones.PedidoCreado`. Con `MUSA_RECEPTORES_REMOTOS=Notificaciones`, el demo deja de suscribirla.</span><span class="add">+- **Probado con dos procesos de verdad.** `ProcesoRemotoTests` lanza `dotnet Musa.Notificaciones.dll` contra RabbitMQ en un contenedor y publica el mismo evento dos veces: el otro proceso avisa una vez e ignora el duplicado. A mano: con el worker apagado, el aviso espera en la cola y llega cuando vuelve.</span><span class="add">+- **El relevo, solo.** `RelevoBandejaDeSalida` despacha lo pendiente cada 5 s con un `PeriodicTimer` cuando hay broker; ya no depende de que alguien cree un pedido.</span><span class="add">+- **Lo que deja de ser cierto.** La bandeja de entrada vive en la memoria de cada proceso: con dos instancias de Notificaciones, un duplicado que llegue a la otra no se detecta. Para escalar, va a una tabla compartida. Y Notificaciones referencia el proyecto entero del demo: lo que debería compartir son los contratos de las hormonas (DC25).</span><span class="dfile">src/Musa.Demo/docs/evolucion.md</span><span class="hunk">@@ -81,7 +81,7 @@ Hoy todo vive en un proceso y el bus es un `Channel` en memoria. Fuera del proce</span><span class="ctx"> 1. ✓ **Sobre + idempotencia** (DC21 en parte, DC22): `EventoId` en cada hormona y una bandeja de entrada por receptor. Hecho en la escena 20, probado entregando cada evento dos veces.</span><span class="ctx"> 2. ✓ **Bandeja de salida** (DC23): órdenes de pago (escena 24) y hormonas del bus (escena 27). El pedido y su hormona se guardan juntos; el relevo publica en orden, reintenta y manda a mensajes muertos.</span><span class="ctx"> 3. ✓ **Reintentos y cola de mensajes muertos** (R19): pagos (24), publicación (27) y receptores (28). Lo pasajero se reintenta solo; lo venenoso queda por receptor hasta que una persona lo reintente.</span><span class="del">-4. ✓ **Recién entonces un broker** (escena 30): `BusRabbitMq` detrás de `IBusDeEventos`, con el mismo contrato que el bus en memoria; `MUSA_BUS` corre todo el demo sobre RabbitMQ. Falta que un receptor viva en otro proceso, y en la nube un broker gestionado (DC24). Probado con **Testcontainers** (el repositorio ya usa Docker para SQL Server); en la nube, **LocalStack** o **Azurite** permiten ensayar sin costo.</span><span class="add">+4. ✓ **Recién entonces un broker** (escena 30): `BusRabbitMq` detrás de `IBusDeEventos`, con el mismo contrato que el bus en memoria; `MUSA_BUS` corre todo el demo sobre RabbitMQ. Notificaciones ya vive en su propio proceso (escena 32) y el relevo de la bandeja de salida corre solo. Falta la bandeja de entrada compartida para varias instancias y, en la nube, un broker gestionado (DC24). Probado con **Testcontainers** (el repositorio ya usa Docker para SQL Server); en la nube, **LocalStack** o **Azurite** permiten ensayar sin costo.</span><span class="ctx"> 5. **Contratos de eventos** en AsyncAPI, con eventos grabados de la versión anterior (DC25).</span><span class="ctx"> </span><span class="ctx"> **Streams públicos** (Wikimedia EventStreams, firehoses, cripto): son entes externos que **empujan** en vez de responder. Se tratan como en la escena 15: un adaptador los convierte en un `IObservable`, una capa anticorrupción los traduce y **nunca** entran al dominio ni al bus de Musa como vienen. Sirven para practicar volumen, ventanas y contrapresión, nunca con datos de clientes.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   190, Omitido:     0, Total:   190, Duración: 746 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    11, Omitido:     0, Total:    11, Duración: 10 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/40-escena-32-proceso-aparte</code> (sin contar comentarios): 190 pruebas unitarias y 11 de integración.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+ M src/Musa.Demo/docs/evolucion.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC37, mudar una célula sin reescribirla; la escena 32 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/81-escena-32-proceso-aparte</b></pre><p class='commit'>Commit de referencia: 13b0c00. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · El relevo sin el catch</h3><pre class='diff'><span class='add'>// en RelevoBandejaDeSalida.CorrerAsync, quita el catch: la cancelación sale como excepción
+try { do { … } while (await timer.WaitForNextTickAsync(ct)); }
+finally { }</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Con error! - Con error:     2, Superado:   188, Omitido:     0, Total:   190, Duración: 622 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.17]     Musa.Demo.Tests.RelevoBandejaDeSalidaTests.Cuando_el_broker_vuelve_el_relevo_vacia_la_bandeja_solo [FAIL]
+[xUnit.net 00:00:00.20]     Musa.Demo.Tests.RelevoBandejaDeSalidaTests.Apagarlo_deja_lo_pendiente_en_la_bandeja [FAIL]</pre><p>Las dos pruebas de <code>RelevoBandejaDeSalidaTests</code> se ponen rojas: apagar el relevo lanza <code>OperationCanceledException</code>. En un host, eso es un servicio que «falló» cada vez que alguien hizo Ctrl+C.</p></div><div class='evita'><h3>Experimento 2 · El proceso remoto sin bandeja de entrada</h3><pre class='diff'><span class='add'>// en ReceptorRemoto, «el otro proceso ya no recibe duplicados»: conecta sin bandeja
+await BusRabbitMq.ConectarAsync(amqp, null, …)</span></pre><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   190, Omitido:     0, Total:   190, Duración: 626 ms - Musa.Demo.Tests.dll (net10.0)
+Con error! - Con error:     1, Superado:    10, Omitido:     0, Total:    11, Duración: 35 s - Musa.Demo.IntegracionTests.dll (net10.0)
+[xUnit.net 00:00:35.61]     Musa.Demo.IntegracionTests.ProcesoRemotoTests.Notificaciones_en_otro_proceso_recibe_lo_que_publica_este_y_una_sola_vez [FAIL]</pre><p><code>ProcesoRemotoTests</code> se pone roja: el mismo PedidoCreado publicado dos veces produce dos avisos en el otro proceso, y nunca aparece «ignoró un duplicado». Mudar la célula de proceso no la exime de la idempotencia: la bandeja de entrada se muda con ella.</p></div></section><section class='sec'><h2>La escena 32: el proceso aparte</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/40-escena-32-proceso-aparte</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Mensajeria/RelevoBandejaDeSalida.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Mensajeria/RelevoBandejaDeSalida.cs · la bandeja de salida se vacía sola, cada tanto, sin esperar a que se cree un pedido.
+namespace Musa.Demo.Mensajeria;
+
+/// &lt;summary&gt;
+/// Escena 32 · el relevo de la bandeja de salida como un proceso que da vueltas. El caso de uso ya intenta publicar
+/// enseguida (escena 27); esto es la red de seguridad: cada «intervalo» despacha lo que quedó pendiente (el broker estaba
+/// caído, el proceso se reinició). No depende de Microsoft.Extensions.Hosting: un BackgroundService lo envuelve en una
+/// línea donde haya un host (Musa.Notificaciones), y el demo lo corre como una tarea más.
+/// &lt;/summary&gt;
+public sealed class RelevoBandejaDeSalida(BandejaDeSalida bandeja, IBusDeEventos bus, TimeSpan intervalo, TimeProvider? reloj = null)
+{
+    public int Vueltas { get; private set; }
+
+    public async Task CorrerAsync(CancellationToken ct)
+    {
+        // PeriodicTimer: un tic cada «intervalo», sin solaparse (la vuelta siguiente espera a que termine la anterior).
+        // TimeProvider: en las pruebas se puede cambiar el reloj; en producción es el del sistema.
+        using var timer = new PeriodicTimer(intervalo, reloj ?? TimeProvider.System);
+        try
+        {
+            do
+            {
+                Vueltas++;
+                await bandeja.DespacharAsync(bus, ct); // seguro de repetir: lo publicado ya no está en la bandeja
+            }
+            while (await timer.WaitForNextTickAsync(ct));
+        }
+        // «when»: solo se traga la cancelación que pidió quien lo apaga; cualquier otra falla sigue subiendo.
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // apagado ordenado: lo que no salió sigue en la bandeja para la próxima vez
+        }
+    }
+}
+</span></pre><h3>src/Musa.Notificaciones/Program.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// src/Musa.Notificaciones/Program.cs · el mismo receptor, en otra casa.
+using System.Text;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+using Musa.Demo.Salida;
+using Musa.Notificaciones;
+
+// Escena 32 · la célula Notificaciones en su PROPIO proceso. Es la misma clase que corre dentro del demo:
+// cambió dónde vive, no lo que hace. Escucha la cola «musa.Notificaciones.PedidoCreado» del broker de MUSA_BUS.
+Console.OutputEncoding = Encoding.UTF8;
+// Sin broker este proceso no tiene a quién escuchar: falla al arrancar, con un mensaje que dice qué falta.
+var amqp = Environment.GetEnvironmentVariable(&quot;MUSA_BUS&quot;)
+           ?? throw new InvalidOperationException(&quot;Falta MUSA_BUS (amqp://usuario:clave@host:5672): este proceso solo vive junto a un broker.&quot;);
+
+// Generic Host: contenedor, configuración, logging y el ciclo de vida (Ctrl+C → apagado ordenado), sin ASP.NET.
+var builder = Host.CreateApplicationBuilder(args);
+builder.Logging.ClearProviders(); // la salida es la de las células, como en el demo
+// Las mismas piezas que registra el demo para esta célula, y ninguna más.
+builder.Services.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());
+builder.Services.AddSingleton&lt;IPasarelaEmail, EmailEnConsola&gt;();
+builder.Services.AddSingleton&lt;IPasarelaWhatsApp, WhatsAppEnConsola&gt;();
+builder.Services.AddSingleton&lt;Notificador, NotificadorEmail&gt;();
+builder.Services.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();
+builder.Services.AddSingleton&lt;Notificaciones&gt;();
+builder.Services.AddSingleton&lt;BandejaDeEntrada&gt;(); // la de ESTE proceso: ver la nota en ReceptorRemoto
+builder.Services.AddSingleton(new Uri(amqp));
+builder.Services.AddHostedService&lt;ReceptorRemoto&gt;(); // el host lo arranca al iniciar y lo cancela al apagar
+
+await builder.Build().RunAsync();
+</span></pre><h3>src/Musa.Notificaciones/ReceptorRemoto.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// src/Musa.Notificaciones/ReceptorRemoto.cs · el adaptador entre el host y la célula.
+using Microsoft.Extensions.Hosting;
+using Musa.Demo;
+using Musa.Demo.Mensajeria;
+using Musa.Demo.Salida;
+
+namespace Musa.Notificaciones;
+
+/// &lt;summary&gt;
+/// El adaptador entre el host y la célula: conecta el bus de RabbitMQ y suscribe Notificaciones con el MISMO nombre de
+/// receptor que usa el demo. Por eso la cola es la misma: si los dos procesos se suscriben, compiten por los mensajes
+/// (consumidores en competencia) y cada aviso lo procesa uno solo.
+/// Nota: la bandeja de entrada vive en la memoria de ESTE proceso. Con dos instancias, un duplicado que llegue a la otra no
+/// se detecta: para escalar, la bandeja va a una tabla compartida (Receptor, EventoId) con PK, como dice la escena 20.
+/// &lt;/summary&gt;
+// Demo.Mensajeria.Notificaciones con prefijo: dentro del namespace Musa.Notificaciones, «Notificaciones» sería el namespace.
+public sealed class ReceptorRemoto(Uri amqp, BandejaDeEntrada bandeja, Demo.Mensajeria.Notificaciones notificaciones) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        await using var bus = await BusRabbitMq.ConectarAsync(amqp, bandeja, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50)),
+                                                              ct: stoppingToken);
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, notificaciones.AlCrearseUnPedido);
+        Ui.Ok($&quot;Notificaciones escuchando en otro proceso (pid {Environment.ProcessId})&quot;);
+        // Esperar hasta que el host pida apagar: mientras tanto, el consumidor de RabbitMQ trabaja solo.
+        try { await Task.Delay(Timeout.Infinite, stoppingToken); }
+        catch (OperationCanceledException) { Ui.Info(&quot;Notificaciones: apagado ordenado&quot;); }
+    }
+}
+</span></pre><h3>tests/Musa.Demo.IntegracionTests/ProcesoRemotoTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.IntegracionTests/ProcesoRemotoTests.cs · dos procesos de verdad, un solo broker.
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using Musa.Demo.Mensajeria;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.IntegracionTests;
+
+/// &lt;summary&gt;
+/// Escena 32 · un receptor en OTRO proceso de verdad: la prueba lanza Musa.Notificaciones con `dotnet`, le da el broker
+/// del contenedor y publica desde aquí. Lo único que comparten los dos procesos es RabbitMQ.
+/// &lt;/summary&gt;
+public sealed class ProcesoRemotoTests(RabbitMqReal rabbit) : IClassFixture&lt;RabbitMqReal&gt;
+{
+    private static string RutaDelProceso()
+    {
+        // tests/Musa.Demo.IntegracionTests/bin/&lt;conf&gt;/net10.0 → src/Musa.Notificaciones/bin/&lt;conf&gt;/net10.0
+        var aqui = AppContext.BaseDirectory;
+        var ruta = aqui.Replace(Path.Combine(&quot;tests&quot;, &quot;Musa.Demo.IntegracionTests&quot;), Path.Combine(&quot;src&quot;, &quot;Musa.Notificaciones&quot;));
+        return Path.Combine(ruta, &quot;Musa.Notificaciones.dll&quot;);
+    }
+
+    [FactConDocker]
+    public async Task Notificaciones_en_otro_proceso_recibe_lo_que_publica_este_y_una_sola_vez()
+    {
+        var amqp = rabbit.Contenedor.GetConnectionString();
+        var salida = new ConcurrentQueue&lt;string&gt;();
+        var inicio = new ProcessStartInfo(&quot;dotnet&quot;, $&quot;\&quot;{RutaDelProceso()}\&quot;&quot;)
+        {
+            RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false,
+            Environment = { [&quot;MUSA_BUS&quot;] = amqp },
+        };
+        using var proceso = Process.Start(inicio)!;
+        proceso.OutputDataReceived += (_, e) =&gt; { if (e.Data is not null) salida.Enqueue(e.Data); };
+        proceso.ErrorDataReceived += (_, e) =&gt; { if (e.Data is not null) salida.Enqueue(&quot;ERR &quot; + e.Data); };
+        proceso.BeginOutputReadLine();
+        proceso.BeginErrorReadLine();
+        try
+        {
+            await Esperar(() =&gt; salida.Any(l =&gt; l.Contains(&quot;escuchando en otro proceso&quot;)), salida);
+
+            await using var bus = await BusRabbitMq.ConectarAsync(new Uri(amqp));
+            var evento = new PedidoCreado(951, 8, 120m);
+            await bus.PublicarAsync(evento);
+            await bus.PublicarAsync(evento); // el mismo hecho, dos veces
+
+            await Esperar(() =&gt; salida.Any(l =&gt; l.Contains(&quot;ignoró un duplicado&quot;)), salida);
+            Assert.Single(salida, l =&gt; l.Contains(&quot;Notificaciones ← PedidoCreado #951&quot;));
+            Assert.Contains(salida, l =&gt; l.Contains(&quot;[Email] cliente 8&quot;) &amp;&amp; l.Contains(&quot;#951&quot;));
+            Assert.NotEqual(Environment.ProcessId, proceso.Id);
+        }
+        finally
+        {
+            proceso.Kill(entireProcessTree: true);
+            await proceso.WaitForExitAsync();
+        }
+    }
+
+    private static async Task Esperar(Func&lt;bool&gt; condicion, ConcurrentQueue&lt;string&gt; salida)
+    {
+        for (var i = 0; i &lt; 300; i++)
+        {
+            if (condicion()) return;
+            await Task.Delay(100);
+        }
+        Assert.Fail(&quot;El proceso remoto no respondió a tiempo. Su salida:\n&quot; + string.Join(&quot;\n&quot;, salida));
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E32_ProcesoAparte.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E32_ProcesoAparte.cs · escena 32: un receptor en otro proceso.
+namespace Musa.Demo.Escenas;
+
+public sealed class E32_ProcesoAparte : IEscena
+{
+    public int Numero =&gt; 32;
+    public string Titulo =&gt; &quot;Un receptor en otro proceso: la misma célula, otra casa&quot;;
+    public string Idea =&gt; &quot;Notificaciones sale del demo y vive en su propio proceso. No cambió la clase: cambió dónde vive. Lo que comparten los dos procesos es el broker, nada más.&quot;;
+    public string Analogia =&gt; &quot;Mitosis: la célula hija lleva el mismo ADN y responde a las mismas hormonas, pero ya tiene su propia membrana. Si una enferma, la otra sigue.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Cuándo sacas un módulo de tu monolito a un servicio aparte, y qué se rompe?&quot;,
+        &quot;Cuando lo justifica algo concreto: escalarlo por separado, otro equipo, otra cadencia de despliegue o aislar sus fallas. &quot;
+        + &quot;Si ya habla solo por eventos, mudarlo es cambiar dónde corre, no qué hace. Lo que se rompe son los supuestos de memoria &quot;
+        + &quot;compartida: la bandeja de entrada de cada proceso ya no ve los duplicados del otro (va a una tabla compartida), y el &quot;
+        + &quot;relevo de la bandeja de salida tiene que correr solo, no depender de que alguien cree un pedido.&quot;);
+
+    // Sin await: la escena cuenta lo que pasó y dónde verlo; la prueba con dos procesos vive en ProcesoRemotoTests.
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Lo que hizo falta (casi nada, porque ya hablaba por hormonas)&quot;);
+        Ui.Ok(&quot;src/Musa.Notificaciones: un host de .NET (Generic Host) con UN BackgroundService que suscribe la célula de siempre&quot;);
+        Ui.Ok(&quot;Mismo nombre de receptor → misma cola «musa.Notificaciones.PedidoCreado»: el broker no sabe ni le importa en qué proceso está&quot;);
+        Ui.Ok(&quot;MUSA_RECEPTORES_REMOTOS=Notificaciones → el demo deja de suscribirla; el resto sigue igual&quot;);
+        Ui.Ok(&quot;RelevoBandejaDeSalida: cada 5 s despacha lo pendiente (PeriodicTimer), sin depender de que se cree un pedido&quot;);
+
+        Ui.Paso(&quot;Probado con dos procesos de verdad (ProcesoRemotoTests)&quot;);
+        Ui.Info(&quot;RabbitMQ en un contenedor → la prueba lanza «dotnet Musa.Notificaciones.dll» con MUSA_BUS → publica PedidoCreado #951 dos veces&quot;);
+        Ui.Ok(&quot;El otro proceso (otro pid) avisa por email y WhatsApp una vez, e ignora el duplicado con su bandeja de entrada&quot;);
+
+        Ui.Paso(&quot;Lo que deja de ser cierto al separar procesos&quot;);
+        Ui.Mal(&quot;La bandeja de entrada vive en la memoria de cada proceso: con DOS instancias de Notificaciones compitiendo por la cola,&quot;);
+        Ui.Mal(&quot;un duplicado que llegue a la otra instancia no se detecta.&quot;);
+        Ui.Info(&quot;→ Para escalar: BandejaDeEntrada (Receptor, EventoId) PRIMARY KEY en una base compartida, insertada con el efecto (escena 20).&quot;);
+        Ui.Mal(&quot;Notificaciones referencia el proyecto entero del demo para reusar la clase.&quot;);
+        Ui.Info(&quot;→ Lo que de verdad debe compartirse son los CONTRATOS de las hormonas (DC25), no el código: es el siguiente paso.&quot;);
+
+        Ui.Paso(&quot;Para verlo en vivo&quot;);
+        Ui.Info(&quot;docker run -d --rm --name musa-rabbit -p 5672:5672 rabbitmq:4-management&quot;);
+        Ui.Info(&quot;Terminal 1:  MUSA_BUS=amqp://guest:guest@localhost:5672 dotnet run --project src/Musa.Notificaciones&quot;);
+        Ui.Info(&quot;Terminal 2:  MUSA_BUS=amqp://guest:guest@localhost:5672 MUSA_RECEPTORES_REMOTOS=Notificaciones dotnet run --project src/Musa.Demo -- --escena 8&quot;);
+        Ui.Nota(&quot;Los avisos de la escena 8 aparecen en la Terminal 1. Apaga la Terminal 1, corre la escena otra vez y vuelve a encenderla: los avisos llegan igual, tarde.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   el proyecto Musa.Notificaciones (host + ReceptorRemoto), RelevoBandejaDeSalida, ProcesoRemotoTests, esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   Program.cs (MUSA_RECEPTORES_REMOTOS y el relevo cuando hay broker)&quot;);
+        Ui.Ok(&quot;Sin tocar:  la célula Notificaciones, los notificadores, el bus, las hormonas y las escenas 1–31&quot;);
+        return Task.CompletedTask;
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/41-escena-33-contrato</code>, paga la primera deuda de esta escena:
+lo que dos procesos comparten debe ser el <b>contrato</b> de las hormonas, no el proyecto entero.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/40-escena-32-proceso-aparte</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>docker run -d --rm --name musa-rabbit -p 5672:5672 rabbitmq:4-management</code></td><td>El broker para verlo en vivo.</td></tr><tr><td><code>MUSA_BUS=amqp://guest:guest@localhost:5672 dotnet run --project src/Musa.Notificaciones</code></td><td>Terminal 1: la célula en su propio proceso.</td></tr><tr><td><code>MUSA_BUS=amqp://guest:guest@localhost:5672 MUSA_RECEPTORES_REMOTOS=Notificaciones dotnet run --project src/Musa.Demo -- --escena 8</code></td><td>Terminal 2: el demo, sin suscribirla.</td></tr><tr><td><code>dotnet test tests/Musa.Demo.IntegracionTests --filter ProcesoRemotoTests</code></td><td>La prueba con dos procesos.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
