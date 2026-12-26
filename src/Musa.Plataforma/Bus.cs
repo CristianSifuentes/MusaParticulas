@@ -135,6 +135,8 @@ public sealed class BusEnMemoria : IBusDeEventos
             List<(string Receptor, Type Tipo, Func<object, CancellationToken, Task> Manejar)> copia;
             lock (_candado) copia = [.. _receptores.Where(r => r.Tipo == evento.GetType())]; // [.. x]: una lista nueva con x
 
+            // Primero se cuentan las entregas, después se suelta la hormona: «pendientes» nunca pasa por cero a mitad de camino.
+            Interlocked.Add(ref _pendientes, copia.Count);
             // Escena 37 · el corazón ya no entrega: REPARTE. Cada receptor atiende su fila a su ritmo.
             foreach (var (receptor, tipo, manejar) in copia)
             {
@@ -142,7 +144,7 @@ public sealed class BusEnMemoria : IBusDeEventos
                 lock (_candado) fila = _filas[(receptor, tipo)];
                 fila.Writer.TryWrite((evento, manejar)); // ilimitada: nunca rechaza (R21: sin contrapresión)
             }
-            Interlocked.Decrement(ref _pendientes); // ✗ «repartida» no es «entregada»: EsperarInactivo vuelve antes de tiempo
+            Interlocked.Decrement(ref _pendientes); // la hormona ya se repartió; sus entregas siguen contadas
         }
     }
 
@@ -152,6 +154,7 @@ public sealed class BusEnMemoria : IBusDeEventos
         await foreach (var (evento, manejar) in fila.ReadAllAsync())
         {
             await EntregarAsync(receptor, evento, manejar, CancellationToken.None); // un receptor que falla no tumba a nadie
+            Interlocked.Decrement(ref _pendientes); // una entrega menos (la contó el corazón al repartir)
         }
     }
 
