@@ -1,0 +1,49 @@
+// tests/Musa.Demo.Tests/BandejaDeSalidaTests.cs · primero qué publica hoy el caso de uso; después, que nada se pierda.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Tests;
+
+/// <summary>
+/// Escena 27 · DC23, la bandeja de salida para las hormonas del bus. Primero la CARACTERIZACIÓN: qué publica hoy el caso
+/// de uso, en qué orden, y la superficie que enseña la escena 4. Se escribieron antes del cambio.
+/// </summary>
+public class BandejaDeSalidaTests
+{
+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);
+
+    private static ServicioPedidos Servicio(IRepositorioPedidos repo, IBusDeEventos bus) =>
+        new(Catalogo, new VariantesEnMemoria(Catalogo), repo,
+            new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),
+            bus, new GeografiaEnMemoria(), TimeProvider.System);
+
+    // Una lista que se llena con lo que llega por el bus, en el orden en que llega.
+    private static List<IHormona> Escuchar(IBusDeEventos bus)
+    {
+        var recibidas = new List<IHormona>();
+        bus.Suscribir<PedidoCreado>("prueba", (e, _) => { lock (recibidas) recibidas.Add(e); return Task.CompletedTask; });
+        bus.Suscribir<PedidoEnviado>("prueba", (e, _) => { lock (recibidas) recibidas.Add(e); return Task.CompletedTask; });
+        return recibidas;
+    }
+
+    // ── Caracterización ──────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Crear_y_enviar_publican_una_hormona_cada_uno_en_orden()
+    {
+        var bus = new BusEnMemoria();
+        var recibidas = Escuchar(bus);
+        var servicio = Servicio(new PedidosEnMemoria(), bus);
+
+        var pedido = (await servicio.CrearAsync(new SolicitudPedido(6, 5, 5, [(2, 2)]))).Valor!;
+        await servicio.EnviarAsync(pedido.PedidoId);
+        await bus.EsperarInactivoAsync();
+
+        // Assert.Collection: una función por elemento, en orden. Primero Creado, después Enviado.
+        Assert.Collection(recibidas,
+            h => Assert.Equal((pedido.PedidoId, pedido.Total), (((PedidoCreado)h).PedidoId, ((PedidoCreado)h).Total)),
+            h => Assert.Equal(pedido.PedidoId, ((PedidoEnviado)h).PedidoId));
+    }
+}
