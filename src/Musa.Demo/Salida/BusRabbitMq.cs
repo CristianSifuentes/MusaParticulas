@@ -60,9 +60,58 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
         return bus;
     }
 
-    // Todavía no: en el paso 6 llegan las colas y los consumidores.
+    /// <summary>
+    /// La interfaz es síncrona (nació en memoria). Declarar la cola y empezar a consumir es E/S, así que aquí se espera:
+    /// solo ocurre al arrancar, en la raíz de composición. Deuda escrita: un ISuscriptor asíncrono si esto crece.
+    /// </summary>
     public void Suscribir<T>(string receptor, Func<T, CancellationToken, Task> manejador) =>
-        throw new NotImplementedException("Suscribir llega en el paso 6");
+        SuscribirAsync(receptor, manejador).GetAwaiter().GetResult();
+
+    private async Task SuscribirAsync<T>(string receptor, Func<T, CancellationToken, Task> manejador)
+    {
+        var tipo = typeof(T).Name;
+        var cola = $"{_prefijo}.{receptor}.{tipo}"; // UNA cola por receptor y tipo: cada receptor recibe su copia
+        var canal = await _conexion.CreateChannelAsync();
+        lock (_consumidores) _consumidores.Add(canal);
+
+        await canal.QueueDeclareAsync(cola, durable: true, exclusive: false, autoDelete: false, arguments: new Dictionary<string, object?>
+        {
+            ["x-queue-type"] = "quorum",                    // replicada y durable: lo recomendado para no perder mensajes
+        });
+        await canal.QueueBindAsync(cola, Hormonas, routingKey: tipo);
+        await canal.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false); // de a uno: el orden de llegada se respeta
+        _receptoresPorTipo.AddOrUpdate(typeof(T), 1, (_, n) => n + 1);
+
+        var consumidor = new AsyncEventingBasicConsumer(canal);
+        consumidor.ReceivedAsync += async (_, entrega) =>
+        {
+            T evento;
+            try
+            {
+                evento = JsonSerializer.Deserialize<T>(entrega.Body.Span, Json)!;
+            }
+            catch (JsonException ex) // un sobre ilegible no mejora reintentándolo: directo a muertos
+            {
+                Ui.Mal($"{receptor} no pudo leer un {tipo}: {ex.Message} → {ColaDeMuertos}");
+                await canal.BasicNackAsync(entrega.DeliveryTag, multiple: false, requeue: false);
+                Interlocked.Decrement(ref _pendientes);
+                return;
+            }
+            try
+            {
+                await manejador(evento, CancellationToken.None);
+                await canal.BasicAckAsync(entrega.DeliveryTag, multiple: false); // ack: «procesado, bórralo»
+                Interlocked.Decrement(ref _pendientes);
+            }
+            catch (Exception ex)
+            {
+                Ui.Mal($"{receptor} falló con {tipo}: {ex.Message}");
+                await canal.BasicAckAsync(entrega.DeliveryTag, multiple: false); // un solo intento: se suelta
+                Interlocked.Decrement(ref _pendientes);
+            }
+        };
+        await canal.BasicConsumeAsync(cola, autoAck: false, consumidor); // autoAck: false → nosotros decidimos cuándo borrar
+    }
 
     public async ValueTask PublicarAsync<T>(T evento, CancellationToken ct = default) where T : notnull
     {
