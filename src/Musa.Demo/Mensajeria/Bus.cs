@@ -126,6 +126,22 @@ public sealed class BusEnMemoria : IBusDeEventos
             await Task.Delay(20, ct);
     }
 
+    /// <summary>
+    /// La acción de una PERSONA, después de arreglar la causa: vuelve a entregar la hormona solo a ese receptor.
+    /// Pasa por la bandeja de entrada, así que reintentar algo ya procesado no produce un segundo efecto.
+    /// </summary>
+    public async Task<bool> ReintentarAsync(MensajeMuerto muerto, CancellationToken ct = default)
+    {
+        Func<object, CancellationToken, Task>? manejar;
+        lock (_candado)
+        {
+            if (!_muertos.Remove(muerto)) return false; // ya no está: alguien lo reintentó o una reentrega lo resolvió
+            // FirstOrDefault sobre tuplas: si no hay, da la tupla por defecto, y su .Manejar es null.
+            manejar = _receptores.FirstOrDefault(r => r.Receptor == muerto.Receptor && r.Tipo == muerto.Evento.GetType()).Manejar;
+        }
+        return manejar is not null && await EntregarAsync(muerto.Receptor, muerto.Evento, manejar, ct);
+    }
+
     // El corazón: saca cada hormona de la cola, en orden, y se la entrega a cada receptor de SU tipo.
     private async Task BombearAsync()
     {
