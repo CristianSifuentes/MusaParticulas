@@ -50,4 +50,15 @@ public class FallasPermanentesTests
         Assert.Equal(3, intentos);
         Assert.Equal(3, Assert.Single(bus.MensajesMuertos).Intentos);
     }
+
+    // ── Funciones de aptitud: lo permanente no gasta reintentos; lo pasajero sí los usa ──
+
+
+    [Fact]
+    public async Task Notificaciones_dice_que_un_cliente_inexistente_es_permanente()
+    {
+        var falla = await Assert.ThrowsAsync<FallaPermanente>(() => Notificaciones().AlCrearseUnPedido(new PedidoCreado(901, 999, 10m), default));
+
+        Assert.Equal("el cliente 999 no existe", falla.Message);
+    }
 }
