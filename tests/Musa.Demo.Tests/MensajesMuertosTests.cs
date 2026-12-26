@@ -134,4 +134,25 @@ public class MensajesMuertosTests
         Assert.Equal((1, 1), (efectos, otros));
         Assert.Empty(bus.MensajesMuertos);
     }
+
+    [Fact] // Si una entrega posterior del mismo evento lo logra, deja de estar muerto
+    public async Task Una_reentrega_exitosa_lo_saca_de_los_muertos()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        var intentos = 0;
+        bus.Suscribir<PedidoCreado>("Frágil", (_, _) =>
+            ++intentos == 1 ? throw new InvalidOperationException("caída momentánea") : Task.CompletedTask);
+        var evento = new PedidoCreado(202, 6, 50m);
+
+        await Capturar(async () =>
+        {
+            await bus.PublicarAsync(evento);
+            await bus.EsperarInactivoAsync();
+            Assert.Single(bus.MensajesMuertos);
+            await bus.PublicarAsync(evento);
+            await bus.EsperarInactivoAsync();
+        });
+
+        Assert.Empty(bus.MensajesMuertos);
+    }
 }
