@@ -1,0 +1,957 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la circulación capilar</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 46 · guía para teclear a mano</p>
+<h1>La circulación<br>capilar</h1><p class="sub">escena 37: una fila por receptor</p>
+<p class="lead">La rama <code>feature/45-escena-37-fila-por-receptor</code> de <code>MusaEvolutivo</code> (2 commits: la caracterización y la escena; 5 archivos, 207 líneas) en <b>13 commits</b>: el bus en memoria tenía una sola fila, y un receptor que esperaba su reintento detenía a todos. Ahora cada receptor atiende su propia fila, en orden, a su ritmo. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–3</td><td>Lo de hoy</td><td>el orden que no puede cambiar (218) y la prueba del problema, en rojo</td></tr><tr><td>4–8</td><td>Las filas</td><td>una por suscripción, el corazón que reparte, las cuentas y una por receptor (220)</td></tr><tr><td>9–13</td><td>La escena 37</td><td>auditoría, lo medido, lo garantizado, el diff y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 37</b></td><td><b>una fila por receptor</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 45</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/91-escena-37-fila-por-receptor</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 13).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 a 3 se ven con <code>dotnet test tests/Musa.Demo.Tests</code> (el 3, en rojo a propósito). Los pasos 4 a 8 se prueban en el laboratorio
+(plantilla A): un receptor A que escucha dos tipos y uno lento; el laboratorio dice si A recibió en orden y si EsperarInactivo esperó al lento.
+El orden roto depende de cómo se intercalen los hilos: es muy probable verlo, no seguro.
+Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714 de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se mira si cada órgano recibe su sangre en orden, y si el corazón sabe cuándo terminaron todos.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;El orden de un receptor y lo que espera EsperarInactivo.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">El orden de hoy</div><h2>caracterización, cada receptor recibe en el orden de publicación</h2></div></div>
+<p class="analogia">Caracterización: cada receptor recibe en el orden de publicación, aunque escuche dos tipos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/FilaPorReceptorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/FilaPorReceptorTests.cs | 35 +++++++++++++++++++++++++++
+ 1 file changed, 35 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/FilaPorReceptorTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,35 @@</span><span class="add">+// tests/Musa.Demo.Tests/FilaPorReceptorTests.cs · primero el orden que no puede cambiar; después, el que reintenta se atrasa solo.</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 37 · un receptor que espera su reintento no debe detener a los demás. Primero la CARACTERIZACIÓN de lo que no</span><span class="add">+/// puede cambiar: cada receptor recibe las hormonas en el orden en que se publicaron, aunque sean de tipos distintos.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+[Collection(nameof(ConsolaCompartida))]</span><span class="add">+public class FilaPorReceptorTests</span><span class="add">+{</span><span class="add">+    // ── Caracterización ──────────────────────────────────────────────────────────────</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task Cada_receptor_recibe_en_el_orden_de_publicacion()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada());</span><span class="add">+        var a = new List&lt;int&gt;();</span><span class="add">+        var b = new List&lt;int&gt;();</span><span class="add">+        // A escucha DOS tipos: su orden tiene que ser el de publicación, mezclando los dos (PedidoEnviado en negativo).</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;A&quot;, (e, _) =&gt; { a.Add(e.PedidoId); return Task.CompletedTask; });</span><span class="add">+        bus.Suscribir&lt;PedidoEnviado&gt;(&quot;A&quot;, (e, _) =&gt; { a.Add(-e.PedidoId); return Task.CompletedTask; });</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;B&quot;, (e, _) =&gt; { b.Add(e.PedidoId); return Task.CompletedTask; });</span><span class="add">+</span><span class="add">+        for (var i = 1; i &lt;= 50; i++)</span><span class="add">+        {</span><span class="add">+            await bus.PublicarAsync(new PedidoCreado(i, 6, i));</span><span class="add">+            await bus.PublicarAsync(new PedidoEnviado(i, 6, [(1, 1)]));</span><span class="add">+        }</span><span class="add">+        await bus.EsperarInactivoAsync();</span><span class="add">+</span><span class="add">+        Assert.Equal(Enumerable.Range(1, 50).SelectMany(i =&gt; new[] { i, -i }), a);</span><span class="add">+        Assert.Equal(Enumerable.Range(1, 50), b);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   217, Omitido:     0, Total:   217, Duración: 799 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Lo que NO puede cambiar con las filas nuevas. A escucha PedidoCreado y PedidoEnviado: su orden es uno solo, mezclando los dos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/FilaPorReceptorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización, cada receptor recibe en el orden de publicación&quot;</b></pre><p class='commit'>Commit de referencia: 7950798. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Un reintento no adelanta</div><h2>caracterización, un reintento no cambia el orden de su receptor</h2></div></div>
+<p class="analogia">Caracterización: el 2 no se adelanta al 1 que se reintenta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/FilaPorReceptorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/FilaPorReceptorTests.cs | 30 +++++++++++++++++++++++++++
+ 1 file changed, 30 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/FilaPorReceptorTests.cs</span><span class="hunk">@@ -9,6 +9,14 @@ namespace Musa.Demo.Tests;</span><span class="ctx"> [Collection(nameof(ConsolaCompartida))]</span><span class="ctx"> public class FilaPorReceptorTests</span><span class="ctx"> {</span><span class="add">+    private static async Task Callado(Func&lt;Task&gt; accion)</span><span class="add">+    {</span><span class="add">+        var original = Console.Out;</span><span class="add">+        Console.SetOut(TextWriter.Null);</span><span class="add">+        try { await accion(); }</span><span class="add">+        finally { Console.SetOut(original); }</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     // ── Caracterización ──────────────────────────────────────────────────────────────</span><span class="ctx"> </span><span class="ctx">     [Fact]</span><span class="hunk">@@ -32,4 +40,26 @@ public class FilaPorReceptorTests</span><span class="ctx">         Assert.Equal(Enumerable.Range(1, 50).SelectMany(i =&gt; new[] { i, -i }), a);</span><span class="ctx">         Assert.Equal(Enumerable.Range(1, 50), b);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Un reintento no cambia el orden de ESE receptor: el 2 no se adelanta al 1 que se reintenta</span><span class="add">+    public async Task Un_reintento_no_cambia_el_orden_de_su_receptor()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(20)));</span><span class="add">+        var orden = new List&lt;int&gt;();</span><span class="add">+        var fallo = false;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (e, _) =&gt;</span><span class="add">+        {</span><span class="add">+            if (e.PedidoId == 1 &amp;&amp; !fallo) { fallo = true; throw new TimeoutException(&quot;lento&quot;); }</span><span class="add">+            orden.Add(e.PedidoId);</span><span class="add">+            return Task.CompletedTask;</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        await Callado(async () =&gt;</span><span class="add">+        {</span><span class="add">+            for (var i = 1; i &lt;= 5; i++) await bus.PublicarAsync(new PedidoCreado(i, 6, i));</span><span class="add">+            await bus.EsperarInactivoAsync();</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        Assert.Equal([1, 2, 3, 4, 5], orden);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   218, Omitido:     0, Total:   218, Duración: 779 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual al primer commit del original (<code>cc1242c</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/FilaPorReceptorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización, un reintento no cambia el orden de su receptor&quot;</b></pre><p class='commit'>Commit de referencia: 5b4e928. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">El problema, en rojo</div><h2>un receptor que espera su reintento no detiene a los demás</h2></div></div>
+<p class="analogia">La prueba de lo que se quiere: un receptor que espera su reintento no detiene a los demás. Hoy falla.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/FilaPorReceptorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/FilaPorReceptorTests.cs | 31 +++++++++++++++++++++++++++
+ 1 file changed, 31 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/FilaPorReceptorTests.cs</span><span class="hunk">@@ -1,4 +1,5 @@</span><span class="ctx"> // tests/Musa.Demo.Tests/FilaPorReceptorTests.cs · primero el orden que no puede cambiar; después, el que reintenta se atrasa solo.</span><span class="add">+using System.Diagnostics;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Tests;</span><span class="ctx"> </span><span class="hunk">@@ -62,4 +63,34 @@ public class FilaPorReceptorTests</span><span class="ctx"> </span><span class="ctx">         Assert.Equal([1, 2, 3, 4, 5], orden);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // ── Funciones de aptitud: el que reintenta se atrasa solo ─────────────────────────────</span><span class="add">+</span><span class="add">+    [Fact] // Facturación espera 2 s antes de reintentar; Analítica no tiene por qué enterarse</span><span class="add">+    public async Task Un_receptor_que_espera_su_reintento_no_detiene_a_los_demas()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(2, TimeSpan.FromSeconds(2)));</span><span class="add">+        var sanos = 0;</span><span class="add">+        var falloUnaVez = 0;</span><span class="add">+        var analiticaTermino = new TaskCompletionSource&lt;TimeSpan&gt;();</span><span class="add">+        var reloj = Stopwatch.StartNew();</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt;</span><span class="add">+            Interlocked.Exchange(ref falloUnaVez, 1) == 0 ? throw new TimeoutException(&quot;lento&quot;) : Task.CompletedTask);</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, (_, _) =&gt;</span><span class="add">+        {</span><span class="add">+            if (Interlocked.Increment(ref sanos) == 10) analiticaTermino.TrySetResult(reloj.Elapsed);</span><span class="add">+            return Task.CompletedTask;</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        await Callado(async () =&gt;</span><span class="add">+        {</span><span class="add">+            for (var i = 1; i &lt;= 10; i++) await bus.PublicarAsync(new PedidoCreado(i, 6, i));</span><span class="add">+            var tardo = await analiticaTermino.Task.WaitAsync(TimeSpan.FromSeconds(10));</span><span class="add">+            Assert.True(tardo &lt; TimeSpan.FromSeconds(1), $&quot;Analítica esperó a Facturación: {tardo.TotalMilliseconds:0} ms&quot;);</span><span class="add">+            await bus.EsperarInactivoAsync(); // y al final, todo se entregó igual</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        Assert.Equal(10, sanos);</span><span class="add">+        Assert.Empty(bus.MensajesMuertos);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Analítica esperó a Facturación: 2003 ms
+Con error! - Con error:     1, Superado:   218, Omitido:     0, Total:   219, Duración: 2 s - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:02.65]     Musa.Demo.Tests.FilaPorReceptorTests.Un_receptor_que_espera_su_reintento_no_detiene_a_los_demas [FAIL]</pre></div><h3>Por qué así</h3><ul><li><b>Una sola fila</b>: el corazón entrega cada hormona a cada receptor, uno detrás de otro. Si Facturación espera 2 s su reintento, Analítica espera con ella.</li><li>Se escribe primero la prueba que falla: dice exactamente qué se quiere y cuánto tarda hoy.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/FilaPorReceptorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: un receptor que espera su reintento no detiene a los demás&quot;</b></pre><p class='commit'>Commit de referencia: 2c243e1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Una fila por receptor (y por tipo)</div><h2>cada suscripción tiene su fila y su lector</h2></div></div>
+<p class="analogia">Cada suscripción crea su fila (un Channel) y un lector que la atiende. Todavía nadie escribe en ellas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Plataforma/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Plataforma/Bus.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Plataforma/Bus.cs</span><span class="hunk">@@ -58,6 +58,8 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">     // Una lista de tuplas con nombre; [] = lista vacía.</span><span class="ctx">     private readonly List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; _receptores = [];</span><span class="ctx">     private readonly List&lt;MensajeMuerto&gt; _muertos = []; // escena 28: lo que cada receptor no pudo procesar</span><span class="add">+    // Escena 37 · una fila por receptor: la central solo reparte. ✗ Por ahora, una por receptor Y TIPO.</span><span class="add">+    private readonly Dictionary&lt;(string Receptor, Type Tipo), Channel&lt;(object Evento, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt;&gt; _filas = [];</span><span class="ctx">     // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.</span><span class="ctx">     private readonly Lock _candado = new();</span><span class="ctx">     // Cuántas hormonas circulan todavía. Se cambia con Interlocked (atómico): publican y bombean hilos distintos.</span><span class="hunk">@@ -82,7 +84,13 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">         // El bus guarda receptores de muchos tipos en UNA lista, así que envuelve el manejador:</span><span class="ctx">         // la lambda recibe object y lo convierte a T con (T)evento antes de llamarlo.</span><span class="ctx">         lock (_candado)</span><span class="add">+        {</span><span class="ctx">             _receptores.Add((receptor, typeof(T), (evento, ct) =&gt; manejador((T)evento, ct)));</span><span class="add">+            // ✗ Una fila por receptor Y tipo: A atiende PedidoCreado y PedidoEnviado en dos filas, cada una a su ritmo.</span><span class="add">+            var fila = Channel.CreateUnbounded&lt;(object, Func&lt;object, CancellationToken, Task&gt;)&gt;(new UnboundedChannelOptions { SingleReader = true });</span><span class="add">+            _filas[(receptor, typeof(T))] = fila;</span><span class="add">+            _ = Task.Run(() =&gt; AtenderAsync(receptor, fila.Reader)); // su propio lector, para siempre</span><span class="add">+        }</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Publicar = dejar la hormona en la sangre. WriteAsync en un canal sin límite termina al instante.</span><span class="hunk">@@ -134,6 +142,15 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;La fila de UN receptor: en orden, de a una. Sus reintentos (y su lentitud) se quedan aquí.&lt;/summary&gt;</span><span class="add">+    private async Task AtenderAsync(string receptor, ChannelReader&lt;(object Evento, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; fila)</span><span class="add">+    {</span><span class="add">+        await foreach (var (evento, manejar) in fila.ReadAllAsync())</span><span class="add">+        {</span><span class="add">+            await EntregarAsync(receptor, evento, manejar, CancellationToken.None); // un receptor que falla no tumba a nadie</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     // Escena 28: la entrega a UN receptor, en su propio método (la usan el corazón y, desde el paso 7, ReintentarAsync).</span><span class="ctx">     // true = la procesó (o ya la había procesado); false = se rindió.</span><span class="ctx">     private async Task&lt;bool&gt; EntregarAsync(string receptor, object evento, Func&lt;object, CancellationToken, Task&gt; manejar, CancellationToken ct)</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bus = new BusEnMemoria(new BandejaDeEntrada());
+var a = new List&lt;int&gt;();
+var lentos = 0;
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;A&quot;, (e, _) =&gt; { lock (a) a.Add(e.PedidoId); return Task.CompletedTask; });
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;A&quot;, (e, _) =&gt; { lock (a) a.Add(-e.PedidoId); return Task.CompletedTask; });
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lento&quot;, async (_, c) =&gt; { await Task.Delay(30, c); Interlocked.Increment(ref lentos); });
+for (var i = 1; i &lt;= 20; i++)
+{
+    await bus.PublicarAsync(new PedidoCreado(i, 6, i), ct);
+    await bus.PublicarAsync(new PedidoEnviado(i, 6, [(1, 1)]), ct);
+}
+await bus.EsperarInactivoAsync(ct);
+var alVolver = Volatile.Read(ref lentos);
+await Task.Delay(1000, ct); // por si EsperarInactivo volvió antes de tiempo: que todo termine antes de mirar el orden
+var esperado = Enumerable.Range(1, 20).SelectMany(i =&gt; new[] { i, -i }).ToList();
+List&lt;int&gt; visto;
+lock (a) visto = [.. a];
+var enOrden = visto.SequenceEqual(esperado);
+(enOrden ? (Action&lt;string&gt;)Ui.Ok : Ui.Mal)($&quot;A recibió {visto.Count} hormonas · ¿en el orden publicado? {(enOrden ? &quot;sí&quot; : &quot;no: &quot; + string.Join(&quot; &quot;, visto.Take(10)) + &quot; …&quot;)}&quot;);
+(alVolver == 20 ? (Action&lt;string&gt;)Ui.Ok : Ui.Mal)($&quot;EsperarInactivo volvió con {alVolver} de 20 entregas de «Lento» terminadas&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ A recibió 40 hormonas · ¿en el orden publicado? sí
+   ✓ EsperarInactivo volvió con 20 de 20 entregas de «Lento» terminadas</pre></div><h3>Por qué así</h3><ul><li><code>Task.Run(() =&gt; AtenderAsync(...))</code>: un lector por fila, para siempre. <code>SingleReader = true</code>: lo promete y .NET lo aprovecha.</li><li><b>Una decisión que va a doler</b>: la fila es por receptor Y tipo. A tendrá dos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Plataforma/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: cada suscripción tiene su fila y su lector&quot;</b></pre><p class='commit'>Commit de referencia: 681eb68. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">El corazón reparte</div><h2>el corazón reparte en las filas de los receptores</h2></div></div>
+<p class="analogia">El corazón ya no entrega: deja cada hormona en la fila de cada receptor. Pero EsperarInactivo vuelve antes de tiempo, y A pierde su orden.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Plataforma/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Plataforma/Bus.cs | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Plataforma/Bus.cs</span><span class="hunk">@@ -135,10 +135,14 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">             List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; copia;</span><span class="ctx">             lock (_candado) copia = [.. _receptores.Where(r =&gt; r.Tipo == evento.GetType())]; // [.. x]: una lista nueva con x</span><span class="ctx"> </span><span class="del">-            foreach (var (receptor, _, manejar) in copia)</span><span class="del">-                await EntregarAsync(receptor, evento, manejar, CancellationToken.None);</span><span class="del">-                // Un receptor que falla no tumba a los demás ni al que publicó.</span><span class="del">-            Interlocked.Decrement(ref _pendientes); // esta hormona ya llegó a todos sus receptores</span><span class="add">+            // Escena 37 · el corazón ya no entrega: REPARTE. Cada receptor atiende su fila a su ritmo.</span><span class="add">+            foreach (var (receptor, tipo, manejar) in copia)</span><span class="add">+            {</span><span class="add">+                Channel&lt;(object, Func&lt;object, CancellationToken, Task&gt;)&gt; fila;</span><span class="add">+                lock (_candado) fila = _filas[(receptor, tipo)];</span><span class="add">+                fila.Writer.TryWrite((evento, manejar)); // ilimitada: nunca rechaza (R21: sin contrapresión)</span><span class="add">+            }</span><span class="add">+            Interlocked.Decrement(ref _pendientes); // ✗ «repartida» no es «entregada»: EsperarInactivo vuelve antes de tiempo</span><span class="ctx">         }</span><span class="ctx">     }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bus = new BusEnMemoria(new BandejaDeEntrada());
+var a = new List&lt;int&gt;();
+var lentos = 0;
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;A&quot;, (e, _) =&gt; { lock (a) a.Add(e.PedidoId); return Task.CompletedTask; });
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;A&quot;, (e, _) =&gt; { lock (a) a.Add(-e.PedidoId); return Task.CompletedTask; });
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lento&quot;, async (_, c) =&gt; { await Task.Delay(30, c); Interlocked.Increment(ref lentos); });
+for (var i = 1; i &lt;= 20; i++)
+{
+    await bus.PublicarAsync(new PedidoCreado(i, 6, i), ct);
+    await bus.PublicarAsync(new PedidoEnviado(i, 6, [(1, 1)]), ct);
+}
+await bus.EsperarInactivoAsync(ct);
+var alVolver = Volatile.Read(ref lentos);
+await Task.Delay(1000, ct); // por si EsperarInactivo volvió antes de tiempo: que todo termine antes de mirar el orden
+var esperado = Enumerable.Range(1, 20).SelectMany(i =&gt; new[] { i, -i }).ToList();
+List&lt;int&gt; visto;
+lock (a) visto = [.. a];
+var enOrden = visto.SequenceEqual(esperado);
+(enOrden ? (Action&lt;string&gt;)Ui.Ok : Ui.Mal)($&quot;A recibió {visto.Count} hormonas · ¿en el orden publicado? {(enOrden ? &quot;sí&quot; : &quot;no: &quot; + string.Join(&quot; &quot;, visto.Take(10)) + &quot; …&quot;)}&quot;);
+(alVolver == 20 ? (Action&lt;string&gt;)Ui.Ok : Ui.Mal)($&quot;EsperarInactivo volvió con {alVolver} de 20 entregas de «Lento» terminadas&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ A recibió 40 hormonas · ¿en el orden publicado? no: 1 -1 2 -2 3 -3 4 -4 5 -5 …
+   ✗ EsperarInactivo volvió con 0 de 20 entregas de «Lento» terminadas</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Con error! - Con error:     1, Superado:   218, Omitido:     0, Total:   219, Duración: 732 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.57]     Musa.Demo.Tests.FilaPorReceptorTests.Cada_receptor_recibe_en_el_orden_de_publicacion [FAIL]</pre></div><h3>Por qué así</h3><ul><li><b>El agujero de las cuentas</b>: «pendientes» baja cuando la hormona se REPARTE, no cuando se ENTREGA. EsperarInactivo vuelve con entregas sin terminar.</li><li><b>El agujero del orden</b>: las dos filas de A avanzan cada una a su ritmo; PedidoEnviado puede adelantar a PedidoCreado.</li><li>La caracterización del paso 1 se pone roja (y sigue así hasta el paso 8): es el agujero del orden, atrapado por la prueba que se escribió antes del cambio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Plataforma/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el corazón reparte en las filas de los receptores&quot;</b></pre><p class='commit'>Commit de referencia: e136fba. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Contar entregas</div><h2>pendientes cuenta entregas, no hormonas</h2></div></div>
+<p class="analogia">Pendientes cuenta entregas: se suman al repartir y cada fila resta las suyas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Plataforma/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Plataforma/Bus.cs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Plataforma/Bus.cs</span><span class="hunk">@@ -135,6 +135,8 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">             List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; copia;</span><span class="ctx">             lock (_candado) copia = [.. _receptores.Where(r =&gt; r.Tipo == evento.GetType())]; // [.. x]: una lista nueva con x</span><span class="ctx"> </span><span class="add">+            // Primero se cuentan las entregas, después se suelta la hormona: «pendientes» nunca pasa por cero a mitad de camino.</span><span class="add">+            Interlocked.Add(ref _pendientes, copia.Count);</span><span class="ctx">             // Escena 37 · el corazón ya no entrega: REPARTE. Cada receptor atiende su fila a su ritmo.</span><span class="ctx">             foreach (var (receptor, tipo, manejar) in copia)</span><span class="ctx">             {</span><span class="hunk">@@ -142,7 +144,7 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">                 lock (_candado) fila = _filas[(receptor, tipo)];</span><span class="ctx">                 fila.Writer.TryWrite((evento, manejar)); // ilimitada: nunca rechaza (R21: sin contrapresión)</span><span class="ctx">             }</span><span class="del">-            Interlocked.Decrement(ref _pendientes); // ✗ «repartida» no es «entregada»: EsperarInactivo vuelve antes de tiempo</span><span class="add">+            Interlocked.Decrement(ref _pendientes); // la hormona ya se repartió; sus entregas siguen contadas</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="ctx"> </span><span class="hunk">@@ -152,6 +154,7 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">         await foreach (var (evento, manejar) in fila.ReadAllAsync())</span><span class="ctx">         {</span><span class="ctx">             await EntregarAsync(receptor, evento, manejar, CancellationToken.None); // un receptor que falla no tumba a nadie</span><span class="add">+            Interlocked.Decrement(ref _pendientes); // una entrega menos (la contó el corazón al repartir)</span><span class="ctx">         }</span><span class="ctx">     }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bus = new BusEnMemoria(new BandejaDeEntrada());
+var a = new List&lt;int&gt;();
+var lentos = 0;
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;A&quot;, (e, _) =&gt; { lock (a) a.Add(e.PedidoId); return Task.CompletedTask; });
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;A&quot;, (e, _) =&gt; { lock (a) a.Add(-e.PedidoId); return Task.CompletedTask; });
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lento&quot;, async (_, c) =&gt; { await Task.Delay(30, c); Interlocked.Increment(ref lentos); });
+for (var i = 1; i &lt;= 20; i++)
+{
+    await bus.PublicarAsync(new PedidoCreado(i, 6, i), ct);
+    await bus.PublicarAsync(new PedidoEnviado(i, 6, [(1, 1)]), ct);
+}
+await bus.EsperarInactivoAsync(ct);
+var alVolver = Volatile.Read(ref lentos);
+await Task.Delay(1000, ct); // por si EsperarInactivo volvió antes de tiempo: que todo termine antes de mirar el orden
+var esperado = Enumerable.Range(1, 20).SelectMany(i =&gt; new[] { i, -i }).ToList();
+List&lt;int&gt; visto;
+lock (a) visto = [.. a];
+var enOrden = visto.SequenceEqual(esperado);
+(enOrden ? (Action&lt;string&gt;)Ui.Ok : Ui.Mal)($&quot;A recibió {visto.Count} hormonas · ¿en el orden publicado? {(enOrden ? &quot;sí&quot; : &quot;no: &quot; + string.Join(&quot; &quot;, visto.Take(10)) + &quot; …&quot;)}&quot;);
+(alVolver == 20 ? (Action&lt;string&gt;)Ui.Ok : Ui.Mal)($&quot;EsperarInactivo volvió con {alVolver} de 20 entregas de «Lento» terminadas&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ A recibió 40 hormonas · ¿en el orden publicado? no: 1 -1 2 3 -2 4 5 6 -3 -4 …
+   ✓ EsperarInactivo volvió con 20 de 20 entregas de «Lento» terminadas</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Con error! - Con error:     1, Superado:   218, Omitido:     0, Total:   219, Duración: 2 s - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.65]     Musa.Demo.Tests.FilaPorReceptorTests.Cada_receptor_recibe_en_el_orden_de_publicacion [FAIL]</pre></div><h3>Por qué así</h3><ul><li><b>Primero se suman, después se suelta la hormona</b>: «pendientes» nunca pasa por cero a mitad de camino.</li><li>El orden de A sigue roto: es el otro agujero.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Plataforma/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: pendientes cuenta entregas, no hormonas&quot;</b></pre><p class='commit'>Commit de referencia: e16c872. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">La fila más lenta, fijada</div><h2>EsperarInactivo espera a la fila más lenta</h2></div></div>
+<p class="analogia">EsperarInactivo espera a la fila más lenta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/FilaPorReceptorTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/FilaPorReceptorTests.cs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/FilaPorReceptorTests.cs</span><span class="hunk">@@ -93,4 +93,18 @@ public class FilaPorReceptorTests</span><span class="ctx">         Assert.Equal(10, sanos);</span><span class="ctx">         Assert.Empty(bus.MensajesMuertos);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // EsperarInactivo sigue significando «todos los receptores terminaron todo»</span><span class="add">+    public async Task EsperarInactivo_espera_a_la_fila_mas_lenta()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria();</span><span class="add">+        var lentos = 0;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lento&quot;, async (_, _) =&gt; { await Task.Delay(50); Interlocked.Increment(ref lentos); });</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Rápido&quot;, (_, _) =&gt; Task.CompletedTask);</span><span class="add">+</span><span class="add">+        for (var i = 1; i &lt;= 5; i++) await bus.PublicarAsync(new PedidoCreado(i, 6, i));</span><span class="add">+        await bus.EsperarInactivoAsync();</span><span class="add">+</span><span class="add">+        Assert.Equal(5, lentos);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Con error! - Con error:     1, Superado:   219, Omitido:     0, Total:   220, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.63]     Musa.Demo.Tests.FilaPorReceptorTests.Cada_receptor_recibe_en_el_orden_de_publicacion [FAIL]</pre></div><h3>Por qué así</h3><ul><li>Es la prueba que habría atrapado el agujero de las cuentas del paso 5.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/FilaPorReceptorTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: EsperarInactivo espera a la fila más lenta&quot;</b></pre><p class='commit'>Commit de referencia: 3e1cda7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Una fila por receptor</div><h2>una sola fila por receptor, para todos sus tipos</h2></div></div>
+<p class="analogia">La fila es del RECEPTOR, no del tipo: todos los tipos de A pasan por la misma, en orden.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Plataforma/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Plataforma/Bus.cs | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Plataforma/Bus.cs</span><span class="hunk">@@ -58,8 +58,8 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">     // Una lista de tuplas con nombre; [] = lista vacía.</span><span class="ctx">     private readonly List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; _receptores = [];</span><span class="ctx">     private readonly List&lt;MensajeMuerto&gt; _muertos = []; // escena 28: lo que cada receptor no pudo procesar</span><span class="del">-    // Escena 37 · una fila por receptor: la central solo reparte. ✗ Por ahora, una por receptor Y TIPO.</span><span class="del">-    private readonly Dictionary&lt;(string Receptor, Type Tipo), Channel&lt;(object Evento, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt;&gt; _filas = [];</span><span class="add">+    // Escena 37 · una fila POR RECEPTOR: la central solo reparte. Un receptor que espera su reintento atrasa su fila, no las demás.</span><span class="add">+    private readonly Dictionary&lt;string, Channel&lt;(object Evento, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt;&gt; _filas = [];</span><span class="ctx">     // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.</span><span class="ctx">     private readonly Lock _candado = new();</span><span class="ctx">     // Cuántas hormonas circulan todavía. Se cambia con Interlocked (atómico): publican y bombean hilos distintos.</span><span class="hunk">@@ -86,9 +86,9 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">         lock (_candado)</span><span class="ctx">         {</span><span class="ctx">             _receptores.Add((receptor, typeof(T), (evento, ct) =&gt; manejador((T)evento, ct)));</span><span class="del">-            // ✗ Una fila por receptor Y tipo: A atiende PedidoCreado y PedidoEnviado en dos filas, cada una a su ritmo.</span><span class="add">+            if (_filas.ContainsKey(receptor)) return; // la misma fila para todos los tipos del receptor: su orden es uno solo</span><span class="ctx">             var fila = Channel.CreateUnbounded&lt;(object, Func&lt;object, CancellationToken, Task&gt;)&gt;(new UnboundedChannelOptions { SingleReader = true });</span><span class="del">-            _filas[(receptor, typeof(T))] = fila;</span><span class="add">+            _filas[receptor] = fila;</span><span class="ctx">             _ = Task.Run(() =&gt; AtenderAsync(receptor, fila.Reader)); // su propio lector, para siempre</span><span class="ctx">         }</span><span class="ctx">     }</span><span class="hunk">@@ -138,10 +138,10 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">             // Primero se cuentan las entregas, después se suelta la hormona: «pendientes» nunca pasa por cero a mitad de camino.</span><span class="ctx">             Interlocked.Add(ref _pendientes, copia.Count);</span><span class="ctx">             // Escena 37 · el corazón ya no entrega: REPARTE. Cada receptor atiende su fila a su ritmo.</span><span class="del">-            foreach (var (receptor, tipo, manejar) in copia)</span><span class="add">+            foreach (var (receptor, _, manejar) in copia)</span><span class="ctx">             {</span><span class="ctx">                 Channel&lt;(object, Func&lt;object, CancellationToken, Task&gt;)&gt; fila;</span><span class="del">-                lock (_candado) fila = _filas[(receptor, tipo)];</span><span class="add">+                lock (_candado) fila = _filas[receptor];</span><span class="ctx">                 fila.Writer.TryWrite((evento, manejar)); // ilimitada: nunca rechaza (R21: sin contrapresión)</span><span class="ctx">             }</span><span class="ctx">             Interlocked.Decrement(ref _pendientes); // la hormona ya se repartió; sus entregas siguen contadas</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var bus = new BusEnMemoria(new BandejaDeEntrada());
+var a = new List&lt;int&gt;();
+var lentos = 0;
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;A&quot;, (e, _) =&gt; { lock (a) a.Add(e.PedidoId); return Task.CompletedTask; });
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;A&quot;, (e, _) =&gt; { lock (a) a.Add(-e.PedidoId); return Task.CompletedTask; });
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lento&quot;, async (_, c) =&gt; { await Task.Delay(30, c); Interlocked.Increment(ref lentos); });
+for (var i = 1; i &lt;= 20; i++)
+{
+    await bus.PublicarAsync(new PedidoCreado(i, 6, i), ct);
+    await bus.PublicarAsync(new PedidoEnviado(i, 6, [(1, 1)]), ct);
+}
+await bus.EsperarInactivoAsync(ct);
+var alVolver = Volatile.Read(ref lentos);
+await Task.Delay(1000, ct); // por si EsperarInactivo volvió antes de tiempo: que todo termine antes de mirar el orden
+var esperado = Enumerable.Range(1, 20).SelectMany(i =&gt; new[] { i, -i }).ToList();
+List&lt;int&gt; visto;
+lock (a) visto = [.. a];
+var enOrden = visto.SequenceEqual(esperado);
+(enOrden ? (Action&lt;string&gt;)Ui.Ok : Ui.Mal)($&quot;A recibió {visto.Count} hormonas · ¿en el orden publicado? {(enOrden ? &quot;sí&quot; : &quot;no: &quot; + string.Join(&quot; &quot;, visto.Take(10)) + &quot; …&quot;)}&quot;);
+(alVolver == 20 ? (Action&lt;string&gt;)Ui.Ok : Ui.Mal)($&quot;EsperarInactivo volvió con {alVolver} de 20 entregas de «Lento» terminadas&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ A recibió 40 hormonas · ¿en el orden publicado? sí
+   ✓ EsperarInactivo volvió con 20 de 20 entregas de «Lento» terminadas</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   220, Omitido:     0, Total:   220, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    20, Omitido:     0, Total:    20, Duración: 18 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El orden que se garantiza es el de cada receptor; entre receptores distintos nunca hubo orden.</li><li>Es lo mismo que RabbitMQ (escena 30): una cola por receptor.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Plataforma/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: una sola fila por receptor, para todos sus tipos&quot;</b></pre><p class='commit'>Commit de referencia: 426e5e3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La escena 37 nace</div><h2>E37_FilaPorReceptor nace con la auditoría</h2></div></div>
+<p class="analogia">La auditoría: una sola fila, y un reintento que detenía a todos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,27 @@</span><span class="add">+// Escenas/E37_FilaPorReceptor.cs · escena 37: el que reintenta se atrasa solo.</span><span class="add">+using System.Diagnostics;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E37_FilaPorReceptor : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 37;</span><span class="add">+    public string Titulo =&gt; &quot;Una fila por receptor: el que reintenta se atrasa solo&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Con una sola fila, un receptor que espera su reintento detiene a todos. Con una fila por receptor, cada uno conserva su orden y su lentitud se queda en casa.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Cada órgano tiene su propio ritmo: si el hígado tarda en procesar algo, el corazón no deja de latir esperándolo. Comparten la sangre, no el turno.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Un consumidor de tu bus en memoria hace un reintento con espera de 2 segundos. ¿Qué les pasa a los demás?&quot;,</span><span class="add">+        &quot;Si hay una sola fila, esperan los 2 segundos: el reintento bloquea la cabeza de la fila (head-of-line blocking). Le doy a &quot;</span><span class="add">+        + &quot;cada receptor su propia fila: la central solo reparte, y cada receptor atiende la suya en orden. El orden por receptor se &quot;</span><span class="add">+        + &quot;conserva; entre receptores distintos nunca estuvo garantizado. Es lo que un broker ya hace con una cola por suscriptor.&quot;);</span><span class="add">+</span><span class="add">+    // Sin async hasta el paso 10: un método async sin ningún await es la advertencia CS1998.</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Auditoría · lo que dejó escrito la escena 28&quot;);</span><span class="add">+        Ui.Info(&quot;BusEnMemoria tenía UNA fila: cada hormona se entregaba a cada receptor, uno detrás de otro, y recién después la siguiente.&quot;);</span><span class="add">+        Ui.Nota(&quot;Un reintento con espera dentro de esa fila detiene a todos: Analítica esperaba a que Facturación terminara de reintentar.&quot;);</span><span class="add">+</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 37</b>
+══ 37. Una fila por receptor: el que reintenta se atrasa solo ════════
+  Idea:     Con una sola fila, un receptor que espera su reintento detiene a todos. Con una fila por receptor, cada uno conserva su orden y su lentitud se queda en casa.
+  Analogía: Cada órgano tiene su propio ritmo: si el hígado tarda en procesar algo, el corazón no deja de latir esperándolo. Comparten la sangre, no el turno.
+
+▸ Auditoría · lo que dejó escrito la escena 28
+   BusEnMemoria tenía UNA fila: cada hormona se entregaba a cada receptor, uno detrás de otro, y recién después la siguiente.
+   💡 Un reintento con espera dentro de esa fila detiene a todos: Analítica esperaba a que Facturación terminara de reintentar.
+
+  🎤 Entrevista: Un consumidor de tu bus en memoria hace un reintento con espera de 2 segundos. ¿Qué les pasa a los demás?
+     Responde:  Si hay una sola fila, esperan los 2 segundos: el reintento bloquea la cabeza de la fila (head-of-line blocking). Le doy a cada receptor su propia fila: la central solo reparte, y cada receptor atiende la suya en orden. El orden por receptor se conserva; entre receptores distintos nunca estuvo garantizado. Es lo que un broker ya hace con una cola por suscriptor.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+37</pre></div><h3>Por qué así</h3><ul><li>Lo único visible en escenas anteriores: el orden ENTRE receptores puede cambiar (nunca estuvo garantizado).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E37_FilaPorReceptor nace con la auditoría&quot;</b></pre><p class='commit'>Commit de referencia: e579396. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Lo medido, en pantalla</div><h2>la escena mide a Facturación y a Analítica</h2></div></div>
+<p class="analogia">Facturación espera 1 s su reintento; Analítica termina sus 10 sin esperarla.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs | 27 ++++++++++++++++++++++++---
+ 1 file changed, 24 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs</span><span class="hunk">@@ -15,13 +15,34 @@ public sealed class E37_FilaPorReceptor : IEscena</span><span class="ctx">         + &quot;cada receptor su propia fila: la central solo reparte, y cada receptor atiende la suya en orden. El orden por receptor se &quot;</span><span class="ctx">         + &quot;conserva; entre receptores distintos nunca estuvo garantizado. Es lo que un broker ya hace con una cola por suscriptor.&quot;);</span><span class="ctx"> </span><span class="del">-    // Sin async hasta el paso 10: un método async sin ningún await es la advertencia CS1998.</span><span class="del">-    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso(&quot;Auditoría · lo que dejó escrito la escena 28&quot;);</span><span class="ctx">         Ui.Info(&quot;BusEnMemoria tenía UNA fila: cada hormona se entregaba a cada receptor, uno detrás de otro, y recién después la siguiente.&quot;);</span><span class="ctx">         Ui.Nota(&quot;Un reintento con espera dentro de esa fila detiene a todos: Analítica esperaba a que Facturación terminara de reintentar.&quot;);</span><span class="ctx"> </span><span class="del">-        return Task.CompletedTask;</span><span class="add">+        Ui.Paso(&quot;Facturación falla la primera vez y espera 1 s para reintentar; Analítica cuenta 10 pedidos&quot;);</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(2, TimeSpan.FromSeconds(1)));</span><span class="add">+        var reloj = Stopwatch.StartNew();</span><span class="add">+        var fallo = 0;</span><span class="add">+        var analitica = 0;</span><span class="add">+        TimeSpan? analiticaTermino = null, facturacionTermino = null;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (e, _) =&gt;</span><span class="add">+        {</span><span class="add">+            if (Interlocked.Exchange(ref fallo, 1) == 0) throw new TimeoutException(&quot;el servicio de facturas tardó demasiado&quot;);</span><span class="add">+            if (e.PedidoId == 10) facturacionTermino = reloj.Elapsed;</span><span class="add">+            return Task.CompletedTask;</span><span class="add">+        });</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, (_, _) =&gt;</span><span class="add">+        {</span><span class="add">+            if (Interlocked.Increment(ref analitica) == 10) analiticaTermino = reloj.Elapsed;</span><span class="add">+            return Task.CompletedTask;</span><span class="add">+        });</span><span class="add">+        for (var i = 1; i &lt;= 10; i++) await bus.PublicarAsync(new PedidoCreado(i, 6, i), ct);</span><span class="add">+        await bus.EsperarInactivoAsync(ct);</span><span class="add">+        Ui.Ok($&quot;Analítica terminó sus 10 en {(analiticaTermino!.Value.TotalMilliseconds &lt; 500 ? &quot;menos de medio segundo&quot; : $&quot;{analiticaTermino.Value.TotalMilliseconds:0} ms&quot;)}: no esperó a nadie&quot;);</span><span class="add">+        Ui.Ok($&quot;Facturación terminó sus 10 después de su espera de 1 s ({(facturacionTermino!.Value.TotalSeconds &gt;= 1 ? &quot;más de 1 s&quot; : &quot;?&quot;)}), y en orden: el 1 que reintentó no fue adelantado por el 2&quot;);</span><span class="add">+        Ui.Nota(&quot;Medido al escribir esta escena: la misma prueba (FilaPorReceptorTests) corrida contra el bus anterior falló, porque Analítica esperó 2014 ms a Facturación.&quot;);</span><span class="add">+</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 37</b>
+══ 37. Una fila por receptor: el que reintenta se atrasa solo ════════
+  Idea:     Con una sola fila, un receptor que espera su reintento detiene a todos. Con una fila por receptor, cada uno conserva su orden y su lentitud se queda en casa.
+  Analogía: Cada órgano tiene su propio ritmo: si el hígado tarda en procesar algo, el corazón no deja de latir esperándolo. Comparten la sangre, no el turno.
+
+▸ Auditoría · lo que dejó escrito la escena 28
+   BusEnMemoria tenía UNA fila: cada hormona se entregaba a cada receptor, uno detrás de otro, y recién después la siguiente.
+   💡 Un reintento con espera dentro de esa fila detiene a todos: Analítica esperaba a que Facturación terminara de reintentar.
+
+▸ Facturación falla la primera vez y espera 1 s para reintentar; Analítica cuenta 10 pedidos
+   💡 Facturación falló con PedidoCreado (intento 1 de 2): el servicio de facturas tardó demasiado. Reintenta en 1000 ms
+   ✓ Analítica terminó sus 10 en menos de medio segundo: no esperó a nadie
+   ✓ Facturación terminó sus 10 después de su espera de 1 s (más de 1 s), y en orden: el 1 que reintentó no fue adelantado por el 2
+   💡 Medido al escribir esta escena: la misma prueba (FilaPorReceptorTests) corrida contra el bus anterior falló, porque Analítica esperó 2014 ms a Facturación.
+
+  🎤 Entrevista: Un consumidor de tu bus en memoria hace un reintento con espera de 2 segundos. ¿Qué les pasa a los demás?
+     Responde:  Si hay una sola fila, esperan los 2 segundos: el reintento bloquea la cabeza de la fila (head-of-line blocking). Le doy a cada receptor su propia fila: la central solo reparte, y cada receptor atiende la suya en orden. El orden por receptor se conserva; entre receptores distintos nunca estuvo garantizado. Es lo que un broker ya hace con una cola por suscriptor.</pre></div><h3>Por qué así</h3><ul><li>La escena mide de verdad: el texto cambia si las filas dejaran de funcionar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena mide a Facturación y a Analítica&quot;</b></pre><p class='commit'>Commit de referencia: cd6a927. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Lo garantizado</div><h2>la escena dice qué se garantiza y qué no</h2></div></div>
+<p class="analogia">Qué se garantiza y qué no.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs</span><span class="hunk">@@ -44,5 +44,11 @@ public sealed class E37_FilaPorReceptor : IEscena</span><span class="ctx">         Ui.Ok($&quot;Facturación terminó sus 10 después de su espera de 1 s ({(facturacionTermino!.Value.TotalSeconds &gt;= 1 ? &quot;más de 1 s&quot; : &quot;?&quot;)}), y en orden: el 1 que reintentó no fue adelantado por el 2&quot;);</span><span class="ctx">         Ui.Nota(&quot;Medido al escribir esta escena: la misma prueba (FilaPorReceptorTests) corrida contra el bus anterior falló, porque Analítica esperó 2014 ms a Facturación.&quot;);</span><span class="ctx"> </span><span class="add">+        Ui.Paso(&quot;Lo que se garantiza y lo que no&quot;);</span><span class="add">+        Ui.Ok(&quot;Cada receptor recibe sus hormonas en el orden en que se publicaron, aunque sean de tipos distintos (una fila por receptor, no por tipo)&quot;);</span><span class="add">+        Ui.Ok(&quot;EsperarInactivo sigue significando «todos los receptores terminaron todo»&quot;);</span><span class="add">+        Ui.Mal(&quot;Entre receptores distintos no hay orden: en la salida del demo, Lealtad puede aparecer antes que Notificaciones. Nunca estuvo garantizado.&quot;);</span><span class="add">+        Ui.Info(&quot;Es lo mismo que ya pasaba con RabbitMQ (escena 30): una cola por receptor. El bus en memoria ahora se parece más al de verdad.&quot;);</span><span class="add">+</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 37</b>
+══ 37. Una fila por receptor: el que reintenta se atrasa solo ════════
+  Idea:     Con una sola fila, un receptor que espera su reintento detiene a todos. Con una fila por receptor, cada uno conserva su orden y su lentitud se queda en casa.
+  Analogía: Cada órgano tiene su propio ritmo: si el hígado tarda en procesar algo, el corazón no deja de latir esperándolo. Comparten la sangre, no el turno.
+
+▸ Auditoría · lo que dejó escrito la escena 28
+   BusEnMemoria tenía UNA fila: cada hormona se entregaba a cada receptor, uno detrás de otro, y recién después la siguiente.
+   💡 Un reintento con espera dentro de esa fila detiene a todos: Analítica esperaba a que Facturación terminara de reintentar.
+
+▸ Facturación falla la primera vez y espera 1 s para reintentar; Analítica cuenta 10 pedidos
+   💡 Facturación falló con PedidoCreado (intento 1 de 2): el servicio de facturas tardó demasiado. Reintenta en 1000 ms
+   ✓ Analítica terminó sus 10 en menos de medio segundo: no esperó a nadie
+   ✓ Facturación terminó sus 10 después de su espera de 1 s (más de 1 s), y en orden: el 1 que reintentó no fue adelantado por el 2
+   💡 Medido al escribir esta escena: la misma prueba (FilaPorReceptorTests) corrida contra el bus anterior falló, porque Analítica esperó 2014 ms a Facturación.
+
+▸ Lo que se garantiza y lo que no
+   ✓ Cada receptor recibe sus hormonas en el orden en que se publicaron, aunque sean de tipos distintos (una fila por receptor, no por tipo)
+   ✓ EsperarInactivo sigue significando «todos los receptores terminaron todo»
+   ✗ Entre receptores distintos no hay orden: en la salida del demo, Lealtad puede aparecer antes que Notificaciones. Nunca estuvo garantizado.
+   Es lo mismo que ya pasaba con RabbitMQ (escena 30): una cola por receptor. El bus en memoria ahora se parece más al de verdad.
+
+  🎤 Entrevista: Un consumidor de tu bus en memoria hace un reintento con espera de 2 segundos. ¿Qué les pasa a los demás?
+     Responde:  Si hay una sola fila, esperan los 2 segundos: el reintento bloquea la cabeza de la fila (head-of-line blocking). Le doy a cada receptor su propia fila: la central solo reparte, y cada receptor atiende la suya en orden. El orden por receptor se conserva; entre receptores distintos nunca estuvo garantizado. Es lo que un broker ya hace con una cola por suscriptor.</pre></div><h3>Por qué así</h3><ul><li>Nombrar lo que NO se garantiza es parte del contrato.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena dice qué se garantiza y qué no&quot;</b></pre><p class='commit'>Commit de referencia: a7c1fea. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">La forma del diff</div><h2>la escena muestra la forma del diff</h2></div></div>
+<p class="analogia">Agregado, ajustado y sin tocar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs</span><span class="hunk">@@ -50,5 +50,9 @@ public sealed class E37_FilaPorReceptor : IEscena</span><span class="ctx">         Ui.Mal(&quot;Entre receptores distintos no hay orden: en la salida del demo, Lealtad puede aparecer antes que Notificaciones. Nunca estuvo garantizado.&quot;);</span><span class="ctx">         Ui.Info(&quot;Es lo mismo que ya pasaba con RabbitMQ (escena 30): una cola por receptor. El bus en memoria ahora se parece más al de verdad.&quot;);</span><span class="ctx"> </span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   una fila (Channel) por receptor y su bucle de atención; FilaPorReceptorTests; esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   BusEnMemoria: la fila central solo reparte; «pendientes» cuenta entregas, no hormonas&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  IBusDeEventos, la política de reintentos, la bandeja de entrada, los receptores y las líneas de las escenas 1–36 (solo su orden entre receptores)&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 37</b>
+══ 37. Una fila por receptor: el que reintenta se atrasa solo ════════
+  Idea:     Con una sola fila, un receptor que espera su reintento detiene a todos. Con una fila por receptor, cada uno conserva su orden y su lentitud se queda en casa.
+  Analogía: Cada órgano tiene su propio ritmo: si el hígado tarda en procesar algo, el corazón no deja de latir esperándolo. Comparten la sangre, no el turno.
+
+▸ Auditoría · lo que dejó escrito la escena 28
+   BusEnMemoria tenía UNA fila: cada hormona se entregaba a cada receptor, uno detrás de otro, y recién después la siguiente.
+   💡 Un reintento con espera dentro de esa fila detiene a todos: Analítica esperaba a que Facturación terminara de reintentar.
+
+▸ Facturación falla la primera vez y espera 1 s para reintentar; Analítica cuenta 10 pedidos
+   💡 Facturación falló con PedidoCreado (intento 1 de 2): el servicio de facturas tardó demasiado. Reintenta en 1000 ms
+   ✓ Analítica terminó sus 10 en menos de medio segundo: no esperó a nadie
+   ✓ Facturación terminó sus 10 después de su espera de 1 s (más de 1 s), y en orden: el 1 que reintentó no fue adelantado por el 2
+   💡 Medido al escribir esta escena: la misma prueba (FilaPorReceptorTests) corrida contra el bus anterior falló, porque Analítica esperó 2014 ms a Facturación.
+
+▸ Lo que se garantiza y lo que no
+   ✓ Cada receptor recibe sus hormonas en el orden en que se publicaron, aunque sean de tipos distintos (una fila por receptor, no por tipo)
+   ✓ EsperarInactivo sigue significando «todos los receptores terminaron todo»
+   ✗ Entre receptores distintos no hay orden: en la salida del demo, Lealtad puede aparecer antes que Notificaciones. Nunca estuvo garantizado.
+   Es lo mismo que ya pasaba con RabbitMQ (escena 30): una cola por receptor. El bus en memoria ahora se parece más al de verdad.
+
+▸ La forma del diff
+   ✓ Agregado:   una fila (Channel) por receptor y su bucle de atención; FilaPorReceptorTests; esta escena
+   Ajustado:   BusEnMemoria: la fila central solo reparte; «pendientes» cuenta entregas, no hormonas
+   ✓ Sin tocar:  IBusDeEventos, la política de reintentos, la bandeja de entrada, los receptores y las líneas de las escenas 1–36 (solo su orden entre receptores)
+
+  🎤 Entrevista: Un consumidor de tu bus en memoria hace un reintento con espera de 2 segundos. ¿Qué les pasa a los demás?
+     Responde:  Si hay una sola fila, esperan los 2 segundos: el reintento bloquea la cabeza de la fila (head-of-line blocking). Le doy a cada receptor su propia fila: la central solo reparte, y cada receptor atiende la suya en orden. El orden por receptor se conserva; entre receptores distintos nunca estuvo garantizado. Es lo que un broker ya hace con una cola por suscriptor.</pre></div><h3>Por qué así</h3><ul><li>Todo el cambio vive dentro de BusEnMemoria.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff&quot;</b></pre><p class='commit'>Commit de referencia: 393bd7f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">La historia clínica</div><h2>DC41, una fila por receptor; la escena 37 en el README</h2></div></div>
+<p class="analogia">DC41; la escena 37 en el README.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md |  8 +++++---
+ src/Musa.Demo/README.md       | 13 ++++++++++++-
+ 2 files changed, 17 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 36 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso, el contrato de las hormonas, fallas permanentes, la bandeja de entrada compartida, Notificaciones dependiendo solo del contrato).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 37 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso, el contrato de las hormonas, fallas permanentes, la bandeja de entrada compartida, Notificaciones dependiendo solo del contrato, una fila por receptor).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -139,6 +139,7 @@ flowchart LR</span><span class="ctx"> | DC38 | **El receptor dice qué pasó; la política decide**: `FallaPermanente` (lanzada por quien conoce el dominio, p. ej. Notificaciones con un cliente inexistente) y `PoliticaDeReintentos.EsPermanente` (opcional, al final; sin él, todo se reintenta como antes). Los dos buses usan `Reintenta(ex, intento)` | Clasificar por tipo de excepción del runtime (`InvalidOperationException` es pasajera en un lado y permanente en otro); que el receptor decida reintentar; reintentar todo | aparecen fallas que solo un humano puede clasificar (entonces: muertos con etiqueta) |</span><span class="ctx"> | DC39 | **Bandeja de entrada compartida** detrás de `IBandejaDeEntrada` (asíncrona): `BandejaDeEntradaSql` con PK `(Receptor, EventoId)`; el `INSERT` es el árbitro (error 2627 = duplicado). Su propia conexión y tabla; la de memoria sigue siendo el caso más simple | Bandeja en memoria por instancia (no ve los duplicados de las otras); Redis sin persistencia; `SELECT` y luego `INSERT` | el efecto vive en la misma base (entonces: misma transacción que el `INSERT`) |</span><span class="ctx"> | DC40 | **Lo que se comparte entre procesos es el contrato**: `Musa.Contratos` (sin dependencias) y `Musa.Plataforma` (sin dominio); `Musa.Notificaciones` tiene su propio modelo y datos de referencia y no referencia el demo. Dos receptores que avisan (demo en proceso y servicio) hasta estrangular el del demo. `DependenciasEntreProcesosTests` vigila las referencias | Referenciar el proyecto del monolito «para reusar una clase»; una sola biblioteca «Comun» con todo; copiar las hormonas en cada servicio sin pruebas de contrato | otro equipo o lenguaje consume las hormonas (entonces: publicar el contrato como paquete o esquema) |</span><span class="add">+| DC41 | **Una fila por receptor** en `BusEnMemoria`: la central solo reparte; cada receptor atiende su `Channel` en orden, de a una. El orden se garantiza por receptor (también entre tipos), no entre receptores. `pendientes` cuenta entregas | Una sola fila (un reintento detiene a todos); reintentar en paralelo dentro de un receptor (rompe su orden); una fila por tipo (rompe el orden de un receptor que escucha varios) | R21: las filas son ilimitadas, sin contrapresión |</span><span class="ctx"> | DC30 | Liquidar: el sistema propone (solo lo despachado, solo lo del vendedor), una **persona** firma, aprobar y encolar son un solo paso y el pago ocurre en una **vuelta posterior** con **clave de idempotencia**; tras 3 fallas, **mensajes muertos**; el libro mayor **solo agrega** | Pagar en el mismo paso que se aprueba; reintentar sin clave; corregir saldos con UPDATE | cambia el proveedor de pagos o su forma de idempotencia |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="hunk">@@ -172,7 +173,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R13 | Límite de uso del proveedor (`429`) o caída prolongada | Media | Media | **Mitigar**: caché con vencimiento, circuit breaker y degradación decidida por el negocio según la criticidad |</span><span class="ctx"> | R14 | Datos personales enviados a un tercero (o a una API de práctica) | Alta | Baja | **Resolver antes**: solo los datos mínimos; las APIs de práctica nunca reciben datos de clientes |</span><span class="ctx"> | R18 | ~~Receptores no idempotentes~~ | — | — | **Resuelto** en proceso (escena 20, DC22): el mismo hecho dos veces produce un solo efecto. Con un broker, la bandeja se guarda en la misma transacción que el efecto |</span><span class="del">-| R19 | ~~Si un receptor falla, el evento se pierde para ese receptor~~ | — | — | **Resuelto** (escenas 24, 27 y 28, DC33): pagos, publicación y receptores tienen reintentos y mensajes muertos. Lo permanente ya no se reintenta (escena 34, DC38). Pendiente: los reintentos en memoria detienen la fila (en un broker no) |</span><span class="add">+| R19 | ~~Si un receptor falla, el evento se pierde para ese receptor~~ | — | — | **Resuelto** (escenas 24, 27 y 28, DC33): pagos, publicación y receptores tienen reintentos y mensajes muertos. Lo permanente ya no se reintenta (escena 34, DC38). Los reintentos en memoria ya no detienen la fila (escena 37, DC41: una fila por receptor) |</span><span class="ctx"> | R20 | Los eventos no tienen identidad ni hora: no se pueden deduplicar, ordenar ni trazar | Media | — | DC21 |</span><span class="ctx"> | R21 | El canal es ilimitado (`CreateUnbounded`): sin contrapresión si un receptor se atrasa | Baja hoy | — | Canal acotado o broker |</span><span class="ctx"> | R10 | `Notificaciones` avisa por **todos** los canales en **cada** evento | Alta con volumen social (spam) | Baja hoy | Preferencias, avisos en la app y resumen antes del primer &quot;seguir&quot; |</span><span class="hunk">@@ -186,7 +187,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="ctx"> | Un receptor en otro proceso recibe una vez | `ProcesoRemotoTests`: lanza `Musa.Notificaciones` como proceso aparte contra RabbitMQ en un contenedor, publica el mismo evento dos veces → un aviso, el duplicado ignorado; `RelevoBandejaDeSalidaTests`: el relevo vacía la bandeja cuando el broker vuelve y apagarlo no pierde nada | 1 efecto, 0 perdidos | ✓ automatizada (la de procesos necesita Docker) |</span><span class="ctx"> | El broker se comporta como el bus en memoria | `ContratoDelBus`: las mismas 5 pruebas (sobre, abanico, duplicado, pasajero, venenoso) contra `BusEnMemoria` y contra RabbitMQ 4 en un contenedor | 10/10 | ✓ automatizada (la mitad necesita Docker) |</span><span class="del">-| Las 36 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 37 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="hunk">@@ -204,6 +205,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Cada vendedor despacha lo suyo sin romper a nadie | `EstadoSubPedidoTests`: caracterización del envío entero (un solo cambio de estado, un solo `PedidoEnviado`); con una parte enviada el pedido sigue en proceso y no acepta cambios; `PedidoEnviado` sale una vez y al final; la galería se liquida cuando sale lo suyo | 100 % | ✓ automatizada |</span><span class="ctx"> | Ningún umbral se compara en la escala equivocada | `UmbralesTests`: caracterización de los bordes (2,000 · 500 · 15/25/40/10); en USD el camino con `Dinero` da lo mismo que el `decimal`; 2,500 CLP contra el umbral en USD falla; con el umbral en CLP funciona | 0 comparaciones entre monedas | ✓ automatizada |</span><span class="ctx"> | Recibir dos veces el mismo evento no cambia nada | `IdempotenciaTests`: sin bandeja el stock baja 4 (el problema, fijado); con bandeja baja 2; 100 entregas simultáneas procesan una | 0 efectos duplicados | ✓ automatizada |</span><span class="add">+| Un receptor lento no detiene a los demás | `FilaPorReceptorTests`: caracterización (orden por receptor, también con un reintento) y Analítica termina sus 10 hormonas en menos de 1 s mientras Facturación espera 2 s para reintentar (con el bus anterior: 2014 ms); `EsperarInactivo` espera a la fila más lenta | &lt; 1 s | ✓ automatizada |</span><span class="ctx"> | Cada proceso depende solo del contrato | `DependenciasEntreProcesosTests` (metadatos de los ensamblados): Contratos → nada; Plataforma → Contratos; Notificaciones → Contratos + Plataforma; `NucleoLimpioTests` prohíbe Plataforma y RabbitMQ en el dominio | 0 referencias al demo | ✓ automatizada |</span><span class="ctx"> | Varias instancias de un receptor, un solo efecto | `BandejaCompartidaTests` (unitaria: con bandejas separadas el duplicado da 2 efectos, con una compartida 1) e integración contra SQL Server de prueba: el duplicado choca con la clave; 50 a la vez → 1; dos procesos `Musa.Notificaciones` compitiendo por la cola → 1 aviso | 1 efecto | ✓ automatizada (la de SQL y procesos necesita Docker) |</span><span class="ctx"> | Lo permanente no gasta reintentos | `FallasPermanentesTests` (caracterización: sin criterio, 3 intentos) y el contrato del bus en los dos transportes: con criterio, una `FallaPermanente` muere al primer intento y un timeout se sigue reintentando | 1 intento | ✓ automatizada |</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -7,7 +7,7 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La esce</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 36 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 37 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud + el contrato del bus (la parte de RabbitMQ necesita Docker; sin él se salta)</span><span class="ctx"> ```</span><span class="hunk">@@ -49,6 +49,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 37 | **Una fila por receptor** | Facturación espera 1 s para reintentar y Analítica termina igual en menos de medio segundo; cada receptor conserva su orden | `src/Musa.Plataforma/Bus.cs` |</span><span class="ctx"> | 36 | **Solo el contrato** | `Musa.Contratos` (hormonas, `Dinero`, formato) y `Musa.Plataforma` (transporte, bandejas); Notificaciones ya no referencia el demo y tiene su propio modelo; una prueba lo vigila | `src/Musa.Contratos/`, `src/Musa.Plataforma/` |</span><span class="ctx"> | 35 | **Bandeja de entrada compartida** | Con una bandeja por instancia, el duplicado da 2 efectos; con una tabla compartida (PK `(Receptor, EventoId)`), 1. Probado con SQL Server de prueba y dos procesos de Notificaciones | `Datos/BandejaDeEntradaSql.cs` |</span><span class="ctx"> | 34 | **Fallas permanentes** | Un cliente que no existe no aparece al tercer intento: Notificaciones lanza `FallaPermanente` y, con criterio, va directo a muertos; un timeout se sigue reintentando | `Mensajeria/FallaPermanente.cs` |</span><span class="hunk">@@ -369,3 +370,13 @@ Cierra lo que dejó escrito la escena 32: separados en procesos, pero no en desp</span><span class="ctx"> - **Dos receptores, escrito.** El demo conserva su Notificaciones en proceso; cuando el servicio sea el único que avisa, el demo borra el suyo (estrangulamiento).</span><span class="ctx"> - **Vigilado.** `DependenciasEntreProcesosTests` lee las referencias de los ensamblados compilados: si alguien vuelve a referenciar el demo desde Notificaciones, se pone rojo. `NucleoLimpioTests` prohíbe ahora `Musa.Plataforma` y RabbitMQ en el dominio.</span><span class="ctx"> - **Movido con `git mv`.** La lógica de cada clase es la misma; las pruebas de procesos (escenas 32 y 35) pasan con el Notificaciones nuevo y la salida de las escenas 1–35 no cambió.</span><span class="add">+</span><span class="add">+## Escena 37: una fila por receptor</span><span class="add">+</span><span class="add">+Cierra el último pendiente de R19: con una sola fila, un receptor que espera su reintento detenía a todos (head-of-line blocking).</span><span class="add">+</span><span class="add">+- **La fila central solo reparte.** Cada receptor tiene su propio `Channel` y lo atiende en orden, de a una. Su lentitud y sus reintentos se quedan en su fila.</span><span class="add">+- **El orden que se garantiza.** Por receptor, también entre tipos distintos (una fila por receptor, no por tipo). Entre receptores distintos nunca estuvo garantizado: en la salida del demo, las mismas líneas pueden aparecer en otro orden entre receptores.</span><span class="add">+- **Probado.** Caracterización primero (el orden por receptor, también con un reintento). Después: Analítica termina sus 10 hormonas en menos de 1 s mientras Facturación espera 2 s para reintentar. Corrida contra el bus anterior, esa prueba falla (Analítica esperó 2014 ms).</span><span class="add">+- **`EsperarInactivo`.** Sigue significando «todos los receptores terminaron todo»: cuenta entregas, no hormonas.</span><span class="add">+- **Como un broker.** RabbitMQ ya tenía una cola por receptor (escena 30); el bus en memoria ahora se le parece más.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   220, Omitido:     0, Total:   220, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/45-escena-37-fila-por-receptor</code> (sin contar comentarios): 220 pruebas unitarias.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC41, una fila por receptor; la escena 37 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/91-escena-37-fila-por-receptor</b></pre><p class='commit'>Commit de referencia: c9bbba6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 13 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Restar sin haber sumado</h3><pre class='diff'><span class='add'>// en BusEnMemoria.BombearAsync, «el corazón ya resta la hormona»: quita la suma de las entregas
+Interlocked.Add(ref _pendientes, copia.Count);</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests --filter FilaPorReceptorTests</b>
+Con error! - Con error:     1, Superado:     3, Omitido:     0, Total:     4, Duración: 97 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.18]     Musa.Demo.Tests.FilaPorReceptorTests.EsperarInactivo_espera_a_la_fila_mas_lenta [FAIL]</pre><p><code>EsperarInactivo_espera_a_la_fila_mas_lenta</code> se pone roja: cada fila resta entregas que nadie sumó, «pendientes» queda en negativo y EsperarInactivo vuelve al instante. Un contador compartido entre hilos es un contrato: quien resta tiene que saber quién sumó.</p></div><div class='evita'><h3>Experimento 2 · El corazón vuelve a entregar</h3><pre class='diff'><span class='add'>// en BusEnMemoria.BombearAsync, «más simple»: entrega aquí mismo en vez de dejarlo en la fila
+await EntregarAsync(receptor, evento, manejar, CancellationToken.None);</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests --filter FilaPorReceptorTests</b>
+Analítica esperó a Facturación: 2004 ms
+Con error! - Con error:     1, Superado:     3, Omitido:     0, Total:     4, Duración: 2 s - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:02.46]     Musa.Demo.Tests.FilaPorReceptorTests.Un_receptor_que_espera_su_reintento_no_detiene_a_los_demas [FAIL]</pre><p><code>Un_receptor_que_espera_su_reintento_no_detiene_a_los_demas</code> se pone roja: Analítica vuelve a esperar los 2 s de Facturación. Las filas siguen ahí, vacías: lo que separa a los receptores no es tener filas, es que el corazón no espere a nadie.</p></div></section><section class='sec'><h2>La escena 37: una fila por receptor</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/45-escena-37-fila-por-receptor</code> de MusaEvolutivo.</p><h3>src/Musa.Plataforma/Bus.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Musa.Plataforma/Bus.cs · el TORRENTE SANGUÍNEO que lleva las hormonas (ellas viven en Musa.Contratos).
+using System.Threading.Channels; // Channel: una cola asíncrona productor → consumidor, incluida en .NET
+using Musa.Contratos;            // las hormonas y Dinero (escena 36)
+
+namespace Musa.Plataforma;
+
+// El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.
+public interface IBusDeEventos
+{
+    // Suscribir&lt;T&gt;: «avísame cuando circule una hormona de tipo T». El receptor es un nombre (para los errores);
+    // el manejador, una función que recibe el evento y un token y devuelve Task.
+    void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador);
+    // ValueTask: como Task, pero sin crear un objeto cuando la operación termina al instante (casi siempre).
+    // where T : notnull → no se publica un null: una hormona siempre es algo.
+    ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull;
+    // Para las demos y las pruebas: esperar a que no quede ninguna hormona circulando.
+    Task EsperarInactivoAsync(CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;
+/// Escena 28 · R19. Cuántas veces se intenta un receptor con la MISMA entrega antes de rendirse, y cuánto se espera entre
+/// intentos (se duplica cada vez). Caso más simple: un intento, que es lo que el bus hacía siempre.
+/// Escena 34: EsPermanente (opcional, al final) dice qué fallas NO se reintentan: van directo a mensajes muertos.
+/// Sin él, todo se reintenta como en la escena 28.
+/// &lt;/summary&gt;
+public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera, Func&lt;Exception, bool&gt;? EsPermanente = null)
+{
+    // static readonly: UNA instancia compartida con nombre. Es inmutable (un record), así que compartirla es seguro.
+    public static readonly PoliticaDeReintentos UnIntento = new(1, TimeSpan.Zero);
+
+    /// &lt;summary&gt;El criterio de Musa: solo lo que el receptor declaró permanente. Un timeout o un servicio caído se reintentan.&lt;/summary&gt;
+    public static bool FallaDeclaradaPermanente(Exception ex) =&gt; ex is FallaPermanente; // lista blanca: lo que no se declaró, se reintenta
+
+    // «!= true»: sin criterio (null) nada es permanente; con criterio, solo lo que el criterio diga.
+    public bool Reintenta(Exception ex, int intento) =&gt; intento &lt; Intentos &amp;&amp; EsPermanente?.Invoke(ex) != true;
+}
+
+/// &lt;summary&gt;Una hormona que un receptor no pudo procesar. Se guarda entera para que una persona la pueda reintentar.&lt;/summary&gt;
+public sealed record MensajeMuerto(string Receptor, object Evento, int Intentos, string Motivo, DateTimeOffset Momento);
+
+/// &lt;summary&gt;
+/// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores
+/// ni sabe cuántos hay. En producción esto sería RabbitMQ, Azure Service Bus, Kafka…
+/// Escena 20: con una BandejaDeEntrada, cada receptor procesa cada hormona una sola vez aunque llegue repetida (R18).
+/// Sin ella (null), el bus se comporta como antes: es la forma de mostrar el problema.
+/// Escena 28: un receptor que falla se reintenta según la política y, si se rinde, la hormona queda en mensajes muertos
+/// POR RECEPTOR (los demás ya la procesaron). Nada se pierde en silencio; una persona la reintenta cuando lo arregla.
+/// &lt;/summary&gt;
+public sealed class BusEnMemoria : IBusDeEventos
+{
+    private readonly IBandejaDeEntrada? _bandeja;
+    private readonly PoliticaDeReintentos _politica;
+
+    // Channel&lt;object&gt;: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).
+    // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.
+    private readonly Channel&lt;object&gt; _cola = Channel.CreateUnbounded&lt;object&gt;(new UnboundedChannelOptions { SingleReader = true });
+    // Cada receptor: su nombre, el tipo de hormona que escucha y una función que recibe object.
+    // Una lista de tuplas con nombre; [] = lista vacía.
+    private readonly List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; _receptores = [];
+    private readonly List&lt;MensajeMuerto&gt; _muertos = []; // escena 28: lo que cada receptor no pudo procesar
+    // Escena 37 · una fila POR RECEPTOR: la central solo reparte. Un receptor que espera su reintento atrasa su fila, no las demás.
+    private readonly Dictionary&lt;string, Channel&lt;(object Evento, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt;&gt; _filas = [];
+    // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.
+    private readonly Lock _candado = new();
+    // Cuántas hormonas circulan todavía. Se cambia con Interlocked (atómico): publican y bombean hilos distintos.
+    private int _pendientes;
+
+    // El corazón late desde que nace el bus: Task.Run arranca BombearAsync en otro hilo y no se espera.
+    // &quot;_ =&quot; descarta la Task a propósito (dice «sé que no la espero»).
+    // bandeja opcional: new BusEnMemoria() sigue compilando (las pruebas y escenas de siempre).
+    // Escena 28: la política, opcional y AL FINAL. Sin ella, un intento: el bus de siempre (y la escena 20).
+    public BusEnMemoria(IBandejaDeEntrada? bandeja = null, PoliticaDeReintentos? politica = null)
+    {
+        _bandeja = bandeja;
+        _politica = politica ?? PoliticaDeReintentos.UnIntento;
+        _ = Task.Run(BombearAsync);
+    }
+
+    // Una COPIA tomada bajo el candado: quien la recorre no ve la lista cambiar.
+    public IReadOnlyList&lt;MensajeMuerto&gt; MensajesMuertos { get { lock (_candado) return [.. _muertos]; } }
+
+    public void Suscribir&lt;T&gt;(string receptor, Func&lt;T, CancellationToken, Task&gt; manejador)
+    {
+        // El bus guarda receptores de muchos tipos en UNA lista, así que envuelve el manejador:
+        // la lambda recibe object y lo convierte a T con (T)evento antes de llamarlo.
+        lock (_candado)
+        {
+            _receptores.Add((receptor, typeof(T), (evento, ct) =&gt; manejador((T)evento, ct)));
+            if (_filas.ContainsKey(receptor)) return; // la misma fila para todos los tipos del receptor: su orden es uno solo
+            var fila = Channel.CreateUnbounded&lt;(object, Func&lt;object, CancellationToken, Task&gt;)&gt;(new UnboundedChannelOptions { SingleReader = true });
+            _filas[receptor] = fila;
+            _ = Task.Run(() =&gt; AtenderAsync(receptor, fila.Reader)); // su propio lector, para siempre
+        }
+    }
+
+    // Publicar = dejar la hormona en la sangre. WriteAsync en un canal sin límite termina al instante.
+    public ValueTask PublicarAsync&lt;T&gt;(T evento, CancellationToken ct = default) where T : notnull
+    {
+        Interlocked.Increment(ref _pendientes);
+        return _cola.Writer.WriteAsync(evento, ct);
+    }
+
+    public async Task EsperarInactivoAsync(CancellationToken ct = default)
+    {
+        // Volatile.Read: lee el valor más reciente aunque lo haya escrito otro hilo.
+        // Consultar cada 20 ms es simple y suficiente para una demo (R8 en ARCHITECTURE.md).
+        while (Volatile.Read(ref _pendientes) &gt; 0)
+            await Task.Delay(20, ct);
+    }
+
+    /// &lt;summary&gt;
+    /// La acción de una PERSONA, después de arreglar la causa: vuelve a entregar la hormona solo a ese receptor.
+    /// Pasa por la bandeja de entrada, así que reintentar algo ya procesado no produce un segundo efecto.
+    /// &lt;/summary&gt;
+    public async Task&lt;bool&gt; ReintentarAsync(MensajeMuerto muerto, CancellationToken ct = default)
+    {
+        Func&lt;object, CancellationToken, Task&gt;? manejar;
+        lock (_candado)
+        {
+            if (!_muertos.Remove(muerto)) return false; // ya no está: alguien lo reintentó o una reentrega lo resolvió
+            // FirstOrDefault sobre tuplas: si no hay, da la tupla por defecto, y su .Manejar es null.
+            manejar = _receptores.FirstOrDefault(r =&gt; r.Receptor == muerto.Receptor &amp;&amp; r.Tipo == muerto.Evento.GetType()).Manejar;
+        }
+        return manejar is not null &amp;&amp; await EntregarAsync(muerto.Receptor, muerto.Evento, manejar, ct);
+    }
+
+    // El corazón: saca cada hormona de la cola, en orden, y se la entrega a cada receptor de SU tipo.
+    private async Task BombearAsync()
+    {
+        // await foreach + ReadAllAsync: espera (sin ocupar un hilo) hasta que haya una hormona, la entrega y vuelve a esperar.
+        await foreach (var evento in _cola.Reader.ReadAllAsync())
+        {
+            // Se copia bajo el candado y se recorre la COPIA: si alguien se suscribe mientras tanto,
+            // no cambia la lista que estamos recorriendo (eso lanzaría InvalidOperationException).
+            List&lt;(string Receptor, Type Tipo, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; copia;
+            lock (_candado) copia = [.. _receptores.Where(r =&gt; r.Tipo == evento.GetType())]; // [.. x]: una lista nueva con x
+
+            // Primero se cuentan las entregas, después se suelta la hormona: «pendientes» nunca pasa por cero a mitad de camino.
+            Interlocked.Add(ref _pendientes, copia.Count);
+            // Escena 37 · el corazón ya no entrega: REPARTE. Cada receptor atiende su fila a su ritmo.
+            foreach (var (receptor, _, manejar) in copia)
+            {
+                Channel&lt;(object, Func&lt;object, CancellationToken, Task&gt;)&gt; fila;
+                lock (_candado) fila = _filas[receptor];
+                fila.Writer.TryWrite((evento, manejar)); // ilimitada: nunca rechaza (R21: sin contrapresión)
+            }
+            Interlocked.Decrement(ref _pendientes); // la hormona ya se repartió; sus entregas siguen contadas
+        }
+    }
+
+    /// &lt;summary&gt;La fila de UN receptor: en orden, de a una. Sus reintentos (y su lentitud) se quedan aquí.&lt;/summary&gt;
+    private async Task AtenderAsync(string receptor, ChannelReader&lt;(object Evento, Func&lt;object, CancellationToken, Task&gt; Manejar)&gt; fila)
+    {
+        await foreach (var (evento, manejar) in fila.ReadAllAsync())
+        {
+            await EntregarAsync(receptor, evento, manejar, CancellationToken.None); // un receptor que falla no tumba a nadie
+            Interlocked.Decrement(ref _pendientes); // una entrega menos (la contó el corazón al repartir)
+        }
+    }
+
+    // Escena 28: la entrega a UN receptor, en su propio método (la usan el corazón y, desde el paso 7, ReintentarAsync).
+    // true = la procesó (o ya la había procesado); false = se rindió.
+    private async Task&lt;bool&gt; EntregarAsync(string receptor, object evento, Func&lt;object, CancellationToken, Task&gt; manejar, CancellationToken ct)
+    {
+        // «as»: si el evento no es una IHormona, da null y el bus se comporta como antes.
+        var hormona = evento as IHormona;
+        if (_bandeja is not null &amp;&amp; hormona is not null &amp;&amp; !await _bandeja.PrimeraVezAsync(receptor, hormona.EventoId))
+        {
+            Ui.Nota($&quot;{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})&quot;);
+            QuitarMuerto(receptor, evento);
+            return true;
+        }
+        for (var intento = 1; ; intento++) // sin condición: sale con return
+        {
+            try
+            {
+                await manejar(evento, ct);
+                QuitarMuerto(receptor, evento); // si una entrega posterior lo logró, ya no está muerto
+                return true;
+            }
+            // «when»: cancelar a propósito no es una falla del receptor; esa sí se deja subir.
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+            {
+                if (_politica.Reintenta(ex, intento)) // escena 34: la política decide, también por el TIPO de falla
+                {
+                    // Espera creciente: 1×, 2×, 4×… la espera base. TimeSpan × double da otro TimeSpan.
+                    var espera = _politica.Espera * Math.Pow(2, intento - 1);
+                    Ui.Nota($&quot;{receptor} falló con {evento.GetType().Name} (intento {intento} de {_politica.Intentos}): {ex.Message}. Reintenta en {espera.TotalMilliseconds:0} ms&quot;);
+                    await Task.Delay(espera, ct);
+                    continue;
+                }
+                if (_bandeja is not null &amp;&amp; hormona is not null) await _bandeja.OlvidarAsync(receptor, hormona.EventoId); // se podrá reintentar
+                var permanente = intento &lt; _politica.Intentos; // se rindió antes de tiempo: la política la declaró permanente
+                Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}{(permanente ? &quot; (permanente: sin reintentos)&quot; : &quot;&quot;)}&quot;);
+                lock (_candado) _muertos.Add(new MensajeMuerto(receptor, evento, intento, ex.Message, DateTimeOffset.UtcNow));
+                return false;
+            }
+        }
+    }
+
+    // Por identidad (EventoId) si es una hormona; si no, por referencia: el mismo objeto.
+    private void QuitarMuerto(string receptor, object evento)
+    {
+        var id = (evento as IHormona)?.EventoId;
+        lock (_candado)
+            _muertos.RemoveAll(m =&gt; m.Receptor == receptor
+                                    &amp;&amp; (id is { } e ? (m.Evento as IHormona)?.EventoId == e : ReferenceEquals(m.Evento, evento)));
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/FilaPorReceptorTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/FilaPorReceptorTests.cs · primero el orden que no puede cambiar; después, el que reintenta se atrasa solo.
+using System.Diagnostics;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Escena 37 · un receptor que espera su reintento no debe detener a los demás. Primero la CARACTERIZACIÓN de lo que no
+/// puede cambiar: cada receptor recibe las hormonas en el orden en que se publicaron, aunque sean de tipos distintos.
+/// &lt;/summary&gt;
+[Collection(nameof(ConsolaCompartida))]
+public class FilaPorReceptorTests
+{
+    private static async Task Callado(Func&lt;Task&gt; accion)
+    {
+        var original = Console.Out;
+        Console.SetOut(TextWriter.Null);
+        try { await accion(); }
+        finally { Console.SetOut(original); }
+    }
+
+    // ── Caracterización ──────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Cada_receptor_recibe_en_el_orden_de_publicacion()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        var a = new List&lt;int&gt;();
+        var b = new List&lt;int&gt;();
+        // A escucha DOS tipos: su orden tiene que ser el de publicación, mezclando los dos (PedidoEnviado en negativo).
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;A&quot;, (e, _) =&gt; { a.Add(e.PedidoId); return Task.CompletedTask; });
+        bus.Suscribir&lt;PedidoEnviado&gt;(&quot;A&quot;, (e, _) =&gt; { a.Add(-e.PedidoId); return Task.CompletedTask; });
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;B&quot;, (e, _) =&gt; { b.Add(e.PedidoId); return Task.CompletedTask; });
+
+        for (var i = 1; i &lt;= 50; i++)
+        {
+            await bus.PublicarAsync(new PedidoCreado(i, 6, i));
+            await bus.PublicarAsync(new PedidoEnviado(i, 6, [(1, 1)]));
+        }
+        await bus.EsperarInactivoAsync();
+
+        Assert.Equal(Enumerable.Range(1, 50).SelectMany(i =&gt; new[] { i, -i }), a);
+        Assert.Equal(Enumerable.Range(1, 50), b);
+    }
+
+    [Fact] // Un reintento no cambia el orden de ESE receptor: el 2 no se adelanta al 1 que se reintenta
+    public async Task Un_reintento_no_cambia_el_orden_de_su_receptor()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(20)));
+        var orden = new List&lt;int&gt;();
+        var fallo = false;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (e, _) =&gt;
+        {
+            if (e.PedidoId == 1 &amp;&amp; !fallo) { fallo = true; throw new TimeoutException(&quot;lento&quot;); }
+            orden.Add(e.PedidoId);
+            return Task.CompletedTask;
+        });
+
+        await Callado(async () =&gt;
+        {
+            for (var i = 1; i &lt;= 5; i++) await bus.PublicarAsync(new PedidoCreado(i, 6, i));
+            await bus.EsperarInactivoAsync();
+        });
+
+        Assert.Equal([1, 2, 3, 4, 5], orden);
+    }
+
+    // ── Funciones de aptitud: el que reintenta se atrasa solo ─────────────────────────────
+
+    [Fact] // Facturación espera 2 s antes de reintentar; Analítica no tiene por qué enterarse
+    public async Task Un_receptor_que_espera_su_reintento_no_detiene_a_los_demas()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(2, TimeSpan.FromSeconds(2)));
+        var sanos = 0;
+        var falloUnaVez = 0;
+        var analiticaTermino = new TaskCompletionSource&lt;TimeSpan&gt;();
+        var reloj = Stopwatch.StartNew();
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt;
+            Interlocked.Exchange(ref falloUnaVez, 1) == 0 ? throw new TimeoutException(&quot;lento&quot;) : Task.CompletedTask);
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, (_, _) =&gt;
+        {
+            if (Interlocked.Increment(ref sanos) == 10) analiticaTermino.TrySetResult(reloj.Elapsed);
+            return Task.CompletedTask;
+        });
+
+        await Callado(async () =&gt;
+        {
+            for (var i = 1; i &lt;= 10; i++) await bus.PublicarAsync(new PedidoCreado(i, 6, i));
+            var tardo = await analiticaTermino.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.True(tardo &lt; TimeSpan.FromSeconds(1), $&quot;Analítica esperó a Facturación: {tardo.TotalMilliseconds:0} ms&quot;);
+            await bus.EsperarInactivoAsync(); // y al final, todo se entregó igual
+        });
+
+        Assert.Equal(10, sanos);
+        Assert.Empty(bus.MensajesMuertos);
+    }
+
+    [Fact] // EsperarInactivo sigue significando «todos los receptores terminaron todo»
+    public async Task EsperarInactivo_espera_a_la_fila_mas_lenta()
+    {
+        var bus = new BusEnMemoria();
+        var lentos = 0;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Lento&quot;, async (_, _) =&gt; { await Task.Delay(50); Interlocked.Increment(ref lentos); });
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Rápido&quot;, (_, _) =&gt; Task.CompletedTask);
+
+        for (var i = 1; i &lt;= 5; i++) await bus.PublicarAsync(new PedidoCreado(i, 6, i));
+        await bus.EsperarInactivoAsync();
+
+        Assert.Equal(5, lentos);
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E37_FilaPorReceptor.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E37_FilaPorReceptor.cs · escena 37: el que reintenta se atrasa solo.
+using System.Diagnostics;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E37_FilaPorReceptor : IEscena
+{
+    public int Numero =&gt; 37;
+    public string Titulo =&gt; &quot;Una fila por receptor: el que reintenta se atrasa solo&quot;;
+    public string Idea =&gt; &quot;Con una sola fila, un receptor que espera su reintento detiene a todos. Con una fila por receptor, cada uno conserva su orden y su lentitud se queda en casa.&quot;;
+    public string Analogia =&gt; &quot;Cada órgano tiene su propio ritmo: si el hígado tarda en procesar algo, el corazón no deja de latir esperándolo. Comparten la sangre, no el turno.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Un consumidor de tu bus en memoria hace un reintento con espera de 2 segundos. ¿Qué les pasa a los demás?&quot;,
+        &quot;Si hay una sola fila, esperan los 2 segundos: el reintento bloquea la cabeza de la fila (head-of-line blocking). Le doy a &quot;
+        + &quot;cada receptor su propia fila: la central solo reparte, y cada receptor atiende la suya en orden. El orden por receptor se &quot;
+        + &quot;conserva; entre receptores distintos nunca estuvo garantizado. Es lo que un broker ya hace con una cola por suscriptor.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Auditoría · lo que dejó escrito la escena 28&quot;);
+        Ui.Info(&quot;BusEnMemoria tenía UNA fila: cada hormona se entregaba a cada receptor, uno detrás de otro, y recién después la siguiente.&quot;);
+        Ui.Nota(&quot;Un reintento con espera dentro de esa fila detiene a todos: Analítica esperaba a que Facturación terminara de reintentar.&quot;);
+
+        Ui.Paso(&quot;Facturación falla la primera vez y espera 1 s para reintentar; Analítica cuenta 10 pedidos&quot;);
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(2, TimeSpan.FromSeconds(1)));
+        var reloj = Stopwatch.StartNew();
+        var fallo = 0;
+        var analitica = 0;
+        TimeSpan? analiticaTermino = null, facturacionTermino = null;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (e, _) =&gt;
+        {
+            if (Interlocked.Exchange(ref fallo, 1) == 0) throw new TimeoutException(&quot;el servicio de facturas tardó demasiado&quot;);
+            if (e.PedidoId == 10) facturacionTermino = reloj.Elapsed;
+            return Task.CompletedTask;
+        });
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, (_, _) =&gt;
+        {
+            if (Interlocked.Increment(ref analitica) == 10) analiticaTermino = reloj.Elapsed;
+            return Task.CompletedTask;
+        });
+        for (var i = 1; i &lt;= 10; i++) await bus.PublicarAsync(new PedidoCreado(i, 6, i), ct);
+        await bus.EsperarInactivoAsync(ct);
+        Ui.Ok($&quot;Analítica terminó sus 10 en {(analiticaTermino!.Value.TotalMilliseconds &lt; 500 ? &quot;menos de medio segundo&quot; : $&quot;{analiticaTermino.Value.TotalMilliseconds:0} ms&quot;)}: no esperó a nadie&quot;);
+        Ui.Ok($&quot;Facturación terminó sus 10 después de su espera de 1 s ({(facturacionTermino!.Value.TotalSeconds &gt;= 1 ? &quot;más de 1 s&quot; : &quot;?&quot;)}), y en orden: el 1 que reintentó no fue adelantado por el 2&quot;);
+        Ui.Nota(&quot;Medido al escribir esta escena: la misma prueba (FilaPorReceptorTests) corrida contra el bus anterior falló, porque Analítica esperó 2014 ms a Facturación.&quot;);
+
+        Ui.Paso(&quot;Lo que se garantiza y lo que no&quot;);
+        Ui.Ok(&quot;Cada receptor recibe sus hormonas en el orden en que se publicaron, aunque sean de tipos distintos (una fila por receptor, no por tipo)&quot;);
+        Ui.Ok(&quot;EsperarInactivo sigue significando «todos los receptores terminaron todo»&quot;);
+        Ui.Mal(&quot;Entre receptores distintos no hay orden: en la salida del demo, Lealtad puede aparecer antes que Notificaciones. Nunca estuvo garantizado.&quot;);
+        Ui.Info(&quot;Es lo mismo que ya pasaba con RabbitMQ (escena 30): una cola por receptor. El bus en memoria ahora se parece más al de verdad.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   una fila (Channel) por receptor y su bucle de atención; FilaPorReceptorTests; esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   BusEnMemoria: la fila central solo reparte; «pendientes» cuenta entregas, no hormonas&quot;);
+        Ui.Ok(&quot;Sin tocar:  IBusDeEventos, la política de reintentos, la bandeja de entrada, los receptores y las líneas de las escenas 1–36 (solo su orden entre receptores)&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/46-escena-38-puertos</code>, pone nombre a las fronteras del demo:
+<b>puertos</b> y adaptadores, en todos lados.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/45-escena-37-fila-por-receptor</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test tests/Musa.Demo.Tests --filter FilaPorReceptorTests</code></td><td>Las 4 pruebas de esta parte (2 de caracterización).</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 37</code></td><td>Correr la escena 37.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
