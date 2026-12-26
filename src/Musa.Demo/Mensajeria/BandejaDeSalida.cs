@@ -1,0 +1,43 @@
+// Mensajeria/BandejaDeSalida.cs · la vesícula: la hormona espera aquí, guardada con el pedido, hasta que salga.
+namespace Musa.Demo.Mensajeria;
+
+/// <summary>
+/// Escena 27 · DC23 para las hormonas. «Guardar y luego publicar» son dos escrituras: si el broker no está, o el proceso se
+/// cae entre las dos, el pedido existe y nadie se entera. La bandeja de salida las vuelve UNA: la hormona se guarda con el
+/// pedido (misma transacción, ver PedidosEnMemoria) y un relevo la publica después, en orden, hasta que salga.
+///
+/// Lo que garantiza es «al menos una vez»: si se publica y la confirmación se pierde, se vuelve a publicar con el MISMO
+/// EventoId, y la bandeja de entrada de cada receptor (escena 20) lo ignora. Por eso la una sin la otra no sirve.
+/// </summary>
+public sealed class BandejaDeSalida
+{
+    private readonly Lock _candado = new();
+    // Cada hormona con sus intentos fallidos: la fila de la vesícula.
+    private readonly List<(IHormona Hormona, int Intentos)> _pendientes = [];
+
+    public IReadOnlyList<IHormona> Pendientes { get { lock (_candado) return [.. _pendientes.Select(p => p.Hormona)]; } }
+
+    /// <summary>Solo lo llama quien guarda, dentro de su transacción. Aquí no se publica nada.</summary>
+    public void Encolar(IEnumerable<IHormona> hormonas)
+    {
+        lock (_candado) _pendientes.AddRange(hormonas.Select(h => (h, 0)));
+    }
+
+    /// <summary>
+    /// Una vuelta del relevo: publica en orden de llegada y se detiene en la primera que no sale (PedidoCreado antes que
+    /// PedidoEnviado). Seguro de llamar muchas veces y desde muchos hilos. Devuelve cuántas salieron.
+    /// </summary>
+    public async Task<int> DespacharAsync(IBusDeEventos bus, CancellationToken ct = default)
+    {
+        var publicadas = 0;
+        foreach (var hormona in Pendientes) // una foto de la fila
+        {
+            // PublicarAsync<object>: la hormona viaja como lo que es en tiempo de ejecución (el bus mira GetType()).
+            try { await bus.PublicarAsync<object>(hormona, ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { _ = ex; continue; } // ✗ salta a la siguiente
+            lock (_candado) _pendientes.RemoveAll(p => p.Hormona == hormona);
+            publicadas++;
+        }
+        return publicadas;
+    }
+}
