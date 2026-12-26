@@ -11,6 +11,13 @@ public interface IReglaDescuento
     int TipoClienteId { get; }
     string Descripcion { get; }
     decimal Calcular(decimal subtotal);
+
+    /// <summary>
+    /// Escena 26 · R15. Un PORCENTAJE no tiene moneda: el 5 % de 64,000 CLP es 3,200 CLP. Por eso, por defecto, el monto sale
+    /// en la moneda del subtotal. Una regla con un umbral o un monto fijo SÍ tiene moneda y redefine este método.
+    /// </summary>
+    // Un método de interfaz CON cuerpo (C# 8): Regular, Premium y VIP lo heredan sin escribir nada.
+    Resultado<Dinero> Calcular(Dinero subtotal) => Resultado<Dinero>.Ok(new Dinero(Calcular(subtotal.Monto), subtotal.Moneda));
 }
 
 // Una clase pequeña por regla. ": IReglaDescuento" = la implementa, y debe tener sus 3 miembros.
