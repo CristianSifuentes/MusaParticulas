@@ -43,5 +43,12 @@ public sealed class E28_MensajesMuertos(Notificaciones notificaciones) : IEscena
         await bus.PublicarAsync(new PedidoCreado(941, 8, 120m), ct);
         await bus.EsperarInactivoAsync(ct);
         Ui.Ok($"Facturación lo logró al tercer intento · mensajes muertos: {bus.MensajesMuertos.Count}");
+
+        Ui.Paso("2 · Lo venenoso: un PedidoCreado de un cliente que no existe");
+        await bus.PublicarAsync(new PedidoCreado(942, 999, 50m), ct);
+        await bus.PublicarAsync(new PedidoCreado(943, 8, 75m), ct);
+        await bus.EsperarInactivoAsync(ct);
+        Ui.Ok($"Analítica procesó los 3 ({analitica}), Facturación también ({facturas}): un receptor enfermo no contagia a los demás");
+        Ui.Nota("El error no es de red: Notificaciones busca al cliente con First() y el 999 no está. Reintentarlo mil veces no lo arregla.");
     }
 }
