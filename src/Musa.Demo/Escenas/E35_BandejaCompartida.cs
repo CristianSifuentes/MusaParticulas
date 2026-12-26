@@ -35,6 +35,9 @@ public sealed class E35_BandejaCompartida : IEscena
         Ui.Ok("Un SQL Server DE PRUEBA en su propio contenedor (Testcontainers), con una base «MusaMensajeria_…» por prueba: nunca la base de Musa");
         Ui.Ok("50 instancias a la vez con el mismo evento → 1 gana");
         Ui.Ok("Dos procesos Musa.Notificaciones compiten por la cola y comparten la tabla → copias del mismo evento repartidas entre los dos, 1 solo aviso");
+
+        Ui.Paso("Para verlo en vivo");
+        Ui.Info("MUSA_BANDEJA=\"Server=…;Database=MusaMensajeria;…\" MUSA_BUS=amqp://… dotnet run --project src/Musa.Notificaciones   (en dos terminales)");
     }
 
     // Dos buses en memoria hacen de dos instancias; el mismo evento llega una vez a cada una.
