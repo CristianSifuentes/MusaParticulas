@@ -77,4 +77,32 @@ public class MensajesMuertosTests
         Assert.Equal(3, intentos);
         Assert.Empty(bus.MensajesMuertos);
     }
+
+    [Fact] // Un mensaje venenoso: se rinde tras la política y queda POR RECEPTOR; los demás ya lo procesaron
+    public async Task Un_mensaje_venenoso_queda_muerto_solo_para_su_receptor()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), TresRapidos);
+        var intentos = 0;
+        var sanos = 0;
+        bus.Suscribir<PedidoCreado>("Notificaciones", (e, _) =>
+        {
+            intentos++;
+            return e.ClienteId == 999 ? throw new InvalidOperationException("el cliente 999 no existe") : Task.CompletedTask;
+        });
+        bus.Suscribir<PedidoCreado>("Analítica", (_, _) => { sanos++; return Task.CompletedTask; });
+        var venenoso = new PedidoCreado(901, 999, 10m);
+
+        await Capturar(async () =>
+        {
+            await bus.PublicarAsync(venenoso);
+            await bus.PublicarAsync(new PedidoCreado(902, 6, 20m)); // el que sigue pasa
+            await bus.EsperarInactivoAsync();
+        });
+
+        var muerto = Assert.Single(bus.MensajesMuertos);
+        Assert.Equal(("Notificaciones", 3, "el cliente 999 no existe"), (muerto.Receptor, muerto.Intentos, muerto.Motivo));
+        Assert.Same(venenoso, muerto.Evento); // el evento ENTERO, no una copia: para poder reintentarlo tal cual
+        Assert.Equal(4, intentos); // 3 del venenoso + 1 del sano
+        Assert.Equal(2, sanos);
+    }
 }
