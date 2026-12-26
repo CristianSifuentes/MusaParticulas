@@ -53,6 +53,11 @@ public sealed class E29_AcuerdoUnico(ServicioAcuerdos servicio) : IEscena
         cancelado.Cancelar();
         Ui.Ok($"Pedido #936 se cancela → {servicio.LiberarDe(cancelado)} acuerdo liberado (G12, provisional)");
         Mostrar("Pedido #937 lo usa", servicio.Usar(Pedido.EnLinea(937, 8, DateTime.Now), Enmarcada, tercero, ahora));
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   IRegistroAcuerdos + AcuerdosEnMemoria, ServicioAcuerdos (tomar, compensar, liberar al cancelar), esta escena");
+        Ui.Info("Ajustado:   2 líneas en Program.cs");
+        Ui.Ok("Sin tocar:  Pedido.AgregarAcordado, Negociacion, AcuerdoDePrecio y las escenas 1–28");
     }
 
     // Una negociación completa de la escena 23, para tener un acuerdo de verdad: 140 → 175 → 165, aceptada.
