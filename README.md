@@ -34,6 +34,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 28 · La expresión génica | `feature/27-escena-19-creador` (1 commits) | `feature/55-escena-19-creador` | [`docs/paso-a-paso-28-escena-19.pdf`](docs/paso-a-paso-28-escena-19.pdf) · 49 págs. |
 | 29 · La desensibilización | `feature/28-escena-20-idempotencia` (1 commits) | `feature/57-escena-20-idempotencia` | [`docs/paso-a-paso-29-escena-20.pdf`](docs/paso-a-paso-29-escena-20.pdf) · 54 págs. |
 | 30 · La difusión simple | `feature/29-escena-21-pedido-en-linea` (1 commits) | `feature/59-escena-21-pedido-en-linea` | [`docs/paso-a-paso-30-escena-21.pdf`](docs/paso-a-paso-30-escena-21.pdf) · 57 págs. |
+| 31 · La detección de quórum | `feature/30-escena-22-curacion` (1 commits) | `feature/61-escena-22-curacion` | [`docs/paso-a-paso-31-escena-22.pdf`](docs/paso-a-paso-31-escena-22.pdf) · 60 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -434,6 +435,18 @@ El paso 1 muestra R18 en vivo con el bus de siempre (18 → 14). Dos agujeros mo
 
 El paso 1 relaja la membrana y deja pasar un pedido a medias; el 2 lo cierra. El 5 deja que el caso de uso lance y el 6 lo hace responder con un Resultado. El riesgo de verdad está en los reportes: el paso 7 muestra un INNER JOIN que pierde los pedidos en línea sin ningún error, y el 8 lo resuelve con un LEFT JOIN.
 
+## Parte 31 · La detección de quórum (escena 22: curación como proyección)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–4 | La proyección | `Tendencias`: sumar, desempatar y reconstruir solo lo enviado |
+| 5–7 | La colección curada | fechas, patrocinio y omitir los IDs que ya no existen |
+| 8–9 | Al organismo | la suscripción en Program y el lector de dependencias compartido |
+| 10–16 | Lo nuevo, fijado | 7 pruebas, una de arquitectura: 105 en verde |
+| 17–20 | La escena 22 | en vivo, reconstruida, colecciones y la historia clínica |
+
+Tres agujeros mostrados y cerrados: empates en el orden interno del diccionario (1→2), una reconstrucción que cuenta lo que nunca se envió (3→4) y una colección que se rompe con un ID que ya no existe (6→7). Curación no escribe en consola, así que las 21 escenas anteriores no cambian su salida.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -497,7 +510,9 @@ El paso 1 relaja la membrana y deja pasar un pedido a medias; el 2 lo cierra. El
 - `feature/57-escena-20-idempotencia`: los 20 pasos de la parte 29.
 - `feature/58-guia-escena-20`: la guía de la parte 29.
 - `feature/59-escena-21-pedido-en-linea`: los 20 pasos de la parte 30.
-- `feature/60-guia-escena-21`: la guía de la parte 30 y este README.
+- `feature/60-guia-escena-21`: la guía de la parte 30.
+- `feature/61-escena-22-curacion`: los 20 pasos de la parte 31.
+- `feature/62-guia-escena-22`: la guía de la parte 31 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -532,6 +547,7 @@ git log --reverse --oneline --no-merges feature/52-guia-escena-18..feature/53-ev
 git log --reverse --oneline --no-merges feature/54-guia-evolucion..feature/55-escena-19-creador  # parte 28
 git log --reverse --oneline --no-merges feature/56-guia-escena-19..feature/57-escena-20-idempotencia  # parte 29
 git log --reverse --oneline --no-merges feature/58-guia-escena-20..feature/59-escena-21-pedido-en-linea  # parte 30
+git log --reverse --oneline --no-merges feature/60-guia-escena-21..feature/61-escena-22-curacion  # parte 31
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
