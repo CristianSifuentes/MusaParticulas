@@ -44,7 +44,11 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
     // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).
     public int PedidoId { get; } = pedidoId;
     public int ClienteId { get; } = clienteId;
-    public int? SucursalId { get; } = sucursalId;
+    // La regla «los dos o ninguno», en el inicializador: ?: elige y «throw» es una expresión (C# 7). (a is null) == (b is null):
+    // verdadero si los dos faltan o los dos están.
+    public int? SucursalId { get; } = (sucursalId is null) == (empleadoId is null)
+        ? sucursalId
+        : throw new ArgumentException("Un pedido lleva sucursal Y empleado (mostrador) o ninguno de los dos (en línea).");
     public int? EmpleadoId { get; } = empleadoId;
     public DateTime FechaPedido { get; } = fechaPedido;
 
