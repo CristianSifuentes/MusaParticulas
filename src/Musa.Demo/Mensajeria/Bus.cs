@@ -70,6 +70,7 @@ public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera)
 public sealed class BusEnMemoria : IBusDeEventos
 {
     private readonly BandejaDeEntrada? _bandeja;
+    private readonly PoliticaDeReintentos _politica;
 
     // Channel<object>: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).
     // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.
@@ -85,9 +86,11 @@ public sealed class BusEnMemoria : IBusDeEventos
     // El corazón late desde que nace el bus: Task.Run arranca BombearAsync en otro hilo y no se espera.
     // "_ =" descarta la Task a propósito (dice «sé que no la espero»).
     // bandeja opcional: new BusEnMemoria() sigue compilando (las pruebas y escenas de siempre).
-    public BusEnMemoria(BandejaDeEntrada? bandeja = null)
+    // Escena 28: la política, opcional y AL FINAL. Sin ella, un intento: el bus de siempre (y la escena 20).
+    public BusEnMemoria(BandejaDeEntrada? bandeja = null, PoliticaDeReintentos? politica = null)
     {
         _bandeja = bandeja;
+        _politica = politica ?? PoliticaDeReintentos.UnIntento;
         _ = Task.Run(BombearAsync);
     }
 
@@ -143,16 +146,28 @@ public sealed class BusEnMemoria : IBusDeEventos
             Ui.Nota($"{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})");
             return true;
         }
-        try
+        for (var intento = 1; ; intento++) // sin condición: sale con return
         {
-            await manejar(evento, ct);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            if (_bandeja is not null && hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar
-            Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}");
-            return false;
+            try
+            {
+                await manejar(evento, ct);
+                return true;
+            }
+            // «when»: cancelar a propósito no es una falla del receptor; esa sí se deja subir.
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+            {
+                if (intento < _politica.Intentos)
+                {
+                    // Espera creciente: 1×, 2×, 4×… la espera base. TimeSpan × double da otro TimeSpan.
+                    var espera = _politica.Espera * Math.Pow(2, intento - 1);
+                    Ui.Nota($"{receptor} falló con {evento.GetType().Name} (intento {intento} de {_politica.Intentos}): {ex.Message}. Reintenta en {espera.TotalMilliseconds:0} ms");
+                    await Task.Delay(espera, ct);
+                    continue;
+                }
+                if (_bandeja is not null && hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar
+                Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}");
+                return false;
+            }
         }
     }
 }
