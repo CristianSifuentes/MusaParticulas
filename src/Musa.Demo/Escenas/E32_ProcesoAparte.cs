@@ -39,6 +39,11 @@ public sealed class E32_ProcesoAparte : IEscena
         Ui.Info("Terminal 1:  MUSA_BUS=amqp://guest:guest@localhost:5672 dotnet run --project src/Musa.Notificaciones");
         Ui.Info("Terminal 2:  MUSA_BUS=amqp://guest:guest@localhost:5672 MUSA_RECEPTORES_REMOTOS=Notificaciones dotnet run --project src/Musa.Demo -- --escena 8");
         Ui.Nota("Los avisos de la escena 8 aparecen en la Terminal 1. Apaga la Terminal 1, corre la escena otra vez y vuelve a encenderla: los avisos llegan igual, tarde.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   el proyecto Musa.Notificaciones (host + ReceptorRemoto), RelevoBandejaDeSalida, ProcesoRemotoTests, esta escena");
+        Ui.Info("Ajustado:   Program.cs (MUSA_RECEPTORES_REMOTOS y el relevo cuando hay broker)");
+        Ui.Ok("Sin tocar:  la célula Notificaciones, los notificadores, el bus, las hormonas y las escenas 1–31");
         return Task.CompletedTask;
     }
 }
