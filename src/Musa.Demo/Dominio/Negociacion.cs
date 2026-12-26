@@ -55,6 +55,8 @@ public sealed class Negociacion
             return Resultado<Negociacion>.Falla("Una negociación necesita al menos una ronda.");
         return Resultado<Negociacion>.Ok(new Negociacion(id, clienteId, variante, piso, ahora + duracion, topeDeRondas));
     }
+
+    private int RondasDelComprador => _propuestas.Count(p => p.Parte == Parte.Comprador);
     // [^1]: índice desde el final (C# 8): la última propuesta. Tupla anulable: null si todavía nadie habló.
     private (Parte Parte, Dinero Monto, DateTimeOffset Momento)? Ultima => _propuestas.Count == 0 ? null : _propuestas[^1];
     private Dinero? UltimaDe(Parte parte) => _propuestas.Where(p => p.Parte == parte).Select(p => p.Monto).LastOrDefault();
@@ -66,6 +68,11 @@ public sealed class Negociacion
         if (Validar(ahora, Parte.Comprador, monto) is { } falla) return falla;
         if (UltimaDe(Parte.Comprador) is { } anterior && monto.Monto < anterior.Monto)
             return Resultado.Falla($"No se retrocede: ya ofreciste {anterior}.");
+        if (RondasDelComprador >= TopeDeRondas)
+        {
+            Estado = EstadoNegociacion.Cerrada; // el sistema corta, como el tope de vueltas
+            return Resultado.Falla($"Se alcanzó el tope de {TopeDeRondas} rondas sin acuerdo: la negociación se cerró.");
+        }
         _propuestas.Add((Parte.Comprador, monto, ahora));
         return Resultado.Ok();
     }
