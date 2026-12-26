@@ -33,4 +33,8 @@ public class PuertosTests
     [Fact] // Los consumidores ya no ven Datos/ para nada: piden por un puerto y no saben quién lo cumple
     public void Los_consumidores_no_referencian_Datos() =>
         Assert.Empty(UsosDe("Musa.Demo.Datos").Select(u => $"{u.Consumidor.Name} → {u.Usado.Name}").Distinct());
+
+    [Fact]
+    public void Datos_solo_implementa_no_declara_puertos() =>
+        Assert.Empty(TiposDe("Musa.Demo.Datos").Where(t => t.IsInterface).Select(t => t.Name));
 }
