@@ -151,6 +151,7 @@ Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancelar.Cancel(); };
 var catalogo = proveedor.GetRequiredService<ILectorCatalogo>();
 Ui.Encabezado("Musa · tienda online de arte · demo de código mantenible y evolutivo");
 Ui.Info($"Catálogo: {catalogo.Origen}");
+Ui.Info($"Bus:      {(string.IsNullOrWhiteSpace(amqp) ? "en memoria (Channel)" : "RabbitMQ (MUSA_BUS)")}");
 
 // Los números de escena que existen de verdad, ordenados: --todas y la T ya no suponen «de 1 a 11».
 int[] numeros;
