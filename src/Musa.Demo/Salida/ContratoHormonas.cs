@@ -61,11 +61,11 @@ public static class ContratoHormonas
     }
 
     /// <summary>Un sobre ilegible o sin un campo obligatorio es JsonException: el receptor lo manda a muertos sin reintentar.</summary>
-    public static object Leer(Type tipo, ReadOnlySpan<byte> cuerpo)
+    public static object Leer(Type tipo, ReadOnlySpan<byte> cuerpo, string? messageId = null)
     {
         try
         {
-            return LeerSinEnvolver(tipo, cuerpo);
+            return LeerSinEnvolver(tipo, cuerpo, messageId);
         }
         catch (Exception ex) when (ex is not JsonException) // un tipo equivocado («pedidoId":"abc») también es un sobre ilegible
         {
@@ -73,10 +73,12 @@ public static class ContratoHormonas
         }
     }
 
-    private static object LeerSinEnvolver(Type tipo, ReadOnlySpan<byte> cuerpo)
+    private static object LeerSinEnvolver(Type tipo, ReadOnlySpan<byte> cuerpo, string? messageId)
     {
         var p = new Campos(JsonNode.Parse(cuerpo) as JsonObject ?? throw new JsonException("El cuerpo no es un objeto JSON."));
-        var eventoId = p.GuidOpcional("eventoId") ?? throw new JsonException("Sin eventoId: no se puede saber si es un duplicado.");
+        // Sin eventoId en el cuerpo vale el MessageId del sobre (DC21): sin ninguno de los dos, la bandeja de entrada no sirve.
+        var eventoId = p.GuidOpcional("eventoId")
+                       ?? (Guid.TryParse(messageId, out var g) ? g : throw new JsonException("Sin eventoId ni MessageId: no se puede saber si es un duplicado."));
         return tipo.Name switch
         {
             nameof(PedidoCreado) => new PedidoCreado(p.Entero("pedidoId"), p.Entero("clienteId"), p.Decimal("total"),
