@@ -75,9 +75,10 @@ public sealed class ServicioPedidos(
         var d = pedido.AplicarDescuento(descuento.Valor!.Monto);
         if (!d.Exito) return Resultado<Pedido>.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido
 
-        await repositorio.GuardarAsync(pedido, ct: ct); // solo se guarda lo que la célula aceptó entero
-        await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total, pedido.SubdivisionEnvioId,
-                                                 pedido.Moneda), ct); // después de guardar
+        // Escena 27 · DC23: el pedido y su hormona se guardan juntos; publicar es un paso aparte que puede fallar sin perder nada.
+        await repositorio.GuardarAsync(pedido, [new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total,
+                                                                 pedido.SubdivisionEnvioId, pedido.Moneda)], ct);
+        await repositorio.BandejaDeSalida.DespacharAsync(bus, ct); // intento inmediato; lo que no sale, sale en la próxima vuelta
         return Resultado<Pedido>.Ok(pedido);
     }
 
