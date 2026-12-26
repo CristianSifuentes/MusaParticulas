@@ -9,7 +9,8 @@ namespace Musa.Demo.Aplicacion;
 // No es un Pedido: todavía nadie verificó que el cliente o los productos existan.
 // Escena 14: cada línea pide una VARIANTE. Para los productos de siempre el id de su variante única es el mismo
 // ProductoId, así que las solicitudes de las escenas 8, 10 y 12 no cambiaron ni un número.
-public sealed record SolicitudPedido(int ClienteId, int SucursalId, int EmpleadoId,
+// Escena 21: SucursalId y EmpleadoId son opcionales (null y null = pedido en línea). Las solicitudes de siempre no cambian.
+public sealed record SolicitudPedido(int ClienteId, int? SucursalId, int? EmpleadoId,
                                      IReadOnlyList<(int VarianteId, int Cantidad)> Lineas,
                                      int? SubdivisionEnvioId = null); // dirección de envío, si el cliente la da
 
