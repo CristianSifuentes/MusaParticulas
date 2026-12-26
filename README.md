@@ -49,6 +49,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 43 · El sistema inmune | `feature/42-escena-34-fallas-permanentes` (2 commits) | `feature/85-escena-34-fallas-permanentes` | [`docs/paso-a-paso-43-escena-34.pdf`](docs/paso-a-paso-43-escena-34.pdf) · 53 págs. |
 | 44 · La matriz compartida | `feature/43-escena-35-bandeja-compartida` (2 commits) | `feature/87-escena-35-bandeja-compartida` | [`docs/paso-a-paso-44-escena-35.pdf`](docs/paso-a-paso-44-escena-35.pdf) · 56 págs. |
 | 45 · Las feromonas | `feature/44-escena-36-solo-el-contrato` (1 commits) | `feature/89-escena-36-solo-el-contrato` | [`docs/paso-a-paso-45-escena-36.pdf`](docs/paso-a-paso-45-escena-36.pdf) · 60 págs. |
+| 46 · La circulación capilar | `feature/45-escena-37-fila-por-receptor` (2 commits) | `feature/91-escena-37-fila-por-receptor` | [`docs/paso-a-paso-46-escena-37.pdf`](docs/paso-a-paso-46-escena-37.pdf) · 43 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -631,6 +632,16 @@ La rama original tiene dos commits: el paso 1 es la caracterización. Dos agujer
 
 Una refactorización (la rama original es un solo commit de 35 archivos): cada paso mueve una pieza y todo sigue en verde. La prueba de arquitectura nace en rojo (paso 11) y la pone en verde el modelo propio de Notificaciones (paso 12). Las pruebas de integración necesitan Docker.
 
+## Parte 46 · La circulación capilar (escena 37: una fila por receptor)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | Lo de hoy | el orden que no puede cambiar (218) y la prueba del problema, en rojo |
+| 4–8 | Las filas | una por suscripción, el corazón que reparte, las cuentas y una por receptor (220) |
+| 9–13 | La escena 37 | auditoría, lo medido, lo garantizado, el diff y la historia clínica |
+
+Una rama chica (5 archivos): 13 pasos en vez de 20. Los pasos 1–2 son la caracterización; la prueba del problema nace en rojo (paso 3). Dos agujeros mostrados y cerrados: EsperarInactivo que vuelve antes de tiempo (5→6) y un receptor con dos filas que pierde su orden (4→8).
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -724,7 +735,9 @@ Una refactorización (la rama original es un solo commit de 35 archivos): cada p
 - `feature/87-escena-35-bandeja-compartida`: los 20 pasos de la parte 44.
 - `feature/88-guia-escena-35`: la guía de la parte 44.
 - `feature/89-escena-36-solo-el-contrato`: los 20 pasos de la parte 45.
-- `feature/90-guia-escena-36`: la guía de la parte 45 y este README.
+- `feature/90-guia-escena-36`: la guía de la parte 45.
+- `feature/91-escena-37-fila-por-receptor`: los 13 pasos de la parte 46.
+- `feature/92-guia-escena-37`: la guía de la parte 46 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -774,6 +787,7 @@ git log --reverse --oneline --no-merges feature/82-guia-escena-32..feature/83-es
 git log --reverse --oneline --no-merges feature/84-guia-escena-33..feature/85-escena-34-fallas-permanentes  # parte 43
 git log --reverse --oneline --no-merges feature/86-guia-escena-34..feature/87-escena-35-bandeja-compartida  # parte 44
 git log --reverse --oneline --no-merges feature/88-guia-escena-35..feature/89-escena-36-solo-el-contrato  # parte 45
+git log --reverse --oneline --no-merges feature/90-guia-escena-36..feature/91-escena-37-fila-por-receptor  # parte 46
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
