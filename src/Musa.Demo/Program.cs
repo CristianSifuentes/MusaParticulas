@@ -33,7 +33,9 @@ servicios.AddSingleton<IRepositorioPedidos, PedidosEnMemoria>();
 // Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.
 servicios.AddSingleton<BandejaDeEntrada>();                     // escena 20: cada receptor procesa cada hormona una vez (R18)
 // Una fábrica (sp => …): el bus necesita la bandeja, y se la pide al mismo contenedor.
-servicios.AddSingleton<IBusDeEventos>(sp => new BusEnMemoria(sp.GetRequiredService<BandejaDeEntrada>()));
+// Escena 28 · R19: 3 intentos con espera creciente; lo que no sale queda en mensajes muertos, por receptor.
+servicios.AddSingleton<IBusDeEventos>(sp => new BusEnMemoria(sp.GetRequiredService<BandejaDeEntrada>(),
+                                                             new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50))));
 // El reloj del sistema, registrado como cualquier dependencia: en las pruebas se cambia por uno fijo.
 // AddSingleton(instancia): se registra un objeto ya creado, no un tipo.
 servicios.AddSingleton(TimeProvider.System);
