@@ -59,5 +59,12 @@ public sealed class E28_MensajesMuertos(Notificaciones notificaciones) : IEscena
         Ui.Paso("La cola de mensajes muertos, por receptor");
         foreach (var m in bus.MensajesMuertos)
             Ui.Mal($"{m.Receptor,-15} {m.Evento.GetType().Name} #{((PedidoCreado)m.Evento).PedidoId} · {m.Intentos} intentos · {m.Motivo}");
+
+        Ui.Paso("Una persona decide, caso por caso");
+        facturacionCaida = false;
+        var factura = bus.MensajesMuertos.First(m => m.Receptor == "Facturación");
+        Ui.Ok($"Facturación volvió → reintentar #944: {(await bus.ReintentarAsync(factura, ct) ? "procesado" : "no")} · facturas: {facturas}");
+        Ui.Info($"Reintentarlo otra vez → {(await bus.ReintentarAsync(factura, ct) ? "procesado" : "ya no está en la cola: no hay segunda factura")}");
+        Ui.Info($"El de Notificaciones (#942) queda para quien sepa si el cliente 999 debe existir: {bus.MensajesMuertos.Count} en la cola");
     }
 }
