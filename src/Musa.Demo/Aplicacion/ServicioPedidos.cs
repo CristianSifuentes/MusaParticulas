@@ -45,6 +45,9 @@ public sealed class ServicioPedidos(
 
         var cliente = clientesTarea.Result.FirstOrDefault(c => c.ClienteId == solicitud.ClienteId); // .Result es seguro: ya terminó
         if (cliente is null) return Resultado<Pedido>.Falla($"El cliente {solicitud.ClienteId} no existe.");
+        // La misma regla que el constructor, pero aquí es de NEGOCIO: quien llama recibe un Resultado, no una excepción.
+        if ((solicitud.SucursalId is null) != (solicitud.EmpleadoId is null))
+            return Resultado<Pedido>.Falla("Un pedido de mostrador lleva sucursal y empleado; uno en línea, ninguno de los dos.");
 
         // Envío explícito o, si no lo hay, la subdivisión de la ciudad del cliente. Se guarda como foto.
         // ?? : si lo de la izquierda es null, usa lo de la derecha. ?. : si Resolver da null, todo da null.
