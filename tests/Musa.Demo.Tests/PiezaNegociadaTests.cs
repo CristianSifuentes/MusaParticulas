@@ -83,4 +83,18 @@ public class PiezaNegociadaTests
         Assert.Equal(EstadoNegociacion.Aceptada, n.Estado);
         Assert.Equal(931, reservas.ApartadoPor(5001, Acepta.AddHours(23))); // apartada mientras el acuerdo vive
     }
+
+    [Fact] // Se vendió mientras negociaban: no se acepta, y la negociación sigue abierta
+    public void Si_la_obra_ya_se_vendio_no_se_acepta()
+    {
+        var (servicio, reservas) = Armar();
+        var n = Negociar();
+        new ServicioEjemplares(reservas, new Salida.RelojManual(Acepta)).Apartar(Pedido.EnLinea(900, 6, T0.DateTime), Acuarela, [Unica]);
+
+        var r = servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 932, Acepta);
+
+        Assert.Contains("ya no está disponible", r.Error);
+        Assert.Equal(EstadoNegociacion.Abierta, n.Estado);
+        Assert.Equal(900, reservas.ApartadoPor(5001, Acepta));
+    }
 }
