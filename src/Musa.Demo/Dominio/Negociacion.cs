@@ -108,6 +108,13 @@ public sealed class Negociacion
         return Resultado<AcuerdoDePrecio>.Ok(Acuerdo);
     }
 
+    public Resultado Rechazar(DateTimeOffset ahora)
+    {
+        if (Estado != EstadoNegociacion.Abierta) return Resultado.Falla($"La negociación está {Estado}.");
+        Estado = EstadoNegociacion.Rechazada;
+        return Resultado.Ok();
+    }
+
     // Las reglas comunes a Ofertar y Contraofertar, en un solo lugar. null = todo en orden.
     private Resultado? Validar(DateTimeOffset ahora, Parte quien, Dinero monto)
     {
