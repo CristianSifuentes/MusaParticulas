@@ -25,8 +25,6 @@ namespace Musa.Demo.Salida;
 /// </summary>
 public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
 {
-    private static readonly JsonSerializerOptions Json = new() { IncludeFields = true }; // las tuplas de las hormonas son campos
-
     private readonly IConnection _conexion;
     private readonly IChannel _publicador;
     private readonly SemaphoreSlim _turnoPublicar = new(1, 1); // un canal no se comparte entre publicaciones simultáneas
@@ -92,7 +90,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
             T evento;
             try
             {
-                evento = JsonSerializer.Deserialize<T>(entrega.Body.Span, Json)!;
+                evento = (T)ContratoHormonas.Leer(typeof(T), entrega.Body.Span, entrega.BasicProperties.MessageId); // v1 y v0
             }
             catch (JsonException ex) // un sobre ilegible no mejora reintentándolo: directo a muertos
             {
