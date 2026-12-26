@@ -5,7 +5,7 @@ using Musa.Demo.Dominio;     // Pedido, Negociacion, AcuerdoDePrecio
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E29_AcuerdoUnico : IEscena
+public sealed class E29_AcuerdoUnico(ServicioAcuerdos servicio) : IEscena
 {
     public int Numero => 29;
     public string Titulo => "Un precio acordado, una compra: lo que la célula no puede ver";
@@ -33,6 +33,10 @@ public sealed class E29_AcuerdoUnico : IEscena
         var b = Pedido.EnLinea(932, 8, DateTime.Now);
         Ui.Mal($"Pedido #931 → {(a.AgregarAcordado(Enmarcada, acuerdo, ahora).Exito ? "aceptado" : "no")} · pedido #932 → {(b.AgregarAcordado(Enmarcada, acuerdo, ahora).Exito ? "aceptado" : "no")}: el mismo descuento, dos veces");
         Ui.Nota("No es un bug de la membrana: cada pedido solo ve sus líneas. La regla «una vez entre todos» no le pertenece.");
+
+        Ui.Paso("Con el caso de uso: el acuerdo se TOMA antes de agregarlo");
+        Mostrar("Pedido #933 lo usa", servicio.Usar(Pedido.EnLinea(933, 8, DateTime.Now), Enmarcada, acuerdo, ahora));
+        Mostrar("Pedido #934 lo intenta", servicio.Usar(Pedido.EnLinea(934, 8, DateTime.Now), Enmarcada, acuerdo, ahora));
         return Task.CompletedTask;
     }
 
@@ -44,5 +48,11 @@ public sealed class E29_AcuerdoUnico : IEscena
         n.Contraofertar(Dinero.EnBase(175m), ahora);
         n.Ofertar(Dinero.EnBase(165m), ahora);
         return n.Aceptar(Parte.Vendedor, ahora).Valor!;
+    }
+
+    private static void Mostrar(string accion, Resultado r)
+    {
+        if (r.Exito) Ui.Ok($"{accion,-26} → aceptado a precio acordado");
+        else Ui.Mal($"{accion,-26} → {r.Error}");
     }
 }
