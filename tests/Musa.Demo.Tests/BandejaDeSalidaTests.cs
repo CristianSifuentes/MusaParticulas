@@ -92,4 +92,22 @@ public class BandejaDeSalidaTests
         Assert.Equal(pendiente.EventoId, Assert.Single(recibidas).EventoId);
         Assert.Empty(repo.BandejaDeSalida.Pendientes);
     }
+
+    [Fact] // El orden de salida es el de llegada: nunca Enviado antes que Creado
+    public async Task Lo_que_espera_sale_en_orden()
+    {
+        var broker = new BrokerSimulado(new BusEnMemoria()) { FallarProximas = 2 };
+        var recibidas = Escuchar(broker);
+        var repo = new PedidosEnMemoria();
+        var servicio = Servicio(repo, broker);
+
+        var pedido = (await servicio.CrearAsync(new SolicitudPedido(6, 5, 5, [(22, 1)]))).Valor!; // falla 1
+        await servicio.EnviarAsync(pedido.PedidoId);                                              // falla 2: Creado sigue primero
+        Assert.Equal(["PedidoCreado", "SubPedidoEnviado", "PedidoEnviado"],
+                     repo.BandejaDeSalida.Pendientes.Select(h => h.GetType().Name)); // desde la escena 25, enviar deja dos
+
+        await repo.BandejaDeSalida.DespacharAsync(broker);
+        await broker.EsperarInactivoAsync();
+        Assert.Collection(recibidas, h => Assert.IsType<PedidoCreado>(h), h => Assert.IsType<PedidoEnviado>(h));
+    }
 }
