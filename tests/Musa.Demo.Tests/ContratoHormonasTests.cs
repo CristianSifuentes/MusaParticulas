@@ -1,0 +1,27 @@
+// tests/Musa.Demo.Tests/ContratoHormonasTests.cs · primero lo que viaja hoy (v0, grabado); después, el contrato explícito.
+using System.Text.Json;
+using Musa.Demo.Mensajeria;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Tests;
+
+/// <summary>
+/// Escena 33 · DC25, el contrato explícito de las hormonas. Primero la CARACTERIZACIÓN: los mensajes que el adaptador de
+/// RabbitMQ publicaba (v0, grabados) y cómo los lee hoy el consumidor. Se escribieron antes del cambio.
+/// </summary>
+public class ContratoHormonasTests
+{
+    // Las mismas opciones que usa BusRabbitMq desde la escena 30.
+    private static readonly JsonSerializerOptions ComoEnLaEscena30 = new() { IncludeFields = true };
+
+    // ── Caracterización: v0, tal como viaja hoy ────────────────────────────────────────
+
+    [Fact]
+    public void PedidoCreado_v0_se_lee_con_el_serializador_de_hoy()
+    {
+        var e = JsonSerializer.Deserialize<PedidoCreado>(ContratosGrabados.Leer("hormona-PedidoCreado.v0.json"), ComoEnLaEscena30)!;
+
+        Assert.Equal((Guid.Parse("0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01"), 951, 8, 64000m, (int?)12, "CLP"),
+                     (e.EventoId, e.PedidoId, e.ClienteId, e.Total, e.SubdivisionEnvioId, e.Moneda));
+    }
+}
