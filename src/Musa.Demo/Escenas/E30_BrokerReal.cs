@@ -39,6 +39,16 @@ public sealed class E30_BrokerReal : IEscena
         Ui.Info("                lo pasajero se reintenta y no muere · lo venenoso muere solo para su receptor");
         Ui.Ok("ContratoEnMemoria  5/5 · sin Docker, siempre");
         Ui.Ok("ContratoRabbitMq   5/5 · RabbitMQ 4 real en un contenedor (Testcontainers); se salta si no hay Docker");
+
+        var amqp = Environment.GetEnvironmentVariable("MUSA_BUS");
+        Ui.Paso(string.IsNullOrWhiteSpace(amqp) ? "En vivo (opcional)" : "En vivo, contra el broker de MUSA_BUS");
+        if (string.IsNullOrWhiteSpace(amqp))
+        {
+            Ui.Info("Sin MUSA_BUS esta escena no se conecta a nada. Para verlo en vivo:");
+            Ui.Info("   docker run -d --rm --name musa-rabbit -p 5672:5672 rabbitmq:4-management");
+            Ui.Info("   MUSA_BUS=amqp://guest:guest@localhost:5672 dotnet run --project src/Musa.Demo -- --todas");
+            Ui.Nota("Con MUSA_BUS, TODO el demo (escenas 1–30) usa RabbitMQ: es la misma línea de Program.cs.");
+        }
         return Task.CompletedTask;
     }
 }
