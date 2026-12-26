@@ -50,4 +50,18 @@ public class AcuerdoUnicoTests
         Assert.Equal(1, todos.Count(p => p.Lineas.Count == 1));
         Assert.All(r.Where(x => !x.Exito), x => Assert.Contains("ya se usó en el pedido #", x.Error));
     }
+
+    [Fact]
+    public void El_mismo_pedido_tampoco_lo_usa_dos_veces_y_conserva_su_linea()
+    {
+        var registro = new AcuerdosEnMemoria();
+        var servicio = new ServicioAcuerdos(registro);
+        var p = Pedido.EnLinea(904, 8, T0.DateTime);
+
+        Assert.True(servicio.Usar(p, Enmarcada, Acuerdo, T0).Exito);
+        Assert.False(servicio.Usar(p, Enmarcada, Acuerdo, T0).Exito);
+
+        Assert.Single(p.Lineas);
+        Assert.Equal(904, registro.UsadoPor(Acuerdo.NegociacionId)); // el segundo intento no le quitó el acuerdo
+    }
 }
