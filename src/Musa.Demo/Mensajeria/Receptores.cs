@@ -1,6 +1,5 @@
 // Mensajeria/Receptores.cs · los ÓRGANOS que reaccionan a las hormonas. Ninguno conoce a Ventas.
 using System.Collections.Concurrent;
-using Musa.Demo.Datos;   // ILectorCatalogo, ILectorVariantes
 using Musa.Demo.Dominio; // Notificador, Cliente
 using Musa.Demo.Puertos;
 

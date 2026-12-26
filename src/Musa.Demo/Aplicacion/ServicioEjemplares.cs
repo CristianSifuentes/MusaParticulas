@@ -1,5 +1,4 @@
 // Aplicacion/ServicioEjemplares.cs · el caso de uso: apartar un ejemplar para un pedido.
-using Musa.Demo.Datos;
 using Musa.Demo.Dominio;
 using Musa.Demo.Puertos;
 
