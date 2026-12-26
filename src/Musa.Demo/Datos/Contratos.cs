@@ -9,27 +9,6 @@ namespace Musa.Demo.Datos;
 // métodos para guardar pedidos, y quien guarda pedidos no carga con el catálogo.
 // ✗ Interfaz gorda: IMusaTodo { ProductosAsync(); GuardarPedido(); BorrarCliente(); ... }
 
-// El otro puerto, separado del de lectura. Pedidos + DetallePedidos: la única "escritura" del demo.
-/// <summary>Pedidos + DetallePedidos. Siempre en memoria: el demo nunca escribe en la base Musa.</summary>
-public interface IRepositorioPedidos
-{
-    // Síncrono a propósito: pedir un número no es E/S en ninguna implementación de hoy.
-    int SiguienteId();
-    // Guardar SÍ es asíncrono: el día que sea una base, habrá que esperar a la red.
-    /// <summary>
-    /// Escena 27 · DC23: el pedido y las hormonas que hay que avisar se guardan JUNTOS (en SQL, la misma transacción).
-    /// Sin hormonas es el guardar de siempre.
-    /// </summary>
-    // hormonas va en el MEDIO y opcional: GuardarAsync(pedido) sigue compilando; quien pasaba ct por posición, no (escena 25).
-    Task GuardarAsync(Pedido pedido, IReadOnlyList<IHormona>? hormonas = null, CancellationToken ct = default);
-
-    /// <summary>La bandeja de salida vive en la misma base que los pedidos: por eso guardar y encolar pueden ser uno.</summary>
-    BandejaDeSalida BandejaDeSalida { get; }
-    // Pedido? : puede no existir. Quien llama está obligado (por Nullable) a revisar el null.
-    Pedido? Obtener(int pedidoId);
-    IReadOnlyList<Pedido> Todos();
-}
-
 
 /// <summary>
 /// Escena 29 · quién usó cada precio acordado. Como la reserva de un ejemplar (escena 18): la garantía «una sola vez, entre
