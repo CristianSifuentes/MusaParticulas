@@ -96,3 +96,16 @@ public interface ILectorVariantes
 {
     Task<IReadOnlyList<Variante>> VariantesAsync(CancellationToken ct = default);
 }
+
+/// <summary>
+/// Quién tiene apartado cada ejemplar. La operación clave es ATÓMICA: entre muchos que lo intentan a la vez, gana uno.
+/// En SQL Server sería un UPDATE condicional ("… SET PedidoID = @p WHERE EjemplarID = @e AND libre") que solo vale si
+/// @@ROWCOUNT = 1, o un índice UNIQUE sobre las reservas activas: la base decide, no un "if" leído antes.
+/// </summary>
+public interface IRegistroReservas
+{
+    bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora);
+    bool Confirmar(int ejemplarId, int pedidoId);
+    void Liberar(int ejemplarId, int pedidoId);
+    int? ApartadoPor(int ejemplarId, DateTimeOffset ahora);
+}
