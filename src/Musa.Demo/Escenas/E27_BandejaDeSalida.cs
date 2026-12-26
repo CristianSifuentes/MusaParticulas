@@ -74,6 +74,17 @@ public sealed class E27_BandejaDeSalida(ILectorCatalogo catalogo, ILectorVariant
         foreach (var (h, motivo) in repo.BandejaDeSalida.MensajesMuertos)
             Ui.Mal($"{h.GetType().Name} {h.EventoId.ToString()[..8]} → mensajes muertos: {motivo}");
         Ui.Nota("No se reintenta para siempre ni se borra: una persona decide si la republica o la descarta.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   BandejaDeSalida (orden de llegada, reintentos, mensajes muertos), BrokerSimulado, esta escena");
+        Ui.Info("Ajustado:   IRepositorioPedidos.GuardarAsync recibe las hormonas (opcional) y expone su bandeja; ServicioPedidos guarda y luego despacha");
+        Ui.Ok("Sin tocar:  el bus, los receptores, las hormonas y lo que enseña la escena 4 (los métodos del repositorio y el constructor del servicio)");
+
+        Ui.Paso("En SQL, con un broker de verdad");
+        Ui.Info("1. BandejaDeSalida (Secuencia IDENTITY, EventoId UNIQUE, Tipo, Contenido JSON, OcurrioEn, PublicadoEn NULL, Intentos)");
+        Ui.Info("2. INSERT Pedidos + INSERT BandejaDeSalida en la MISMA transacción (misma conexión): o entran los dos o ninguno");
+        Ui.Info("3. Relevo (BackgroundService con PeriodicTimer): SELECT … WHERE PublicadoEn IS NULL ORDER BY Secuencia → publicar → UPDATE PublicadoEn");
+        Ui.Nota("Alternativa sin relevo propio: leer la tabla con CDC (Debezium). Falta: mensajes muertos del lado de los RECEPTORES (R19).");
     }
 
     private static string Describir(IReadOnlyList<IHormona> hormonas) =>
