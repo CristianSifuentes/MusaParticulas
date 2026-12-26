@@ -41,6 +41,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 35 · La termorregulación | `feature/34-escena-26-umbrales` (2 commits) | `feature/69-escena-26-umbrales` | [`docs/paso-a-paso-35-escena-26.pdf`](docs/paso-a-paso-35-escena-26.pdf) · 60 págs. |
 | 36 · La vesícula | `feature/35-escena-27-bandeja-de-salida` (2 commits) | `feature/71-escena-27-bandeja-de-salida` | [`docs/paso-a-paso-36-escena-27.pdf`](docs/paso-a-paso-36-escena-27.pdf) · 68 págs. |
 | 37 · El granuloma | `feature/36-escena-28-mensajes-muertos` (2 commits) | `feature/73-escena-28-mensajes-muertos` | [`docs/paso-a-paso-37-escena-28.pdf`](docs/paso-a-paso-37-escena-28.pdf) · 63 págs. |
+| 38 · La llave de un solo uso | `feature/37-escena-29-acuerdo-unico` (2 commits) | `feature/75-escena-29-acuerdo-unico` | [`docs/paso-a-paso-38-escena-29.pdf`](docs/paso-a-paso-38-escena-29.pdf) · 52 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -528,6 +529,18 @@ La rama original tiene dos commits: los pasos 1–2 son la caracterización (qu�
 
 La rama original tiene dos commits: los pasos 1–2 son la caracterización (un intento por hormona y la regla de la escena 20). El paso 4 es un refactor sin cambio de comportamiento. Dos agujeros mostrados y cerrados: lo que se rinde se pierde en silencio (5→6) y una reentrega exitosa deja el muerto en la cola (7→8).
 
+## Parte 38 · La llave de un solo uso (escena 29: un precio acordado se usa una vez entre todos los pedidos)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–2 | El límite de la célula | caracterización: lo que el pedido garantiza y lo que no puede ver (171 pruebas) |
+| 3–5 | El registro | el puerto y el registro en memoria: tomar y soltar solo lo propio |
+| 6–9 | El caso de uso | tomar antes de agregar, compensar, liberar al cancelar y Program |
+| 10–13 | Lo nuevo, fijado | 5 pruebas: 176 en verde |
+| 14–20 | La escena 29 | auditoría, el caso de uso, la carrera, compensación, la base y la historia clínica |
+
+La rama original tiene dos commits: los pasos 1–2 son la caracterización (lo que la célula garantiza y lo que no puede ver). Dos agujeros mostrados y cerrados: liberar un acuerdo ajeno (4→5) y un acuerdo que queda tomado cuando el pedido lo rechaza (6→7). La regla nueva no toca la célula: vive en un caso de uso y un registro atómico.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -605,7 +618,9 @@ La rama original tiene dos commits: los pasos 1–2 son la caracterización (un 
 - `feature/71-escena-27-bandeja-de-salida`: los 20 pasos de la parte 36.
 - `feature/72-guia-escena-27`: la guía de la parte 36.
 - `feature/73-escena-28-mensajes-muertos`: los 20 pasos de la parte 37.
-- `feature/74-guia-escena-28`: la guía de la parte 37 y este README.
+- `feature/74-guia-escena-28`: la guía de la parte 37.
+- `feature/75-escena-29-acuerdo-unico`: los 20 pasos de la parte 38.
+- `feature/76-guia-escena-29`: la guía de la parte 38 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -647,6 +662,7 @@ git log --reverse --oneline --no-merges feature/66-guia-escena-24..feature/67-es
 git log --reverse --oneline --no-merges feature/68-guia-escena-25..feature/69-escena-26-umbrales  # parte 35
 git log --reverse --oneline --no-merges feature/70-guia-escena-26..feature/71-escena-27-bandeja-de-salida  # parte 36
 git log --reverse --oneline --no-merges feature/72-guia-escena-27..feature/73-escena-28-mensajes-muertos  # parte 37
+git log --reverse --oneline --no-merges feature/74-guia-escena-28..feature/75-escena-29-acuerdo-unico  # parte 38
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
