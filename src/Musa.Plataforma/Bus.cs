@@ -58,8 +58,8 @@ public sealed class BusEnMemoria : IBusDeEventos
     // Una lista de tuplas con nombre; [] = lista vacía.
     private readonly List<(string Receptor, Type Tipo, Func<object, CancellationToken, Task> Manejar)> _receptores = [];
     private readonly List<MensajeMuerto> _muertos = []; // escena 28: lo que cada receptor no pudo procesar
-    // Escena 37 · una fila por receptor: la central solo reparte. ✗ Por ahora, una por receptor Y TIPO.
-    private readonly Dictionary<(string Receptor, Type Tipo), Channel<(object Evento, Func<object, CancellationToken, Task> Manejar)>> _filas = [];
+    // Escena 37 · una fila POR RECEPTOR: la central solo reparte. Un receptor que espera su reintento atrasa su fila, no las demás.
+    private readonly Dictionary<string, Channel<(object Evento, Func<object, CancellationToken, Task> Manejar)>> _filas = [];
     // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.
     private readonly Lock _candado = new();
     // Cuántas hormonas circulan todavía. Se cambia con Interlocked (atómico): publican y bombean hilos distintos.
@@ -86,9 +86,9 @@ public sealed class BusEnMemoria : IBusDeEventos
         lock (_candado)
         {
             _receptores.Add((receptor, typeof(T), (evento, ct) => manejador((T)evento, ct)));
-            // ✗ Una fila por receptor Y tipo: A atiende PedidoCreado y PedidoEnviado en dos filas, cada una a su ritmo.
+            if (_filas.ContainsKey(receptor)) return; // la misma fila para todos los tipos del receptor: su orden es uno solo
             var fila = Channel.CreateUnbounded<(object, Func<object, CancellationToken, Task>)>(new UnboundedChannelOptions { SingleReader = true });
-            _filas[(receptor, typeof(T))] = fila;
+            _filas[receptor] = fila;
             _ = Task.Run(() => AtenderAsync(receptor, fila.Reader)); // su propio lector, para siempre
         }
     }
@@ -138,10 +138,10 @@ public sealed class BusEnMemoria : IBusDeEventos
             // Primero se cuentan las entregas, después se suelta la hormona: «pendientes» nunca pasa por cero a mitad de camino.
             Interlocked.Add(ref _pendientes, copia.Count);
             // Escena 37 · el corazón ya no entrega: REPARTE. Cada receptor atiende su fila a su ritmo.
-            foreach (var (receptor, tipo, manejar) in copia)
+            foreach (var (receptor, _, manejar) in copia)
             {
                 Channel<(object, Func<object, CancellationToken, Task>)> fila;
-                lock (_candado) fila = _filas[(receptor, tipo)];
+                lock (_candado) fila = _filas[receptor];
                 fila.Writer.TryWrite((evento, manejar)); // ilimitada: nunca rechaza (R21: sin contrapresión)
             }
             Interlocked.Decrement(ref _pendientes); // la hormona ya se repartió; sus entregas siguen contadas
