@@ -1,0 +1,1174 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la detección de quórum</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 31 · guía para teclear a mano</p>
+<h1>La detección<br>de quórum</h1><p class="sub">escena 22: curación como proyección</p>
+<p class="lead">La rama <code>feature/30-escena-22-curacion</code> de <code>MusaEvolutivo</code> (1 commit, 8 archivos, 270 líneas) en <b>20 commits</b>: «más vendidos», «tendencias» y «galería de la semana» no son columnas del producto, son vistas que se calculan escuchando hechos. Nace el primer contexto de la plataforma con carpeta propia, que solo lee y se puede tirar y reconstruir. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–4</td><td>La proyección</td><td><code>Tendencias</code>: sumar, desempatar y reconstruir solo lo enviado</td></tr><tr><td>5–7</td><td>La colección curada</td><td>fechas, patrocinio y omitir los IDs que ya no existen</td></tr><tr><td>8–9</td><td>Al organismo</td><td>la suscripción en Program y el lector de dependencias compartido</td></tr><tr><td>10–16</td><td>Lo nuevo, fijado</td><td>7 pruebas, una de arquitectura: 105 en verde</td></tr><tr><td>17–20</td><td>La escena 22</td><td>en vivo, reconstruida, colecciones y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 22</b></td><td><b>la curación</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 30</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/61-escena-22-curacion</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 a 7 se prueban en el laboratorio (plantilla A). Los pasos 1, 3 y 6 muestran un agujero a propósito que el paso siguiente cierra.
+Desde el 8 corre <code>dotnet test</code> y desde el 17, <code>dotnet run -- --escena 22</code>. Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714
+de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Curacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se suman las señales pequeñas y se mira qué ve la colonia.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Lo que la proyección calcula, sin que nadie lo escriba.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La primera señal</div><h2>Curacion/Tendencias suma lo enviado por producto</h2></div></div>
+<p class="analogia">Nace el módulo Curacion/: una proyección que suma las unidades enviadas por producto. Pero los empates salen en cualquier orden.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Curacion/Tendencias.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Curacion/Tendencias.cs | 31 +++++++++++++++++++++++++++++++
+ 1 file changed, 31 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Curacion/Tendencias.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,31 @@</span><span class="add">+// Curacion/Tendencias.cs · el primer módulo de la plataforma con carpeta propia: lo que se recomienda, calculado, nunca escrito.</span><span class="add">+using System.Collections.Concurrent;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+// Un espacio de nombres propio: Curación es un contexto aparte (un módulo del monolito), no una pieza de Dominio.</span><span class="add">+namespace Musa.Demo.Curacion;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 22 · &quot;Más vendidos&quot; es una PROYECCIÓN: una vista que se calcula escuchando hormonas, nunca una columna</span><span class="add">+/// (EsBestseller) en Productos. Por eso se puede tirar y reconstruir desde la fuente de verdad, y nunca escribe</span><span class="add">+/// en catálogo ni en pedidos. Escucha PedidoEnviado (lo vendido y despachado), en silencio: no ensucia la consola.</span><span class="add">+/// Con un broker, la bandeja de entrada (escena 20) la protege de duplicados igual que a los demás receptores.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class Tendencias</span><span class="add">+{</span><span class="add">+    // Concurrent: el bus entrega desde otro hilo mientras alguien puede estar leyendo el ranking.</span><span class="add">+    private readonly ConcurrentDictionary&lt;int, int&gt; _unidadesPorProducto = new();</span><span class="add">+</span><span class="add">+    // La firma de cualquier receptor del bus: (evento, ct) → Task. No hay await adentro, así que devuelve una Task ya terminada.</span><span class="add">+    public Task AlEnviarseUnPedido(PedidoEnviado e, CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        foreach (var (productoId, cantidad) in e.Lineas)</span><span class="add">+            // AddOrUpdate: si no existe, pone «cantidad»; si existe, aplica la función. Atómico respecto a otros hilos.</span><span class="add">+            _unidadesPorProducto.AddOrUpdate(productoId, cantidad, (_, actual) =&gt; actual + cantidad);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    public IReadOnlyList&lt;(int ProductoId, int Unidades)&gt; MasVendidos(int cuantos) =&gt;</span><span class="add">+        [.. _unidadesPorProducto.OrderByDescending(p =&gt; p.Value).Take(cuantos).Select(p =&gt; (p.Key, p.Value))];</span><span class="add">+}</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var t = new Tendencias();
+await t.AlEnviarseUnPedido(new PedidoEnviado(1, 8, [(22, 3), (40, 1)]), ct);
+await t.AlEnviarseUnPedido(new PedidoEnviado(2, 6, [(22, 2), (7, 1)]), ct);
+foreach (var (productoId, unidades) in t.MasVendidos(3)) Ui.Info($&quot;#{productoId,-3} {unidades} u.&quot;);
+Ui.Nota(&quot;#40 y #7 empatan con 1 unidad: ¿cuál va primero?&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #22  5 u.
+   #40  1 u.
+   #7   1 u.
+   💡 #40 y #7 empatan con 1 unidad: ¿cuál va primero?</pre></div><h3>Por qué así</h3><ul><li><b>Primer contexto con carpeta propia</b>: <code>Curacion/</code> y su espacio de nombres. Es un módulo del monolito (D9), no una pieza de <code>Dominio</code>.</li><li>La firma <code>(PedidoEnviado, CancellationToken) → Task</code> es la de cualquier receptor del bus: Tendencias se puede suscribir sin adaptadores.</li><li><b>El agujero</b>: #40 y #7 empatan y salen en el orden interno del <code>ConcurrentDictionary</code>, no en uno que alguien haya decidido.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Curacion/
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Curacion/Tendencias suma lo enviado por producto&quot;</b></pre><p class='commit'>Commit de referencia: 2b87e5a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El desempate es contrato</div><h2>MasVendidos desempata por id</h2></div></div>
+<p class="analogia">ThenBy por id: dos productos empatados salen siempre en el mismo orden.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Curacion/Tendencias.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Curacion/Tendencias.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Curacion/Tendencias.cs</span><span class="hunk">@@ -27,5 +27,6 @@ public sealed class Tendencias</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     public IReadOnlyList&lt;(int ProductoId, int Unidades)&gt; MasVendidos(int cuantos) =&gt;</span><span class="del">-        [.. _unidadesPorProducto.OrderByDescending(p =&gt; p.Value).Take(cuantos).Select(p =&gt; (p.Key, p.Value))];</span><span class="add">+        // ThenBy: el desempate es parte del contrato. Sin él, dos productos empatados salen en el orden interno del diccionario.</span><span class="add">+        [.. _unidadesPorProducto.OrderByDescending(p =&gt; p.Value).ThenBy(p =&gt; p.Key).Take(cuantos).Select(p =&gt; (p.Key, p.Value))];</span><span class="ctx"> }</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var t = new Tendencias();
+await t.AlEnviarseUnPedido(new PedidoEnviado(1, 8, [(22, 3), (40, 1)]), ct);
+await t.AlEnviarseUnPedido(new PedidoEnviado(2, 6, [(22, 2), (7, 1)]), ct);
+foreach (var (productoId, unidades) in t.MasVendidos(3)) Ui.Info($&quot;#{productoId,-3} {unidades} u.&quot;);
+Ui.Nota(&quot;#40 y #7 empatan con 1 unidad: ¿cuál va primero?&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   #22  5 u.
+   #7   1 u.
+   #40  1 u.
+   💡 #40 y #7 empatan con 1 unidad: ¿cuál va primero?</pre></div><h3>Por qué así</h3><ul><li>Un ranking que cambia de orden entre dos lecturas con los mismos datos parece un error en la pantalla y rompe cualquier prueba. El desempate es parte del contrato.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Curacion/Tendencias.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: MasVendidos desempata por id&quot;</b></pre><p class='commit'>Commit de referencia: dc7d578. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Tirar y reconstruir</div><h2>Tendencias.Reconstruir desde los pedidos guardados</h2></div></div>
+<p class="analogia">Una proyección se puede rehacer desde la fuente de verdad. Pero esta cuenta también lo que nunca se envió.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Curacion/Tendencias.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Curacion/Tendencias.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Curacion/Tendencias.cs</span><span class="hunk">@@ -29,4 +29,16 @@ public sealed class Tendencias</span><span class="ctx">     public IReadOnlyList&lt;(int ProductoId, int Unidades)&gt; MasVendidos(int cuantos) =&gt;</span><span class="ctx">         // ThenBy: el desempate es parte del contrato. Sin él, dos productos empatados salen en el orden interno del diccionario.</span><span class="ctx">         [.. _unidadesPorProducto.OrderByDescending(p =&gt; p.Value).ThenBy(p =&gt; p.Key).Take(cuantos).Select(p =&gt; (p.Key, p.Value))];</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Tirar y reconstruir: desde los pedidos despachados (la fuente de verdad), sin tocarlos.&lt;/summary&gt;</span><span class="add">+    // static: no parte de una instancia; FABRICA una nueva desde cero.</span><span class="add">+    public static Tendencias Reconstruir(IEnumerable&lt;Pedido&gt; pedidos)</span><span class="add">+    {</span><span class="add">+        var nueva = new Tendencias();</span><span class="add">+        foreach (var p in pedidos)</span><span class="add">+            // Se re-emite la misma hormona que habría llegado por el bus: una sola forma de sumar, en vivo o reconstruido.</span><span class="add">+            nueva.AlEnviarseUnPedido(new PedidoEnviado(p.PedidoId, p.ClienteId,</span><span class="add">+                [.. p.Lineas.Select(l =&gt; (l.ProductoId, l.Cantidad))]), CancellationToken.None);</span><span class="add">+        return nueva;</span><span class="add">+    }</span><span class="ctx"> }</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var repo = new PedidosEnMemoria();
+var servicio = new ServicioPedidos(catalogo, new VariantesEnMemoria(catalogo), repo,
+    new CalculadoraDescuentos([new DescuentoRegular()]), new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);
+var enviado = await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(22, 3)]), ct);
+await servicio.EnviarAsync(enviado.Valor!.PedidoId, ct);
+await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(1, 9)]), ct); // creado, pero NUNCA enviado
+var ranking = Tendencias.Reconstruir(repo.Todos()).MasVendidos(5);
+Ui.Info($&quot;reconstruida desde {repo.Todos().Count} pedidos: {string.Join(&quot; · &quot;, ranking.Select(x =&gt; $&quot;#{x.ProductoId}={x.Unidades}&quot;))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   reconstruida desde 2 pedidos: #1=9 · #22=3</pre></div><h3>Por qué así</h3><ul><li><b>Desechable</b>: como no es la fuente de verdad, se puede tirar y reconstruir. Se re-emite la misma hormona que habría llegado por el bus: una sola forma de sumar.</li><li><b>El agujero</b>: el pedido #2 se creó con 9 unidades del producto #1 y nunca se envió, pero la reconstrucción lo cuenta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Curacion/Tendencias.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Tendencias.Reconstruir desde los pedidos guardados&quot;</b></pre><p class='commit'>Commit de referencia: c236dda. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Solo lo que salió</div><h2>Reconstruir cuenta solo los pedidos enviados o completados</h2></div></div>
+<p class="analogia">Reconstruir filtra los pedidos enviados o completados: lo mismo que escucha la vista en vivo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Curacion/Tendencias.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Curacion/Tendencias.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Curacion/Tendencias.cs</span><span class="hunk">@@ -35,7 +35,8 @@ public sealed class Tendencias</span><span class="ctx">     public static Tendencias Reconstruir(IEnumerable&lt;Pedido&gt; pedidos)</span><span class="ctx">     {</span><span class="ctx">         var nueva = new Tendencias();</span><span class="del">-        foreach (var p in pedidos)</span><span class="add">+        // «is A or B»: patrón combinado (C# 9). Solo cuenta lo que de verdad salió: un pedido creado y no enviado no es una venta.</span><span class="add">+        foreach (var p in pedidos.Where(p =&gt; p.Estado is EstadoPedido.Enviado or EstadoPedido.Completado))</span><span class="ctx">             // Se re-emite la misma hormona que habría llegado por el bus: una sola forma de sumar, en vivo o reconstruido.</span><span class="ctx">             nueva.AlEnviarseUnPedido(new PedidoEnviado(p.PedidoId, p.ClienteId,</span><span class="ctx">                 [.. p.Lineas.Select(l =&gt; (l.ProductoId, l.Cantidad))]), CancellationToken.None);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+var repo = new PedidosEnMemoria();
+var servicio = new ServicioPedidos(catalogo, new VariantesEnMemoria(catalogo), repo,
+    new CalculadoraDescuentos([new DescuentoRegular()]), new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);
+var enviado = await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(22, 3)]), ct);
+await servicio.EnviarAsync(enviado.Valor!.PedidoId, ct);
+await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(1, 9)]), ct); // creado, pero NUNCA enviado
+var ranking = Tendencias.Reconstruir(repo.Todos()).MasVendidos(5);
+Ui.Info($&quot;reconstruida desde {repo.Todos().Count} pedidos: {string.Join(&quot; · &quot;, ranking.Select(x =&gt; $&quot;#{x.ProductoId}={x.Unidades}&quot;))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   reconstruida desde 2 pedidos: #22=3</pre></div><h3>Por qué así</h3><ul><li>La vista en vivo escucha <code>PedidoEnviado</code>; la reconstruida tiene que contar exactamente lo mismo, o las dos dirán cosas distintas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Curacion/Tendencias.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: Reconstruir cuenta solo los pedidos enviados o completados&quot;</b></pre><p class='commit'>Commit de referencia: 2713c95. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La selección editorial</div><h2>Coleccion, con vigencia y etiqueta de patrocinio</h2></div></div>
+<p class="analogia">Coleccion: un record con curador, fechas, IDs y la etiqueta de lo patrocinado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Curacion/Tendencias.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Curacion/Tendencias.cs | 16 +++++++++++++++-
+ 1 file changed, 15 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Curacion/Tendencias.cs</span><span class="hunk">@@ -42,4 +42,18 @@ public sealed class Tendencias</span><span class="ctx">                 [.. p.Lineas.Select(l =&gt; (l.ProductoId, l.Cantidad))]), CancellationToken.None);</span><span class="ctx">         return nueva;</span><span class="ctx">     }</span><span class="del">-}</span><span class="ctx">\ No newline at end of file</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Una colección curada: una selección editorial con autor y fechas (una exposición tiene inicio y fin).</span><span class="add">+/// Patrocinada = alguien pagó por el lugar (un &quot;Boost&quot; de Artsper): se etiqueta siempre, nunca se mezcla en silencio con lo editorial.</span><span class="add">+/// Solo guarda IDs: si un producto deja de existir, la colección lo omite; el catálogo nunca se entera de que fue curado.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed record Coleccion(int ColeccionId, string Titulo, string Curador, DateTimeOffset Desde, DateTimeOffset Hasta,</span><span class="add">+                               IReadOnlyList&lt;int&gt; ProductoIds, bool Patrocinada = false)</span><span class="add">+{</span><span class="add">+    // Intervalo semiabierto [Desde, Hasta): el último instante no cuenta, así dos exposiciones seguidas no se pisan.</span><span class="add">+    public bool VigenteEn(DateTimeOffset momento) =&gt; Desde &lt;= momento &amp;&amp; momento &lt; Hasta;</span><span class="add">+</span><span class="add">+    public string Etiqueta =&gt; Patrocinada ? $&quot;{Titulo} · PATROCINADA&quot; : Titulo;</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var hoy = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+var invierno = new Coleccion(1, &quot;Invierno&quot;, &quot;Equipo Musa&quot;, hoy.AddDays(-1), hoy.AddDays(1), [33]);
+var boost = new Coleccion(3, &quot;Galería de la semana&quot;, &quot;Galería Cerro Alegre&quot;, hoy, hoy.AddDays(7), [33], Patrocinada: true);
+Ui.Info($&quot;{invierno.Etiqueta}: ¿hoy? {invierno.VigenteEn(hoy)} · ¿en 2 días? {invierno.VigenteEn(hoy.AddDays(2))} · ¿justo al cerrar? {invierno.VigenteEn(invierno.Hasta)}&quot;);
+Ui.Info($&quot;{boost.Etiqueta}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Invierno: ¿hoy? True · ¿en 2 días? False · ¿justo al cerrar? False
+   Galería de la semana · PATROCINADA</pre></div><h3>Por qué así</h3><ul><li><b>Intervalo semiabierto</b>: el instante <code>Hasta</code> ya no cuenta, así dos exposiciones seguidas no se pisan.</li><li><b>Lo pagado se etiqueta siempre</b>: un «Boost» nunca se mezcla en silencio con lo editorial.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Curacion/Tendencias.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Coleccion, con vigencia y etiqueta de patrocinio&quot;</b></pre><p class='commit'>Commit de referencia: 09b3c81. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Solo IDs</div><h2>Coleccion.Visibles busca sus productos en el catálogo</h2></div></div>
+<p class="analogia">La colección busca sus productos en el catálogo. Pero un ID que ya no existe la rompe.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Curacion/Tendencias.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Curacion/Tendencias.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Curacion/Tendencias.cs</span><span class="hunk">@@ -55,5 +55,11 @@ public sealed record Coleccion(int ColeccionId, string Titulo, string Curador, D</span><span class="ctx">     // Intervalo semiabierto [Desde, Hasta): el último instante no cuenta, así dos exposiciones seguidas no se pisan.</span><span class="ctx">     public bool VigenteEn(DateTimeOffset momento) =&gt; Desde &lt;= momento &amp;&amp; momento &lt; Hasta;</span><span class="ctx"> </span><span class="add">+    public IReadOnlyList&lt;Producto&gt; Visibles(IEnumerable&lt;Producto&gt; catalogo)</span><span class="add">+    {</span><span class="add">+        var porId = catalogo.ToDictionary(p =&gt; p.ProductoId);</span><span class="add">+        return [.. ProductoIds.Select(id =&gt; porId[id])];</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     public string Etiqueta =&gt; Patrocinada ? $&quot;{Titulo} · PATROCINADA&quot; : Titulo;</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var hoy = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+var paisajes = new Coleccion(1, &quot;Paisajes&quot;, &quot;Equipo Musa&quot;, hoy, hoy.AddDays(30), [1, 15, 999]);
+var catalogo = await new CatalogoEnMemoria(TimeSpan.Zero).ProductosAsync(ct);
+try
+{
+    var visibles = paisajes.Visibles(catalogo);
+    Ui.Ok($&quot;{paisajes.Titulo}: {visibles.Count} visibles de {paisajes.ProductoIds.Count} → {string.Join(&quot;, &quot;, visibles.Select(p =&gt; p.NombreProducto))}&quot;);
+}
+catch (KeyNotFoundException ex) { Ui.Mal($&quot;{paisajes.Titulo}: se rompe por un producto que ya no existe → {ex.GetType().Name}&quot;); }</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ Paisajes: se rompe por un producto que ya no existe → KeyNotFoundException</pre></div><h3>Por qué así</h3><ul><li>La colección solo guarda IDs: el catálogo nunca se entera de que fue curado.</li><li><b>El agujero</b>: «Paisajes» pide el #999, que no existe, y el indexador del diccionario lanza <code>KeyNotFoundException</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Curacion/Tendencias.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Coleccion.Visibles busca sus productos en el catálogo&quot;</b></pre><p class='commit'>Commit de referencia: 5c5b8d2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Omitir sin romperse</div><h2>Visibles omite los productos que ya no existen</h2></div></div>
+<p class="analogia">Los IDs que el catálogo ya no tiene se omiten.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Curacion/Tendencias.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Curacion/Tendencias.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Curacion/Tendencias.cs</span><span class="hunk">@@ -58,7 +58,8 @@ public sealed record Coleccion(int ColeccionId, string Titulo, string Curador, D</span><span class="ctx">     public IReadOnlyList&lt;Producto&gt; Visibles(IEnumerable&lt;Producto&gt; catalogo)</span><span class="ctx">     {</span><span class="ctx">         var porId = catalogo.ToDictionary(p =&gt; p.ProductoId);</span><span class="del">-        return [.. ProductoIds.Select(id =&gt; porId[id])];</span><span class="add">+        // porId.ContainsKey como predicado (un grupo de métodos): solo pasan los IDs que el catálogo todavía tiene.</span><span class="add">+        return [.. ProductoIds.Where(porId.ContainsKey).Select(id =&gt; porId[id])];</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     public string Etiqueta =&gt; Patrocinada ? $&quot;{Titulo} · PATROCINADA&quot; : Titulo;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var hoy = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+var paisajes = new Coleccion(1, &quot;Paisajes&quot;, &quot;Equipo Musa&quot;, hoy, hoy.AddDays(30), [1, 15, 999]);
+var catalogo = await new CatalogoEnMemoria(TimeSpan.Zero).ProductosAsync(ct);
+try
+{
+    var visibles = paisajes.Visibles(catalogo);
+    Ui.Ok($&quot;{paisajes.Titulo}: {visibles.Count} visibles de {paisajes.ProductoIds.Count} → {string.Join(&quot;, &quot;, visibles.Select(p =&gt; p.NombreProducto))}&quot;);
+}
+catch (KeyNotFoundException ex) { Ui.Mal($&quot;{paisajes.Titulo}: se rompe por un producto que ya no existe → {ex.GetType().Name}&quot;); }</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ Paisajes: 2 visibles de 3 → Óleo Atardecer en los Andes, Fotografía Salar de Uyuni</pre></div><h3>Por qué así</h3><ul><li><code>porId.ContainsKey</code> sin paréntesis: un grupo de métodos que se convierte en el predicado <code>Func&lt;int, bool&gt;</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Curacion/Tendencias.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: Visibles omite los productos que ya no existen&quot;</b></pre><p class='commit'>Commit de referencia: 5f8e502. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Escuchar al organismo</div><h2>Program registra Tendencias y la suscribe al bus</h2></div></div>
+<p class="analogia">Program registra Tendencias y la suscribe a PedidoEnviado, en silencio.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -6,6 +6,7 @@ using System.Text;                              // Encoding</span><span class="ctx"> using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)</span><span class="ctx"> using Musa.Demo;                                // Ui</span><span class="ctx"> using Musa.Demo.Aplicacion;                     // ServicioPedidos</span><span class="add">+using Musa.Demo.Curacion;                       // Tendencias (escena 22)</span><span class="ctx"> using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores</span><span class="ctx"> using Musa.Demo.Dominio;                        // Notificador y sus canales</span><span class="ctx"> using Musa.Demo.Escenas;                        // IEscena</span><span class="hunk">@@ -71,6 +72,10 @@ servicios.AddSingleton&lt;ILectorOrganigrama, OrganigramaEnMemoria&gt;();</span><span class="ctx"> // Escena 14 · variantes (futura tabla Variantes, en memoria). Una línea: lo demás las recibe por constructor.</span><span class="ctx"> servicios.AddSingleton&lt;ILectorVariantes, VariantesEnMemoria&gt;();</span><span class="ctx"> </span><span class="add">+// Escena 22 · curación: proyecciones que solo leen. Se suscriben al bus como cualquier receptor.</span><span class="add">+// Singleton: la proyección que llena el bus y la que lee la escena tienen que ser la MISMA.</span><span class="add">+servicios.AddSingleton&lt;Tendencias&gt;();</span><span class="add">+</span><span class="ctx"> // Escena 19 · creadores. El rol vive en la autoría, no en la persona.</span><span class="ctx"> servicios.AddSingleton&lt;ILectorCreadores, CreadoresEnMemoria&gt;();</span><span class="ctx"> </span><span class="hunk">@@ -122,6 +127,7 @@ var bus = proveedor.GetRequiredService&lt;IBusDeEventos&gt;();</span><span class="ctx"> bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, proveedor.GetRequiredService&lt;Notificaciones&gt;().AlCrearseUnPedido);</span><span class="ctx"> bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, proveedor.GetRequiredService&lt;Inventario&gt;().AlEnviarseUnPedido);</span><span class="ctx"> bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, proveedor.GetRequiredService&lt;AnaliticaVentas&gt;().AlCrearseUnPedido);</span><span class="add">+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Curación&quot;, proveedor.GetRequiredService&lt;Tendencias&gt;().AlEnviarseUnPedido);</span><span class="ctx"> </span><span class="ctx"> // Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,</span><span class="ctx"> // y en su lugar avisamos al token para que la escena en curso termine ordenada.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+21
+
+<b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    98, Omitido:     0, Total:    98, Duración: 271 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Las 21 escenas no cambian su salida: Curación no escribe en consola.</li><li><code>Singleton</code>: si fuera <code>Transient</code>, la escena recibiría una proyección vacía, distinta de la que llena el bus.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Program registra Tendencias y la suscribe al bus&quot;</b></pre><p class='commit'>Commit de referencia: 823805b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Prestar el microscopio</div><h2>NucleoLimpioTests expone RaizDe y Referencias (internal)</h2></div></div>
+<p class="analogia">NucleoLimpioTests expone su lector de dependencias para reutilizarlo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/NucleoLimpioTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/NucleoLimpioTests.cs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/NucleoLimpioTests.cs</span><span class="hunk">@@ -60,7 +60,8 @@ public class NucleoLimpioTests</span><span class="ctx">         TiposProhibidos.Contains(t) || EspaciosProhibidos.Any(e =&gt; t.Namespace?.StartsWith(e) == true);</span><span class="ctx"> </span><span class="ctx">     // El compilador crea clases anidadas para lambdas y async: se reportan con el nombre de la clase que las contiene.</span><span class="del">-    private static Type RaizDe(Type t) =&gt; t.DeclaringType is null ? t : RaizDe(t.DeclaringType); // closures y async → su clase</span><span class="add">+    // internal (no private): CuracionTests (escena 22) reutiliza este lector. Visible en todo el proyecto de pruebas, no fuera.</span><span class="add">+    internal static Type RaizDe(Type t) =&gt; t.DeclaringType is null ? t : RaizDe(t.DeclaringType); // closures y async → su clase</span><span class="ctx"> </span><span class="ctx">     // ── Lectura de dependencias: firmas + IL ───────────────────────────────────────────</span><span class="ctx"> </span><span class="hunk">@@ -68,7 +69,7 @@ public class NucleoLimpioTests</span><span class="ctx">                                       | BindingFlags.Static | BindingFlags.DeclaredOnly;</span><span class="ctx"> </span><span class="ctx">     // Todo tipo que aparece en la FIRMA de la clase (y, desde el paso 7, dentro de sus métodos).</span><span class="del">-    private static IEnumerable&lt;Type&gt; Referencias(Type tipo)</span><span class="add">+    internal static IEnumerable&lt;Type&gt; Referencias(Type tipo)</span><span class="ctx">     {</span><span class="ctx">         var tipos = new List&lt;Type?&gt; { tipo.BaseType };</span><span class="ctx">         tipos.AddRange(tipo.GetInterfaces());</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    98, Omitido:     0, Total:    98, Duración: 292 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>internal</code>: visible en todo el proyecto de pruebas, invisible fuera. La prueba de arquitectura de Curación (paso 16) reutiliza el lector de firmas + IL en vez de copiarlo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/NucleoLimpioTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: NucleoLimpioTests expone RaizDe y Referencias (internal)&quot;</b></pre><p class='commit'>Commit de referencia: d0c55d6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">El ranking, fijado</div><h2>más vendidos suma unidades por producto</h2></div></div>
+<p class="analogia">Más vendidos suma unidades por producto, con el desempate.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/CuracionTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CuracionTests.cs | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CuracionTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,28 @@</span><span class="add">+// tests/Musa.Demo.Tests/CuracionTests.cs · lo que se recomienda: calculado, desechable y de solo lectura.</span><span class="add">+using Musa.Demo.Aplicacion;</span><span class="add">+using Musa.Demo.Curacion;</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Funciones de aptitud de la escena 22. Sin caracterización nueva: el módulo es nuevo, solo se suscribe al bus</span><span class="add">+/// y no escribe en consola, así que las salidas y las 98 pruebas anteriores no cambian.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class CuracionTests</span><span class="add">+{</span><span class="add">+    private static readonly DateTimeOffset Hoy = new(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task Mas_vendidos_suma_unidades_por_producto()</span><span class="add">+    {</span><span class="add">+        var t = new Tendencias();</span><span class="add">+        await t.AlEnviarseUnPedido(new PedidoEnviado(1, 8, [(22, 3), (36, 1)]), default);</span><span class="add">+        await t.AlEnviarseUnPedido(new PedidoEnviado(2, 6, [(22, 2), (2, 1)]), default);</span><span class="add">+</span><span class="add">+        // Una expresión de colección como valor esperado: el orden importa, empates incluidos (#2 antes que #36).</span><span class="add">+        Assert.Equal([(22, 5), (2, 1), (36, 1)], t.MasVendidos(3));</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:    99, Omitido:     0, Total:    99, Duración: 288 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El valor esperado incluye el empate (#2 antes que #36): es la prueba que habría atrapado el agujero del paso 1.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/CuracionTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: más vendidos suma unidades por producto&quot;</b></pre><p class='commit'>Commit de referencia: bd9df4f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">El duplicado, fijado</div><h2>un envío duplicado no infla el ranking</h2></div></div>
+<p class="analogia">Con el bus y su bandeja, un envío repetido no infla el ranking.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CuracionTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CuracionTests.cs | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CuracionTests.cs</span><span class="hunk">@@ -25,4 +25,25 @@ public class CuracionTests</span><span class="ctx">         // Una expresión de colección como valor esperado: el orden importa, empates incluidos (#2 antes que #36).</span><span class="ctx">         Assert.Equal([(22, 5), (2, 1), (36, 1)], t.MasVendidos(3));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Con el bus y su bandeja de entrada, un envío duplicado no infla el ranking</span><span class="add">+    public async Task Un_envio_duplicado_no_infla_el_ranking()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada());</span><span class="add">+        var t = new Tendencias();</span><span class="add">+        bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Curación&quot;, t.AlEnviarseUnPedido);</span><span class="add">+        var envio = new PedidoEnviado(1, 8, [(22, 3)]);</span><span class="add">+</span><span class="add">+        var original = Console.Out;</span><span class="add">+        Console.SetOut(TextWriter.Null);</span><span class="add">+        try</span><span class="add">+        {</span><span class="add">+            await bus.PublicarAsync(envio);</span><span class="add">+            await bus.PublicarAsync(envio);</span><span class="add">+            await bus.EsperarInactivoAsync();</span><span class="add">+        }</span><span class="add">+        finally { Console.SetOut(original); }</span><span class="add">+</span><span class="add">+        Assert.Equal([(22, 3)], t.MasVendidos(1));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   100, Omitido:     0, Total:   100, Duración: 304 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Tendencias no hace nada especial: la protección es la de la parte 29, en la entrada del bus.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CuracionTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: un envío duplicado no infla el ranking&quot;</b></pre><p class='commit'>Commit de referencia: 1e997df. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">La reconstrucción, fijada</div><h2>reconstruir desde los pedidos da lo mismo que en vivo</h2></div></div>
+<p class="analogia">Reconstruida desde los pedidos da lo mismo que en vivo; lo creado y no enviado no cuenta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CuracionTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CuracionTests.cs | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CuracionTests.cs</span><span class="hunk">@@ -46,4 +46,25 @@ public class CuracionTests</span><span class="ctx"> </span><span class="ctx">         Assert.Equal([(22, 3)], t.MasVendidos(1));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // La proyección es desechable: reconstruida desde los pedidos, da lo mismo que en vivo</span><span class="add">+    public async Task Reconstruir_desde_los_pedidos_da_lo_mismo_que_en_vivo()</span><span class="add">+    {</span><span class="add">+        var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);</span><span class="add">+        var repo = new PedidosEnMemoria();</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada());</span><span class="add">+        var enVivo = new Tendencias();</span><span class="add">+        bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Curación&quot;, enVivo.AlEnviarseUnPedido);</span><span class="add">+        var servicio = new ServicioPedidos(catalogo, new VariantesEnMemoria(catalogo), repo,</span><span class="add">+            new CalculadoraDescuentos([new DescuentoRegular()]), bus, new GeografiaEnMemoria(), TimeProvider.System);</span><span class="add">+</span><span class="add">+        // Tres pedidos creados Y enviados (cada uno con sus líneas)...</span><span class="add">+        foreach (var lineas in new IReadOnlyList&lt;(int, int)&gt;[] { [(22, 3), (36, 1)], [(22, 2), (2, 1)], [(36, 2)] })</span><span class="add">+            await servicio.EnviarAsync((await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, lineas))).Valor!.PedidoId);</span><span class="add">+        await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(1, 9)])); // creado pero NO enviado: no cuenta</span><span class="add">+        await bus.EsperarInactivoAsync();</span><span class="add">+</span><span class="add">+        Assert.Equal(enVivo.MasVendidos(10), Tendencias.Reconstruir(repo.Todos()).MasVendidos(10));</span><span class="add">+        Assert.DoesNotContain(enVivo.MasVendidos(10), t =&gt; t.ProductoId == 1);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   101, Omitido:     0, Total:   101, Duración: 313 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es la prueba que habría atrapado el agujero del paso 3.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CuracionTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: reconstruir desde los pedidos da lo mismo que en vivo&quot;</b></pre><p class='commit'>Commit de referencia: a6d1796. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Las fechas, fijadas</div><h2>una colección solo es vigente entre sus fechas</h2></div></div>
+<p class="analogia">Una colección solo es vigente entre sus fechas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CuracionTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CuracionTests.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CuracionTests.cs</span><span class="hunk">@@ -67,4 +67,14 @@ public class CuracionTests</span><span class="ctx">         Assert.Equal(enVivo.MasVendidos(10), Tendencias.Reconstruir(repo.Todos()).MasVendidos(10));</span><span class="ctx">         Assert.DoesNotContain(enVivo.MasVendidos(10), t =&gt; t.ProductoId == 1);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Una exposición tiene fechas</span><span class="add">+    public void Una_coleccion_solo_es_vigente_entre_sus_fechas()</span><span class="add">+    {</span><span class="add">+        var c = new Coleccion(1, &quot;Invierno&quot;, &quot;Equipo Musa&quot;, Hoy.AddDays(-1), Hoy.AddDays(1), [33]);</span><span class="add">+</span><span class="add">+        Assert.True(c.VigenteEn(Hoy));</span><span class="add">+        Assert.False(c.VigenteEn(Hoy.AddDays(2)));</span><span class="add">+        Assert.False(c.VigenteEn(Hoy.AddDays(-2)));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   102, Omitido:     0, Total:   102, Duración: 434 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Ayer, hoy y mañana: antes, durante y después.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CuracionTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: una colección solo es vigente entre sus fechas&quot;</b></pre><p class='commit'>Commit de referencia: 35fbae3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">La omisión, fijada</div><h2>una colección omite productos que ya no existen</h2></div></div>
+<p class="analogia">Un producto que ya no existe se omite sin romperse.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CuracionTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CuracionTests.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CuracionTests.cs</span><span class="hunk">@@ -77,4 +77,14 @@ public class CuracionTests</span><span class="ctx">         Assert.False(c.VigenteEn(Hoy.AddDays(2)));</span><span class="ctx">         Assert.False(c.VigenteEn(Hoy.AddDays(-2)));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Solo IDs: un producto que ya no existe se omite, sin romperse</span><span class="add">+    public async Task Una_coleccion_omite_productos_que_ya_no_existen()</span><span class="add">+    {</span><span class="add">+        var c = new Coleccion(1, &quot;Paisajes&quot;, &quot;Equipo Musa&quot;, Hoy, Hoy.AddDays(30), [1, 15, 999]);</span><span class="add">+</span><span class="add">+        var visibles = c.Visibles(await new CatalogoEnMemoria(TimeSpan.Zero).ProductosAsync());</span><span class="add">+</span><span class="add">+        Assert.Equal([1, 15], visibles.Select(p =&gt; p.ProductoId));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   103, Omitido:     0, Total:   103, Duración: 283 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es la prueba que habría atrapado el agujero del paso 6.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CuracionTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: una colección omite productos que ya no existen&quot;</b></pre><p class='commit'>Commit de referencia: d47fe26. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">El patrocinio, fijado</div><h2>lo patrocinado se etiqueta</h2></div></div>
+<p class="analogia">Lo pagado se etiqueta; lo editorial, no.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CuracionTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CuracionTests.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CuracionTests.cs</span><span class="hunk">@@ -87,4 +87,11 @@ public class CuracionTests</span><span class="ctx"> </span><span class="ctx">         Assert.Equal([1, 15], visibles.Select(p =&gt; p.ProductoId));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Lo pagado se etiqueta siempre</span><span class="add">+    public void Lo_patrocinado_se_etiqueta()</span><span class="add">+    {</span><span class="add">+        Assert.EndsWith(&quot;PATROCINADA&quot;, new Coleccion(3, &quot;Galería de la semana&quot;, &quot;Galería&quot;, Hoy, Hoy.AddDays(7), [33], Patrocinada: true).Etiqueta);</span><span class="add">+        Assert.Equal(&quot;Paisajes&quot;, new Coleccion(1, &quot;Paisajes&quot;, &quot;Equipo Musa&quot;, Hoy, Hoy.AddDays(7), [1]).Etiqueta);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   104, Omitido:     0, Total:   104, Duración: 287 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Dos afirmaciones: con patrocinio termina en PATROCINADA; sin él, el título queda igual.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CuracionTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: lo patrocinado se etiqueta&quot;</b></pre><p class='commit'>Commit de referencia: ecd4093. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Solo lee, fijado</div><h2>el módulo Curación no depende de nada que escriba</h2></div></div>
+<p class="analogia">Una prueba de arquitectura: nada en Curacion/ depende de algo que escriba.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CuracionTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CuracionTests.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CuracionTests.cs</span><span class="hunk">@@ -94,4 +94,21 @@ public class CuracionTests</span><span class="ctx">         Assert.EndsWith(&quot;PATROCINADA&quot;, new Coleccion(3, &quot;Galería de la semana&quot;, &quot;Galería&quot;, Hoy, Hoy.AddDays(7), [33], Patrocinada: true).Etiqueta);</span><span class="ctx">         Assert.Equal(&quot;Paisajes&quot;, new Coleccion(1, &quot;Paisajes&quot;, &quot;Equipo Musa&quot;, Hoy, Hoy.AddDays(7), [1]).Etiqueta);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Arquitectura: el módulo Curación solo lee. No depende de nada que escriba ni de la consola.</span><span class="add">+    public void El_modulo_curacion_no_depende_de_nada_que_escriba()</span><span class="add">+    {</span><span class="add">+        Type[] prohibidos = [typeof(ServicioPedidos), typeof(ServicioEjemplares), typeof(IRepositorioPedidos),</span><span class="add">+                             typeof(IBusDeEventos), typeof(IRegistroReservas), typeof(Ui), typeof(Console)];</span><span class="add">+        // Todos los tipos del espacio de nombres Musa.Demo.Curacion, por reflexión: un tipo nuevo en la carpeta queda vigilado solo.</span><span class="add">+        var curacion = typeof(Tendencias).Assembly.GetTypes().Where(t =&gt; t.Namespace == typeof(Tendencias).Namespace);</span><span class="add">+</span><span class="add">+        // El mismo lector de firmas + IL de NucleoLimpioTests (paso 9), reutilizado.</span><span class="add">+        var violaciones = (from tipo in curacion</span><span class="add">+                           from usado in NucleoLimpioTests.Referencias(tipo)</span><span class="add">+                           where prohibidos.Contains(usado)</span><span class="add">+                           select $&quot;{NucleoLimpioTests.RaizDe(tipo).Name} → {usado.Name}&quot;).Distinct().ToList();</span><span class="add">+</span><span class="add">+        Assert.True(violaciones.Count == 0, &quot;Curación depende de:\n&quot; + string.Join(&quot;\n&quot;, violaciones));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   105, Omitido:     0, Total:   105, Duración: 303 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Por reflexión toma <b>todos</b> los tipos del espacio de nombres: un tipo nuevo en la carpeta queda vigilado sin tocar la prueba.</li><li>Reutiliza el lector de firmas + IL del paso 9: si alguien llama a <code>Ui</code> dentro de un método, también lo ve.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CuracionTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el módulo Curación no depende de nada que escriba&quot;</b></pre><p class='commit'>Commit de referencia: 47203ea. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La escena 22 nace</div><h2>E22_Curacion nace con la regla y más vendidos en vivo</h2></div></div>
+<p class="analogia">La regla (la curación solo lee) y más vendidos en vivo, desde el bus.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E22_Curacion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E22_Curacion.cs | 44 +++++++++++++++++++++++++++++++++++
+ 1 file changed, 44 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E22_Curacion.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,44 @@</span><span class="add">+// Escenas/E22_Curacion.cs · escena 22: lo que se recomienda nunca se escribe en el producto.</span><span class="add">+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido</span><span class="add">+using Musa.Demo.Curacion;    // Tendencias, Coleccion</span><span class="add">+using Musa.Demo.Datos;       // ILectorCatalogo, IRepositorioPedidos</span><span class="add">+using Musa.Demo.Mensajeria;  // IBusDeEventos</span><span class="add">+using Musa.Demo.Salida;      // RelojManual</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+// Tendencias llega por constructor: es la MISMA instancia que Program suscribió al bus (Singleton).</span><span class="add">+public sealed class E22_Curacion(ServicioPedidos pedidos, IBusDeEventos bus, Tendencias tendencias,</span><span class="add">+                                 ILectorCatalogo catalogo) : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 22;</span><span class="add">+    public string Titulo =&gt; &quot;Curación como proyección: lo que se recomienda nunca se escribe en el producto&quot;;</span><span class="add">+    public string Idea =&gt; &quot;«Más vendidos», «tendencias» y «galería de la semana» son vistas que se calculan escuchando hechos. Se pueden tirar y reconstruir.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Detección de quórum: muchas señales pequeñas, sumadas, cambian lo que ve toda la colonia. Ninguna bacteria lleva escrito «soy tendencia».&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Dónde guardas «más vendidos»? ¿Una columna en Productos?&quot;,</span><span class="add">+        &quot;No. Es una proyección: un receptor que escucha PedidoEnviado y mantiene su propia vista, fuera del sistema &quot;</span><span class="add">+        + &quot;operacional. Como no es la fuente de verdad, la puedo tirar y reconstruir desde los pedidos. Las colecciones curadas &quot;</span><span class="add">+        + &quot;guardan solo IDs y fechas, y lo patrocinado se etiqueta: nunca se mezcla en silencio con lo editorial.&quot;);</span><span class="add">+</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;La regla: la curación solo LEE&quot;);</span><span class="add">+        Ui.Info(&quot;✗ Productos.EsBestseller, Productos.EsRecomendado, Productos.Orden: cada idea de marketing, una migración y un UPDATE masivo&quot;);</span><span class="add">+        Ui.Info(&quot;✓ Un receptor de PedidoEnviado que mantiene su propia vista; colecciones que guardan IDs y fechas&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Más vendidos, en vivo, desde el bus&quot;);</span><span class="add">+        var porId = (await catalogo.ProductosAsync(ct)).ToDictionary(p =&gt; p.ProductoId);</span><span class="add">+        // new(…) sin el tipo dentro del arreglo: C# sabe que cada elemento es una SolicitudPedido (target-typed new).</span><span class="add">+        foreach (var solicitud in new SolicitudPedido[] { new(8, 4, 4, [(22, 3), (36, 1)]), new(6, null, null, [(22, 2), (2, 1)]), new(94, 1, 1, [(36, 2)]) })</span><span class="add">+        {</span><span class="add">+            var r = await pedidos.CrearAsync(solicitud, ct);</span><span class="add">+            if (r.Exito) await pedidos.EnviarAsync(r.Valor!.PedidoId, ct);</span><span class="add">+        }</span><span class="add">+        await bus.EsperarInactivoAsync(ct); // la proyección se actualiza en otro hilo: hay que esperar a que el bus se vacíe</span><span class="add">+        var enVivo = tendencias.MasVendidos(5);</span><span class="add">+        foreach (var (productoId, unidades) in enVivo)</span><span class="add">+            Ui.Ok($&quot;{unidades,3} u.  #{productoId,-3} {porId.GetValueOrDefault(productoId)?.NombreProducto ?? &quot;(ya no está en el catálogo)&quot;}&quot;);</span><span class="add">+        Ui.Nota(&quot;Si corriste las escenas anteriores, sus envíos también cuentan: Curación escucha a todo el organismo.&quot;);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 22</b>
+══ 22. Curación como proyección: lo que se recomienda nunca se escribe en el producto ═══
+  Idea:     «Más vendidos», «tendencias» y «galería de la semana» son vistas que se calculan escuchando hechos. Se pueden tirar y reconstruir.
+  Analogía: Detección de quórum: muchas señales pequeñas, sumadas, cambian lo que ve toda la colonia. Ninguna bacteria lleva escrito «soy tendencia».
+
+▸ La regla: la curación solo LEE
+   ✗ Productos.EsBestseller, Productos.EsRecomendado, Productos.Orden: cada idea de marketing, una migración y un UPDATE masivo
+   ✓ Un receptor de PedidoEnviado que mantiene su propia vista; colecciones que guardan IDs y fechas
+
+▸ Más vendidos, en vivo, desde el bus
+   ⚡ Notificaciones ← PedidoCreado #201
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #201 por $158.96. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #201 por $158.96. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #201: CL · Región Biobío (CL-BI)
+   ⚡ Inventario ← PedidoEnviado #201: variante 22 −3 → quedan 177
+   ⚡ Inventario ← PedidoEnviado #201: variante 36 −1 → quedan 328
+   ⚡ Notificaciones ← PedidoCreado #202
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #202 por $414.17. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #202 por $414.17. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #202: CL · Región Antofagasta (CL-AN)
+   ⚡ Inventario ← PedidoEnviado #202: variante 22 −2 → quedan 175
+   ⚡ Inventario ← PedidoEnviado #202: variante 2 −1 → quedan 17
+   💡 Inventario: stock bajo de la variante 2 (17).
+   ⚡ Notificaciones ← PedidoCreado #203
+   📧 [Email] cliente 94: Hola Valentina, recibimos tu pedido #203 por $158.38. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, recibimos tu pedido #203 por $158.38. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #203: AR · Argentina (todo el país)
+   ⚡ Inventario ← PedidoEnviado #203: variante 36 −2 → quedan 326
+   ✓   5 u.  #22  Bloc de Acuarela 300 g A4
+   ✓   3 u.  #36  Ilustración Ciudad Neón
+   ✓   1 u.  #2   Acuarela Puerto de Valparaíso
+   💡 Si corriste las escenas anteriores, sus envíos también cuentan: Curación escucha a todo el organismo.
+
+  🎤 Entrevista: ¿Dónde guardas «más vendidos»? ¿Una columna en Productos?
+     Responde:  No. Es una proyección: un receptor que escucha PedidoEnviado y mantiene su propia vista, fuera del sistema operacional. Como no es la fuente de verdad, la puedo tirar y reconstruir desde los pedidos. Las colecciones curadas guardan solo IDs y fechas, y lo patrocinado se etiqueta: nunca se mezcla en silencio con lo editorial.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+22
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | sed -n &#x27;/^══ 22\./,$p&#x27; | grep &#x27; u\.  #&#x27;</b>
+   ✓   7 u.  #22  Bloc de Acuarela 300 g A4
+   ✓   3 u.  #2   Acuarela Puerto de Valparaíso
+   ✓   3 u.  #36  Ilustración Ciudad Neón
+   ✓   1 u.  #1   Óleo Atardecer en los Andes
+   ✓   1 u.  #33  Xilografía Selva</pre></div><h3>Por qué así</h3><ul><li>Corrida sola, el ranking tiene solo los envíos de la escena. Con <code>--todas</code>, suma los de las escenas anteriores: Curación escucha a todo el organismo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E22_Curacion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E22_Curacion nace con la regla y más vendidos en vivo&quot;</b></pre><p class='commit'>Commit de referencia: c9148b5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Desechable, en pantalla</div><h2>la escena reconstruye la proyección y la compara con la vista en vivo</h2></div></div>
+<p class="analogia">Se tira la proyección y se reconstruye desde los pedidos guardados: coincide.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E22_Curacion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E22_Curacion.cs | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E22_Curacion.cs</span><span class="hunk">@@ -9,7 +9,7 @@ namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="ctx"> // Tendencias llega por constructor: es la MISMA instancia que Program suscribió al bus (Singleton).</span><span class="ctx"> public sealed class E22_Curacion(ServicioPedidos pedidos, IBusDeEventos bus, Tendencias tendencias,</span><span class="del">-                                 ILectorCatalogo catalogo) : IEscena</span><span class="add">+                                 IRepositorioPedidos repositorio, ILectorCatalogo catalogo) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 22;</span><span class="ctx">     public string Titulo =&gt; &quot;Curación como proyección: lo que se recomienda nunca se escribe en el producto&quot;;</span><span class="hunk">@@ -40,5 +40,12 @@ public sealed class E22_Curacion(ServicioPedidos pedidos, IBusDeEventos bus, Ten</span><span class="ctx">         foreach (var (productoId, unidades) in enVivo)</span><span class="ctx">             Ui.Ok($&quot;{unidades,3} u.  #{productoId,-3} {porId.GetValueOrDefault(productoId)?.NombreProducto ?? &quot;(ya no está en el catálogo)&quot;}&quot;);</span><span class="ctx">         Ui.Nota(&quot;Si corriste las escenas anteriores, sus envíos también cuentan: Curación escucha a todo el organismo.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Tirar la proyección y reconstruirla desde la fuente de verdad&quot;);</span><span class="add">+        var reconstruida = Tendencias.Reconstruir(repositorio.Todos()).MasVendidos(5);</span><span class="add">+        Ui.Info($&quot;Reconstruida desde los {repositorio.Todos().Count} pedidos guardados: {string.Join(&quot; · &quot;, reconstruida.Select(t =&gt; $&quot;#{t.ProductoId}={t.Unidades}&quot;))}&quot;);</span><span class="add">+        // SequenceEqual: mismos elementos en el mismo orden (las tuplas se comparan por valor).</span><span class="add">+        if (reconstruida.SequenceEqual(enVivo)) Ui.Ok(&quot;Coincide con la vista en vivo: la proyección es desechable&quot;);</span><span class="add">+        else Ui.Mal(&quot;No coincide: algún envío no quedó en los pedidos guardados (eso es justo lo que una bandeja de salida evitaría)&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 22</b>
+══ 22. Curación como proyección: lo que se recomienda nunca se escribe en el producto ═══
+  Idea:     «Más vendidos», «tendencias» y «galería de la semana» son vistas que se calculan escuchando hechos. Se pueden tirar y reconstruir.
+  Analogía: Detección de quórum: muchas señales pequeñas, sumadas, cambian lo que ve toda la colonia. Ninguna bacteria lleva escrito «soy tendencia».
+
+▸ La regla: la curación solo LEE
+   ✗ Productos.EsBestseller, Productos.EsRecomendado, Productos.Orden: cada idea de marketing, una migración y un UPDATE masivo
+   ✓ Un receptor de PedidoEnviado que mantiene su propia vista; colecciones que guardan IDs y fechas
+
+▸ Más vendidos, en vivo, desde el bus
+   ⚡ Notificaciones ← PedidoCreado #201
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #201 por $158.96. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #201 por $158.96. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #201: CL · Región Biobío (CL-BI)
+   ⚡ Inventario ← PedidoEnviado #201: variante 22 −3 → quedan 177
+   ⚡ Inventario ← PedidoEnviado #201: variante 36 −1 → quedan 328
+   ⚡ Notificaciones ← PedidoCreado #202
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #202 por $414.17. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #202 por $414.17. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #202: CL · Región Antofagasta (CL-AN)
+   ⚡ Inventario ← PedidoEnviado #202: variante 22 −2 → quedan 175
+   ⚡ Inventario ← PedidoEnviado #202: variante 2 −1 → quedan 17
+   💡 Inventario: stock bajo de la variante 2 (17).
+   ⚡ Notificaciones ← PedidoCreado #203
+   📧 [Email] cliente 94: Hola Valentina, recibimos tu pedido #203 por $158.38. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, recibimos tu pedido #203 por $158.38. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #203: AR · Argentina (todo el país)
+   ⚡ Inventario ← PedidoEnviado #203: variante 36 −2 → quedan 326
+   ✓   5 u.  #22  Bloc de Acuarela 300 g A4
+   ✓   3 u.  #36  Ilustración Ciudad Neón
+   ✓   1 u.  #2   Acuarela Puerto de Valparaíso
+   💡 Si corriste las escenas anteriores, sus envíos también cuentan: Curación escucha a todo el organismo.
+
+▸ Tirar la proyección y reconstruirla desde la fuente de verdad
+   Reconstruida desde los 3 pedidos guardados: #22=5 · #36=3 · #2=1
+   ✓ Coincide con la vista en vivo: la proyección es desechable
+
+  🎤 Entrevista: ¿Dónde guardas «más vendidos»? ¿Una columna en Productos?
+     Responde:  No. Es una proyección: un receptor que escucha PedidoEnviado y mantiene su propia vista, fuera del sistema operacional. Como no es la fuente de verdad, la puedo tirar y reconstruir desde los pedidos. Las colecciones curadas guardan solo IDs y fechas, y lo patrocinado se etiqueta: nunca se mezcla en silencio con lo editorial.</pre></div><h3>Por qué así</h3><ul><li>Si no coincidiera, algún envío no quedó guardado: justo lo que una bandeja de salida evitaría (llega más adelante).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E22_Curacion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena reconstruye la proyección y la compara con la vista en vivo&quot;</b></pre><p class='commit'>Commit de referencia: 8a9a33b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Colecciones, en pantalla</div><h2>la escena muestra las colecciones, la forma del diff y la base</h2></div></div>
+<p class="analogia">Tres colecciones de ejemplo con un reloj fijo; la forma del diff y la proyección en la base.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E22_Curacion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E22_Curacion.cs | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E22_Curacion.cs</span><span class="hunk">@@ -47,5 +47,31 @@ public sealed class E22_Curacion(ServicioPedidos pedidos, IBusDeEventos bus, Ten</span><span class="ctx">         // SequenceEqual: mismos elementos en el mismo orden (las tuplas se comparan por valor).</span><span class="ctx">         if (reconstruida.SequenceEqual(enVivo)) Ui.Ok(&quot;Coincide con la vista en vivo: la proyección es desechable&quot;);</span><span class="ctx">         else Ui.Mal(&quot;No coincide: algún envío no quedó en los pedidos guardados (eso es justo lo que una bandeja de salida evitaría)&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Colecciones curadas, con fechas (EJEMPLOS, no datos de Musa)&quot;);</span><span class="add">+        var reloj = new RelojManual(new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero)); // «hoy» fijo: la salida no depende del día</span><span class="add">+        Coleccion[] colecciones =</span><span class="add">+        [</span><span class="add">+            new(1, &quot;Paisajes de los Andes&quot;, &quot;Equipo Musa&quot;, new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero), new(2027, 1, 15, 0, 0, 0, TimeSpan.Zero), [1, 15, 2, 999]),</span><span class="add">+            new(2, &quot;Exposición de invierno&quot;, &quot;Equipo Musa&quot;, new(2027, 6, 21, 0, 0, 0, TimeSpan.Zero), new(2027, 8, 31, 0, 0, 0, TimeSpan.Zero), [33, 36]),</span><span class="add">+            new(3, &quot;Galería de la semana: Cerro Alegre&quot;, &quot;Galería Cerro Alegre&quot;, new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), new(2026, 12, 22, 0, 0, 0, TimeSpan.Zero), [33], Patrocinada: true),</span><span class="add">+        ];</span><span class="add">+        var catalogoActual = await catalogo.ProductosAsync(ct);</span><span class="add">+        foreach (var c in colecciones)</span><span class="add">+        {</span><span class="add">+            var visibles = c.Visibles(catalogoActual);</span><span class="add">+            var texto = $&quot;{c.Etiqueta,-48} {visibles.Count} obras visibles de {c.ProductoIds.Count}&quot;;</span><span class="add">+            if (c.VigenteEn(reloj.GetUtcNow())) Ui.Ok(texto); else Ui.Info($&quot;{texto} · no vigente hoy&quot;);</span><span class="add">+        }</span><span class="add">+        Ui.Nota(&quot;«Paisajes» pide el producto #999, que no existe: lo omite sin romperse. El catálogo nunca supo que fue curado.&quot;);</span><span class="add">+        Ui.Nota(&quot;La galería pagó su lugar (un Boost): se etiqueta PATROCINADA y no se mezcla con «más vendidos».&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   módulo Curacion/ (Tendencias, Coleccion), una suscripción al bus, esta escena&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  Producto, Pedido, ServicioPedidos, los demás receptores y las escenas 1–21 (Curación no escribe en consola)&quot;);</span><span class="add">+        Ui.Info(&quot;Vigilado:   CuracionTests revisa que el módulo Curacion/ no dependa de nada que escriba (servicios, repositorios, publicar)&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;En la base&quot;);</span><span class="add">+        Ui.Info(&quot;La proyección vive en su propia tabla (o vista materializada) y se recalcula por lotes: nunca consulta en vivo las tablas de pedidos (Plan FDE: nada de cargas analíticas sobre sistemas operacionales)&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 22</b>
+══ 22. Curación como proyección: lo que se recomienda nunca se escribe en el producto ═══
+  Idea:     «Más vendidos», «tendencias» y «galería de la semana» son vistas que se calculan escuchando hechos. Se pueden tirar y reconstruir.
+  Analogía: Detección de quórum: muchas señales pequeñas, sumadas, cambian lo que ve toda la colonia. Ninguna bacteria lleva escrito «soy tendencia».
+
+▸ La regla: la curación solo LEE
+   ✗ Productos.EsBestseller, Productos.EsRecomendado, Productos.Orden: cada idea de marketing, una migración y un UPDATE masivo
+   ✓ Un receptor de PedidoEnviado que mantiene su propia vista; colecciones que guardan IDs y fechas
+
+▸ Más vendidos, en vivo, desde el bus
+   ⚡ Notificaciones ← PedidoCreado #201
+   📧 [Email] cliente 8: Hola Luciana, recibimos tu pedido #201 por $158.96. — Musa, arte en línea
+   📱 [WhatsApp] cliente 8: Hola Luciana, recibimos tu pedido #201 por $158.96. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #201: CL · Región Biobío (CL-BI)
+   ⚡ Inventario ← PedidoEnviado #201: variante 22 −3 → quedan 177
+   ⚡ Inventario ← PedidoEnviado #201: variante 36 −1 → quedan 328
+   ⚡ Notificaciones ← PedidoCreado #202
+   📧 [Email] cliente 6: Hola Agustina, recibimos tu pedido #202 por $414.17. — Musa, arte en línea
+   📱 [WhatsApp] cliente 6: Hola Agustina, recibimos tu pedido #202 por $414.17. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #202: CL · Región Antofagasta (CL-AN)
+   ⚡ Inventario ← PedidoEnviado #202: variante 22 −2 → quedan 175
+   ⚡ Inventario ← PedidoEnviado #202: variante 2 −1 → quedan 17
+   💡 Inventario: stock bajo de la variante 2 (17).
+   ⚡ Notificaciones ← PedidoCreado #203
+   📧 [Email] cliente 94: Hola Valentina, recibimos tu pedido #203 por $158.38. — Musa, arte en línea
+   📱 [WhatsApp] cliente 94: Hola Valentina, recibimos tu pedido #203 por $158.38. — Musa, arte en línea
+   ⚡ Analítica ← PedidoCreado #203: AR · Argentina (todo el país)
+   ⚡ Inventario ← PedidoEnviado #203: variante 36 −2 → quedan 326
+   ✓   5 u.  #22  Bloc de Acuarela 300 g A4
+   ✓   3 u.  #36  Ilustración Ciudad Neón
+   ✓   1 u.  #2   Acuarela Puerto de Valparaíso
+   💡 Si corriste las escenas anteriores, sus envíos también cuentan: Curación escucha a todo el organismo.
+
+▸ Tirar la proyección y reconstruirla desde la fuente de verdad
+   Reconstruida desde los 3 pedidos guardados: #22=5 · #36=3 · #2=1
+   ✓ Coincide con la vista en vivo: la proyección es desechable
+
+▸ Colecciones curadas, con fechas (EJEMPLOS, no datos de Musa)
+   ✓ Paisajes de los Andes                            3 obras visibles de 4
+   Exposición de invierno                           2 obras visibles de 2 · no vigente hoy
+   ✓ Galería de la semana: Cerro Alegre · PATROCINADA 1 obras visibles de 1
+   💡 «Paisajes» pide el producto #999, que no existe: lo omite sin romperse. El catálogo nunca supo que fue curado.
+   💡 La galería pagó su lugar (un Boost): se etiqueta PATROCINADA y no se mezcla con «más vendidos».
+
+▸ La forma del diff
+   ✓ Agregado:   módulo Curacion/ (Tendencias, Coleccion), una suscripción al bus, esta escena
+   ✓ Sin tocar:  Producto, Pedido, ServicioPedidos, los demás receptores y las escenas 1–21 (Curación no escribe en consola)
+   Vigilado:   CuracionTests revisa que el módulo Curacion/ no dependa de nada que escriba (servicios, repositorios, publicar)
+
+▸ En la base
+   La proyección vive en su propia tabla (o vista materializada) y se recalcula por lotes: nunca consulta en vivo las tablas de pedidos (Plan FDE: nada de cargas analíticas sobre sistemas operacionales)
+
+  🎤 Entrevista: ¿Dónde guardas «más vendidos»? ¿Una columna en Productos?
+     Responde:  No. Es una proyección: un receptor que escucha PedidoEnviado y mantiene su propia vista, fuera del sistema operacional. Como no es la fuente de verdad, la puedo tirar y reconstruir desde los pedidos. Las colecciones curadas guardan solo IDs y fechas, y lo patrocinado se etiqueta: nunca se mezcla en silencio con lo editorial.</pre></div><h3>Por qué así</h3><ul><li>Las colecciones son <b>ejemplos</b>, no datos de Musa: así lo dice la escena.</li><li>En la base, la proyección vive en su propia tabla y se recalcula por lotes: nunca consulta en vivo las tablas de pedidos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E22_Curacion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra las colecciones, la forma del diff y la base&quot;</b></pre><p class='commit'>Commit de referencia: 06bc20d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>DC28, Curación en el glosario y el mapa de módulos; la escena 22 en el README</h2></div></div>
+<p class="analogia">DC28, el glosario (proyección, colección curada), el mapa de módulos y el README.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md   | 15 +++++++++++----
+ src/Musa.Demo/README.md         | 16 ++++++++++++++--
+ src/Musa.Demo/docs/evolucion.md |  2 +-
+ 3 files changed, 26 insertions(+), 7 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 21 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y diez evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 22 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y once evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -30,6 +30,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> | `Datos/` | Contratos de lectura (`ILectorCatalogo`, `ILectorVariantes`, `IRepositorioPedidos`…) y sus implementaciones en memoria o SQL Server | Dominio |</span><span class="ctx"> | `Mensajeria/` | El bus (`Channel`), las hormonas (`PedidoCreado`, `PedidoEnviado`) y los receptores (Inventario, Notificaciones, Lealtad, Analítica) | Dominio, Datos |</span><span class="ctx"> | `Salida/` | **Adaptadores** de los puertos: consola para los avisos, `PaisesRestCountries` (anticorrupción) y `Contratos/` con las respuestas grabadas de entes externos | Dominio, `Ui`, `HttpClient` |</span><span class="add">+| `Curacion/` | Primer **contexto** de la plataforma con carpeta propia: proyecciones (`Tendencias`) y colecciones curadas. Solo lee | Dominio, Mensajería (las hormonas que escucha); lo vigila `CuracionTests` |</span><span class="ctx"> | `Escenas/` | Una clase por escena (`IEscena`); se descubren por reflexión | todo |</span><span class="ctx"> | `Program.cs` | **Raíz de composición**: el único lugar que conoce clases concretas | todo |</span><span class="ctx"> | `tests/Musa.Demo.Tests/` | Funciones de aptitud | el demo |</span><span class="hunk">@@ -37,7 +38,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> ```mermaid</span><span class="ctx"> flowchart LR</span><span class="ctx">     U[Persona en consola] --&gt; P[Program.cs&lt;br/&gt;raíz de composición]</span><span class="del">-    P --&gt; E[Escenas 1–21]</span><span class="add">+    P --&gt; E[Escenas 1–22]</span><span class="ctx">     E --&gt; S[ServicioPedidos]</span><span class="ctx">     S --&gt; D[Pedido · la célula]</span><span class="ctx">     S --&gt; L[(ILectorCatalogo&lt;br/&gt;ILectorVariantes&lt;br/&gt;memoria o SQL solo lectura)]</span><span class="hunk">@@ -46,6 +47,7 @@ flowchart LR</span><span class="ctx">     B --&gt; N[Notificaciones]</span><span class="ctx">     B --&gt; Y[Lealtad]</span><span class="ctx">     B --&gt; A[Analítica]</span><span class="add">+    B --&gt; C[Curación]</span><span class="ctx"> ```</span><span class="ctx"> </span><span class="ctx"> ## Conceptos clave (glosario)</span><span class="hunk">@@ -70,6 +72,8 @@ flowchart LR</span><span class="ctx"> | **Sub-pedido** | La parte de un pedido que corresponde a un vendedor. El cliente paga un pedido; cada vendedor ve y envía su sub-pedido | un pedido aparte por vendedor |</span><span class="ctx"> | **Comisión** | Lo que Musa cobra por cada venta de otro vendedor; lo demás se **liquida** al vendedor | descuento |</span><span class="ctx"> | **Bandeja de entrada** | Lo que cada receptor recuerda de los eventos que ya procesó (por `EventoId`), para no repetir su efecto | deduplicar por contenido |</span><span class="add">+| **Proyección** | Una vista calculada escuchando hechos (más vendidos, tendencias). No es la fuente de verdad: se puede tirar y reconstruir | una columna `EsBestseller` |</span><span class="add">+| **Colección curada** | Selección editorial con autor y fechas; guarda solo IDs. Si es **patrocinada**, se etiqueta | una categoría |</span><span class="ctx"> | **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |</span><span class="ctx"> | **Creador** | Quien hizo algo: artista, autor, marca o editorial (G2). Sin tipo fijo | `Cuenta` (Gombrich nunca tendrá una); `Vendedor` (quien vende) |</span><span class="ctx"> | **Autoría** | La relación producto–creador–rol. El rol vive aquí, no en la persona: Frida Kahlo es autora **y** artista de su diario | una columna `CreadorId` en Productos |</span><span class="hunk">@@ -111,6 +115,7 @@ flowchart LR</span><span class="ctx"> | DC20 | Ejemplar + reserva **atómica** (compare-and-set; en SQL, `UPDATE` condicional con `@@ROWCOUNT = 1`). El pedido garantiza lo suyo (no repetir, moneda, estado); la reserva garantiza que nadie más lo tenga; si el pedido lo rechaza, la reserva se libera | &quot;Stock 1&quot; con un contador; leer y luego escribir; bloquear la tabla entera | la reserva pasa a la base (tabla `Ejemplares`) |</span><span class="ctx"> | DC26 | `Creador` + `Autoria(producto, creador, rol)`; las autorías se cargan como **datos revisados**, nunca extraídas de los nombres; lo que no se sabe queda sin registrar | `CreadorId` en Productos (un solo creador y un solo rol); partir los nombres por el guion (convierte «Obra Completa» en autor) | se confirma G2 o se decide G8 |</span><span class="ctx"> | DC27 | Sucursal y empleado pasan a opcionales con la regla **los dos o ninguno** (mostrador / en línea); los reportes usan LEFT JOIN y una fila &quot;en línea&quot; | Moverlos ya al sub-pedido de Musa (sin necesidad hoy); dejarlos NOT NULL con un &quot;empleado web&quot; ficticio (datos falsos) | un mismo pedido mezcla mostrador y en línea |</span><span class="add">+| DC28 | La curación es un **módulo que solo lee**: proyecciones desde hormonas y colecciones con IDs y fechas; lo patrocinado se etiqueta | Columnas `EsBestseller`/`EsRecomendado`/`Orden` en Productos; calcular &quot;más vendidos&quot; con consultas en vivo sobre Pedidos | la curación necesita datos que no viajan en ninguna hormona |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="ctx"> | DC23 *(propuesta)* | **Bandeja de salida transaccional** (outbox) antes del primer broker: el evento se guarda con el pedido y se publica después (cierra R4) | Guardar y luego publicar (doble escritura) | — |</span><span class="hunk">@@ -155,13 +160,14 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="del">-| Las 21 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 22 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="ctx"> | Nunca un doble cobro | la clave de idempotencia se genera una vez por pedido y se reutiliza en cada intento | 0 | ✗ llega con la pasarela de pagos |</span><span class="ctx"> | Una obra única nunca está en dos pedidos activos | `EjemplarTests`: 2, 50 y 200 compradores concurrentes → 1 ganador; edición de 5 con 50 → 5 ganadores distintos; vencimiento, confirmación y compensación | 0 dobles ventas | ✓ automatizada |</span><span class="ctx"> | Nunca se suman monedas distintas | `DineroTests`: la suma mixta lanza; el pedido rechaza otra moneda; Analítica separa totales; Lealtad no da puntos sin tipo de cambio | 0 | ✓ automatizada |</span><span class="add">+| La curación solo lee y es desechable | `CuracionTests`: `Curacion/` no depende de servicios, repositorios, bus ni consola (IL); reconstruida desde los pedidos da lo mismo que en vivo; un envío duplicado no infla el ranking | 0 dependencias de escritura | ✓ automatizada |</span><span class="ctx"> | Ningún pedido desaparece de un reporte | `PedidoEnLineaTests`: la suma del reporte por sucursal es la suma de los pedidos, con pedidos en línea | 0 de diferencia | ✓ automatizada |</span><span class="ctx"> | Ni un centavo se pierde entre vendedores | `VendedorTests`: la suma de los sub-pedidos es el subtotal; comisión + liquidación = subtotal, también con redondeo | 0 de diferencia | ✓ automatizada |</span><span class="ctx"> | Un vendedor solo ve lo suyo | `VendedorTests`: `SubPedidoDe` devuelve solo las líneas del vendedor | 0 líneas ajenas | ◐ en el dominio; falta en la API y en los datos |</span><span class="hunk">@@ -181,7 +187,8 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Un canal de aviso nuevo (SMS) | subclase de `Notificador` + su puerto en `Dominio/` + su adaptador en `Salida/` + 1 línea | no |</span><span class="ctx"> | Enviar avisos de verdad (SMTP) | adaptador nuevo en `Salida/` + 1 línea | no: el dominio no se entera |</span><span class="ctx"> | Integrar una API externa | clasificarla por criticidad → puerto en `Dominio/` → adaptador anticorrupción en `Salida/` → `AddHttpClient(...).AddStandardResilienceHandler()` en `Program.cs` → prueba de contrato | no |</span><span class="del">-| Reaccionar a una venta (puntos, reporte, recomendación) | receptor nuevo + `bus.Suscribir` | no |</span><span class="add">+| Reaccionar a una venta (puntos, reporte, recomendación) | receptor nuevo + `bus.Suscribir`; si es una vista para recomendar, en `Curacion/` | no |</span><span class="add">+| Una colección o exposición nueva | filas de `Coleccion` (IDs y fechas) | no |</span><span class="ctx"> | Un país con subdivisiones | filas en `GeografiaEnMemoria` | no |</span><span class="ctx"> | Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |</span><span class="ctx"> | Devoluciones en N días | mensaje nuevo en `Pedido` + hormona nueva | sí: un estado nuevo en `EstadoPedido` |</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -3,11 +3,11 @@</span><span class="ctx"> &gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md). Hacia dónde puede crecer (plataforma, red social, distribuido): [`docs/evolucion.md`](docs/evolucion.md).</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="del">-Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero la 17 convierte a Musa en el vendedor #1 de una futura plataforma la 18 garantiza que una obra única nunca se venda dos veces la 19 registra quién creó cada cosa sin inventarlo la 20 hace que un evento repetido no produzca dos efectos y la 21 abre los pedidos en línea sin que desaparezcan de los reportes.</span><span class="add">+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero la 17 convierte a Musa en el vendedor #1 de una futura plataforma la 18 garantiza que una obra única nunca se venda dos veces la 19 registra quién creó cada cosa sin inventarlo la 20 hace que un evento repetido no produzca dos efectos la 21 abre los pedidos en línea sin que desaparezcan de los reportes y la 22 calcula lo que se recomienda sin escribirlo en el producto.</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 21 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 22 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud: lo que ya funcionaba sigue funcionando</span><span class="ctx"> ```</span><span class="hunk">@@ -35,6 +35,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 22 | **Curación como proyección** | «Más vendidos» se calcula escuchando hormonas y se puede tirar y reconstruir; las colecciones guardan IDs y fechas; lo patrocinado se etiqueta | `Curacion/Tendencias.cs` |</span><span class="ctx"> | 21 | **Pedidos en línea** | Sucursal y empleado van juntos o no va ninguno; un INNER JOIN haría desaparecer los pedidos en línea de los reportes sin ningún error (R16) | `Aplicacion/ReporteVentasPorSucursal.cs` |</span><span class="ctx"> | 20 | **Receptores idempotentes** | Con «al menos una vez», el mismo hecho llega dos veces. Sin bandeja de entrada el stock baja 4 en vez de 2; con ella, un solo efecto (R18) | `Mensajeria/BandejaDeEntrada.cs` |</span><span class="ctx"> | 19 | **Creador** | El autor vive dentro del nombre («Modos de Ver - John Berger»); en «Botero - Obra Completa» Botero es el tema, no el autor. Autorías como datos revisados, con el rol en la relación | `Dominio/Creador.cs` |</span><span class="hunk">@@ -173,3 +174,14 @@ Cierra R16, que bloqueaba vender con una galería real.</span><span class="ctx"> - **El riesgo de verdad estaba en los reportes.** Un `INNER JOIN` con `Sucursales` hace desaparecer los pedidos en línea sin dar ningún error. `ReporteVentasPorSucursal` usa la versión `LEFT JOIN` con una fila &quot;En línea&quot;, y una prueba exige que la suma del reporte sea la suma de los pedidos.</span><span class="ctx"> - **En la base**, un solo despliegue: `ALTER COLUMN … NULL`, el `CHECK` de los dos o ninguno y, antes de desplegar, revisar cada `INNER JOIN` con `Sucursales` o `Empleados` en reportes y vistas.</span><span class="ctx"> - **Pendiente.** El envío de un pedido en línea sale desde el país del vendedor, no de una sucursal.</span><span class="add">+</span><span class="add">+## Escena 22: curación como proyección</span><span class="add">+</span><span class="add">+El primer contexto de la plataforma con carpeta propia: `Curacion/`.</span><span class="add">+</span><span class="add">+- **La regla.** Lo que se recomienda nunca se escribe en el producto: nada de `Productos.EsBestseller` ni `EsRecomendado`, que serían una migración y un `UPDATE` masivo por cada idea de marketing.</span><span class="add">+- **Más vendidos es una proyección.** `Tendencias` escucha `PedidoEnviado` en el bus (en silencio, sin ensuciar la consola) y mantiene su propia vista. La bandeja de entrada de la escena 20 la protege de duplicados.</span><span class="add">+- **Desechable.** `Tendencias.Reconstruir` la vuelve a calcular desde los pedidos guardados; en la corrida completa, con 18 pedidos, coincide con la vista en vivo.</span><span class="add">+- **Colecciones curadas** (ejemplos): autor, fechas (una exposición tiene inicio y fin) y solo IDs. Si un producto deja de existir, la colección lo omite; el catálogo nunca supo que fue curado.</span><span class="add">+- **Lo pagado se etiqueta.** Una &quot;galería de la semana&quot; pagada (un Boost de Artsper) se muestra como PATROCINADA y no se mezcla con &quot;más vendidos&quot;.</span><span class="add">+- **Vigilado.** `CuracionTests` revisa, sobre el IL, que `Curacion/` no dependa de servicios, repositorios, el bus ni la consola.</span><span class="dfile">src/Musa.Demo/docs/evolucion.md</span><span class="hunk">@@ -18,7 +18,7 @@ La numeración se movió: las escenas 20 y 21 se usaron para cerrar R18 (idempot</span><span class="ctx"> | 21 ✓ | Pedidos **en línea** sin sucursal ni empleado, y reportes que no los pierden | todos los pedidos son de mostrador | R16 |</span><span class="ctx"> | 18 ✓ | **Ejemplar** y reserva (hecha; falta pasar la reserva a la base) | variante fungible = contador | R3 |</span><span class="ctx"> | 19 ✓ | **Creador** (artista, marca, editorial): hecha con G1 y G2 provisionales; falta que una Cuenta «reclame» su Creador | autor dentro del nombre | — |</span><span class="del">-| 22 | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos** | `AnaliticaVentas` | — |</span><span class="add">+| 22 ✓ | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos**, en su propio módulo `Curacion/` | `AnaliticaVentas` | — |</span><span class="ctx"> | 23 | **Negociación** como célula nueva | cero rondas = precio de lista | — |</span><span class="ctx"> | 24 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   105, Omitido:     0, Total:   105, Duración: 279 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/30-escena-22-curacion</code> (sin contar comentarios), con 105 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+ M src/Musa.Demo/docs/evolucion.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC28, Curación en el glosario y el mapa de módulos; la escena 22 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/61-escena-22-curacion</b></pre><p class='commit'>Commit de referencia: 4747f8f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · La proyección anuncia en consola</h3><pre class='diff'><span class='add'>// en Tendencias, un método «inocente»:
+public void Anunciar() =&gt; Ui.Info(&quot;¡nueva tendencia!&quot;);</span></pre><pre class="term"><b>$ dotnet test</b>
+Con error! - Con error:     1, Superado:   104, Omitido:     0, Total:   105, Duración: 305 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.17]     Musa.Demo.Tests.CuracionTests.El_modulo_curacion_no_depende_de_nada_que_escriba [FAIL]</pre><p>Compila y nadie lo llama, pero <code>El_modulo_curacion_no_depende_de_nada_que_escriba</code> se pone roja: el lector de IL ve la llamada a <code>Ui</code> dentro del método. La regla «Curación solo lee» no depende de la disciplina de nadie: la vigila una prueba.</p></div><div class='evita'><h3>Experimento 2 · Reconstruir sin mirar el estado</h3><pre class='diff'><span class='add'>// en Tendencias.Reconstruir:
+foreach (var p in pedidos)</span></pre><pre class="term"><b>$ dotnet test</b>
+Con error! - Con error:     1, Superado:   104, Omitido:     0, Total:   105, Duración: 281 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.15]     Musa.Demo.Tests.CuracionTests.Reconstruir_desde_los_pedidos_da_lo_mismo_que_en_vivo [FAIL]</pre><p><code>Reconstruir_desde_los_pedidos_da_lo_mismo_que_en_vivo</code> se pone roja: el pedido creado y no enviado aparece en la reconstrucción y no en la vista en vivo. Una proyección reconstruida tiene que contar <b>exactamente</b> lo mismo que escucha la vista en vivo.</p></div></section><section class='sec'><h2>La escena 22: la curación</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/30-escena-22-curacion</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Curacion/Tendencias.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Curacion/Tendencias.cs · el primer módulo de la plataforma con carpeta propia: lo que se recomienda, calculado, nunca escrito.
+using System.Collections.Concurrent;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+// Un espacio de nombres propio: Curación es un contexto aparte (un módulo del monolito), no una pieza de Dominio.
+namespace Musa.Demo.Curacion;
+
+/// &lt;summary&gt;
+/// Escena 22 · &quot;Más vendidos&quot; es una PROYECCIÓN: una vista que se calcula escuchando hormonas, nunca una columna
+/// (EsBestseller) en Productos. Por eso se puede tirar y reconstruir desde la fuente de verdad, y nunca escribe
+/// en catálogo ni en pedidos. Escucha PedidoEnviado (lo vendido y despachado), en silencio: no ensucia la consola.
+/// Con un broker, la bandeja de entrada (escena 20) la protege de duplicados igual que a los demás receptores.
+/// &lt;/summary&gt;
+public sealed class Tendencias
+{
+    // Concurrent: el bus entrega desde otro hilo mientras alguien puede estar leyendo el ranking.
+    private readonly ConcurrentDictionary&lt;int, int&gt; _unidadesPorProducto = new();
+
+    // La firma de cualquier receptor del bus: (evento, ct) → Task. No hay await adentro, así que devuelve una Task ya terminada.
+    public Task AlEnviarseUnPedido(PedidoEnviado e, CancellationToken ct)
+    {
+        foreach (var (productoId, cantidad) in e.Lineas)
+            // AddOrUpdate: si no existe, pone «cantidad»; si existe, aplica la función. Atómico respecto a otros hilos.
+            _unidadesPorProducto.AddOrUpdate(productoId, cantidad, (_, actual) =&gt; actual + cantidad);
+        return Task.CompletedTask;
+    }
+
+    public IReadOnlyList&lt;(int ProductoId, int Unidades)&gt; MasVendidos(int cuantos) =&gt;
+        // ThenBy: el desempate es parte del contrato. Sin él, dos productos empatados salen en el orden interno del diccionario.
+        [.. _unidadesPorProducto.OrderByDescending(p =&gt; p.Value).ThenBy(p =&gt; p.Key).Take(cuantos).Select(p =&gt; (p.Key, p.Value))];
+
+    /// &lt;summary&gt;Tirar y reconstruir: desde los pedidos despachados (la fuente de verdad), sin tocarlos.&lt;/summary&gt;
+    // static: no parte de una instancia; FABRICA una nueva desde cero.
+    public static Tendencias Reconstruir(IEnumerable&lt;Pedido&gt; pedidos)
+    {
+        var nueva = new Tendencias();
+        // «is A or B»: patrón combinado (C# 9). Solo cuenta lo que de verdad salió: un pedido creado y no enviado no es una venta.
+        foreach (var p in pedidos.Where(p =&gt; p.Estado is EstadoPedido.Enviado or EstadoPedido.Completado))
+            // Se re-emite la misma hormona que habría llegado por el bus: una sola forma de sumar, en vivo o reconstruido.
+            nueva.AlEnviarseUnPedido(new PedidoEnviado(p.PedidoId, p.ClienteId,
+                [.. p.Lineas.Select(l =&gt; (l.ProductoId, l.Cantidad))]), CancellationToken.None);
+        return nueva;
+    }
+}
+
+/// &lt;summary&gt;
+/// Una colección curada: una selección editorial con autor y fechas (una exposición tiene inicio y fin).
+/// Patrocinada = alguien pagó por el lugar (un &quot;Boost&quot; de Artsper): se etiqueta siempre, nunca se mezcla en silencio con lo editorial.
+/// Solo guarda IDs: si un producto deja de existir, la colección lo omite; el catálogo nunca se entera de que fue curado.
+/// &lt;/summary&gt;
+public sealed record Coleccion(int ColeccionId, string Titulo, string Curador, DateTimeOffset Desde, DateTimeOffset Hasta,
+                               IReadOnlyList&lt;int&gt; ProductoIds, bool Patrocinada = false)
+{
+    // Intervalo semiabierto [Desde, Hasta): el último instante no cuenta, así dos exposiciones seguidas no se pisan.
+    public bool VigenteEn(DateTimeOffset momento) =&gt; Desde &lt;= momento &amp;&amp; momento &lt; Hasta;
+
+    public IReadOnlyList&lt;Producto&gt; Visibles(IEnumerable&lt;Producto&gt; catalogo)
+    {
+        var porId = catalogo.ToDictionary(p =&gt; p.ProductoId);
+        // porId.ContainsKey como predicado (un grupo de métodos): solo pasan los IDs que el catálogo todavía tiene.
+        return [.. ProductoIds.Where(porId.ContainsKey).Select(id =&gt; porId[id])];
+    }
+
+    public string Etiqueta =&gt; Patrocinada ? $&quot;{Titulo} · PATROCINADA&quot; : Titulo;
+}
+</span></pre><h3>src/Musa.Demo/Program.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>﻿// Program.cs · el punto de entrada, escrito con &quot;top-level statements&quot;:
+// no hay &quot;class Program&quot; ni &quot;static void Main&quot;; el compilador los genera por ti
+// y ejecuta estas líneas de arriba a abajo.
+// Además es la RAÍZ DE COMPOSICIÓN: el único lugar del proyecto que conoce clases concretas.
+using System.Text;                              // Encoding
+using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
+using Musa.Demo;                                // Ui
+using Musa.Demo.Aplicacion;                     // ServicioPedidos
+using Musa.Demo.Curacion;                       // Tendencias (escena 22)
+using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
+using Musa.Demo.Dominio;                        // Notificador y sus canales
+using Musa.Demo.Escenas;                        // IEscena
+using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores
+using Musa.Demo.Salida;                         // los adaptadores de consola de los puertos
+
+// Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.
+Console.OutputEncoding = Encoding.UTF8;
+
+// ── 1. Registrar ─────────────────────────────────────────────────────────────────────
+var servicios = new ServiceCollection();
+
+// Los PUERTOS se registran con su adaptador. MUSA_CONN elige cuál: sin ella, memoria; con ella, SQL Server.
+// Es el ÚNICO if del proyecto que sabe que existen dos catálogos: nadie más se entera.
+// Singleton: uno solo para toda la app. La fábrica _ =&gt; new …() deja claro qué constructor se usa.
+var conexion = Environment.GetEnvironmentVariable(&quot;MUSA_CONN&quot;);
+if (string.IsNullOrWhiteSpace(conexion))
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());
+else
+    servicios.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoSqlServer(conexion));
+
+// Singleton también: los pedidos deben sobrevivir de una escena a otra (cada escena es un scope distinto).
+servicios.AddSingleton&lt;IRepositorioPedidos, PedidosEnMemoria&gt;();
+// Un solo torrente sanguíneo para toda la app: si cada quien tuviera su bus, las hormonas no llegarían.
+servicios.AddSingleton&lt;BandejaDeEntrada&gt;();                     // escena 20: cada receptor procesa cada hormona una vez (R18)
+// Una fábrica (sp =&gt; …): el bus necesita la bandeja, y se la pide al mismo contenedor.
+servicios.AddSingleton&lt;IBusDeEventos&gt;(sp =&gt; new BusEnMemoria(sp.GetRequiredService&lt;BandejaDeEntrada&gt;()));
+// El reloj del sistema, registrado como cualquier dependencia: en las pruebas se cambia por uno fijo.
+// AddSingleton(instancia): se registra un objeto ya creado, no un tipo.
+servicios.AddSingleton(TimeProvider.System);
+
+// Una regla por tipo de cliente. La calculadora recibe IEnumerable&lt;IReglaDescuento&gt;: todas las registradas.
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoRegular&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoPremium&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoCorporativo&gt;();
+servicios.AddSingleton&lt;IReglaDescuento, DescuentoVip&gt;();      // abierto/cerrado: VIP = una línea más
+// Transient: barata de crear y sin estado propio que compartir; una nueva cada vez que se pide.
+servicios.AddTransient&lt;CalculadoraDescuentos&gt;();
+// Scoped: uno por escena (una «petición»). Si mañana guarda algo por petición, no se mezcla entre escenas.
+servicios.AddScoped&lt;ServicioPedidos&gt;();
+
+// R1 cerrado: los notificadores reciben su pasarela; la consola es solo un adaptador.
+servicios.AddSingleton&lt;IPasarelaEmail, EmailEnConsola&gt;();
+servicios.AddSingleton&lt;IPasarelaWhatsApp, WhatsAppEnConsola&gt;();
+
+// Dos registros para el MISMO tipo: quien pida IEnumerable&lt;Notificador&gt; recibe los dos (en este orden).
+servicios.AddSingleton&lt;Notificador, NotificadorEmail&gt;();
+servicios.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();
+// Los órganos: clases concretas, sin interfaz. Nadie las reemplaza; solo se conectan al bus (abajo).
+servicios.AddSingleton&lt;Inventario&gt;();
+servicios.AddSingleton&lt;Notificaciones&gt;();
+servicios.AddSingleton&lt;ProgramaLealtad&gt;(); // registrado, pero todavía sin suscribir: lo conecta la escena 10
+
+// Escena 12 · ventas por subdivisión. El ORDEN importa: primero la pieza específica, al final la red de seguridad.
+servicios.AddSingleton&lt;ILectorGeografia, GeografiaEnMemoria&gt;();
+servicios.AddSingleton&lt;IAgrupadorGeografico, AgruparPorSubdivision&gt;();
+servicios.AddSingleton&lt;IAgrupadorGeografico, AgruparPorPais&gt;();
+servicios.AddSingleton&lt;AnaliticaVentas&gt;();
+
+// Escena 13 · organigrama (Empleados.JefeID propuesto, en memoria).
+servicios.AddSingleton&lt;ILectorOrganigrama, OrganigramaEnMemoria&gt;();
+
+// Escena 14 · variantes (futura tabla Variantes, en memoria). Una línea: lo demás las recibe por constructor.
+servicios.AddSingleton&lt;ILectorVariantes, VariantesEnMemoria&gt;();
+
+// Escena 22 · curación: proyecciones que solo leen. Se suscriben al bus como cualquier receptor.
+// Singleton: la proyección que llena el bus y la que lee la escena tienen que ser la MISMA.
+servicios.AddSingleton&lt;Tendencias&gt;();
+
+// Escena 19 · creadores. El rol vive en la autoría, no en la persona.
+servicios.AddSingleton&lt;ILectorCreadores, CreadoresEnMemoria&gt;();
+
+// Escena 18 · ejemplares. La reserva es atómica: entre muchos compradores a la vez, gana uno.
+servicios.AddSingleton&lt;IRegistroReservas, ReservasEnMemoria&gt;(); // Singleton: UN registro para todos, o no hay competencia que ganar
+servicios.AddScoped&lt;ServicioEjemplares&gt;();
+
+// Escena 17 · vendedores. Musa es el #1; todo lo que existe le pertenece.
+servicios.AddSingleton&lt;ILectorVendedores, VendedoresEnMemoria&gt;();
+
+// Escena 15 · entes externos. DC17: la fuente oficial de países son los datos importados (cero llamadas externas).
+// DC16: el proveedor real, si se usa, pasa por IHttpClientFactory con resiliencia estándar en el borde.
+servicios.AddSingleton&lt;IFuentePaises, PaisesImportados&gt;();
+// AddHttpClient&lt;T&gt;: el contenedor crea PaisesRestCountries con un HttpClient bien administrado (sin agotar sockets).
+servicios.AddHttpClient&lt;PaisesRestCountries&gt;(c =&gt; c.BaseAddress = new Uri(&quot;https://restcountries.com/&quot;))
+         .AddStandardResilienceHandler(); // tiempo de espera, reintentos con espera creciente y circuit breaker
+
+// Los cargos de envío (parte 2): cada uno es una pieza; el cotizador recibe TODAS las registradas.
+servicios.AddSingleton&lt;ICargoEnvio, EnvioBase&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, EmbalajeFragil&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, SeguroDeObra&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, CertificadoAutenticidad&gt;();
+servicios.AddSingleton&lt;ICargoEnvio, EnvioInternacional&gt;();
+servicios.AddSingleton&lt;CotizadorEnvio&gt;();
+
+// Los marcadores de la escena 5, uno por lifetime: el mismo tipo de objeto, tres formas de vivir.
+servicios.AddSingleton&lt;OperacionSingleton&gt;();
+servicios.AddScoped&lt;OperacionScoped&gt;();
+servicios.AddTransient&lt;OperacionTransient&gt;();
+
+// Busca en este ensamblado (Musa.Demo.dll) toda clase concreta que implemente IEscena y la
+// registra. Agregar una escena = crear un archivo; este código no cambia (abierto/cerrado).
+//   t is { IsClass: true, IsAbstract: false } → patrón de propiedades: «es clase y no es abstracta»
+//   typeof(IEscena).IsAssignableFrom(t)        → «t se puede usar donde se pide un IEscena»
+foreach (var escena in typeof(IEscena).Assembly.GetTypes()
+             .Where(t =&gt; t is { IsClass: true, IsAbstract: false } &amp;&amp; typeof(IEscena).IsAssignableFrom(t)))
+    servicios.AddTransient(typeof(IEscena), escena); // Transient: una instancia nueva cada vez que se pide
+
+// ── 2. Construir ─────────────────────────────────────────────────────────────────────
+// ValidateOnBuild: si una escena pide algo que nadie registró, la app falla AQUÍ, al arrancar,
+// y no a mitad de la demo. ValidateScopes: prohíbe pedir un servicio Scoped desde la raíz
+// (se quedaría vivo para siempre). &quot;await using&quot;: al terminar, el contenedor se libera solo.
+await using var proveedor = servicios.BuildServiceProvider(
+    new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+// Conectar receptores a las hormonas. Ventas no se entera de quién escucha.
+// El método del receptor se pasa SIN paréntesis: es un grupo de métodos que se convierte en el delegado Func&lt;…&gt;.
+var bus = proveedor.GetRequiredService&lt;IBusDeEventos&gt;();
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, proveedor.GetRequiredService&lt;Notificaciones&gt;().AlCrearseUnPedido);
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, proveedor.GetRequiredService&lt;Inventario&gt;().AlEnviarseUnPedido);
+bus.Suscribir&lt;PedidoCreado&gt;(&quot;Analítica&quot;, proveedor.GetRequiredService&lt;AnaliticaVentas&gt;().AlCrearseUnPedido);
+bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Curación&quot;, proveedor.GetRequiredService&lt;Tendencias&gt;().AlEnviarseUnPedido);
+
+// Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
+// y en su lugar avisamos al token para que la escena en curso termine ordenada.
+using var cancelar = new CancellationTokenSource();
+Console.CancelKeyPress += (_, e) =&gt; { e.Cancel = true; cancelar.Cancel(); };
+
+// Se pide al contenedor como cualquier consumidor: Program no sabe (ni le importa) qué adaptador llegó.
+var catalogo = proveedor.GetRequiredService&lt;ILectorCatalogo&gt;();
+Ui.Encabezado(&quot;Musa · tienda online de arte · demo de código mantenible y evolutivo&quot;);
+Ui.Info($&quot;Catálogo: {catalogo.Origen}&quot;);
+
+// Los números de escena que existen de verdad, ordenados: --todas y la T ya no suponen «de 1 a 11».
+int[] numeros;
+using (var scope = proveedor.CreateScope())
+    numeros = [.. scope.ServiceProvider.GetServices&lt;IEscena&gt;().Select(e =&gt; e.Numero).Order()];
+
+// ── 3. Correr ────────────────────────────────────────────────────────────────────────
+// &quot;args&quot; existe sin declararlo: son los argumentos que van después de &quot;--&quot; en dotnet run.
+// dotnet run -- --todas     → todas las escenas registradas, en orden
+if (args.Contains(&quot;--todas&quot;))
+{
+    foreach (var n in numeros) await Correr(n);
+    return;
+}
+// dotnet run -- --escena 3  → corre solo esa escena
+if (args.Length == 2 &amp;&amp; args[0] == &quot;--escena&quot; &amp;&amp; int.TryParse(args[1], out var unica))
+{
+    await Correr(unica);
+    return; // en top-level statements, return termina el programa
+}
+
+// dotnet run                → menú interactivo hasta que escribas Q
+while (!cancelar.IsCancellationRequested) // Ctrl+C también corta el menú
+{
+    // Un scope solo para listar: las escenas se piden siempre dentro de un scope.
+    using (var scope = proveedor.CreateScope())
+    {
+        Console.WriteLine();
+        foreach (var e in scope.ServiceProvider.GetServices&lt;IEscena&gt;().OrderBy(e =&gt; e.Numero))
+            Console.WriteLine($&quot;  {e.Numero,2}. {e.Titulo}&quot;); // {valor,2}: alinea a la derecha en 2 espacios
+        Console.WriteLine(&quot;   T. Todas en orden      Q. Salir&quot;);
+    }
+    Console.Write(&quot;\n¿Qué escena? &quot;);
+    var opcion = Console.ReadLine()?.Trim().ToUpperInvariant(); // ?. : si ReadLine da null (fin de la entrada), todo da null
+    if (opcion is null or &quot;Q&quot;) break;                          // patrón «or»: null o &quot;Q&quot; → salir
+    if (opcion == &quot;T&quot;) { foreach (var n in numeros) await Correr(n); continue; }
+    if (int.TryParse(opcion, out var numero)) await Correr(numero);
+}
+
+// Función local: vive dentro de Program y ve a &quot;proveedor&quot;. Se declara al final y se usa desde arriba.
+async Task Correr(int numero)
+{
+    using var scope = proveedor.CreateScope(); // un scope por escena = una &quot;petición&quot;, como en ASP.NET Core
+    var escena = scope.ServiceProvider.GetServices&lt;IEscena&gt;().FirstOrDefault(e =&gt; e.Numero == numero);
+    if (escena is null) { Ui.Mal($&quot;No existe la escena {numero}.&quot;); return; }
+
+    // Siempre el mismo orden: encabezado → idea y analogía → la escena → la pregunta de entrevista.
+    Ui.Encabezado($&quot;{escena.Numero}. {escena.Titulo}&quot;);
+    Ui.Concepto(escena.Idea, escena.Analogia);
+    try
+    {
+        await escena.EjecutarAsync(cancelar.Token);
+    }
+    catch (OperationCanceledException) when (cancelar.IsCancellationRequested) // «when»: solo NUESTRA cancelación
+    {
+        Ui.Mal(&quot;Cancelado por el usuario.&quot;);
+        return; // sin pregunta de entrevista: la escena no terminó
+    }
+    Ui.Entrevista(escena.Entrevista.Pregunta, escena.Entrevista.Respuesta);
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E22_Curacion.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E22_Curacion.cs · escena 22: lo que se recomienda nunca se escribe en el producto.
+using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
+using Musa.Demo.Curacion;    // Tendencias, Coleccion
+using Musa.Demo.Datos;       // ILectorCatalogo, IRepositorioPedidos
+using Musa.Demo.Mensajeria;  // IBusDeEventos
+using Musa.Demo.Salida;      // RelojManual
+
+namespace Musa.Demo.Escenas;
+
+// Tendencias llega por constructor: es la MISMA instancia que Program suscribió al bus (Singleton).
+public sealed class E22_Curacion(ServicioPedidos pedidos, IBusDeEventos bus, Tendencias tendencias,
+                                 IRepositorioPedidos repositorio, ILectorCatalogo catalogo) : IEscena
+{
+    public int Numero =&gt; 22;
+    public string Titulo =&gt; &quot;Curación como proyección: lo que se recomienda nunca se escribe en el producto&quot;;
+    public string Idea =&gt; &quot;«Más vendidos», «tendencias» y «galería de la semana» son vistas que se calculan escuchando hechos. Se pueden tirar y reconstruir.&quot;;
+    public string Analogia =&gt; &quot;Detección de quórum: muchas señales pequeñas, sumadas, cambian lo que ve toda la colonia. Ninguna bacteria lleva escrito «soy tendencia».&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Dónde guardas «más vendidos»? ¿Una columna en Productos?&quot;,
+        &quot;No. Es una proyección: un receptor que escucha PedidoEnviado y mantiene su propia vista, fuera del sistema &quot;
+        + &quot;operacional. Como no es la fuente de verdad, la puedo tirar y reconstruir desde los pedidos. Las colecciones curadas &quot;
+        + &quot;guardan solo IDs y fechas, y lo patrocinado se etiqueta: nunca se mezcla en silencio con lo editorial.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;La regla: la curación solo LEE&quot;);
+        Ui.Info(&quot;✗ Productos.EsBestseller, Productos.EsRecomendado, Productos.Orden: cada idea de marketing, una migración y un UPDATE masivo&quot;);
+        Ui.Info(&quot;✓ Un receptor de PedidoEnviado que mantiene su propia vista; colecciones que guardan IDs y fechas&quot;);
+
+        Ui.Paso(&quot;Más vendidos, en vivo, desde el bus&quot;);
+        var porId = (await catalogo.ProductosAsync(ct)).ToDictionary(p =&gt; p.ProductoId);
+        // new(…) sin el tipo dentro del arreglo: C# sabe que cada elemento es una SolicitudPedido (target-typed new).
+        foreach (var solicitud in new SolicitudPedido[] { new(8, 4, 4, [(22, 3), (36, 1)]), new(6, null, null, [(22, 2), (2, 1)]), new(94, 1, 1, [(36, 2)]) })
+        {
+            var r = await pedidos.CrearAsync(solicitud, ct);
+            if (r.Exito) await pedidos.EnviarAsync(r.Valor!.PedidoId, ct);
+        }
+        await bus.EsperarInactivoAsync(ct); // la proyección se actualiza en otro hilo: hay que esperar a que el bus se vacíe
+        var enVivo = tendencias.MasVendidos(5);
+        foreach (var (productoId, unidades) in enVivo)
+            Ui.Ok($&quot;{unidades,3} u.  #{productoId,-3} {porId.GetValueOrDefault(productoId)?.NombreProducto ?? &quot;(ya no está en el catálogo)&quot;}&quot;);
+        Ui.Nota(&quot;Si corriste las escenas anteriores, sus envíos también cuentan: Curación escucha a todo el organismo.&quot;);
+
+        Ui.Paso(&quot;Tirar la proyección y reconstruirla desde la fuente de verdad&quot;);
+        var reconstruida = Tendencias.Reconstruir(repositorio.Todos()).MasVendidos(5);
+        Ui.Info($&quot;Reconstruida desde los {repositorio.Todos().Count} pedidos guardados: {string.Join(&quot; · &quot;, reconstruida.Select(t =&gt; $&quot;#{t.ProductoId}={t.Unidades}&quot;))}&quot;);
+        // SequenceEqual: mismos elementos en el mismo orden (las tuplas se comparan por valor).
+        if (reconstruida.SequenceEqual(enVivo)) Ui.Ok(&quot;Coincide con la vista en vivo: la proyección es desechable&quot;);
+        else Ui.Mal(&quot;No coincide: algún envío no quedó en los pedidos guardados (eso es justo lo que una bandeja de salida evitaría)&quot;);
+
+        Ui.Paso(&quot;Colecciones curadas, con fechas (EJEMPLOS, no datos de Musa)&quot;);
+        var reloj = new RelojManual(new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero)); // «hoy» fijo: la salida no depende del día
+        Coleccion[] colecciones =
+        [
+            new(1, &quot;Paisajes de los Andes&quot;, &quot;Equipo Musa&quot;, new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero), new(2027, 1, 15, 0, 0, 0, TimeSpan.Zero), [1, 15, 2, 999]),
+            new(2, &quot;Exposición de invierno&quot;, &quot;Equipo Musa&quot;, new(2027, 6, 21, 0, 0, 0, TimeSpan.Zero), new(2027, 8, 31, 0, 0, 0, TimeSpan.Zero), [33, 36]),
+            new(3, &quot;Galería de la semana: Cerro Alegre&quot;, &quot;Galería Cerro Alegre&quot;, new(2026, 12, 15, 0, 0, 0, TimeSpan.Zero), new(2026, 12, 22, 0, 0, 0, TimeSpan.Zero), [33], Patrocinada: true),
+        ];
+        var catalogoActual = await catalogo.ProductosAsync(ct);
+        foreach (var c in colecciones)
+        {
+            var visibles = c.Visibles(catalogoActual);
+            var texto = $&quot;{c.Etiqueta,-48} {visibles.Count} obras visibles de {c.ProductoIds.Count}&quot;;
+            if (c.VigenteEn(reloj.GetUtcNow())) Ui.Ok(texto); else Ui.Info($&quot;{texto} · no vigente hoy&quot;);
+        }
+        Ui.Nota(&quot;«Paisajes» pide el producto #999, que no existe: lo omite sin romperse. El catálogo nunca supo que fue curado.&quot;);
+        Ui.Nota(&quot;La galería pagó su lugar (un Boost): se etiqueta PATROCINADA y no se mezcla con «más vendidos».&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   módulo Curacion/ (Tendencias, Coleccion), una suscripción al bus, esta escena&quot;);
+        Ui.Ok(&quot;Sin tocar:  Producto, Pedido, ServicioPedidos, los demás receptores y las escenas 1–21 (Curación no escribe en consola)&quot;);
+        Ui.Info(&quot;Vigilado:   CuracionTests revisa que el módulo Curacion/ no dependa de nada que escriba (servicios, repositorios, publicar)&quot;);
+
+        Ui.Paso(&quot;En la base&quot;);
+        Ui.Info(&quot;La proyección vive en su propia tabla (o vista materializada) y se recalcula por lotes: nunca consulta en vivo las tablas de pedidos (Plan FDE: nada de cargas analíticas sobre sistemas operacionales)&quot;);
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/CuracionTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/CuracionTests.cs · lo que se recomienda: calculado, desechable y de solo lectura.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Curacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Funciones de aptitud de la escena 22. Sin caracterización nueva: el módulo es nuevo, solo se suscribe al bus
+/// y no escribe en consola, así que las salidas y las 98 pruebas anteriores no cambian.
+/// &lt;/summary&gt;
+public class CuracionTests
+{
+    private static readonly DateTimeOffset Hoy = new(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public async Task Mas_vendidos_suma_unidades_por_producto()
+    {
+        var t = new Tendencias();
+        await t.AlEnviarseUnPedido(new PedidoEnviado(1, 8, [(22, 3), (36, 1)]), default);
+        await t.AlEnviarseUnPedido(new PedidoEnviado(2, 6, [(22, 2), (2, 1)]), default);
+
+        // Una expresión de colección como valor esperado: el orden importa, empates incluidos (#2 antes que #36).
+        Assert.Equal([(22, 5), (2, 1), (36, 1)], t.MasVendidos(3));
+    }
+
+    [Fact] // Con el bus y su bandeja de entrada, un envío duplicado no infla el ranking
+    public async Task Un_envio_duplicado_no_infla_el_ranking()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        var t = new Tendencias();
+        bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Curación&quot;, t.AlEnviarseUnPedido);
+        var envio = new PedidoEnviado(1, 8, [(22, 3)]);
+
+        var original = Console.Out;
+        Console.SetOut(TextWriter.Null);
+        try
+        {
+            await bus.PublicarAsync(envio);
+            await bus.PublicarAsync(envio);
+            await bus.EsperarInactivoAsync();
+        }
+        finally { Console.SetOut(original); }
+
+        Assert.Equal([(22, 3)], t.MasVendidos(1));
+    }
+
+    [Fact] // La proyección es desechable: reconstruida desde los pedidos, da lo mismo que en vivo
+    public async Task Reconstruir_desde_los_pedidos_da_lo_mismo_que_en_vivo()
+    {
+        var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+        var repo = new PedidosEnMemoria();
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        var enVivo = new Tendencias();
+        bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Curación&quot;, enVivo.AlEnviarseUnPedido);
+        var servicio = new ServicioPedidos(catalogo, new VariantesEnMemoria(catalogo), repo,
+            new CalculadoraDescuentos([new DescuentoRegular()]), bus, new GeografiaEnMemoria(), TimeProvider.System);
+
+        // Tres pedidos creados Y enviados (cada uno con sus líneas)...
+        foreach (var lineas in new IReadOnlyList&lt;(int, int)&gt;[] { [(22, 3), (36, 1)], [(22, 2), (2, 1)], [(36, 2)] })
+            await servicio.EnviarAsync((await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, lineas))).Valor!.PedidoId);
+        await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(1, 9)])); // creado pero NO enviado: no cuenta
+        await bus.EsperarInactivoAsync();
+
+        Assert.Equal(enVivo.MasVendidos(10), Tendencias.Reconstruir(repo.Todos()).MasVendidos(10));
+        Assert.DoesNotContain(enVivo.MasVendidos(10), t =&gt; t.ProductoId == 1);
+    }
+
+    [Fact] // Una exposición tiene fechas
+    public void Una_coleccion_solo_es_vigente_entre_sus_fechas()
+    {
+        var c = new Coleccion(1, &quot;Invierno&quot;, &quot;Equipo Musa&quot;, Hoy.AddDays(-1), Hoy.AddDays(1), [33]);
+
+        Assert.True(c.VigenteEn(Hoy));
+        Assert.False(c.VigenteEn(Hoy.AddDays(2)));
+        Assert.False(c.VigenteEn(Hoy.AddDays(-2)));
+    }
+
+    [Fact] // Solo IDs: un producto que ya no existe se omite, sin romperse
+    public async Task Una_coleccion_omite_productos_que_ya_no_existen()
+    {
+        var c = new Coleccion(1, &quot;Paisajes&quot;, &quot;Equipo Musa&quot;, Hoy, Hoy.AddDays(30), [1, 15, 999]);
+
+        var visibles = c.Visibles(await new CatalogoEnMemoria(TimeSpan.Zero).ProductosAsync());
+
+        Assert.Equal([1, 15], visibles.Select(p =&gt; p.ProductoId));
+    }
+
+    [Fact] // Lo pagado se etiqueta siempre
+    public void Lo_patrocinado_se_etiqueta()
+    {
+        Assert.EndsWith(&quot;PATROCINADA&quot;, new Coleccion(3, &quot;Galería de la semana&quot;, &quot;Galería&quot;, Hoy, Hoy.AddDays(7), [33], Patrocinada: true).Etiqueta);
+        Assert.Equal(&quot;Paisajes&quot;, new Coleccion(1, &quot;Paisajes&quot;, &quot;Equipo Musa&quot;, Hoy, Hoy.AddDays(7), [1]).Etiqueta);
+    }
+
+    [Fact] // Arquitectura: el módulo Curación solo lee. No depende de nada que escriba ni de la consola.
+    public void El_modulo_curacion_no_depende_de_nada_que_escriba()
+    {
+        Type[] prohibidos = [typeof(ServicioPedidos), typeof(ServicioEjemplares), typeof(IRepositorioPedidos),
+                             typeof(IBusDeEventos), typeof(IRegistroReservas), typeof(Ui), typeof(Console)];
+        // Todos los tipos del espacio de nombres Musa.Demo.Curacion, por reflexión: un tipo nuevo en la carpeta queda vigilado solo.
+        var curacion = typeof(Tendencias).Assembly.GetTypes().Where(t =&gt; t.Namespace == typeof(Tendencias).Namespace);
+
+        // El mismo lector de firmas + IL de NucleoLimpioTests (paso 9), reutilizado.
+        var violaciones = (from tipo in curacion
+                           from usado in NucleoLimpioTests.Referencias(tipo)
+                           where prohibidos.Contains(usado)
+                           select $&quot;{NucleoLimpioTests.RaizDe(tipo).Name} → {usado.Name}&quot;).Distinct().ToList();
+
+        Assert.True(violaciones.Count == 0, &quot;Curación depende de:\n&quot; + string.Join(&quot;\n&quot;, violaciones));
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/31-escena-23-negociacion</code>, negocia precios con una
+<b>célula nueva</b>: ofertas y contraofertas con un piso del vendedor.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/30-escena-22-curacion</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test --filter CuracionTests</code></td><td>Las 7 pruebas de esta parte.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 22</code></td><td>Correr la escena 22.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --todas</code></td><td>Más vendidos con los envíos de todas las escenas.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
