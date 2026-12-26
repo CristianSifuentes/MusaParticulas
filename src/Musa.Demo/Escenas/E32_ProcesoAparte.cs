@@ -33,6 +33,12 @@ public sealed class E32_ProcesoAparte : IEscena
         Ui.Info("→ Para escalar: BandejaDeEntrada (Receptor, EventoId) PRIMARY KEY en una base compartida, insertada con el efecto (escena 20).");
         Ui.Mal("Notificaciones referencia el proyecto entero del demo para reusar la clase.");
         Ui.Info("→ Lo que de verdad debe compartirse son los CONTRATOS de las hormonas (DC25), no el código: es el siguiente paso.");
+
+        Ui.Paso("Para verlo en vivo");
+        Ui.Info("docker run -d --rm --name musa-rabbit -p 5672:5672 rabbitmq:4-management");
+        Ui.Info("Terminal 1:  MUSA_BUS=amqp://guest:guest@localhost:5672 dotnet run --project src/Musa.Notificaciones");
+        Ui.Info("Terminal 2:  MUSA_BUS=amqp://guest:guest@localhost:5672 MUSA_RECEPTORES_REMOTOS=Notificaciones dotnet run --project src/Musa.Demo -- --escena 8");
+        Ui.Nota("Los avisos de la escena 8 aparecen en la Terminal 1. Apaga la Terminal 1, corre la escena otra vez y vuelve a encenderla: los avisos llegan igual, tarde.");
         return Task.CompletedTask;
     }
 }
