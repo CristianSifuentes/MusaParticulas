@@ -13,6 +13,7 @@ public class PiezaNegociadaTests
     // PorEjemplar: true → una obra que se vende por ejemplar concreto (escena 18), no por cantidad.
     private static readonly Variante Acuarela = new(1006, 2, "PINT-002-ORIG", "Acuarela Puerto de Valparaíso",
         new Dictionary<string, string> { ["edición"] = "original" }, 389.99m, 1, PorEjemplar: true);
+    private static readonly Ejemplar Unica = Ejemplar.Unico(5001, 1006);
 
     // Una negociación lista para aceptar: 300 → 360 → 345, con piso 330.
     private static Negociacion Negociar()
@@ -33,5 +34,26 @@ public class PiezaNegociadaTests
 
         Assert.True(acuerdo.Exito);
         Assert.Equal(Dinero.EnBase(345m), acuerdo.Valor!.Precio);
+    }
+
+    [Fact] // El pedido no acepta el acuerdo por el camino de los fungibles
+    public void El_pedido_rechaza_un_acuerdo_sobre_algo_que_se_vende_por_ejemplar()
+    {
+        var acuerdo = Negociar().Aceptar(Parte.Vendedor, T0.AddMinutes(10)).Valor!;
+
+        var r = Pedido.EnLinea(901, 8, T0.DateTime).AgregarAcordado(Acuarela, acuerdo, T0.AddMinutes(11));
+
+        Assert.False(r.Exito);
+        Assert.Contains("ejemplar", r.Error);
+    }
+
+    [Fact] // Por el camino del ejemplar, el precio es el de lista
+    public void AgregarEjemplar_usa_el_precio_de_lista()
+    {
+        var p = Pedido.EnLinea(902, 8, T0.DateTime);
+        p.AgregarEjemplar(Acuarela, Unica);
+
+        var linea = Assert.Single(p.Lineas);
+        Assert.Equal((389.99m, (int?)5001, (int?)null), (linea.PrecioUnitario, linea.EjemplarId, linea.NegociacionId));
     }
 }
