@@ -58,7 +58,8 @@ public sealed record Coleccion(int ColeccionId, string Titulo, string Curador, D
     public IReadOnlyList<Producto> Visibles(IEnumerable<Producto> catalogo)
     {
         var porId = catalogo.ToDictionary(p => p.ProductoId);
-        return [.. ProductoIds.Select(id => porId[id])];
+        // porId.ContainsKey como predicado (un grupo de métodos): solo pasan los IDs que el catálogo todavía tiene.
+        return [.. ProductoIds.Where(porId.ContainsKey).Select(id => porId[id])];
     }
 
     public string Etiqueta => Patrocinada ? $"{Titulo} · PATROCINADA" : Titulo;
