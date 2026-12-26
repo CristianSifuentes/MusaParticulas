@@ -1,0 +1,989 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, las feromonas</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 45 · guía para teclear a mano</p>
+<h1>Las<br>feromonas</h1><p class="sub">escena 36: Notificaciones depende solo del contrato</p>
+<p class="lead">La rama <code>feature/44-escena-36-solo-el-contrato</code> de <code>MusaEvolutivo</code> (1 commit; 35 archivos, 335 líneas agregadas y 95 quitadas) en <b>20 commits</b>: dos procesos que comparten código se despliegan juntos aunque vivan separados. Lo que deben compartir es el contrato y una plataforma sin reglas de negocio. Cada paso mueve una pieza; ninguno cambia una línea de lógica. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–5</td><td>Musa.Contratos</td><td>Dinero, las hormonas, el formato y las grabaciones</td></tr><tr><td>6–10</td><td>Musa.Plataforma</td><td>la consola, el bus, los reintentos, las bandejas y RabbitMQ</td></tr><tr><td>11–14</td><td>La frontera</td><td>la prueba de arquitectura en rojo, el modelo propio de Notificaciones y el dominio limpio</td></tr><tr><td>15–20</td><td>La escena 36</td><td>auditoría, los proyectos, lo que hizo suyo, lo vigilado y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 36</b></td><td><b>solo el contrato</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 44</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/89-escena-36-solo-el-contrato</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Esta parte es una <b>refactorización</b>: no usa el laboratorio. Lo que hay que mirar en cada paso es que compile y que las pruebas sigan en verde
+sin cambiar sus expectativas. La prueba de arquitectura (paso 11) nace en rojo a propósito. Las pruebas de integración necesitan <b>Docker</b>.
+Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714 de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Un proyecto para el contrato</div><h2>Musa.Contratos, el proyecto del lenguaje publicado</h2></div></div>
+<p class="analogia">Musa.Contratos: un proyecto vacío, sin dependencias, en la solución.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Contratos/Musa.Contratos.csproj</b>
+
+<b>$ # edita MusaDemo.slnx</b></pre>
+<h3>El cambio</h3><p class='commit'>MusaDemo.slnx                            |  1 +
+ src/Musa.Contratos/Musa.Contratos.csproj | 10 ++++++++++
+ 2 files changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">MusaDemo.slnx</span><span class="hunk">@@ -1,5 +1,6 @@</span><span class="ctx"> &lt;Solution&gt;</span><span class="ctx">   &lt;Folder Name=&quot;/src/&quot;&gt;</span><span class="add">+    &lt;Project Path=&quot;src/Musa.Contratos/Musa.Contratos.csproj&quot; /&gt;</span><span class="ctx">     &lt;Project Path=&quot;src/Musa.Demo/Musa.Demo.csproj&quot; /&gt;</span><span class="ctx">     &lt;Project Path=&quot;src/Musa.Notificaciones/Musa.Notificaciones.csproj&quot; /&gt;</span><span class="ctx">   &lt;/Folder&gt;</span><span class="dfile">src/Musa.Contratos/Musa.Contratos.csproj</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,10 @@</span><span class="add">+&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;</span><span class="add">+</span><span class="add">+  &lt;!-- Escena 36 · el lenguaje publicado: lo ÚNICO que comparten los procesos de Musa. No depende de ningún otro proyecto. --&gt;</span><span class="add">+  &lt;PropertyGroup&gt;</span><span class="add">+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;</span><span class="add">+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;</span><span class="add">+    &lt;Nullable&gt;enable&lt;/Nullable&gt;</span><span class="add">+  &lt;/PropertyGroup&gt;</span><span class="add">+</span><span class="add">+&lt;/Project&gt;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Se ha restaurado ~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj (en 96 ms).
+  Se ha restaurado ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj (en 96 ms).
+  Se ha restaurado ~/MusaParticulas/tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj (en 96 ms).
+  Se ha restaurado ~/MusaParticulas/src/Musa.Notificaciones/Musa.Notificaciones.csproj (en 107 ms).
+  1 de 5 proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li><b>El lenguaje publicado</b> (DDD): lo único que dos procesos deberían compartir. Por eso no depende de nada.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M MusaDemo.slnx
+?? src/Musa.Contratos/
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;build: Musa.Contratos, el proyecto del lenguaje publicado&quot;</b></pre><p class='commit'>Commit de referencia: be4803e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Dinero, al contrato</div><h2>Dinero se muda a Musa.Contratos</h2></div></div>
+<p class="analogia">Dinero se muda a Musa.Contratos. El demo y las pruebas lo encuentran con un using global.</p>
+<h3>Teclea</h3><pre class="term"><b>$ git mv src/Musa.Demo/Dominio/Dinero.cs src/Musa.Contratos/Dinero.cs</b>
+
+<b>$ # edita src/Musa.Demo/Ui.cs, src/Musa.Demo/Musa.Demo.csproj, tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj, tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj</b></pre>
+<h3>El cambio</h3><p class='commit'>src/{Musa.Demo/Dominio =&gt; Musa.Contratos}/Dinero.cs            |  4 ++--
+ src/Musa.Demo/Musa.Demo.csproj                                 | 10 ++++++++++
+ src/Musa.Demo/Ui.cs                                            |  2 +-
+ .../Musa.Demo.IntegracionTests.csproj                          |  4 ++++
+ tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj                   |  4 ++++
+ 5 files changed, 21 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Contratos/Dinero.cs</span><span class="hunk">@@ -1,7 +1,7 @@</span><span class="del">-// Dominio/Dinero.cs · un VALUE OBJECT: un monto que sabe en qué moneda está.</span><span class="add">+// Musa.Contratos/Dinero.cs · un VALUE OBJECT: un monto que sabe en qué moneda está.</span><span class="ctx"> using System.Globalization;</span><span class="ctx"> </span><span class="del">-namespace Musa.Demo.Dominio;</span><span class="add">+namespace Musa.Contratos;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Escena 16 · cierra R7: un monto sin moneda es media verdad. &quot;100&quot; no significa nada; &quot;100 USD&quot; y &quot;100 CLP&quot; sí,</span><span class="dfile">src/Musa.Demo/Musa.Demo.csproj</span><span class="hunk">@@ -29,4 +29,14 @@</span><span class="ctx">     &lt;EmbeddedResource Include=&quot;Salida/Contratos/*.json&quot; LogicalName=&quot;Contratos.%(Filename)%(Extension)&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="add">+  &lt;!-- Escena 36 · el contrato y la plataforma salieron a sus propios proyectos; el demo los usa como cualquier otro proceso. --&gt;</span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;ProjectReference Include=&quot;..\Musa.Contratos\Musa.Contratos.csproj&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="add">+  &lt;!-- Using globales: los archivos del demo no cambian sus «using Musa.Demo…»; lo movido se encuentra igual. --&gt;</span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;Using Include=&quot;Musa.Contratos&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="ctx"> &lt;/Project&gt;</span><span class="dfile">src/Musa.Demo/Ui.cs</span><span class="hunk">@@ -45,7 +45,7 @@ public static class Ui // static: no se crea con &quot;new&quot; ni se hereda; solo agrupa</span><span class="ctx"> </span><span class="ctx">     /// &lt;summary&gt;La moneda base se sigue viendo como siempre (&quot;$873.97&quot;); cualquier otra se nombra (&quot;140,000.00 CLP&quot;).&lt;/summary&gt;</span><span class="ctx">     // Una sobrecarga: Dominio.Dinero con el namespace, porque dentro de Ui «Dinero» ya es el nombre de este método.</span><span class="del">-    public static string Dinero(Dominio.Dinero d) =&gt; d.Moneda == Dominio.Dinero.MonedaBase ? Dinero(d.Monto) : d.ToString();</span><span class="add">+    public static string Dinero(Contratos.Dinero d) =&gt; d.Moneda == Contratos.Dinero.MonedaBase ? Dinero(d.Monto) : d.ToString();</span><span class="ctx"> </span><span class="ctx">     // private: nadie fuera de Ui escribe en consola por su cuenta.</span><span class="ctx">     private static void Escribir(ConsoleColor color, string texto)</span><span class="dfile">tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj</span><span class="hunk">@@ -27,4 +27,8 @@</span><span class="ctx">     &lt;ProjectReference Include=&quot;..\..\src\Musa.Notificaciones\Musa.Notificaciones.csproj&quot; ReferenceOutputAssembly=&quot;false&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;Using Include=&quot;Musa.Contratos&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="ctx"> &lt;/Project&gt;</span><span class="dfile">tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj</span><span class="hunk">@@ -22,4 +22,8 @@</span><span class="ctx">     &lt;ProjectReference Include=&quot;..\..\src\Musa.Demo\Musa.Demo.csproj&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;Using Include=&quot;Musa.Contratos&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="ctx"> &lt;/Project&gt;</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Se ha restaurado ~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj (en 40 ms).
+  Se ha restaurado ~/MusaParticulas/src/Musa.Notificaciones/Musa.Notificaciones.csproj (en 44 ms).
+  Se ha restaurado ~/MusaParticulas/tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj (en 47 ms).
+  Se ha restaurado ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj (en 55 ms).
+  1 de 5 proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 726 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Shared kernel</b>: Dinero es vocabulario que viaja en las hormonas (el total y su moneda), así que vive con ellas.</li><li><code>&lt;Using Include="Musa.Contratos" /&gt;</code> en el csproj: los archivos del demo no cambian sus <code>using</code>.</li><li>En <code>Ui</code>, <code>Dominio.Dinero</code> pasa a <code>Contratos.Dinero</code>: dentro de Ui, «Dinero» es el nombre de un método.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+D src/Musa.Demo/Dominio/Dinero.cs
+ M src/Musa.Demo/Musa.Demo.csproj
+ M src/Musa.Demo/Ui.cs
+ M tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj
+ M tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj
+?? src/Musa.Contratos/Dinero.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: Dinero se muda a Musa.Contratos&quot;</b></pre><p class='commit'>Commit de referencia: d088e9c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Las hormonas, al contrato</div><h2>las hormonas se mudan a Musa.Contratos</h2></div></div>
+<p class="analogia">PedidoCreado, PedidoEnviado, SubPedidoEnviado e IHormona se mudan a Musa.Contratos/Hormonas.cs.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Contratos/Hormonas.cs (desde src/Musa.Demo/Mensajeria/Bus.cs y BandejaDeEntrada.cs)</b>
+
+<b>$ # edita src/Musa.Notificaciones/ReceptorRemoto.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Contratos/Hormonas.cs               | 47 ++++++++++++++++++++++++++++
+ src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs |  9 ------
+ src/Musa.Demo/Mensajeria/Bus.cs              | 38 ++--------------------
+ src/Musa.Notificaciones/ReceptorRemoto.cs    |  1 +
+ 4 files changed, 50 insertions(+), 45 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Contratos/Hormonas.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,47 @@</span><span class="add">+// Musa.Contratos/Hormonas.cs · las hormonas: lo único que comparten los procesos de Musa.</span><span class="add">+namespace Musa.Contratos;</span><span class="add">+</span><span class="add">+// Escena 36 · las hormonas viven en el contrato: lo que comparten los procesos es esto y nada más.</span><span class="add">+</span><span class="add">+// Hormonas de integración: lo que una célula publica para quien quiera escuchar.</span><span class="add">+// record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.</span><span class="add">+// SubdivisionEnvioId llegó con la escena 12: es opcional al final, así los receptores viejos no cambian.</span><span class="add">+// Moneda llegó con la escena 16, con la misma regla. Un evento sin moneda está en la moneda base (lector tolerante).</span><span class="add">+// EventoId llegó con la escena 20 (DC21) sin tocar ningún constructor: nace solo, viaja con el evento y un duplicado lo repite.</span><span class="add">+public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null,</span><span class="add">+                                  string? Moneda = null) : IHormona</span><span class="add">+{</span><span class="add">+    // init: se puede fijar al crear (o en un «with»), nunca después. Guid.NewGuid(): un id único que nace con el evento.</span><span class="add">+    public Guid EventoId { get; init; } = Guid.NewGuid();</span><span class="add">+    // ?? : un evento viejo (sin moneda) se lee en la moneda base. Total sigue siendo decimal para los receptores de siempre.</span><span class="add">+    public Dinero TotalConMoneda =&gt; new(Total, Moneda ?? Dinero.MonedaBase);</span><span class="add">+}</span><span class="add">+// Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:</span><span class="add">+// una tupla con nombres (ProductoId, Cantidad) por línea.</span><span class="add">+</span><span class="add">+// Variantes llegó con la escena 14, con la misma regla: se AGREGA un campo opcional al final; Lineas no se renombra ni se quita.</span><span class="add">+// Un receptor viejo sigue leyendo Lineas (por producto); uno nuevo lee Variantes. En un bus real (JSON) agregar es</span><span class="add">+// compatible, renombrar o quitar no lo es.</span><span class="add">+public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas,</span><span class="add">+                                   IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt;? Variantes = null) : IHormona</span><span class="add">+{</span><span class="add">+    public Guid EventoId { get; init; } = Guid.NewGuid();</span><span class="add">+}</span><span class="add">+</span><span class="add">+// Escena 25 · R17. Una hormona NUEVA en vez de cambiar el significado de la vieja: PedidoEnviado sigue diciendo</span><span class="add">+// &quot;salió el pedido entero&quot; y llega una sola vez; SubPedidoEnviado dice &quot;salió la parte de este vendedor&quot;.</span><span class="add">+// Quien quiera enterarse por partes se suscribe a la nueva; nadie que ya escuchaba se entera de nada distinto.</span><span class="add">+public sealed record SubPedidoEnviado(int PedidoId, int ClienteId, int VendedorId,</span><span class="add">+                                      IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt; Variantes) : IHormona</span><span class="add">+{</span><span class="add">+    public Guid EventoId { get; init; } = Guid.NewGuid();</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 20 · DC21 (mínimo): toda hormona tiene identidad. El EventoId nace con el evento y viaja con él:</span><span class="add">+/// si el mismo hecho llega dos veces, trae el mismo id. Dos hechos distintos con el mismo contenido traen ids distintos.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface IHormona</span><span class="add">+{</span><span class="add">+    Guid EventoId { get; }</span><span class="add">+}</span><span class="dfile">src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs</span><span class="hunk">@@ -3,15 +3,6 @@ using System.Collections.Concurrent;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="del">-/// &lt;summary&gt;</span><span class="del">-/// Escena 20 · DC21 (mínimo): toda hormona tiene identidad. El EventoId nace con el evento y viaja con él:</span><span class="del">-/// si el mismo hecho llega dos veces, trae el mismo id. Dos hechos distintos con el mismo contenido traen ids distintos.</span><span class="del">-/// &lt;/summary&gt;</span><span class="del">-public interface IHormona</span><span class="del">-{</span><span class="del">-    Guid EventoId { get; }</span><span class="del">-}</span><span class="del">-</span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Escena 35 · el contrato de una bandeja de entrada, para que pueda vivir fuera del proceso. Asíncrono porque la</span><span class="ctx"> /// compartida es E/S (una tabla). «PrimeraVez» tiene que ser ATÓMICO entre todos los procesos que la comparten.</span><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -1,43 +1,9 @@</span><span class="del">-// Mensajeria/Bus.cs · las HORMONAS de integración y el TORRENTE SANGUÍNEO que las lleva.</span><span class="add">+// Mensajeria/Bus.cs · el TORRENTE SANGUÍNEO que lleva las hormonas (ellas viven en Musa.Contratos).</span><span class="ctx"> using System.Threading.Channels; // Channel: una cola asíncrona productor → consumidor, incluida en .NET</span><span class="del">-using Musa.Demo.Dominio;         // Dinero</span><span class="add">+using Musa.Contratos;            // las hormonas y Dinero (escena 36)</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="del">-// Hormonas de integración: lo que una célula publica para quien quiera escuchar.</span><span class="del">-// record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.</span><span class="del">-// SubdivisionEnvioId llegó con la escena 12: es opcional al final, así los receptores viejos no cambian.</span><span class="del">-// Moneda llegó con la escena 16, con la misma regla. Un evento sin moneda está en la moneda base (lector tolerante).</span><span class="del">-// EventoId llegó con la escena 20 (DC21) sin tocar ningún constructor: nace solo, viaja con el evento y un duplicado lo repite.</span><span class="del">-public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null,</span><span class="del">-                                  string? Moneda = null) : IHormona</span><span class="del">-{</span><span class="del">-    // init: se puede fijar al crear (o en un «with»), nunca después. Guid.NewGuid(): un id único que nace con el evento.</span><span class="del">-    public Guid EventoId { get; init; } = Guid.NewGuid();</span><span class="del">-    // ?? : un evento viejo (sin moneda) se lee en la moneda base. Total sigue siendo decimal para los receptores de siempre.</span><span class="del">-    public Dinero TotalConMoneda =&gt; new(Total, Moneda ?? Dinero.MonedaBase);</span><span class="del">-}</span><span class="del">-// Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:</span><span class="del">-// una tupla con nombres (ProductoId, Cantidad) por línea.</span><span class="del">-</span><span class="del">-// Variantes llegó con la escena 14, con la misma regla: se AGREGA un campo opcional al final; Lineas no se renombra ni se quita.</span><span class="del">-// Un receptor viejo sigue leyendo Lineas (por producto); uno nuevo lee Variantes. En un bus real (JSON) agregar es</span><span class="del">-// compatible, renombrar o quitar no lo es.</span><span class="del">-public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas,</span><span class="del">-                                   IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt;? Variantes = null) : IHormona</span><span class="del">-{</span><span class="del">-    public Guid EventoId { get; init; } = Guid.NewGuid();</span><span class="del">-}</span><span class="del">-</span><span class="del">-// Escena 25 · R17. Una hormona NUEVA en vez de cambiar el significado de la vieja: PedidoEnviado sigue diciendo</span><span class="del">-// &quot;salió el pedido entero&quot; y llega una sola vez; SubPedidoEnviado dice &quot;salió la parte de este vendedor&quot;.</span><span class="del">-// Quien quiera enterarse por partes se suscribe a la nueva; nadie que ya escuchaba se entera de nada distinto.</span><span class="del">-public sealed record SubPedidoEnviado(int PedidoId, int ClienteId, int VendedorId,</span><span class="del">-                                      IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt; Variantes) : IHormona</span><span class="del">-{</span><span class="del">-    public Guid EventoId { get; init; } = Guid.NewGuid();</span><span class="del">-}</span><span class="del">-</span><span class="ctx"> // El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.</span><span class="ctx"> public interface IBusDeEventos</span><span class="ctx"> {</span><span class="dfile">src/Musa.Notificaciones/ReceptorRemoto.cs</span><span class="hunk">@@ -1,5 +1,6 @@</span><span class="ctx"> // src/Musa.Notificaciones/ReceptorRemoto.cs · el adaptador entre el host y la célula.</span><span class="ctx"> using Microsoft.Extensions.Hosting;</span><span class="add">+using Musa.Contratos;</span><span class="ctx"> using Musa.Demo;</span><span class="ctx"> using Musa.Demo.Mensajeria;</span><span class="ctx"> using Musa.Demo.Salida;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 694 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Bus.cs tenía dos cosas: las hormonas (lenguaje) y el bus (transporte). Se separan.</li><li>Musa.Notificaciones usa PedidoCreado: su ReceptorRemoto agrega <code>using Musa.Contratos</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs
+ M src/Musa.Demo/Mensajeria/Bus.cs
+ M src/Musa.Notificaciones/ReceptorRemoto.cs
+?? src/Musa.Contratos/Hormonas.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: las hormonas se mudan a Musa.Contratos&quot;</b></pre><p class='commit'>Commit de referencia: 3fcdfa8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">El formato, al contrato</div><h2>ContratoHormonas se muda a Musa.Contratos</h2></div></div>
+<p class="analogia">ContratoHormonas se muda a Musa.Contratos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ git mv src/Musa.Demo/Salida/ContratoHormonas.cs src/Musa.Contratos/ContratoHormonas.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/{Musa.Demo/Salida =&gt; Musa.Contratos}/ContratoHormonas.cs | 6 ++----
+ 1 file changed, 2 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Contratos/ContratoHormonas.cs</span><span class="hunk">@@ -1,10 +1,8 @@</span><span class="del">-// Salida/ContratoHormonas.cs · el formato de las hormonas en el cable, escrito a mano: ya no lo decide el serializador.</span><span class="add">+// Musa.Contratos/ContratoHormonas.cs · el formato de las hormonas en el cable, escrito a mano: ya no lo decide el serializador.</span><span class="ctx"> using System.Text.Json;</span><span class="ctx"> using System.Text.Json.Nodes;</span><span class="del">-using Musa.Demo.Dominio;</span><span class="del">-using Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="del">-namespace Musa.Demo.Salida;</span><span class="add">+namespace Musa.Contratos;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Escena 33 · DC25, el contrato EXPLÍCITO de las hormonas en el cable. Hasta aquí el contrato era el tipo de C#: lo que</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 725 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Quien publica y quien lee usan el MISMO código para el formato: por eso es parte del contrato.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+D src/Musa.Demo/Salida/ContratoHormonas.cs
+?? src/Musa.Contratos/ContratoHormonas.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: ContratoHormonas se muda a Musa.Contratos&quot;</b></pre><p class='commit'>Commit de referencia: 3cac443. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Las grabaciones, al contrato</div><h2>las grabaciones de las hormonas viajan con el contrato</h2></div></div>
+<p class="analogia">Las seis grabaciones v0 y v1 viajan dentro de Musa.Contratos; Grabaciones.Leer las sirve.</p>
+<h3>Teclea</h3><pre class="term"><b>$ git mv src/Musa.Demo/Salida/Contratos/hormona-*.json src/Musa.Contratos/Grabaciones/</b>
+
+<b>$ # crea src/Musa.Contratos/Grabaciones.cs</b>
+
+<b>$ # edita src/Musa.Contratos/Musa.Contratos.csproj, src/Musa.Demo/Escenas/E33_ContratoHormonas.cs, tests/Musa.Demo.Tests/ContratoHormonasTests.cs, tests/Musa.Demo.IntegracionTests/MensajesViejosTests.cs, src/Musa.Demo/Salida/Contratos/LEEME.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Contratos/Grabaciones.cs                       | 17 +++++++++++++++++
+ .../Grabaciones}/hormona-PedidoCreado.v0.json           |  0
+ .../Grabaciones}/hormona-PedidoCreado.v1.json           |  0
+ .../Grabaciones}/hormona-PedidoEnviado.v0.json          |  0
+ .../Grabaciones}/hormona-PedidoEnviado.v1.json          |  0
+ .../Grabaciones}/hormona-SubPedidoEnviado.v0.json       |  0
+ .../Grabaciones}/hormona-SubPedidoEnviado.v1.json       |  0
+ src/Musa.Contratos/Musa.Contratos.csproj                |  5 +++++
+ src/Musa.Demo/Escenas/E33_ContratoHormonas.cs           | 10 +++++-----
+ src/Musa.Demo/Salida/Contratos/LEEME.md                 |  9 +++------
+ tests/Musa.Demo.IntegracionTests/MensajesViejosTests.cs |  2 +-
+ tests/Musa.Demo.Tests/ContratoHormonasTests.cs          | 16 ++++++++--------
+ 12 files changed, 39 insertions(+), 20 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Contratos/Grabaciones.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,17 @@</span><span class="add">+// Musa.Contratos/Grabaciones.cs · los cuerpos grabados de cada versión del contrato, incrustados en el ensamblado.</span><span class="add">+namespace Musa.Contratos;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 33/36 · los cuerpos grabados de cada versión del contrato (v0 = lo que publicaba la escena 30; v1 = referencia del</span><span class="add">+/// escritor). Viajan con el contrato porque cualquier consumidor, en cualquier proceso, debe poder probar que los entiende.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public static class Grabaciones</span><span class="add">+{</span><span class="add">+    public static string Leer(string archivo)</span><span class="add">+    {</span><span class="add">+        using var flujo = typeof(Grabaciones).Assembly.GetManifestResourceStream($&quot;Grabaciones.{archivo}&quot;)</span><span class="add">+                          ?? throw new InvalidOperationException($&quot;No existe la grabación {archivo}.&quot;);</span><span class="add">+        using var lector = new StreamReader(flujo);</span><span class="add">+        return lector.ReadToEnd();</span><span class="add">+    }</span><span class="add">+}</span><span class="dfile">src/Musa.Contratos/Grabaciones/hormona-PedidoCreado.v0.json</span><span class="dfile">src/Musa.Contratos/Grabaciones/hormona-PedidoCreado.v1.json</span><span class="dfile">src/Musa.Contratos/Grabaciones/hormona-PedidoEnviado.v0.json</span><span class="dfile">src/Musa.Contratos/Grabaciones/hormona-PedidoEnviado.v1.json</span><span class="dfile">src/Musa.Contratos/Grabaciones/hormona-SubPedidoEnviado.v0.json</span><span class="dfile">src/Musa.Contratos/Grabaciones/hormona-SubPedidoEnviado.v1.json</span><span class="dfile">src/Musa.Contratos/Musa.Contratos.csproj</span><span class="hunk">@@ -7,4 +7,9 @@</span><span class="ctx">     &lt;Nullable&gt;enable&lt;/Nullable&gt;</span><span class="ctx">   &lt;/PropertyGroup&gt;</span><span class="ctx"> </span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;!-- Las grabaciones viajan DENTRO del contrato: cualquier consumidor puede probar que las entiende. --&gt;</span><span class="add">+    &lt;EmbeddedResource Include=&quot;Grabaciones/*.json&quot; LogicalName=&quot;Grabaciones.%(Filename)%(Extension)&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="ctx"> &lt;/Project&gt;</span><span class="dfile">src/Musa.Demo/Escenas/E33_ContratoHormonas.cs</span><span class="hunk">@@ -20,22 +20,22 @@ public sealed class E33_ContratoHormonas : IEscena</span><span class="ctx">     public Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso(&quot;Auditoría · v0, lo que publicaba la escena 30 (grabado, no inventado)&quot;);</span><span class="del">-        Ui.Info(ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;));</span><span class="del">-        Ui.Info(ContratosGrabados.Leer(&quot;hormona-PedidoCreado.v0.json&quot;));</span><span class="add">+        Ui.Info(Grabaciones.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;));</span><span class="add">+        Ui.Info(Grabaciones.Leer(&quot;hormona-PedidoCreado.v0.json&quot;));</span><span class="ctx">         Ui.Mal(&quot;Item1/Item2: el consumidor tiene que adivinar cuál es el producto y cuál la cantidad&quot;);</span><span class="ctx">         Ui.Mal(&quot;TotalConMoneda viajaba sin que nadie lo decidiera: era una propiedad calculada del tipo de C#&quot;);</span><span class="ctx">         Ui.Mal(&quot;Renombrar una propiedad en C# habría cambiado el mensaje sin que ninguna prueba lo notara&quot;);</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;v1, escrito a mano campo por campo (ContratoHormonas)&quot;);</span><span class="del">-        Ui.Ok(ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v1.json&quot;));</span><span class="del">-        Ui.Ok(ContratosGrabados.Leer(&quot;hormona-PedidoCreado.v1.json&quot;));</span><span class="add">+        Ui.Ok(Grabaciones.Leer(&quot;hormona-PedidoEnviado.v1.json&quot;));</span><span class="add">+        Ui.Ok(Grabaciones.Leer(&quot;hormona-PedidoCreado.v1.json&quot;));</span><span class="ctx">         Ui.Info(&quot;Sobre: Type = «musa.pedido.enviado» · encabezado musa-version = 1 · MessageId = eventoId · routing key sin cambios&quot;);</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;El día del despliegue: en la cola hay de las dos&quot;);</span><span class="ctx">         foreach (var version in new[] { &quot;v0&quot;, &quot;v1&quot; })</span><span class="ctx">         {</span><span class="ctx">             var e = (PedidoEnviado)ContratoHormonas.Leer(typeof(PedidoEnviado),</span><span class="del">-                Encoding.UTF8.GetBytes(ContratosGrabados.Leer($&quot;hormona-PedidoEnviado.{version}.json&quot;)));</span><span class="add">+                Encoding.UTF8.GetBytes(Grabaciones.Leer($&quot;hormona-PedidoEnviado.{version}.json&quot;)));</span><span class="ctx">             Ui.Ok($&quot;{version} → PedidoEnviado #{e.PedidoId}: líneas {string.Join(&quot;, &quot;, e.Lineas.Select(l =&gt; $&quot;{l.ProductoId}×{l.Cantidad}&quot;))} · variantes {string.Join(&quot;, &quot;, e.Variantes!.Select(v =&gt; $&quot;{v.VarianteId}×{v.Cantidad}&quot;))}&quot;);</span><span class="ctx">         }</span><span class="ctx">         Ui.Nota(&quot;Probado también contra RabbitMQ real: un cuerpo v0 publicado como lo haría la versión anterior lo lee el consumidor nuevo (MensajesViejosTests).&quot;);</span><span class="dfile">src/Musa.Demo/Salida/Contratos/LEEME.md</span><span class="hunk">@@ -12,10 +12,7 @@ Regla: cuando un proveedor cambie, se **graba** su respuesta nueva aquí y las p</span><span class="ctx"> </span><span class="ctx"> La v5 de REST Countries exige cuenta y API key (`Authorization: Bearer …`, 1.000 peticiones/mes en el plan gratuito). Su forma no está grabada y el adaptador no la adivina.</span><span class="ctx"> </span><span class="del">-## Hormonas grabadas (escena 33)</span><span class="add">+## Hormonas grabadas (escenas 33 y 36)</span><span class="ctx"> </span><span class="del">-`hormona-*.v0.json` son los cuerpos **exactos** que publicaba `BusRabbitMq` en la escena 30 (`System.Text.Json` con</span><span class="del">-`IncludeFields`), generados con ese mismo serializador, no escritos a mano. Los `EventoId` son fijos para poder compararlos.</span><span class="del">-Se conservan porque un mensaje así puede seguir en una cola cuando se despliega el lector nuevo: v1 tiene que entenderlos.</span><span class="del">-Fíjate en dos defectos del contrato implícito: `Item1`/`Item2` en vez de nombres, y `TotalConMoneda`, una propiedad</span><span class="del">-calculada que viajaba solo porque el contrato era el tipo de C#.</span><span class="add">+Se mudaron a `src/Musa.Contratos/Grabaciones/` (escena 36): son parte del contrato, y cualquier consumidor, en cualquier</span><span class="add">+proceso, tiene que poder probar que las entiende. Aquí quedan solo las respuestas grabadas de entes externos.</span><span class="dfile">tests/Musa.Demo.IntegracionTests/MensajesViejosTests.cs</span><span class="hunk">@@ -24,7 +24,7 @@ public sealed class MensajesViejosTests(RabbitMqReal rabbit) : IClassFixture&lt;Rab</span><span class="ctx">         await using (var conexion = await new ConnectionFactory { Uri = amqp }.CreateConnectionAsync())</span><span class="ctx">         await using (var canal = await conexion.CreateChannelAsync())</span><span class="ctx">         {</span><span class="del">-            var v0 = System.Text.Encoding.UTF8.GetBytes(ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;));</span><span class="add">+            var v0 = System.Text.Encoding.UTF8.GetBytes(Grabaciones.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;));</span><span class="ctx">             var props = new BasicProperties { Type = &quot;PedidoEnviado&quot;, MessageId = &quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;, Persistent = true };</span><span class="ctx">             await canal.BasicPublishAsync($&quot;{prefijo}.hormonas&quot;, &quot;PedidoEnviado&quot;, mandatory: false, props, v0);</span><span class="ctx">         }</span><span class="dfile">tests/Musa.Demo.Tests/ContratoHormonasTests.cs</span><span class="hunk">@@ -19,7 +19,7 @@ public class ContratoHormonasTests</span><span class="ctx">     [Fact]</span><span class="ctx">     public void PedidoCreado_v0_se_lee_con_el_serializador_de_hoy()</span><span class="ctx">     {</span><span class="del">-        var e = JsonSerializer.Deserialize&lt;PedidoCreado&gt;(ContratosGrabados.Leer(&quot;hormona-PedidoCreado.v0.json&quot;), ComoEnLaEscena30)!;</span><span class="add">+        var e = JsonSerializer.Deserialize&lt;PedidoCreado&gt;(Grabaciones.Leer(&quot;hormona-PedidoCreado.v0.json&quot;), ComoEnLaEscena30)!;</span><span class="ctx"> </span><span class="ctx">         Assert.Equal((Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;), 951, 8, 64000m, (int?)12, &quot;CLP&quot;),</span><span class="ctx">                      (e.EventoId, e.PedidoId, e.ClienteId, e.Total, e.SubdivisionEnvioId, e.Moneda));</span><span class="hunk">@@ -28,7 +28,7 @@ public class ContratoHormonasTests</span><span class="ctx">     [Fact]</span><span class="ctx">     public void PedidoEnviado_v0_viaja_con_Item1_e_Item2()</span><span class="ctx">     {</span><span class="del">-        var crudo = ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;);</span><span class="add">+        var crudo = Grabaciones.Leer(&quot;hormona-PedidoEnviado.v0.json&quot;);</span><span class="ctx">         var e = JsonSerializer.Deserialize&lt;PedidoEnviado&gt;(crudo, ComoEnLaEscena30)!;</span><span class="ctx"> </span><span class="ctx">         Assert.Contains(&quot;\&quot;Item1\&quot;&quot;, crudo);</span><span class="hunk">@@ -39,7 +39,7 @@ public class ContratoHormonasTests</span><span class="ctx">     [Fact]</span><span class="ctx">     public void SubPedidoEnviado_v0_se_lee_con_el_serializador_de_hoy()</span><span class="ctx">     {</span><span class="del">-        var e = JsonSerializer.Deserialize&lt;SubPedidoEnviado&gt;(ContratosGrabados.Leer(&quot;hormona-SubPedidoEnviado.v0.json&quot;), ComoEnLaEscena30)!;</span><span class="add">+        var e = JsonSerializer.Deserialize&lt;SubPedidoEnviado&gt;(Grabaciones.Leer(&quot;hormona-SubPedidoEnviado.v0.json&quot;), ComoEnLaEscena30)!;</span><span class="ctx"> </span><span class="ctx">         Assert.Equal((951, 8, 2), (e.PedidoId, e.ClienteId, e.VendedorId));</span><span class="ctx">         Assert.Equal([(1004, 1)], e.Variantes);</span><span class="hunk">@@ -47,7 +47,7 @@ public class ContratoHormonasTests</span><span class="ctx"> </span><span class="ctx">     // ── Funciones de aptitud de DC25: v1 explícito, v0 se sigue entendiendo ──────────────</span><span class="ctx"> </span><span class="del">-    private static byte[] Grabado(string archivo) =&gt; System.Text.Encoding.UTF8.GetBytes(ContratosGrabados.Leer(archivo));</span><span class="add">+    private static byte[] Grabado(string archivo) =&gt; System.Text.Encoding.UTF8.GetBytes(Grabaciones.Leer(archivo));</span><span class="ctx">     // Los EventoId de las grabaciones: fijos, para poder comparar byte a byte.</span><span class="ctx">     private static readonly Guid Id1 = Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01&quot;);</span><span class="ctx">     private static readonly Guid Id2 = Guid.Parse(&quot;0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02&quot;);</span><span class="hunk">@@ -73,18 +73,18 @@ public class ContratoHormonasTests</span><span class="ctx">     [Fact] // Referencia: si el escritor cambia sin querer, esto se pone rojo. Cambiarlo a propósito = regrabar Y avisar.</span><span class="ctx">     public void El_escritor_produce_exactamente_el_contrato_v1()</span><span class="ctx">     {</span><span class="del">-        Assert.Equal(ContratosGrabados.Leer(&quot;hormona-PedidoCreado.v1.json&quot;),</span><span class="add">+        Assert.Equal(Grabaciones.Leer(&quot;hormona-PedidoCreado.v1.json&quot;),</span><span class="ctx">             System.Text.Encoding.UTF8.GetString(ContratoHormonas.Escribir(new PedidoCreado(951, 8, 64000m, 12, &quot;CLP&quot;) { EventoId = Id1 })));</span><span class="del">-        Assert.Equal(ContratosGrabados.Leer(&quot;hormona-PedidoEnviado.v1.json&quot;),</span><span class="add">+        Assert.Equal(Grabaciones.Leer(&quot;hormona-PedidoEnviado.v1.json&quot;),</span><span class="ctx">             System.Text.Encoding.UTF8.GetString(ContratoHormonas.Escribir(new PedidoEnviado(951, 8, [(22, 2), (33, 1)], [(22, 2), (1004, 1)]) { EventoId = Id2 })));</span><span class="del">-        Assert.Equal(ContratosGrabados.Leer(&quot;hormona-SubPedidoEnviado.v1.json&quot;),</span><span class="add">+        Assert.Equal(Grabaciones.Leer(&quot;hormona-SubPedidoEnviado.v1.json&quot;),</span><span class="ctx">             System.Text.Encoding.UTF8.GetString(ContratoHormonas.Escribir(new SubPedidoEnviado(951, 8, 2, [(1004, 1)]) { EventoId = Id3 })));</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     [Fact] // Lo que v0 arrastraba sin querer ya no viaja</span><span class="ctx">     public void V1_no_lleva_tuplas_ni_propiedades_calculadas()</span><span class="ctx">     {</span><span class="del">-        var v1 = string.Concat(new[] { &quot;PedidoCreado&quot;, &quot;PedidoEnviado&quot;, &quot;SubPedidoEnviado&quot; }.Select(t =&gt; ContratosGrabados.Leer($&quot;hormona-{t}.v1.json&quot;)));</span><span class="add">+        var v1 = string.Concat(new[] { &quot;PedidoCreado&quot;, &quot;PedidoEnviado&quot;, &quot;SubPedidoEnviado&quot; }.Select(t =&gt; Grabaciones.Leer($&quot;hormona-{t}.v1.json&quot;)));</span><span class="ctx"> </span><span class="ctx">         Assert.DoesNotContain(&quot;Item1&quot;, v1);</span><span class="ctx">         Assert.DoesNotContain(&quot;TotalConMoneda&quot;, v1);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 688 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Cualquier consumidor, en cualquier proceso, tiene que poder probar que entiende v0 y v1: por eso las grabaciones van con el contrato.</li><li><code>ContratosGrabados</code> (del demo) sigue sirviendo las respuestas de REST Countries: eso no es lenguaje de Musa.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Contratos/Musa.Contratos.csproj
+ M src/Musa.Demo/Escenas/E33_ContratoHormonas.cs
+ M src/Musa.Demo/Salida/Contratos/LEEME.md
+ D src/Musa.Demo/Salida/Contratos/hormona-PedidoCreado.v0.json
+ D src/Musa.Demo/Salida/Contratos/hormona-PedidoCreado.v1.json
+ D src/Musa.Demo/Salida/Contratos/hormona-PedidoEnviado.v0.json
+ D src/Musa.Demo/Salida/Contratos/hormona-PedidoEnviado.v1.json
+ D src/Musa.Demo/Salida/Contratos/hormona-SubPedidoEnviado.v0.json
+ D src/Musa.Demo/Salida/Contratos/hormona-SubPedidoEnviado.v1.json
+ M tests/Musa.Demo.IntegracionTests/MensajesViejosTests.cs
+ M tests/Musa.Demo.Tests/ContratoHormonasTests.cs
+?? src/Musa.Contratos/Grabaciones.cs
+?? src/Musa.Contratos/Grabaciones/
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: las grabaciones de las hormonas viajan con el contrato&quot;</b></pre><p class='commit'>Commit de referencia: 8e45817. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Un proyecto para la plataforma</div><h2>Musa.Plataforma, infraestructura sin reglas de negocio</h2></div></div>
+<p class="analogia">Musa.Plataforma: SqlClient, RabbitMQ.Client y una sola referencia, al contrato.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Plataforma/Musa.Plataforma.csproj</b>
+
+<b>$ # edita MusaDemo.slnx</b></pre>
+<h3>El cambio</h3><p class='commit'>MusaDemo.slnx                              |  1 +
+ src/Musa.Plataforma/Musa.Plataforma.csproj | 20 ++++++++++++++++++++
+ 2 files changed, 21 insertions(+)</p><pre class="diff"><span class="dfile">MusaDemo.slnx</span><span class="hunk">@@ -3,6 +3,7 @@</span><span class="ctx">     &lt;Project Path=&quot;src/Musa.Contratos/Musa.Contratos.csproj&quot; /&gt;</span><span class="ctx">     &lt;Project Path=&quot;src/Musa.Demo/Musa.Demo.csproj&quot; /&gt;</span><span class="ctx">     &lt;Project Path=&quot;src/Musa.Notificaciones/Musa.Notificaciones.csproj&quot; /&gt;</span><span class="add">+    &lt;Project Path=&quot;src/Musa.Plataforma/Musa.Plataforma.csproj&quot; /&gt;</span><span class="ctx">   &lt;/Folder&gt;</span><span class="ctx">   &lt;Folder Name=&quot;/tests/&quot;&gt;</span><span class="ctx">     &lt;Project Path=&quot;tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj&quot; /&gt;</span><span class="dfile">src/Musa.Plataforma/Musa.Plataforma.csproj</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,20 @@</span><span class="add">+&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;</span><span class="add">+</span><span class="add">+  &lt;!-- Escena 36 · infraestructura compartida (transporte, bandejas, consola): ninguna regla de negocio de ningún contexto. --&gt;</span><span class="add">+  &lt;PropertyGroup&gt;</span><span class="add">+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;</span><span class="add">+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;</span><span class="add">+    &lt;Nullable&gt;enable&lt;/Nullable&gt;</span><span class="add">+  &lt;/PropertyGroup&gt;</span><span class="add">+</span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;PackageReference Include=&quot;Microsoft.Data.SqlClient&quot; Version=&quot;6.1.8&quot; /&gt;</span><span class="add">+    &lt;PackageReference Include=&quot;RabbitMQ.Client&quot; Version=&quot;7.3.1&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="add">+  &lt;ItemGroup&gt;</span><span class="add">+    &lt;!-- Solo el contrato: la plataforma no sabe de pedidos, catálogos ni escenas. --&gt;</span><span class="add">+    &lt;ProjectReference Include=&quot;..\Musa.Contratos\Musa.Contratos.csproj&quot; /&gt;</span><span class="add">+  &lt;/ItemGroup&gt;</span><span class="add">+</span><span class="add">+&lt;/Project&gt;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li><b>Plataforma</b>: transporte, idempotencia, consola. Si algo de aquí supiera qué es un pedido, estaría en el lugar equivocado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M MusaDemo.slnx
+?? src/Musa.Plataforma/
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;build: Musa.Plataforma, infraestructura sin reglas de negocio&quot;</b></pre><p class='commit'>Commit de referencia: ced17d1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">La consola, a la plataforma</div><h2>Ui se muda a Musa.Plataforma</h2></div></div>
+<p class="analogia">Ui se muda a Musa.Plataforma; el demo y las pruebas la encuentran con un using global.</p>
+<h3>Teclea</h3><pre class="term"><b>$ git mv src/Musa.Demo/Ui.cs src/Musa.Plataforma/Ui.cs</b>
+
+<b>$ # edita src/Musa.Demo/Musa.Demo.csproj, tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj, tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj, src/Musa.Notificaciones/ReceptorRemoto.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Musa.Demo.csproj                                     | 2 ++
+ src/Musa.Notificaciones/ReceptorRemoto.cs                          | 1 +
+ src/{Musa.Demo =&gt; Musa.Plataforma}/Ui.cs                           | 5 +++--
+ tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj | 1 +
+ tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj                       | 1 +
+ 5 files changed, 8 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Musa.Demo.csproj</span><span class="hunk">@@ -32,11 +32,13 @@</span><span class="ctx">   &lt;!-- Escena 36 · el contrato y la plataforma salieron a sus propios proyectos; el demo los usa como cualquier otro proceso. --&gt;</span><span class="ctx">   &lt;ItemGroup&gt;</span><span class="ctx">     &lt;ProjectReference Include=&quot;..\Musa.Contratos\Musa.Contratos.csproj&quot; /&gt;</span><span class="add">+    &lt;ProjectReference Include=&quot;..\Musa.Plataforma\Musa.Plataforma.csproj&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="ctx">   &lt;!-- Using globales: los archivos del demo no cambian sus «using Musa.Demo…»; lo movido se encuentra igual. --&gt;</span><span class="ctx">   &lt;ItemGroup&gt;</span><span class="ctx">     &lt;Using Include=&quot;Musa.Contratos&quot; /&gt;</span><span class="add">+    &lt;Using Include=&quot;Musa.Plataforma&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="ctx"> &lt;/Project&gt;</span><span class="dfile">src/Musa.Notificaciones/ReceptorRemoto.cs</span><span class="hunk">@@ -2,6 +2,7 @@</span><span class="ctx"> using Microsoft.Extensions.Hosting;</span><span class="ctx"> using Musa.Contratos;</span><span class="ctx"> using Musa.Demo;</span><span class="add">+using Musa.Plataforma;</span><span class="ctx"> using Musa.Demo.Mensajeria;</span><span class="ctx"> using Musa.Demo.Salida;</span><span class="ctx"> </span><span class="dfile">src/Musa.Plataforma/Ui.cs</span><span class="hunk">@@ -1,7 +1,8 @@</span><span class="del">-// Ui.cs · la única voz de la consola: todo lo que se escribe en pantalla pasa por aquí.</span><span class="add">+// Musa.Plataforma/Ui.cs · la única voz de la consola: todo lo que se escribe en pantalla pasa por aquí.</span><span class="add">+using Musa.Contratos;</span><span class="ctx"> using System.Globalization; // CultureInfo</span><span class="ctx"> </span><span class="del">-namespace Musa.Demo; // namespace &quot;de archivo&quot; (C# 10): todo el archivo vive en Musa.Demo, sin llaves extra</span><span class="add">+namespace Musa.Plataforma;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;Salida de consola con colores. Un solo lugar para el &quot;cómo se ve&quot; (cohesión).&lt;/summary&gt;</span><span class="ctx"> public static class Ui // static: no se crea con &quot;new&quot; ni se hereda; solo agrupa funciones</span><span class="dfile">tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj</span><span class="hunk">@@ -29,6 +29,7 @@</span><span class="ctx"> </span><span class="ctx">   &lt;ItemGroup&gt;</span><span class="ctx">     &lt;Using Include=&quot;Musa.Contratos&quot; /&gt;</span><span class="add">+    &lt;Using Include=&quot;Musa.Plataforma&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="ctx"> &lt;/Project&gt;</span><span class="dfile">tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj</span><span class="hunk">@@ -24,6 +24,7 @@</span><span class="ctx"> </span><span class="ctx">   &lt;ItemGroup&gt;</span><span class="ctx">     &lt;Using Include=&quot;Musa.Contratos&quot; /&gt;</span><span class="add">+    &lt;Using Include=&quot;Musa.Plataforma&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="ctx"> &lt;/Project&gt;</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Se ha restaurado ~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj (en 63 ms).
+  Se ha restaurado ~/MusaParticulas/src/Musa.Notificaciones/Musa.Notificaciones.csproj (en 63 ms).
+  Se ha restaurado ~/MusaParticulas/tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj (en 63 ms).
+  Se ha restaurado ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj (en 63 ms).
+  2 de 6 proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 721 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El bus escribe en consola: si el bus va a la plataforma, la consola tiene que ir antes.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Musa.Demo.csproj
+ D src/Musa.Demo/Ui.cs
+ M src/Musa.Notificaciones/ReceptorRemoto.cs
+ M tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj
+ M tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj
+?? src/Musa.Plataforma/Ui.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: Ui se muda a Musa.Plataforma&quot;</b></pre><p class='commit'>Commit de referencia: ac0172b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">El bus, a la plataforma</div><h2>el bus en memoria, los reintentos y la bandeja de entrada se mudan a Musa.Plataforma</h2></div></div>
+<p class="analogia">El bus en memoria, la política de reintentos, la bandeja de entrada y FallaPermanente se mudan a Musa.Plataforma.</p>
+<h3>Teclea</h3><pre class="term"><b>$ git mv src/Musa.Demo/Mensajeria/Bus.cs src/Musa.Plataforma/Bus.cs</b>
+
+<b>$ git mv src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs src/Musa.Plataforma/BandejaDeEntrada.cs</b>
+
+<b>$ git mv src/Musa.Demo/Mensajeria/FallaPermanente.cs src/Musa.Plataforma/FallaPermanente.cs</b>
+
+<b>$ # edita src/Musa.Notificaciones/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Notificaciones/Program.cs                                | 1 +
+ src/{Musa.Demo/Mensajeria =&gt; Musa.Plataforma}/BandejaDeEntrada.cs | 6 ++++--
+ src/{Musa.Demo/Mensajeria =&gt; Musa.Plataforma}/Bus.cs              | 4 ++--
+ src/{Musa.Demo/Mensajeria =&gt; Musa.Plataforma}/FallaPermanente.cs  | 6 ++++--
+ 4 files changed, 11 insertions(+), 6 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Notificaciones/Program.cs</span><span class="hunk">@@ -8,6 +8,7 @@ using Musa.Demo.Dominio;</span><span class="ctx"> using Musa.Demo.Mensajeria;</span><span class="ctx"> using Musa.Demo.Salida;</span><span class="ctx"> using Musa.Notificaciones;</span><span class="add">+using Musa.Plataforma;</span><span class="ctx"> </span><span class="ctx"> // Escena 32 · la célula Notificaciones en su PROPIO proceso. Es la misma clase que corre dentro del demo:</span><span class="ctx"> // cambió dónde vive, no lo que hace. Escucha la cola «musa.Notificaciones.PedidoCreado» del broker de MUSA_BUS.</span><span class="dfile">src/Musa.Plataforma/BandejaDeEntrada.cs</span><span class="hunk">@@ -1,7 +1,9 @@</span><span class="del">-// Mensajeria/BandejaDeEntrada.cs · la identidad de cada hormona y la memoria de cada receptor.</span><span class="add">+// Musa.Plataforma/BandejaDeEntrada.cs · la identidad de cada hormona y la memoria de cada receptor.</span><span class="ctx"> using System.Collections.Concurrent;</span><span class="ctx"> </span><span class="del">-namespace Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Contratos;</span><span class="add">+</span><span class="add">+namespace Musa.Plataforma;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Escena 35 · el contrato de una bandeja de entrada, para que pueda vivir fuera del proceso. Asíncrono porque la</span><span class="dfile">src/Musa.Plataforma/Bus.cs</span><span class="hunk">@@ -1,8 +1,8 @@</span><span class="del">-// Mensajeria/Bus.cs · el TORRENTE SANGUÍNEO que lleva las hormonas (ellas viven en Musa.Contratos).</span><span class="add">+// Musa.Plataforma/Bus.cs · el TORRENTE SANGUÍNEO que lleva las hormonas (ellas viven en Musa.Contratos).</span><span class="ctx"> using System.Threading.Channels; // Channel: una cola asíncrona productor → consumidor, incluida en .NET</span><span class="ctx"> using Musa.Contratos;            // las hormonas y Dinero (escena 36)</span><span class="ctx"> </span><span class="del">-namespace Musa.Demo.Mensajeria;</span><span class="add">+namespace Musa.Plataforma;</span><span class="ctx"> </span><span class="ctx"> // El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.</span><span class="ctx"> public interface IBusDeEventos</span><span class="dfile">src/Musa.Plataforma/FallaPermanente.cs</span><span class="hunk">@@ -1,5 +1,7 @@</span><span class="del">-// Mensajeria/FallaPermanente.cs · «reintentar no va a cambiar nada», dicho con un tipo.</span><span class="del">-namespace Musa.Demo.Mensajeria;</span><span class="add">+// Musa.Plataforma/FallaPermanente.cs · «reintentar no va a cambiar nada», dicho con un tipo.</span><span class="add">+using Musa.Contratos;</span><span class="add">+</span><span class="add">+namespace Musa.Plataforma;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Escena 34 · R19. Un receptor la lanza cuando SABE que reintentar no va a cambiar nada: el cliente no existe, el dato</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 717 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Lo que se mueve no cambia: un <code>git mv</code> y otro namespace. Por eso las 216 pruebas siguen en verde sin tocar sus expectativas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+D src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs
+ D src/Musa.Demo/Mensajeria/Bus.cs
+ D src/Musa.Demo/Mensajeria/FallaPermanente.cs
+ M src/Musa.Notificaciones/Program.cs
+?? src/Musa.Plataforma/BandejaDeEntrada.cs
+?? src/Musa.Plataforma/Bus.cs
+?? src/Musa.Plataforma/FallaPermanente.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: el bus en memoria, los reintentos y la bandeja de entrada se mudan a Musa.Plataforma&quot;</b></pre><p class='commit'>Commit de referencia: 22370dc. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">RabbitMQ, a la plataforma</div><h2>BusRabbitMq se muda a Musa.Plataforma</h2></div></div>
+<p class="analogia">BusRabbitMq se muda a Musa.Plataforma.</p>
+<h3>Teclea</h3><pre class="term"><b>$ git mv src/Musa.Demo/Salida/BusRabbitMq.cs src/Musa.Plataforma/BusRabbitMq.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/{Musa.Demo/Salida =&gt; Musa.Plataforma}/BusRabbitMq.cs | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Plataforma/BusRabbitMq.cs</span><span class="hunk">@@ -1,11 +1,11 @@</span><span class="del">-// Salida/BusRabbitMq.cs · el mismo IBusDeEventos, sobre un broker de verdad. Un adaptador, como PaisesRestCountries.</span><span class="add">+// Musa.Plataforma/BusRabbitMq.cs · el mismo IBusDeEventos, sobre un broker de verdad. Un adaptador, como PaisesRestCountries.</span><span class="add">+using Musa.Contratos;</span><span class="ctx"> using System.Collections.Concurrent;</span><span class="ctx"> using System.Text.Json;</span><span class="del">-using Musa.Demo.Mensajeria;</span><span class="ctx"> using RabbitMQ.Client;</span><span class="ctx"> using RabbitMQ.Client.Events;</span><span class="ctx"> </span><span class="del">-namespace Musa.Demo.Salida;</span><span class="add">+namespace Musa.Plataforma;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Escena 30 · el mismo IBusDeEventos, ahora sobre un broker de verdad (RabbitMQ). Es un ADAPTADOR, como PaisesRestCountries:</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 908 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    17, Omitido:     0, Total:    17, Duración: 16 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Un adaptador de transporte no es del demo ni de Notificaciones: lo usan los dos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+D src/Musa.Demo/Salida/BusRabbitMq.cs
+?? src/Musa.Plataforma/BusRabbitMq.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: BusRabbitMq se muda a Musa.Plataforma&quot;</b></pre><p class='commit'>Commit de referencia: 6a51027. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La bandeja compartida, a la plataforma</div><h2>BandejaDeEntradaSql se muda a Musa.Plataforma; el demo suelta RabbitMQ.Client</h2></div></div>
+<p class="analogia">BandejaDeEntradaSql se muda a Musa.Plataforma; el demo ya no necesita RabbitMQ.Client.</p>
+<h3>Teclea</h3><pre class="term"><b>$ git mv src/Musa.Demo/Datos/BandejaDeEntradaSql.cs src/Musa.Plataforma/BandejaDeEntradaSql.cs</b>
+
+<b>$ # edita src/Musa.Demo/Musa.Demo.csproj</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Musa.Demo.csproj                                  | 2 --
+ src/{Musa.Demo/Datos =&gt; Musa.Plataforma}/BandejaDeEntradaSql.cs | 6 +++---
+ 2 files changed, 3 insertions(+), 5 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Musa.Demo.csproj</span><span class="hunk">@@ -18,8 +18,6 @@</span><span class="ctx">     &lt;PackageReference Include=&quot;Microsoft.Data.SqlClient&quot; Version=&quot;6.1.8&quot; /&gt;</span><span class="ctx">     &lt;!-- IHttpClientFactory + la resiliencia estándar (Polly): tiempo de espera, reintentos y circuit breaker. --&gt;</span><span class="ctx">     &lt;PackageReference Include=&quot;Microsoft.Extensions.Http.Resilience&quot; Version=&quot;10.0.0&quot; /&gt;</span><span class="del">-    &lt;!-- Escena 30 · el cliente oficial de RabbitMQ (la versión 7 es async de punta a punta). --&gt;</span><span class="del">-    &lt;PackageReference Include=&quot;RabbitMQ.Client&quot; Version=&quot;7.3.1&quot; /&gt;</span><span class="ctx">     &lt;PackageReference Include=&quot;System.Reactive&quot; Version=&quot;6.0.1&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="dfile">src/Musa.Plataforma/BandejaDeEntradaSql.cs</span><span class="hunk">@@ -1,8 +1,8 @@</span><span class="del">-// Datos/BandejaDeEntradaSql.cs · la bandeja de entrada en una tabla: la clave primaria decide quién procesa.</span><span class="add">+// Musa.Plataforma/BandejaDeEntradaSql.cs · la bandeja de entrada en una tabla: la clave primaria decide quién procesa.</span><span class="add">+using Musa.Contratos;</span><span class="ctx"> using Microsoft.Data.SqlClient;</span><span class="del">-using Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="del">-namespace Musa.Demo.Datos;</span><span class="add">+namespace Musa.Plataforma;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Escena 35 · la bandeja de entrada COMPARTIDA: una tabla con PRIMARY KEY (Receptor, EventoId). Dos instancias de un</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Se ha restaurado ~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj (en 108 ms).
+  Se ha restaurado ~/MusaParticulas/src/Musa.Notificaciones/Musa.Notificaciones.csproj (en 108 ms).
+  Se ha restaurado ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj (en 109 ms).
+  Se ha restaurado ~/MusaParticulas/tests/Musa.Demo.Tests/Musa.Demo.Tests.csproj (en 109 ms).
+  2 de 6 proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 905 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    17, Omitido:     0, Total:    17, Duración: 13 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El demo sigue usando RabbitMQ (con MUSA_BUS), pero a través de la plataforma: el paquete es asunto de ella.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+D src/Musa.Demo/Datos/BandejaDeEntradaSql.cs
+ M src/Musa.Demo/Musa.Demo.csproj
+?? src/Musa.Plataforma/BandejaDeEntradaSql.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: BandejaDeEntradaSql se muda a Musa.Plataforma; el demo suelta RabbitMQ.Client&quot;</b></pre><p class='commit'>Commit de referencia: 7ccb4ad. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Vigilar la frontera</div><h2>las dependencias entre procesos, vigiladas</h2></div></div>
+<p class="analogia">DependenciasEntreProcesosTests: el contrato no depende de nadie; la plataforma, solo del contrato; Notificaciones, solo de los dos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.IntegracionTests/DependenciasEntreProcesosTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>.../DependenciasEntreProcesosTests.cs              | 40 ++++++++++++++++++++++
+ 1 file changed, 40 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/DependenciasEntreProcesosTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,40 @@</span><span class="add">+// tests/Musa.Demo.IntegracionTests/DependenciasEntreProcesosTests.cs · la frontera entre procesos, vigilada.</span><span class="add">+using System.Reflection.Metadata;</span><span class="add">+using System.Reflection.PortableExecutable;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.IntegracionTests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 36 · la frontera entre procesos, vigilada. Lo que comparten los procesos de Musa es el contrato (y la plataforma,</span><span class="add">+/// que no tiene reglas de negocio). Si alguien vuelve a referenciar el demo desde Notificaciones «para reusar una clase», esto</span><span class="add">+/// se pone rojo. No necesita Docker: lee las referencias de los ensamblados compilados.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class DependenciasEntreProcesosTests</span><span class="add">+{</span><span class="add">+    private static string[] ReferenciasDeMusa(string rutaDll)</span><span class="add">+    {</span><span class="add">+        using var flujo = File.OpenRead(rutaDll);</span><span class="add">+        using var pe = new PEReader(flujo);</span><span class="add">+        var meta = pe.GetMetadataReader();</span><span class="add">+        return [.. meta.AssemblyReferences.Select(h =&gt; meta.GetString(meta.GetAssemblyReference(h).Name))</span><span class="add">+                                          .Where(n =&gt; n.StartsWith(&quot;Musa.&quot;)).Order()];</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    private static string Dll(Type tipo) =&gt; tipo.Assembly.Location;</span><span class="add">+</span><span class="add">+    private static string DllDeNotificaciones() =&gt;</span><span class="add">+        Path.Combine(AppContext.BaseDirectory.Replace(Path.Combine(&quot;tests&quot;, &quot;Musa.Demo.IntegracionTests&quot;), Path.Combine(&quot;src&quot;, &quot;Musa.Notificaciones&quot;)),</span><span class="add">+                     &quot;Musa.Notificaciones.dll&quot;);</span><span class="add">+</span><span class="add">+    [Fact] // El contrato no depende de nadie: es lo más estable</span><span class="add">+    public void El_contrato_no_depende_de_ningun_proyecto_de_Musa() =&gt;</span><span class="add">+        Assert.Empty(ReferenciasDeMusa(Dll(typeof(PedidoCreado))));</span><span class="add">+</span><span class="add">+    [Fact] // La plataforma solo conoce el contrato: nada de dominio</span><span class="add">+    public void La_plataforma_solo_conoce_el_contrato() =&gt;</span><span class="add">+        Assert.Equal([&quot;Musa.Contratos&quot;], ReferenciasDeMusa(Dll(typeof(BusRabbitMq))));</span><span class="add">+</span><span class="add">+    [Fact] // El objetivo de la escena: Notificaciones no ve el demo</span><span class="add">+    public void Notificaciones_depende_solo_del_contrato_y_la_plataforma() =&gt;</span><span class="add">+        Assert.Equal([&quot;Musa.Contratos&quot;, &quot;Musa.Plataforma&quot;], ReferenciasDeMusa(DllDeNotificaciones()));</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.IntegracionTests --filter DependenciasEntreProcesosTests</b>
+Assert.Equal() Failure: Collections differ
+Expected: [&quot;Musa.Contratos&quot;, &quot;Musa.Plataforma&quot;]
+Actual:   [&quot;Musa.Contratos&quot;, &quot;Musa.Demo&quot;, &quot;Musa.Plataforma&quot;]
+Con error! - Con error:     1, Superado:     2, Omitido:     0, Total:     3, Duración: 24 ms - Musa.Demo.IntegracionTests.dll (net10.0)
+[xUnit.net 00:00:00.10]     Musa.Demo.IntegracionTests.DependenciasEntreProcesosTests.Notificaciones_depende_solo_del_contrato_y_la_plataforma [FAIL]</pre></div><h3>Por qué así</h3><ul><li>Lee las referencias de los ensamblados compilados (<code>PEReader</code>): no necesita Docker.</li><li><b>En rojo a propósito</b>: Notificaciones todavía usa la célula del demo. La prueba dice qué falta antes de hacerlo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.IntegracionTests/DependenciasEntreProcesosTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: las dependencias entre procesos, vigiladas&quot;</b></pre><p class='commit'>Commit de referencia: 4aeec9f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">El modelo propio de Notificaciones</div><h2>Notificaciones tiene su propio modelo y su propio receptor</h2></div></div>
+<p class="analogia">Avisos.cs: Destinatario, su directorio, sus canales y AvisosDePedido; el host y el receptor los usan.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Notificaciones/Avisos.cs</b>
+
+<b>$ # edita src/Musa.Notificaciones/Program.cs, src/Musa.Notificaciones/ReceptorRemoto.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Notificaciones/Avisos.cs         | 62 +++++++++++++++++++++++++++++++
+ src/Musa.Notificaciones/Program.cs        | 21 ++++-------
+ src/Musa.Notificaciones/ReceptorRemoto.cs |  9 ++---
+ 3 files changed, 73 insertions(+), 19 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Notificaciones/Avisos.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,62 @@</span><span class="add">+// Musa.Notificaciones/Avisos.cs · el código PROPIO de Notificaciones: su modelo, sus datos de referencia, su receptor.</span><span class="add">+using Musa.Contratos;</span><span class="add">+using Musa.Plataforma;</span><span class="add">+</span><span class="add">+namespace Musa.Notificaciones;</span><span class="add">+</span><span class="add">+// Escena 36 · el código PROPIO de Notificaciones. Antes reusaba la clase del demo (escena 32); ahora el servicio es dueño de</span><span class="add">+// lo suyo y solo comparte el contrato. El demo conserva su copia en proceso: cuando este servicio sea el único que avisa,</span><span class="add">+// el demo borra la suya (estrangulamiento). Hasta entonces hay dos, y está escrito.</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Lo que Notificaciones necesita saber de un cliente para avisarle. No es el Cliente del catálogo: es SU modelo.&lt;/summary&gt;</span><span class="add">+public sealed record Destinatario(int ClienteId, string Nombre);</span><span class="add">+</span><span class="add">+public interface IDirectorioDeClientes</span><span class="add">+{</span><span class="add">+    Destinatario? Buscar(int clienteId);</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Copia PROPIA de los datos de referencia (las filas reales de los clientes de Musa, solo id y nombre). En producción sería</span><span class="add">+/// una proyección alimentada por eventos (ClienteRegistrado, ClienteActualizado) o una lectura de la base de clientes:</span><span class="add">+/// lo que nunca sería es una referencia al código de otro proceso.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class DirectorioEnMemoria : IDirectorioDeClientes</span><span class="add">+{</span><span class="add">+    private static readonly Dictionary&lt;int, Destinatario&gt; Clientes = new Destinatario[]</span><span class="add">+    {</span><span class="add">+        new(2, &quot;Florencia&quot;), new(6, &quot;Agustina&quot;), new(8, &quot;Luciana&quot;), new(16, &quot;Jimena&quot;), new(21, &quot;Antonio&quot;),</span><span class="add">+        new(33, &quot;Santiago&quot;), new(42, &quot;Renata&quot;), new(71, &quot;Emilio&quot;), new(94, &quot;Valentina&quot;),</span><span class="add">+    }.ToDictionary(d =&gt; d.ClienteId);</span><span class="add">+</span><span class="add">+    public Destinatario? Buscar(int clienteId) =&gt; Clientes.GetValueOrDefault(clienteId);</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Un canal de aviso. Hoy, la consola; mañana SMTP o la API de WhatsApp, sin que el receptor se entere.&lt;/summary&gt;</span><span class="add">+public interface ICanal</span><span class="add">+{</span><span class="add">+    void Enviar(Destinatario destinatario, string texto);</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class EmailEnConsola : ICanal</span><span class="add">+{</span><span class="add">+    public void Enviar(Destinatario d, string texto) =&gt; Ui.Info($&quot;📧 [Email] cliente {d.ClienteId}: {texto}&quot;);</span><span class="add">+}</span><span class="add">+</span><span class="add">+public sealed class WhatsAppEnConsola : ICanal</span><span class="add">+{</span><span class="add">+    public void Enviar(Destinatario d, string texto) =&gt; Ui.Info($&quot;📱 [WhatsApp] cliente {d.ClienteId}: {texto}&quot;);</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;El receptor: escucha PedidoCreado (del contrato) y avisa por cada canal. Mismo texto que la célula del demo.&lt;/summary&gt;</span><span class="add">+public sealed class AvisosDePedido(IDirectorioDeClientes directorio, IEnumerable&lt;ICanal&gt; canales)</span><span class="add">+{</span><span class="add">+    public Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        var destinatario = directorio.Buscar(e.ClienteId) ?? throw new FallaPermanente($&quot;el cliente {e.ClienteId} no existe&quot;);</span><span class="add">+        Ui.Hormona($&quot;Notificaciones ← PedidoCreado #{e.PedidoId}&quot;);</span><span class="add">+        var texto = $&quot;Hola {destinatario.Nombre}, recibimos tu pedido #{e.PedidoId} por {Ui.Dinero(e.TotalConMoneda)}. — Musa, arte en línea&quot;;</span><span class="add">+        foreach (var canal in canales) canal.Enviar(destinatario, texto);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+}</span><span class="dfile">src/Musa.Notificaciones/Program.cs</span><span class="hunk">@@ -3,15 +3,11 @@ using System.Text;</span><span class="ctx"> using Microsoft.Extensions.DependencyInjection;</span><span class="ctx"> using Microsoft.Extensions.Hosting;</span><span class="ctx"> using Microsoft.Extensions.Logging;</span><span class="del">-using Musa.Demo.Datos;</span><span class="del">-using Musa.Demo.Dominio;</span><span class="del">-using Musa.Demo.Mensajeria;</span><span class="del">-using Musa.Demo.Salida;</span><span class="ctx"> using Musa.Notificaciones;</span><span class="ctx"> using Musa.Plataforma;</span><span class="ctx"> </span><span class="del">-// Escena 32 · la célula Notificaciones en su PROPIO proceso. Es la misma clase que corre dentro del demo:</span><span class="del">-// cambió dónde vive, no lo que hace. Escucha la cola «musa.Notificaciones.PedidoCreado» del broker de MUSA_BUS.</span><span class="add">+// Escena 32 · Notificaciones en su PROPIO proceso. Escena 36 · y con su PROPIO código: depende solo de Musa.Contratos (las</span><span class="add">+// hormonas) y de Musa.Plataforma (el transporte). Escucha la cola «musa.Notificaciones.PedidoCreado» del broker de MUSA_BUS.</span><span class="ctx"> Console.OutputEncoding = Encoding.UTF8;</span><span class="ctx"> // Sin broker este proceso no tiene a quién escuchar: falla al arrancar, con un mensaje que dice qué falta.</span><span class="ctx"> var amqp = Environment.GetEnvironmentVariable(&quot;MUSA_BUS&quot;)</span><span class="hunk">@@ -20,13 +16,12 @@ var amqp = Environment.GetEnvironmentVariable(&quot;MUSA_BUS&quot;)</span><span class="ctx"> // Generic Host: contenedor, configuración, logging y el ciclo de vida (Ctrl+C → apagado ordenado), sin ASP.NET.</span><span class="ctx"> var builder = Host.CreateApplicationBuilder(args);</span><span class="ctx"> builder.Logging.ClearProviders(); // la salida es la de las células, como en el demo</span><span class="del">-// Las mismas piezas que registra el demo para esta célula, y ninguna más.</span><span class="del">-builder.Services.AddSingleton&lt;ILectorCatalogo&gt;(_ =&gt; new CatalogoEnMemoria());</span><span class="del">-builder.Services.AddSingleton&lt;IPasarelaEmail, EmailEnConsola&gt;();</span><span class="del">-builder.Services.AddSingleton&lt;IPasarelaWhatsApp, WhatsAppEnConsola&gt;();</span><span class="del">-builder.Services.AddSingleton&lt;Notificador, NotificadorEmail&gt;();</span><span class="del">-builder.Services.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();</span><span class="del">-builder.Services.AddSingleton&lt;Notificaciones&gt;();</span><span class="add">+// Escena 36 · SUS piezas: su directorio de clientes, sus canales y su receptor. Nada del demo.</span><span class="add">+builder.Services.AddSingleton&lt;IDirectorioDeClientes, DirectorioEnMemoria&gt;();</span><span class="add">+builder.Services.AddSingleton&lt;ICanal, EmailEnConsola&gt;();</span><span class="add">+builder.Services.AddSingleton&lt;ICanal, WhatsAppEnConsola&gt;();</span><span class="add">+builder.Services.AddSingleton&lt;AvisosDePedido&gt;();</span><span class="add">+</span><span class="ctx"> // Escena 35 · MUSA_BANDEJA (cadena de conexión de SQL Server) = bandeja compartida entre instancias; sin ella, en memoria.</span><span class="ctx"> var bandejaSql = Environment.GetEnvironmentVariable(&quot;MUSA_BANDEJA&quot;);</span><span class="ctx"> if (string.IsNullOrWhiteSpace(bandejaSql))</span><span class="dfile">src/Musa.Notificaciones/ReceptorRemoto.cs</span><span class="hunk">@@ -1,29 +1,26 @@</span><span class="ctx"> // src/Musa.Notificaciones/ReceptorRemoto.cs · el adaptador entre el host y la célula.</span><span class="ctx"> using Microsoft.Extensions.Hosting;</span><span class="ctx"> using Musa.Contratos;</span><span class="del">-using Musa.Demo;</span><span class="ctx"> using Musa.Plataforma;</span><span class="del">-using Musa.Demo.Mensajeria;</span><span class="del">-using Musa.Demo.Salida;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Notificaciones;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="del">-/// El adaptador entre el host y la célula: conecta el bus de RabbitMQ y suscribe Notificaciones con el MISMO nombre de</span><span class="add">+/// El adaptador entre el host y el receptor: conecta el bus de RabbitMQ y suscribe AvisosDePedido con el MISMO nombre de</span><span class="ctx"> /// receptor que usa el demo. Por eso la cola es la misma: si los dos procesos se suscriben, compiten por los mensajes</span><span class="ctx"> /// (consumidores en competencia) y cada aviso lo procesa uno solo.</span><span class="ctx"> /// Escena 35: con MUSA_BANDEJA la bandeja de entrada es una tabla compartida, y se pueden correr varias instancias: un</span><span class="ctx"> /// duplicado que le llegue a otra también se detecta. Sin ella, la bandeja vive en la memoria de este proceso (una instancia).</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> // Demo.Mensajeria.Notificaciones con prefijo: dentro del namespace Musa.Notificaciones, «Notificaciones» sería el namespace.</span><span class="del">-public sealed class ReceptorRemoto(Uri amqp, IBandejaDeEntrada bandeja, Demo.Mensajeria.Notificaciones notificaciones) : BackgroundService</span><span class="add">+public sealed class ReceptorRemoto(Uri amqp, IBandejaDeEntrada bandeja, AvisosDePedido avisos) : BackgroundService</span><span class="ctx"> {</span><span class="ctx">     protected override async Task ExecuteAsync(CancellationToken stoppingToken)</span><span class="ctx">     {</span><span class="ctx">         await using var bus = await BusRabbitMq.ConectarAsync(amqp, bandeja, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50),</span><span class="ctx">                                                                                        PoliticaDeReintentos.FallaDeclaradaPermanente),</span><span class="ctx">                                                               ct: stoppingToken);</span><span class="del">-        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, notificaciones.AlCrearseUnPedido);</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, avisos.AlCrearseUnPedido);</span><span class="ctx">         Ui.Ok($&quot;Notificaciones escuchando en otro proceso (pid {Environment.ProcessId})&quot;);</span><span class="ctx">         // Esperar hasta que el host pida apagar: mientras tanto, el consumidor de RabbitMQ trabaja solo.</span><span class="ctx">         try { await Task.Delay(Timeout.Infinite, stoppingToken); }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.IntegracionTests --filter DependenciasEntreProcesosTests</b>
+Correctas! - Con error:     0, Superado:     3, Omitido:     0, Total:     3, Duración: 11 ms - Musa.Demo.IntegracionTests.dll (net10.0)
+
+<b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 864 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    20, Omitido:     0, Total:    20, Duración: 14 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Su modelo, no el del catálogo</b>: para avisar le basta id y nombre.</li><li>La prueba pasa a verde aunque el csproj todavía referencie el demo: el compilador solo anota en el ensamblado lo que el código USA.</li><li>Hoy hay dos receptores que avisan (el del demo y este). Está escrito: cuando este sea el único, el demo borra el suyo (estrangulamiento).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Notificaciones/Program.cs
+ M src/Musa.Notificaciones/ReceptorRemoto.cs
+?? src/Musa.Notificaciones/Avisos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Notificaciones tiene su propio modelo y su propio receptor&quot;</b></pre><p class='commit'>Commit de referencia: dce1c28. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Soltar la referencia</div><h2>Musa.Notificaciones suelta la referencia al demo</h2></div></div>
+<p class="analogia">Musa.Notificaciones referencia solo Musa.Contratos y Musa.Plataforma.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Notificaciones/Musa.Notificaciones.csproj</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Notificaciones/Musa.Notificaciones.csproj | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Notificaciones/Musa.Notificaciones.csproj</span><span class="hunk">@@ -13,8 +13,9 @@</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="ctx">   &lt;ItemGroup&gt;</span><span class="del">-    &lt;!-- Reusa la clase de siempre. Deuda nombrada en la escena: lo que debe compartirse son los contratos, no el proyecto. --&gt;</span><span class="del">-    &lt;ProjectReference Include=&quot;..\Musa.Demo\Musa.Demo.csproj&quot; /&gt;</span><span class="add">+    &lt;!-- Escena 36 · SOLO el contrato y la plataforma. Nada del demo: ni su dominio, ni sus datos, ni sus receptores. --&gt;</span><span class="add">+    &lt;ProjectReference Include=&quot;..\Musa.Contratos\Musa.Contratos.csproj&quot; /&gt;</span><span class="add">+    &lt;ProjectReference Include=&quot;..\Musa.Plataforma\Musa.Plataforma.csproj&quot; /&gt;</span><span class="ctx">   &lt;/ItemGroup&gt;</span><span class="ctx"> </span><span class="ctx"> &lt;/Project&gt;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Se ha restaurado ~/MusaParticulas/src/Musa.Notificaciones/Musa.Notificaciones.csproj (en 39 ms).
+  5 de 6 proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ grep -o &#x27;Include=&quot;[^&quot;]*csproj&quot;&#x27; src/*/*.csproj</b>
+src/Musa.Plataforma/Musa.Plataforma.csproj:Include=&quot;..\Musa.Contratos\Musa.Contratos.csproj&quot;
+src/Musa.Demo/Musa.Demo.csproj:Include=&quot;..\Musa.Contratos\Musa.Contratos.csproj&quot;
+src/Musa.Demo/Musa.Demo.csproj:Include=&quot;..\Musa.Plataforma\Musa.Plataforma.csproj&quot;
+src/Musa.Notificaciones/Musa.Notificaciones.csproj:Include=&quot;..\Musa.Contratos\Musa.Contratos.csproj&quot;
+src/Musa.Notificaciones/Musa.Notificaciones.csproj:Include=&quot;..\Musa.Plataforma\Musa.Plataforma.csproj&quot;
+
+<b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 875 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    20, Omitido:     0, Total:    20, Duración: 12 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Sin la referencia, volver a usar una clase del demo «para reusarla» no compila. Y si alguien la agrega, la prueba del paso 11 lo ve.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Notificaciones/Musa.Notificaciones.csproj
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;build: Musa.Notificaciones suelta la referencia al demo&quot;</b></pre><p class='commit'>Commit de referencia: 6547ec0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">El dominio, tampoco</div><h2>el dominio no ve la plataforma ni RabbitMQ</h2></div></div>
+<p class="analogia">NucleoLimpioTests: el dominio no puede ver Musa.Plataforma ni RabbitMQ.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/NucleoLimpioTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/NucleoLimpioTests.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/NucleoLimpioTests.cs</span><span class="hunk">@@ -17,6 +17,9 @@ public class NucleoLimpioTests</span><span class="ctx">         &quot;Musa.Demo.Datos&quot;, &quot;Musa.Demo.Mensajeria&quot;, &quot;Musa.Demo.Escenas&quot;, &quot;Musa.Demo.Aplicacion&quot;, &quot;Musa.Demo.Salida&quot;,</span><span class="ctx">         &quot;Microsoft.Data.SqlClient&quot;, &quot;Microsoft.Extensions.DependencyInjection&quot;,</span><span class="ctx">         &quot;System.Net.Http&quot;, // DC15: el dominio nunca llama a un ente externo; eso es trabajo de un adaptador en Salida/</span><span class="add">+        &quot;Musa.Plataforma&quot;, // escena 36: el bus, las bandejas y la consola salieron a su proyecto; el dominio no los ve</span><span class="add">+        &quot;RabbitMQ.Client&quot;,</span><span class="add">+        // Musa.Contratos SÍ está permitido: Dinero es vocabulario compartido (shared kernel) del lenguaje publicado.</span><span class="ctx">     ];</span><span class="ctx"> </span><span class="ctx">     // Ui vive en el espacio raíz «Musa.Demo» (no se puede prohibir entero: Dominio también empieza así). Se prohíbe por tipo.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 693 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Dinero (en el contrato) es vocabulario del dominio; el bus y la consola, no.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/NucleoLimpioTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el dominio no ve la plataforma ni RabbitMQ&quot;</b></pre><p class='commit'>Commit de referencia: 1f2a836. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La escena 36 nace</div><h2>E36_SoloElContrato nace con la auditoría</h2></div></div>
+<p class="analogia">La auditoría: Notificaciones referenciaba el demo entero.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E36_SoloElContrato.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E36_SoloElContrato.cs | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E36_SoloElContrato.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,24 @@</span><span class="add">+// Escenas/E36_SoloElContrato.cs · escena 36: lo que se comparte es el lenguaje, no el código.</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E36_SoloElContrato : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 36;</span><span class="add">+    public string Titulo =&gt; &quot;Notificaciones depende solo del contrato: lo que se comparte es el lenguaje, no el código&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Dos procesos que comparten código se despliegan juntos aunque vivan separados. Lo que deben compartir es el contrato (las hormonas) y, si acaso, una plataforma sin reglas de negocio.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Dos organismos que se comunican por feromonas no comparten órganos: comparten la forma de la molécula. Cada uno la fabrica y la lee con su propio cuerpo.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Sacaste un servicio de tu monolito, pero sigue referenciando el proyecto del monolito. ¿Qué problema tiene?&quot;,</span><span class="add">+        &quot;Que no es independiente: cualquier cambio en el monolito lo obliga a recompilar y redesplegar, y puede usar sin querer clases &quot;</span><span class="add">+        + &quot;que no son suyas. Separo un proyecto de contratos (los eventos y su formato), que no depende de nada, y una plataforma sin &quot;</span><span class="add">+        + &quot;dominio (transporte, idempotencia). El servicio tiene su propio modelo y sus propios datos de referencia, y una prueba de &quot;</span><span class="add">+        + &quot;arquitectura falla si alguien vuelve a referenciar el monolito.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Auditoría · lo que dejó escrito la escena 32&quot;);</span><span class="add">+        Ui.Mal(&quot;Musa.Notificaciones → Musa.Demo: el proyecto entero (dominio, datos, escenas) para reusar UNA clase&quot;);</span><span class="add">+        Ui.Nota(&quot;Separados en procesos, pero no en despliegues: cambiar una escena del demo obligaba a recompilar Notificaciones.&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 36</b>
+══ 36. Notificaciones depende solo del contrato: lo que se comparte es el lenguaje, no el código ═══
+  Idea:     Dos procesos que comparten código se despliegan juntos aunque vivan separados. Lo que deben compartir es el contrato (las hormonas) y, si acaso, una plataforma sin reglas de negocio.
+  Analogía: Dos organismos que se comunican por feromonas no comparten órganos: comparten la forma de la molécula. Cada uno la fabrica y la lee con su propio cuerpo.
+
+▸ Auditoría · lo que dejó escrito la escena 32
+   ✗ Musa.Notificaciones → Musa.Demo: el proyecto entero (dominio, datos, escenas) para reusar UNA clase
+   💡 Separados en procesos, pero no en despliegues: cambiar una escena del demo obligaba a recompilar Notificaciones.
+
+  🎤 Entrevista: Sacaste un servicio de tu monolito, pero sigue referenciando el proyecto del monolito. ¿Qué problema tiene?
+     Responde:  Que no es independiente: cualquier cambio en el monolito lo obliga a recompilar y redesplegar, y puede usar sin querer clases que no son suyas. Separo un proyecto de contratos (los eventos y su formato), que no depende de nada, y una plataforma sin dominio (transporte, idempotencia). El servicio tiene su propio modelo y sus propios datos de referencia, y una prueba de arquitectura falla si alguien vuelve a referenciar el monolito.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+36</pre></div><h3>Por qué así</h3><ul><li>Separados en procesos, pero no en despliegues: eso era la escena 32.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E36_SoloElContrato.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E36_SoloElContrato nace con la auditoría&quot;</b></pre><p class='commit'>Commit de referencia: 8135e61. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Los proyectos, en pantalla</div><h2>la escena muestra los proyectos y sus dependencias</h2></div></div>
+<p class="analogia">Quién depende de quién.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E36_SoloElContrato.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E36_SoloElContrato.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E36_SoloElContrato.cs</span><span class="hunk">@@ -19,6 +19,13 @@ public sealed class E36_SoloElContrato : IEscena</span><span class="ctx">         Ui.Paso(&quot;Auditoría · lo que dejó escrito la escena 32&quot;);</span><span class="ctx">         Ui.Mal(&quot;Musa.Notificaciones → Musa.Demo: el proyecto entero (dominio, datos, escenas) para reusar UNA clase&quot;);</span><span class="ctx">         Ui.Nota(&quot;Separados en procesos, pero no en despliegues: cambiar una escena del demo obligaba a recompilar Notificaciones.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Los proyectos ahora&quot;);</span><span class="add">+        Ui.Ok(&quot;Musa.Contratos    las hormonas, Dinero y ContratoHormonas (+ grabaciones v0/v1)   → no depende de nada de Musa&quot;);</span><span class="add">+        Ui.Ok(&quot;Musa.Plataforma   el bus (memoria y RabbitMQ), reintentos, bandejas de entrada, consola → solo del contrato&quot;);</span><span class="add">+        Ui.Ok(&quot;Musa.Notificaciones                                                          → solo contrato + plataforma&quot;);</span><span class="add">+        Ui.Info(&quot;Musa.Demo                                                                    → contrato + plataforma (como cualquier proceso)&quot;);</span><span class="add">+        Ui.Nota(&quot;Dinero vive en el contrato a propósito: es vocabulario compartido (shared kernel). El dominio puede usarlo; la plataforma, no al revés.&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 36</b>
+══ 36. Notificaciones depende solo del contrato: lo que se comparte es el lenguaje, no el código ═══
+  Idea:     Dos procesos que comparten código se despliegan juntos aunque vivan separados. Lo que deben compartir es el contrato (las hormonas) y, si acaso, una plataforma sin reglas de negocio.
+  Analogía: Dos organismos que se comunican por feromonas no comparten órganos: comparten la forma de la molécula. Cada uno la fabrica y la lee con su propio cuerpo.
+
+▸ Auditoría · lo que dejó escrito la escena 32
+   ✗ Musa.Notificaciones → Musa.Demo: el proyecto entero (dominio, datos, escenas) para reusar UNA clase
+   💡 Separados en procesos, pero no en despliegues: cambiar una escena del demo obligaba a recompilar Notificaciones.
+
+▸ Los proyectos ahora
+   ✓ Musa.Contratos    las hormonas, Dinero y ContratoHormonas (+ grabaciones v0/v1)   → no depende de nada de Musa
+   ✓ Musa.Plataforma   el bus (memoria y RabbitMQ), reintentos, bandejas de entrada, consola → solo del contrato
+   ✓ Musa.Notificaciones                                                          → solo contrato + plataforma
+   Musa.Demo                                                                    → contrato + plataforma (como cualquier proceso)
+   💡 Dinero vive en el contrato a propósito: es vocabulario compartido (shared kernel). El dominio puede usarlo; la plataforma, no al revés.
+
+  🎤 Entrevista: Sacaste un servicio de tu monolito, pero sigue referenciando el proyecto del monolito. ¿Qué problema tiene?
+     Responde:  Que no es independiente: cualquier cambio en el monolito lo obliga a recompilar y redesplegar, y puede usar sin querer clases que no son suyas. Separo un proyecto de contratos (los eventos y su formato), que no depende de nada, y una plataforma sin dominio (transporte, idempotencia). El servicio tiene su propio modelo y sus propios datos de referencia, y una prueba de arquitectura falla si alguien vuelve a referenciar el monolito.</pre></div><h3>Por qué así</h3><ul><li>Dinero en el contrato, a propósito.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E36_SoloElContrato.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra los proyectos y sus dependencias&quot;</b></pre><p class='commit'>Commit de referencia: e309f3d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Lo que hizo suyo</div><h2>la escena muestra lo que Notificaciones hizo suyo</h2></div></div>
+<p class="analogia">El modelo propio de Notificaciones y la deuda escrita.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E36_SoloElContrato.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E36_SoloElContrato.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E36_SoloElContrato.cs</span><span class="hunk">@@ -26,6 +26,14 @@ public sealed class E36_SoloElContrato : IEscena</span><span class="ctx">         Ui.Ok(&quot;Musa.Notificaciones                                                          → solo contrato + plataforma&quot;);</span><span class="ctx">         Ui.Info(&quot;Musa.Demo                                                                    → contrato + plataforma (como cualquier proceso)&quot;);</span><span class="ctx">         Ui.Nota(&quot;Dinero vive en el contrato a propósito: es vocabulario compartido (shared kernel). El dominio puede usarlo; la plataforma, no al revés.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Lo que Notificaciones tuvo que hacer suyo&quot;);</span><span class="add">+        Ui.Ok(&quot;Destinatario (id y nombre): SU modelo del cliente, no el Cliente del catálogo con sus 6 campos&quot;);</span><span class="add">+        Ui.Ok(&quot;DirectorioEnMemoria: su copia de los datos de referencia (los 9 clientes reales: id y nombre)&quot;);</span><span class="add">+        Ui.Ok(&quot;AvisosDePedido: su receptor; mismo texto y misma FallaPermanente que la célula del demo&quot;);</span><span class="add">+        Ui.Mal(&quot;Hoy hay DOS receptores que avisan: el del demo (en proceso) y el de Notificaciones. Está escrito, no escondido:&quot;);</span><span class="add">+        Ui.Info(&quot;cuando Notificaciones sea el único que avisa, el demo borra el suyo (estrangulamiento). Y su directorio se alimentaría&quot;);</span><span class="add">+        Ui.Info(&quot;de eventos (ClienteRegistrado) o de la base de clientes: nunca de una referencia al código de otro proceso.&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 36</b>
+══ 36. Notificaciones depende solo del contrato: lo que se comparte es el lenguaje, no el código ═══
+  Idea:     Dos procesos que comparten código se despliegan juntos aunque vivan separados. Lo que deben compartir es el contrato (las hormonas) y, si acaso, una plataforma sin reglas de negocio.
+  Analogía: Dos organismos que se comunican por feromonas no comparten órganos: comparten la forma de la molécula. Cada uno la fabrica y la lee con su propio cuerpo.
+
+▸ Auditoría · lo que dejó escrito la escena 32
+   ✗ Musa.Notificaciones → Musa.Demo: el proyecto entero (dominio, datos, escenas) para reusar UNA clase
+   💡 Separados en procesos, pero no en despliegues: cambiar una escena del demo obligaba a recompilar Notificaciones.
+
+▸ Los proyectos ahora
+   ✓ Musa.Contratos    las hormonas, Dinero y ContratoHormonas (+ grabaciones v0/v1)   → no depende de nada de Musa
+   ✓ Musa.Plataforma   el bus (memoria y RabbitMQ), reintentos, bandejas de entrada, consola → solo del contrato
+   ✓ Musa.Notificaciones                                                          → solo contrato + plataforma
+   Musa.Demo                                                                    → contrato + plataforma (como cualquier proceso)
+   💡 Dinero vive en el contrato a propósito: es vocabulario compartido (shared kernel). El dominio puede usarlo; la plataforma, no al revés.
+
+▸ Lo que Notificaciones tuvo que hacer suyo
+   ✓ Destinatario (id y nombre): SU modelo del cliente, no el Cliente del catálogo con sus 6 campos
+   ✓ DirectorioEnMemoria: su copia de los datos de referencia (los 9 clientes reales: id y nombre)
+   ✓ AvisosDePedido: su receptor; mismo texto y misma FallaPermanente que la célula del demo
+   ✗ Hoy hay DOS receptores que avisan: el del demo (en proceso) y el de Notificaciones. Está escrito, no escondido:
+   cuando Notificaciones sea el único que avisa, el demo borra el suyo (estrangulamiento). Y su directorio se alimentaría
+   de eventos (ClienteRegistrado) o de la base de clientes: nunca de una referencia al código de otro proceso.
+
+  🎤 Entrevista: Sacaste un servicio de tu monolito, pero sigue referenciando el proyecto del monolito. ¿Qué problema tiene?
+     Responde:  Que no es independiente: cualquier cambio en el monolito lo obliga a recompilar y redesplegar, y puede usar sin querer clases que no son suyas. Separo un proyecto de contratos (los eventos y su formato), que no depende de nada, y una plataforma sin dominio (transporte, idempotencia). El servicio tiene su propio modelo y sus propios datos de referencia, y una prueba de arquitectura falla si alguien vuelve a referenciar el monolito.</pre></div><h3>Por qué así</h3><ul><li>Dos receptores que avisan, escrito y no escondido.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E36_SoloElContrato.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra lo que Notificaciones hizo suyo&quot;</b></pre><p class='commit'>Commit de referencia: 1099b48. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Vigilado</div><h2>la escena muestra la frontera vigilada</h2></div></div>
+<p class="analogia">Las pruebas de arquitectura.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E36_SoloElContrato.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E36_SoloElContrato.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E36_SoloElContrato.cs</span><span class="hunk">@@ -34,6 +34,13 @@ public sealed class E36_SoloElContrato : IEscena</span><span class="ctx">         Ui.Mal(&quot;Hoy hay DOS receptores que avisan: el del demo (en proceso) y el de Notificaciones. Está escrito, no escondido:&quot;);</span><span class="ctx">         Ui.Info(&quot;cuando Notificaciones sea el único que avisa, el demo borra el suyo (estrangulamiento). Y su directorio se alimentaría&quot;);</span><span class="ctx">         Ui.Info(&quot;de eventos (ClienteRegistrado) o de la base de clientes: nunca de una referencia al código de otro proceso.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Vigilado (IntegracionTests/DependenciasEntreProcesosTests, sin Docker)&quot;);</span><span class="add">+        Ui.Ok(&quot;Musa.Contratos no referencia ningún proyecto de Musa&quot;);</span><span class="add">+        Ui.Ok(&quot;Musa.Plataforma referencia solo Musa.Contratos&quot;);</span><span class="add">+        Ui.Ok(&quot;Musa.Notificaciones referencia solo Musa.Contratos y Musa.Plataforma&quot;);</span><span class="add">+        Ui.Ok(&quot;NucleoLimpioTests: el dominio tampoco puede ver Musa.Plataforma ni RabbitMQ&quot;);</span><span class="add">+        Ui.Info(&quot;Y las pruebas de procesos (escenas 32 y 35) pasan igual con el Notificaciones nuevo: misma salida, otra dependencia.&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 36</b>
+══ 36. Notificaciones depende solo del contrato: lo que se comparte es el lenguaje, no el código ═══
+  Idea:     Dos procesos que comparten código se despliegan juntos aunque vivan separados. Lo que deben compartir es el contrato (las hormonas) y, si acaso, una plataforma sin reglas de negocio.
+  Analogía: Dos organismos que se comunican por feromonas no comparten órganos: comparten la forma de la molécula. Cada uno la fabrica y la lee con su propio cuerpo.
+
+▸ Auditoría · lo que dejó escrito la escena 32
+   ✗ Musa.Notificaciones → Musa.Demo: el proyecto entero (dominio, datos, escenas) para reusar UNA clase
+   💡 Separados en procesos, pero no en despliegues: cambiar una escena del demo obligaba a recompilar Notificaciones.
+
+▸ Los proyectos ahora
+   ✓ Musa.Contratos    las hormonas, Dinero y ContratoHormonas (+ grabaciones v0/v1)   → no depende de nada de Musa
+   ✓ Musa.Plataforma   el bus (memoria y RabbitMQ), reintentos, bandejas de entrada, consola → solo del contrato
+   ✓ Musa.Notificaciones                                                          → solo contrato + plataforma
+   Musa.Demo                                                                    → contrato + plataforma (como cualquier proceso)
+   💡 Dinero vive en el contrato a propósito: es vocabulario compartido (shared kernel). El dominio puede usarlo; la plataforma, no al revés.
+
+▸ Lo que Notificaciones tuvo que hacer suyo
+   ✓ Destinatario (id y nombre): SU modelo del cliente, no el Cliente del catálogo con sus 6 campos
+   ✓ DirectorioEnMemoria: su copia de los datos de referencia (los 9 clientes reales: id y nombre)
+   ✓ AvisosDePedido: su receptor; mismo texto y misma FallaPermanente que la célula del demo
+   ✗ Hoy hay DOS receptores que avisan: el del demo (en proceso) y el de Notificaciones. Está escrito, no escondido:
+   cuando Notificaciones sea el único que avisa, el demo borra el suyo (estrangulamiento). Y su directorio se alimentaría
+   de eventos (ClienteRegistrado) o de la base de clientes: nunca de una referencia al código de otro proceso.
+
+▸ Vigilado (IntegracionTests/DependenciasEntreProcesosTests, sin Docker)
+   ✓ Musa.Contratos no referencia ningún proyecto de Musa
+   ✓ Musa.Plataforma referencia solo Musa.Contratos
+   ✓ Musa.Notificaciones referencia solo Musa.Contratos y Musa.Plataforma
+   ✓ NucleoLimpioTests: el dominio tampoco puede ver Musa.Plataforma ni RabbitMQ
+   Y las pruebas de procesos (escenas 32 y 35) pasan igual con el Notificaciones nuevo: misma salida, otra dependencia.
+
+  🎤 Entrevista: Sacaste un servicio de tu monolito, pero sigue referenciando el proyecto del monolito. ¿Qué problema tiene?
+     Responde:  Que no es independiente: cualquier cambio en el monolito lo obliga a recompilar y redesplegar, y puede usar sin querer clases que no son suyas. Separo un proyecto de contratos (los eventos y su formato), que no depende de nada, y una plataforma sin dominio (transporte, idempotencia). El servicio tiene su propio modelo y sus propios datos de referencia, y una prueba de arquitectura falla si alguien vuelve a referenciar el monolito.</pre></div><h3>Por qué así</h3><ul><li>Las pruebas de procesos de las escenas 32 y 35 pasan igual.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E36_SoloElContrato.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la frontera vigilada&quot;</b></pre><p class='commit'>Commit de referencia: d4bf017. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La forma del diff</div><h2>la escena muestra la forma del diff</h2></div></div>
+<p class="analogia">Agregado, movido y sin tocar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E36_SoloElContrato.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E36_SoloElContrato.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E36_SoloElContrato.cs</span><span class="hunk">@@ -41,6 +41,11 @@ public sealed class E36_SoloElContrato : IEscena</span><span class="ctx">         Ui.Ok(&quot;Musa.Notificaciones referencia solo Musa.Contratos y Musa.Plataforma&quot;);</span><span class="ctx">         Ui.Ok(&quot;NucleoLimpioTests: el dominio tampoco puede ver Musa.Plataforma ni RabbitMQ&quot;);</span><span class="ctx">         Ui.Info(&quot;Y las pruebas de procesos (escenas 32 y 35) pasan igual con el Notificaciones nuevo: misma salida, otra dependencia.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   Musa.Contratos, Musa.Plataforma, el modelo propio de Notificaciones, DependenciasEntreProcesosTests, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Movido:     hormonas, Dinero, ContratoHormonas y grabaciones → Contratos; bus, bandejas, reintentos y Ui → Plataforma (con git mv)&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  la lógica de cada clase movida, los receptores del demo y la salida de las escenas 1–35&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 36</b>
+══ 36. Notificaciones depende solo del contrato: lo que se comparte es el lenguaje, no el código ═══
+  Idea:     Dos procesos que comparten código se despliegan juntos aunque vivan separados. Lo que deben compartir es el contrato (las hormonas) y, si acaso, una plataforma sin reglas de negocio.
+  Analogía: Dos organismos que se comunican por feromonas no comparten órganos: comparten la forma de la molécula. Cada uno la fabrica y la lee con su propio cuerpo.
+
+▸ Auditoría · lo que dejó escrito la escena 32
+   ✗ Musa.Notificaciones → Musa.Demo: el proyecto entero (dominio, datos, escenas) para reusar UNA clase
+   💡 Separados en procesos, pero no en despliegues: cambiar una escena del demo obligaba a recompilar Notificaciones.
+
+▸ Los proyectos ahora
+   ✓ Musa.Contratos    las hormonas, Dinero y ContratoHormonas (+ grabaciones v0/v1)   → no depende de nada de Musa
+   ✓ Musa.Plataforma   el bus (memoria y RabbitMQ), reintentos, bandejas de entrada, consola → solo del contrato
+   ✓ Musa.Notificaciones                                                          → solo contrato + plataforma
+   Musa.Demo                                                                    → contrato + plataforma (como cualquier proceso)
+   💡 Dinero vive en el contrato a propósito: es vocabulario compartido (shared kernel). El dominio puede usarlo; la plataforma, no al revés.
+
+▸ Lo que Notificaciones tuvo que hacer suyo
+   ✓ Destinatario (id y nombre): SU modelo del cliente, no el Cliente del catálogo con sus 6 campos
+   ✓ DirectorioEnMemoria: su copia de los datos de referencia (los 9 clientes reales: id y nombre)
+   ✓ AvisosDePedido: su receptor; mismo texto y misma FallaPermanente que la célula del demo
+   ✗ Hoy hay DOS receptores que avisan: el del demo (en proceso) y el de Notificaciones. Está escrito, no escondido:
+   cuando Notificaciones sea el único que avisa, el demo borra el suyo (estrangulamiento). Y su directorio se alimentaría
+   de eventos (ClienteRegistrado) o de la base de clientes: nunca de una referencia al código de otro proceso.
+
+▸ Vigilado (IntegracionTests/DependenciasEntreProcesosTests, sin Docker)
+   ✓ Musa.Contratos no referencia ningún proyecto de Musa
+   ✓ Musa.Plataforma referencia solo Musa.Contratos
+   ✓ Musa.Notificaciones referencia solo Musa.Contratos y Musa.Plataforma
+   ✓ NucleoLimpioTests: el dominio tampoco puede ver Musa.Plataforma ni RabbitMQ
+   Y las pruebas de procesos (escenas 32 y 35) pasan igual con el Notificaciones nuevo: misma salida, otra dependencia.
+
+▸ La forma del diff
+   ✓ Agregado:   Musa.Contratos, Musa.Plataforma, el modelo propio de Notificaciones, DependenciasEntreProcesosTests, esta escena
+   Movido:     hormonas, Dinero, ContratoHormonas y grabaciones → Contratos; bus, bandejas, reintentos y Ui → Plataforma (con git mv)
+   ✓ Sin tocar:  la lógica de cada clase movida, los receptores del demo y la salida de las escenas 1–35
+
+  🎤 Entrevista: Sacaste un servicio de tu monolito, pero sigue referenciando el proyecto del monolito. ¿Qué problema tiene?
+     Responde:  Que no es independiente: cualquier cambio en el monolito lo obliga a recompilar y redesplegar, y puede usar sin querer clases que no son suyas. Separo un proyecto de contratos (los eventos y su formato), que no depende de nada, y una plataforma sin dominio (transporte, idempotencia). El servicio tiene su propio modelo y sus propios datos de referencia, y una prueba de arquitectura falla si alguien vuelve a referenciar el monolito.</pre></div><h3>Por qué así</h3><ul><li>En una refactorización, la forma del diff tiene una fila más: «movido».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E36_SoloElContrato.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff&quot;</b></pre><p class='commit'>Commit de referencia: 489ef61. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>DC40, Notificaciones depende solo del contrato; la escena 36 en el README</h2></div></div>
+<p class="analogia">DC40; la escena 36 en el README.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 10 +++++++---
+ src/Musa.Demo/README.md       | 14 +++++++++++++-
+ 2 files changed, 20 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 35 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso, el contrato de las hormonas, fallas permanentes, la bandeja de entrada compartida).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 36 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso, el contrato de las hormonas, fallas permanentes, la bandeja de entrada compartida, Notificaciones dependiendo solo del contrato).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -34,7 +34,9 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> | `Liquidaciones/` | Segundo contexto con carpeta propia: pagar a los vendedores. Propone el sistema, firma una persona, paga una vuelta posterior (bandeja de salida), con clave de idempotencia, mensajes muertos y libro mayor de solo agregar | Dominio; nunca consola ni HTTP (lo vigila `LiquidacionTests`) |</span><span class="ctx"> | `Escenas/` | Una clase por escena (`IEscena`); se descubren por reflexión | todo |</span><span class="ctx"> | `Program.cs` | **Raíz de composición**: el único lugar que conoce clases concretas | todo |</span><span class="del">-| `src/Musa.Notificaciones/` | La célula Notificaciones en su propio proceso: un Generic Host con un `BackgroundService` que la suscribe a RabbitMQ | Musa.Demo (deuda: debería depender solo de los contratos, DC25), Microsoft.Extensions.Hosting |</span><span class="add">+| `src/Musa.Contratos/` | El lenguaje publicado: las hormonas, `Dinero` (vocabulario compartido), `ContratoHormonas` y las grabaciones v0/v1 | nada de Musa |</span><span class="add">+| `src/Musa.Plataforma/` | Infraestructura sin dominio: `IBusDeEventos`, `BusEnMemoria`, `BusRabbitMq`, reintentos, `FallaPermanente`, bandejas de entrada (memoria y SQL) y `Ui` | Musa.Contratos, RabbitMQ.Client, SqlClient |</span><span class="add">+| `src/Musa.Notificaciones/` | Notificaciones en su propio proceso, con su propio modelo (`Destinatario`), su copia de los datos de referencia y su receptor (`AvisosDePedido`) | **solo** Musa.Contratos y Musa.Plataforma (vigilado) |</span><span class="ctx"> | `tests/Musa.Demo.Tests/` | Funciones de aptitud | el demo |</span><span class="ctx"> | `tests/Musa.Demo.IntegracionTests/` | El contrato de `IBusDeEventos`, corrido contra el bus en memoria y contra RabbitMQ real (Testcontainers; se salta sin Docker) | el demo, Testcontainers |</span><span class="ctx"> </span><span class="hunk">@@ -136,6 +138,7 @@ flowchart LR</span><span class="ctx"> | DC37 | **Mudar una célula, no reescribirla**: Notificaciones corre en `src/Musa.Notificaciones` (Generic Host + un `BackgroundService`) con el MISMO nombre de receptor, así que comparte la cola y el broker reparte (consumidores en competencia). El relevo de la bandeja de salida corre solo (`PeriodicTimer`, cada 5 s) cuando hay broker | Un servicio nuevo con su propio modelo de Notificaciones; HTTP entre procesos; depender de que alguien cree un pedido para vaciar la bandeja | dos instancias de un receptor (la bandeja de entrada pasa a una tabla compartida) |</span><span class="ctx"> | DC38 | **El receptor dice qué pasó; la política decide**: `FallaPermanente` (lanzada por quien conoce el dominio, p. ej. Notificaciones con un cliente inexistente) y `PoliticaDeReintentos.EsPermanente` (opcional, al final; sin él, todo se reintenta como antes). Los dos buses usan `Reintenta(ex, intento)` | Clasificar por tipo de excepción del runtime (`InvalidOperationException` es pasajera en un lado y permanente en otro); que el receptor decida reintentar; reintentar todo | aparecen fallas que solo un humano puede clasificar (entonces: muertos con etiqueta) |</span><span class="ctx"> | DC39 | **Bandeja de entrada compartida** detrás de `IBandejaDeEntrada` (asíncrona): `BandejaDeEntradaSql` con PK `(Receptor, EventoId)`; el `INSERT` es el árbitro (error 2627 = duplicado). Su propia conexión y tabla; la de memoria sigue siendo el caso más simple | Bandeja en memoria por instancia (no ve los duplicados de las otras); Redis sin persistencia; `SELECT` y luego `INSERT` | el efecto vive en la misma base (entonces: misma transacción que el `INSERT`) |</span><span class="add">+| DC40 | **Lo que se comparte entre procesos es el contrato**: `Musa.Contratos` (sin dependencias) y `Musa.Plataforma` (sin dominio); `Musa.Notificaciones` tiene su propio modelo y datos de referencia y no referencia el demo. Dos receptores que avisan (demo en proceso y servicio) hasta estrangular el del demo. `DependenciasEntreProcesosTests` vigila las referencias | Referenciar el proyecto del monolito «para reusar una clase»; una sola biblioteca «Comun» con todo; copiar las hormonas en cada servicio sin pruebas de contrato | otro equipo o lenguaje consume las hormonas (entonces: publicar el contrato como paquete o esquema) |</span><span class="ctx"> | DC30 | Liquidar: el sistema propone (solo lo despachado, solo lo del vendedor), una **persona** firma, aprobar y encolar son un solo paso y el pago ocurre en una **vuelta posterior** con **clave de idempotencia**; tras 3 fallas, **mensajes muertos**; el libro mayor **solo agrega** | Pagar en el mismo paso que se aprueba; reintentar sin clave; corregir saldos con UPDATE | cambia el proveedor de pagos o su forma de idempotencia |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="hunk">@@ -183,7 +186,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="ctx"> | Un receptor en otro proceso recibe una vez | `ProcesoRemotoTests`: lanza `Musa.Notificaciones` como proceso aparte contra RabbitMQ en un contenedor, publica el mismo evento dos veces → un aviso, el duplicado ignorado; `RelevoBandejaDeSalidaTests`: el relevo vacía la bandeja cuando el broker vuelve y apagarlo no pierde nada | 1 efecto, 0 perdidos | ✓ automatizada (la de procesos necesita Docker) |</span><span class="ctx"> | El broker se comporta como el bus en memoria | `ContratoDelBus`: las mismas 5 pruebas (sobre, abanico, duplicado, pasajero, venenoso) contra `BusEnMemoria` y contra RabbitMQ 4 en un contenedor | 10/10 | ✓ automatizada (la mitad necesita Docker) |</span><span class="del">-| Las 35 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 36 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="hunk">@@ -201,6 +204,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Cada vendedor despacha lo suyo sin romper a nadie | `EstadoSubPedidoTests`: caracterización del envío entero (un solo cambio de estado, un solo `PedidoEnviado`); con una parte enviada el pedido sigue en proceso y no acepta cambios; `PedidoEnviado` sale una vez y al final; la galería se liquida cuando sale lo suyo | 100 % | ✓ automatizada |</span><span class="ctx"> | Ningún umbral se compara en la escala equivocada | `UmbralesTests`: caracterización de los bordes (2,000 · 500 · 15/25/40/10); en USD el camino con `Dinero` da lo mismo que el `decimal`; 2,500 CLP contra el umbral en USD falla; con el umbral en CLP funciona | 0 comparaciones entre monedas | ✓ automatizada |</span><span class="ctx"> | Recibir dos veces el mismo evento no cambia nada | `IdempotenciaTests`: sin bandeja el stock baja 4 (el problema, fijado); con bandeja baja 2; 100 entregas simultáneas procesan una | 0 efectos duplicados | ✓ automatizada |</span><span class="add">+| Cada proceso depende solo del contrato | `DependenciasEntreProcesosTests` (metadatos de los ensamblados): Contratos → nada; Plataforma → Contratos; Notificaciones → Contratos + Plataforma; `NucleoLimpioTests` prohíbe Plataforma y RabbitMQ en el dominio | 0 referencias al demo | ✓ automatizada |</span><span class="ctx"> | Varias instancias de un receptor, un solo efecto | `BandejaCompartidaTests` (unitaria: con bandejas separadas el duplicado da 2 efectos, con una compartida 1) e integración contra SQL Server de prueba: el duplicado choca con la clave; 50 a la vez → 1; dos procesos `Musa.Notificaciones` compitiendo por la cola → 1 aviso | 1 efecto | ✓ automatizada (la de SQL y procesos necesita Docker) |</span><span class="ctx"> | Lo permanente no gasta reintentos | `FallasPermanentesTests` (caracterización: sin criterio, 3 intentos) y el contrato del bus en los dos transportes: con criterio, una `FallaPermanente` muere al primer intento y un timeout se sigue reintentando | 1 intento | ✓ automatizada |</span><span class="ctx"> | Ningún evento se pierde en silencio | `LiquidacionTests`, `BandejaDeSalidaTests` y `MensajesMuertosTests`: pagos, publicación y receptores; lo pasajero se reintenta solo, lo venenoso queda muerto solo para su receptor, reintentar lo procesa una vez | 0 perdidos | ✓ automatizada |</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -7,7 +7,7 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La esce</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 35 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 36 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud + el contrato del bus (la parte de RabbitMQ necesita Docker; sin él se salta)</span><span class="ctx"> ```</span><span class="hunk">@@ -49,6 +49,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 36 | **Solo el contrato** | `Musa.Contratos` (hormonas, `Dinero`, formato) y `Musa.Plataforma` (transporte, bandejas); Notificaciones ya no referencia el demo y tiene su propio modelo; una prueba lo vigila | `src/Musa.Contratos/`, `src/Musa.Plataforma/` |</span><span class="ctx"> | 35 | **Bandeja de entrada compartida** | Con una bandeja por instancia, el duplicado da 2 efectos; con una tabla compartida (PK `(Receptor, EventoId)`), 1. Probado con SQL Server de prueba y dos procesos de Notificaciones | `Datos/BandejaDeEntradaSql.cs` |</span><span class="ctx"> | 34 | **Fallas permanentes** | Un cliente que no existe no aparece al tercer intento: Notificaciones lanza `FallaPermanente` y, con criterio, va directo a muertos; un timeout se sigue reintentando | `Mensajeria/FallaPermanente.cs` |</span><span class="ctx"> | 33 | **El contrato de las hormonas** | v0 (grabado de la escena 30) viajaba con `Item1`/`Item2` y una propiedad calculada; v1 se escribe a mano, se documenta en AsyncAPI y el lector entiende las dos versiones, también en una cola de RabbitMQ real | `Salida/ContratoHormonas.cs`, `docs/asyncapi.yaml` |</span><span class="hunk">@@ -357,3 +358,14 @@ Cierra lo que dejó escrito la escena 32: para correr varias instancias de un re</span><span class="ctx"> - **En vivo.** `MUSA_BANDEJA` (cadena de conexión) en `Musa.Notificaciones`, en dos terminales.</span><span class="ctx"> - **Lo que no resuelve.** Un email no vive en la base: si el proceso muere entre el `INSERT` y el envío, queda como procesado sin aviso. Un efecto que sí vive en la base va en la misma transacción.</span><span class="ctx"> - **La primera escritura del demo.** Va a su propia tabla, con su propia conexión, idealmente en una base de mensajería: nunca toca las 9 tablas de Musa.</span><span class="add">+</span><span class="add">+## Escena 36: Notificaciones depende solo del contrato</span><span class="add">+</span><span class="add">+Cierra lo que dejó escrito la escena 32: separados en procesos, pero no en despliegues, porque Notificaciones referenciaba el demo entero para reusar una clase.</span><span class="add">+</span><span class="add">+- **`Musa.Contratos`.** Las hormonas, `Dinero` y `ContratoHormonas`, con las grabaciones v0/v1. No depende de ningún proyecto de Musa. `Dinero` vive aquí a propósito: es vocabulario compartido (shared kernel).</span><span class="add">+- **`Musa.Plataforma`.** Infraestructura sin reglas de negocio: los dos buses, la política de reintentos, `FallaPermanente`, las bandejas de entrada y `Ui`. Solo conoce el contrato.</span><span class="add">+- **Notificaciones, con lo suyo.** `Destinatario` (su modelo del cliente: id y nombre), `DirectorioEnMemoria` (su copia de los datos de referencia) y `AvisosDePedido` (su receptor, mismo texto y misma `FallaPermanente`). Referencia solo el contrato y la plataforma.</span><span class="add">+- **Dos receptores, escrito.** El demo conserva su Notificaciones en proceso; cuando el servicio sea el único que avisa, el demo borra el suyo (estrangulamiento).</span><span class="add">+- **Vigilado.** `DependenciasEntreProcesosTests` lee las referencias de los ensamblados compilados: si alguien vuelve a referenciar el demo desde Notificaciones, se pone rojo. `NucleoLimpioTests` prohíbe ahora `Musa.Plataforma` y RabbitMQ en el dominio.</span><span class="add">+- **Movido con `git mv`.** La lógica de cada clase es la misma; las pruebas de procesos (escenas 32 y 35) pasan con el Notificaciones nuevo y la salida de las escenas 1–35 no cambió.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 870 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    20, Omitido:     0, Total:    20, Duración: 14 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/44-escena-36-solo-el-contrato</code> (sin contar comentarios): 216 pruebas unitarias y 20 de integración.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC40, Notificaciones depende solo del contrato; la escena 36 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/89-escena-36-solo-el-contrato</b></pre><p class='commit'>Commit de referencia: ba5e584. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · «Solo para reusar una clase»</h3><pre class='diff'><span class='add'>&lt;!-- en Musa.Notificaciones.csproj, otra vez --&gt;
+&lt;ProjectReference Include=&quot;..\Musa.Demo\Musa.Demo.csproj&quot; /&gt;
+
+// y en Program.cs, una sola línea que use algo del demo
+Console.WriteLine(typeof(Musa.Demo.Dominio.Pedido).Name);</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.IntegracionTests --filter DependenciasEntreProcesosTests</b>
+Con error! - Con error:     1, Superado:     2, Omitido:     0, Total:     3, Duración: 29 ms - Musa.Demo.IntegracionTests.dll (net10.0)
+[xUnit.net 00:00:00.10]     Musa.Demo.IntegracionTests.DependenciasEntreProcesosTests.Notificaciones_depende_solo_del_contrato_y_la_plataforma [FAIL]</pre><p><code>Notificaciones_depende_solo_del_contrato_y_la_plataforma</code> se pone roja: basta UNA línea que use el demo para que el ensamblado vuelva a depender de él. Compila, corre y pasa todas las demás pruebas: la frontera solo la cuida una prueba de arquitectura.</p></div><div class='evita'><h3>Experimento 2 · El dominio escribe en consola</h3><pre class='diff'><span class='add'>// src/Musa.Demo/Dominio/Atajo.cs, «para avisar rápido»
+public static class Atajo
+{
+    public static void Avisar(string texto) =&gt; Musa.Plataforma.Ui.Info(texto);
+}</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests --filter NucleoLimpioTests</b>
+Con error! - Con error:     2, Superado:     0, Omitido:     0, Total:     2, Duración: 73 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.15]     Musa.Demo.Tests.NucleoLimpioTests.La_deuda_conocida_sigue_existiendo [FAIL]
+[xUnit.net 00:00:00.18]     Musa.Demo.Tests.NucleoLimpioTests.El_dominio_no_depende_de_nada_externo [FAIL]</pre><p>Dos pruebas de <code>NucleoLimpioTests</code> se ponen rojas: el dominio ve la plataforma (y la consola). La plataforma no tiene reglas de negocio; el dominio no tiene infraestructura. Los dos están en la solución, y solo una prueba impide que se mezclen.</p></div></section><section class='sec'><h2>La escena 36: solo el contrato</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/44-escena-36-solo-el-contrato</code> de MusaEvolutivo.</p><h3>src/Musa.Contratos/Hormonas.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Musa.Contratos/Hormonas.cs · las hormonas: lo único que comparten los procesos de Musa.
+namespace Musa.Contratos;
+
+// Escena 36 · las hormonas viven en el contrato: lo que comparten los procesos es esto y nada más.
+
+// Hormonas de integración: lo que una célula publica para quien quiera escuchar.
+// record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.
+// SubdivisionEnvioId llegó con la escena 12: es opcional al final, así los receptores viejos no cambian.
+// Moneda llegó con la escena 16, con la misma regla. Un evento sin moneda está en la moneda base (lector tolerante).
+// EventoId llegó con la escena 20 (DC21) sin tocar ningún constructor: nace solo, viaja con el evento y un duplicado lo repite.
+public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null,
+                                  string? Moneda = null) : IHormona
+{
+    // init: se puede fijar al crear (o en un «with»), nunca después. Guid.NewGuid(): un id único que nace con el evento.
+    public Guid EventoId { get; init; } = Guid.NewGuid();
+    // ?? : un evento viejo (sin moneda) se lee en la moneda base. Total sigue siendo decimal para los receptores de siempre.
+    public Dinero TotalConMoneda =&gt; new(Total, Moneda ?? Dinero.MonedaBase);
+}
+// Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:
+// una tupla con nombres (ProductoId, Cantidad) por línea.
+
+// Variantes llegó con la escena 14, con la misma regla: se AGREGA un campo opcional al final; Lineas no se renombra ni se quita.
+// Un receptor viejo sigue leyendo Lineas (por producto); uno nuevo lee Variantes. En un bus real (JSON) agregar es
+// compatible, renombrar o quitar no lo es.
+public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList&lt;(int ProductoId, int Cantidad)&gt; Lineas,
+                                   IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt;? Variantes = null) : IHormona
+{
+    public Guid EventoId { get; init; } = Guid.NewGuid();
+}
+
+// Escena 25 · R17. Una hormona NUEVA en vez de cambiar el significado de la vieja: PedidoEnviado sigue diciendo
+// &quot;salió el pedido entero&quot; y llega una sola vez; SubPedidoEnviado dice &quot;salió la parte de este vendedor&quot;.
+// Quien quiera enterarse por partes se suscribe a la nueva; nadie que ya escuchaba se entera de nada distinto.
+public sealed record SubPedidoEnviado(int PedidoId, int ClienteId, int VendedorId,
+                                      IReadOnlyList&lt;(int VarianteId, int Cantidad)&gt; Variantes) : IHormona
+{
+    public Guid EventoId { get; init; } = Guid.NewGuid();
+}
+
+/// &lt;summary&gt;
+/// Escena 20 · DC21 (mínimo): toda hormona tiene identidad. El EventoId nace con el evento y viaja con él:
+/// si el mismo hecho llega dos veces, trae el mismo id. Dos hechos distintos con el mismo contenido traen ids distintos.
+/// &lt;/summary&gt;
+public interface IHormona
+{
+    Guid EventoId { get; }
+}
+</span></pre><h3>src/Musa.Notificaciones/Avisos.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Musa.Notificaciones/Avisos.cs · el código PROPIO de Notificaciones: su modelo, sus datos de referencia, su receptor.
+using Musa.Contratos;
+using Musa.Plataforma;
+
+namespace Musa.Notificaciones;
+
+// Escena 36 · el código PROPIO de Notificaciones. Antes reusaba la clase del demo (escena 32); ahora el servicio es dueño de
+// lo suyo y solo comparte el contrato. El demo conserva su copia en proceso: cuando este servicio sea el único que avisa,
+// el demo borra la suya (estrangulamiento). Hasta entonces hay dos, y está escrito.
+
+/// &lt;summary&gt;Lo que Notificaciones necesita saber de un cliente para avisarle. No es el Cliente del catálogo: es SU modelo.&lt;/summary&gt;
+public sealed record Destinatario(int ClienteId, string Nombre);
+
+public interface IDirectorioDeClientes
+{
+    Destinatario? Buscar(int clienteId);
+}
+
+/// &lt;summary&gt;
+/// Copia PROPIA de los datos de referencia (las filas reales de los clientes de Musa, solo id y nombre). En producción sería
+/// una proyección alimentada por eventos (ClienteRegistrado, ClienteActualizado) o una lectura de la base de clientes:
+/// lo que nunca sería es una referencia al código de otro proceso.
+/// &lt;/summary&gt;
+public sealed class DirectorioEnMemoria : IDirectorioDeClientes
+{
+    private static readonly Dictionary&lt;int, Destinatario&gt; Clientes = new Destinatario[]
+    {
+        new(2, &quot;Florencia&quot;), new(6, &quot;Agustina&quot;), new(8, &quot;Luciana&quot;), new(16, &quot;Jimena&quot;), new(21, &quot;Antonio&quot;),
+        new(33, &quot;Santiago&quot;), new(42, &quot;Renata&quot;), new(71, &quot;Emilio&quot;), new(94, &quot;Valentina&quot;),
+    }.ToDictionary(d =&gt; d.ClienteId);
+
+    public Destinatario? Buscar(int clienteId) =&gt; Clientes.GetValueOrDefault(clienteId);
+}
+
+/// &lt;summary&gt;Un canal de aviso. Hoy, la consola; mañana SMTP o la API de WhatsApp, sin que el receptor se entere.&lt;/summary&gt;
+public interface ICanal
+{
+    void Enviar(Destinatario destinatario, string texto);
+}
+
+public sealed class EmailEnConsola : ICanal
+{
+    public void Enviar(Destinatario d, string texto) =&gt; Ui.Info($&quot;📧 [Email] cliente {d.ClienteId}: {texto}&quot;);
+}
+
+public sealed class WhatsAppEnConsola : ICanal
+{
+    public void Enviar(Destinatario d, string texto) =&gt; Ui.Info($&quot;📱 [WhatsApp] cliente {d.ClienteId}: {texto}&quot;);
+}
+
+/// &lt;summary&gt;El receptor: escucha PedidoCreado (del contrato) y avisa por cada canal. Mismo texto que la célula del demo.&lt;/summary&gt;
+public sealed class AvisosDePedido(IDirectorioDeClientes directorio, IEnumerable&lt;ICanal&gt; canales)
+{
+    public Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)
+    {
+        var destinatario = directorio.Buscar(e.ClienteId) ?? throw new FallaPermanente($&quot;el cliente {e.ClienteId} no existe&quot;);
+        Ui.Hormona($&quot;Notificaciones ← PedidoCreado #{e.PedidoId}&quot;);
+        var texto = $&quot;Hola {destinatario.Nombre}, recibimos tu pedido #{e.PedidoId} por {Ui.Dinero(e.TotalConMoneda)}. — Musa, arte en línea&quot;;
+        foreach (var canal in canales) canal.Enviar(destinatario, texto);
+        return Task.CompletedTask;
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E36_SoloElContrato.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E36_SoloElContrato.cs · escena 36: lo que se comparte es el lenguaje, no el código.
+namespace Musa.Demo.Escenas;
+
+public sealed class E36_SoloElContrato : IEscena
+{
+    public int Numero =&gt; 36;
+    public string Titulo =&gt; &quot;Notificaciones depende solo del contrato: lo que se comparte es el lenguaje, no el código&quot;;
+    public string Idea =&gt; &quot;Dos procesos que comparten código se despliegan juntos aunque vivan separados. Lo que deben compartir es el contrato (las hormonas) y, si acaso, una plataforma sin reglas de negocio.&quot;;
+    public string Analogia =&gt; &quot;Dos organismos que se comunican por feromonas no comparten órganos: comparten la forma de la molécula. Cada uno la fabrica y la lee con su propio cuerpo.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Sacaste un servicio de tu monolito, pero sigue referenciando el proyecto del monolito. ¿Qué problema tiene?&quot;,
+        &quot;Que no es independiente: cualquier cambio en el monolito lo obliga a recompilar y redesplegar, y puede usar sin querer clases &quot;
+        + &quot;que no son suyas. Separo un proyecto de contratos (los eventos y su formato), que no depende de nada, y una plataforma sin &quot;
+        + &quot;dominio (transporte, idempotencia). El servicio tiene su propio modelo y sus propios datos de referencia, y una prueba de &quot;
+        + &quot;arquitectura falla si alguien vuelve a referenciar el monolito.&quot;);
+
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Auditoría · lo que dejó escrito la escena 32&quot;);
+        Ui.Mal(&quot;Musa.Notificaciones → Musa.Demo: el proyecto entero (dominio, datos, escenas) para reusar UNA clase&quot;);
+        Ui.Nota(&quot;Separados en procesos, pero no en despliegues: cambiar una escena del demo obligaba a recompilar Notificaciones.&quot;);
+
+        Ui.Paso(&quot;Los proyectos ahora&quot;);
+        Ui.Ok(&quot;Musa.Contratos    las hormonas, Dinero y ContratoHormonas (+ grabaciones v0/v1)   → no depende de nada de Musa&quot;);
+        Ui.Ok(&quot;Musa.Plataforma   el bus (memoria y RabbitMQ), reintentos, bandejas de entrada, consola → solo del contrato&quot;);
+        Ui.Ok(&quot;Musa.Notificaciones                                                          → solo contrato + plataforma&quot;);
+        Ui.Info(&quot;Musa.Demo                                                                    → contrato + plataforma (como cualquier proceso)&quot;);
+        Ui.Nota(&quot;Dinero vive en el contrato a propósito: es vocabulario compartido (shared kernel). El dominio puede usarlo; la plataforma, no al revés.&quot;);
+
+        Ui.Paso(&quot;Lo que Notificaciones tuvo que hacer suyo&quot;);
+        Ui.Ok(&quot;Destinatario (id y nombre): SU modelo del cliente, no el Cliente del catálogo con sus 6 campos&quot;);
+        Ui.Ok(&quot;DirectorioEnMemoria: su copia de los datos de referencia (los 9 clientes reales: id y nombre)&quot;);
+        Ui.Ok(&quot;AvisosDePedido: su receptor; mismo texto y misma FallaPermanente que la célula del demo&quot;);
+        Ui.Mal(&quot;Hoy hay DOS receptores que avisan: el del demo (en proceso) y el de Notificaciones. Está escrito, no escondido:&quot;);
+        Ui.Info(&quot;cuando Notificaciones sea el único que avisa, el demo borra el suyo (estrangulamiento). Y su directorio se alimentaría&quot;);
+        Ui.Info(&quot;de eventos (ClienteRegistrado) o de la base de clientes: nunca de una referencia al código de otro proceso.&quot;);
+
+        Ui.Paso(&quot;Vigilado (IntegracionTests/DependenciasEntreProcesosTests, sin Docker)&quot;);
+        Ui.Ok(&quot;Musa.Contratos no referencia ningún proyecto de Musa&quot;);
+        Ui.Ok(&quot;Musa.Plataforma referencia solo Musa.Contratos&quot;);
+        Ui.Ok(&quot;Musa.Notificaciones referencia solo Musa.Contratos y Musa.Plataforma&quot;);
+        Ui.Ok(&quot;NucleoLimpioTests: el dominio tampoco puede ver Musa.Plataforma ni RabbitMQ&quot;);
+        Ui.Info(&quot;Y las pruebas de procesos (escenas 32 y 35) pasan igual con el Notificaciones nuevo: misma salida, otra dependencia.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   Musa.Contratos, Musa.Plataforma, el modelo propio de Notificaciones, DependenciasEntreProcesosTests, esta escena&quot;);
+        Ui.Info(&quot;Movido:     hormonas, Dinero, ContratoHormonas y grabaciones → Contratos; bus, bandejas, reintentos y Ui → Plataforma (con git mv)&quot;);
+        Ui.Ok(&quot;Sin tocar:  la lógica de cada clase movida, los receptores del demo y la salida de las escenas 1–35&quot;);
+        return Task.CompletedTask;
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/45-escena-37-fila-por-receptor</code>, separa las filas: cada receptor
+con su propio ritmo, para que uno lento no frene a los demás.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/44-escena-36-solo-el-contrato</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test tests/Musa.Demo.IntegracionTests --filter DependenciasEntreProcesosTests</code></td><td>La frontera entre procesos (sin Docker).</td></tr><tr><td><code>dotnet test tests/Musa.Demo.Tests --filter NucleoLimpioTests</code></td><td>El dominio no ve la plataforma.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 36</code></td><td>Correr la escena 36.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>

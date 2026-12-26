@@ -48,6 +48,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 42 · El receptor de membrana | `feature/41-escena-33-contrato` (2 commits) | `feature/83-escena-33-contrato` | [`docs/paso-a-paso-42-escena-33.pdf`](docs/paso-a-paso-42-escena-33.pdf) · 61 págs. |
 | 43 · El sistema inmune | `feature/42-escena-34-fallas-permanentes` (2 commits) | `feature/85-escena-34-fallas-permanentes` | [`docs/paso-a-paso-43-escena-34.pdf`](docs/paso-a-paso-43-escena-34.pdf) · 53 págs. |
 | 44 · La matriz compartida | `feature/43-escena-35-bandeja-compartida` (2 commits) | `feature/87-escena-35-bandeja-compartida` | [`docs/paso-a-paso-44-escena-35.pdf`](docs/paso-a-paso-44-escena-35.pdf) · 56 págs. |
+| 45 · Las feromonas | `feature/44-escena-36-solo-el-contrato` (1 commits) | `feature/89-escena-36-solo-el-contrato` | [`docs/paso-a-paso-45-escena-36.pdf`](docs/paso-a-paso-45-escena-36.pdf) · 60 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -619,6 +620,17 @@ La rama original tiene dos commits: los pasos 1–2 son la caracterización. Dos
 
 La rama original tiene dos commits: el paso 1 es la caracterización. Dos agujeros mostrados y cerrados con pruebas reales: preguntar y después escribir (9→10, 50 instancias contra SQL Server) y un constructor cambiado sin cambiar el registro (11→12). Necesita Docker: SQL Server y RabbitMQ de prueba (Testcontainers).
 
+## Parte 45 · Las feromonas (escena 36: Notificaciones depende solo del contrato)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–5 | Musa.Contratos | Dinero, las hormonas, el formato y las grabaciones |
+| 6–10 | Musa.Plataforma | la consola, el bus, los reintentos, las bandejas y RabbitMQ |
+| 11–14 | La frontera | la prueba de arquitectura en rojo, el modelo propio de Notificaciones y el dominio limpio |
+| 15–20 | La escena 36 | auditoría, los proyectos, lo que hizo suyo, lo vigilado y la historia clínica |
+
+Una refactorización (la rama original es un solo commit de 35 archivos): cada paso mueve una pieza y todo sigue en verde. La prueba de arquitectura nace en rojo (paso 11) y la pone en verde el modelo propio de Notificaciones (paso 12). Las pruebas de integración necesitan Docker.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -710,7 +722,9 @@ La rama original tiene dos commits: el paso 1 es la caracterización. Dos agujer
 - `feature/85-escena-34-fallas-permanentes`: los 20 pasos de la parte 43.
 - `feature/86-guia-escena-34`: la guía de la parte 43.
 - `feature/87-escena-35-bandeja-compartida`: los 20 pasos de la parte 44.
-- `feature/88-guia-escena-35`: la guía de la parte 44 y este README.
+- `feature/88-guia-escena-35`: la guía de la parte 44.
+- `feature/89-escena-36-solo-el-contrato`: los 20 pasos de la parte 45.
+- `feature/90-guia-escena-36`: la guía de la parte 45 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -759,6 +773,7 @@ git log --reverse --oneline --no-merges feature/80-guia-escena-31..feature/81-es
 git log --reverse --oneline --no-merges feature/82-guia-escena-32..feature/83-escena-33-contrato  # parte 42
 git log --reverse --oneline --no-merges feature/84-guia-escena-33..feature/85-escena-34-fallas-permanentes  # parte 43
 git log --reverse --oneline --no-merges feature/86-guia-escena-34..feature/87-escena-35-bandeja-compartida  # parte 44
+git log --reverse --oneline --no-merges feature/88-guia-escena-35..feature/89-escena-36-solo-el-contrato  # parte 45
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
