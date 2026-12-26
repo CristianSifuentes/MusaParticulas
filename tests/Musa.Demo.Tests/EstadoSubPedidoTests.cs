@@ -128,4 +128,30 @@ public class EstadoSubPedidoTests
         Assert.Equal(EstadoPedido.Enviado, p.Estado);
         Assert.Equal([EstadoPedido.Enviado], cambios);
     }
+
+    [Fact] // La membrana: lo que salió no se toca
+    public void Un_pedido_enviado_en_parte_no_acepta_cambios_ni_se_cancela_entero()
+    {
+        var p = Mixto(942);
+        p.EnviarSubPedido(Galeria.VendedorId);
+
+        Assert.Equal("Ya salió parte del pedido: no acepta más líneas.", p.AgregarLinea(Bloc, 1).Error);
+        Assert.False(p.AplicarDescuento(1m).Exito);
+        Assert.Contains("reembolso parcial", p.Cancelar().Error);
+        Assert.Contains("ya está Enviado", p.EnviarSubPedido(Galeria.VendedorId).Error);
+        Assert.Contains("no tiene nada", p.EnviarSubPedido(99).Error);
+    }
+
+    [Fact] // El mensaje de siempre despacha lo que falte
+    public void Enviar_despues_de_una_parte_despacha_el_resto()
+    {
+        var p = Mixto(943);
+        p.EnviarSubPedido(Galeria.VendedorId);
+
+        Assert.True(p.Enviar().Exito);
+        Assert.All(p.SubPedidos, s => Assert.Equal(EstadoPedido.Enviado, s.Estado));
+
+        p.Completar();
+        Assert.All(p.SubPedidos, s => Assert.Equal(EstadoPedido.Completado, s.Estado));
+    }
 }
