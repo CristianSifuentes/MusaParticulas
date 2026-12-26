@@ -44,6 +44,11 @@ public sealed class E35_BandejaCompartida : IEscena
         Ui.Info("→ Un efecto que SÍ vive en la base (bajar stock) va en la misma transacción que el INSERT: un solo efecto, garantizado.");
         Ui.Mal("Es lo primero que escribe en una base en todo el demo (DC2 decía «solo lectura»).");
         Ui.Info("→ Por eso tiene su propia conexión (MUSA_BANDEJA) y su propia tabla, en una base de mensajería: nunca toca las 9 tablas de Musa.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   IBandejaDeEntrada, BandejaDeEntradaSql, SqlServerReal y BandejaCompartidaTests, esta escena");
+        Ui.Info("Ajustado:   los dos buses reciben IBandejaDeEntrada (la de memoria la implementa); Musa.Notificaciones usa MUSA_BANDEJA");
+        Ui.Ok("Sin tocar:  BandejaDeEntrada (en memoria), la escena 20, los receptores y las escenas 1–34");
     }
 
     // Dos buses en memoria hacen de dos instancias; el mismo evento llega una vez a cada una.
