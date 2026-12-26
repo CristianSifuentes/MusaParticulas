@@ -1,0 +1,32 @@
+// tests/Musa.Demo.Tests/UmbralesTests.cs · primero los bordes de hoy; después, cada umbral dice su moneda.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Tests;
+
+/// <summary>
+/// Escena 26 · R15, umbrales en moneda base. Primero la CARACTERIZACIÓN: los bordes exactos de hoy, en la moneda base.
+/// Se escribieron antes del cambio; si alguna se pone roja, el cambio movió un umbral que ya funcionaba.
+/// </summary>
+public class UmbralesTests
+{
+    private static readonly Pais Chile = new(2, "CL", "Chile", "América del Sur");
+
+    private static ContextoEnvio Envio(decimal precio, int categoriaId = 4) =>
+        new(new Producto(99, "X", "Obra de prueba", categoriaId, precio, 1), Chile, Chile);
+
+    // ── Caracterización: los bordes de hoy ───────────────────────────────────────────
+
+    // Los bordes EXACTOS: 1,999.99 no llega, 2,000 sí. Un cambio que mueva el umbral un centavo se pone rojo.
+    [Theory]
+    [InlineData(1999.99, 0)]
+    [InlineData(2000, 200)]
+    [InlineData(2500, 250)]
+    public void Corporativo_da_10_por_ciento_desde_2000(decimal subtotal, decimal esperado) =>
+        Assert.Equal(esperado, new DescuentoCorporativo().Calcular(subtotal));
+
+    [Theory]
+    [InlineData(499.99, false)]
+    [InlineData(500, true)]
+    public void El_seguro_aplica_desde_500(decimal precio, bool aplica) =>
+        Assert.Equal(aplica, new SeguroDeObra().Aplica(Envio(precio)));
+}
