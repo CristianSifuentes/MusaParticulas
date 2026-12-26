@@ -22,16 +22,16 @@ public sealed class ServicioPiezaNegociada(IRegistroReservas reservas, IRegistro
         if (!variante.PorEjemplar)
             return Resultado<Pedido>.Falla($"«{variante.Descripcion}» no se vende por ejemplar: Aceptar y ServicioAcuerdos alcanzan.");
 
-        // ✗ Primero aceptar (prometer)…
-        var acuerdo = negociacion.Aceptar(quien, ahora);
-        if (!acuerdo.Exito) return Resultado<Pedido>.Falla(acuerdo.Error!);
-
-        // …después apartar: si la obra ya no está, la promesa ya se hizo.
+        // 1. Apartar primero.
         var vence = ahora + Negociacion.VigenciaDelAcuerdo;
+        // FirstOrDefault con una condición que RESERVA: se queda con el primer ejemplar que logra apartar (en una pieza única, el único).
         var ejemplar = ejemplares.Where(e => e.VarianteId == variante.VarianteId)
                                  .FirstOrDefault(e => reservas.IntentarReservar(e.EjemplarId, pedidoId, vence, ahora));
         if (ejemplar is null)
-            return Resultado<Pedido>.Falla($"«{variante.Descripcion}» ya no está disponible: se vendió o la apartó otro comprador.");
+            return Resultado<Pedido>.Falla($"«{variante.Descripcion}» ya no está disponible: se vendió o la apartó otro comprador. La negociación sigue abierta.");
+
+        var acuerdo = negociacion.Aceptar(quien, ahora);
+        if (!acuerdo.Exito) return Resultado<Pedido>.Falla(acuerdo.Error!); // ✗ la obra queda apartada
 
         // 3. Con la obra apartada y el acuerdo recién nacido, nada de esto puede fallar por una regla de negocio:
         //    si falla, es un error de programación y se lanza (Resultado es para reglas, no para bugs).
