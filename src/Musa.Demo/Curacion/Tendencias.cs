@@ -43,3 +43,17 @@ public sealed class Tendencias
         return nueva;
     }
 }
+
+/// <summary>
+/// Una colección curada: una selección editorial con autor y fechas (una exposición tiene inicio y fin).
+/// Patrocinada = alguien pagó por el lugar (un "Boost" de Artsper): se etiqueta siempre, nunca se mezcla en silencio con lo editorial.
+/// Solo guarda IDs: si un producto deja de existir, la colección lo omite; el catálogo nunca se entera de que fue curado.
+/// </summary>
+public sealed record Coleccion(int ColeccionId, string Titulo, string Curador, DateTimeOffset Desde, DateTimeOffset Hasta,
+                               IReadOnlyList<int> ProductoIds, bool Patrocinada = false)
+{
+    // Intervalo semiabierto [Desde, Hasta): el último instante no cuenta, así dos exposiciones seguidas no se pisan.
+    public bool VigenteEn(DateTimeOffset momento) => Desde <= momento && momento < Hasta;
+
+    public string Etiqueta => Patrocinada ? $"{Titulo} · PATROCINADA" : Titulo;
+}
