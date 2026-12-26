@@ -87,4 +87,11 @@ public class CuracionTests
 
         Assert.Equal([1, 15], visibles.Select(p => p.ProductoId));
     }
+
+    [Fact] // Lo pagado se etiqueta siempre
+    public void Lo_patrocinado_se_etiqueta()
+    {
+        Assert.EndsWith("PATROCINADA", new Coleccion(3, "Galería de la semana", "Galería", Hoy, Hoy.AddDays(7), [33], Patrocinada: true).Etiqueta);
+        Assert.Equal("Paisajes", new Coleccion(1, "Paisajes", "Equipo Musa", Hoy, Hoy.AddDays(7), [1]).Etiqueta);
+    }
 }
