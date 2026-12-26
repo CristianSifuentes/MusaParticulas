@@ -58,6 +58,14 @@ public sealed class E29_AcuerdoUnico(ServicioAcuerdos servicio) : IEscena
         Ui.Ok("Agregado:   IRegistroAcuerdos + AcuerdosEnMemoria, ServicioAcuerdos (tomar, compensar, liberar al cancelar), esta escena");
         Ui.Info("Ajustado:   2 líneas en Program.cs");
         Ui.Ok("Sin tocar:  Pedido.AgregarAcordado, Negociacion, AcuerdoDePrecio y las escenas 1–28");
+
+        Ui.Paso("La base");
+        Ui.Info("AcuerdosDePrecio (NegociacionID, ClienteID, VarianteID, Precio, Vence, PedidoID NULL)");
+        Ui.Info("Usar = UPDATE AcuerdosDePrecio SET PedidoID = @p WHERE NegociacionID = @n AND PedidoID IS NULL → gana quien obtiene @@ROWCOUNT = 1");
+        Ui.Info("Liberar al cancelar = UPDATE … SET PedidoID = NULL WHERE NegociacionID = @n AND PedidoID = @p");
+        Ui.Nota("¿Y un índice UNIQUE filtrado sobre DetallePedidos(NegociacionID)? Más simple, pero la línea de un pedido cancelado seguiría ahí y bloquearía G12.");
+        Ui.Nota("Mismo patrón que la reserva de la escena 18 (y R3): lo que se asigna una sola vez lo decide una operación atómica.");
+        Ui.Nota("G12 · Si se cancela o devuelve la compra, ¿el cliente recupera el precio acordado? Provisional: sí, mientras no venza.");
     }
 
     // Una negociación completa de la escena 23, para tener un acuerdo de verdad: 140 → 175 → 165, aceptada.
