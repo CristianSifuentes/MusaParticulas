@@ -44,6 +44,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 38 · La llave de un solo uso | `feature/37-escena-29-acuerdo-unico` (2 commits) | `feature/75-escena-29-acuerdo-unico` | [`docs/paso-a-paso-38-escena-29.pdf`](docs/paso-a-paso-38-escena-29.pdf) · 52 págs. |
 | 39 · El torrente sanguíneo | `feature/38-escena-30-rabbitmq` (2 commits) | `feature/77-escena-30-rabbitmq` | [`docs/paso-a-paso-39-escena-30.pdf`](docs/paso-a-paso-39-escena-30.pdf) · 66 págs. |
 | 40 · La competencia por el receptor | `feature/39-escena-31-pieza-unica` (2 commits) | `feature/79-escena-31-pieza-unica` | [`docs/paso-a-paso-40-escena-31.pdf`](docs/paso-a-paso-40-escena-31.pdf) · 62 págs. |
+| 41 · La mitosis | `feature/40-escena-32-proceso-aparte` (1 commits) | `feature/81-escena-32-proceso-aparte` | [`docs/paso-a-paso-41-escena-32.pdf`](docs/paso-a-paso-41-escena-32.pdf) · 57 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -567,6 +568,18 @@ Necesita Docker para los laboratorios (pasos 4–9, un RabbitMQ en localhost:567
 
 La rama original tiene dos commits: los pasos 1–2 son la caracterización. Cuatro agujeros mostrados y cerrados: el mismo ejemplar dos veces en el pedido (3→4), aceptar antes de apartar (5→6), una obra apartada sin trato (6→7) y la reserva del comprador soltada al aceptar dos veces (7→8).
 
+## Parte 41 · La mitosis (escena 32: Notificaciones en su propio proceso)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–5 | El relevo | la bandeja de salida se vacía sola: al arrancar, en cada tic y con un apagado ordenado |
+| 6–8 | El demo se hace a un lado | MUSA_RECEPTORES_REMOTOS, el relevo en segundo plano y el encabezado |
+| 9–11 | La casa nueva | Musa.Notificaciones: Generic Host, la misma célula y ReceptorRemoto, en vivo |
+| 12–13 | Dos procesos, fijados | la prueba lanza el otro proceso y lee su consola |
+| 14–20 | La escena 32 | lo que hizo falta, la prueba, lo que deja de ser cierto, en vivo y la historia clínica |
+
+Necesita Docker para la corrida en vivo del paso 11 (un RabbitMQ en localhost:5672) y para las pruebas de integración con broker (sin Docker se omiten). Dos agujeros mostrados y cerrados: la primera vuelta del relevo llega tarde (1→2) y apagarlo lanza (2→3).
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -650,7 +663,9 @@ La rama original tiene dos commits: los pasos 1–2 son la caracterización. Cua
 - `feature/77-escena-30-rabbitmq`: los 20 pasos de la parte 39.
 - `feature/78-guia-escena-30`: la guía de la parte 39.
 - `feature/79-escena-31-pieza-unica`: los 20 pasos de la parte 40.
-- `feature/80-guia-escena-31`: la guía de la parte 40 y este README.
+- `feature/80-guia-escena-31`: la guía de la parte 40.
+- `feature/81-escena-32-proceso-aparte`: los 20 pasos de la parte 41.
+- `feature/82-guia-escena-32`: la guía de la parte 41 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -695,6 +710,7 @@ git log --reverse --oneline --no-merges feature/72-guia-escena-27..feature/73-es
 git log --reverse --oneline --no-merges feature/74-guia-escena-28..feature/75-escena-29-acuerdo-unico  # parte 38
 git log --reverse --oneline --no-merges feature/76-guia-escena-29..feature/77-escena-30-rabbitmq  # parte 39
 git log --reverse --oneline --no-merges feature/78-guia-escena-30..feature/79-escena-31-pieza-unica  # parte 40
+git log --reverse --oneline --no-merges feature/80-guia-escena-31..feature/81-escena-32-proceso-aparte  # parte 41
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
