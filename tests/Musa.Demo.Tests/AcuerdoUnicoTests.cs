@@ -64,4 +64,17 @@ public class AcuerdoUnicoTests
         Assert.Single(p.Lineas);
         Assert.Equal(904, registro.UsadoPor(Acuerdo.NegociacionId)); // el segundo intento no le quitó el acuerdo
     }
+
+    [Fact] // Compensación: si el pedido lo rechaza, el acuerdo no queda tomado
+    public void Si_el_pedido_lo_rechaza_el_acuerdo_queda_libre()
+    {
+        var registro = new AcuerdosEnMemoria();
+        var servicio = new ServicioAcuerdos(registro);
+
+        var deOtroCliente = servicio.Usar(Pedido.EnLinea(905, 6, T0.DateTime), Enmarcada, Acuerdo, T0);
+
+        Assert.Contains("otro cliente", deOtroCliente.Error);
+        Assert.Null(registro.UsadoPor(Acuerdo.NegociacionId));
+        Assert.True(servicio.Usar(Pedido.EnLinea(906, 8, T0.DateTime), Enmarcada, Acuerdo, T0).Exito);
+    }
 }
