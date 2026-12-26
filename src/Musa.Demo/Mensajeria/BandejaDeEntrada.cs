@@ -13,12 +13,32 @@ public interface IHormona
 }
 
 /// <summary>
+/// Escena 35 · el contrato de una bandeja de entrada, para que pueda vivir fuera del proceso. Asíncrono porque la
+/// compartida es E/S (una tabla). «PrimeraVez» tiene que ser ATÓMICO entre todos los procesos que la comparten.
+/// </summary>
+public interface IBandejaDeEntrada
+{
+    ValueTask<bool> PrimeraVezAsync(string receptor, Guid eventoId, CancellationToken ct = default);
+    ValueTask OlvidarAsync(string receptor, Guid eventoId, CancellationToken ct = default);
+}
+
+/// <summary>
 /// Escena 20 · DC22: la bandeja de entrada. Recuerda, POR RECEPTOR, qué eventos ya procesó, para que un duplicado
 /// no produzca dos efectos (R18). Vive del lado de quien recibe: con un broker, cada consumidor tendría la suya,
 /// guardada en la MISMA transacción que su efecto (en SQL: tabla (Receptor, EventoId) con PK, insertada junto con el cambio).
 /// </summary>
-public sealed class BandejaDeEntrada
+public sealed class BandejaDeEntrada : IBandejaDeEntrada
 {
+    // Implementación EXPLÍCITA: quien usa la clase concreta sigue viendo PrimeraVez y Olvidar (síncronos) como antes;
+    // quien la usa por la interfaz, la versión asíncrona. En memoria no hay E/S: ValueTask ya resuelto, sin asignar.
+    ValueTask<bool> IBandejaDeEntrada.PrimeraVezAsync(string receptor, Guid eventoId, CancellationToken ct) => ValueTask.FromResult(PrimeraVez(receptor, eventoId));
+
+    ValueTask IBandejaDeEntrada.OlvidarAsync(string receptor, Guid eventoId, CancellationToken ct)
+    {
+        Olvidar(receptor, eventoId);
+        return ValueTask.CompletedTask;
+    }
+
     // La llave es la TUPLA (receptor, evento). El valor no importa (byte 0): se usa como un conjunto concurrente.
     private readonly ConcurrentDictionary<(string Receptor, Guid EventoId), byte> _procesados = new();
 
