@@ -59,4 +59,22 @@ public class MensajesMuertosTests
 
         Assert.Equal(2, intentos);
     }
+
+    // ── Funciones de aptitud de R19: nada se pierde en silencio, nada se procesa dos veces ──
+
+    private static readonly PoliticaDeReintentos TresRapidos = new(3, TimeSpan.FromMilliseconds(1));
+
+    [Fact] // Una falla pasajera se resuelve sola, sin que nadie la vea
+    public async Task Una_falla_pasajera_se_reintenta_y_no_queda_muerta()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), TresRapidos);
+        var intentos = 0;
+        bus.Suscribir<PedidoCreado>("Frágil", (_, _) =>
+            ++intentos < 3 ? throw new TimeoutException("lento") : Task.CompletedTask);
+
+        await Capturar(async () => { await bus.PublicarAsync(new PedidoCreado(901, 6, 10m)); await bus.EsperarInactivoAsync(); });
+
+        Assert.Equal(3, intentos);
+        Assert.Empty(bus.MensajesMuertos);
+    }
 }
