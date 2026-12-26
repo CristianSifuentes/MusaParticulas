@@ -13,6 +13,13 @@ namespace Musa.Demo.Tests;
 public class PedidoEnLineaTests
 {
     private static readonly DateTime Fecha = new(2026, 12, 19);
+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);
+
+    // El caso de uso real, armado a mano con piezas en memoria (como lo haría el contenedor).
+    private static ServicioPedidos Servicio(IRepositorioPedidos? repo = null) =>
+        new(Catalogo, new VariantesEnMemoria(Catalogo), repo ?? new PedidosEnMemoria(),
+            new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),
+            new BusEnMemoria(), new GeografiaEnMemoria(), TimeProvider.System);
 
     [Fact]
     public void El_pedido_de_siempre_es_de_mostrador()
@@ -40,4 +47,18 @@ public class PedidoEnLineaTests
     [InlineData(null, 4)]
     public void Sucursal_y_empleado_van_juntos(int? sucursal, int? empleado) =>
         Assert.Throws<ArgumentException>(() => new Pedido(903, 8, sucursal, empleado, Fecha));
+
+    [Fact]
+    public async Task El_caso_de_uso_crea_pedidos_en_linea_y_rechaza_los_a_medias()
+    {
+        var servicio = Servicio();
+
+        var enLinea = await servicio.CrearAsync(new SolicitudPedido(6, null, null, [(2, 1)]));
+        var aMedias = await servicio.CrearAsync(new SolicitudPedido(6, 4, null, [(2, 1)]));
+
+        Assert.True(enLinea.Exito, enLinea.Error);
+        Assert.False(enLinea.Valor!.EsDeMostrador);
+        Assert.False(aMedias.Exito);
+        Assert.Contains("ninguno de los dos", aMedias.Error);
+    }
 }
