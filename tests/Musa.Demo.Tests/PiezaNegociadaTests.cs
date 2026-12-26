@@ -111,4 +111,15 @@ public class PiezaNegociadaTests
         Assert.Null(reservas.ApartadoPor(5001, Acepta));
         Assert.Equal(EstadoNegociacion.Abierta, n.Estado);
     }
+
+    [Fact] // Repetir la aceptación no suelta la reserva que ya existe
+    public void Aceptar_dos_veces_no_suelta_la_obra()
+    {
+        var (servicio, reservas) = Armar();
+        var n = Negociar();
+        servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 934, Acepta);
+
+        Assert.False(servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 934, Acepta).Exito);
+        Assert.Equal(934, reservas.ApartadoPor(5001, Acepta));
+    }
 }
