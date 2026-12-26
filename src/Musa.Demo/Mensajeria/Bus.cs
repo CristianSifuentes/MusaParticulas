@@ -191,7 +191,7 @@ public sealed class BusEnMemoria : IBusDeEventos
             // «when»: cancelar a propósito no es una falla del receptor; esa sí se deja subir.
             catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
             {
-                if (intento < _politica.Intentos)
+                if (_politica.Reintenta(ex, intento)) // escena 34: la política decide, también por el TIPO de falla
                 {
                     // Espera creciente: 1×, 2×, 4×… la espera base. TimeSpan × double da otro TimeSpan.
                     var espera = _politica.Espera * Math.Pow(2, intento - 1);
