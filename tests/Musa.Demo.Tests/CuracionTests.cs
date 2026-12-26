@@ -94,4 +94,21 @@ public class CuracionTests
         Assert.EndsWith("PATROCINADA", new Coleccion(3, "Galería de la semana", "Galería", Hoy, Hoy.AddDays(7), [33], Patrocinada: true).Etiqueta);
         Assert.Equal("Paisajes", new Coleccion(1, "Paisajes", "Equipo Musa", Hoy, Hoy.AddDays(7), [1]).Etiqueta);
     }
+
+    [Fact] // Arquitectura: el módulo Curación solo lee. No depende de nada que escriba ni de la consola.
+    public void El_modulo_curacion_no_depende_de_nada_que_escriba()
+    {
+        Type[] prohibidos = [typeof(ServicioPedidos), typeof(ServicioEjemplares), typeof(IRepositorioPedidos),
+                             typeof(IBusDeEventos), typeof(IRegistroReservas), typeof(Ui), typeof(Console)];
+        // Todos los tipos del espacio de nombres Musa.Demo.Curacion, por reflexión: un tipo nuevo en la carpeta queda vigilado solo.
+        var curacion = typeof(Tendencias).Assembly.GetTypes().Where(t => t.Namespace == typeof(Tendencias).Namespace);
+
+        // El mismo lector de firmas + IL de NucleoLimpioTests (paso 9), reutilizado.
+        var violaciones = (from tipo in curacion
+                           from usado in NucleoLimpioTests.Referencias(tipo)
+                           where prohibidos.Contains(usado)
+                           select $"{NucleoLimpioTests.RaizDe(tipo).Name} → {usado.Name}").Distinct().ToList();
+
+        Assert.True(violaciones.Count == 0, "Curación depende de:\n" + string.Join("\n", violaciones));
+    }
 }
