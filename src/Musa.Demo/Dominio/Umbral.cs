@@ -1,0 +1,29 @@
+// Dominio/Umbral.cs · un monto de negocio que dice su moneda, y que se define por moneda (nunca se convierte solo).
+namespace Musa.Demo.Dominio;
+
+/// <summary>
+/// Escena 26 · cierra R15. Un monto de NEGOCIO (un umbral o un cargo fijo) dicho en una moneda: «10 % desde 2,000»,
+/// «envío base 15», «1 punto cada 100». Antes era un decimal suelto y la moneda era un supuesto; ahora es un dato.
+/// Se define POR MONEDA y nunca se traduce solo: 2,000 USD no son 2,000 CLP, ni tampoco «2,000 USD al tipo de cambio
+/// de hoy» (ese número lo decide el negocio, redondo y estable, no la fluctuación del día).
+/// Caso más simple: solo existe la moneda base, así que todo vale lo mismo que antes.
+/// </summary>
+public sealed record Umbral
+{
+    // moneda → monto. Privado: hacia afuera se lee con PorMoneda, de solo lectura.
+    private readonly Dictionary<string, decimal> _porMoneda;
+
+    public string Nombre { get; }
+    public IReadOnlyDictionary<string, decimal> PorMoneda => _porMoneda;
+
+    // Asignación con tuplas: dos campos en una línea.
+    private Umbral(string nombre, Dictionary<string, decimal> porMoneda) => (Nombre, _porMoneda) = (nombre, porMoneda);
+
+    // new() { [clave] = valor }: un diccionario con un elemento (inicializador de índice).
+    public static Umbral EnBase(string nombre, decimal monto) => new(nombre, new() { [Dinero.MonedaBase] = monto });
+
+    /// <summary>El valor en la moneda base: lo que el código de siempre usaba como decimal.</summary>
+    public decimal Base => _porMoneda[Dinero.MonedaBase];
+
+    public override string ToString() => string.Join(" · ", _porMoneda.Select(p => new Dinero(p.Value, p.Key).ToString()));
+}
