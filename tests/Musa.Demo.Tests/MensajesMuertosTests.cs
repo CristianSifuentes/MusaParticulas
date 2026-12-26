@@ -41,4 +41,22 @@ public class MensajesMuertosTests
         // Split cuenta apariciones: n trozos = n − 1 separadores. Un solo intento por hormona.
         Assert.Equal(2, salida.Split("Frágil falló con PedidoCreado: siempre").Length - 1); // un intento por hormona
     }
+
+    [Fact] // Escena 20: con bandeja de entrada, solo una NUEVA entrega del mismo evento lo reintenta
+    public async Task Tres_entregas_de_un_evento_que_falla_una_vez_son_dos_intentos()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        var intentos = 0;
+        bus.Suscribir<PedidoCreado>("Frágil", (_, _) =>
+            ++intentos == 1 ? throw new InvalidOperationException("caída momentánea") : Task.CompletedTask);
+        var evento = new PedidoCreado(202, 6, 50m);
+
+        await Capturar(async () =>
+        {
+            for (var i = 0; i < 3; i++) await bus.PublicarAsync(evento);
+            await bus.EsperarInactivoAsync();
+        });
+
+        Assert.Equal(2, intentos);
+    }
 }
