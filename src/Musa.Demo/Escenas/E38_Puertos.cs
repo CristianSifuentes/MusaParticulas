@@ -20,6 +20,12 @@ public sealed class E38_Puertos : IEscena
         Ui.Info("Los servicios y receptores solo usaban interfaces (la caracterización lo confirmó), pero tenían «using Musa.Demo.Datos».");
         Ui.Nota("Funciona, pero la flecha apunta mal: para pedir algo, el núcleo tenía que mirar la carpeta de quien lo guarda.");
 
+        Ui.Paso("Ahora");
+        Ui.Ok("Puertos/   las 9 interfaces: lo que el núcleo le pide al mundo (namespace Musa.Demo.Puertos)");
+        Ui.Ok("Datos/     solo implementaciones: memoria y SQL Server cumplen los puertos");
+        Ui.Ok("Aplicación, Mensajería, Curación y Liquidaciones: ni un «using Musa.Demo.Datos»");
+        Ui.Info("Program.cs y las escenas siguen conociendo Datos/: son la raíz de composición y la vitrina, eligen las implementaciones.");
+
         return Task.CompletedTask;
     }
 }
