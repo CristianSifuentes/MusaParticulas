@@ -37,4 +37,11 @@ public class PuertosTests
     [Fact]
     public void Datos_solo_implementa_no_declara_puertos() =>
         Assert.Empty(TiposDe("Musa.Demo.Datos").Where(t => t.IsInterface).Select(t => t.Name));
+
+    [Fact] // Cada puerto tiene al menos una implementación en Datos/ (memoria o SQL)
+    public void Cada_puerto_tiene_quien_lo_cumpla()
+    {
+        var implementaciones = TiposDe("Musa.Demo.Datos").Where(t => t.IsClass).SelectMany(t => t.GetInterfaces()).ToHashSet();
+        Assert.Empty(TiposDe("Musa.Demo.Puertos").Where(p => p.IsInterface && !implementaciones.Contains(p)).Select(p => p.Name));
+    }
 }
