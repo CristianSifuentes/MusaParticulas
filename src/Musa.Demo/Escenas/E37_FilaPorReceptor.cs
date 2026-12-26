@@ -50,5 +50,9 @@ public sealed class E37_FilaPorReceptor : IEscena
         Ui.Mal("Entre receptores distintos no hay orden: en la salida del demo, Lealtad puede aparecer antes que Notificaciones. Nunca estuvo garantizado.");
         Ui.Info("Es lo mismo que ya pasaba con RabbitMQ (escena 30): una cola por receptor. El bus en memoria ahora se parece más al de verdad.");
 
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   una fila (Channel) por receptor y su bucle de atención; FilaPorReceptorTests; esta escena");
+        Ui.Info("Ajustado:   BusEnMemoria: la fila central solo reparte; «pendientes» cuenta entregas, no hormonas");
+        Ui.Ok("Sin tocar:  IBusDeEventos, la política de reintentos, la bandeja de entrada, los receptores y las líneas de las escenas 1–36 (solo su orden entre receptores)");
     }
 }
