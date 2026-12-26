@@ -1,0 +1,48 @@
+// Escenas/E24_Liquidaciones.cs · escena 24: pagarle a un tercero sin pagar dos veces ni sin firma.
+using Musa.Demo.Dominio;         // Pedido, Variante, Vendedor, Dinero
+using Musa.Demo.Liquidaciones;   // Liquidacion, ServicioLiquidaciones, LibroMayor
+using Musa.Demo.Salida;          // PasarelaPagosSimulada
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E24_Liquidaciones : IEscena
+{
+    public int Numero => 24;
+    public string Titulo => "Liquidaciones: pagarle a un tercero sin pagar dos veces ni sin firma";
+    public string Idea => "El sistema propone, una persona firma y el pago ocurre después, con una clave que hace imposible pagar dos veces.";
+    public string Analogia => "La coagulación: una cascada de pasos donde cada uno exige el anterior. Saltarse uno es tan grave como no detenerse nunca.";
+    public (string, string) Entrevista => (
+        "¿Cómo diseñas el pago a un vendedor de tu marketplace?",
+        "El sistema calcula la liquidación (solo lo despachado, menos la comisión) y una persona la aprueba. Aprobar y encolar la "
+        + "orden son una sola transacción (bandeja de salida); el pago ocurre en una vuelta posterior, con una clave de idempotencia "
+        + "estable para que un reintento tras un tiempo agotado no pague dos veces. Tras N fallas va a mensajes muertos para revisión humana, "
+        + "y el libro mayor solo agrega asientos: un error se corrige con un reverso.");
+
+    // EJEMPLOS: la galería de la escena 17 y dos pedidos en línea despachados (uno a precio de lista, otro negociado en la 23).
+    private static readonly Vendedor Galeria = new(2, "Galería Cerro Alegre (ejemplo)", 2, 0.20m);
+    private static readonly Variante Enmarcada = new(1004, 33, "GRAB-001-GCA", "Xilografía Selva",
+        new Dictionary<string, string> { ["presentación"] = "enmarcada" }, 189.99m, 3, VendedorId: 2);
+    private static readonly Variante Bloc = new(22, 22, "MAT-003", "Bloc de Acuarela 300 g", Variante.SinAtributos, 22.99m, 180);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // Tres pedidos de ejemplo: uno mixto (galería + Musa), uno negociado y uno que todavía no sale.
+        var hoy = DateTimeOffset.UtcNow;
+        var deLista = Pedido.EnLinea(917, 8, DateTime.Now);
+        deLista.AgregarLinea(Enmarcada, 1);
+        deLista.AgregarLinea(Bloc, 2);
+        deLista.Enviar();
+        var negociado = Pedido.EnLinea(918, 8, DateTime.Now);
+        negociado.AgregarAcordado(Enmarcada, new AcuerdoDePrecio(1, 8, 1004, Dinero.EnBase(165m), hoy.AddHours(24)), hoy);
+        negociado.Enviar();
+        var sinEnviar = Pedido.EnLinea(919, 8, DateTime.Now);
+        sinEnviar.AgregarLinea(Enmarcada, 1);
+
+        Ui.Paso("1 · El sistema PROPONE (solo lo despachado, solo lo de la galería)");
+        Ui.Mal($"Con el pedido #919 sin despachar → {Liquidacion.Proponer(1, Galeria, [sinEnviar]).Error}");
+        var liquidacion = Liquidacion.Proponer(1, Galeria, [deLista, negociado]).Valor!;
+        foreach (var l in liquidacion.Lineas)
+            Ui.Info($"Pedido #{l.PedidoId}: subtotal {Ui.Dinero(l.Subtotal),9} − comisión {Ui.Dinero(l.Comision),7} = {Ui.Dinero(l.Neto),9}");
+        Ui.Ok($"Liquidación #{liquidacion.LiquidacionId}: {Ui.Dinero(liquidacion.Total)} a la galería · el bloc de Musa del pedido #917 no aparece");
+    }
+}
