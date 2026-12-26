@@ -141,4 +141,30 @@ public class PiezaNegociadaTests
         Assert.Equal(1, resultados.Count(x => x));
         Assert.Equal(resultados[^1], n.Estado == EstadoNegociacion.Aceptada); // aceptó solo si ganó la obra
     }
+
+    [Fact] // Si no paga en 24 h, la obra vuelve a la venta y el precio acordado ya no sirve
+    public void El_acuerdo_y_la_reserva_vencen_juntos()
+    {
+        var (servicio, reservas) = Armar();
+        var r = servicio.AceptarYApartar(Negociar(), Parte.Vendedor, [Unica], 936, Acepta).Valor!;
+        var despues = Acepta + Negociacion.VigenciaDelAcuerdo + TimeSpan.FromMinutes(1);
+
+        Assert.Null(reservas.ApartadoPor(5001, despues));
+        Assert.Contains("venció", Pedido.EnLinea(937, 8, T0.DateTime)
+            .AgregarEjemplarAcordado(Acuarela, Unica, new AcuerdoDePrecio(31, 8, 1006, Dinero.EnBase(345m), Acepta + Negociacion.VigenciaDelAcuerdo), despues).Error);
+        Assert.Equal(345m, r.Total);
+    }
+
+    [Fact] // La membrana nueva
+    public void AgregarEjemplarAcordado_rechaza_lo_que_no_corresponde()
+    {
+        var acuerdo = new AcuerdoDePrecio(31, 8, 1006, Dinero.EnBase(345m), Acepta.AddHours(24));
+        var bloc = new Variante(22, 22, "MAT-003", "Bloc", Variante.SinAtributos, 22.99m, 180);
+        var p = Pedido.EnLinea(938, 8, T0.DateTime);
+
+        Assert.Contains("no se vende por ejemplar", p.AgregarEjemplarAcordado(bloc, Unica, acuerdo, Acepta).Error);
+        Assert.Contains("otro cliente", Pedido.EnLinea(939, 6, T0.DateTime).AgregarEjemplarAcordado(Acuarela, Unica, acuerdo, Acepta).Error);
+        Assert.True(p.AgregarEjemplarAcordado(Acuarela, Unica, acuerdo, Acepta).Exito);
+        Assert.Contains("ya está en este pedido", p.AgregarEjemplarAcordado(Acuarela, Unica, acuerdo, Acepta).Error);
+    }
 }
