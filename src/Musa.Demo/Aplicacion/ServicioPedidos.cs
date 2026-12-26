@@ -70,7 +70,9 @@ public sealed class ServicioPedidos(
 
         // La regla la elige la calculadora y la calcula la regla; el caso de uso solo las une.
         var regla = descuentos.ReglaPara(cliente.TipoClienteId);
-        var d = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));
+        var descuento = regla.Calcular(pedido.SubtotalConMoneda); // escena 26 (R15): el descuento sabe en qué moneda calcula
+        if (!descuento.Exito) return Resultado<Pedido>.Falla(descuento.Error!);
+        var d = pedido.AplicarDescuento(descuento.Valor!.Monto);
         if (!d.Exito) return Resultado<Pedido>.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido
 
         await repositorio.GuardarAsync(pedido, ct); // solo se guarda lo que la célula aceptó entero
