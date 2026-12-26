@@ -178,4 +178,40 @@ public class EstadoSubPedidoTests
         Assert.All(p.SubPedidos, s => Assert.Equal(EstadoPedido.Cancelado, s.Estado));
         Assert.Contains("despachó", Liquidacion.Proponer(1, Galeria, [p]).Error);
     }
+
+    [Fact] // Hormonas: una nueva por parte; la de siempre, una sola vez y solo al final
+    public async Task Cada_parte_publica_su_hormona_y_PedidoEnviado_sale_una_vez_al_final()
+    {
+        var (servicio, repo, bus) = Armar();
+        var partes = new List<SubPedidoEnviado>();
+        var enteros = new List<PedidoEnviado>();
+        bus.Suscribir<SubPedidoEnviado>("prueba", (e, _) => { lock (partes) partes.Add(e); return Task.CompletedTask; });
+        bus.Suscribir<PedidoEnviado>("prueba", (e, _) => { lock (enteros) enteros.Add(e); return Task.CompletedTask; });
+        await repo.GuardarAsync(Mixto(947));
+
+        Assert.True((await servicio.EnviarSubPedidoAsync(947, Galeria.VendedorId)).Exito);
+        await bus.EsperarInactivoAsync();
+        Assert.Equal([(1004, 1)], Assert.Single(partes).Variantes);
+        Assert.Empty(enteros);
+
+        Assert.True((await servicio.EnviarSubPedidoAsync(947, Vendedor.MusaId)).Exito);
+        await bus.EsperarInactivoAsync();
+        Assert.Equal([Galeria.VendedorId, Vendedor.MusaId], partes.Select(e => e.VendedorId));
+        Assert.Equal([(22, 2), (1004, 1)], Assert.Single(enteros).Variantes!);
+    }
+
+    [Fact]
+    public async Task EnviarAsync_avisa_una_parte_por_vendedor()
+    {
+        var (servicio, repo, bus) = Armar();
+        var partes = new List<int>();
+        bus.Suscribir<SubPedidoEnviado>("prueba", (e, _) => { lock (partes) partes.Add(e.VendedorId); return Task.CompletedTask; });
+        await repo.GuardarAsync(Mixto(948));
+
+        await servicio.EnviarAsync(948);
+        await bus.EsperarInactivoAsync();
+
+        // Order(): el bus no garantiza orden entre hormonas de un mismo envío; se compara ordenado.
+        Assert.Equal([Vendedor.MusaId, Galeria.VendedorId], partes.Order());
+    }
 }
