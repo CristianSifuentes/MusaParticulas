@@ -67,4 +67,14 @@ public class CuracionTests
         Assert.Equal(enVivo.MasVendidos(10), Tendencias.Reconstruir(repo.Todos()).MasVendidos(10));
         Assert.DoesNotContain(enVivo.MasVendidos(10), t => t.ProductoId == 1);
     }
+
+    [Fact] // Una exposición tiene fechas
+    public void Una_coleccion_solo_es_vigente_entre_sus_fechas()
+    {
+        var c = new Coleccion(1, "Invierno", "Equipo Musa", Hoy.AddDays(-1), Hoy.AddDays(1), [33]);
+
+        Assert.True(c.VigenteEn(Hoy));
+        Assert.False(c.VigenteEn(Hoy.AddDays(2)));
+        Assert.False(c.VigenteEn(Hoy.AddDays(-2)));
+    }
 }
