@@ -17,8 +17,7 @@ public sealed class E30_BrokerReal : IEscena
         + "las pruebas del contrato UNA vez y las corro contra el bus en memoria y contra un RabbitMQ real en un contenedor "
         + "(Testcontainers). Si pasan las dos, el cambio es una línea en la raíz de composición.");
 
-    // Sin async hasta el paso 17: un método async sin ningún await es la advertencia CS1998.
-    public Task EjecutarAsync(CancellationToken ct)
+    public async Task EjecutarAsync(CancellationToken ct)
     {
         Ui.Paso("Lo que ya estaba listo antes de tocar un broker (escalera DC24)");
         Ui.Ok("Escena 20 · EventoId + bandeja de entrada: un duplicado no produce un segundo efecto");
@@ -49,6 +48,29 @@ public sealed class E30_BrokerReal : IEscena
             Ui.Info("   MUSA_BUS=amqp://guest:guest@localhost:5672 dotnet run --project src/Musa.Demo -- --todas");
             Ui.Nota("Con MUSA_BUS, TODO el demo (escenas 1–30) usa RabbitMQ: es la misma línea de Program.cs.");
         }
-        return Task.CompletedTask;
+        else
+            await EnVivoAsync(new Uri(amqp), ct);
+    }
+
+    // Un bus PROPIO con un prefijo único: lo que pasa aquí no se mezcla con las colas del demo ni de otra corrida.
+    private static async Task EnVivoAsync(Uri amqp, CancellationToken ct)
+    {
+        await using var bus = await BusRabbitMq.ConectarAsync(amqp, new BandejaDeEntrada(), new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50)),
+                                                              prefijo: $"escena30-{Guid.NewGuid():N}"[..20], ct: ct);
+        var avisos = 0;
+        bus.Suscribir<PedidoCreado>("Notificaciones", (e, _) =>
+        {
+            if (e.ClienteId == 999) throw new InvalidOperationException("el cliente 999 no existe");
+            Interlocked.Increment(ref avisos);
+            Ui.Hormona($"Notificaciones ← PedidoCreado #{e.PedidoId} por RabbitMQ ({e.EventoId.ToString()[..8]})");
+            return Task.CompletedTask;
+        });
+        var evento = new PedidoCreado(951, 8, 120m);
+        await bus.PublicarAsync(evento, ct);
+        await bus.PublicarAsync(evento, ct); // el mismo, otra vez
+        await bus.PublicarAsync(new PedidoCreado(952, 999, 10m), ct);
+        await bus.EsperarInactivoAsync(ct);
+        await Task.Delay(300, ct); // el dead-lettering ocurre en el broker
+        Ui.Ok($"{avisos} aviso por 2 entregas del mismo evento · {await bus.MuertosEnColaAsync(ct)} en {bus.ColaDeMuertos}");
     }
 }
