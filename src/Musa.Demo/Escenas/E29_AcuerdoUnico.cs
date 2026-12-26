@@ -1,0 +1,48 @@
+// Escenas/E29_AcuerdoUnico.cs · escena 29: un precio acordado, una compra.
+using Musa.Demo.Aplicacion;  // ServicioAcuerdos
+using Musa.Demo.Datos;       // AcuerdosEnMemoria
+using Musa.Demo.Dominio;     // Pedido, Negociacion, AcuerdoDePrecio
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E29_AcuerdoUnico : IEscena
+{
+    public int Numero => 29;
+    public string Titulo => "Un precio acordado, una compra: lo que la célula no puede ver";
+    public string Idea => "Un pedido sabe lo que tiene adentro, no lo que hay en los demás. «Una sola vez entre todos los pedidos» no es regla de la célula: es una operación atómica fuera de ella.";
+    public string Analogia => "Una llave de un solo uso: la cerradura de cada puerta comprueba que la llave sea la correcta, pero que no se haya usado ya en otra puerta solo lo sabe quien lleva el registro.";
+    public (string, string) Entrevista => (
+        "Un cliente negoció un precio especial. ¿Cómo evitas que lo use en dos compras?",
+        "La validación del pedido (cliente, producto, vigencia) no alcanza: cada pedido solo se ve a sí mismo. Tomo el acuerdo con "
+        + "una operación atómica antes de agregarlo (en SQL, un UPDATE condicional con @@ROWCOUNT = 1), y si el pedido lo "
+        + "rechaza, lo libero. Es el mismo patrón que reservar una pieza única, y lo pruebo con cientos de pedidos a la vez.");
+
+    // EJEMPLOS: la galería y la xilografía enmarcada de la escena 17, negociadas como en la 23.
+    private static readonly Variante Enmarcada = new(1004, 33, "GRAB-001-GCA", "Xilografía Selva",
+        new Dictionary<string, string> { ["presentación"] = "enmarcada" }, 189.99m, 3, VendedorId: 2);
+
+    // Sin async hasta el paso 16: un método async sin ningún await es la advertencia CS1998.
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        var ahora = DateTimeOffset.UtcNow;
+        var acuerdo = Negociar(1, ahora);
+
+        Ui.Paso("Auditoría · lo que la escena 23 dejó escrito");
+        Ui.Info($"Acuerdo #{acuerdo.NegociacionId}: cliente {acuerdo.ClienteId}, «{Enmarcada.Descripcion}» a {Ui.Dinero(acuerdo.Precio)} (lista {Ui.Dinero(new Dinero(Enmarcada.Precio, Enmarcada.Moneda))})");
+        var a = Pedido.EnLinea(931, 8, DateTime.Now);
+        var b = Pedido.EnLinea(932, 8, DateTime.Now);
+        Ui.Mal($"Pedido #931 → {(a.AgregarAcordado(Enmarcada, acuerdo, ahora).Exito ? "aceptado" : "no")} · pedido #932 → {(b.AgregarAcordado(Enmarcada, acuerdo, ahora).Exito ? "aceptado" : "no")}: el mismo descuento, dos veces");
+        Ui.Nota("No es un bug de la membrana: cada pedido solo ve sus líneas. La regla «una vez entre todos» no le pertenece.");
+        return Task.CompletedTask;
+    }
+
+    // Una negociación completa de la escena 23, para tener un acuerdo de verdad: 140 → 175 → 165, aceptada.
+    private static AcuerdoDePrecio Negociar(int id, DateTimeOffset ahora)
+    {
+        var n = Negociacion.Abrir(id, 8, Enmarcada, Dinero.EnBase(160m), ahora, TimeSpan.FromHours(48)).Valor!;
+        n.Ofertar(Dinero.EnBase(140m), ahora);
+        n.Contraofertar(Dinero.EnBase(175m), ahora);
+        n.Ofertar(Dinero.EnBase(165m), ahora);
+        return n.Aceptar(Parte.Vendedor, ahora).Valor!;
+    }
+}
