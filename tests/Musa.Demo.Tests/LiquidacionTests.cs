@@ -59,4 +59,69 @@ public class LiquidacionTests
     [Fact]
     public void Nunca_se_paga_algo_que_nadie_firmo() =>
         Assert.False(Propuesta().MarcarPagada("TRX-0001").Exito);
+
+    [Fact] // Aprobar encola, pero NO paga en el mismo paso
+    public void Aprobar_encola_la_orden_sin_llamar_a_la_pasarela()
+    {
+        var pasarela = new PasarelaPagosSimulada();
+        var servicio = new ServicioLiquidaciones(pasarela, new LibroMayor());
+        servicio.Registrar(Propuesta());
+
+        Assert.True(servicio.Aprobar(1, "Ana (Finanzas)").Exito);
+
+        Assert.Single(servicio.Pendientes);
+        Assert.Equal(0, pasarela.Transferencias);
+    }
+
+    [Fact] // La vuelta posterior paga, marca y asienta
+    public async Task La_vuelta_posterior_paga_una_vez_y_asienta()
+    {
+        var pasarela = new PasarelaPagosSimulada();
+        var libro = new LibroMayor();
+        var servicio = new ServicioLiquidaciones(pasarela, libro);
+        var l = Propuesta();
+        servicio.Registrar(l);
+        servicio.Aprobar(1, "Ana (Finanzas)");
+
+        Assert.Equal(1, await servicio.ProcesarBandejaAsync());
+        Assert.Equal(0, await servicio.ProcesarBandejaAsync()); // correr la vuelta otra vez no hace nada
+
+        Assert.Equal(EstadoLiquidacion.Pagada, l.Estado);
+        Assert.Equal(1, pasarela.Transferencias);
+        Assert.Equal(l.Total, libro.SaldoDe(2, "USD"));
+    }
+
+    [Fact] // La trampa clásica: la pasarela cobra y no responde. El reintento con la misma clave NO paga dos veces.
+    public async Task Un_reintento_tras_un_tiempo_agotado_no_paga_dos_veces()
+    {
+        var pasarela = new PasarelaPagosSimulada { CobrarSinResponder = true };
+        var libro = new LibroMayor();
+        var servicio = new ServicioLiquidaciones(pasarela, libro);
+        var l = Propuesta();
+        servicio.Registrar(l);
+        servicio.Aprobar(1, "Ana (Finanzas)");
+
+        Assert.Equal(0, await servicio.ProcesarBandejaAsync()); // tiempo agotado: queda pendiente
+        Assert.Equal(1, await servicio.ProcesarBandejaAsync()); // reintento: la pasarela reconoce la clave
+
+        Assert.Equal(1, pasarela.Transferencias);
+        Assert.Single(libro.Movimientos);
+        Assert.Equal(EstadoLiquidacion.Pagada, l.Estado);
+    }
+
+    [Fact] // R19: lo que falla demasiadas veces no se pierde ni se reintenta para siempre
+    public async Task Tras_tres_fallas_la_orden_va_a_mensajes_muertos()
+    {
+        var pasarela = new PasarelaPagosSimulada { FallarProximas = 10 };
+        var servicio = new ServicioLiquidaciones(pasarela, new LibroMayor());
+        var l = Propuesta();
+        servicio.Registrar(l);
+        servicio.Aprobar(1, "Ana (Finanzas)");
+
+        for (var i = 0; i < ServicioLiquidaciones.MaxIntentos; i++) await servicio.ProcesarBandejaAsync();
+
+        Assert.Empty(servicio.Pendientes);
+        Assert.Contains("3 intentos", Assert.Single(servicio.MensajesMuertos).Motivo);
+        Assert.Equal(EstadoLiquidacion.Aprobada, l.Estado); // firmada, no pagada: la ve una persona
+    }
 }
