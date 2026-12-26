@@ -6,6 +6,7 @@ using System.Text;                              // Encoding
 using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
 using Musa.Demo;                                // Ui
 using Musa.Demo.Aplicacion;                     // ServicioPedidos
+using Musa.Demo.Curacion;                       // Tendencias (escena 22)
 using Musa.Demo.Datos;                          // ILectorCatalogo, IRepositorioPedidos y sus adaptadores
 using Musa.Demo.Dominio;                        // Notificador y sus canales
 using Musa.Demo.Escenas;                        // IEscena
@@ -71,6 +72,10 @@ servicios.AddSingleton<ILectorOrganigrama, OrganigramaEnMemoria>();
 // Escena 14 · variantes (futura tabla Variantes, en memoria). Una línea: lo demás las recibe por constructor.
 servicios.AddSingleton<ILectorVariantes, VariantesEnMemoria>();
 
+// Escena 22 · curación: proyecciones que solo leen. Se suscriben al bus como cualquier receptor.
+// Singleton: la proyección que llena el bus y la que lee la escena tienen que ser la MISMA.
+servicios.AddSingleton<Tendencias>();
+
 // Escena 19 · creadores. El rol vive en la autoría, no en la persona.
 servicios.AddSingleton<ILectorCreadores, CreadoresEnMemoria>();
 
@@ -122,6 +127,7 @@ var bus = proveedor.GetRequiredService<IBusDeEventos>();
 bus.Suscribir<PedidoCreado>("Notificaciones", proveedor.GetRequiredService<Notificaciones>().AlCrearseUnPedido);
 bus.Suscribir<PedidoEnviado>("Inventario", proveedor.GetRequiredService<Inventario>().AlEnviarseUnPedido);
 bus.Suscribir<PedidoCreado>("Analítica", proveedor.GetRequiredService<AnaliticaVentas>().AlCrearseUnPedido);
+bus.Suscribir<PedidoEnviado>("Curación", proveedor.GetRequiredService<Tendencias>().AlEnviarseUnPedido);
 
 // Ctrl+C no mata el proceso de golpe: e.Cancel = true le dice a .NET «no termines tú»,
 // y en su lugar avisamos al token para que la escena en curso termine ordenada.
