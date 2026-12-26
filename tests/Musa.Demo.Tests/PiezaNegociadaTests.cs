@@ -1,4 +1,6 @@
 // tests/Musa.Demo.Tests/PiezaNegociadaTests.cs · primero lo que hoy pasa al negociar una pieza única; después, apartar antes de aceptar.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
 using Musa.Demo.Dominio;
 
 namespace Musa.Demo.Tests;
@@ -55,5 +57,30 @@ public class PiezaNegociadaTests
 
         var linea = Assert.Single(p.Lineas);
         Assert.Equal((389.99m, (int?)5001, (int?)null), (linea.PrecioUnitario, linea.EjemplarId, linea.NegociacionId));
+    }
+
+    // ── Funciones de aptitud: aceptar es prometer, y no se promete lo que no se tiene ──
+
+    private static (ServicioPiezaNegociada Servicio, ReservasEnMemoria Reservas) Armar()
+    {
+        var reservas = new ReservasEnMemoria();
+        return (new ServicioPiezaNegociada(reservas, new AcuerdosEnMemoria()), reservas);
+    }
+
+    private static readonly DateTimeOffset Acepta = T0.AddMinutes(10);
+
+    [Fact]
+    public void Aceptar_aparta_la_obra_para_el_comprador_al_precio_acordado()
+    {
+        var (servicio, reservas) = Armar();
+        var n = Negociar();
+
+        var r = servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 931, Acepta);
+
+        Assert.True(r.Exito, r.Error);
+        var linea = Assert.Single(r.Valor!.Lineas);
+        Assert.Equal((345m, (int?)5001, (int?)31), (linea.PrecioUnitario, linea.EjemplarId, linea.NegociacionId));
+        Assert.Equal(EstadoNegociacion.Aceptada, n.Estado);
+        Assert.Equal(931, reservas.ApartadoPor(5001, Acepta.AddHours(23))); // apartada mientras el acuerdo vive
     }
 }
