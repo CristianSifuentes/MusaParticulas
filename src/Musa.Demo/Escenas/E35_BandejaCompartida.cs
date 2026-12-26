@@ -1,0 +1,43 @@
+// Escenas/E35_BandejaCompartida.cs · escena 35: dos instancias, un solo efecto.
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E35_BandejaCompartida : IEscena
+{
+    public int Numero => 35;
+    public string Titulo => "La bandeja de entrada compartida: dos instancias, un solo efecto";
+    public string Idea => "Para escalar un receptor a varias instancias, la memoria de «qué ya procesé» no puede vivir en cada una. Va a una tabla, y la clave primaria es el árbitro.";
+    public string Analogia => "Un tejido con muchas células del mismo tipo: si cada una llevara su propia cuenta, dos responderían a la misma señal. La matriz que comparten guarda la marca de «esto ya se atendió».";
+    public (string, string) Entrevista => (
+        "Escalas un consumidor a tres instancias. ¿Cómo evitas que un mensaje duplicado se procese dos veces?",
+        "La idempotencia no puede vivir en memoria: cada instancia vería solo sus duplicados. Uso una tabla (Receptor, EventoId) con "
+        + "clave primaria y el INSERT decide: el que choca con la clave es un duplicado. Si el efecto vive en la misma base, va en la "
+        + "misma transacción que el INSERT; si es externo (un email), acepto que una caída entre los dos deja el evento como procesado "
+        + "sin efecto, y lo digo.");
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso("El problema que dejó escrito la escena 32");
+        Ui.Info($"Una bandeja por instancia → el duplicado produce {await DosInstancias(new BandejaDeEntrada(), new BandejaDeEntrada(), ct)} efectos");
+        var compartida = new BandejaDeEntrada();
+        Ui.Ok($"La MISMA bandeja para las dos → {await DosInstancias(compartida, compartida, ct)} efecto");
+        Ui.Nota("Dos buses en memoria hacen de dos procesos. Entre procesos de verdad, «la misma bandeja» tiene que ser una tabla.");
+    }
+
+    // Dos buses en memoria hacen de dos instancias; el mismo evento llega una vez a cada una.
+    private static async Task<int> DosInstancias(BandejaDeEntrada a, BandejaDeEntrada b, CancellationToken ct)
+    {
+        var efectos = 0;
+        var busA = new BusEnMemoria(a);
+        var busB = new BusEnMemoria(b);
+        busA.Suscribir<PedidoCreado>("Notificaciones", (_, _) => { Interlocked.Increment(ref efectos); return Task.CompletedTask; });
+        busB.Suscribir<PedidoCreado>("Notificaciones", (_, _) => { Interlocked.Increment(ref efectos); return Task.CompletedTask; });
+        var evento = new PedidoCreado(951, 8, 120m);
+        await busA.PublicarAsync(evento, ct);
+        await busB.PublicarAsync(evento, ct);
+        await busA.EsperarInactivoAsync(ct);
+        await busB.EsperarInactivoAsync(ct);
+        return efectos;
+    }
+}
