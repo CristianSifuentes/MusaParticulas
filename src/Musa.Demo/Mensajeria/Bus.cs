@@ -61,11 +61,16 @@ public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera)
     public static readonly PoliticaDeReintentos UnIntento = new(1, TimeSpan.Zero);
 }
 
+/// <summary>Una hormona que un receptor no pudo procesar. Se guarda entera para que una persona la pueda reintentar.</summary>
+public sealed record MensajeMuerto(string Receptor, object Evento, int Intentos, string Motivo, DateTimeOffset Momento);
+
 /// <summary>
 /// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores
 /// ni sabe cuántos hay. En producción esto sería RabbitMQ, Azure Service Bus, Kafka…
 /// Escena 20: con una BandejaDeEntrada, cada receptor procesa cada hormona una sola vez aunque llegue repetida (R18).
 /// Sin ella (null), el bus se comporta como antes: es la forma de mostrar el problema.
+/// Escena 28: un receptor que falla se reintenta según la política y, si se rinde, la hormona queda en mensajes muertos
+/// POR RECEPTOR (los demás ya la procesaron). Nada se pierde en silencio; una persona la reintenta cuando lo arregla.
 /// </summary>
 public sealed class BusEnMemoria : IBusDeEventos
 {
@@ -78,6 +83,7 @@ public sealed class BusEnMemoria : IBusDeEventos
     // Cada receptor: su nombre, el tipo de hormona que escucha y una función que recibe object.
     // Una lista de tuplas con nombre; [] = lista vacía.
     private readonly List<(string Receptor, Type Tipo, Func<object, CancellationToken, Task> Manejar)> _receptores = [];
+    private readonly List<MensajeMuerto> _muertos = []; // escena 28: lo que cada receptor no pudo procesar
     // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.
     private readonly Lock _candado = new();
     // Cuántas hormonas circulan todavía. Se cambia con Interlocked (atómico): publican y bombean hilos distintos.
@@ -93,6 +99,9 @@ public sealed class BusEnMemoria : IBusDeEventos
         _politica = politica ?? PoliticaDeReintentos.UnIntento;
         _ = Task.Run(BombearAsync);
     }
+
+    // Una COPIA tomada bajo el candado: quien la recorre no ve la lista cambiar.
+    public IReadOnlyList<MensajeMuerto> MensajesMuertos { get { lock (_candado) return [.. _muertos]; } }
 
     public void Suscribir<T>(string receptor, Func<T, CancellationToken, Task> manejador)
     {
@@ -166,6 +175,7 @@ public sealed class BusEnMemoria : IBusDeEventos
                 }
                 if (_bandeja is not null && hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar
                 Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}");
+                lock (_candado) _muertos.Add(new MensajeMuerto(receptor, evento, intento, ex.Message, DateTimeOffset.UtcNow));
                 return false;
             }
         }
