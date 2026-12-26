@@ -38,6 +38,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 32 · La señalización con retroalimentación | `feature/31-escena-23-negociacion` (1 commits) | `feature/63-escena-23-negociacion` | [`docs/paso-a-paso-32-escena-23.pdf`](docs/paso-a-paso-32-escena-23.pdf) · 61 págs. |
 | 33 · La coagulación | `feature/32-escena-24-liquidaciones` (1 commits) | `feature/65-escena-24-liquidaciones` | [`docs/paso-a-paso-33-escena-24.pdf`](docs/paso-a-paso-33-escena-24.pdf) · 63 págs. |
 | 34 · El organismo multicelular | `feature/33-escena-25-sub-pedido` (2 commits) | `feature/67-escena-25-sub-pedido` | [`docs/paso-a-paso-34-escena-25.pdf`](docs/paso-a-paso-34-escena-25.pdf) · 64 págs. |
+| 35 · La termorregulación | `feature/34-escena-26-umbrales` (2 commits) | `feature/69-escena-26-umbrales` | [`docs/paso-a-paso-35-escena-26.pdf`](docs/paso-a-paso-35-escena-26.pdf) · 60 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -488,6 +489,19 @@ Tres agujeros mostrados y cerrados: liquidar lo que no se despachó (2→3), ace
 
 La rama original tiene dos commits: los pasos 1–2 son la caracterización (el pedido se envía entero) y no se ponen rojos después. Tres agujeros mostrados y cerrados: tocar un pedido enviado en parte (5→6→7), un Enviar() que deja partes atrás (7→8) y una galería que espera a Musa para cobrar (8→9). PedidoEnviado no cambia de significado: lo parcial va en una hormona nueva.
 
+## Parte 35 · La termorregulación (escena 26: umbrales con moneda (cierra R15))
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–2 | Los bordes de hoy | caracterización: 2,000, 500, 15, 25, 40 y 10 exactos (147 pruebas) |
+| 3–6 | El umbral | `Umbral`: base, fallar con nombre y otra moneda, inmutable |
+| 7–9 | Los descuentos | el porcentaje por defecto, el corporativo con su umbral y el caso de uso con `Dinero` |
+| 10–12 | Envío y Lealtad | `TarifasEnvio`, cotizar con moneda y Lealtad con su escala |
+| 13–16 | Lo nuevo, fijado | 8 pruebas: 155 en verde |
+| 17–20 | La escena 26 | auditoría, el bug silencioso, CLP, envío, Lealtad y la historia clínica |
+
+La rama original tiene dos commits: los pasos 1–2 son la caracterización (los bordes exactos de hoy) y no se ponen rojos después. Dos agujeros mostrados y cerrados: un Umbral.Con que modifica el original compartido (5→6) y un corporativo que hereda el cálculo por porcentaje y le da 10 % a 2,500 pesos (7→8).
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -559,7 +573,9 @@ La rama original tiene dos commits: los pasos 1–2 son la caracterización (el 
 - `feature/65-escena-24-liquidaciones`: los 20 pasos de la parte 33.
 - `feature/66-guia-escena-24`: la guía de la parte 33.
 - `feature/67-escena-25-sub-pedido`: los 20 pasos de la parte 34.
-- `feature/68-guia-escena-25`: la guía de la parte 34 y este README.
+- `feature/68-guia-escena-25`: la guía de la parte 34.
+- `feature/69-escena-26-umbrales`: los 20 pasos de la parte 35.
+- `feature/70-guia-escena-26`: la guía de la parte 35 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -598,6 +614,7 @@ git log --reverse --oneline --no-merges feature/60-guia-escena-21..feature/61-es
 git log --reverse --oneline --no-merges feature/62-guia-escena-22..feature/63-escena-23-negociacion  # parte 32
 git log --reverse --oneline --no-merges feature/64-guia-escena-23..feature/65-escena-24-liquidaciones  # parte 33
 git log --reverse --oneline --no-merges feature/66-guia-escena-24..feature/67-escena-25-sub-pedido  # parte 34
+git log --reverse --oneline --no-merges feature/68-guia-escena-25..feature/69-escena-26-umbrales  # parte 35
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

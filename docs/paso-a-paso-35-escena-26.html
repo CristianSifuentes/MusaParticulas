@@ -1,0 +1,1109 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la termorregulación</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 35 · guía para teclear a mano</p>
+<h1>La<br>termorregulación</h1><p class="sub">escena 26: umbrales con moneda (cierra R15)</p>
+<p class="lead">La rama <code>feature/34-escena-26-umbrales</code> de <code>MusaEvolutivo</code> (2 commits: la caracterización y la escena; 10 archivos, 282 líneas) en <b>20 commits</b>: «10 % desde 2,000» o «envío 15» eran dólares sin decirlo. Un porcentaje no tiene moneda; un umbral sí. Cada umbral pasa a decir su moneda, se define por moneda (lo decide el negocio, nunca se convierte solo) y, sin ella, la regla falla con nombre. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–2</td><td>Los bordes de hoy</td><td>caracterización: 2,000, 500, 15, 25, 40 y 10 exactos (147 pruebas)</td></tr><tr><td>3–6</td><td>El umbral</td><td><code>Umbral</code>: base, fallar con nombre y otra moneda, inmutable</td></tr><tr><td>7–9</td><td>Los descuentos</td><td>el porcentaje por defecto, el corporativo con su umbral y el caso de uso con <code>Dinero</code></td></tr><tr><td>10–12</td><td>Envío y Lealtad</td><td><code>TarifasEnvio</code>, cotizar con moneda y Lealtad con su escala</td></tr><tr><td>13–16</td><td>Lo nuevo, fijado</td><td>8 pruebas: 155 en verde</td></tr><tr><td>17–20</td><td>La escena 26</td><td>auditoría, el bug silencioso, CLP, envío, Lealtad y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 26</b></td><td><b>los umbrales con moneda</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 34</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/69-escena-26-umbrales</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 y 2 son la caracterización (corre <code>dotnet test</code>). Los pasos 3 a 12 se prueban en el laboratorio (plantilla A);
+los pasos 5 y 7 muestran un agujero a propósito que el paso siguiente cierra. Desde el 17 corre <code>dotnet run -- --escena 26</code>.
+Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714 de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se mueve el termostato a otra escala y se mira si se equivoca en silencio.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Si un umbral se compara en la moneda correcta.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Los bordes de hoy</div><h2>caracterización, los bordes del corporativo y del seguro</h2></div></div>
+<p class="analogia">Caracterización: Corporativo desde 2,000 exactos y el seguro desde 500 exactos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/UmbralesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/UmbralesTests.cs | 32 ++++++++++++++++++++++++++++++++
+ 1 file changed, 32 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/UmbralesTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,32 @@</span><span class="add">+// tests/Musa.Demo.Tests/UmbralesTests.cs · primero los bordes de hoy; después, cada umbral dice su moneda.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 26 · R15, umbrales en moneda base. Primero la CARACTERIZACIÓN: los bordes exactos de hoy, en la moneda base.</span><span class="add">+/// Se escribieron antes del cambio; si alguna se pone roja, el cambio movió un umbral que ya funcionaba.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class UmbralesTests</span><span class="add">+{</span><span class="add">+    private static readonly Pais Chile = new(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);</span><span class="add">+</span><span class="add">+    private static ContextoEnvio Envio(decimal precio, int categoriaId = 4) =&gt;</span><span class="add">+        new(new Producto(99, &quot;X&quot;, &quot;Obra de prueba&quot;, categoriaId, precio, 1), Chile, Chile);</span><span class="add">+</span><span class="add">+    // ── Caracterización: los bordes de hoy ───────────────────────────────────────────</span><span class="add">+</span><span class="add">+    // Los bordes EXACTOS: 1,999.99 no llega, 2,000 sí. Un cambio que mueva el umbral un centavo se pone rojo.</span><span class="add">+    [Theory]</span><span class="add">+    [InlineData(1999.99, 0)]</span><span class="add">+    [InlineData(2000, 200)]</span><span class="add">+    [InlineData(2500, 250)]</span><span class="add">+    public void Corporativo_da_10_por_ciento_desde_2000(decimal subtotal, decimal esperado) =&gt;</span><span class="add">+        Assert.Equal(esperado, new DescuentoCorporativo().Calcular(subtotal));</span><span class="add">+</span><span class="add">+    [Theory]</span><span class="add">+    [InlineData(499.99, false)]</span><span class="add">+    [InlineData(500, true)]</span><span class="add">+    public void El_seguro_aplica_desde_500(decimal precio, bool aplica) =&gt;</span><span class="add">+        Assert.Equal(aplica, new SeguroDeObra().Aplica(Envio(precio)));</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   146, Omitido:     0, Total:   146, Duración: 303 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Antes de tocar un umbral se fijan sus <b>bordes exactos</b>: 1,999.99 no llega, 2,000 sí. Si el cambio los mueve un centavo, se pone rojo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/UmbralesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización, los bordes del corporativo y del seguro&quot;</b></pre><p class='commit'>Commit de referencia: 2c40da7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Los montos fijos de hoy</div><h2>caracterización, los cargos fijos del envío</h2></div></div>
+<p class="analogia">Caracterización: los cargos fijos 15, 25, 40 y el mínimo frágil de 10.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/UmbralesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/UmbralesTests.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/UmbralesTests.cs</span><span class="hunk">@@ -29,4 +29,15 @@ public class UmbralesTests</span><span class="ctx">     [InlineData(500, true)]</span><span class="ctx">     public void El_seguro_aplica_desde_500(decimal precio, bool aplica) =&gt;</span><span class="ctx">         Assert.Equal(aplica, new SeguroDeObra().Aplica(Envio(precio)));</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Los_cargos_fijos_son_15_25_40_y_el_fragil_minimo_10()</span><span class="add">+    {</span><span class="add">+        var c = Envio(100m, categoriaId: 1);</span><span class="add">+</span><span class="add">+        Assert.Equal(15m, new EnvioBase().Calcular(c));</span><span class="add">+        Assert.Equal(25m, new CertificadoAutenticidad().Calcular(c));</span><span class="add">+        Assert.Equal(40m, new EnvioInternacional().Calcular(c));</span><span class="add">+        Assert.Equal(10m, new EmbalajeFragil().Calcular(c));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   147, Omitido:     0, Total:   147, Duración: 312 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual al primer commit del original (<code>fa7e8db</code>): la caracterización va antes que el cambio, en su propio commit.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/UmbralesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización, los cargos fijos del envío&quot;</b></pre><p class='commit'>Commit de referencia: 2e2caa7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Un monto que dice su moneda</div><h2>Umbral, un monto de negocio que dice su moneda</h2></div></div>
+<p class="analogia">Umbral: un nombre y un monto por moneda. Caso más simple: solo la base.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Umbral.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Umbral.cs | 29 +++++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Umbral.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,29 @@</span><span class="add">+// Dominio/Umbral.cs · un monto de negocio que dice su moneda, y que se define por moneda (nunca se convierte solo).</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 26 · cierra R15. Un monto de NEGOCIO (un umbral o un cargo fijo) dicho en una moneda: «10 % desde 2,000»,</span><span class="add">+/// «envío base 15», «1 punto cada 100». Antes era un decimal suelto y la moneda era un supuesto; ahora es un dato.</span><span class="add">+/// Se define POR MONEDA y nunca se traduce solo: 2,000 USD no son 2,000 CLP, ni tampoco «2,000 USD al tipo de cambio</span><span class="add">+/// de hoy» (ese número lo decide el negocio, redondo y estable, no la fluctuación del día).</span><span class="add">+/// Caso más simple: solo existe la moneda base, así que todo vale lo mismo que antes.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed record Umbral</span><span class="add">+{</span><span class="add">+    // moneda → monto. Privado: hacia afuera se lee con PorMoneda, de solo lectura.</span><span class="add">+    private readonly Dictionary&lt;string, decimal&gt; _porMoneda;</span><span class="add">+</span><span class="add">+    public string Nombre { get; }</span><span class="add">+    public IReadOnlyDictionary&lt;string, decimal&gt; PorMoneda =&gt; _porMoneda;</span><span class="add">+</span><span class="add">+    // Asignación con tuplas: dos campos en una línea.</span><span class="add">+    private Umbral(string nombre, Dictionary&lt;string, decimal&gt; porMoneda) =&gt; (Nombre, _porMoneda) = (nombre, porMoneda);</span><span class="add">+</span><span class="add">+    // new() { [clave] = valor }: un diccionario con un elemento (inicializador de índice).</span><span class="add">+    public static Umbral EnBase(string nombre, decimal monto) =&gt; new(nombre, new() { [Dinero.MonedaBase] = monto });</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;El valor en la moneda base: lo que el código de siempre usaba como decimal.&lt;/summary&gt;</span><span class="add">+    public decimal Base =&gt; _porMoneda[Dinero.MonedaBase];</span><span class="add">+</span><span class="add">+    public override string ToString() =&gt; string.Join(&quot; · &quot;, _porMoneda.Select(p =&gt; new Dinero(p.Value, p.Key).ToString()));</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var desde = Umbral.EnBase(&quot;Corporativo: 10 % desde&quot;, 2000m);
+Ui.Info($&quot;{desde.Nombre} {desde} · Base = {desde.Base}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Corporativo: 10 % desde 2,000.00 USD · Base = 2000</pre></div><h3>Por qué así</h3><ul><li><code>Base</code> devuelve el decimal de siempre: el código viejo puede leer el umbral sin cambiar ningún número.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Umbral.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Umbral, un monto de negocio que dice su moneda&quot;</b></pre><p class='commit'>Commit de referencia: 22688ac. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Fallar con nombre</div><h2>Umbral.En falla con nombre si falta la moneda</h2></div></div>
+<p class="analogia">En(moneda): el umbral en esa moneda, o por qué no existe.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Umbral.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Umbral.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Umbral.cs</span><span class="hunk">@@ -25,5 +25,10 @@ public sealed record Umbral</span><span class="ctx">     /// &lt;summary&gt;El valor en la moneda base: lo que el código de siempre usaba como decimal.&lt;/summary&gt;</span><span class="ctx">     public decimal Base =&gt; _porMoneda[Dinero.MonedaBase];</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;Sin valor para esa moneda, falla con nombre y apellido: nunca compara 2,000 CLP contra un umbral pensado en USD.&lt;/summary&gt;</span><span class="add">+    public Resultado&lt;Dinero&gt; En(string moneda) =&gt; _porMoneda.TryGetValue(moneda, out var monto)</span><span class="add">+        ? Resultado&lt;Dinero&gt;.Ok(new Dinero(monto, moneda))</span><span class="add">+        : Resultado&lt;Dinero&gt;.Falla($&quot;«{Nombre}» no está definido en {moneda}: un umbral se define por moneda, no se convierte solo.&quot;);</span><span class="add">+</span><span class="ctx">     public override string ToString() =&gt; string.Join(&quot; · &quot;, _porMoneda.Select(p =&gt; new Dinero(p.Value, p.Key).ToString()));</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var desde = Umbral.EnBase(&quot;Corporativo: 10 % desde&quot;, 2000m);
+Ui.Info($&quot;{desde.Nombre} {desde} · Base = {desde.Base}&quot;);
+foreach (var moneda in new[] { &quot;USD&quot;, &quot;CLP&quot; })
+{
+    var r = desde.En(moneda);
+    if (r.Exito) Ui.Ok($&quot;En({moneda}) → {r.Valor}&quot;); else Ui.Mal($&quot;En({moneda}) → {r.Error}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Corporativo: 10 % desde 2,000.00 USD · Base = 2000
+   ✓ En(USD) → 2,000.00 USD
+   ✗ En(CLP) → «Corporativo: 10 % desde» no está definido en CLP: un umbral se define por moneda, no se convierte solo.</pre></div><h3>Por qué así</h3><ul><li>Un umbral pensado en USD <b>nunca</b> se compara contra pesos: si falta la moneda, el error lo dice con nombre y apellido.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Umbral.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Umbral.En falla con nombre si falta la moneda&quot;</b></pre><p class='commit'>Commit de referencia: 49eac26. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Otra escala</div><h2>Umbral.Con agrega una moneda</h2></div></div>
+<p class="analogia">Con(moneda, monto): el negocio agrega una moneda. Pero modifica el original y acepta cualquier código.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Umbral.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Umbral.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Umbral.cs</span><span class="hunk">@@ -22,6 +22,13 @@ public sealed record Umbral</span><span class="ctx">     // new() { [clave] = valor }: un diccionario con un elemento (inicializador de índice).</span><span class="ctx">     public static Umbral EnBase(string nombre, decimal monto) =&gt; new(nombre, new() { [Dinero.MonedaBase] = monto });</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;Una moneda más.&lt;/summary&gt;</span><span class="add">+    public Umbral Con(string moneda, decimal monto)</span><span class="add">+    {</span><span class="add">+        _porMoneda[moneda] = monto;</span><span class="add">+        return this;</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     /// &lt;summary&gt;El valor en la moneda base: lo que el código de siempre usaba como decimal.&lt;/summary&gt;</span><span class="ctx">     public decimal Base =&gt; _porMoneda[Dinero.MonedaBase];</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var desde = Umbral.EnBase(&quot;Corporativo: 10 % desde&quot;, 2000m);
+Ui.Info($&quot;{desde.Nombre} {desde} · Base = {desde.Base}&quot;);
+var conClp = desde.Con(&quot;CLP&quot;, 1_800_000m);
+Ui.Info($&quot;con CLP:   {string.Join(&quot;, &quot;, conClp.PorMoneda.Keys)}&quot;);
+Ui.Info($&quot;original:  {string.Join(&quot;, &quot;, desde.PorMoneda.Keys)}  ← ¿cambió?&quot;);
+try { desde.Con(&quot;pesos&quot;, 1m); Ui.Mal($&quot;moneda «pesos» → aceptada: {string.Join(&quot;, &quot;, desde.PorMoneda.Keys)}&quot;); }
+catch (ArgumentException ex) { Ui.Ok($&quot;moneda «pesos» → {ex.Message}&quot;); }</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Corporativo: 10 % desde 2,000.00 USD · Base = 2000
+   con CLP:   USD, CLP
+   original:  USD, CLP  ← ¿cambió?
+   ✗ moneda «pesos» → aceptada: USD, CLP, pesos</pre></div><h3>Por qué así</h3><ul><li>Nada se convierte solo: «2,000 USD al tipo de cambio de hoy» cambiaría cada mañana y tendría centavos. El negocio decide un número redondo.</li><li><b>El agujero</b>: <code>Con</code> modifica el diccionario del umbral original y devuelve el mismo objeto. Agregar CLP a una regla se lo agrega a todas; y «pesos» entra como moneda.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Umbral.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Umbral.Con agrega una moneda&quot;</b></pre><p class='commit'>Commit de referencia: 32cb1f8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Inmutable y validado</div><h2>Umbral.Con es inmutable y valida la moneda</h2></div></div>
+<p class="analogia">Con devuelve un umbral nuevo y valida el código ISO.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Umbral.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Umbral.cs | 10 ++++------
+ 1 file changed, 4 insertions(+), 6 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Umbral.cs</span><span class="hunk">@@ -22,12 +22,10 @@ public sealed record Umbral</span><span class="ctx">     // new() { [clave] = valor }: un diccionario con un elemento (inicializador de índice).</span><span class="ctx">     public static Umbral EnBase(string nombre, decimal monto) =&gt; new(nombre, new() { [Dinero.MonedaBase] = monto });</span><span class="ctx"> </span><span class="del">-    /// &lt;summary&gt;Una moneda más.&lt;/summary&gt;</span><span class="del">-    public Umbral Con(string moneda, decimal monto)</span><span class="del">-    {</span><span class="del">-        _porMoneda[moneda] = monto;</span><span class="del">-        return this;</span><span class="del">-    }</span><span class="add">+    /// &lt;summary&gt;Una moneda más, definida por una persona (el negocio), no calculada. Devuelve un umbral nuevo: es inmutable.&lt;/summary&gt;</span><span class="add">+    // new(_porMoneda): una COPIA del diccionario. new Dinero(…).Moneda: valida el código ISO (lanza si no lo es).</span><span class="add">+    public Umbral Con(string moneda, decimal monto) =&gt;</span><span class="add">+        new(Nombre, new(_porMoneda) { [new Dinero(monto, moneda).Moneda] = monto });</span><span class="ctx"> </span><span class="ctx">     /// &lt;summary&gt;El valor en la moneda base: lo que el código de siempre usaba como decimal.&lt;/summary&gt;</span><span class="ctx">     public decimal Base =&gt; _porMoneda[Dinero.MonedaBase];</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var desde = Umbral.EnBase(&quot;Corporativo: 10 % desde&quot;, 2000m);
+Ui.Info($&quot;{desde.Nombre} {desde} · Base = {desde.Base}&quot;);
+var conClp = desde.Con(&quot;CLP&quot;, 1_800_000m);
+Ui.Info($&quot;con CLP:   {string.Join(&quot;, &quot;, conClp.PorMoneda.Keys)}&quot;);
+Ui.Info($&quot;original:  {string.Join(&quot;, &quot;, desde.PorMoneda.Keys)}  ← ¿cambió?&quot;);
+try { desde.Con(&quot;pesos&quot;, 1m); Ui.Mal($&quot;moneda «pesos» → aceptada: {string.Join(&quot;, &quot;, desde.PorMoneda.Keys)}&quot;); }
+catch (ArgumentException ex) { Ui.Ok($&quot;moneda «pesos» → {ex.Message}&quot;); }</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Corporativo: 10 % desde 2,000.00 USD · Base = 2000
+   con CLP:   USD, CLP
+   original:  USD  ← ¿cambió?
+   ✓ moneda «pesos» → «pesos» no es un código ISO 4217 (tres letras mayúsculas). (Parameter &#x27;moneda&#x27;)</pre></div><h3>Por qué así</h3><ul><li><code>new(_porMoneda) { [m] = monto }</code>: copia el diccionario y agrega una entrada. El original queda igual.</li><li><code>new Dinero(monto, moneda).Moneda</code> reutiliza la validación de la escena 16 en vez de escribir otra.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Umbral.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: Umbral.Con es inmutable y valida la moneda&quot;</b></pre><p class='commit'>Commit de referencia: b60c4fc. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Un porcentaje no tiene moneda</div><h2>IReglaDescuento.Calcular(Dinero), con cuerpo por defecto</h2></div></div>
+<p class="analogia">IReglaDescuento gana Calcular(Dinero) con cuerpo por defecto. Pero Corporativo también lo hereda.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Descuentos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Descuentos.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Descuentos.cs</span><span class="hunk">@@ -11,6 +11,13 @@ public interface IReglaDescuento</span><span class="ctx">     int TipoClienteId { get; }</span><span class="ctx">     string Descripcion { get; }</span><span class="ctx">     decimal Calcular(decimal subtotal);</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// Escena 26 · R15. Un PORCENTAJE no tiene moneda: el 5 % de 64,000 CLP es 3,200 CLP. Por eso, por defecto, el monto sale</span><span class="add">+    /// en la moneda del subtotal. Una regla con un umbral o un monto fijo SÍ tiene moneda y redefine este método.</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    // Un método de interfaz CON cuerpo (C# 8): Regular, Premium y VIP lo heredan sin escribir nada.</span><span class="add">+    Resultado&lt;Dinero&gt; Calcular(Dinero subtotal) =&gt; Resultado&lt;Dinero&gt;.Ok(new Dinero(Calcular(subtotal.Monto), subtotal.Moneda));</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> // Una clase pequeña por regla. &quot;: IReglaDescuento&quot; = la implementa, y debe tener sus 3 miembros.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IReglaDescuento corporativo = new DescuentoCorporativo(); // como la interfaz: se ven las dos sobrecargas
+IReglaDescuento premium = new DescuentoPremium();
+var pesos = new Dinero(2500m, &quot;CLP&quot;); // unos 3 dólares
+var r = corporativo.Calcular(pesos);
+if (r.Exito) Ui.Mal($&quot;Corporativo sobre {pesos} → descuento {r.Valor}: ¡2,500 pesos superaron un umbral de 2,000 dólares!&quot;);
+else Ui.Ok($&quot;Corporativo sobre {pesos} → {r.Error}&quot;);
+Ui.Ok($&quot;Premium sobre 64,000 CLP → {premium.Calcular(new Dinero(64000m, &quot;CLP&quot;)).Valor} (un porcentaje no tiene moneda)&quot;);
+Ui.Info($&quot;en la moneda base, lo de siempre: {corporativo.Calcular(2500m)} · {corporativo.Calcular(Dinero.EnBase(2500m)).Valor}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ Corporativo sobre 2,500.00 CLP → descuento 250.00 CLP: ¡2,500 pesos superaron un umbral de 2,000 dólares!
+   ✓ Premium sobre 64,000 CLP → 3,200.00 CLP (un porcentaje no tiene moneda)
+   en la moneda base, lo de siempre: 250.00 · 250.00 USD</pre></div><h3>Por qué así</h3><ul><li>Regular, Premium y VIP son porcentajes: el 5 % de 64,000 CLP son 3,200 CLP. Heredan el método sin escribir nada.</li><li><b>El agujero</b>: Corporativo también lo hereda, así que 2,500 CLP (unos 3 dólares) superan su umbral de 2,000 y reciben 10 %. Es R15, en vivo y sin ningún error.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Descuentos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: IReglaDescuento.Calcular(Dinero), con cuerpo por defecto&quot;</b></pre><p class='commit'>Commit de referencia: 563d5a8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">El umbral del corporativo</div><h2>Corporativo calcula con su Umbral y falla sin la moneda</h2></div></div>
+<p class="analogia">Corporativo lee su Umbral y redefine Calcular(Dinero): sin la moneda, falla con nombre. Otra moneda entra por ConUmbral.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Descuentos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Descuentos.cs | 22 +++++++++++++++++++++-
+ 1 file changed, 21 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Descuentos.cs</span><span class="hunk">@@ -37,10 +37,30 @@ public sealed class DescuentoPremium : IReglaDescuento</span><span class="ctx"> </span><span class="ctx"> public sealed class DescuentoCorporativo : IReglaDescuento</span><span class="ctx"> {</span><span class="add">+    /// &lt;summary&gt;R15: el «2,000» era USD sin decirlo. Ahora lo dice, y otra moneda se agrega con &lt;see cref=&quot;Umbral.Con&quot;/&gt;.&lt;/summary&gt;</span><span class="add">+    public static readonly Umbral DesdeBase = Umbral.EnBase(&quot;Corporativo: 10 % desde&quot;, 2000m);</span><span class="add">+    private readonly Umbral _desde;</span><span class="add">+</span><span class="add">+    // El constructor público no cambió (lo que ve DI y la escena 10); el umbral en otras monedas entra por la fábrica.</span><span class="add">+    // : this(DesdeBase): encadena con el constructor privado.</span><span class="add">+    public DescuentoCorporativo() : this(DesdeBase) { }</span><span class="add">+    private DescuentoCorporativo(Umbral desde) =&gt; _desde = desde;</span><span class="add">+    public static DescuentoCorporativo ConUmbral(Umbral desde) =&gt; new(desde);</span><span class="add">+</span><span class="ctx">     public int TipoClienteId =&gt; 3;</span><span class="ctx">     public string Descripcion =&gt; &quot;Corporativo: 10 % desde $2,000&quot;;</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Lo de siempre: un subtotal en la moneda base.&lt;/summary&gt;</span><span class="ctx">     // condición ? siVerdadero : siFalso</span><span class="del">-    public decimal Calcular(decimal subtotal) =&gt; subtotal &gt;= 2000m ? Math.Round(subtotal * 0.10m, 2) : 0m;</span><span class="add">+    public decimal Calcular(decimal subtotal) =&gt; subtotal &gt;= _desde.Base ? Math.Round(subtotal * 0.10m, 2) : 0m;</span><span class="add">+</span><span class="add">+    public Resultado&lt;Dinero&gt; Calcular(Dinero subtotal)</span><span class="add">+    {</span><span class="add">+        var desde = _desde.En(subtotal.Moneda); // sin umbral en esa moneda, falla con nombre</span><span class="add">+        if (!desde.Exito) return Resultado&lt;Dinero&gt;.Falla(desde.Error!);</span><span class="add">+        var monto = subtotal.Monto &gt;= desde.Valor!.Monto ? Math.Round(subtotal.Monto * 0.10m, 2) : 0m;</span><span class="add">+        return Resultado&lt;Dinero&gt;.Ok(new Dinero(monto, subtotal.Moneda));</span><span class="add">+    }</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;Abierto/cerrado: VIP llegó después. Fue una clase nueva + una línea en el registro; nada existente cambió.&lt;/summary&gt;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IReglaDescuento corporativo = new DescuentoCorporativo(); // como la interfaz: se ven las dos sobrecargas
+IReglaDescuento premium = new DescuentoPremium();
+var pesos = new Dinero(2500m, &quot;CLP&quot;); // unos 3 dólares
+var r = corporativo.Calcular(pesos);
+if (r.Exito) Ui.Mal($&quot;Corporativo sobre {pesos} → descuento {r.Valor}: ¡2,500 pesos superaron un umbral de 2,000 dólares!&quot;);
+else Ui.Ok($&quot;Corporativo sobre {pesos} → {r.Error}&quot;);
+Ui.Ok($&quot;Premium sobre 64,000 CLP → {premium.Calcular(new Dinero(64000m, &quot;CLP&quot;)).Valor} (un porcentaje no tiene moneda)&quot;);
+Ui.Info($&quot;en la moneda base, lo de siempre: {corporativo.Calcular(2500m)} · {corporativo.Calcular(Dinero.EnBase(2500m)).Valor}&quot;);
+IReglaDescuento enClp = DescuentoCorporativo.ConUmbral(DescuentoCorporativo.DesdeBase.Con(&quot;CLP&quot;, 1_800_000m));
+Ui.Ok($&quot;con el umbral en CLP (EJEMPLO): 2,000,000 CLP → descuento {enClp.Calcular(new Dinero(2_000_000m, &quot;CLP&quot;)).Valor}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ Corporativo sobre 2,500.00 CLP → «Corporativo: 10 % desde» no está definido en CLP: un umbral se define por moneda, no se convierte solo.
+   ✓ Premium sobre 64,000 CLP → 3,200.00 CLP (un porcentaje no tiene moneda)
+   en la moneda base, lo de siempre: 250.00 · 250.00 USD
+   ✓ con el umbral en CLP (EJEMPLO): 2,000,000 CLP → descuento 200,000.00 CLP</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   147, Omitido:     0, Total:   147, Duración: 312 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El constructor público <b>no cambió</b>: DI y la escena 10 siguen igual. Otra moneda entra por la fábrica <code>ConUmbral</code>.</li><li><code>Calcular(decimal)</code> sigue dando lo de siempre (lee <code>_desde.Base</code>): la caracterización del paso 1 sigue en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Descuentos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: Corporativo calcula con su Umbral y falla sin la moneda&quot;</b></pre><p class='commit'>Commit de referencia: 7bfb3ac. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">El caso de uso sabe la moneda</div><h2>ServicioPedidos descuenta con la moneda del pedido</h2></div></div>
+<p class="analogia">ServicioPedidos descuenta con Dinero: un umbral sin la moneda del pedido es un Resultado.Falla.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Aplicacion/ServicioPedidos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioPedidos.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPedidos.cs</span><span class="hunk">@@ -70,7 +70,9 @@ public sealed class ServicioPedidos(</span><span class="ctx"> </span><span class="ctx">         // La regla la elige la calculadora y la calcula la regla; el caso de uso solo las une.</span><span class="ctx">         var regla = descuentos.ReglaPara(cliente.TipoClienteId);</span><span class="del">-        var d = pedido.AplicarDescuento(regla.Calcular(pedido.Subtotal));</span><span class="add">+        var descuento = regla.Calcular(pedido.SubtotalConMoneda); // escena 26 (R15): el descuento sabe en qué moneda calcula</span><span class="add">+        if (!descuento.Exito) return Resultado&lt;Pedido&gt;.Falla(descuento.Error!);</span><span class="add">+        var d = pedido.AplicarDescuento(descuento.Valor!.Monto);</span><span class="ctx">         if (!d.Exito) return Resultado&lt;Pedido&gt;.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido</span><span class="ctx"> </span><span class="ctx">         await repositorio.GuardarAsync(pedido, ct); // solo se guarda lo que la célula aceptó entero</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   147, Omitido:     0, Total:   147, Duración: 336 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Los pedidos de siempre están en USD: el camino nuevo da lo mismo que el viejo. Las 147 pruebas siguen en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioPedidos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ServicioPedidos descuenta con la moneda del pedido&quot;</b></pre><p class='commit'>Commit de referencia: ba21fd0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Las tarifas con nombre</div><h2>TarifasEnvio, los montos fijos del envío con su moneda</h2></div></div>
+<p class="analogia">TarifasEnvio: los cinco montos fijos del envío, cada uno con su moneda.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Envio.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Envio.cs | 22 +++++++++++++++++-----
+ 1 file changed, 17 insertions(+), 5 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Envio.cs</span><span class="hunk">@@ -5,6 +5,18 @@ namespace Musa.Demo.Dominio;</span><span class="ctx"> // ✗ Herencia: EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacionalConSeguro… (explosión de clases)</span><span class="ctx"> // ✓ Composición: el cotizador TIENE una lista de cargos pequeños, y cada uno decide si aplica.</span><span class="ctx"> </span><span class="add">+// Escena 26 · R15: los montos fijos dicen su moneda (Umbral). El cotizador trabaja sobre Producto.Precio, que está en la</span><span class="add">+// moneda base, así que cotizar en otra moneda se rechaza con nombre: falta la tarifa en esa moneda (G11), no un decimal.</span><span class="add">+// static class: solo constantes con nombre. Un lugar para todos los montos fijos del envío.</span><span class="add">+public static class TarifasEnvio</span><span class="add">+{</span><span class="add">+    public static readonly Umbral Base = Umbral.EnBase(&quot;Envío base&quot;, 15m);</span><span class="add">+    public static readonly Umbral MinimoFragil = Umbral.EnBase(&quot;Embalaje frágil, mínimo&quot;, 10m);</span><span class="add">+    public static readonly Umbral SeguroDesde = Umbral.EnBase(&quot;Seguro de obra, desde&quot;, 500m);</span><span class="add">+    public static readonly Umbral Certificado = Umbral.EnBase(&quot;Certificado de autenticidad&quot;, 25m);</span><span class="add">+    public static readonly Umbral Internacional = Umbral.EnBase(&quot;Envío internacional&quot;, 40m);</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> // Todo lo que un cargo necesita para decidir, en un solo paquete.</span><span class="ctx"> public sealed record ContextoEnvio(Producto Producto, Pais PaisSucursal, Pais PaisCliente);</span><span class="ctx"> </span><span class="hunk">@@ -20,7 +32,7 @@ public sealed class EnvioBase : ICargoEnvio</span><span class="ctx"> {</span><span class="ctx">     public string Nombre =&gt; &quot;Envío base&quot;;</span><span class="ctx">     public bool Aplica(ContextoEnvio c) =&gt; true; // siempre</span><span class="del">-    public decimal Calcular(ContextoEnvio c) =&gt; 15m;</span><span class="add">+    public decimal Calcular(ContextoEnvio c) =&gt; TarifasEnvio.Base.Base;</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> public sealed class EmbalajeFragil : ICargoEnvio</span><span class="hunk">@@ -29,13 +41,13 @@ public sealed class EmbalajeFragil : ICargoEnvio</span><span class="ctx">     private static readonly int[] Fragiles = [1, 2, 5]; // Pintura, Escultura, Cerámica</span><span class="ctx">     public string Nombre =&gt; &quot;Embalaje frágil (4 %, mín. $10)&quot;;</span><span class="ctx">     public bool Aplica(ContextoEnvio c) =&gt; Fragiles.Contains(c.Producto.CategoriaId);</span><span class="del">-    public decimal Calcular(ContextoEnvio c) =&gt; Math.Max(10m, Math.Round(c.Producto.Precio * 0.04m, 2));</span><span class="add">+    public decimal Calcular(ContextoEnvio c) =&gt; Math.Max(TarifasEnvio.MinimoFragil.Base, Math.Round(c.Producto.Precio * 0.04m, 2));</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> public sealed class SeguroDeObra : ICargoEnvio</span><span class="ctx"> {</span><span class="ctx">     public string Nombre =&gt; &quot;Seguro de obra (1.5 % si vale ≥ $500)&quot;;</span><span class="del">-    public bool Aplica(ContextoEnvio c) =&gt; c.Producto.Precio &gt;= 500m;</span><span class="add">+    public bool Aplica(ContextoEnvio c) =&gt; c.Producto.Precio &gt;= TarifasEnvio.SeguroDesde.Base;</span><span class="ctx">     public decimal Calcular(ContextoEnvio c) =&gt; Math.Round(c.Producto.Precio * 0.015m, 2);</span><span class="ctx"> }</span><span class="ctx"> </span><span class="hunk">@@ -44,14 +56,14 @@ public sealed class CertificadoAutenticidad : ICargoEnvio</span><span class="ctx">     private static readonly int[] Originales = [1, 2, 3]; // Pintura, Escultura, Fotografía</span><span class="ctx">     public string Nombre =&gt; &quot;Certificado de autenticidad&quot;;</span><span class="ctx">     public bool Aplica(ContextoEnvio c) =&gt; Originales.Contains(c.Producto.CategoriaId);</span><span class="del">-    public decimal Calcular(ContextoEnvio c) =&gt; 25m;</span><span class="add">+    public decimal Calcular(ContextoEnvio c) =&gt; TarifasEnvio.Certificado.Base;</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> public sealed class EnvioInternacional : ICargoEnvio</span><span class="ctx"> {</span><span class="ctx">     public string Nombre =&gt; &quot;Envío internacional&quot;;</span><span class="ctx">     public bool Aplica(ContextoEnvio c) =&gt; c.PaisSucursal.PaisId != c.PaisCliente.PaisId;</span><span class="del">-    public decimal Calcular(ContextoEnvio c) =&gt; 40m;</span><span class="add">+    public decimal Calcular(ContextoEnvio c) =&gt; TarifasEnvio.Internacional.Base;</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> // El cotizador TIENE cargos (composición) y no sabe cuáles ni cuántos.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var u in new[] { TarifasEnvio.Base, TarifasEnvio.MinimoFragil, TarifasEnvio.SeguroDesde, TarifasEnvio.Certificado, TarifasEnvio.Internacional })
+    Ui.Info($&quot;{u.Nombre,-30} {u}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Envío base                     15.00 USD
+   Embalaje frágil, mínimo        10.00 USD
+   Seguro de obra, desde          500.00 USD
+   Certificado de autenticidad    25.00 USD
+   Envío internacional            40.00 USD</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   147, Omitido:     0, Total:   147, Duración: 295 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Los números no cambiaron (la caracterización del paso 2 sigue en verde): ahora tienen nombre y moneda.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Envio.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: TarifasEnvio, los montos fijos del envío con su moneda&quot;</b></pre><p class='commit'>Commit de referencia: b9c203c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Cotizar con moneda</div><h2>CotizadorEnvio.Cotizar con moneda</h2></div></div>
+<p class="analogia">Cotizar(contexto, moneda): en la base, la cotización de siempre; en otra moneda, falla con el motivo (G11).</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Envio.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Envio.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Envio.cs</span><span class="hunk">@@ -74,4 +74,12 @@ public sealed class CotizadorEnvio(IEnumerable&lt;ICargoEnvio&gt; cargos)</span><span class="ctx">         cargos.Where(c =&gt; c.Aplica(contexto))</span><span class="ctx">               .Select(c =&gt; (c.Nombre, c.Calcular(contexto)))</span><span class="ctx">               .ToList();</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;La misma cotización, con la moneda dicha. Hoy solo existe en la moneda base: en otra, falla con el motivo.&lt;/summary&gt;</span><span class="add">+    // Una sobrecarga: mismo nombre, otros parámetros. La de siempre (sin moneda) no cambia.</span><span class="add">+    public Resultado&lt;IReadOnlyList&lt;(string Cargo, Dinero Monto)&gt;&gt; Cotizar(ContextoEnvio contexto, string moneda) =&gt;</span><span class="add">+        moneda == Dinero.MonedaBase</span><span class="add">+            ? Resultado&lt;IReadOnlyList&lt;(string Cargo, Dinero Monto)&gt;&gt;.Ok([.. Cotizar(contexto).Select(c =&gt; (c.Cargo, Dinero.EnBase(c.Monto)))])</span><span class="add">+            : Resultado&lt;IReadOnlyList&lt;(string Cargo, Dinero Monto)&gt;&gt;.Falla(</span><span class="add">+                $&quot;El envío se cotiza sobre precios en {Dinero.MonedaBase}: en {moneda} faltan la tarifa y el precio en esa moneda (G11).&quot;);</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+var contexto = new ContextoEnvio(new Producto(37, &quot;ILUS-002&quot;, &quot;Lámina Flora Andina&quot;, 4, 34.99m, 10), chile, chile);
+var cotizador = new CotizadorEnvio([new EnvioBase(), new EnvioInternacional()]);
+foreach (var moneda in new[] { &quot;USD&quot;, &quot;CLP&quot; })
+{
+    var r = cotizador.Cotizar(contexto, moneda);
+    if (r.Exito) Ui.Ok($&quot;{moneda} → {string.Join(&quot;, &quot;, r.Valor!.Select(c =&gt; $&quot;{c.Cargo} {c.Monto}&quot;))}&quot;);
+    else Ui.Mal($&quot;{moneda} → {r.Error}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ USD → Envío base 15.00 USD
+   ✗ CLP → El envío se cotiza sobre precios en USD: en CLP faltan la tarifa y el precio en esa moneda (G11).</pre></div><h3>Por qué así</h3><ul><li>Los precios del catálogo están en USD: cotizar en CLP no es «convertir 15», faltan la tarifa <b>y</b> el precio en CLP. Lo decide el negocio (G11).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Envio.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: CotizadorEnvio.Cotizar con moneda&quot;</b></pre><p class='commit'>Commit de referencia: 975e1be. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Lealtad con su escala</div><h2>Lealtad lee su Umbral (1 punto cada 100, en su moneda)</h2></div></div>
+<p class="analogia">ProgramaLealtad lee su Umbral: en otra moneda da puntos solo si el negocio lo definió.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Receptores.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Receptores.cs | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Receptores.cs</span><span class="hunk">@@ -63,6 +63,14 @@ public sealed class Notificaciones(ILectorCatalogo catalogo, IEnumerable&lt;Notific</span><span class="ctx"> /// &lt;summary&gt;Célula que llega DESPUÉS (escena 10): se suscribe sin tocar Ventas.&lt;/summary&gt;</span><span class="ctx"> public sealed class ProgramaLealtad</span><span class="ctx"> {</span><span class="add">+    /// &lt;summary&gt;Escena 26 · R15: «1 punto cada 100» siempre fue en la moneda base. Ahora lo dice.&lt;/summary&gt;</span><span class="add">+    public static readonly Umbral PuntoCadaBase = Umbral.EnBase(&quot;Lealtad: 1 punto cada&quot;, 100m);</span><span class="add">+    private readonly Umbral _puntoCada;</span><span class="add">+</span><span class="add">+    // El constructor público no cambió: la escena 10 sigue viendo «(nada)». Otra moneda entra por la fábrica.</span><span class="add">+    public ProgramaLealtad() : this(PuntoCadaBase) { }</span><span class="add">+    private ProgramaLealtad(Umbral puntoCada) =&gt; _puntoCada = puntoCada;</span><span class="add">+    public static ProgramaLealtad ConUmbral(Umbral puntoCada) =&gt; new(puntoCada);</span><span class="ctx">     // Puntos por cliente. ConcurrentDictionary porque el bus entrega desde otro hilo.</span><span class="ctx">     private readonly ConcurrentDictionary&lt;int, int&gt; _puntos = new();</span><span class="ctx"> </span><span class="hunk">@@ -70,12 +78,13 @@ public sealed class ProgramaLealtad</span><span class="ctx">     public Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         // &quot;Un punto por cada 100&quot; siempre quiso decir 100 en la moneda base: 100 CLP no valen un punto.</span><span class="del">-        if (e.TotalConMoneda.Moneda != Dinero.MonedaBase)</span><span class="add">+        var cada = _puntoCada.En(e.TotalConMoneda.Moneda); // ¿el negocio definió el «cada» en esta moneda?</span><span class="add">+        if (!cada.Exito)</span><span class="ctx">         {</span><span class="ctx">             Ui.Nota($&quot;Lealtad ← PedidoCreado #{e.PedidoId}: sin tipo de cambio no se otorgan puntos por {e.TotalConMoneda}.&quot;);</span><span class="ctx">             return Task.CompletedTask;</span><span class="ctx">         }</span><span class="del">-        var ganados = (int)(e.Total / 100m); // un punto por cada 100; (int) descarta los decimales</span><span class="add">+        var ganados = (int)(e.Total / cada.Valor!.Monto); // un punto por cada «cada»; (int) descarta los decimales</span><span class="ctx">         // AddOrUpdate: si el cliente no tenía puntos, pone «ganados»; si tenía, suma. En un solo paso atómico.</span><span class="ctx">         var total = _puntos.AddOrUpdate(e.ClienteId, ganados, (_, p) =&gt; p + ganados);</span><span class="ctx">         Ui.Hormona($&quot;Lealtad ← PedidoCreado #{e.PedidoId}: +{ganados} puntos al cliente {e.ClienteId} (total {total})&quot;);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var pedidoClp = new PedidoCreado(927, 2, 270_000m, null, &quot;CLP&quot;);
+Ui.Info(&quot;Lealtad de siempre (solo USD):&quot;);
+await new ProgramaLealtad().AlCrearseUnPedido(pedidoClp, ct);
+Ui.Info(&quot;Lealtad con «1 punto cada 90,000 CLP» (EJEMPLO):&quot;);
+await ProgramaLealtad.ConUmbral(ProgramaLealtad.PuntoCadaBase.Con(&quot;CLP&quot;, 90_000m)).AlCrearseUnPedido(pedidoClp, ct);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Lealtad de siempre (solo USD):
+   💡 Lealtad ← PedidoCreado #927: sin tipo de cambio no se otorgan puntos por 270,000.00 CLP.
+   Lealtad con «1 punto cada 90,000 CLP» (EJEMPLO):
+   ⚡ Lealtad ← PedidoCreado #927: +3 puntos al cliente 2 (total 3)</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   147, Omitido:     0, Total:   147, Duración: 280 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Antes había un <code>if</code> que preguntaba por la moneda base; ahora la pregunta es «¿hay un «cada» en esta moneda?». Con un umbral en CLP, Lealtad funciona en CLP.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Receptores.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Lealtad lee su Umbral (1 punto cada 100, en su moneda)&quot;</b></pre><p class='commit'>Commit de referencia: 9ea3323. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">El camino nuevo, fijado</div><h2>en la base nada cambia y el corporativo no compara pesos con dólares</h2></div></div>
+<p class="analogia">En la base, el descuento con moneda es el de siempre; Corporativo no compara pesos contra dólares.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/UmbralesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/UmbralesTests.cs | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/UmbralesTests.cs</span><span class="hunk">@@ -40,4 +40,24 @@ public class UmbralesTests</span><span class="ctx">         Assert.Equal(40m, new EnvioInternacional().Calcular(c));</span><span class="ctx">         Assert.Equal(10m, new EmbalajeFragil().Calcular(c));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // ── Funciones de aptitud de R15: un umbral dice su moneda y nunca se convierte solo ──</span><span class="add">+</span><span class="add">+    [Fact] // Caso más simple: en la moneda base, el camino nuevo da lo mismo que el de siempre</span><span class="add">+    public void En_la_moneda_base_el_descuento_con_moneda_es_el_de_siempre()</span><span class="add">+    {</span><span class="add">+        IReglaDescuento[] reglas = [new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()];</span><span class="add">+        foreach (var r in reglas)</span><span class="add">+            foreach (var subtotal in new[] { 0m, 1999.99m, 2000m, 2500m })</span><span class="add">+                Assert.Equal(Dinero.EnBase(r.Calcular(subtotal)), r.Calcular(Dinero.EnBase(subtotal)).Valor);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // El bug que R15 evita: 2,500 CLP (unos 3 USD) no llegan al umbral de 2,000 USD</span><span class="add">+    public void Corporativo_no_compara_pesos_contra_un_umbral_en_dolares()</span><span class="add">+    {</span><span class="add">+        var r = new DescuentoCorporativo().Calcular(new Dinero(2500m, &quot;CLP&quot;));</span><span class="add">+</span><span class="add">+        Assert.False(r.Exito);</span><span class="add">+        Assert.Contains(&quot;no está definido en CLP&quot;, r.Error);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   149, Omitido:     0, Total:   149, Duración: 315 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La segunda prueba es la que habría atrapado el agujero del paso 7.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/UmbralesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: en la base nada cambia y el corporativo no compara pesos con dólares&quot;</b></pre><p class='commit'>Commit de referencia: dca184b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Los porcentajes y el CLP, fijados</div><h2>un porcentaje no tiene moneda y el umbral en CLP funciona</h2></div></div>
+<p class="analogia">Un porcentaje funciona en cualquier moneda; con el umbral en CLP, Corporativo funciona en CLP.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/UmbralesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/UmbralesTests.cs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/UmbralesTests.cs</span><span class="hunk">@@ -60,4 +60,20 @@ public class UmbralesTests</span><span class="ctx">         Assert.False(r.Exito);</span><span class="ctx">         Assert.Contains(&quot;no está definido en CLP&quot;, r.Error);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Un porcentaje no tiene moneda</span><span class="add">+    // El cast a IReglaDescuento: Premium no redefine Calcular(Dinero); el método por defecto solo se ve a través de la interfaz.</span><span class="add">+    public void Un_porcentaje_se_calcula_en_cualquier_moneda() =&gt;</span><span class="add">+        Assert.Equal(new Dinero(3200m, &quot;CLP&quot;), ((IReglaDescuento)new DescuentoPremium()).Calcular(new Dinero(64000m, &quot;CLP&quot;)).Valor);</span><span class="add">+</span><span class="add">+    [Theory] // Con el umbral definido por el negocio en CLP (EJEMPLO), la regla funciona en CLP</span><span class="add">+    [InlineData(1_799_999, 0)]</span><span class="add">+    [InlineData(1_800_000, 180_000)]</span><span class="add">+    public void Con_el_umbral_definido_en_CLP_corporativo_funciona_en_CLP(decimal subtotal, decimal esperado)</span><span class="add">+    {</span><span class="add">+        var regla = DescuentoCorporativo.ConUmbral(DescuentoCorporativo.DesdeBase.Con(&quot;CLP&quot;, 1_800_000m));</span><span class="add">+</span><span class="add">+        Assert.Equal(new Dinero(esperado, &quot;CLP&quot;), regla.Calcular(new Dinero(subtotal, &quot;CLP&quot;)).Valor);</span><span class="add">+        Assert.Equal(200m, regla.Calcular(2000m)); // y en USD sigue igual</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   152, Omitido:     0, Total:   152, Duración: 310 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El cast <code>(IReglaDescuento)</code>: el método por defecto solo se ve a través de la interfaz.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/UmbralesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: un porcentaje no tiene moneda y el umbral en CLP funciona&quot;</b></pre><p class='commit'>Commit de referencia: 31ffadf. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La inmutabilidad y el envío, fijados</div><h2>el umbral es inmutable y el envío en otra moneda falla con el motivo</h2></div></div>
+<p class="analogia">El umbral original no cambia y «pesos» no es una moneda; el envío en CLP falla con G11.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/UmbralesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/UmbralesTests.cs | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/UmbralesTests.cs</span><span class="hunk">@@ -76,4 +76,23 @@ public class UmbralesTests</span><span class="ctx">         Assert.Equal(new Dinero(esperado, &quot;CLP&quot;), regla.Calcular(new Dinero(subtotal, &quot;CLP&quot;)).Valor);</span><span class="ctx">         Assert.Equal(200m, regla.Calcular(2000m)); // y en USD sigue igual</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Un_umbral_es_inmutable_y_valida_la_moneda()</span><span class="add">+    {</span><span class="add">+        var conClp = DescuentoCorporativo.DesdeBase.Con(&quot;CLP&quot;, 1_800_000m);</span><span class="add">+</span><span class="add">+        Assert.False(DescuentoCorporativo.DesdeBase.En(&quot;CLP&quot;).Exito); // el original no cambió</span><span class="add">+        Assert.True(conClp.En(&quot;CLP&quot;).Exito);</span><span class="add">+        Assert.Throws&lt;ArgumentException&gt;(() =&gt; conClp.Con(&quot;pesos&quot;, 1m));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void El_envio_se_cotiza_en_base_y_en_otra_moneda_falla_con_el_motivo()</span><span class="add">+    {</span><span class="add">+        var cotizador = new CotizadorEnvio([new EnvioBase(), new EnvioInternacional()]);</span><span class="add">+</span><span class="add">+        Assert.Equal([(&quot;Envío base&quot;, Dinero.EnBase(15m))], cotizador.Cotizar(Envio(100m), &quot;USD&quot;).Valor!);</span><span class="add">+        Assert.Contains(&quot;G11&quot;, cotizador.Cotizar(Envio(100m), &quot;CLP&quot;).Error);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   154, Omitido:     0, Total:   154, Duración: 280 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La primera es la prueba que habría atrapado el agujero del paso 5.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/UmbralesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el umbral es inmutable y el envío en otra moneda falla con el motivo&quot;</b></pre><p class='commit'>Commit de referencia: 0e535f1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Lealtad, fijada</div><h2>Lealtad da puntos en CLP solo si el negocio lo definió</h2></div></div>
+<p class="analogia">Con el umbral en CLP, 270,000 CLP dan 3 puntos. Se captura la consola.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/UmbralesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/UmbralesTests.cs | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/UmbralesTests.cs</span><span class="hunk">@@ -1,5 +1,6 @@</span><span class="ctx"> // tests/Musa.Demo.Tests/UmbralesTests.cs · primero los bordes de hoy; después, cada umbral dice su moneda.</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Tests;</span><span class="ctx"> </span><span class="hunk">@@ -7,6 +8,8 @@ namespace Musa.Demo.Tests;</span><span class="ctx"> /// Escena 26 · R15, umbrales en moneda base. Primero la CARACTERIZACIÓN: los bordes exactos de hoy, en la moneda base.</span><span class="ctx"> /// Se escribieron antes del cambio; si alguna se pone roja, el cambio movió un umbral que ya funcionaba.</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="add">+// La prueba de Lealtad (paso 16) captura la consola: comparte la colección de las demás pruebas que la tocan.</span><span class="add">+[Collection(nameof(ConsolaCompartida))]</span><span class="ctx"> public class UmbralesTests</span><span class="ctx"> {</span><span class="ctx">     private static readonly Pais Chile = new(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);</span><span class="hunk">@@ -95,4 +98,24 @@ public class UmbralesTests</span><span class="ctx">         Assert.Equal([(&quot;Envío base&quot;, Dinero.EnBase(15m))], cotizador.Cotizar(Envio(100m), &quot;USD&quot;).Valor!);</span><span class="ctx">         Assert.Contains(&quot;G11&quot;, cotizador.Cotizar(Envio(100m), &quot;CLP&quot;).Error);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Lealtad con su tabla en CLP (EJEMPLO): 1 punto cada 90,000 CLP</span><span class="add">+    public async Task Lealtad_da_puntos_en_CLP_solo_si_el_negocio_lo_definio()</span><span class="add">+    {</span><span class="add">+        var conClp = ProgramaLealtad.ConUmbral(ProgramaLealtad.PuntoCadaBase.Con(&quot;CLP&quot;, 90_000m));</span><span class="add">+        var salida = await Capturar(() =&gt; conClp.AlCrearseUnPedido(new PedidoCreado(903, 2, 270_000m, null, &quot;CLP&quot;), default));</span><span class="add">+</span><span class="add">+        Assert.Contains(&quot;+3 puntos al cliente 2&quot;, salida);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Lealtad avisa por consola: se redirige a un StringWriter y se devuelve lo que escribió.</span><span class="add">+    private static async Task&lt;string&gt; Capturar(Func&lt;Task&gt; accion)</span><span class="add">+    {</span><span class="add">+        var original = Console.Out;</span><span class="add">+        var escritor = new StringWriter();</span><span class="add">+        Console.SetOut(escritor);</span><span class="add">+        try { await accion(); }</span><span class="add">+        finally { Console.SetOut(original); }</span><span class="add">+        return escritor.ToString();</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   155, Omitido:     0, Total:   155, Duración: 319 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Lealtad avisa por consola: la prueba la captura con un <code>StringWriter</code> y entra a la colección <code>ConsolaCompartida</code> para no pisarse con otras pruebas que también la redirigen.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/UmbralesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: Lealtad da puntos en CLP solo si el negocio lo definió&quot;</b></pre><p class='commit'>Commit de referencia: 1219c7c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La escena 26 nace</div><h2>E26_Umbrales nace con la auditoría y el bug silencioso</h2></div></div>
+<p class="analogia">La auditoría de los montos que eran dólares y el bug silencioso, lado a lado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E26_Umbrales.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E26_Umbrales.cs | 41 +++++++++++++++++++++++++++++++++++
+ 1 file changed, 41 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E26_Umbrales.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,41 @@</span><span class="add">+// Escenas/E26_Umbrales.cs · escena 26: «desde 2,000» ¿2,000 qué?</span><span class="add">+using Musa.Demo.Dominio;     // Umbral, las reglas, el cotizador, Pedido</span><span class="add">+using Musa.Demo.Mensajeria;  // ProgramaLealtad, PedidoCreado</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E26_Umbrales : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 26;</span><span class="add">+    public string Titulo =&gt; &quot;Umbrales con moneda: «desde 2,000» ¿2,000 qué? (R15)&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Un porcentaje no tiene moneda; un umbral o un monto fijo sí. Se definen por moneda, los decide el negocio y nunca se convierten solos.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Un termostato calibrado en °F: si lo mueves a un país que piensa en °C sin recalibrarlo, enciende la calefacción a 70 grados. Cada escala necesita su propia marca.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Tu tienda empieza a vender en pesos chilenos. ¿Qué se rompe sin dar ningún error?&quot;,</span><span class="add">+        &quot;Los umbrales y montos fijos: «10 % desde 2,000» o «envío 15» eran dólares sin decirlo, y 2,000 CLP son unos 2 dólares. &quot;</span><span class="add">+        + &quot;Los porcentajes no tienen moneda; los umbrales sí. Los modelo como un valor por moneda que define el negocio (redondo y estable, &quot;</span><span class="add">+        + &quot;no el tipo de cambio del día) y, si falta la moneda, la regla falla con nombre en vez de comparar peras con manzanas.&quot;);</span><span class="add">+</span><span class="add">+    // EJEMPLO: la lámina en CLP de la escena 16. Los montos en CLP de abajo los decidiría el negocio; aquí son ilustrativos.</span><span class="add">+    private static readonly Variante Lamina = new(2001, 37, &quot;ILUS-002-CL&quot;, &quot;Lámina Flora Andina&quot;, Variante.SinAtributos, 32000m, 10, &quot;CLP&quot;);</span><span class="add">+</span><span class="add">+    // Sin async hasta el paso 19: un método async sin ningún await es la advertencia CS1998.</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Auditoría · los montos que eran dólares sin decirlo&quot;);</span><span class="add">+        foreach (var u in new[] { DescuentoCorporativo.DesdeBase, TarifasEnvio.Base, TarifasEnvio.MinimoFragil, TarifasEnvio.SeguroDesde,</span><span class="add">+                                  TarifasEnvio.Certificado, TarifasEnvio.Internacional, ProgramaLealtad.PuntoCadaBase })</span><span class="add">+            Ui.Info($&quot;{u.Nombre,-30} {u}&quot;);</span><span class="add">+        Ui.Nota(&quot;Antes eran 2000m, 15m, 10m, 500m, 25m, 40m y 100m sueltos en el código. El número no cambió: ahora dice su moneda.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;El bug silencioso: un cliente corporativo compra 2 láminas en CLP&quot;);</span><span class="add">+        var pedido = new Pedido(926, 3, 4, 4, DateTime.Now, moneda: &quot;CLP&quot;);</span><span class="add">+        pedido.AgregarLinea(Lamina, 2);</span><span class="add">+        // Declarada como la INTERFAZ: así se ven las dos sobrecargas de Calcular (decimal y Dinero).</span><span class="add">+        IReglaDescuento corporativo = new DescuentoCorporativo();</span><span class="add">+        Ui.Info($&quot;Subtotal: {Ui.Dinero(pedido.SubtotalConMoneda)} (EJEMPLO; del orden de decenas de USD)&quot;);</span><span class="add">+        Ui.Mal($&quot;Antes (decimal):  64,000 ≥ 2,000 → descuento de {corporativo.Calcular(pedido.Subtotal):N2} CLP: el umbral se comparó en la escala equivocada&quot;);</span><span class="add">+        Ui.Ok($&quot;Ahora (Dinero):   {corporativo.Calcular(pedido.SubtotalConMoneda).Error}&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 26</b>
+══ 26. Umbrales con moneda: «desde 2,000» ¿2,000 qué? (R15) ══════════
+  Idea:     Un porcentaje no tiene moneda; un umbral o un monto fijo sí. Se definen por moneda, los decide el negocio y nunca se convierten solos.
+  Analogía: Un termostato calibrado en °F: si lo mueves a un país que piensa en °C sin recalibrarlo, enciende la calefacción a 70 grados. Cada escala necesita su propia marca.
+
+▸ Auditoría · los montos que eran dólares sin decirlo
+   Corporativo: 10 % desde        2,000.00 USD
+   Envío base                     15.00 USD
+   Embalaje frágil, mínimo        10.00 USD
+   Seguro de obra, desde          500.00 USD
+   Certificado de autenticidad    25.00 USD
+   Envío internacional            40.00 USD
+   Lealtad: 1 punto cada          100.00 USD
+   💡 Antes eran 2000m, 15m, 10m, 500m, 25m, 40m y 100m sueltos en el código. El número no cambió: ahora dice su moneda.
+
+▸ El bug silencioso: un cliente corporativo compra 2 láminas en CLP
+   Subtotal: 64,000.00 CLP (EJEMPLO; del orden de decenas de USD)
+   ✗ Antes (decimal):  64,000 ≥ 2,000 → descuento de 6,400.00 CLP: el umbral se comparó en la escala equivocada
+   ✓ Ahora (Dinero):   «Corporativo: 10 % desde» no está definido en CLP: un umbral se define por moneda, no se convierte solo.
+
+  🎤 Entrevista: Tu tienda empieza a vender en pesos chilenos. ¿Qué se rompe sin dar ningún error?
+     Responde:  Los umbrales y montos fijos: «10 % desde 2,000» o «envío 15» eran dólares sin decirlo, y 2,000 CLP son unos 2 dólares. Los porcentajes no tienen moneda; los umbrales sí. Los modelo como un valor por moneda que define el negocio (redondo y estable, no el tipo de cambio del día) y, si falta la moneda, la regla falla con nombre en vez de comparar peras con manzanas.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+26</pre></div><h3>Por qué así</h3><ul><li>El método no es <code>async</code> todavía: un <code>async</code> sin ningún <code>await</code> es la advertencia CS1998. Se vuelve <code>async</code> en el paso 19, con el primer <code>await</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E26_Umbrales.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E26_Umbrales nace con la auditoría y el bug silencioso&quot;</b></pre><p class='commit'>Commit de referencia: 991f279. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La escala correcta, en pantalla</div><h2>la escena muestra el porcentaje y el umbral en CLP</h2></div></div>
+<p class="analogia">Un porcentaje en CLP; el umbral en CLP que decide el negocio.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E26_Umbrales.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E26_Umbrales.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E26_Umbrales.cs</span><span class="hunk">@@ -36,6 +36,18 @@ public sealed class E26_Umbrales : IEscena</span><span class="ctx">         Ui.Info($&quot;Subtotal: {Ui.Dinero(pedido.SubtotalConMoneda)} (EJEMPLO; del orden de decenas de USD)&quot;);</span><span class="ctx">         Ui.Mal($&quot;Antes (decimal):  64,000 ≥ 2,000 → descuento de {corporativo.Calcular(pedido.Subtotal):N2} CLP: el umbral se comparó en la escala equivocada&quot;);</span><span class="ctx">         Ui.Ok($&quot;Ahora (Dinero):   {corporativo.Calcular(pedido.SubtotalConMoneda).Error}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Un porcentaje no tiene moneda&quot;);</span><span class="add">+        IReglaDescuento premium = new DescuentoPremium();</span><span class="add">+        Ui.Ok($&quot;Premium 5 % de {Ui.Dinero(pedido.SubtotalConMoneda)} → {Ui.Dinero(premium.Calcular(pedido.SubtotalConMoneda).Valor!)}: correcto en cualquier moneda&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;El negocio define el umbral en CLP (EJEMPLO), redondo y estable&quot;);</span><span class="add">+        var enClp = DescuentoCorporativo.DesdeBase.Con(&quot;CLP&quot;, 1_800_000m); // 1_800_000: el _ separa miles en un literal</span><span class="add">+        IReglaDescuento corporativoClp = DescuentoCorporativo.ConUmbral(enClp);</span><span class="add">+        Ui.Info($&quot;{enClp.Nombre} {enClp}&quot;);</span><span class="add">+        Ui.Ok($&quot;{Ui.Dinero(pedido.SubtotalConMoneda)} → descuento {Ui.Dinero(corporativoClp.Calcular(pedido.SubtotalConMoneda).Valor!)}: no llega al umbral&quot;);</span><span class="add">+        Ui.Ok($&quot;{Ui.Dinero(new Dinero(2_000_000m, &quot;CLP&quot;))} → descuento {Ui.Dinero(corporativoClp.Calcular(new Dinero(2_000_000m, &quot;CLP&quot;)).Valor!)}&quot;);</span><span class="add">+        Ui.Nota(&quot;¿Por qué no convertir 2,000 USD al tipo de cambio del día? Porque el umbral cambiaría cada mañana y tendría centavos: un umbral es una decisión comercial, no una conversión.&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 26</b>
+══ 26. Umbrales con moneda: «desde 2,000» ¿2,000 qué? (R15) ══════════
+  Idea:     Un porcentaje no tiene moneda; un umbral o un monto fijo sí. Se definen por moneda, los decide el negocio y nunca se convierten solos.
+  Analogía: Un termostato calibrado en °F: si lo mueves a un país que piensa en °C sin recalibrarlo, enciende la calefacción a 70 grados. Cada escala necesita su propia marca.
+
+▸ Auditoría · los montos que eran dólares sin decirlo
+   Corporativo: 10 % desde        2,000.00 USD
+   Envío base                     15.00 USD
+   Embalaje frágil, mínimo        10.00 USD
+   Seguro de obra, desde          500.00 USD
+   Certificado de autenticidad    25.00 USD
+   Envío internacional            40.00 USD
+   Lealtad: 1 punto cada          100.00 USD
+   💡 Antes eran 2000m, 15m, 10m, 500m, 25m, 40m y 100m sueltos en el código. El número no cambió: ahora dice su moneda.
+
+▸ El bug silencioso: un cliente corporativo compra 2 láminas en CLP
+   Subtotal: 64,000.00 CLP (EJEMPLO; del orden de decenas de USD)
+   ✗ Antes (decimal):  64,000 ≥ 2,000 → descuento de 6,400.00 CLP: el umbral se comparó en la escala equivocada
+   ✓ Ahora (Dinero):   «Corporativo: 10 % desde» no está definido en CLP: un umbral se define por moneda, no se convierte solo.
+
+▸ Un porcentaje no tiene moneda
+   ✓ Premium 5 % de 64,000.00 CLP → 3,200.00 CLP: correcto en cualquier moneda
+
+▸ El negocio define el umbral en CLP (EJEMPLO), redondo y estable
+   Corporativo: 10 % desde 2,000.00 USD · 1,800,000.00 CLP
+   ✓ 64,000.00 CLP → descuento 0.00 CLP: no llega al umbral
+   ✓ 2,000,000.00 CLP → descuento 200,000.00 CLP
+   💡 ¿Por qué no convertir 2,000 USD al tipo de cambio del día? Porque el umbral cambiaría cada mañana y tendría centavos: un umbral es una decisión comercial, no una conversión.
+
+  🎤 Entrevista: Tu tienda empieza a vender en pesos chilenos. ¿Qué se rompe sin dar ningún error?
+     Responde:  Los umbrales y montos fijos: «10 % desde 2,000» o «envío 15» eran dólares sin decirlo, y 2,000 CLP son unos 2 dólares. Los porcentajes no tienen moneda; los umbrales sí. Los modelo como un valor por moneda que define el negocio (redondo y estable, no el tipo de cambio del día) y, si falta la moneda, la regla falla con nombre en vez de comparar peras con manzanas.</pre></div><h3>Por qué así</h3><ul><li>Por qué no convertir: un umbral es una <b>decisión comercial</b>, no una conversión.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E26_Umbrales.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el porcentaje y el umbral en CLP&quot;</b></pre><p class='commit'>Commit de referencia: 83ca5d8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">Envío y Lealtad, en pantalla</div><h2>la escena muestra envío, Lealtad, la forma del diff y la base</h2></div></div>
+<p class="analogia">Cotizar en USD y en CLP; Lealtad en CLP; la forma del diff y la base.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E26_Umbrales.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E26_Umbrales.cs | 24 +++++++++++++++++++++---
+ 1 file changed, 21 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E26_Umbrales.cs</span><span class="hunk">@@ -19,8 +19,7 @@ public sealed class E26_Umbrales : IEscena</span><span class="ctx">     // EJEMPLO: la lámina en CLP de la escena 16. Los montos en CLP de abajo los decidiría el negocio; aquí son ilustrativos.</span><span class="ctx">     private static readonly Variante Lamina = new(2001, 37, &quot;ILUS-002-CL&quot;, &quot;Lámina Flora Andina&quot;, Variante.SinAtributos, 32000m, 10, &quot;CLP&quot;);</span><span class="ctx"> </span><span class="del">-    // Sin async hasta el paso 19: un método async sin ningún await es la advertencia CS1998.</span><span class="del">-    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso(&quot;Auditoría · los montos que eran dólares sin decirlo&quot;);</span><span class="ctx">         foreach (var u in new[] { DescuentoCorporativo.DesdeBase, TarifasEnvio.Base, TarifasEnvio.MinimoFragil, TarifasEnvio.SeguroDesde,</span><span class="hunk">@@ -48,6 +47,25 @@ public sealed class E26_Umbrales : IEscena</span><span class="ctx">         Ui.Ok($&quot;{Ui.Dinero(pedido.SubtotalConMoneda)} → descuento {Ui.Dinero(corporativoClp.Calcular(pedido.SubtotalConMoneda).Valor!)}: no llega al umbral&quot;);</span><span class="ctx">         Ui.Ok($&quot;{Ui.Dinero(new Dinero(2_000_000m, &quot;CLP&quot;))} → descuento {Ui.Dinero(corporativoClp.Calcular(new Dinero(2_000_000m, &quot;CLP&quot;)).Valor!)}&quot;);</span><span class="ctx">         Ui.Nota(&quot;¿Por qué no convertir 2,000 USD al tipo de cambio del día? Porque el umbral cambiaría cada mañana y tendría centavos: un umbral es una decisión comercial, no una conversión.&quot;);</span><span class="del">-        return Task.CompletedTask;</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Envío y Lealtad&quot;);</span><span class="add">+        var cotizador = new CotizadorEnvio([new EnvioBase(), new EnvioInternacional()]);</span><span class="add">+        var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);</span><span class="add">+        var contexto = new ContextoEnvio(new Producto(37, &quot;ILUS-002&quot;, &quot;Lámina Flora Andina&quot;, 4, 34.99m, 10), chile, chile);</span><span class="add">+        Ui.Ok($&quot;Cotizar en USD → {string.Join(&quot;, &quot;, cotizador.Cotizar(contexto, &quot;USD&quot;).Valor!.Select(c =&gt; $&quot;{c.Cargo} {Ui.Dinero(c.Monto)}&quot;))}&quot;);</span><span class="add">+        Ui.Mal($&quot;Cotizar en CLP → {cotizador.Cotizar(contexto, &quot;CLP&quot;).Error}&quot;);</span><span class="add">+        var lealtad = ProgramaLealtad.ConUmbral(ProgramaLealtad.PuntoCadaBase.Con(&quot;CLP&quot;, 90_000m));</span><span class="add">+        await lealtad.AlCrearseUnPedido(new PedidoCreado(927, 2, 270_000m, null, &quot;CLP&quot;), ct);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   Umbral (Dominio), TarifasEnvio, IReglaDescuento.Calcular(Dinero) con cuerpo por defecto, CotizadorEnvio.Cotizar(…, moneda), esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   Corporativo y Lealtad leen su Umbral (el constructor público no cambió; otra moneda entra por ConUmbral); ServicioPedidos descuenta con Dinero&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  Regular, Premium, VIP (un porcentaje no tiene moneda), la calculadora, el registro en DI y las escenas 1–25&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La base (expandir)&quot;);</span><span class="add">+        Ui.Info(&quot;1. Umbrales (Clave, Moneda CHAR(3), Monto, VigenteDesde), PK (Clave, Moneda, VigenteDesde)&quot;);</span><span class="add">+        Ui.Info(&quot;2. Rellenar con los de hoy en USD: Corporativo 2000, EnvioBase 15, … , LealtadPuntoCada 100&quot;);</span><span class="add">+        Ui.Info(&quot;3. Una moneda nueva = filas nuevas que aprueba el negocio, no un deploy&quot;);</span><span class="add">+        Ui.Nota(&quot;G11 · ¿Quién define los umbrales y tarifas en cada moneda, y cada cuánto se revisan? Abierta: hoy solo existen en USD.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 26</b>
+══ 26. Umbrales con moneda: «desde 2,000» ¿2,000 qué? (R15) ══════════
+  Idea:     Un porcentaje no tiene moneda; un umbral o un monto fijo sí. Se definen por moneda, los decide el negocio y nunca se convierten solos.
+  Analogía: Un termostato calibrado en °F: si lo mueves a un país que piensa en °C sin recalibrarlo, enciende la calefacción a 70 grados. Cada escala necesita su propia marca.
+
+▸ Auditoría · los montos que eran dólares sin decirlo
+   Corporativo: 10 % desde        2,000.00 USD
+   Envío base                     15.00 USD
+   Embalaje frágil, mínimo        10.00 USD
+   Seguro de obra, desde          500.00 USD
+   Certificado de autenticidad    25.00 USD
+   Envío internacional            40.00 USD
+   Lealtad: 1 punto cada          100.00 USD
+   💡 Antes eran 2000m, 15m, 10m, 500m, 25m, 40m y 100m sueltos en el código. El número no cambió: ahora dice su moneda.
+
+▸ El bug silencioso: un cliente corporativo compra 2 láminas en CLP
+   Subtotal: 64,000.00 CLP (EJEMPLO; del orden de decenas de USD)
+   ✗ Antes (decimal):  64,000 ≥ 2,000 → descuento de 6,400.00 CLP: el umbral se comparó en la escala equivocada
+   ✓ Ahora (Dinero):   «Corporativo: 10 % desde» no está definido en CLP: un umbral se define por moneda, no se convierte solo.
+
+▸ Un porcentaje no tiene moneda
+   ✓ Premium 5 % de 64,000.00 CLP → 3,200.00 CLP: correcto en cualquier moneda
+
+▸ El negocio define el umbral en CLP (EJEMPLO), redondo y estable
+   Corporativo: 10 % desde 2,000.00 USD · 1,800,000.00 CLP
+   ✓ 64,000.00 CLP → descuento 0.00 CLP: no llega al umbral
+   ✓ 2,000,000.00 CLP → descuento 200,000.00 CLP
+   💡 ¿Por qué no convertir 2,000 USD al tipo de cambio del día? Porque el umbral cambiaría cada mañana y tendría centavos: un umbral es una decisión comercial, no una conversión.
+
+▸ Envío y Lealtad
+   ✓ Cotizar en USD → Envío base $15.00
+   ✗ Cotizar en CLP → El envío se cotiza sobre precios en USD: en CLP faltan la tarifa y el precio en esa moneda (G11).
+   ⚡ Lealtad ← PedidoCreado #927: +3 puntos al cliente 2 (total 3)
+
+▸ La forma del diff
+   ✓ Agregado:   Umbral (Dominio), TarifasEnvio, IReglaDescuento.Calcular(Dinero) con cuerpo por defecto, CotizadorEnvio.Cotizar(…, moneda), esta escena
+   Ajustado:   Corporativo y Lealtad leen su Umbral (el constructor público no cambió; otra moneda entra por ConUmbral); ServicioPedidos descuenta con Dinero
+   ✓ Sin tocar:  Regular, Premium, VIP (un porcentaje no tiene moneda), la calculadora, el registro en DI y las escenas 1–25
+
+▸ La base (expandir)
+   1. Umbrales (Clave, Moneda CHAR(3), Monto, VigenteDesde), PK (Clave, Moneda, VigenteDesde)
+   2. Rellenar con los de hoy en USD: Corporativo 2000, EnvioBase 15, … , LealtadPuntoCada 100
+   3. Una moneda nueva = filas nuevas que aprueba el negocio, no un deploy
+   💡 G11 · ¿Quién define los umbrales y tarifas en cada moneda, y cada cuánto se revisan? Abierta: hoy solo existen en USD.
+
+  🎤 Entrevista: Tu tienda empieza a vender en pesos chilenos. ¿Qué se rompe sin dar ningún error?
+     Responde:  Los umbrales y montos fijos: «10 % desde 2,000» o «envío 15» eran dólares sin decirlo, y 2,000 CLP son unos 2 dólares. Los porcentajes no tienen moneda; los umbrales sí. Los modelo como un valor por moneda que define el negocio (redondo y estable, no el tipo de cambio del día) y, si falta la moneda, la regla falla con nombre en vez de comparar peras con manzanas.</pre></div><h3>Por qué así</h3><ul><li>Una moneda nueva = filas nuevas en <code>Umbrales</code> que aprueba el negocio, no un deploy.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E26_Umbrales.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra envío, Lealtad, la forma del diff y la base&quot;</b></pre><p class='commit'>Commit de referencia: e457267. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>R15 resuelto, DC32 y G11; la escena 26 en el README</h2></div></div>
+<p class="analogia">R15 resuelto, DC32 y G11; el README cuenta la escena.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md   |  9 ++++++---
+ src/Musa.Demo/README.md         | 17 +++++++++++++++--
+ src/Musa.Demo/docs/evolucion.md |  6 ++++--
+ 3 files changed, 25 insertions(+), 7 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 25 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 26 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -69,6 +69,7 @@ flowchart LR</span><span class="ctx"> | **Puerto** | Interfaz en `Dominio/` escrita en **nuestro** idioma, según lo que necesitamos (`IPasarelaEmail`, `IFuentePaises`) | el SDK o la API del proveedor |</span><span class="ctx"> | **Adaptador anticorrupción** | Clase en `Salida/` que habla con el ente externo y **traduce** su modelo al nuestro; su DTO nunca sale de ahí | un DTO del proveedor usado en el dominio |</span><span class="ctx"> | **Dinero** | Monto **con** moneda ISO 4217. Sumar monedas distintas lanza: es un bug, no una regla | `decimal` |</span><span class="add">+| **Umbral** | Monto de negocio (umbral o cargo fijo) definido **por moneda** por una persona; sin la moneda, falla con nombre | un `Dinero` convertido al tipo de cambio del día; un porcentaje (no tiene moneda) |</span><span class="ctx"> | **Moneda base** | La moneda en que Musa fija sus precios. Supuesto provisional: USD (G6) | la moneda del país del cliente |</span><span class="ctx"> | **Vendedor** | Quien vende: Musa (#1) o, mañana, una galería o boutique. Tiene una tasa de comisión | `Sucursal`, que es un local de Musa |</span><span class="ctx"> | **Sub-pedido** | La parte de un pedido que corresponde a un vendedor. El cliente paga un pedido; cada vendedor ve y envía su sub-pedido | un pedido aparte por vendedor |</span><span class="hunk">@@ -125,6 +126,7 @@ flowchart LR</span><span class="ctx"> | DC28 | La curación es un **módulo que solo lee**: proyecciones desde hormonas y colecciones con IDs y fechas; lo patrocinado se etiqueta | Columnas `EsBestseller`/`EsRecomendado`/`Orden` en Productos; calcular &quot;más vendidos&quot; con consultas en vivo sobre Pedidos | la curación necesita datos que no viajan en ninguna hormona |</span><span class="ctx"> | DC29 | La negociación es una **célula aparte** que produce un `AcuerdoDePrecio`; el pedido lo valida (`AgregarAcordado`) y guarda el precio como foto, con `NegociacionId` para auditar | Un campo `Descuento` editable en la línea; negociar dentro del pedido | se negocian piezas únicas (combinar con la reserva) |</span><span class="ctx"> | DC31 | **Estado por sub-pedido**: `SubPedido.Estado` (opcional, al final, con los mismos estados); el pedido pasa a `Enviado` cuando salió la última parte y `Enviar()` despacha lo que falte. Lo parcial se avisa con una hormona **nueva**, `SubPedidoEnviado`; `PedidoEnviado` conserva su significado. La liquidación mira el estado del sub-pedido | Un estado nuevo `EnviadoParcial` en `EstadoPedido` (rompe a quien hace `switch`); publicar `PedidoEnviado` por cada parte (cambia su significado y descuenta inventario de más); pedidos separados por vendedor | llegan devoluciones o cancelaciones por parte (G10) |</span><span class="add">+| DC32 | **Umbrales por moneda** (`Umbral`): cada umbral o monto fijo dice su moneda y se define por moneda; un porcentaje no tiene moneda (cuerpo por defecto en `IReglaDescuento.Calcular(Dinero)`). Constructores públicos sin cambios; otra moneda entra por `ConUmbral` | Convertir al tipo de cambio del día (umbral que oscila y con centavos); un `if (moneda == &quot;USD&quot;)` en cada regla; cambiar la firma `Calcular(decimal)` de golpe | el negocio pide umbrales por país en vez de por moneda |</span><span class="ctx"> | DC30 | Liquidar: el sistema propone (solo lo despachado, solo lo del vendedor), una **persona** firma, aprobar y encolar son un solo paso y el pago ocurre en una **vuelta posterior** con **clave de idempotencia**; tras 3 fallas, **mensajes muertos**; el libro mayor **solo agrega** | Pagar en el mismo paso que se aprueba; reintentar sin clave; corregir saldos con UPDATE | cambia el proveedor de pagos o su forma de idempotencia |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="hunk">@@ -149,7 +151,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R5 | `ServicioPedidos` lee todos los clientes y variantes para usar uno | Media | Crece con el catálogo | Mitigar con lecturas por id al usar catálogos grandes |</span><span class="ctx"> | R6 | `Envio.cs` decide por ids de categoría (`[1, 2, 5]`) | Media | Crece con la taxonomía | Mitigar: reglas por capacidad (`Tiene(&quot;fragil&quot;)`) |</span><span class="ctx"> | R7 | ~~Montos como `decimal` sin moneda~~ | — | — | **Resuelto** (escena 16, DC18): `Dinero`, `Pedido.Moneda`, `PedidoCreado.Moneda`; Lealtad y Analítica ya no mezclan monedas. Falta convertir: necesita tipo de cambio |</span><span class="del">-| R15 | Los umbrales y montos fijos están en moneda base implícita: Corporativo «desde 2,000», envío 15 / 25 / 40, Lealtad «1 punto cada 100» | Alta al cobrar en otra moneda | Baja hoy | **Mitigar** cuando llegue el cobro en otra moneda: umbrales como `Dinero` o por moneda; hoy solo se crean pedidos en la base |</span><span class="add">+| R15 | ~~Umbrales y montos fijos en moneda base implícita~~ | — | — | **Resuelto** (escena 26, DC32): `Umbral` por moneda en Corporativo, envío y Lealtad; sin la moneda, la regla falla con nombre. Pendiente: las tarifas en otras monedas (G11) y `PromoMalHecha`, el anti-ejemplo, sigue con su $500 suelto |</span><span class="ctx"> | R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |</span><span class="ctx"> | R9 | Datos contradictorios: el óleo &quot;original&quot; tiene stock 399 | — | — | **Pregunta abierta** para el cliente, no un `if` |</span><span class="ctx"> | R16 | ~~`Pedidos.SucursalID` y `EmpleadoID` NOT NULL~~ | — | — | **Resuelto** (escena 21, DC27): pedidos en línea sin sucursal ni empleado; el riesgo real eran los INNER JOIN de los reportes. Pendiente: el envío en línea sale del país del vendedor |</span><span class="hunk">@@ -170,7 +172,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="del">-| Las 25 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 26 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="hunk">@@ -184,6 +186,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Ni un centavo se pierde entre vendedores | `VendedorTests`: la suma de los sub-pedidos es el subtotal; comisión + liquidación = subtotal, también con redondeo | 0 de diferencia | ✓ automatizada |</span><span class="ctx"> | Un vendedor solo ve lo suyo | `VendedorTests`: `SubPedidoDe` devuelve solo las líneas del vendedor | 0 líneas ajenas | ◐ en el dominio; falta en la API y en los datos |</span><span class="ctx"> | Cada vendedor despacha lo suyo sin romper a nadie | `EstadoSubPedidoTests`: caracterización del envío entero (un solo cambio de estado, un solo `PedidoEnviado`); con una parte enviada el pedido sigue en proceso y no acepta cambios; `PedidoEnviado` sale una vez y al final; la galería se liquida cuando sale lo suyo | 100 % | ✓ automatizada |</span><span class="add">+| Ningún umbral se compara en la escala equivocada | `UmbralesTests`: caracterización de los bordes (2,000 · 500 · 15/25/40/10); en USD el camino con `Dinero` da lo mismo que el `decimal`; 2,500 CLP contra el umbral en USD falla; con el umbral en CLP funciona | 0 comparaciones entre monedas | ✓ automatizada |</span><span class="ctx"> | Recibir dos veces el mismo evento no cambia nada | `IdempotenciaTests`: sin bandeja el stock baja 4 (el problema, fijado); con bandeja baja 2; 100 entregas simultáneas procesan una | 0 efectos duplicados | ✓ automatizada |</span><span class="ctx"> | Ningún evento se pierde en silencio | lo que falla N veces queda en mensajes muertos | 0 perdidos | ◐ órdenes de pago sí (escena 24); hormonas del bus todavía no |</span><span class="ctx"> | Los eventos de ayer se siguen entendiendo | eventos grabados de la versión anterior pasados por los receptores actuales | 100 % | ◐ hoy por código (lector tolerante); falta grabarlos |</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -7,7 +7,7 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La esce</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 25 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 26 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud: lo que ya funcionaba sigue funcionando</span><span class="ctx"> ```</span><span class="hunk">@@ -35,6 +35,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 26 | **Umbrales con moneda** | «10 % desde 2,000» eran dólares sin decirlo: 64,000 CLP daban 6,400 CLP de descuento. `Umbral` por moneda; un porcentaje no tiene moneda; sin la moneda, la regla falla con nombre | `Dominio/Umbral.cs` |</span><span class="ctx"> | 25 | **Estado por sub-pedido** | La galería despacha el lunes y Musa el viernes: el pedido sigue en proceso, no acepta cambios, la galería ya se puede liquidar y `PedidoEnviado` sale una sola vez, con la última parte | `Dominio/Pedido.cs` (`EnviarSubPedido`) |</span><span class="ctx"> | 24 | **Liquidaciones** | El sistema propone, una persona firma, el pago ocurre después con clave de idempotencia (la pasarela transfiere y no responde: el reintento no paga dos veces), mensajes muertos y libro mayor de solo agregar | `Liquidaciones/ServicioLiquidaciones.cs` |</span><span class="ctx"> | 23 | **Negociación** | Una célula con turnos, sin retroceder, tope de rondas, vencimiento y un piso que se valida sin revelarse; el acuerdo entra al pedido como foto | `Dominio/Negociacion.cs` |</span><span class="hunk">@@ -124,7 +125,7 @@ Cierra R7. Un `decimal` guarda la cantidad pero no la moneda, y el compilador de</span><span class="ctx"> - **Caso más simple.** `Pedido`, `Variante` y `PedidoCreado` reciben `Moneda` opcional y al final. Todo lo de hoy queda en la moneda base, y las escenas 1–15 no cambian ni un número; el aviso al cliente sigue diciendo &quot;$873.97&quot;.</span><span class="ctx"> - **Receptores tolerantes.** Un evento sin moneda está en la base. Lealtad no regala puntos en otra moneda (&quot;1 punto cada 100&quot; siempre quiso decir 100 en la base) y Analítica abre un total por moneda.</span><span class="ctx"> - **El orden de los commits.** `32df48a` fijó primero lo que hacían los tres receptores con un evento sin moneda; luego vino el cambio. De esas pruebas solo cambió la *forma* de un total (de `decimal` a `Dinero`), no su valor.</span><span class="del">-- **Lo que no resuelve.** Convertir. Para eso hace falta un tipo de cambio (un ente externo, escena 15) congelado como foto de la venta (DC17). Los umbrales fijos siguen en moneda base implícita (R15).</span><span class="add">+- **Lo que no resuelve.** Convertir. Para eso hace falta un tipo de cambio (un ente externo, escena 15) congelado como foto de la venta (DC17). Los umbrales fijos quedaron en moneda base implícita (R15, resuelto en la escena 26).</span><span class="ctx"> </span><span class="ctx"> ## Escena 17: Musa, vendedor #1</span><span class="ctx"> </span><span class="hunk">@@ -222,3 +223,15 @@ Cierra R17. En una plataforma un pedido sale en varios paquetes: la galería des</span><span class="ctx"> - **Lo que destraba.** La galería se liquida cuando sale **lo suyo**, sin esperar a Musa.</span><span class="ctx"> - **La base (expandir).** Tabla `SubPedidos (PedidoID, VendedorID, Estado, FechaEnvio, Guia)` rellenada con una fila por pedido de Musa; `Pedidos.Estado` se sigue escribiendo en la misma transacción.</span><span class="ctx"> - **Vigilado.** `EstadoSubPedidoTests`: primero la caracterización del envío entero (commit `test:` antes del cambio), después las reglas nuevas.</span><span class="add">+</span><span class="add">+## Escena 26: umbrales con moneda</span><span class="add">+</span><span class="add">+Cierra R15. «Corporativo: 10 % desde 2,000», «envío 15» y «1 punto cada 100» eran dólares sin decirlo.</span><span class="add">+</span><span class="add">+- **El bug silencioso.** Un pedido corporativo de 64,000 CLP (EJEMPLO) pasaba el umbral de 2,000 y recibía 6,400 CLP de descuento: se comparaban pesos contra un número pensado en dólares. No había ningún error.</span><span class="add">+- **Un porcentaje no tiene moneda; un umbral sí.** `IReglaDescuento.Calcular(Dinero)` llega con un cuerpo por defecto, así que Regular, Premium y VIP no cambiaron. Solo Corporativo, que tiene umbral, lo redefine.</span><span class="add">+- **`Umbral`.** Un monto por moneda, que define el negocio (redondo y estable), nunca el tipo de cambio del día. Sin la moneda, falla con nombre.</span><span class="add">+- **Lo de siempre no se movió.** Los constructores públicos son los mismos (la escena 10 sigue viendo «(nada)» en Lealtad); otra moneda entra por `ConUmbral`.</span><span class="add">+- **Envío.** Los cargos fijos dicen su moneda (`TarifasEnvio`); cotizar en otra moneda falla con el motivo, porque falta la tarifa y el precio en esa moneda (G11).</span><span class="add">+- **La base (expandir).** `Umbrales (Clave, Moneda, Monto, VigenteDesde)`: una moneda nueva son filas que aprueba el negocio, no un deploy.</span><span class="add">+- **Vigilado.** `UmbralesTests`: primero la caracterización de los bordes (commit `test:` antes del cambio), después las reglas nuevas.</span><span class="dfile">src/Musa.Demo/docs/evolucion.md</span><span class="hunk">@@ -9,11 +9,11 @@ El salto no es técnico: de **tienda** (un vendedor, stock propio) a **plataform</span><span class="ctx"> </span><span class="ctx"> **Regla:** cada paso generaliza de forma que lo actual sea el caso más simple.</span><span class="ctx"> </span><span class="del">-La numeración se movió: las escenas 20 y 21 se usaron para cerrar R18 (idempotencia) y R16 (pedidos sin sucursal), que bloqueaban un broker y una galería real. La 25 cerró R17 (estado por sub-pedido).</span><span class="add">+La numeración se movió: las escenas 20 y 21 se usaron para cerrar R18 (idempotencia) y R16 (pedidos sin sucursal), que bloqueaban un broker y una galería real. La 25 cerró R17 (estado por sub-pedido) y la 26, R15 (umbrales con moneda).</span><span class="ctx"> </span><span class="ctx"> | Escena | Paso | El caso de hoy | Riesgo que cierra |</span><span class="ctx"> |---|---|---|---|</span><span class="del">-| 16 ✓ | `Dinero` con moneda (hecha; falta la conversión) | una sola moneda | R7 |</span><span class="add">+| 16 ✓ | `Dinero` con moneda (hecha; falta la conversión; los umbrales llegaron en la 26) | una sola moneda | R7 |</span><span class="ctx"> | 17 ✓ | Musa = **vendedor #1**; pedido → sub-pedidos por vendedor (hecha; el estado por sub-pedido llegó en la 25 y las liquidaciones en la 24) | un pedido con un solo sub-pedido | — |</span><span class="ctx"> | 21 ✓ | Pedidos **en línea** sin sucursal ni empleado, y reportes que no los pierden | todos los pedidos son de mostrador | R16 |</span><span class="ctx"> | 18 ✓ | **Ejemplar** y reserva (hecha; falta pasar la reserva a la base) | variante fungible = contador | R3 |</span><span class="hunk">@@ -21,6 +21,7 @@ La numeración se movió: las escenas 20 y 21 se usaron para cerrar R18 (idempot</span><span class="ctx"> | 22 ✓ | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos**, en su propio módulo `Curacion/` | `AnaliticaVentas` | — |</span><span class="ctx"> | 23 ✓ | **Negociación** como célula nueva (hecha; falta el uso único entre pedidos y negociar piezas únicas) | cero rondas = precio de lista | — |</span><span class="ctx"> | 24 ✓ | Liquidaciones con bandeja de salida, aprobación humana, clave de idempotencia, mensajes muertos y libro mayor de solo agregar | no existe | R4 (para pagos) |</span><span class="add">+| 26 ✓ | **Umbrales por moneda**: Corporativo, envío y Lealtad dicen su moneda; sin la moneda la regla falla con nombre (faltan las tarifas en otras monedas, G11) | todo en USD = lo de siempre | R15 |</span><span class="ctx"> | 25 ✓ | **Estado por sub-pedido**: cada vendedor despacha lo suyo; `PedidoEnviado` sale con la última parte y la hormona nueva `SubPedidoEnviado` avisa cada una (falta cancelar o devolver una parte) | un pedido con un solo sub-pedido = enviar el pedido | R17 |</span><span class="ctx"> </span><span class="ctx"> Contextos destino (módulos de un monolito, como en D9; mitosis solo si un equipo lo justifica): **Catálogo · Vendedores · Comercial · Pedidos · Pagos y liquidaciones · Logística · Curación**. Cada uno escribe solo en sus tablas; los demás se enteran por hormonas. Pagos, búsqueda y traducciones se **compran** antes de construirse.</span><span class="hunk">@@ -46,6 +47,7 @@ No es más comercio: es otra especie. El comercio protege **dinero** con transac</span><span class="ctx"> | G2 | ¿Gombrich (autor), Marni (marca) y un ilustrador son el mismo concepto? | **Provisional (escena 19):** sí, `Creador`; el rol vive en la autoría (DC26) |</span><span class="ctx"> | G9 | ¿El piso del vendedor es por variante o por negociación? ¿Quién lo define en una galería? | Por negociación; lo define el vendedor |</span><span class="ctx"> | G10 | Si ya salió una parte del pedido, ¿se puede cancelar el resto? ¿Quién devuelve el dinero y quién absorbe el envío? | Abierta: no se cancela un pedido enviado en parte |</span><span class="add">+| G11 | ¿Quién define los umbrales y tarifas en cada moneda (o país), y cada cuánto se revisan? | Abierta: solo existen en USD; otra moneda falla con nombre |</span><span class="ctx"> | G8 | ¿«Trata sobre» (Botero en «Botero - Obra Completa») es una relación del catálogo? | Abierta: no se carga |</span><span class="ctx"> | G3 | ¿&quot;Sin IA&quot; lo declara el artista, lo detecta un sistema o lo verifica la comunidad? | Procedencia con revisión humana (R11) |</span><span class="ctx"> | G4 | ¿El fan art es una obra derivada? ¿Se puede vender? | Relación &quot;inspirada en&quot; + política de derechos |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   155, Omitido:     0, Total:   155, Duración: 300 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/34-escena-26-umbrales</code> (sin contar comentarios), con 155 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+ M src/Musa.Demo/docs/evolucion.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: R15 resuelto, DC32 y G11; la escena 26 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/69-escena-26-umbrales</b></pre><p class='commit'>Commit de referencia: 8ca05f7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Usar el umbral de la base en cualquier moneda</h3><pre class='diff'><span class='add'>// en DescuentoCorporativo.Calcular(Dinero), «para que no falle en CLP»:
+var desde = _desde.En(Dinero.MonedaBase);</span></pre><pre class="term"><b>$ dotnet test</b>
+Con error! - Con error:     2, Superado:   153, Omitido:     0, Total:   155, Duración: 333 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.35]     Musa.Demo.Tests.UmbralesTests.Con_el_umbral_definido_en_CLP_corporativo_funciona_en_CLP(subtotal: 1799999, esperado: 0) [FAIL]
+[xUnit.net 00:00:00.35]     Musa.Demo.Tests.UmbralesTests.Corporativo_no_compara_pesos_contra_un_umbral_en_dolares [FAIL]</pre><p>Compila sin ninguna advertencia y la caracterización sigue en verde: en USD no cambia nada. Pero se ponen rojas dos: <code>Corporativo_no_compara_pesos_contra_un_umbral_en_dolares</code> y el caso de 1,799,999 CLP de la teoría en CLP (ahora se compara contra 2,000 y recibe descuento): 2,500 CLP se comparan contra 2,000 USD y vuelven a recibir 10 %. «Que no falle» no es lo mismo que «que esté bien»: es R15 otra vez, ahora escondido detrás de un Resultado.Ok.</p></div><div class='evita'><h3>Experimento 2 · Con que modifica el original</h3><pre class='diff'><span class='add'>// en Umbral, la versión del paso 5:
+public Umbral Con(string moneda, decimal monto) { _porMoneda[moneda] = monto; return this; }</span></pre><pre class="term"><b>$ dotnet test</b>
+Con error! - Con error:     3, Superado:   152, Omitido:     0, Total:   155, Duración: 330 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.33]     Musa.Demo.Tests.UmbralesTests.Un_umbral_es_inmutable_y_valida_la_moneda [FAIL]
+[xUnit.net 00:00:00.34]     Musa.Demo.Tests.UmbralesTests.Corporativo_no_compara_pesos_contra_un_umbral_en_dolares [FAIL]
+[xUnit.net 00:00:00.43]     Musa.Demo.Tests.DineroTests.Lealtad_no_regala_puntos_en_otra_moneda [FAIL]</pre><p>Se ponen rojas <b>tres</b>, y dos no tienen nada que ver con la que cambió: la de inmutabilidad, la del corporativo en CLP y una de Lealtad en <code>DineroTests</code>. Una prueba agregó CLP al <code>DesdeBase</code> o al <code>PuntoCadaBase</code> compartidos y las demás heredaron ese estado: el resultado depende del orden en que corren las pruebas. Un valor compartido (<code>static readonly</code>) tiene que ser inmutable: <code>readonly</code> solo protege la referencia, no el diccionario.</p></div></section><section class='sec'><h2>La escena 26: los umbrales con moneda</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/34-escena-26-umbrales</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Dominio/Umbral.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Umbral.cs · un monto de negocio que dice su moneda, y que se define por moneda (nunca se convierte solo).
+namespace Musa.Demo.Dominio;
+
+/// &lt;summary&gt;
+/// Escena 26 · cierra R15. Un monto de NEGOCIO (un umbral o un cargo fijo) dicho en una moneda: «10 % desde 2,000»,
+/// «envío base 15», «1 punto cada 100». Antes era un decimal suelto y la moneda era un supuesto; ahora es un dato.
+/// Se define POR MONEDA y nunca se traduce solo: 2,000 USD no son 2,000 CLP, ni tampoco «2,000 USD al tipo de cambio
+/// de hoy» (ese número lo decide el negocio, redondo y estable, no la fluctuación del día).
+/// Caso más simple: solo existe la moneda base, así que todo vale lo mismo que antes.
+/// &lt;/summary&gt;
+public sealed record Umbral
+{
+    // moneda → monto. Privado: hacia afuera se lee con PorMoneda, de solo lectura.
+    private readonly Dictionary&lt;string, decimal&gt; _porMoneda;
+
+    public string Nombre { get; }
+    public IReadOnlyDictionary&lt;string, decimal&gt; PorMoneda =&gt; _porMoneda;
+
+    // Asignación con tuplas: dos campos en una línea.
+    private Umbral(string nombre, Dictionary&lt;string, decimal&gt; porMoneda) =&gt; (Nombre, _porMoneda) = (nombre, porMoneda);
+
+    // new() { [clave] = valor }: un diccionario con un elemento (inicializador de índice).
+    public static Umbral EnBase(string nombre, decimal monto) =&gt; new(nombre, new() { [Dinero.MonedaBase] = monto });
+
+    /// &lt;summary&gt;Una moneda más, definida por una persona (el negocio), no calculada. Devuelve un umbral nuevo: es inmutable.&lt;/summary&gt;
+    // new(_porMoneda): una COPIA del diccionario. new Dinero(…).Moneda: valida el código ISO (lanza si no lo es).
+    public Umbral Con(string moneda, decimal monto) =&gt;
+        new(Nombre, new(_porMoneda) { [new Dinero(monto, moneda).Moneda] = monto });
+
+    /// &lt;summary&gt;El valor en la moneda base: lo que el código de siempre usaba como decimal.&lt;/summary&gt;
+    public decimal Base =&gt; _porMoneda[Dinero.MonedaBase];
+
+    /// &lt;summary&gt;Sin valor para esa moneda, falla con nombre y apellido: nunca compara 2,000 CLP contra un umbral pensado en USD.&lt;/summary&gt;
+    public Resultado&lt;Dinero&gt; En(string moneda) =&gt; _porMoneda.TryGetValue(moneda, out var monto)
+        ? Resultado&lt;Dinero&gt;.Ok(new Dinero(monto, moneda))
+        : Resultado&lt;Dinero&gt;.Falla($&quot;«{Nombre}» no está definido en {moneda}: un umbral se define por moneda, no se convierte solo.&quot;);
+
+    public override string ToString() =&gt; string.Join(&quot; · &quot;, _porMoneda.Select(p =&gt; new Dinero(p.Value, p.Key).ToString()));
+}
+</span></pre><h3>src/Musa.Demo/Dominio/Descuentos.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Descuentos.cs · una regla por tipo de cliente (polimorfismo).
+namespace Musa.Demo.Dominio;
+
+// El contrato de Liskov va escrito: cualquier regla debe poder reemplazar a otra sin sorpresas.
+/// &lt;summary&gt;
+/// Interfaz = contrato de capacidad, sin estado ni código compartido.
+/// Contrato (Liskov): 0 ≤ Calcular(subtotal) ≤ subtotal.
+/// &lt;/summary&gt;
+public interface IReglaDescuento
+{
+    int TipoClienteId { get; }
+    string Descripcion { get; }
+    decimal Calcular(decimal subtotal);
+
+    /// &lt;summary&gt;
+    /// Escena 26 · R15. Un PORCENTAJE no tiene moneda: el 5 % de 64,000 CLP es 3,200 CLP. Por eso, por defecto, el monto sale
+    /// en la moneda del subtotal. Una regla con un umbral o un monto fijo SÍ tiene moneda y redefine este método.
+    /// &lt;/summary&gt;
+    // Un método de interfaz CON cuerpo (C# 8): Regular, Premium y VIP lo heredan sin escribir nada.
+    Resultado&lt;Dinero&gt; Calcular(Dinero subtotal) =&gt; Resultado&lt;Dinero&gt;.Ok(new Dinero(Calcular(subtotal.Monto), subtotal.Moneda));
+}
+
+// Una clase pequeña por regla. &quot;: IReglaDescuento&quot; = la implementa, y debe tener sus 3 miembros.
+public sealed class DescuentoRegular : IReglaDescuento
+{
+    public int TipoClienteId =&gt; 1;
+    public string Descripcion =&gt; &quot;Regular: sin descuento&quot;;
+    public decimal Calcular(decimal subtotal) =&gt; 0m; // la m hace el literal decimal (sin ella sería double)
+}
+
+public sealed class DescuentoPremium : IReglaDescuento
+{
+    public int TipoClienteId =&gt; 2;
+    public string Descripcion =&gt; &quot;Premium: 5 %&quot;;
+    public decimal Calcular(decimal subtotal) =&gt; Math.Round(subtotal * 0.05m, 2); // redondeo a centavos
+}
+
+public sealed class DescuentoCorporativo : IReglaDescuento
+{
+    /// &lt;summary&gt;R15: el «2,000» era USD sin decirlo. Ahora lo dice, y otra moneda se agrega con &lt;see cref=&quot;Umbral.Con&quot;/&gt;.&lt;/summary&gt;
+    public static readonly Umbral DesdeBase = Umbral.EnBase(&quot;Corporativo: 10 % desde&quot;, 2000m);
+    private readonly Umbral _desde;
+
+    // El constructor público no cambió (lo que ve DI y la escena 10); el umbral en otras monedas entra por la fábrica.
+    // : this(DesdeBase): encadena con el constructor privado.
+    public DescuentoCorporativo() : this(DesdeBase) { }
+    private DescuentoCorporativo(Umbral desde) =&gt; _desde = desde;
+    public static DescuentoCorporativo ConUmbral(Umbral desde) =&gt; new(desde);
+
+    public int TipoClienteId =&gt; 3;
+    public string Descripcion =&gt; &quot;Corporativo: 10 % desde $2,000&quot;;
+
+    /// &lt;summary&gt;Lo de siempre: un subtotal en la moneda base.&lt;/summary&gt;
+    // condición ? siVerdadero : siFalso
+    public decimal Calcular(decimal subtotal) =&gt; subtotal &gt;= _desde.Base ? Math.Round(subtotal * 0.10m, 2) : 0m;
+
+    public Resultado&lt;Dinero&gt; Calcular(Dinero subtotal)
+    {
+        var desde = _desde.En(subtotal.Moneda); // sin umbral en esa moneda, falla con nombre
+        if (!desde.Exito) return Resultado&lt;Dinero&gt;.Falla(desde.Error!);
+        var monto = subtotal.Monto &gt;= desde.Valor!.Monto ? Math.Round(subtotal.Monto * 0.10m, 2) : 0m;
+        return Resultado&lt;Dinero&gt;.Ok(new Dinero(monto, subtotal.Moneda));
+    }
+}
+
+/// &lt;summary&gt;Abierto/cerrado: VIP llegó después. Fue una clase nueva + una línea en el registro; nada existente cambió.&lt;/summary&gt;
+public sealed class DescuentoVip : IReglaDescuento
+{
+    public int TipoClienteId =&gt; 4;
+    public string Descripcion =&gt; &quot;VIP: 12 %&quot;;
+    public decimal Calcular(decimal subtotal) =&gt; Math.Round(subtotal * 0.12m, 2);
+}
+
+// Anti-ejemplo a propósito: cumple la INTERFAZ (compila) pero no el CONTRATO. No se registra en ningún lado.
+/// &lt;summary&gt;✗ Viola Liskov: compila, pero rompe el contrato (puede descontar más que el subtotal).&lt;/summary&gt;
+public sealed class PromoMalHecha : IReglaDescuento
+{
+    public int TipoClienteId =&gt; 4;
+    public string Descripcion =&gt; &quot;Promo ✗: $500 fijos&quot;;
+    public decimal Calcular(decimal subtotal) =&gt; 500m;
+}
+
+// La calculadora RECIBE las reglas (no las crea con new): quien la arme decide cuáles existen.
+/// &lt;summary&gt;Responsabilidad única: solo sabe ELEGIR la regla. Calcular es tarea de cada regla.&lt;/summary&gt;
+public sealed class CalculadoraDescuentos(IEnumerable&lt;IReglaDescuento&gt; reglas)
+{
+    // ToDictionary: de una lista a un diccionario por tipo de cliente. Si dos reglas comparten tipo, lanza.
+    private readonly Dictionary&lt;int, IReglaDescuento&gt; _porTipo = reglas.ToDictionary(r =&gt; r.TipoClienteId);
+
+    // TryGetValue busca sin lanzar; si no hay regla para ese tipo, se usa Regular (sin descuento).
+    public IReglaDescuento ReglaPara(int tipoClienteId) =&gt;
+        _porTipo.TryGetValue(tipoClienteId, out var regla) ? regla : new DescuentoRegular();
+}
+</span></pre><h3>src/Musa.Demo/Dominio/Envio.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Envio.cs · cuánto cuesta enviar una obra, armado con piezas pequeñas.
+namespace Musa.Demo.Dominio;
+
+// Composición sobre herencia.
+// ✗ Herencia: EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacionalConSeguro… (explosión de clases)
+// ✓ Composición: el cotizador TIENE una lista de cargos pequeños, y cada uno decide si aplica.
+
+// Escena 26 · R15: los montos fijos dicen su moneda (Umbral). El cotizador trabaja sobre Producto.Precio, que está en la
+// moneda base, así que cotizar en otra moneda se rechaza con nombre: falta la tarifa en esa moneda (G11), no un decimal.
+// static class: solo constantes con nombre. Un lugar para todos los montos fijos del envío.
+public static class TarifasEnvio
+{
+    public static readonly Umbral Base = Umbral.EnBase(&quot;Envío base&quot;, 15m);
+    public static readonly Umbral MinimoFragil = Umbral.EnBase(&quot;Embalaje frágil, mínimo&quot;, 10m);
+    public static readonly Umbral SeguroDesde = Umbral.EnBase(&quot;Seguro de obra, desde&quot;, 500m);
+    public static readonly Umbral Certificado = Umbral.EnBase(&quot;Certificado de autenticidad&quot;, 25m);
+    public static readonly Umbral Internacional = Umbral.EnBase(&quot;Envío internacional&quot;, 40m);
+}
+
+// Todo lo que un cargo necesita para decidir, en un solo paquete.
+public sealed record ContextoEnvio(Producto Producto, Pais PaisSucursal, Pais PaisCliente);
+
+// Cada cargo responde dos preguntas: ¿aplico a este envío? y ¿cuánto cobro?
+public interface ICargoEnvio
+{
+    string Nombre { get; }
+    bool Aplica(ContextoEnvio c);
+    decimal Calcular(ContextoEnvio c);
+}
+
+public sealed class EnvioBase : ICargoEnvio
+{
+    public string Nombre =&gt; &quot;Envío base&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; true; // siempre
+    public decimal Calcular(ContextoEnvio c) =&gt; TarifasEnvio.Base.Base;
+}
+
+public sealed class EmbalajeFragil : ICargoEnvio
+{
+    // static readonly: una sola copia para todas las instancias. [1, 2, 5]: expresión de colección.
+    private static readonly int[] Fragiles = [1, 2, 5]; // Pintura, Escultura, Cerámica
+    public string Nombre =&gt; &quot;Embalaje frágil (4 %, mín. $10)&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; Fragiles.Contains(c.Producto.CategoriaId);
+    public decimal Calcular(ContextoEnvio c) =&gt; Math.Max(TarifasEnvio.MinimoFragil.Base, Math.Round(c.Producto.Precio * 0.04m, 2));
+}
+
+public sealed class SeguroDeObra : ICargoEnvio
+{
+    public string Nombre =&gt; &quot;Seguro de obra (1.5 % si vale ≥ $500)&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; c.Producto.Precio &gt;= TarifasEnvio.SeguroDesde.Base;
+    public decimal Calcular(ContextoEnvio c) =&gt; Math.Round(c.Producto.Precio * 0.015m, 2);
+}
+
+public sealed class CertificadoAutenticidad : ICargoEnvio
+{
+    private static readonly int[] Originales = [1, 2, 3]; // Pintura, Escultura, Fotografía
+    public string Nombre =&gt; &quot;Certificado de autenticidad&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; Originales.Contains(c.Producto.CategoriaId);
+    public decimal Calcular(ContextoEnvio c) =&gt; TarifasEnvio.Certificado.Base;
+}
+
+public sealed class EnvioInternacional : ICargoEnvio
+{
+    public string Nombre =&gt; &quot;Envío internacional&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; c.PaisSucursal.PaisId != c.PaisCliente.PaisId;
+    public decimal Calcular(ContextoEnvio c) =&gt; TarifasEnvio.Internacional.Base;
+}
+
+// El cotizador TIENE cargos (composición) y no sabe cuáles ni cuántos.
+public sealed class CotizadorEnvio(IEnumerable&lt;ICargoEnvio&gt; cargos)
+{
+    // LINQ: Where filtra los que aplican, Select arma (nombre, monto) y ToList los materializa.
+    public IReadOnlyList&lt;(string Cargo, decimal Monto)&gt; Cotizar(ContextoEnvio contexto) =&gt;
+        cargos.Where(c =&gt; c.Aplica(contexto))
+              .Select(c =&gt; (c.Nombre, c.Calcular(contexto)))
+              .ToList();
+
+    /// &lt;summary&gt;La misma cotización, con la moneda dicha. Hoy solo existe en la moneda base: en otra, falla con el motivo.&lt;/summary&gt;
+    // Una sobrecarga: mismo nombre, otros parámetros. La de siempre (sin moneda) no cambia.
+    public Resultado&lt;IReadOnlyList&lt;(string Cargo, Dinero Monto)&gt;&gt; Cotizar(ContextoEnvio contexto, string moneda) =&gt;
+        moneda == Dinero.MonedaBase
+            ? Resultado&lt;IReadOnlyList&lt;(string Cargo, Dinero Monto)&gt;&gt;.Ok([.. Cotizar(contexto).Select(c =&gt; (c.Cargo, Dinero.EnBase(c.Monto)))])
+            : Resultado&lt;IReadOnlyList&lt;(string Cargo, Dinero Monto)&gt;&gt;.Falla(
+                $&quot;El envío se cotiza sobre precios en {Dinero.MonedaBase}: en {moneda} faltan la tarifa y el precio en esa moneda (G11).&quot;);
+}
+</span></pre><h3>tests/Musa.Demo.Tests/UmbralesTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/UmbralesTests.cs · primero los bordes de hoy; después, cada umbral dice su moneda.
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Escena 26 · R15, umbrales en moneda base. Primero la CARACTERIZACIÓN: los bordes exactos de hoy, en la moneda base.
+/// Se escribieron antes del cambio; si alguna se pone roja, el cambio movió un umbral que ya funcionaba.
+/// &lt;/summary&gt;
+// La prueba de Lealtad (paso 16) captura la consola: comparte la colección de las demás pruebas que la tocan.
+[Collection(nameof(ConsolaCompartida))]
+public class UmbralesTests
+{
+    private static readonly Pais Chile = new(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+
+    private static ContextoEnvio Envio(decimal precio, int categoriaId = 4) =&gt;
+        new(new Producto(99, &quot;X&quot;, &quot;Obra de prueba&quot;, categoriaId, precio, 1), Chile, Chile);
+
+    // ── Caracterización: los bordes de hoy ───────────────────────────────────────────
+
+    // Los bordes EXACTOS: 1,999.99 no llega, 2,000 sí. Un cambio que mueva el umbral un centavo se pone rojo.
+    [Theory]
+    [InlineData(1999.99, 0)]
+    [InlineData(2000, 200)]
+    [InlineData(2500, 250)]
+    public void Corporativo_da_10_por_ciento_desde_2000(decimal subtotal, decimal esperado) =&gt;
+        Assert.Equal(esperado, new DescuentoCorporativo().Calcular(subtotal));
+
+    [Theory]
+    [InlineData(499.99, false)]
+    [InlineData(500, true)]
+    public void El_seguro_aplica_desde_500(decimal precio, bool aplica) =&gt;
+        Assert.Equal(aplica, new SeguroDeObra().Aplica(Envio(precio)));
+
+    [Fact]
+    public void Los_cargos_fijos_son_15_25_40_y_el_fragil_minimo_10()
+    {
+        var c = Envio(100m, categoriaId: 1);
+
+        Assert.Equal(15m, new EnvioBase().Calcular(c));
+        Assert.Equal(25m, new CertificadoAutenticidad().Calcular(c));
+        Assert.Equal(40m, new EnvioInternacional().Calcular(c));
+        Assert.Equal(10m, new EmbalajeFragil().Calcular(c));
+    }
+
+    // ── Funciones de aptitud de R15: un umbral dice su moneda y nunca se convierte solo ──
+
+    [Fact] // Caso más simple: en la moneda base, el camino nuevo da lo mismo que el de siempre
+    public void En_la_moneda_base_el_descuento_con_moneda_es_el_de_siempre()
+    {
+        IReglaDescuento[] reglas = [new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()];
+        foreach (var r in reglas)
+            foreach (var subtotal in new[] { 0m, 1999.99m, 2000m, 2500m })
+                Assert.Equal(Dinero.EnBase(r.Calcular(subtotal)), r.Calcular(Dinero.EnBase(subtotal)).Valor);
+    }
+
+    [Fact] // El bug que R15 evita: 2,500 CLP (unos 3 USD) no llegan al umbral de 2,000 USD
+    public void Corporativo_no_compara_pesos_contra_un_umbral_en_dolares()
+    {
+        var r = new DescuentoCorporativo().Calcular(new Dinero(2500m, &quot;CLP&quot;));
+
+        Assert.False(r.Exito);
+        Assert.Contains(&quot;no está definido en CLP&quot;, r.Error);
+    }
+
+    [Fact] // Un porcentaje no tiene moneda
+    // El cast a IReglaDescuento: Premium no redefine Calcular(Dinero); el método por defecto solo se ve a través de la interfaz.
+    public void Un_porcentaje_se_calcula_en_cualquier_moneda() =&gt;
+        Assert.Equal(new Dinero(3200m, &quot;CLP&quot;), ((IReglaDescuento)new DescuentoPremium()).Calcular(new Dinero(64000m, &quot;CLP&quot;)).Valor);
+
+    [Theory] // Con el umbral definido por el negocio en CLP (EJEMPLO), la regla funciona en CLP
+    [InlineData(1_799_999, 0)]
+    [InlineData(1_800_000, 180_000)]
+    public void Con_el_umbral_definido_en_CLP_corporativo_funciona_en_CLP(decimal subtotal, decimal esperado)
+    {
+        var regla = DescuentoCorporativo.ConUmbral(DescuentoCorporativo.DesdeBase.Con(&quot;CLP&quot;, 1_800_000m));
+
+        Assert.Equal(new Dinero(esperado, &quot;CLP&quot;), regla.Calcular(new Dinero(subtotal, &quot;CLP&quot;)).Valor);
+        Assert.Equal(200m, regla.Calcular(2000m)); // y en USD sigue igual
+    }
+
+    [Fact]
+    public void Un_umbral_es_inmutable_y_valida_la_moneda()
+    {
+        var conClp = DescuentoCorporativo.DesdeBase.Con(&quot;CLP&quot;, 1_800_000m);
+
+        Assert.False(DescuentoCorporativo.DesdeBase.En(&quot;CLP&quot;).Exito); // el original no cambió
+        Assert.True(conClp.En(&quot;CLP&quot;).Exito);
+        Assert.Throws&lt;ArgumentException&gt;(() =&gt; conClp.Con(&quot;pesos&quot;, 1m));
+    }
+
+    [Fact]
+    public void El_envio_se_cotiza_en_base_y_en_otra_moneda_falla_con_el_motivo()
+    {
+        var cotizador = new CotizadorEnvio([new EnvioBase(), new EnvioInternacional()]);
+
+        Assert.Equal([(&quot;Envío base&quot;, Dinero.EnBase(15m))], cotizador.Cotizar(Envio(100m), &quot;USD&quot;).Valor!);
+        Assert.Contains(&quot;G11&quot;, cotizador.Cotizar(Envio(100m), &quot;CLP&quot;).Error);
+    }
+
+    [Fact] // Lealtad con su tabla en CLP (EJEMPLO): 1 punto cada 90,000 CLP
+    public async Task Lealtad_da_puntos_en_CLP_solo_si_el_negocio_lo_definio()
+    {
+        var conClp = ProgramaLealtad.ConUmbral(ProgramaLealtad.PuntoCadaBase.Con(&quot;CLP&quot;, 90_000m));
+        var salida = await Capturar(() =&gt; conClp.AlCrearseUnPedido(new PedidoCreado(903, 2, 270_000m, null, &quot;CLP&quot;), default));
+
+        Assert.Contains(&quot;+3 puntos al cliente 2&quot;, salida);
+    }
+
+    // Lealtad avisa por consola: se redirige a un StringWriter y se devuelve lo que escribió.
+    private static async Task&lt;string&gt; Capturar(Func&lt;Task&gt; accion)
+    {
+        var original = Console.Out;
+        var escritor = new StringWriter();
+        Console.SetOut(escritor);
+        try { await accion(); }
+        finally { Console.SetOut(original); }
+        return escritor.ToString();
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E26_Umbrales.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E26_Umbrales.cs · escena 26: «desde 2,000» ¿2,000 qué?
+using Musa.Demo.Dominio;     // Umbral, las reglas, el cotizador, Pedido
+using Musa.Demo.Mensajeria;  // ProgramaLealtad, PedidoCreado
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E26_Umbrales : IEscena
+{
+    public int Numero =&gt; 26;
+    public string Titulo =&gt; &quot;Umbrales con moneda: «desde 2,000» ¿2,000 qué? (R15)&quot;;
+    public string Idea =&gt; &quot;Un porcentaje no tiene moneda; un umbral o un monto fijo sí. Se definen por moneda, los decide el negocio y nunca se convierten solos.&quot;;
+    public string Analogia =&gt; &quot;Un termostato calibrado en °F: si lo mueves a un país que piensa en °C sin recalibrarlo, enciende la calefacción a 70 grados. Cada escala necesita su propia marca.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Tu tienda empieza a vender en pesos chilenos. ¿Qué se rompe sin dar ningún error?&quot;,
+        &quot;Los umbrales y montos fijos: «10 % desde 2,000» o «envío 15» eran dólares sin decirlo, y 2,000 CLP son unos 2 dólares. &quot;
+        + &quot;Los porcentajes no tienen moneda; los umbrales sí. Los modelo como un valor por moneda que define el negocio (redondo y estable, &quot;
+        + &quot;no el tipo de cambio del día) y, si falta la moneda, la regla falla con nombre en vez de comparar peras con manzanas.&quot;);
+
+    // EJEMPLO: la lámina en CLP de la escena 16. Los montos en CLP de abajo los decidiría el negocio; aquí son ilustrativos.
+    private static readonly Variante Lamina = new(2001, 37, &quot;ILUS-002-CL&quot;, &quot;Lámina Flora Andina&quot;, Variante.SinAtributos, 32000m, 10, &quot;CLP&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Auditoría · los montos que eran dólares sin decirlo&quot;);
+        foreach (var u in new[] { DescuentoCorporativo.DesdeBase, TarifasEnvio.Base, TarifasEnvio.MinimoFragil, TarifasEnvio.SeguroDesde,
+                                  TarifasEnvio.Certificado, TarifasEnvio.Internacional, ProgramaLealtad.PuntoCadaBase })
+            Ui.Info($&quot;{u.Nombre,-30} {u}&quot;);
+        Ui.Nota(&quot;Antes eran 2000m, 15m, 10m, 500m, 25m, 40m y 100m sueltos en el código. El número no cambió: ahora dice su moneda.&quot;);
+
+        Ui.Paso(&quot;El bug silencioso: un cliente corporativo compra 2 láminas en CLP&quot;);
+        var pedido = new Pedido(926, 3, 4, 4, DateTime.Now, moneda: &quot;CLP&quot;);
+        pedido.AgregarLinea(Lamina, 2);
+        // Declarada como la INTERFAZ: así se ven las dos sobrecargas de Calcular (decimal y Dinero).
+        IReglaDescuento corporativo = new DescuentoCorporativo();
+        Ui.Info($&quot;Subtotal: {Ui.Dinero(pedido.SubtotalConMoneda)} (EJEMPLO; del orden de decenas de USD)&quot;);
+        Ui.Mal($&quot;Antes (decimal):  64,000 ≥ 2,000 → descuento de {corporativo.Calcular(pedido.Subtotal):N2} CLP: el umbral se comparó en la escala equivocada&quot;);
+        Ui.Ok($&quot;Ahora (Dinero):   {corporativo.Calcular(pedido.SubtotalConMoneda).Error}&quot;);
+
+        Ui.Paso(&quot;Un porcentaje no tiene moneda&quot;);
+        IReglaDescuento premium = new DescuentoPremium();
+        Ui.Ok($&quot;Premium 5 % de {Ui.Dinero(pedido.SubtotalConMoneda)} → {Ui.Dinero(premium.Calcular(pedido.SubtotalConMoneda).Valor!)}: correcto en cualquier moneda&quot;);
+
+        Ui.Paso(&quot;El negocio define el umbral en CLP (EJEMPLO), redondo y estable&quot;);
+        var enClp = DescuentoCorporativo.DesdeBase.Con(&quot;CLP&quot;, 1_800_000m); // 1_800_000: el _ separa miles en un literal
+        IReglaDescuento corporativoClp = DescuentoCorporativo.ConUmbral(enClp);
+        Ui.Info($&quot;{enClp.Nombre} {enClp}&quot;);
+        Ui.Ok($&quot;{Ui.Dinero(pedido.SubtotalConMoneda)} → descuento {Ui.Dinero(corporativoClp.Calcular(pedido.SubtotalConMoneda).Valor!)}: no llega al umbral&quot;);
+        Ui.Ok($&quot;{Ui.Dinero(new Dinero(2_000_000m, &quot;CLP&quot;))} → descuento {Ui.Dinero(corporativoClp.Calcular(new Dinero(2_000_000m, &quot;CLP&quot;)).Valor!)}&quot;);
+        Ui.Nota(&quot;¿Por qué no convertir 2,000 USD al tipo de cambio del día? Porque el umbral cambiaría cada mañana y tendría centavos: un umbral es una decisión comercial, no una conversión.&quot;);
+
+        Ui.Paso(&quot;Envío y Lealtad&quot;);
+        var cotizador = new CotizadorEnvio([new EnvioBase(), new EnvioInternacional()]);
+        var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+        var contexto = new ContextoEnvio(new Producto(37, &quot;ILUS-002&quot;, &quot;Lámina Flora Andina&quot;, 4, 34.99m, 10), chile, chile);
+        Ui.Ok($&quot;Cotizar en USD → {string.Join(&quot;, &quot;, cotizador.Cotizar(contexto, &quot;USD&quot;).Valor!.Select(c =&gt; $&quot;{c.Cargo} {Ui.Dinero(c.Monto)}&quot;))}&quot;);
+        Ui.Mal($&quot;Cotizar en CLP → {cotizador.Cotizar(contexto, &quot;CLP&quot;).Error}&quot;);
+        var lealtad = ProgramaLealtad.ConUmbral(ProgramaLealtad.PuntoCadaBase.Con(&quot;CLP&quot;, 90_000m));
+        await lealtad.AlCrearseUnPedido(new PedidoCreado(927, 2, 270_000m, null, &quot;CLP&quot;), ct);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   Umbral (Dominio), TarifasEnvio, IReglaDescuento.Calcular(Dinero) con cuerpo por defecto, CotizadorEnvio.Cotizar(…, moneda), esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   Corporativo y Lealtad leen su Umbral (el constructor público no cambió; otra moneda entra por ConUmbral); ServicioPedidos descuenta con Dinero&quot;);
+        Ui.Ok(&quot;Sin tocar:  Regular, Premium, VIP (un porcentaje no tiene moneda), la calculadora, el registro en DI y las escenas 1–25&quot;);
+
+        Ui.Paso(&quot;La base (expandir)&quot;);
+        Ui.Info(&quot;1. Umbrales (Clave, Moneda CHAR(3), Monto, VigenteDesde), PK (Clave, Moneda, VigenteDesde)&quot;);
+        Ui.Info(&quot;2. Rellenar con los de hoy en USD: Corporativo 2000, EnvioBase 15, … , LealtadPuntoCada 100&quot;);
+        Ui.Info(&quot;3. Una moneda nueva = filas nuevas que aprueba el negocio, no un deploy&quot;);
+        Ui.Nota(&quot;G11 · ¿Quién define los umbrales y tarifas en cada moneda, y cada cuánto se revisan? Abierta: hoy solo existen en USD.&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/35-escena-27-bandeja-de-salida</code>, lleva la bandeja de salida
+de las liquidaciones a todas las hormonas: el evento se guarda con el pedido y se publica después (DC23 para todo el organismo).</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/34-escena-26-umbrales</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test --filter UmbralesTests</code></td><td>Las 14 pruebas de esta parte (6 de caracterización).</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 26</code></td><td>Correr la escena 26.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
