@@ -118,6 +118,10 @@ public sealed class LibroMayor
     // No hay Editar ni Borrar: la única forma de cambiar el libro es agregar.
     public void Registrar(Movimiento m) { lock (_candado) _movimientos.Add(m); }
 
+    // with: un asiento nuevo, copia del original con el monto en negativo. El original queda intacto en el historial.
+    public void Reversar(Movimiento m, string motivo) =>
+        Registrar(m with { Monto = m.Monto * -1m, Concepto = $"Reverso: {motivo}", Referencia = $"rev-{m.Referencia}" });
+
     // Aggregate CON semilla (Dinero.Cero): un vendedor sin movimientos tiene saldo cero, no una excepción.
     public Dinero SaldoDe(int vendedorId, string moneda) =>
         Movimientos.Where(m => m.VendedorId == vendedorId && m.Monto.Moneda == moneda)
