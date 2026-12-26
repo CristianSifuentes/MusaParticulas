@@ -39,6 +39,18 @@ public sealed class E33_ContratoHormonas : IEscena
             Ui.Ok($"{version} → PedidoEnviado #{e.PedidoId}: líneas {string.Join(", ", e.Lineas.Select(l => $"{l.ProductoId}×{l.Cantidad}"))} · variantes {string.Join(", ", e.Variantes!.Select(v => $"{v.VarianteId}×{v.Cantidad}"))}");
         }
         Ui.Nota("Probado también contra RabbitMQ real: un cuerpo v0 publicado como lo haría la versión anterior lo lee el consumidor nuevo (MensajesViejosTests).");
+
+        Ui.Paso("Las reglas, escritas en docs/asyncapi.yaml");
+        Ui.Ok("Agregar un campo opcional: compatible (el lector ignora lo que no conoce; probado con un «v2» construido)");
+        Ui.Mal("Renombrar, quitar o cambiar el significado de un campo: NO es una versión, es una hormona nueva con otro nombre");
+        Ui.Ok("Falta algo obligatorio: el sobre es ilegible → mensajes muertos sin gastar reintentos");
+        Ui.Ok("El escritor tiene que producir hormona-*.v1.json byte a byte: cambiar el contrato obliga a regrabar, y eso se ve en el diff");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   ContratoHormonas, las grabaciones v0 y v1, docs/asyncapi.yaml, ContratoHormonasTests, MensajesViejosTests, esta escena");
+        Ui.Info("Ajustado:   BusRabbitMq escribe y lee con el contrato (y ya no usa el serializador directo)");
+        Ui.Ok("Sin tocar:  las hormonas de C#, los receptores, el bus en memoria y las escenas 1–32");
+        Ui.Nota("Lo que esto habilita: Musa.Notificaciones podría depender solo del contrato, no del proyecto entero del demo (escena 32).");
         return Task.CompletedTask;
     }
 }
