@@ -44,5 +44,15 @@ public sealed class E34_FallasPermanentes(Notificaciones notificaciones) : IEsce
             Ui.Ok($"   Notificaciones: {intentos} intento(s) para el cliente 999 · Facturación: {lento} intentos para el timeout · muertos: {bus.MensajesMuertos.Count}");
         }
         Ui.Nota("Con criterio, lo permanente no gastó reintentos ni retrasó la fila; el timeout se siguió reintentando igual.");
+
+        Ui.Paso("3 · Lo mismo en RabbitMQ");
+        Ui.Info("BusRabbitMq usa la misma regla: una FallaPermanente se rechaza sin reencolar en el primer intento → musa.muertos.");
+        Ui.Ok("El contrato del bus tiene una prueba más («lo permanente muere al primer intento») y pasa contra los dos transportes.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   FallaPermanente, PoliticaDeReintentos.EsPermanente (opcional, al final) y Reintenta, esta escena");
+        Ui.Info("Ajustado:   Notificaciones lanza FallaPermanente; los dos buses preguntan a la política; Program.cs y Musa.Notificaciones activan el criterio");
+        Ui.Ok("Sin tocar:  IBusDeEventos, las hormonas, la bandeja de entrada y la política por defecto (sin criterio = como antes)");
+        Ui.Nota("Lo único visible en escenas anteriores: la escena 28 ahora muestra «el cliente 999 no existe» en vez del mensaje del runtime.");
     }
 }
