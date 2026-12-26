@@ -103,3 +103,23 @@ public sealed class Liquidacion
         return Resultado.Ok();
     }
 }
+
+/// <summary>Un asiento. El libro solo AGREGA: un error se corrige con un reverso y un asiento nuevo, nunca editando.</summary>
+public sealed record Movimiento(int VendedorId, Dinero Monto, string Concepto, string Referencia);
+
+public sealed class LibroMayor
+{
+    private readonly List<Movimiento> _movimientos = [];
+    private readonly Lock _candado = new(); // System.Threading.Lock (.NET 9): el candado dedicado de la parte 26
+
+    // Se devuelve una COPIA ([.. lista]) tomada bajo el candado: quien lee no ve la lista cambiar mientras la recorre.
+    public IReadOnlyList<Movimiento> Movimientos { get { lock (_candado) return [.. _movimientos]; } }
+
+    // No hay Editar ni Borrar: la única forma de cambiar el libro es agregar.
+    public void Registrar(Movimiento m) { lock (_candado) _movimientos.Add(m); }
+
+    // Aggregate CON semilla (Dinero.Cero): un vendedor sin movimientos tiene saldo cero, no una excepción.
+    public Dinero SaldoDe(int vendedorId, string moneda) =>
+        Movimientos.Where(m => m.VendedorId == vendedorId && m.Monto.Moneda == moneda)
+                   .Select(m => m.Monto).Aggregate(Dinero.Cero(moneda), (a, b) => a + b);
+}
