@@ -169,6 +169,7 @@ public sealed class BusEnMemoria : IBusDeEventos
         if (_bandeja is not null && hormona is not null && !_bandeja.PrimeraVez(receptor, hormona.EventoId))
         {
             Ui.Nota($"{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})");
+            QuitarMuerto(receptor, evento);
             return true;
         }
         for (var intento = 1; ; intento++) // sin condición: sale con return
@@ -176,6 +177,7 @@ public sealed class BusEnMemoria : IBusDeEventos
             try
             {
                 await manejar(evento, ct);
+                QuitarMuerto(receptor, evento); // si una entrega posterior lo logró, ya no está muerto
                 return true;
             }
             // «when»: cancelar a propósito no es una falla del receptor; esa sí se deja subir.
@@ -195,5 +197,14 @@ public sealed class BusEnMemoria : IBusDeEventos
                 return false;
             }
         }
+    }
+
+    // Por identidad (EventoId) si es una hormona; si no, por referencia: el mismo objeto.
+    private void QuitarMuerto(string receptor, object evento)
+    {
+        var id = (evento as IHormona)?.EventoId;
+        lock (_candado)
+            _muertos.RemoveAll(m => m.Receptor == receptor
+                                    && (id is { } e ? (m.Evento as IHormona)?.EventoId == e : ReferenceEquals(m.Evento, evento)));
     }
 }
