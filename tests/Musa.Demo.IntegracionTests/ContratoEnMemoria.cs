@@ -12,4 +12,6 @@ public sealed class ContratoEnMemoria : ContratoDelBus
     protected override Task<int> MuertosAsync(IBusDeEventos bus) => Task.FromResult(((BusEnMemoria)bus).MensajesMuertos.Count);
 
     [Fact] public Task Sobre() => El_sobre_llega_entero();
+    [Fact] public Task Abanico() => Cada_receptor_recibe_su_copia();
+    [Fact] public Task Duplicado() => Un_duplicado_no_produce_un_segundo_efecto();
 }

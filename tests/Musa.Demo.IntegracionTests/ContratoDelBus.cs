@@ -37,4 +37,31 @@ public abstract class ContratoDelBus
         Assert.Equal([(22, 2), (33, 1)], enviado.Lineas);
         Assert.Equal([(22, 2), (1004, 1)], enviado.Variantes!);
     }
+
+    protected async Task Cada_receptor_recibe_su_copia()
+    {
+        var bus = await CrearAsync(new BandejaDeEntrada(), TresIntentos);
+        int a = 0, b = 0;
+        bus.Suscribir<PedidoCreado>("A", (_, _) => { Interlocked.Increment(ref a); return Task.CompletedTask; });
+        bus.Suscribir<PedidoCreado>("B", (_, _) => { Interlocked.Increment(ref b); return Task.CompletedTask; });
+
+        await bus.PublicarAsync(new PedidoCreado(902, 6, 10m));
+        await bus.EsperarInactivoAsync(new CancellationTokenSource(TimeSpan.FromSeconds(20)).Token);
+
+        Assert.Equal((1, 1), (a, b));
+    }
+
+    protected async Task Un_duplicado_no_produce_un_segundo_efecto()
+    {
+        var bus = await CrearAsync(new BandejaDeEntrada(), TresIntentos);
+        var efectos = 0;
+        bus.Suscribir<PedidoCreado>("Inventario", (_, _) => { Interlocked.Increment(ref efectos); return Task.CompletedTask; });
+        var evento = new PedidoCreado(903, 6, 10m);
+
+        await bus.PublicarAsync(evento);
+        await bus.PublicarAsync(evento);
+        await bus.EsperarInactivoAsync(new CancellationTokenSource(TimeSpan.FromSeconds(20)).Token);
+
+        Assert.Equal(1, efectos);
+    }
 }
