@@ -47,10 +47,28 @@ public class ContratoHormonasTests
 
     // ── Funciones de aptitud de DC25: v1 explícito, v0 se sigue entendiendo ──────────────
 
+    private static byte[] Grabado(string archivo) => System.Text.Encoding.UTF8.GetBytes(ContratosGrabados.Leer(archivo));
     // Los EventoId de las grabaciones: fijos, para poder comparar byte a byte.
     private static readonly Guid Id1 = Guid.Parse("0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01");
     private static readonly Guid Id2 = Guid.Parse("0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c02");
     private static readonly Guid Id3 = Guid.Parse("0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c03");
+
+    [Theory] // Un mensaje viejo que siga en la cola se entiende igual que uno nuevo
+    [InlineData("v0")]
+    [InlineData("v1")]
+    public void Las_dos_versiones_se_leen_igual(string version)
+    {
+        var c = (PedidoCreado)ContratoHormonas.Leer(typeof(PedidoCreado), Grabado($"hormona-PedidoCreado.{version}.json"));
+        var e = (PedidoEnviado)ContratoHormonas.Leer(typeof(PedidoEnviado), Grabado($"hormona-PedidoEnviado.{version}.json"));
+        var s = (SubPedidoEnviado)ContratoHormonas.Leer(typeof(SubPedidoEnviado), Grabado($"hormona-SubPedidoEnviado.{version}.json"));
+
+        Assert.Equal((Id1, 951, 8, 64000m, (int?)12, "CLP"), (c.EventoId, c.PedidoId, c.ClienteId, c.Total, c.SubdivisionEnvioId, c.Moneda));
+        Assert.Equal(Id2, e.EventoId);
+        Assert.Equal([(22, 2), (33, 1)], e.Lineas);
+        Assert.Equal([(22, 2), (1004, 1)], e.Variantes!);
+        Assert.Equal((Id3, 2), (s.EventoId, s.VendedorId));
+        Assert.Equal([(1004, 1)], s.Variantes);
+    }
 
     [Fact] // Referencia: si el escritor cambia sin querer, esto se pone rojo. Cambiarlo a propósito = regrabar Y avisar.
     public void El_escritor_produce_exactamente_el_contrato_v1()
