@@ -50,6 +50,8 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
         ? sucursalId
         : throw new ArgumentException("Un pedido lleva sucursal Y empleado (mostrador) o ninguno de los dos (en línea).");
     public int? EmpleadoId { get; } = empleadoId;
+    // Una propiedad calculada (=>): se evalúa cada vez que se lee, no guarda nada.
+    public bool EsDeMostrador => SucursalId is not null;
     public DateTime FechaPedido { get; } = fechaPedido;
 
     /// <summary>
