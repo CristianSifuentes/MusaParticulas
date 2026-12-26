@@ -215,6 +215,10 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
         if (MonedaDistinta(variante) is { } distinta) return distinta;
         if (acuerdo.Precio.Moneda != Moneda || acuerdo.Precio.Monto <= 0 || acuerdo.Precio.Monto > variante.Precio)
             return Resultado.Falla("El precio acordado no es válido para esta variante.");
+        if (_lineas.Any(l => l.EjemplarId == ejemplar.EjemplarId))
+            return Resultado.Falla($"El ejemplar {ejemplar.Numeracion} ya está en este pedido.");
+        if (_lineas.Any(l => l.NegociacionId == acuerdo.NegociacionId))
+            return Resultado.Falla("Ese acuerdo ya se usó en este pedido.");
 
         // La línea lleva las DOS fotos: qué ejemplar (EjemplarId) y de qué acuerdo salió el precio (NegociacionId).
         _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId,
