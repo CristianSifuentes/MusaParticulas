@@ -56,5 +56,20 @@ public sealed class E24_Liquidaciones : IEscena
         Ui.Mal($"Firma «sistema» → {servicio.Aprobar(1, "sistema").Error}");
         Ui.Ok($"Firma «Ana (Finanzas)» → {(servicio.Aprobar(1, "Ana (Finanzas)").Exito ? "aprobada" : "no")} · órdenes en la bandeja de salida: {servicio.Pendientes.Count} · transferencias hechas: {pasarela.Transferencias}");
         Ui.Nota("Aprobar y encolar son una sola transacción (DC23): si el proceso se cae ahora, la orden sigue ahí y se paga en la próxima vuelta.");
+
+        Ui.Paso("3 · La vuelta posterior, con la trampa clásica: la pasarela transfiere y se corta la respuesta");
+        await servicio.ProcesarBandejaAsync(ct);
+        Ui.Mal($"Vuelta 1: tiempo agotado · ¿se pagó? La pasarela ya hizo {pasarela.Transferencias} transferencia · la orden sigue pendiente ({servicio.Pendientes.Count})");
+        await servicio.ProcesarBandejaAsync(ct);
+        Ui.Ok($"Vuelta 2: reintento con la clave «{liquidacion.ClaveIdempotencia}» → la pasarela la reconoce · transferencias: {pasarela.Transferencias} · estado: {liquidacion.Estado} ({liquidacion.ReferenciaPago})");
+        Ui.Nota("Sin la clave, el reintento habría sido una segunda transferencia: un pago doble a un tercero.");
+
+        Ui.Paso("4 · Lo que falla demasiado va a mensajes muertos (R19)");
+        var otra = Liquidacion.Proponer(2, Galeria, [negociado]).Valor!;
+        var caida = new ServicioLiquidaciones(new PasarelaPagosSimulada { FallarProximas = 10 }, new LibroMayor());
+        caida.Registrar(otra);
+        caida.Aprobar(2, "Ana (Finanzas)");
+        for (var i = 0; i < ServicioLiquidaciones.MaxIntentos; i++) await caida.ProcesarBandejaAsync(ct);
+        Ui.Mal($"Liquidación #2: {caida.MensajesMuertos[0].Motivo} → mensajes muertos · estado {otra.Estado}: firmada, no pagada, a la vista de una persona");
     }
 }
