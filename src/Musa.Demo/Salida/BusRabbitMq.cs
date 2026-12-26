@@ -24,11 +24,15 @@ namespace Musa.Demo.Salida;
 /// </summary>
 public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
 {
+    private static readonly JsonSerializerOptions Json = new() { IncludeFields = true }; // las tuplas de las hormonas son campos
 
     private readonly IConnection _conexion;
     private readonly IChannel _publicador;
+    private readonly SemaphoreSlim _turnoPublicar = new(1, 1); // un canal no se comparte entre publicaciones simultáneas
     private readonly string _prefijo;
+    private readonly ConcurrentDictionary<Type, int> _receptoresPorTipo = new();
     private readonly List<IChannel> _consumidores = [];
+    private int _pendientes;
 
     private string Hormonas => $"{_prefijo}.hormonas";
     public string ColaDeMuertos => $"{_prefijo}.muertos";
@@ -63,13 +67,41 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
     public async ValueTask PublicarAsync<T>(T evento, CancellationToken ct = default) where T : notnull
     {
         var tipo = evento.GetType();
-        var propiedades = new BasicProperties();
-        var cuerpo = JsonSerializer.SerializeToUtf8Bytes(evento, tipo);
-        await _publicador.BasicPublishAsync(Hormonas, tipo.Name, mandatory: false, propiedades, cuerpo, ct);
+        // El sobre (DC21): identidad, tipo y formato viajan en las propiedades del mensaje, no dentro del JSON.
+        var propiedades = new BasicProperties
+        {
+            MessageId = (evento as IHormona)?.EventoId.ToString(),
+            Type = tipo.Name,
+            ContentType = "application/json",
+            Persistent = true,
+        };
+        var cuerpo = JsonSerializer.SerializeToUtf8Bytes(evento, tipo, Json);
+        // Cuántos receptores de ESTE proceso la van a procesar: EsperarInactivoAsync espera a que lleguen a cero.
+        Interlocked.Add(ref _pendientes, _receptoresPorTipo.GetValueOrDefault(tipo));
+
+        await _turnoPublicar.WaitAsync(ct);
+        try
+        {
+            // Con confirmaciones activas, esto espera el ack del broker y lanza PublishException si lo rechaza.
+            await _publicador.BasicPublishAsync(Hormonas, tipo.Name, mandatory: false, propiedades, cuerpo, ct);
+        }
+        catch
+        {
+            Interlocked.Add(ref _pendientes, -_receptoresPorTipo.GetValueOrDefault(tipo));
+            throw;
+        }
+        finally
+        {
+            _turnoPublicar.Release();
+        }
     }
 
-    // Todavía no hay receptores (paso 6): no hay nada que esperar.
-    public Task EsperarInactivoAsync(CancellationToken ct = default) => Task.CompletedTask;
+    /// <summary>Solo sabe de los receptores de ESTE proceso: con un broker, el publicador no conoce a los demás (y está bien).</summary>
+    public async Task EsperarInactivoAsync(CancellationToken ct = default)
+    {
+        while (Volatile.Read(ref _pendientes) > 0)
+            await Task.Delay(20, ct);
+    }
 
     public async Task<uint> MuertosEnColaAsync(CancellationToken ct = default) => await _publicador.MessageCountAsync(ColaDeMuertos, ct);
 
