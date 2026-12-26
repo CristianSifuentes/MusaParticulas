@@ -50,6 +50,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 44 · La matriz compartida | `feature/43-escena-35-bandeja-compartida` (2 commits) | `feature/87-escena-35-bandeja-compartida` | [`docs/paso-a-paso-44-escena-35.pdf`](docs/paso-a-paso-44-escena-35.pdf) · 56 págs. |
 | 45 · Las feromonas | `feature/44-escena-36-solo-el-contrato` (1 commits) | `feature/89-escena-36-solo-el-contrato` | [`docs/paso-a-paso-45-escena-36.pdf`](docs/paso-a-paso-45-escena-36.pdf) · 60 págs. |
 | 46 · La circulación capilar | `feature/45-escena-37-fila-por-receptor` (2 commits) | `feature/91-escena-37-fila-por-receptor` | [`docs/paso-a-paso-46-escena-37.pdf`](docs/paso-a-paso-46-escena-37.pdf) · 43 págs. |
+| 47 · El receptor de quien escucha | `feature/46-escena-38-puertos` (2 commits) | `feature/93-escena-38-puertos` | [`docs/paso-a-paso-47-escena-38.pdf`](docs/paso-a-paso-47-escena-38.pdf) · 58 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -642,6 +643,17 @@ Una refactorización (la rama original es un solo commit de 35 archivos): cada p
 
 Una rama chica (5 archivos): 13 pasos en vez de 20. Los pasos 1–2 son la caracterización; la prueba del problema nace en rojo (paso 3). Dos agujeros mostrados y cerrados: EsperarInactivo que vuelve antes de tiempo (5→6) y un receptor con dos filas que pierde su orden (4→8).
 
+## Parte 47 · El receptor de quien escucha (escena 38: los puertos viven del lado de quien los usa)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1 | Lo de hoy | caracterización: los consumidores ya usan solo interfaces (221) |
+| 2–10 | La mudanza | Puertos/ nace y las 9 interfaces se mudan, una o dos por paso |
+| 11–15 | La frontera | el núcleo suelta Datos/ y 4 pruebas de arquitectura (225) |
+| 16–20 | La escena 38 | auditoría, ahora, lo vigilado, el diff y la historia clínica |
+
+Una refactorización (la rama original toca 50 archivos): cada paso muda una o dos interfaces y todo sigue en verde. El paso 1 es la caracterización. Ningún cuerpo de método cambia: solo bloques movidos y líneas «using».
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -737,7 +749,9 @@ Una rama chica (5 archivos): 13 pasos en vez de 20. Los pasos 1–2 son la carac
 - `feature/89-escena-36-solo-el-contrato`: los 20 pasos de la parte 45.
 - `feature/90-guia-escena-36`: la guía de la parte 45.
 - `feature/91-escena-37-fila-por-receptor`: los 13 pasos de la parte 46.
-- `feature/92-guia-escena-37`: la guía de la parte 46 y este README.
+- `feature/92-guia-escena-37`: la guía de la parte 46.
+- `feature/93-escena-38-puertos`: los 20 pasos de la parte 47.
+- `feature/94-guia-escena-38`: la guía de la parte 47 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -788,6 +802,7 @@ git log --reverse --oneline --no-merges feature/84-guia-escena-33..feature/85-es
 git log --reverse --oneline --no-merges feature/86-guia-escena-34..feature/87-escena-35-bandeja-compartida  # parte 44
 git log --reverse --oneline --no-merges feature/88-guia-escena-35..feature/89-escena-36-solo-el-contrato  # parte 45
 git log --reverse --oneline --no-merges feature/90-guia-escena-36..feature/91-escena-37-fila-por-receptor  # parte 46
+git log --reverse --oneline --no-merges feature/92-guia-escena-37..feature/93-escena-38-puertos  # parte 47
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

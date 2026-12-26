@@ -1,0 +1,1029 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el receptor de quien escucha</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 47 · guía para teclear a mano</p>
+<h1>El receptor<br>de quien escucha</h1><p class="sub">escena 38: los puertos viven del lado de quien los usa</p>
+<p class="lead">La rama <code>feature/46-escena-38-puertos</code> de <code>MusaEvolutivo</code> (2 commits: la caracterización y la escena; 50 archivos, 264 líneas agregadas y 119 quitadas) en <b>20 commits</b>: una interfaz le pertenece a quien la necesita, no a quien la implementa. Las 9 interfaces salen de Datos/ a Puertos/, y el núcleo deja de mirar hacia la base de datos. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1</td><td>Lo de hoy</td><td>caracterización: los consumidores ya usan solo interfaces (221)</td></tr><tr><td>2–10</td><td>La mudanza</td><td>Puertos/ nace y las 9 interfaces se mudan, una o dos por paso</td></tr><tr><td>11–15</td><td>La frontera</td><td>el núcleo suelta Datos/ y 4 pruebas de arquitectura (225)</td></tr><tr><td>16–20</td><td>La escena 38</td><td>auditoría, ahora, lo vigilado, el diff y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 38</b></td><td><b>los puertos</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 46</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/93-escena-38-puertos</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Esta parte es una <b>refactorización</b>: no usa el laboratorio. En cada paso hay que mirar que compile y que las pruebas sigan en verde sin cambiar
+sus expectativas; los pasos 2, 4 y 10 muestran con <code>grep</code> dónde quedan las interfaces.
+Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714 de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Lo que ya es cierto</div><h2>caracterización, los consumidores solo usan interfaces de Datos</h2></div></div>
+<p class="analogia">Caracterización: los consumidores ya usan solo INTERFACES de Datos/, nunca una clase concreta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/PuertosTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PuertosTests.cs | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PuertosTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,28 @@</span><span class="add">+// tests/Musa.Demo.Tests/PuertosTests.cs · primero lo que ya es cierto (solo interfaces); después, los puertos fuera de Datos/.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 38 · R2, los puertos fuera de Datos/. Primero la CARACTERIZACIÓN: hoy Aplicación, Mensajería, Curación y</span><span class="add">+/// Liquidaciones ya dependen solo de INTERFACES de Datos/, nunca de una clase concreta. Eso no puede cambiar.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class PuertosTests</span><span class="add">+{</span><span class="add">+    private static readonly string[] Consumidores =</span><span class="add">+        [&quot;Musa.Demo.Aplicacion&quot;, &quot;Musa.Demo.Mensajeria&quot;, &quot;Musa.Demo.Curacion&quot;, &quot;Musa.Demo.Liquidaciones&quot;];</span><span class="add">+</span><span class="add">+    // Lo que USA cada tipo de los consumidores (firmas e IL, como NucleoLimpioTests), filtrado por namespace.</span><span class="add">+    private static IEnumerable&lt;(Type Consumidor, Type Usado)&gt; UsosDe(string espacio) =&gt;</span><span class="add">+        from t in typeof(Pedido).Assembly.GetTypes()</span><span class="add">+        where Consumidores.Any(c =&gt; t.Namespace?.StartsWith(c) == true)</span><span class="add">+        from usado in NucleoLimpioTests.Referencias(t)</span><span class="add">+        where usado.Namespace == espacio</span><span class="add">+        select (NucleoLimpioTests.RaizDe(t), usado);</span><span class="add">+</span><span class="add">+    // ── Caracterización ──────────────────────────────────────────────────────────────</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Los_consumidores_solo_usan_interfaces_de_Datos() =&gt;</span><span class="add">+        Assert.Empty(UsosDe(&quot;Musa.Demo.Datos&quot;).Where(u =&gt; !u.Usado.IsInterface).Select(u =&gt; $&quot;{u.Consumidor.Name} → {u.Usado.Name}&quot;).Distinct());</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   221, Omitido:     0, Total:   221, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Mira el IL, como NucleoLimpioTests: lo que el código USA, no lo que dice el <code>using</code>.</li><li>Con este paso la rama queda igual al primer commit del original (<code>23da9fd</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/PuertosTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización, los consumidores solo usan interfaces de Datos&quot;</b></pre><p class='commit'>Commit de referencia: 20206b4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Puertos/ nace</div><h2>Puertos/ nace con ILectorCatalogo</h2></div></div>
+<p class="analogia">El primer puerto se muda: &lt;code&gt;ILectorCatalogo&lt;/code&gt;. Los 44 archivos que van a necesitar el namespace nuevo lo importan desde ya.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Puertos/Puertos.cs</b>
+
+<b>$ # edita src/Musa.Demo/Datos/Contratos.cs</b>
+
+<b>$ # agrega «using Musa.Demo.Puertos;» en 44 archivos</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs       |  1 +
+ src/Musa.Demo/Aplicacion/ServicioEjemplares.cs     |  1 +
+ src/Musa.Demo/Aplicacion/ServicioPedidos.cs        |  1 +
+ src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs |  1 +
+ src/Musa.Demo/Datos/AcuerdosEnMemoria.cs           |  1 +
+ src/Musa.Demo/Datos/CatalogoEnMemoria.cs           |  1 +
+ src/Musa.Demo/Datos/CatalogoSqlServer.cs           |  1 +
+ src/Musa.Demo/Datos/Contratos.cs                   | 16 ------------
+ src/Musa.Demo/Datos/CreadoresEnMemoria.cs          |  1 +
+ src/Musa.Demo/Datos/GeografiaEnMemoria.cs          |  1 +
+ src/Musa.Demo/Datos/OrganigramaEnMemoria.cs        |  1 +
+ src/Musa.Demo/Datos/PaisesImportados.cs            |  1 +
+ src/Musa.Demo/Datos/PedidosEnMemoria.cs            |  1 +
+ src/Musa.Demo/Datos/ReservasEnMemoria.cs           |  1 +
+ src/Musa.Demo/Datos/VariantesEnMemoria.cs          |  1 +
+ src/Musa.Demo/Datos/VendedoresEnMemoria.cs         |  1 +
+ src/Musa.Demo/Escenas/E01_AlanKay.cs               |  1 +
+ src/Musa.Demo/Escenas/E02_Oop.cs                   |  1 +
+ src/Musa.Demo/Escenas/E03_InterfazVsAbstracta.cs   |  1 +
+ src/Musa.Demo/Escenas/E04_Solid.cs                 |  1 +
+ src/Musa.Demo/Escenas/E05_Inyeccion.cs             |  1 +
+ src/Musa.Demo/Escenas/E06_Asincronia.cs            |  1 +
+ src/Musa.Demo/Escenas/E07_Paralelismo.cs           |  1 +
+ src/Musa.Demo/Escenas/E09_Reactiva.cs              |  1 +
+ src/Musa.Demo/Escenas/E10_Acoplamiento.cs          |  1 +
+ src/Musa.Demo/Escenas/E11_Composicion.cs           |  1 +
+ src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs    |  1 +
+ src/Musa.Demo/Escenas/E13_Organigrama.cs           |  1 +
+ src/Musa.Demo/Escenas/E14_Variantes.cs             |  1 +
+ src/Musa.Demo/Escenas/E17_VendedorUno.cs           |  1 +
+ src/Musa.Demo/Escenas/E18_Ejemplar.cs              |  1 +
+ src/Musa.Demo/Escenas/E19_Creador.cs               |  1 +
+ src/Musa.Demo/Escenas/E20_Idempotencia.cs          |  1 +
+ src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs         |  1 +
+ src/Musa.Demo/Escenas/E22_Curacion.cs              |  1 +
+ src/Musa.Demo/Escenas/E25_EstadoPorSubPedido.cs    |  1 +
+ src/Musa.Demo/Escenas/E27_BandejaDeSalida.cs       |  1 +
+ src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs          |  1 +
+ src/Musa.Demo/Mensajeria/AnaliticaVentas.cs        |  1 +
+ src/Musa.Demo/Mensajeria/Receptores.cs             |  1 +
+ src/Musa.Demo/Program.cs                           |  1 +
+ src/Musa.Demo/Puertos/Puertos.cs                   | 30 ++++++++++++++++++++++
+ tests/Musa.Demo.Tests/BandejaDeSalidaTests.cs      |  1 +
+ tests/Musa.Demo.Tests/ComportamientoActualTests.cs |  1 +
+ tests/Musa.Demo.Tests/CuracionTests.cs             |  1 +
+ tests/Musa.Demo.Tests/PedidoEnLineaTests.cs        |  1 +
+ 46 files changed, 74 insertions(+), 16 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // Aplicacion/ServicioAcuerdos.cs · el caso de uso «comprar a precio acordado»: tomar el acuerdo, y soltarlo si no se usa.</span><span class="ctx"> using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Aplicacion;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Aplicacion/ServicioEjemplares.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // Aplicacion/ServicioEjemplares.cs · el caso de uso: apartar un ejemplar para un pedido.</span><span class="ctx"> using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Aplicacion;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPedidos.cs</span><span class="hunk">@@ -2,6 +2,7 @@</span><span class="ctx"> using Musa.Demo.Datos;       // los puertos: ILectorCatalogo, ILectorVariantes, IRepositorioPedidos</span><span class="ctx"> using Musa.Demo.Dominio;     // la célula Pedido, Resultado y las reglas de descuento</span><span class="ctx"> using Musa.Demo.Mensajeria;  // IBusDeEventos y las hormonas</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Aplicacion;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // Aplicacion/ServicioPiezaNegociada.cs · aceptar una oferta sobre una pieza única: primero apartar, después prometer.</span><span class="ctx"> using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Aplicacion;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Datos/AcuerdosEnMemoria.cs</span><span class="hunk">@@ -1,5 +1,6 @@</span><span class="ctx"> // Datos/AcuerdosEnMemoria.cs · el registro de acuerdos usados, en memoria. Un diccionario concurrente: acuerdo → pedido.</span><span class="ctx"> using System.Collections.Concurrent;</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Datos/CatalogoEnMemoria.cs</span><span class="hunk">@@ -1,5 +1,6 @@</span><span class="ctx"> // Datos/CatalogoEnMemoria.cs · un ADAPTADOR del puerto ILectorCatalogo: lee arreglos en memoria.</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Datos/CatalogoSqlServer.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // Datos/CatalogoSqlServer.cs · OTRO adaptador del mismo puerto: lee la base Musa real.</span><span class="ctx"> using Microsoft.Data.SqlClient; // SqlConnection, SqlCommand, SqlDataReader (llega con el paquete NuGet)</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="hunk">@@ -9,22 +9,6 @@ namespace Musa.Demo.Datos;</span><span class="ctx"> // métodos para guardar pedidos, y quien guarda pedidos no carga con el catálogo.</span><span class="ctx"> // ✗ Interfaz gorda: IMusaTodo { ProductosAsync(); GuardarPedido(); BorrarCliente(); ... }</span><span class="ctx"> </span><span class="del">-/// &lt;summary&gt;Lectura de los 7 catálogos/maestros. Implementaciones: memoria o SQL Server.&lt;/summary&gt;</span><span class="del">-public interface ILectorCatalogo</span><span class="del">-{</span><span class="del">-    // Una propiedad también es parte del contrato: cada adaptador dice de dónde lee.</span><span class="del">-    string Origen { get; }</span><span class="del">-    // Task&lt;…&gt;: la respuesta llega DESPUÉS (es E/S: red, disco). IReadOnlyList: quien la recibe solo lee.</span><span class="del">-    // CancellationToken ct = default: opcional; quien no tiene token, no lo pasa (y no se cancela nunca).</span><span class="del">-    Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default);</span><span class="del">-    Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default);</span><span class="del">-    Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default);</span><span class="del">-    Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default);</span><span class="del">-    Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default);</span><span class="del">-    Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default);</span><span class="del">-    Task&lt;IReadOnlyList&lt;Producto&gt;&gt; ProductosAsync(CancellationToken ct = default);</span><span class="del">-}</span><span class="del">-</span><span class="ctx"> // El otro puerto, separado del de lectura. Pedidos + DetallePedidos: la única &quot;escritura&quot; del demo.</span><span class="ctx"> /// &lt;summary&gt;Pedidos + DetallePedidos. Siempre en memoria: el demo nunca escribe en la base Musa.&lt;/summary&gt;</span><span class="ctx"> public interface IRepositorioPedidos</span><span class="dfile">src/Musa.Demo/Datos/CreadoresEnMemoria.cs</span><span class="hunk">@@ -1,4 +1,5 @@</span><span class="ctx"> // Datos/CreadoresEnMemoria.cs · un puerto nuevo y su adaptador en memoria: las futuras tablas Creadores y Autorias.</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="dfile">src/Musa.Demo/Datos/GeografiaEnMemoria.cs</span><span class="hunk">@@ -1,4 +1,5 @@</span><span class="ctx"> // Datos/GeografiaEnMemoria.cs · un puerto nuevo y su adaptador en memoria: dónde queda cada ciudad.</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="dfile">src/Musa.Demo/Datos/OrganigramaEnMemoria.cs</span><span class="hunk">@@ -1,4 +1,5 @@</span><span class="ctx"> // Datos/OrganigramaEnMemoria.cs · un puerto nuevo y su adaptador en memoria: quién reporta a quién.</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="dfile">src/Musa.Demo/Datos/PaisesImportados.cs</span><span class="hunk">@@ -1,5 +1,6 @@</span><span class="ctx"> // Datos/PaisesImportados.cs · el escalón 0: los países se importan, no se consultan en cada operación.</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Datos/PedidosEnMemoria.cs</span><span class="hunk">@@ -2,6 +2,7 @@</span><span class="ctx"> using System.Collections.Concurrent; // ConcurrentDictionary</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> using Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Datos/ReservasEnMemoria.cs</span><span class="hunk">@@ -1,4 +1,5 @@</span><span class="ctx"> // Datos/ReservasEnMemoria.cs · quién tiene apartado cada ejemplar, decidido de forma ATÓMICA.</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> using System.Collections.Concurrent;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="dfile">src/Musa.Demo/Datos/VariantesEnMemoria.cs</span><span class="hunk">@@ -1,4 +1,5 @@</span><span class="ctx"> // Datos/VariantesEnMemoria.cs · un puerto nuevo y su adaptador en memoria: la futura tabla Variantes.</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="dfile">src/Musa.Demo/Datos/VendedoresEnMemoria.cs</span><span class="hunk">@@ -1,4 +1,5 @@</span><span class="ctx"> // Datos/VendedoresEnMemoria.cs · un puerto nuevo y su adaptador en memoria: la futura tabla Vendedores.</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="dfile">src/Musa.Demo/Escenas/E01_AlanKay.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // Escenas/E01_AlanKay.cs · escena 1: los objetos son células que se mandan mensajes (Alan Kay).</span><span class="ctx"> using Musa.Demo.Datos;   // ILectorCatalogo</span><span class="ctx"> using Musa.Demo.Dominio; // Pedido, Resultado, Notificador</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E02_Oop.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // Escenas/E02_Oop.cs · escena 2: los cuatro pilares de la orientación a objetos, sobre el descuento.</span><span class="ctx"> using Musa.Demo.Datos;   // ILectorCatalogo</span><span class="ctx"> using Musa.Demo.Dominio; // Pedido, Notificador, CalculadoraDescuentos</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E03_InterfazVsAbstracta.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // Escenas/E03_InterfazVsAbstracta.cs · escena 3: dos formas de abstraer, frente a frente.</span><span class="ctx"> using Musa.Demo.Datos;   // ILectorCatalogo</span><span class="ctx"> using Musa.Demo.Dominio; // IReglaDescuento, Notificador</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E04_Solid.cs</span><span class="hunk">@@ -3,6 +3,7 @@ using System.Reflection;      // ParameterInfo (la reflexión de la parte D)</span><span class="ctx"> using Musa.Demo.Aplicacion;   // ServicioPedidos, para mirar su constructor</span><span class="ctx"> using Musa.Demo.Datos;        // ILectorCatalogo, IRepositorioPedidos</span><span class="ctx"> using Musa.Demo.Dominio;      // Pedido y las reglas</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E05_Inyeccion.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // Escenas/E05_Inyeccion.cs · escena 5: inyección de dependencias y los tres tiempos de vida.</span><span class="ctx"> using Microsoft.Extensions.DependencyInjection; // IServiceScopeFactory, CreateScope, GetRequiredService</span><span class="ctx"> using Musa.Demo.Aplicacion;                     // ServicioPedidos</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E06_Asincronia.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // Escenas/E06_Asincronia.cs · escena 6: esperar sin bloquear (async/await), varias esperas a la vez y cancelar.</span><span class="ctx"> using System.Diagnostics; // Stopwatch</span><span class="ctx"> using Musa.Demo.Datos;    // ILectorCatalogo</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E07_Paralelismo.cs</span><span class="hunk">@@ -2,6 +2,7 @@</span><span class="ctx"> using System.Diagnostics; // Stopwatch</span><span class="ctx"> using Musa.Demo.Datos;    // ILectorCatalogo</span><span class="ctx"> using Musa.Demo.Dominio;  // Producto</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E09_Reactiva.cs</span><span class="hunk">@@ -3,6 +3,7 @@ using System.Reactive.Linq;              // Observable.Interval, Where, Select,</span><span class="ctx"> using System.Reactive.Subjects;          // Subject&lt;T&gt;: un flujo al que se le empujan valores a mano</span><span class="ctx"> using System.Reactive.Threading.Tasks;   // ToTask: de un IObservable a una Task que se puede esperar</span><span class="ctx"> using Musa.Demo.Datos;                   // ILectorCatalogo</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E10_Acoplamiento.cs</span><span class="hunk">@@ -2,6 +2,7 @@</span><span class="ctx"> using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido</span><span class="ctx"> using Musa.Demo.Datos;       // ILectorCatalogo</span><span class="ctx"> using Musa.Demo.Mensajeria;  // IBusDeEventos, PedidoCreado, los receptores</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E11_Composicion.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // Escenas/E11_Composicion.cs · escena 11: el envío se arma juntando piezas, no heredando de un árbol.</span><span class="ctx"> using Musa.Demo.Datos;   // ILectorCatalogo</span><span class="ctx"> using Musa.Demo.Dominio; // CotizadorEnvio, ICargoEnvio, ContextoEnvio</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs</span><span class="hunk">@@ -3,6 +3,7 @@ using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido</span><span class="ctx"> using Musa.Demo.Datos;       // ILectorCatalogo, ILectorGeografia</span><span class="ctx"> using Musa.Demo.Dominio;     // Subdivision, Pedido</span><span class="ctx"> using Musa.Demo.Mensajeria;  // IBusDeEventos, AnaliticaVentas</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E13_Organigrama.cs</span><span class="hunk">@@ -3,6 +3,7 @@ using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido</span><span class="ctx"> using Musa.Demo.Datos;       // ILectorCatalogo, ILectorOrganigrama, OrganigramaEnMemoria</span><span class="ctx"> using Musa.Demo.Dominio;     // Organigrama, RelacionJefe, Empleado</span><span class="ctx"> using Musa.Demo.Mensajeria;  // IBusDeEventos</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E14_Variantes.cs</span><span class="hunk">@@ -4,6 +4,7 @@ using Musa.Demo.Aplicacion;           // ServicioPedidos, SolicitudPedido</span><span class="ctx"> using Musa.Demo.Datos;                // ILectorCatalogo, ILectorVariantes, VariantesEnMemoria</span><span class="ctx"> using Musa.Demo.Dominio;              // Pedido, Variante</span><span class="ctx"> using Musa.Demo.Mensajeria;           // IBusDeEventos, Inventario</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E17_VendedorUno.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // Escenas/E17_VendedorUno.cs · escena 17: de tienda a plataforma sin reescribir el pedido.</span><span class="ctx"> using Musa.Demo.Datos;     // ILectorVendedores, ILectorVariantes, VendedoresEnMemoria</span><span class="ctx"> using Musa.Demo.Dominio;   // Vendedor, Pedido, SubPedido, Variante</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E18_Ejemplar.cs</span><span class="hunk">@@ -5,6 +5,7 @@ using Musa.Demo.Datos;               // IRegistroReservas, ReservasEnMemoria</span><span class="ctx"> using Musa.Demo.Dominio;             // Ejemplar, Pedido, Variante</span><span class="ctx"> using Musa.Demo.Mensajeria;          // Inventario</span><span class="ctx"> using Musa.Demo.Salida;              // RelojManual</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E19_Creador.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // Escenas/E19_Creador.cs · escena 19: quién hizo cada cosa, sin inventarlo.</span><span class="ctx"> using Musa.Demo.Datos;     // ILectorCatalogo, ILectorCreadores</span><span class="ctx"> using Musa.Demo.Dominio;   // Creador, Autorias</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E20_Idempotencia.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // Escenas/E20_Idempotencia.cs · escena 20: el mismo hecho dos veces, un solo efecto.</span><span class="ctx"> using Musa.Demo.Datos;       // ILectorCatalogo, ILectorVariantes, ILectorGeografia</span><span class="ctx"> using Musa.Demo.Mensajeria;  // BusEnMemoria, BandejaDeEntrada, Inventario, AnaliticaVentas</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs</span><span class="hunk">@@ -2,6 +2,7 @@</span><span class="ctx"> using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido, ReporteVentasPorSucursal</span><span class="ctx"> using Musa.Demo.Datos;       // ILectorCatalogo, ILectorVariantes, IRepositorioPedidos</span><span class="ctx"> using Musa.Demo.Dominio;     // Pedido, Variante</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E22_Curacion.cs</span><span class="hunk">@@ -4,6 +4,7 @@ using Musa.Demo.Curacion;    // Tendencias, Coleccion</span><span class="ctx"> using Musa.Demo.Datos;       // ILectorCatalogo, IRepositorioPedidos</span><span class="ctx"> using Musa.Demo.Mensajeria;  // IBusDeEventos</span><span class="ctx"> using Musa.Demo.Salida;      // RelojManual</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E25_EstadoPorSubPedido.cs</span><span class="hunk">@@ -4,6 +4,7 @@ using Musa.Demo.Datos;          // los puertos y PedidosEnMemoria</span><span class="ctx"> using Musa.Demo.Dominio;        // Pedido, Variante, Vendedor, CalculadoraDescuentos</span><span class="ctx"> using Musa.Demo.Liquidaciones;  // Liquidacion</span><span class="ctx"> using Musa.Demo.Mensajeria;     // BusEnMemoria, BandejaDeEntrada, las hormonas</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E27_BandejaDeSalida.cs</span><span class="hunk">@@ -4,6 +4,7 @@ using Musa.Demo.Datos;       // PedidosEnMemoria y los puertos</span><span class="ctx"> using Musa.Demo.Dominio;     // Pedido, CalculadoraDescuentos</span><span class="ctx"> using Musa.Demo.Mensajeria;  // BusEnMemoria, BandejaDeEntrada, BandejaDeSalida, las hormonas</span><span class="ctx"> using Musa.Demo.Salida;      // BrokerSimulado</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</span><span class="hunk">@@ -2,6 +2,7 @@</span><span class="ctx"> using Musa.Demo.Aplicacion;  // ServicioAcuerdos</span><span class="ctx"> using Musa.Demo.Datos;       // AcuerdosEnMemoria</span><span class="ctx"> using Musa.Demo.Dominio;     // Pedido, Negociacion, AcuerdoDePrecio</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Mensajeria/AnaliticaVentas.cs</span><span class="hunk">@@ -2,6 +2,7 @@</span><span class="ctx"> using System.Collections.Concurrent;</span><span class="ctx"> using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Mensajeria/Receptores.cs</span><span class="hunk">@@ -2,6 +2,7 @@</span><span class="ctx"> using System.Collections.Concurrent;</span><span class="ctx"> using Musa.Demo.Datos;   // ILectorCatalogo, ILectorVariantes</span><span class="ctx"> using Musa.Demo.Dominio; // Notificador, Cliente</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -12,6 +12,7 @@ using Musa.Demo.Dominio;                        // Notificador y sus canales</span><span class="ctx"> using Musa.Demo.Escenas;                        // IEscena</span><span class="ctx"> using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores</span><span class="ctx"> using Musa.Demo.Salida;                         // los adaptadores de consola de los puertos</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, &quot;·&quot; puede salir como &quot;?&quot;.</span><span class="ctx"> Console.OutputEncoding = Encoding.UTF8;</span><span class="dfile">src/Musa.Demo/Puertos/Puertos.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,30 @@</span><span class="add">+// Puertos/Puertos.cs · los PUERTOS: lo que el núcleo le pide al mundo de afuera, sin saber quién le responde.</span><span class="add">+// Un puerto es una interfaz. Un ADAPTADOR es una clase que la cumple: en memoria, SQL Server, mañana una API.</span><span class="add">+using Musa.Demo.Mensajeria; // escena 27: BandejaDeSalida</span><span class="add">+using Musa.Demo.Dominio; // los puertos hablan en el idioma del dominio: Pais, Producto, Pedido…</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Puertos;</span><span class="add">+</span><span class="add">+// Escena 38 · cierra R2. Los PUERTOS viven aquí, del lado de quien los usa (Aplicación, Mensajería, Curación, Liquidaciones),</span><span class="add">+// y Datos/ solo los implementa (memoria o SQL Server). Antes vivían en Datos/, junto a sus implementaciones: para pedir</span><span class="add">+// «dame los clientes» había que mirar la carpeta de quien los guarda.</span><span class="add">+</span><span class="add">+// Segregación de interfaces: quien solo LEE el catálogo (reportes, cotizador) no ve</span><span class="add">+// métodos para guardar pedidos, y quien guarda pedidos no carga con el catálogo.</span><span class="add">+// ✗ Interfaz gorda: IMusaTodo { ProductosAsync(); GuardarPedido(); BorrarCliente(); ... }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Lectura de los 7 catálogos/maestros. Implementaciones: memoria o SQL Server.&lt;/summary&gt;</span><span class="add">+public interface ILectorCatalogo</span><span class="add">+{</span><span class="add">+    // Una propiedad también es parte del contrato: cada adaptador dice de dónde lee.</span><span class="add">+    string Origen { get; }</span><span class="add">+    // Task&lt;…&gt;: la respuesta llega DESPUÉS (es E/S: red, disco). IReadOnlyList: quien la recibe solo lee.</span><span class="add">+    // CancellationToken ct = default: opcional; quien no tiene token, no lo pasa (y no se cancela nunca).</span><span class="add">+    Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;Producto&gt;&gt; ProductosAsync(CancellationToken ct = default);</span><span class="add">+}</span><span class="dfile">tests/Musa.Demo.Tests/BandejaDeSalidaTests.cs</span><span class="hunk">@@ -4,6 +4,7 @@ using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> using Musa.Demo.Mensajeria;</span><span class="ctx"> using Musa.Demo.Salida;</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Tests;</span><span class="ctx"> </span><span class="dfile">tests/Musa.Demo.Tests/ComportamientoActualTests.cs</span><span class="hunk">@@ -3,6 +3,7 @@ using Musa.Demo.Aplicacion;</span><span class="ctx"> using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> using Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Tests;</span><span class="ctx"> </span><span class="dfile">tests/Musa.Demo.Tests/CuracionTests.cs</span><span class="hunk">@@ -4,6 +4,7 @@ using Musa.Demo.Curacion;</span><span class="ctx"> using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> using Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Tests;</span><span class="ctx"> </span><span class="dfile">tests/Musa.Demo.Tests/PedidoEnLineaTests.cs</span><span class="hunk">@@ -3,6 +3,7 @@ using Musa.Demo.Aplicacion;</span><span class="ctx"> using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> using Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Tests;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ grep -rln &quot;^public interface&quot; src/Musa.Demo/Datos src/Musa.Demo/Puertos</b>
+src/Musa.Demo/Datos/Contratos.cs
+src/Musa.Demo/Datos/CreadoresEnMemoria.cs
+src/Musa.Demo/Datos/GeografiaEnMemoria.cs
+src/Musa.Demo/Datos/OrganigramaEnMemoria.cs
+src/Musa.Demo/Datos/ReservasEnMemoria.cs
+src/Musa.Demo/Datos/VariantesEnMemoria.cs
+src/Musa.Demo/Datos/VendedoresEnMemoria.cs
+src/Musa.Demo/Puertos/Puertos.cs
+
+<b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   221, Omitido:     0, Total:   221, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Un namespace nuevo</b>: <code>Musa.Demo.Puertos</code>. Quien lo importa encuentra la interfaz, venga de donde venga.</li><li>El <code>using</code> se agrega a todos de una vez: los pasos siguientes solo mudan interfaces, sin tocar a quien las usa.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs
+ M src/Musa.Demo/Aplicacion/ServicioEjemplares.cs
+ M src/Musa.Demo/Aplicacion/ServicioPedidos.cs
+ M src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs
+ M src/Musa.Demo/Datos/AcuerdosEnMemoria.cs
+ M src/Musa.Demo/Datos/CatalogoEnMemoria.cs
+ M src/Musa.Demo/Datos/CatalogoSqlServer.cs
+ M src/Musa.Demo/Datos/Contratos.cs
+ M src/Musa.Demo/Datos/CreadoresEnMemoria.cs
+ M src/Musa.Demo/Datos/GeografiaEnMemoria.cs
+ M src/Musa.Demo/Datos/OrganigramaEnMemoria.cs
+ M src/Musa.Demo/Datos/PaisesImportados.cs
+ M src/Musa.Demo/Datos/PedidosEnMemoria.cs
+ M src/Musa.Demo/Datos/ReservasEnMemoria.cs
+ M src/Musa.Demo/Datos/VariantesEnMemoria.cs
+ M src/Musa.Demo/Datos/VendedoresEnMemoria.cs
+ M src/Musa.Demo/Escenas/E01_AlanKay.cs
+ M src/Musa.Demo/Escenas/E02_Oop.cs
+ M src/Musa.Demo/Escenas/E03_InterfazVsAbstracta.cs
+ M src/Musa.Demo/Escenas/E04_Solid.cs
+ M src/Musa.Demo/Escenas/E05_Inyeccion.cs
+ M src/Musa.Demo/Escenas/E06_Asincronia.cs
+ M src/Musa.Demo/Escenas/E07_Paralelismo.cs
+ M src/Musa.Demo/Escenas/E09_Reactiva.cs
+ M src/Musa.Demo/Escenas/E10_Acoplamiento.cs
+ M src/Musa.Demo/Escenas/E11_Composicion.cs
+ M src/Musa.Demo/Escenas/E12_RequerimientoNuevo.cs
+ M src/Musa.Demo/Escenas/E13_Organigrama.cs
+ M src/Musa.Demo/Escenas/E14_Variantes.cs
+ M src/Musa.Demo/Escenas/E17_VendedorUno.cs
+ M src/Musa.Demo/Escenas/E18_Ejemplar.cs
+ M src/Musa.Demo/Escenas/E19_Creador.cs
+ M src/Musa.Demo/Escenas/E20_Idempotencia.cs
+ M src/Musa.Demo/Escenas/E21_PedidoEnLinea.cs
+ M src/Musa.Demo/Escenas/E22_Curacion.cs
+ M src/Musa.Demo/Escenas/E25_EstadoPorSubPedido.cs
+ M src/Musa.Demo/Escenas/E27_BandejaDeSalida.cs
+ M src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs
+ M src/Musa.Demo/Mensajeria/AnaliticaVentas.cs
+ M src/Musa.Demo/Mensajeria/Receptores.cs
+ M src/Musa.Demo/Program.cs
+ M tests/Musa.Demo.Tests/BandejaDeSalidaTests.cs
+ M tests/Musa.Demo.Tests/ComportamientoActualTests.cs
+ M tests/Musa.Demo.Tests/CuracionTests.cs
+ M tests/Musa.Demo.Tests/PedidoEnLineaTests.cs
+?? src/Musa.Demo/Puertos/
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: Puertos/ nace con ILectorCatalogo&quot;</b></pre><p class='commit'>Commit de referencia: 02d53c4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">El repositorio de pedidos</div><h2>IRepositorioPedidos se muda a Puertos/</h2></div></div>
+<p class="analogia">&lt;code&gt;IRepositorioPedidos&lt;/code&gt; se muda.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/Contratos.cs</b>
+
+<b>$ # edita src/Musa.Demo/Puertos/Puertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/Contratos.cs | 21 ---------------------
+ src/Musa.Demo/Puertos/Puertos.cs | 21 +++++++++++++++++++++
+ 2 files changed, 21 insertions(+), 21 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="hunk">@@ -9,27 +9,6 @@ namespace Musa.Demo.Datos;</span><span class="ctx"> // métodos para guardar pedidos, y quien guarda pedidos no carga con el catálogo.</span><span class="ctx"> // ✗ Interfaz gorda: IMusaTodo { ProductosAsync(); GuardarPedido(); BorrarCliente(); ... }</span><span class="ctx"> </span><span class="del">-// El otro puerto, separado del de lectura. Pedidos + DetallePedidos: la única &quot;escritura&quot; del demo.</span><span class="del">-/// &lt;summary&gt;Pedidos + DetallePedidos. Siempre en memoria: el demo nunca escribe en la base Musa.&lt;/summary&gt;</span><span class="del">-public interface IRepositorioPedidos</span><span class="del">-{</span><span class="del">-    // Síncrono a propósito: pedir un número no es E/S en ninguna implementación de hoy.</span><span class="del">-    int SiguienteId();</span><span class="del">-    // Guardar SÍ es asíncrono: el día que sea una base, habrá que esperar a la red.</span><span class="del">-    /// &lt;summary&gt;</span><span class="del">-    /// Escena 27 · DC23: el pedido y las hormonas que hay que avisar se guardan JUNTOS (en SQL, la misma transacción).</span><span class="del">-    /// Sin hormonas es el guardar de siempre.</span><span class="del">-    /// &lt;/summary&gt;</span><span class="del">-    // hormonas va en el MEDIO y opcional: GuardarAsync(pedido) sigue compilando; quien pasaba ct por posición, no (escena 25).</span><span class="del">-    Task GuardarAsync(Pedido pedido, IReadOnlyList&lt;IHormona&gt;? hormonas = null, CancellationToken ct = default);</span><span class="del">-</span><span class="del">-    /// &lt;summary&gt;La bandeja de salida vive en la misma base que los pedidos: por eso guardar y encolar pueden ser uno.&lt;/summary&gt;</span><span class="del">-    BandejaDeSalida BandejaDeSalida { get; }</span><span class="del">-    // Pedido? : puede no existir. Quien llama está obligado (por Nullable) a revisar el null.</span><span class="del">-    Pedido? Obtener(int pedidoId);</span><span class="del">-    IReadOnlyList&lt;Pedido&gt; Todos();</span><span class="del">-}</span><span class="del">-</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Escena 29 · quién usó cada precio acordado. Como la reserva de un ejemplar (escena 18): la garantía «una sola vez, entre</span><span class="dfile">src/Musa.Demo/Puertos/Puertos.cs</span><span class="hunk">@@ -28,3 +28,24 @@ public interface ILectorCatalogo</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default);</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Producto&gt;&gt; ProductosAsync(CancellationToken ct = default);</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+// El otro puerto, separado del de lectura. Pedidos + DetallePedidos: la única &quot;escritura&quot; del demo.</span><span class="add">+/// &lt;summary&gt;Pedidos + DetallePedidos. Siempre en memoria: el demo nunca escribe en la base Musa.&lt;/summary&gt;</span><span class="add">+public interface IRepositorioPedidos</span><span class="add">+{</span><span class="add">+    // Síncrono a propósito: pedir un número no es E/S en ninguna implementación de hoy.</span><span class="add">+    int SiguienteId();</span><span class="add">+    // Guardar SÍ es asíncrono: el día que sea una base, habrá que esperar a la red.</span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// Escena 27 · DC23: el pedido y las hormonas que hay que avisar se guardan JUNTOS (en SQL, la misma transacción).</span><span class="add">+    /// Sin hormonas es el guardar de siempre.</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    // hormonas va en el MEDIO y opcional: GuardarAsync(pedido) sigue compilando; quien pasaba ct por posición, no (escena 25).</span><span class="add">+    Task GuardarAsync(Pedido pedido, IReadOnlyList&lt;IHormona&gt;? hormonas = null, CancellationToken ct = default);</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;La bandeja de salida vive en la misma base que los pedidos: por eso guardar y encolar pueden ser uno.&lt;/summary&gt;</span><span class="add">+    BandejaDeSalida BandejaDeSalida { get; }</span><span class="add">+    // Pedido? : puede no existir. Quien llama está obligado (por Nullable) a revisar el null.</span><span class="add">+    Pedido? Obtener(int pedidoId);</span><span class="add">+    IReadOnlyList&lt;Pedido&gt; Todos();</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   221, Omitido:     0, Total:   221, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La interfaz viaja con sus comentarios: es una mudanza, no una reescritura.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/Contratos.cs
+ M src/Musa.Demo/Puertos/Puertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: IRepositorioPedidos se muda a Puertos/&quot;</b></pre><p class='commit'>Commit de referencia: 637efff. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Contratos.cs se vacía</div><h2>IRegistroAcuerdos se muda; Datos/Contratos.cs desaparece</h2></div></div>
+<p class="analogia">&lt;code&gt;IRegistroAcuerdos&lt;/code&gt; se muda y Datos/Contratos.cs desaparece.</p>
+<h3>Teclea</h3><pre class="term"><b>$ git mv src/Musa.Demo/Datos/Contratos.cs src/Musa.Demo/Puertos/Puertos.cs  # en el original; aquí: el último bloque y borrar</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/Contratos.cs | 25 -------------------------
+ src/Musa.Demo/Puertos/Puertos.cs | 14 ++++++++++++++
+ 2 files changed, 14 insertions(+), 25 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="hunk">@@ -1,25 +0,0 @@</span><span class="del">-// Datos/Contratos.cs · los PUERTOS: lo que Musa le pide al mundo de afuera, sin saber quién le responde.</span><span class="del">-// Un puerto es una interfaz. Un ADAPTADOR es una clase que la cumple: en memoria, SQL Server, mañana una API.</span><span class="del">-using Musa.Demo.Mensajeria; // escena 27: IHormona y BandejaDeSalida</span><span class="del">-using Musa.Demo.Dominio; // los puertos hablan en el idioma del dominio: Pais, Producto, Pedido…</span><span class="del">-</span><span class="del">-namespace Musa.Demo.Datos;</span><span class="del">-</span><span class="del">-// Segregación de interfaces: quien solo LEE el catálogo (reportes, cotizador) no ve</span><span class="del">-// métodos para guardar pedidos, y quien guarda pedidos no carga con el catálogo.</span><span class="del">-// ✗ Interfaz gorda: IMusaTodo { ProductosAsync(); GuardarPedido(); BorrarCliente(); ... }</span><span class="del">-</span><span class="del">-</span><span class="del">-/// &lt;summary&gt;</span><span class="del">-/// Escena 29 · quién usó cada precio acordado. Como la reserva de un ejemplar (escena 18): la garantía «una sola vez, entre</span><span class="del">-/// TODOS los pedidos» no la puede dar un pedido, la da una operación atómica. En SQL: UPDATE AcuerdosDePrecio SET PedidoID = @p</span><span class="del">-/// WHERE NegociacionID = @n AND PedidoID IS NULL, y gana quien obtiene @@ROWCOUNT = 1 (liberable al cancelar, G12).</span><span class="del">-/// &lt;/summary&gt;</span><span class="del">-public interface IRegistroAcuerdos</span><span class="del">-{</span><span class="del">-    /// &lt;summary&gt;Atómico: entre muchos pedidos a la vez, uno solo obtiene true. Un acuerdo ya usado, aunque sea por el mismo pedido, da false.&lt;/summary&gt;</span><span class="del">-    bool IntentarUsar(int negociacionId, int pedidoId);</span><span class="del">-    void Liberar(int negociacionId, int pedidoId);</span><span class="del">-    // int? : null si nadie lo usa.</span><span class="del">-    int? UsadoPor(int negociacionId);</span><span class="del">-}</span><span class="dfile">src/Musa.Demo/Puertos/Puertos.cs</span><span class="hunk">@@ -49,3 +49,17 @@ public interface IRepositorioPedidos</span><span class="ctx">     Pedido? Obtener(int pedidoId);</span><span class="ctx">     IReadOnlyList&lt;Pedido&gt; Todos();</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 29 · quién usó cada precio acordado. Como la reserva de un ejemplar (escena 18): la garantía «una sola vez, entre</span><span class="add">+/// TODOS los pedidos» no la puede dar un pedido, la da una operación atómica. En SQL: UPDATE AcuerdosDePrecio SET PedidoID = @p</span><span class="add">+/// WHERE NegociacionID = @n AND PedidoID IS NULL, y gana quien obtiene @@ROWCOUNT = 1 (liberable al cancelar, G12).</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface IRegistroAcuerdos</span><span class="add">+{</span><span class="add">+    /// &lt;summary&gt;Atómico: entre muchos pedidos a la vez, uno solo obtiene true. Un acuerdo ya usado, aunque sea por el mismo pedido, da false.&lt;/summary&gt;</span><span class="add">+    bool IntentarUsar(int negociacionId, int pedidoId);</span><span class="add">+    void Liberar(int negociacionId, int pedidoId);</span><span class="add">+    // int? : null si nadie lo usa.</span><span class="add">+    int? UsadoPor(int negociacionId);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ grep -rln &quot;^public interface&quot; src/Musa.Demo/Datos src/Musa.Demo/Puertos</b>
+src/Musa.Demo/Datos/CreadoresEnMemoria.cs
+src/Musa.Demo/Datos/GeografiaEnMemoria.cs
+src/Musa.Demo/Datos/OrganigramaEnMemoria.cs
+src/Musa.Demo/Datos/ReservasEnMemoria.cs
+src/Musa.Demo/Datos/VariantesEnMemoria.cs
+src/Musa.Demo/Datos/VendedoresEnMemoria.cs
+src/Musa.Demo/Puertos/Puertos.cs
+
+<b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   221, Omitido:     0, Total:   221, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>En el original es un <code>git mv Datos/Contratos.cs Puertos/Puertos.cs</code>: Git lo reconoce como un archivo movido.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+D src/Musa.Demo/Datos/Contratos.cs
+ M src/Musa.Demo/Puertos/Puertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: IRegistroAcuerdos se muda; Datos/Contratos.cs desaparece&quot;</b></pre><p class='commit'>Commit de referencia: e48758c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La geografía</div><h2>ILectorGeografia se muda a Puertos/</h2></div></div>
+<p class="analogia">&lt;code&gt;ILectorGeografia&lt;/code&gt; sale de GeografiaEnMemoria.cs.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/GeografiaEnMemoria.cs</b>
+
+<b>$ # edita src/Musa.Demo/Puertos/Puertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/GeografiaEnMemoria.cs | 12 ------------
+ src/Musa.Demo/Puertos/Puertos.cs          | 12 ++++++++++++
+ 2 files changed, 12 insertions(+), 12 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/GeografiaEnMemoria.cs</span><span class="hunk">@@ -4,18 +4,6 @@ using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="ctx"> </span><span class="del">-/// &lt;summary&gt;</span><span class="del">-/// Segregación de interfaces: la geografía es un contrato aparte; no engordamos ILectorCatalogo</span><span class="del">-/// ni obligamos a quien solo lee productos a conocer subdivisiones.</span><span class="del">-/// &lt;/summary&gt;</span><span class="del">-public interface ILectorGeografia</span><span class="del">-{</span><span class="del">-    Task&lt;IReadOnlyList&lt;Subdivision&gt;&gt; SubdivisionesAsync(CancellationToken ct = default);</span><span class="del">-</span><span class="del">-    /// &lt;summary&gt;Traduce la Ciudad (texto libre) a una subdivisión. Null si el país no se reporta por subdivisión.&lt;/summary&gt;</span><span class="del">-    Task&lt;Subdivision?&gt; ResolverAsync(int paisId, string? ciudad, CancellationToken ct = default);</span><span class="del">-}</span><span class="del">-</span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// v1 en memoria: la base Musa todavía no tiene tabla Subdivisiones y el demo no escribe en ella.</span><span class="ctx"> /// En producción serían dos tablas: Subdivisiones y MapeoCiudades (PaisID, Ciudad → SubdivisionID).</span><span class="dfile">src/Musa.Demo/Puertos/Puertos.cs</span><span class="hunk">@@ -63,3 +63,15 @@ public interface IRegistroAcuerdos</span><span class="ctx">     // int? : null si nadie lo usa.</span><span class="ctx">     int? UsadoPor(int negociacionId);</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Segregación de interfaces: la geografía es un contrato aparte; no engordamos ILectorCatalogo</span><span class="add">+/// ni obligamos a quien solo lee productos a conocer subdivisiones.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface ILectorGeografia</span><span class="add">+{</span><span class="add">+    Task&lt;IReadOnlyList&lt;Subdivision&gt;&gt; SubdivisionesAsync(CancellationToken ct = default);</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Traduce la Ciudad (texto libre) a una subdivisión. Null si el país no se reporta por subdivisión.&lt;/summary&gt;</span><span class="add">+    Task&lt;Subdivision?&gt; ResolverAsync(int paisId, string? ciudad, CancellationToken ct = default);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   221, Omitido:     0, Total:   221, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Datos/GeografiaEnMemoria.cs queda con lo que es: una implementación.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/GeografiaEnMemoria.cs
+ M src/Musa.Demo/Puertos/Puertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: ILectorGeografia se muda a Puertos/&quot;</b></pre><p class='commit'>Commit de referencia: 914ba0c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">El organigrama</div><h2>ILectorOrganigrama se muda a Puertos/</h2></div></div>
+<p class="analogia">&lt;code&gt;ILectorOrganigrama&lt;/code&gt; se muda.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/OrganigramaEnMemoria.cs</b>
+
+<b>$ # edita src/Musa.Demo/Puertos/Puertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/OrganigramaEnMemoria.cs | 12 ------------
+ src/Musa.Demo/Puertos/Puertos.cs            | 12 ++++++++++++
+ 2 files changed, 12 insertions(+), 12 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/OrganigramaEnMemoria.cs</span><span class="hunk">@@ -4,18 +4,6 @@ using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="ctx"> </span><span class="del">-/// &lt;summary&gt;</span><span class="del">-/// Contrato aparte (segregación de interfaces): quien lee productos no tiene por qué saber del organigrama.</span><span class="del">-/// &lt;/summary&gt;</span><span class="del">-public interface ILectorOrganigrama</span><span class="del">-{</span><span class="del">-    /// &lt;summary&gt;Lo que sería la columna Empleados.JefeID.&lt;/summary&gt;</span><span class="del">-    Task&lt;IReadOnlyList&lt;RelacionJefe&gt;&gt; RelacionesAsync(CancellationToken ct = default);</span><span class="del">-</span><span class="del">-    /// &lt;summary&gt;Puestos que el organigrama necesita y que hoy no existen en Musa.&lt;/summary&gt;</span><span class="del">-    Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; PuestosNuevosAsync(CancellationToken ct = default);</span><span class="del">-}</span><span class="del">-</span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// v1 en memoria: Musa no tiene Empleados.JefeID y el demo no escribe en la base.</span><span class="ctx"> /// Empleados REALES de Argentina, Chile y Ecuador; solo la Dirección Regional es nueva.</span><span class="dfile">src/Musa.Demo/Puertos/Puertos.cs</span><span class="hunk">@@ -75,3 +75,15 @@ public interface ILectorGeografia</span><span class="ctx">     /// &lt;summary&gt;Traduce la Ciudad (texto libre) a una subdivisión. Null si el país no se reporta por subdivisión.&lt;/summary&gt;</span><span class="ctx">     Task&lt;Subdivision?&gt; ResolverAsync(int paisId, string? ciudad, CancellationToken ct = default);</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Contrato aparte (segregación de interfaces): quien lee productos no tiene por qué saber del organigrama.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface ILectorOrganigrama</span><span class="add">+{</span><span class="add">+    /// &lt;summary&gt;Lo que sería la columna Empleados.JefeID.&lt;/summary&gt;</span><span class="add">+    Task&lt;IReadOnlyList&lt;RelacionJefe&gt;&gt; RelacionesAsync(CancellationToken ct = default);</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Puestos que el organigrama necesita y que hoy no existen en Musa.&lt;/summary&gt;</span><span class="add">+    Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; PuestosNuevosAsync(CancellationToken ct = default);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   221, Omitido:     0, Total:   221, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Mismo movimiento: sacar el bloque, pegarlo en Puertos/, compilar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/OrganigramaEnMemoria.cs
+ M src/Musa.Demo/Puertos/Puertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: ILectorOrganigrama se muda a Puertos/&quot;</b></pre><p class='commit'>Commit de referencia: e1a9f03. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Las variantes</div><h2>ILectorVariantes se muda a Puertos/</h2></div></div>
+<p class="analogia">&lt;code&gt;ILectorVariantes&lt;/code&gt; se muda.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/VariantesEnMemoria.cs</b>
+
+<b>$ # edita src/Musa.Demo/Puertos/Puertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/VariantesEnMemoria.cs | 9 ---------
+ src/Musa.Demo/Puertos/Puertos.cs          | 9 +++++++++
+ 2 files changed, 9 insertions(+), 9 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/VariantesEnMemoria.cs</span><span class="hunk">@@ -4,15 +4,6 @@ using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="ctx"> </span><span class="del">-/// &lt;summary&gt;</span><span class="del">-/// Lectura de variantes (futura tabla Variantes). Interfaz NUEVA y aparte: ILectorCatalogo no se tocó,</span><span class="del">-/// y quien solo lista el catálogo (reportes, Rx, cotizador) no carga con variantes (segregación de interfaces).</span><span class="del">-/// &lt;/summary&gt;</span><span class="del">-public interface ILectorVariantes</span><span class="del">-{</span><span class="del">-    Task&lt;IReadOnlyList&lt;Variante&gt;&gt; VariantesAsync(CancellationToken ct = default);</span><span class="del">-}</span><span class="del">-</span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Expandir sin romper: las variantes explícitas se cargan como DATOS y todo producto sin variantes</span><span class="ctx"> /// recibe su variante única (el &quot;relleno&quot; de la migración, hecho en código). Vive en memoria aunque se use</span><span class="dfile">src/Musa.Demo/Puertos/Puertos.cs</span><span class="hunk">@@ -87,3 +87,12 @@ public interface ILectorOrganigrama</span><span class="ctx">     /// &lt;summary&gt;Puestos que el organigrama necesita y que hoy no existen en Musa.&lt;/summary&gt;</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; PuestosNuevosAsync(CancellationToken ct = default);</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Lectura de variantes (futura tabla Variantes). Interfaz NUEVA y aparte: ILectorCatalogo no se tocó,</span><span class="add">+/// y quien solo lista el catálogo (reportes, Rx, cotizador) no carga con variantes (segregación de interfaces).</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface ILectorVariantes</span><span class="add">+{</span><span class="add">+    Task&lt;IReadOnlyList&lt;Variante&gt;&gt; VariantesAsync(CancellationToken ct = default);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   221, Omitido:     0, Total:   221, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Cada puerto sigue siendo chico: mudarlos no los junta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/VariantesEnMemoria.cs
+ M src/Musa.Demo/Puertos/Puertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: ILectorVariantes se muda a Puertos/&quot;</b></pre><p class='commit'>Commit de referencia: 363ff16. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Las reservas</div><h2>IRegistroReservas se muda a Puertos/</h2></div></div>
+<p class="analogia">&lt;code&gt;IRegistroReservas&lt;/code&gt; se muda.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/ReservasEnMemoria.cs</b>
+
+<b>$ # edita src/Musa.Demo/Puertos/Puertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/ReservasEnMemoria.cs | 13 -------------
+ src/Musa.Demo/Puertos/Puertos.cs         | 13 +++++++++++++
+ 2 files changed, 13 insertions(+), 13 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/ReservasEnMemoria.cs</span><span class="hunk">@@ -4,19 +4,6 @@ using System.Collections.Concurrent;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="ctx"> </span><span class="del">-/// &lt;summary&gt;</span><span class="del">-/// Quién tiene apartado cada ejemplar. La operación clave es ATÓMICA: entre muchos que lo intentan a la vez, gana uno.</span><span class="del">-/// En SQL Server sería un UPDATE condicional (&quot;… SET PedidoID = @p WHERE EjemplarID = @e AND libre&quot;) que solo vale si</span><span class="del">-/// @@ROWCOUNT = 1, o un índice UNIQUE sobre las reservas activas: la base decide, no un &quot;if&quot; leído antes.</span><span class="del">-/// &lt;/summary&gt;</span><span class="del">-public interface IRegistroReservas</span><span class="del">-{</span><span class="del">-    bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora);</span><span class="del">-    bool Confirmar(int ejemplarId, int pedidoId);</span><span class="del">-    void Liberar(int ejemplarId, int pedidoId);</span><span class="del">-    int? ApartadoPor(int ejemplarId, DateTimeOffset ahora);</span><span class="del">-}</span><span class="del">-</span><span class="ctx"> public sealed class ReservasEnMemoria : IRegistroReservas</span><span class="ctx"> {</span><span class="ctx">     // ejemplar → (quién lo tiene, hasta cuándo). ConcurrentDictionary: sus operaciones son atómicas aunque lleguen de muchos hilos.</span><span class="dfile">src/Musa.Demo/Puertos/Puertos.cs</span><span class="hunk">@@ -96,3 +96,16 @@ public interface ILectorVariantes</span><span class="ctx"> {</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Variante&gt;&gt; VariantesAsync(CancellationToken ct = default);</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Quién tiene apartado cada ejemplar. La operación clave es ATÓMICA: entre muchos que lo intentan a la vez, gana uno.</span><span class="add">+/// En SQL Server sería un UPDATE condicional (&quot;… SET PedidoID = @p WHERE EjemplarID = @e AND libre&quot;) que solo vale si</span><span class="add">+/// @@ROWCOUNT = 1, o un índice UNIQUE sobre las reservas activas: la base decide, no un &quot;if&quot; leído antes.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface IRegistroReservas</span><span class="add">+{</span><span class="add">+    bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora);</span><span class="add">+    bool Confirmar(int ejemplarId, int pedidoId);</span><span class="add">+    void Liberar(int ejemplarId, int pedidoId);</span><span class="add">+    int? ApartadoPor(int ejemplarId, DateTimeOffset ahora);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   221, Omitido:     0, Total:   221, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El comentario que explica el UPDATE condicional viaja con el puerto: es parte del contrato.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/ReservasEnMemoria.cs
+ M src/Musa.Demo/Puertos/Puertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: IRegistroReservas se muda a Puertos/&quot;</b></pre><p class='commit'>Commit de referencia: 6a43c14. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Los creadores</div><h2>ILectorCreadores se muda a Puertos/</h2></div></div>
+<p class="analogia">&lt;code&gt;ILectorCreadores&lt;/code&gt; se muda.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/CreadoresEnMemoria.cs</b>
+
+<b>$ # edita src/Musa.Demo/Puertos/Puertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/CreadoresEnMemoria.cs | 7 -------
+ src/Musa.Demo/Puertos/Puertos.cs          | 7 +++++++
+ 2 files changed, 7 insertions(+), 7 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/CreadoresEnMemoria.cs</span><span class="hunk">@@ -4,13 +4,6 @@ using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="ctx"> </span><span class="del">-/// &lt;summary&gt;Lectura de creadores y autorías (futuras tablas Creadores y Autorias). Interfaz nueva; nada existente la necesita.&lt;/summary&gt;</span><span class="del">-public interface ILectorCreadores</span><span class="del">-{</span><span class="del">-    Task&lt;IReadOnlyList&lt;Creador&gt;&gt; CreadoresAsync(CancellationToken ct = default);</span><span class="del">-    Task&lt;IReadOnlyList&lt;Autoria&gt;&gt; AutoriasAsync(CancellationToken ct = default);</span><span class="del">-}</span><span class="del">-</span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Solo lo que se sabe con certeza, cargado como datos y revisado a mano, no extraído de los nombres:</span><span class="ctx"> /// Gombrich escribió &quot;La historia del arte&quot;, Berger &quot;Modos de ver&quot; y Frida Kahlo escribió y dibujó su diario.</span><span class="dfile">src/Musa.Demo/Puertos/Puertos.cs</span><span class="hunk">@@ -109,3 +109,10 @@ public interface IRegistroReservas</span><span class="ctx">     void Liberar(int ejemplarId, int pedidoId);</span><span class="ctx">     int? ApartadoPor(int ejemplarId, DateTimeOffset ahora);</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Lectura de creadores y autorías (futuras tablas Creadores y Autorias). Interfaz nueva; nada existente la necesita.&lt;/summary&gt;</span><span class="add">+public interface ILectorCreadores</span><span class="add">+{</span><span class="add">+    Task&lt;IReadOnlyList&lt;Creador&gt;&gt; CreadoresAsync(CancellationToken ct = default);</span><span class="add">+    Task&lt;IReadOnlyList&lt;Autoria&gt;&gt; AutoriasAsync(CancellationToken ct = default);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   221, Omitido:     0, Total:   221, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Quedan dos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/CreadoresEnMemoria.cs
+ M src/Musa.Demo/Puertos/Puertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: ILectorCreadores se muda a Puertos/&quot;</b></pre><p class='commit'>Commit de referencia: afc31b7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Los vendedores</div><h2>ILectorVendedores se muda; Datos/ solo implementa</h2></div></div>
+<p class="analogia">&lt;code&gt;ILectorVendedores&lt;/code&gt; se muda: Datos/ ya no declara ninguna interfaz.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/VendedoresEnMemoria.cs</b>
+
+<b>$ # edita src/Musa.Demo/Puertos/Puertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/VendedoresEnMemoria.cs | 6 ------
+ src/Musa.Demo/Puertos/Puertos.cs           | 6 ++++++
+ 2 files changed, 6 insertions(+), 6 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/VendedoresEnMemoria.cs</span><span class="hunk">@@ -4,12 +4,6 @@ using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="ctx"> </span><span class="del">-/// &lt;summary&gt;Lectura de vendedores (futura tabla Vendedores). Interfaz nueva y aparte: nada existente la necesita.&lt;/summary&gt;</span><span class="del">-public interface ILectorVendedores</span><span class="del">-{</span><span class="del">-    Task&lt;IReadOnlyList&lt;Vendedor&gt;&gt; VendedoresAsync(CancellationToken ct = default);</span><span class="del">-}</span><span class="del">-</span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// En memoria aunque se use MUSA_CONN: la base Musa no tiene tabla Vendedores y el demo nunca escribe en ella.</span><span class="ctx"> /// Musa (#1) es real: es la tienda de siempre. La galería (#2) es un EJEMPLO, con una comisión de ejemplo.</span><span class="dfile">src/Musa.Demo/Puertos/Puertos.cs</span><span class="hunk">@@ -116,3 +116,9 @@ public interface ILectorCreadores</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Creador&gt;&gt; CreadoresAsync(CancellationToken ct = default);</span><span class="ctx">     Task&lt;IReadOnlyList&lt;Autoria&gt;&gt; AutoriasAsync(CancellationToken ct = default);</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Lectura de vendedores (futura tabla Vendedores). Interfaz nueva y aparte: nada existente la necesita.&lt;/summary&gt;</span><span class="add">+public interface ILectorVendedores</span><span class="add">+{</span><span class="add">+    Task&lt;IReadOnlyList&lt;Vendedor&gt;&gt; VendedoresAsync(CancellationToken ct = default);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ grep -rln &quot;^public interface&quot; src/Musa.Demo/Datos src/Musa.Demo/Puertos</b>
+src/Musa.Demo/Puertos/Puertos.cs
+
+<b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   221, Omitido:     0, Total:   221, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>grep</code> lo confirma: ninguna <code>public interface</code> en Datos/.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/VendedoresEnMemoria.cs
+ M src/Musa.Demo/Puertos/Puertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: ILectorVendedores se muda; Datos/ solo implementa&quot;</b></pre><p class='commit'>Commit de referencia: b19ac9b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">El núcleo suelta Datos/</div><h2>Aplicación y Mensajería ya no importan Musa.Demo.Datos</h2></div></div>
+<p class="analogia">Aplicación y Mensajería quitan «using Musa.Demo.Datos»: 6 archivos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # quita «using Musa.Demo.Datos;» en 6 archivos</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs       | 1 -
+ src/Musa.Demo/Aplicacion/ServicioEjemplares.cs     | 1 -
+ src/Musa.Demo/Aplicacion/ServicioPedidos.cs        | 1 -
+ src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs | 1 -
+ src/Musa.Demo/Mensajeria/AnaliticaVentas.cs        | 1 -
+ src/Musa.Demo/Mensajeria/Receptores.cs             | 1 -
+ 6 files changed, 6 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs</span><span class="hunk">@@ -1,5 +1,4 @@</span><span class="ctx"> // Aplicacion/ServicioAcuerdos.cs · el caso de uso «comprar a precio acordado»: tomar el acuerdo, y soltarlo si no se usa.</span><span class="del">-using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Aplicacion/ServicioEjemplares.cs</span><span class="hunk">@@ -1,5 +1,4 @@</span><span class="ctx"> // Aplicacion/ServicioEjemplares.cs · el caso de uso: apartar un ejemplar para un pedido.</span><span class="del">-using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPedidos.cs</span><span class="hunk">@@ -1,5 +1,4 @@</span><span class="ctx"> // Aplicacion/ServicioPedidos.cs · el CASO DE USO: coordina a los órganos sin hacer el trabajo de ninguno.</span><span class="del">-using Musa.Demo.Datos;       // los puertos: ILectorCatalogo, ILectorVariantes, IRepositorioPedidos</span><span class="ctx"> using Musa.Demo.Dominio;     // la célula Pedido, Resultado y las reglas de descuento</span><span class="ctx"> using Musa.Demo.Mensajeria;  // IBusDeEventos y las hormonas</span><span class="ctx"> using Musa.Demo.Puertos;</span><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs</span><span class="hunk">@@ -1,5 +1,4 @@</span><span class="ctx"> // Aplicacion/ServicioPiezaNegociada.cs · aceptar una oferta sobre una pieza única: primero apartar, después prometer.</span><span class="del">-using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Mensajeria/AnaliticaVentas.cs</span><span class="hunk">@@ -1,6 +1,5 @@</span><span class="ctx"> // Mensajeria/AnaliticaVentas.cs · una CÉLULA NUEVA: escucha las ventas y lleva su propio resumen por ubicación.</span><span class="ctx"> using System.Collections.Concurrent;</span><span class="del">-using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> using Musa.Demo.Puertos;</span><span class="ctx"> </span><span class="dfile">src/Musa.Demo/Mensajeria/Receptores.cs</span><span class="hunk">@@ -1,6 +1,5 @@</span><span class="ctx"> // Mensajeria/Receptores.cs · los ÓRGANOS que reaccionan a las hormonas. Ninguno conoce a Ventas.</span><span class="ctx"> using System.Collections.Concurrent;</span><span class="del">-using Musa.Demo.Datos;   // ILectorCatalogo, ILectorVariantes</span><span class="ctx"> using Musa.Demo.Dominio; // Notificador, Cliente</span><span class="ctx"> using Musa.Demo.Puertos;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   221, Omitido:     0, Total:   221, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Compila sin cambiar ni una línea de código</b>: lo único que usaban de Datos/ eran las interfaces, y ya no están ahí.</li><li>Program.cs y las escenas siguen importando Datos/: son la raíz de composición y la vitrina, eligen las implementaciones.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs
+ M src/Musa.Demo/Aplicacion/ServicioEjemplares.cs
+ M src/Musa.Demo/Aplicacion/ServicioPedidos.cs
+ M src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs
+ M src/Musa.Demo/Mensajeria/AnaliticaVentas.cs
+ M src/Musa.Demo/Mensajeria/Receptores.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: Aplicación y Mensajería ya no importan Musa.Demo.Datos&quot;</b></pre><p class='commit'>Commit de referencia: 8ec581d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Sin Datos/, fijado</div><h2>los consumidores no referencian Datos</h2></div></div>
+<p class="analogia">Los consumidores no referencian Datos/ para nada.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PuertosTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PuertosTests.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PuertosTests.cs</span><span class="hunk">@@ -25,4 +25,12 @@ public class PuertosTests</span><span class="ctx">     [Fact]</span><span class="ctx">     public void Los_consumidores_solo_usan_interfaces_de_Datos() =&gt;</span><span class="ctx">         Assert.Empty(UsosDe(&quot;Musa.Demo.Datos&quot;).Where(u =&gt; !u.Usado.IsInterface).Select(u =&gt; $&quot;{u.Consumidor.Name} → {u.Usado.Name}&quot;).Distinct());</span><span class="add">+</span><span class="add">+    // ── Funciones de aptitud de R2: los puertos viven del lado de quien los usa ───────────</span><span class="add">+</span><span class="add">+    private static Type[] TiposDe(string espacio) =&gt; [.. typeof(Pedido).Assembly.GetTypes().Where(t =&gt; t.Namespace == espacio &amp;&amp; !t.IsNested)];</span><span class="add">+</span><span class="add">+    [Fact] // Los consumidores ya no ven Datos/ para nada: piden por un puerto y no saben quién lo cumple</span><span class="add">+    public void Los_consumidores_no_referencian_Datos() =&gt;</span><span class="add">+        Assert.Empty(UsosDe(&quot;Musa.Demo.Datos&quot;).Select(u =&gt; $&quot;{u.Consumidor.Name} → {u.Usado.Name}&quot;).Distinct());</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   222, Omitido:     0, Total:   222, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Esta prueba ya habría pasado en el paso 10: el <code>using</code> no deja rastro en el IL. Lo que importa es lo que se usa.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PuertosTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: los consumidores no referencian Datos&quot;</b></pre><p class='commit'>Commit de referencia: 3d2ec18. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Datos/ solo implementa</div><h2>Datos solo implementa, no declara puertos</h2></div></div>
+<p class="analogia">Datos/ no declara interfaces.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PuertosTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PuertosTests.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PuertosTests.cs</span><span class="hunk">@@ -33,4 +33,8 @@ public class PuertosTests</span><span class="ctx">     [Fact] // Los consumidores ya no ven Datos/ para nada: piden por un puerto y no saben quién lo cumple</span><span class="ctx">     public void Los_consumidores_no_referencian_Datos() =&gt;</span><span class="ctx">         Assert.Empty(UsosDe(&quot;Musa.Demo.Datos&quot;).Select(u =&gt; $&quot;{u.Consumidor.Name} → {u.Usado.Name}&quot;).Distinct());</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Datos_solo_implementa_no_declara_puertos() =&gt;</span><span class="add">+        Assert.Empty(TiposDe(&quot;Musa.Demo.Datos&quot;).Where(t =&gt; t.IsInterface).Select(t =&gt; t.Name));</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   223, Omitido:     0, Total:   223, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Si alguien vuelve a escribir un puerto junto a su implementación, esto se pone rojo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PuertosTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: Datos solo implementa, no declara puertos&quot;</b></pre><p class='commit'>Commit de referencia: 5298155. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Cada puerto, cumplido</div><h2>cada puerto tiene quien lo cumpla</h2></div></div>
+<p class="analogia">Cada puerto tiene al menos una implementación en Datos/.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PuertosTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PuertosTests.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PuertosTests.cs</span><span class="hunk">@@ -37,4 +37,11 @@ public class PuertosTests</span><span class="ctx">     [Fact]</span><span class="ctx">     public void Datos_solo_implementa_no_declara_puertos() =&gt;</span><span class="ctx">         Assert.Empty(TiposDe(&quot;Musa.Demo.Datos&quot;).Where(t =&gt; t.IsInterface).Select(t =&gt; t.Name));</span><span class="add">+</span><span class="add">+    [Fact] // Cada puerto tiene al menos una implementación en Datos/ (memoria o SQL)</span><span class="add">+    public void Cada_puerto_tiene_quien_lo_cumpla()</span><span class="add">+    {</span><span class="add">+        var implementaciones = TiposDe(&quot;Musa.Demo.Datos&quot;).Where(t =&gt; t.IsClass).SelectMany(t =&gt; t.GetInterfaces()).ToHashSet();</span><span class="add">+        Assert.Empty(TiposDe(&quot;Musa.Demo.Puertos&quot;).Where(p =&gt; p.IsInterface &amp;&amp; !implementaciones.Contains(p)).Select(p =&gt; p.Name));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   224, Omitido:     0, Total:   224, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Un puerto sin adaptador es una promesa que nadie cumple.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PuertosTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: cada puerto tiene quien lo cumpla&quot;</b></pre><p class='commit'>Commit de referencia: b76e0be. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Los puertos miran hacia adentro</div><h2>los puertos no dependen de quien los implementa</h2></div></div>
+<p class="analogia">Los puertos no conocen Datos/ ni Salida/.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PuertosTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PuertosTests.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PuertosTests.cs</span><span class="hunk">@@ -44,4 +44,9 @@ public class PuertosTests</span><span class="ctx">         var implementaciones = TiposDe(&quot;Musa.Demo.Datos&quot;).Where(t =&gt; t.IsClass).SelectMany(t =&gt; t.GetInterfaces()).ToHashSet();</span><span class="ctx">         Assert.Empty(TiposDe(&quot;Musa.Demo.Puertos&quot;).Where(p =&gt; p.IsInterface &amp;&amp; !implementaciones.Contains(p)).Select(p =&gt; p.Name));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Y los puertos no miran hacia afuera: no conocen Datos ni Salida</span><span class="add">+    public void Los_puertos_no_dependen_de_quien_los_implementa() =&gt;</span><span class="add">+        Assert.Empty(TiposDe(&quot;Musa.Demo.Puertos&quot;).SelectMany(NucleoLimpioTests.Referencias)</span><span class="add">+                                               .Where(t =&gt; t.Namespace is &quot;Musa.Demo.Datos&quot; or &quot;Musa.Demo.Salida&quot;).Select(t =&gt; t.Name).Distinct());</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   225, Omitido:     0, Total:   225, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La flecha apunta hacia el núcleo: la infraestructura depende de él, no al revés.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PuertosTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: los puertos no dependen de quien los implementa&quot;</b></pre><p class='commit'>Commit de referencia: 7e2aa65. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La escena 38 nace</div><h2>E38_Puertos nace con la auditoría</h2></div></div>
+<p class="analogia">La auditoría: R2, aceptado desde el principio.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E38_Puertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E38_Puertos.cs | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E38_Puertos.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,25 @@</span><span class="add">+// Escenas/E38_Puertos.cs · escena 38: los puertos viven del lado de quien los usa.</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E38_Puertos : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 38;</span><span class="add">+    public string Titulo =&gt; &quot;Los puertos viven del lado de quien los usa (R2)&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Una interfaz le pertenece a quien la NECESITA, no a quien la implementa. Si «dame los clientes» vive en la carpeta de la base de datos, el núcleo mira hacia la infraestructura aunque solo use interfaces.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Un receptor de membrana lo fabrica la célula que escucha, con la forma que ella necesita; la hormona que encaja puede venir de cualquier glándula.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Usas interfaces para tus repositorios. ¿Dónde las pones?&quot;,</span><span class="add">+        &quot;Del lado de quien las consume (inversión de dependencias): en la capa de aplicación o en una carpeta de puertos, nunca junto &quot;</span><span class="add">+        + &quot;a la implementación de base de datos. Así la infraestructura depende del núcleo y no al revés, y una prueba de arquitectura &quot;</span><span class="add">+        + &quot;falla si el núcleo vuelve a referenciar la carpeta de datos.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Auditoría · R2, aceptado desde el principio&quot;);</span><span class="add">+        Ui.Info(&quot;Las 9 interfaces (ILectorCatalogo, IRepositorioPedidos, IRegistroReservas…) vivían en Datos/, junto a sus implementaciones.&quot;);</span><span class="add">+        Ui.Info(&quot;Los servicios y receptores solo usaban interfaces (la caracterización lo confirmó), pero tenían «using Musa.Demo.Datos».&quot;);</span><span class="add">+        Ui.Nota(&quot;Funciona, pero la flecha apunta mal: para pedir algo, el núcleo tenía que mirar la carpeta de quien lo guarda.&quot;);</span><span class="add">+</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 38</b>
+══ 38. Los puertos viven del lado de quien los usa (R2) ══════════════
+  Idea:     Una interfaz le pertenece a quien la NECESITA, no a quien la implementa. Si «dame los clientes» vive en la carpeta de la base de datos, el núcleo mira hacia la infraestructura aunque solo use interfaces.
+  Analogía: Un receptor de membrana lo fabrica la célula que escucha, con la forma que ella necesita; la hormona que encaja puede venir de cualquier glándula.
+
+▸ Auditoría · R2, aceptado desde el principio
+   Las 9 interfaces (ILectorCatalogo, IRepositorioPedidos, IRegistroReservas…) vivían en Datos/, junto a sus implementaciones.
+   Los servicios y receptores solo usaban interfaces (la caracterización lo confirmó), pero tenían «using Musa.Demo.Datos».
+   💡 Funciona, pero la flecha apunta mal: para pedir algo, el núcleo tenía que mirar la carpeta de quien lo guarda.
+
+  🎤 Entrevista: Usas interfaces para tus repositorios. ¿Dónde las pones?
+     Responde:  Del lado de quien las consume (inversión de dependencias): en la capa de aplicación o en una carpeta de puertos, nunca junto a la implementación de base de datos. Así la infraestructura depende del núcleo y no al revés, y una prueba de arquitectura falla si el núcleo vuelve a referenciar la carpeta de datos.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+38</pre></div><h3>Por qué así</h3><ul><li>Funcionaba; la flecha apuntaba mal.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E38_Puertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E38_Puertos nace con la auditoría&quot;</b></pre><p class='commit'>Commit de referencia: 3c11090. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Ahora</div><h2>la escena muestra dónde vive cada cosa</h2></div></div>
+<p class="analogia">Puertos/, Datos/ y el núcleo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E38_Puertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E38_Puertos.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E38_Puertos.cs</span><span class="hunk">@@ -20,6 +20,12 @@ public sealed class E38_Puertos : IEscena</span><span class="ctx">         Ui.Info(&quot;Los servicios y receptores solo usaban interfaces (la caracterización lo confirmó), pero tenían «using Musa.Demo.Datos».&quot;);</span><span class="ctx">         Ui.Nota(&quot;Funciona, pero la flecha apunta mal: para pedir algo, el núcleo tenía que mirar la carpeta de quien lo guarda.&quot;);</span><span class="ctx"> </span><span class="add">+        Ui.Paso(&quot;Ahora&quot;);</span><span class="add">+        Ui.Ok(&quot;Puertos/   las 9 interfaces: lo que el núcleo le pide al mundo (namespace Musa.Demo.Puertos)&quot;);</span><span class="add">+        Ui.Ok(&quot;Datos/     solo implementaciones: memoria y SQL Server cumplen los puertos&quot;);</span><span class="add">+        Ui.Ok(&quot;Aplicación, Mensajería, Curación y Liquidaciones: ni un «using Musa.Demo.Datos»&quot;);</span><span class="add">+        Ui.Info(&quot;Program.cs y las escenas siguen conociendo Datos/: son la raíz de composición y la vitrina, eligen las implementaciones.&quot;);</span><span class="add">+</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 38</b>
+══ 38. Los puertos viven del lado de quien los usa (R2) ══════════════
+  Idea:     Una interfaz le pertenece a quien la NECESITA, no a quien la implementa. Si «dame los clientes» vive en la carpeta de la base de datos, el núcleo mira hacia la infraestructura aunque solo use interfaces.
+  Analogía: Un receptor de membrana lo fabrica la célula que escucha, con la forma que ella necesita; la hormona que encaja puede venir de cualquier glándula.
+
+▸ Auditoría · R2, aceptado desde el principio
+   Las 9 interfaces (ILectorCatalogo, IRepositorioPedidos, IRegistroReservas…) vivían en Datos/, junto a sus implementaciones.
+   Los servicios y receptores solo usaban interfaces (la caracterización lo confirmó), pero tenían «using Musa.Demo.Datos».
+   💡 Funciona, pero la flecha apunta mal: para pedir algo, el núcleo tenía que mirar la carpeta de quien lo guarda.
+
+▸ Ahora
+   ✓ Puertos/   las 9 interfaces: lo que el núcleo le pide al mundo (namespace Musa.Demo.Puertos)
+   ✓ Datos/     solo implementaciones: memoria y SQL Server cumplen los puertos
+   ✓ Aplicación, Mensajería, Curación y Liquidaciones: ni un «using Musa.Demo.Datos»
+   Program.cs y las escenas siguen conociendo Datos/: son la raíz de composición y la vitrina, eligen las implementaciones.
+
+  🎤 Entrevista: Usas interfaces para tus repositorios. ¿Dónde las pones?
+     Responde:  Del lado de quien las consume (inversión de dependencias): en la capa de aplicación o en una carpeta de puertos, nunca junto a la implementación de base de datos. Así la infraestructura depende del núcleo y no al revés, y una prueba de arquitectura falla si el núcleo vuelve a referenciar la carpeta de datos.</pre></div><h3>Por qué así</h3><ul><li>La raíz de composición sigue conociendo todo: para eso es.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E38_Puertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra dónde vive cada cosa&quot;</b></pre><p class='commit'>Commit de referencia: 617d8ea. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Vigilado</div><h2>la escena muestra lo vigilado</h2></div></div>
+<p class="analogia">PuertosTests.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E38_Puertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E38_Puertos.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E38_Puertos.cs</span><span class="hunk">@@ -26,6 +26,11 @@ public sealed class E38_Puertos : IEscena</span><span class="ctx">         Ui.Ok(&quot;Aplicación, Mensajería, Curación y Liquidaciones: ni un «using Musa.Demo.Datos»&quot;);</span><span class="ctx">         Ui.Info(&quot;Program.cs y las escenas siguen conociendo Datos/: son la raíz de composición y la vitrina, eligen las implementaciones.&quot;);</span><span class="ctx"> </span><span class="add">+        Ui.Paso(&quot;Vigilado (PuertosTests)&quot;);</span><span class="add">+        Ui.Ok(&quot;Los consumidores no referencian Datos/ (IL, como NucleoLimpioTests)&quot;);</span><span class="add">+        Ui.Ok(&quot;Datos/ no declara interfaces; cada puerto tiene al menos una implementación&quot;);</span><span class="add">+        Ui.Ok(&quot;Los puertos no conocen Datos/ ni Salida/&quot;);</span><span class="add">+</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 38</b>
+══ 38. Los puertos viven del lado de quien los usa (R2) ══════════════
+  Idea:     Una interfaz le pertenece a quien la NECESITA, no a quien la implementa. Si «dame los clientes» vive en la carpeta de la base de datos, el núcleo mira hacia la infraestructura aunque solo use interfaces.
+  Analogía: Un receptor de membrana lo fabrica la célula que escucha, con la forma que ella necesita; la hormona que encaja puede venir de cualquier glándula.
+
+▸ Auditoría · R2, aceptado desde el principio
+   Las 9 interfaces (ILectorCatalogo, IRepositorioPedidos, IRegistroReservas…) vivían en Datos/, junto a sus implementaciones.
+   Los servicios y receptores solo usaban interfaces (la caracterización lo confirmó), pero tenían «using Musa.Demo.Datos».
+   💡 Funciona, pero la flecha apunta mal: para pedir algo, el núcleo tenía que mirar la carpeta de quien lo guarda.
+
+▸ Ahora
+   ✓ Puertos/   las 9 interfaces: lo que el núcleo le pide al mundo (namespace Musa.Demo.Puertos)
+   ✓ Datos/     solo implementaciones: memoria y SQL Server cumplen los puertos
+   ✓ Aplicación, Mensajería, Curación y Liquidaciones: ni un «using Musa.Demo.Datos»
+   Program.cs y las escenas siguen conociendo Datos/: son la raíz de composición y la vitrina, eligen las implementaciones.
+
+▸ Vigilado (PuertosTests)
+   ✓ Los consumidores no referencian Datos/ (IL, como NucleoLimpioTests)
+   ✓ Datos/ no declara interfaces; cada puerto tiene al menos una implementación
+   ✓ Los puertos no conocen Datos/ ni Salida/
+
+  🎤 Entrevista: Usas interfaces para tus repositorios. ¿Dónde las pones?
+     Responde:  Del lado de quien las consume (inversión de dependencias): en la capa de aplicación o en una carpeta de puertos, nunca junto a la implementación de base de datos. Así la infraestructura depende del núcleo y no al revés, y una prueba de arquitectura falla si el núcleo vuelve a referenciar la carpeta de datos.</pre></div><h3>Por qué así</h3><ul><li>Lo que la escena afirma lo comprueba <code>dotnet test</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E38_Puertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra lo vigilado&quot;</b></pre><p class='commit'>Commit de referencia: 16c864b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La forma del diff</div><h2>la escena muestra la forma del diff</h2></div></div>
+<p class="analogia">Movido, ajustado y sin tocar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E38_Puertos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E38_Puertos.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E38_Puertos.cs</span><span class="hunk">@@ -31,6 +31,10 @@ public sealed class E38_Puertos : IEscena</span><span class="ctx">         Ui.Ok(&quot;Datos/ no declara interfaces; cada puerto tiene al menos una implementación&quot;);</span><span class="ctx">         Ui.Ok(&quot;Los puertos no conocen Datos/ ni Salida/&quot;);</span><span class="ctx"> </span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Movido:     Datos/Contratos.cs → Puertos/Puertos.cs (git mv) y las otras 6 interfaces, con sus comentarios&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   «using» en 38 archivos; ningún cuerpo de método cambió&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  las implementaciones, los servicios, los receptores y la salida de las escenas 1–37&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 38</b>
+══ 38. Los puertos viven del lado de quien los usa (R2) ══════════════
+  Idea:     Una interfaz le pertenece a quien la NECESITA, no a quien la implementa. Si «dame los clientes» vive en la carpeta de la base de datos, el núcleo mira hacia la infraestructura aunque solo use interfaces.
+  Analogía: Un receptor de membrana lo fabrica la célula que escucha, con la forma que ella necesita; la hormona que encaja puede venir de cualquier glándula.
+
+▸ Auditoría · R2, aceptado desde el principio
+   Las 9 interfaces (ILectorCatalogo, IRepositorioPedidos, IRegistroReservas…) vivían en Datos/, junto a sus implementaciones.
+   Los servicios y receptores solo usaban interfaces (la caracterización lo confirmó), pero tenían «using Musa.Demo.Datos».
+   💡 Funciona, pero la flecha apunta mal: para pedir algo, el núcleo tenía que mirar la carpeta de quien lo guarda.
+
+▸ Ahora
+   ✓ Puertos/   las 9 interfaces: lo que el núcleo le pide al mundo (namespace Musa.Demo.Puertos)
+   ✓ Datos/     solo implementaciones: memoria y SQL Server cumplen los puertos
+   ✓ Aplicación, Mensajería, Curación y Liquidaciones: ni un «using Musa.Demo.Datos»
+   Program.cs y las escenas siguen conociendo Datos/: son la raíz de composición y la vitrina, eligen las implementaciones.
+
+▸ Vigilado (PuertosTests)
+   ✓ Los consumidores no referencian Datos/ (IL, como NucleoLimpioTests)
+   ✓ Datos/ no declara interfaces; cada puerto tiene al menos una implementación
+   ✓ Los puertos no conocen Datos/ ni Salida/
+
+▸ La forma del diff
+   ✓ Movido:     Datos/Contratos.cs → Puertos/Puertos.cs (git mv) y las otras 6 interfaces, con sus comentarios
+   Ajustado:   «using» en 38 archivos; ningún cuerpo de método cambió
+   ✓ Sin tocar:  las implementaciones, los servicios, los receptores y la salida de las escenas 1–37
+
+  🎤 Entrevista: Usas interfaces para tus repositorios. ¿Dónde las pones?
+     Responde:  Del lado de quien las consume (inversión de dependencias): en la capa de aplicación o en una carpeta de puertos, nunca junto a la implementación de base de datos. Así la infraestructura depende del núcleo y no al revés, y una prueba de arquitectura falla si el núcleo vuelve a referenciar la carpeta de datos.</pre></div><h3>Por qué así</h3><ul><li>Una refactorización honesta se reconoce en el diff: solo líneas <code>using</code> y bloques movidos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E38_Puertos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff&quot;</b></pre><p class='commit'>Commit de referencia: 2a5d010. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>DC42, los puertos viven del lado de quien los usa; la escena 38 en el README</h2></div></div>
+<p class="analogia">R2 cerrado; DC42; la escena 38 en el README.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md |  9 ++++++---
+ src/Musa.Demo/README.md       | 13 ++++++++++++-
+ 2 files changed, 18 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 37 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso, el contrato de las hormonas, fallas permanentes, la bandeja de entrada compartida, Notificaciones dependiendo solo del contrato, una fila por receptor).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 38 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso, el contrato de las hormonas, fallas permanentes, la bandeja de entrada compartida, Notificaciones dependiendo solo del contrato, una fila por receptor, los puertos del lado de quien los usa).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -27,6 +27,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> |---|---|---|</span><span class="ctx"> | `Dominio/` | Las células y sus reglas: `Pedido`, `Variante`, descuentos, cargos de envío, `Organigrama`, `Subdivision`, `Resultado`, y los **puertos** de salida (`IPasarelaEmail`, `IPasarelaWhatsApp`) | nada del demo: lo vigila `NucleoLimpioTests` |</span><span class="ctx"> | `Aplicacion/` | Casos de uso que orquestan sin calcular: `ServicioPedidos` | Dominio, contratos de Datos y Mensajeria |</span><span class="add">+| `Puertos/` | Las interfaces que el núcleo le pide al mundo (`ILectorCatalogo`, `IRepositorioPedidos`, los registros…), escena 38 | Dominio, Contratos |</span><span class="ctx"> | `Datos/` | Contratos de lectura (`ILectorCatalogo`, `ILectorVariantes`, `IRepositorioPedidos`…) y sus implementaciones en memoria o SQL Server | Dominio |</span><span class="ctx"> | `Mensajeria/` | El bus (`Channel`), las hormonas (`PedidoCreado`, `PedidoEnviado`, `SubPedidoEnviado`), las bandejas de entrada y de salida, y los receptores (Inventario, Notificaciones, Lealtad, Analítica) | Dominio, Datos |</span><span class="ctx"> | `Salida/` | **Adaptadores** de los puertos: consola para los avisos, `PaisesRestCountries` (anticorrupción), `BusRabbitMq` (el bus sobre un broker), los simuladores de pasarela y broker y `Contratos/` con las respuestas grabadas de entes externos | Dominio, `Ui`, `HttpClient` |</span><span class="hunk">@@ -140,6 +141,7 @@ flowchart LR</span><span class="ctx"> | DC39 | **Bandeja de entrada compartida** detrás de `IBandejaDeEntrada` (asíncrona): `BandejaDeEntradaSql` con PK `(Receptor, EventoId)`; el `INSERT` es el árbitro (error 2627 = duplicado). Su propia conexión y tabla; la de memoria sigue siendo el caso más simple | Bandeja en memoria por instancia (no ve los duplicados de las otras); Redis sin persistencia; `SELECT` y luego `INSERT` | el efecto vive en la misma base (entonces: misma transacción que el `INSERT`) |</span><span class="ctx"> | DC40 | **Lo que se comparte entre procesos es el contrato**: `Musa.Contratos` (sin dependencias) y `Musa.Plataforma` (sin dominio); `Musa.Notificaciones` tiene su propio modelo y datos de referencia y no referencia el demo. Dos receptores que avisan (demo en proceso y servicio) hasta estrangular el del demo. `DependenciasEntreProcesosTests` vigila las referencias | Referenciar el proyecto del monolito «para reusar una clase»; una sola biblioteca «Comun» con todo; copiar las hormonas en cada servicio sin pruebas de contrato | otro equipo o lenguaje consume las hormonas (entonces: publicar el contrato como paquete o esquema) |</span><span class="ctx"> | DC41 | **Una fila por receptor** en `BusEnMemoria`: la central solo reparte; cada receptor atiende su `Channel` en orden, de a una. El orden se garantiza por receptor (también entre tipos), no entre receptores. `pendientes` cuenta entregas | Una sola fila (un reintento detiene a todos); reintentar en paralelo dentro de un receptor (rompe su orden); una fila por tipo (rompe el orden de un receptor que escucha varios) | R21: las filas son ilimitadas, sin contrapresión |</span><span class="add">+| DC42 | **Puertos en `Puertos/`** (namespace propio): las interfaces que el núcleo necesita viven con quien las usa; `Datos/` solo las implementa; la raíz de composición y las escenas eligen la implementación | Dejarlas en `Datos/` (R2); repartirlas en `Aplicacion/` (Mensajería y Curación también las usan); un proyecto aparte (no hay un segundo consumidor fuera del demo) | otro proceso necesita los mismos puertos |</span><span class="ctx"> | DC30 | Liquidar: el sistema propone (solo lo despachado, solo lo del vendedor), una **persona** firma, aprobar y encolar son un solo paso y el pago ocurre en una **vuelta posterior** con **clave de idempotencia**; tras 3 fallas, **mensajes muertos**; el libro mayor **solo agrega** | Pagar en el mismo paso que se aprueba; reintentar sin clave; corregir saldos con UPDATE | cambia el proveedor de pagos o su forma de idempotencia |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="hunk">@@ -158,7 +160,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | # | Riesgo | Severidad | Frecuencia | Respuesta |</span><span class="ctx"> |---|---|---|---|---|</span><span class="ctx"> | R1 | ~~`Dominio/Notificador.cs` escribía en consola (`Ui.Info`)~~ | — | — | **Resuelto** (DC14): puertos en el dominio, adaptadores en `Salida/`. Commits `a605191` (deuda registrada) → el siguiente (deuda pagada) |</span><span class="del">-| R2 | Los contratos (`ILector…`) viven en `Datos/`, junto a sus implementaciones | Baja | Siempre | Aceptado; en la API viven en `Application` (D2) |</span><span class="add">+| R2 | ~~Los contratos (`ILector…`) viven en `Datos/`, junto a sus implementaciones~~ | — | — | **Resuelto** (escena 38, DC42): las 9 interfaces viven en `Puertos/`; `Datos/` solo implementa; Aplicación, Mensajería, Curación y Liquidaciones no referencian `Datos/` (vigilado) |</span><span class="ctx"> | R3 | Asignar algo único (un id, un ejemplar) con &quot;leer y luego escribir&quot; | Alta con piezas únicas | — | **Mitigado** para ejemplares (escena 18, DC20): reserva atómica probada con 200 compradores concurrentes. El id del pedido en memoria es atómico (`Interlocked`); en la base, `IDENTITY` |</span><span class="ctx"> | R4 | ~~Publicar la hormona no es parte de la transacción del pedido~~ | — | — | **Resuelto** (escenas 24 y 27, DC23): pagos y hormonas pasan por la bandeja de salida |</span><span class="ctx"> | R5 | `ServicioPedidos` lee todos los clientes y variantes para usar uno | Media | Crece con el catálogo | Mitigar con lecturas por id al usar catálogos grandes |</span><span class="hunk">@@ -187,7 +189,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="ctx"> | Un receptor en otro proceso recibe una vez | `ProcesoRemotoTests`: lanza `Musa.Notificaciones` como proceso aparte contra RabbitMQ en un contenedor, publica el mismo evento dos veces → un aviso, el duplicado ignorado; `RelevoBandejaDeSalidaTests`: el relevo vacía la bandeja cuando el broker vuelve y apagarlo no pierde nada | 1 efecto, 0 perdidos | ✓ automatizada (la de procesos necesita Docker) |</span><span class="ctx"> | El broker se comporta como el bus en memoria | `ContratoDelBus`: las mismas 5 pruebas (sobre, abanico, duplicado, pasajero, venenoso) contra `BusEnMemoria` y contra RabbitMQ 4 en un contenedor | 10/10 | ✓ automatizada (la mitad necesita Docker) |</span><span class="del">-| Las 37 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 38 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="hunk">@@ -205,6 +207,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Cada vendedor despacha lo suyo sin romper a nadie | `EstadoSubPedidoTests`: caracterización del envío entero (un solo cambio de estado, un solo `PedidoEnviado`); con una parte enviada el pedido sigue en proceso y no acepta cambios; `PedidoEnviado` sale una vez y al final; la galería se liquida cuando sale lo suyo | 100 % | ✓ automatizada |</span><span class="ctx"> | Ningún umbral se compara en la escala equivocada | `UmbralesTests`: caracterización de los bordes (2,000 · 500 · 15/25/40/10); en USD el camino con `Dinero` da lo mismo que el `decimal`; 2,500 CLP contra el umbral en USD falla; con el umbral en CLP funciona | 0 comparaciones entre monedas | ✓ automatizada |</span><span class="ctx"> | Recibir dos veces el mismo evento no cambia nada | `IdempotenciaTests`: sin bandeja el stock baja 4 (el problema, fijado); con bandeja baja 2; 100 entregas simultáneas procesan una | 0 efectos duplicados | ✓ automatizada |</span><span class="add">+| Los puertos viven del lado de quien los usa | `PuertosTests`: caracterización (solo interfaces de `Datos/`); después, los consumidores no referencian `Datos/`, `Datos/` no declara interfaces, cada puerto tiene implementación y los puertos no conocen `Datos/` ni `Salida/` | 0 referencias | ✓ automatizada |</span><span class="ctx"> | Un receptor lento no detiene a los demás | `FilaPorReceptorTests`: caracterización (orden por receptor, también con un reintento) y Analítica termina sus 10 hormonas en menos de 1 s mientras Facturación espera 2 s para reintentar (con el bus anterior: 2014 ms); `EsperarInactivo` espera a la fila más lenta | &lt; 1 s | ✓ automatizada |</span><span class="ctx"> | Cada proceso depende solo del contrato | `DependenciasEntreProcesosTests` (metadatos de los ensamblados): Contratos → nada; Plataforma → Contratos; Notificaciones → Contratos + Plataforma; `NucleoLimpioTests` prohíbe Plataforma y RabbitMQ en el dominio | 0 referencias al demo | ✓ automatizada |</span><span class="ctx"> | Varias instancias de un receptor, un solo efecto | `BandejaCompartidaTests` (unitaria: con bandejas separadas el duplicado da 2 efectos, con una compartida 1) e integración contra SQL Server de prueba: el duplicado choca con la clave; 50 a la vez → 1; dos procesos `Musa.Notificaciones` compitiendo por la cola → 1 aviso | 1 efecto | ✓ automatizada (la de SQL y procesos necesita Docker) |</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -7,7 +7,7 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La esce</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 37 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 38 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud + el contrato del bus (la parte de RabbitMQ necesita Docker; sin él se salta)</span><span class="ctx"> ```</span><span class="hunk">@@ -49,6 +49,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 38 | **Los puertos, del lado de quien los usa** | Las 9 interfaces salen de `Datos/` a `Puertos/`; el núcleo deja de mirar la carpeta de la base; solo cambiaron `using` | `Puertos/Puertos.cs` |</span><span class="ctx"> | 37 | **Una fila por receptor** | Facturación espera 1 s para reintentar y Analítica termina igual en menos de medio segundo; cada receptor conserva su orden | `src/Musa.Plataforma/Bus.cs` |</span><span class="ctx"> | 36 | **Solo el contrato** | `Musa.Contratos` (hormonas, `Dinero`, formato) y `Musa.Plataforma` (transporte, bandejas); Notificaciones ya no referencia el demo y tiene su propio modelo; una prueba lo vigila | `src/Musa.Contratos/`, `src/Musa.Plataforma/` |</span><span class="ctx"> | 35 | **Bandeja de entrada compartida** | Con una bandeja por instancia, el duplicado da 2 efectos; con una tabla compartida (PK `(Receptor, EventoId)`), 1. Probado con SQL Server de prueba y dos procesos de Notificaciones | `Datos/BandejaDeEntradaSql.cs` |</span><span class="hunk">@@ -380,3 +381,13 @@ Cierra el último pendiente de R19: con una sola fila, un receptor que espera su</span><span class="ctx"> - **Probado.** Caracterización primero (el orden por receptor, también con un reintento). Después: Analítica termina sus 10 hormonas en menos de 1 s mientras Facturación espera 2 s para reintentar. Corrida contra el bus anterior, esa prueba falla (Analítica esperó 2014 ms).</span><span class="ctx"> - **`EsperarInactivo`.** Sigue significando «todos los receptores terminaron todo»: cuenta entregas, no hormonas.</span><span class="ctx"> - **Como un broker.** RabbitMQ ya tenía una cola por receptor (escena 30); el bus en memoria ahora se le parece más.</span><span class="add">+</span><span class="add">+## Escena 38: los puertos, del lado de quien los usa</span><span class="add">+</span><span class="add">+Cierra R2, aceptado desde el principio: las interfaces vivían en `Datos/`, junto a sus implementaciones.</span><span class="add">+</span><span class="add">+- **Lo que ya estaba bien.** La caracterización confirmó que Aplicación, Mensajería, Curación y Liquidaciones solo usaban interfaces de `Datos/`, nunca una clase concreta.</span><span class="add">+- **Lo que estaba mal.** La flecha: para pedir «dame los clientes», el núcleo tenía `using Musa.Demo.Datos`, la carpeta de quien los guarda.</span><span class="add">+- **Ahora.** Las 9 interfaces viven en `Puertos/` (namespace propio); `Datos/` solo las implementa. Los consumidores no referencian `Datos/`; la raíz de composición y las escenas sí, porque eligen implementaciones.</span><span class="add">+- **Vigilado.** `PuertosTests` lee el IL: los consumidores no referencian `Datos/`, `Datos/` no declara interfaces, cada puerto tiene implementación y los puertos no conocen `Datos/` ni `Salida/`.</span><span class="add">+- **Solo forma.** `git mv` del archivo de interfaces y extracción de las otras seis con sus comentarios; fuera de eso, solo cambiaron líneas `using` (verificado en el diff).</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   225, Omitido:     0, Total:   225, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/46-escena-38-puertos</code> (sin contar comentarios): 225 pruebas unitarias.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC42, los puertos viven del lado de quien los usa; la escena 38 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/93-escena-38-puertos</b></pre><p class='commit'>Commit de referencia: e64774e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Un puerto nuevo, junto a su implementación</h3><pre class='diff'><span class='add'>// src/Musa.Demo/Datos/IReloj.cs, «queda más cerca de su implementación»
+public interface IReloj { DateTimeOffset Ahora { get; } }
+public sealed class RelojDelSistema : IReloj { … }</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests --filter PuertosTests</b>
+Con error! - Con error:     1, Superado:     4, Omitido:     0, Total:     5, Duración: 43 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.12]     Musa.Demo.Tests.PuertosTests.Datos_solo_implementa_no_declara_puertos [FAIL]</pre><p><code>Datos_solo_implementa_no_declara_puertos</code> se pone roja: es la costumbre de siempre (la interfaz junto a su clase), y es justo lo que R2 cambió. Sin la prueba, el próximo puerto habría vuelto a Datos/ sin que nadie lo notara.</p></div><div class='evita'><h3>Experimento 2 · Un servicio que usa una clase concreta</h3><pre class='diff'><span class='add'>// src/Musa.Demo/Aplicacion/Atajo.cs, «para no pasar por el contenedor»
+public static object Reservas() =&gt; new Musa.Demo.Datos.ReservasEnMemoria();</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests --filter PuertosTests</b>
+Con error! - Con error:     2, Superado:     3, Omitido:     0, Total:     5, Duración: 35 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.12]     Musa.Demo.Tests.PuertosTests.Los_consumidores_solo_usan_interfaces_de_Datos [FAIL]
+[xUnit.net 00:00:00.13]     Musa.Demo.Tests.PuertosTests.Los_consumidores_no_referencian_Datos [FAIL]</pre><p>Se ponen rojas la caracterización (<code>Los_consumidores_solo_usan_interfaces_de_Datos</code>) y <code>Los_consumidores_no_referencian_Datos</code>: Aplicación vuelve a mirar hacia la infraestructura, ahora a una clase concreta. Compila sin quejarse: la frontera la cuidan las pruebas.</p></div></section><section class='sec'><h2>La escena 38: los puertos</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/46-escena-38-puertos</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Puertos/Puertos.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Puertos/Puertos.cs · los PUERTOS: lo que el núcleo le pide al mundo de afuera, sin saber quién le responde.
+// Un puerto es una interfaz. Un ADAPTADOR es una clase que la cumple: en memoria, SQL Server, mañana una API.
+using Musa.Demo.Mensajeria; // escena 27: BandejaDeSalida
+using Musa.Demo.Dominio; // los puertos hablan en el idioma del dominio: Pais, Producto, Pedido…
+
+namespace Musa.Demo.Puertos;
+
+// Escena 38 · cierra R2. Los PUERTOS viven aquí, del lado de quien los usa (Aplicación, Mensajería, Curación, Liquidaciones),
+// y Datos/ solo los implementa (memoria o SQL Server). Antes vivían en Datos/, junto a sus implementaciones: para pedir
+// «dame los clientes» había que mirar la carpeta de quien los guarda.
+
+// Segregación de interfaces: quien solo LEE el catálogo (reportes, cotizador) no ve
+// métodos para guardar pedidos, y quien guarda pedidos no carga con el catálogo.
+// ✗ Interfaz gorda: IMusaTodo { ProductosAsync(); GuardarPedido(); BorrarCliente(); ... }
+
+/// &lt;summary&gt;Lectura de los 7 catálogos/maestros. Implementaciones: memoria o SQL Server.&lt;/summary&gt;
+public interface ILectorCatalogo
+{
+    // Una propiedad también es parte del contrato: cada adaptador dice de dónde lee.
+    string Origen { get; }
+    // Task&lt;…&gt;: la respuesta llega DESPUÉS (es E/S: red, disco). IReadOnlyList: quien la recibe solo lee.
+    // CancellationToken ct = default: opcional; quien no tiene token, no lo pasa (y no se cancela nunca).
+    Task&lt;IReadOnlyList&lt;Pais&gt;&gt; PaisesAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Sucursal&gt;&gt; SucursalesAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; EmpleadosAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;TipoCliente&gt;&gt; TiposClienteAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Cliente&gt;&gt; ClientesAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Categoria&gt;&gt; CategoriasAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Producto&gt;&gt; ProductosAsync(CancellationToken ct = default);
+}
+
+// El otro puerto, separado del de lectura. Pedidos + DetallePedidos: la única &quot;escritura&quot; del demo.
+/// &lt;summary&gt;Pedidos + DetallePedidos. Siempre en memoria: el demo nunca escribe en la base Musa.&lt;/summary&gt;
+public interface IRepositorioPedidos
+{
+    // Síncrono a propósito: pedir un número no es E/S en ninguna implementación de hoy.
+    int SiguienteId();
+    // Guardar SÍ es asíncrono: el día que sea una base, habrá que esperar a la red.
+    /// &lt;summary&gt;
+    /// Escena 27 · DC23: el pedido y las hormonas que hay que avisar se guardan JUNTOS (en SQL, la misma transacción).
+    /// Sin hormonas es el guardar de siempre.
+    /// &lt;/summary&gt;
+    // hormonas va en el MEDIO y opcional: GuardarAsync(pedido) sigue compilando; quien pasaba ct por posición, no (escena 25).
+    Task GuardarAsync(Pedido pedido, IReadOnlyList&lt;IHormona&gt;? hormonas = null, CancellationToken ct = default);
+
+    /// &lt;summary&gt;La bandeja de salida vive en la misma base que los pedidos: por eso guardar y encolar pueden ser uno.&lt;/summary&gt;
+    BandejaDeSalida BandejaDeSalida { get; }
+    // Pedido? : puede no existir. Quien llama está obligado (por Nullable) a revisar el null.
+    Pedido? Obtener(int pedidoId);
+    IReadOnlyList&lt;Pedido&gt; Todos();
+}
+
+/// &lt;summary&gt;
+/// Escena 29 · quién usó cada precio acordado. Como la reserva de un ejemplar (escena 18): la garantía «una sola vez, entre
+/// TODOS los pedidos» no la puede dar un pedido, la da una operación atómica. En SQL: UPDATE AcuerdosDePrecio SET PedidoID = @p
+/// WHERE NegociacionID = @n AND PedidoID IS NULL, y gana quien obtiene @@ROWCOUNT = 1 (liberable al cancelar, G12).
+/// &lt;/summary&gt;
+public interface IRegistroAcuerdos
+{
+    /// &lt;summary&gt;Atómico: entre muchos pedidos a la vez, uno solo obtiene true. Un acuerdo ya usado, aunque sea por el mismo pedido, da false.&lt;/summary&gt;
+    bool IntentarUsar(int negociacionId, int pedidoId);
+    void Liberar(int negociacionId, int pedidoId);
+    // int? : null si nadie lo usa.
+    int? UsadoPor(int negociacionId);
+}
+
+/// &lt;summary&gt;
+/// Segregación de interfaces: la geografía es un contrato aparte; no engordamos ILectorCatalogo
+/// ni obligamos a quien solo lee productos a conocer subdivisiones.
+/// &lt;/summary&gt;
+public interface ILectorGeografia
+{
+    Task&lt;IReadOnlyList&lt;Subdivision&gt;&gt; SubdivisionesAsync(CancellationToken ct = default);
+
+    /// &lt;summary&gt;Traduce la Ciudad (texto libre) a una subdivisión. Null si el país no se reporta por subdivisión.&lt;/summary&gt;
+    Task&lt;Subdivision?&gt; ResolverAsync(int paisId, string? ciudad, CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;
+/// Contrato aparte (segregación de interfaces): quien lee productos no tiene por qué saber del organigrama.
+/// &lt;/summary&gt;
+public interface ILectorOrganigrama
+{
+    /// &lt;summary&gt;Lo que sería la columna Empleados.JefeID.&lt;/summary&gt;
+    Task&lt;IReadOnlyList&lt;RelacionJefe&gt;&gt; RelacionesAsync(CancellationToken ct = default);
+
+    /// &lt;summary&gt;Puestos que el organigrama necesita y que hoy no existen en Musa.&lt;/summary&gt;
+    Task&lt;IReadOnlyList&lt;Empleado&gt;&gt; PuestosNuevosAsync(CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;
+/// Lectura de variantes (futura tabla Variantes). Interfaz NUEVA y aparte: ILectorCatalogo no se tocó,
+/// y quien solo lista el catálogo (reportes, Rx, cotizador) no carga con variantes (segregación de interfaces).
+/// &lt;/summary&gt;
+public interface ILectorVariantes
+{
+    Task&lt;IReadOnlyList&lt;Variante&gt;&gt; VariantesAsync(CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;
+/// Quién tiene apartado cada ejemplar. La operación clave es ATÓMICA: entre muchos que lo intentan a la vez, gana uno.
+/// En SQL Server sería un UPDATE condicional (&quot;… SET PedidoID = @p WHERE EjemplarID = @e AND libre&quot;) que solo vale si
+/// @@ROWCOUNT = 1, o un índice UNIQUE sobre las reservas activas: la base decide, no un &quot;if&quot; leído antes.
+/// &lt;/summary&gt;
+public interface IRegistroReservas
+{
+    bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora);
+    bool Confirmar(int ejemplarId, int pedidoId);
+    void Liberar(int ejemplarId, int pedidoId);
+    int? ApartadoPor(int ejemplarId, DateTimeOffset ahora);
+}
+
+/// &lt;summary&gt;Lectura de creadores y autorías (futuras tablas Creadores y Autorias). Interfaz nueva; nada existente la necesita.&lt;/summary&gt;
+public interface ILectorCreadores
+{
+    Task&lt;IReadOnlyList&lt;Creador&gt;&gt; CreadoresAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Autoria&gt;&gt; AutoriasAsync(CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;Lectura de vendedores (futura tabla Vendedores). Interfaz nueva y aparte: nada existente la necesita.&lt;/summary&gt;
+public interface ILectorVendedores
+{
+    Task&lt;IReadOnlyList&lt;Vendedor&gt;&gt; VendedoresAsync(CancellationToken ct = default);
+}
+</span></pre><h3>tests/Musa.Demo.Tests/PuertosTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/PuertosTests.cs · primero lo que ya es cierto (solo interfaces); después, los puertos fuera de Datos/.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Escena 38 · R2, los puertos fuera de Datos/. Primero la CARACTERIZACIÓN: hoy Aplicación, Mensajería, Curación y
+/// Liquidaciones ya dependen solo de INTERFACES de Datos/, nunca de una clase concreta. Eso no puede cambiar.
+/// &lt;/summary&gt;
+public class PuertosTests
+{
+    private static readonly string[] Consumidores =
+        [&quot;Musa.Demo.Aplicacion&quot;, &quot;Musa.Demo.Mensajeria&quot;, &quot;Musa.Demo.Curacion&quot;, &quot;Musa.Demo.Liquidaciones&quot;];
+
+    // Lo que USA cada tipo de los consumidores (firmas e IL, como NucleoLimpioTests), filtrado por namespace.
+    private static IEnumerable&lt;(Type Consumidor, Type Usado)&gt; UsosDe(string espacio) =&gt;
+        from t in typeof(Pedido).Assembly.GetTypes()
+        where Consumidores.Any(c =&gt; t.Namespace?.StartsWith(c) == true)
+        from usado in NucleoLimpioTests.Referencias(t)
+        where usado.Namespace == espacio
+        select (NucleoLimpioTests.RaizDe(t), usado);
+
+    // ── Caracterización ──────────────────────────────────────────────────────────────
+
+    [Fact]
+    public void Los_consumidores_solo_usan_interfaces_de_Datos() =&gt;
+        Assert.Empty(UsosDe(&quot;Musa.Demo.Datos&quot;).Where(u =&gt; !u.Usado.IsInterface).Select(u =&gt; $&quot;{u.Consumidor.Name} → {u.Usado.Name}&quot;).Distinct());
+
+    // ── Funciones de aptitud de R2: los puertos viven del lado de quien los usa ───────────
+
+    private static Type[] TiposDe(string espacio) =&gt; [.. typeof(Pedido).Assembly.GetTypes().Where(t =&gt; t.Namespace == espacio &amp;&amp; !t.IsNested)];
+
+    [Fact] // Los consumidores ya no ven Datos/ para nada: piden por un puerto y no saben quién lo cumple
+    public void Los_consumidores_no_referencian_Datos() =&gt;
+        Assert.Empty(UsosDe(&quot;Musa.Demo.Datos&quot;).Select(u =&gt; $&quot;{u.Consumidor.Name} → {u.Usado.Name}&quot;).Distinct());
+
+    [Fact]
+    public void Datos_solo_implementa_no_declara_puertos() =&gt;
+        Assert.Empty(TiposDe(&quot;Musa.Demo.Datos&quot;).Where(t =&gt; t.IsInterface).Select(t =&gt; t.Name));
+
+    [Fact] // Cada puerto tiene al menos una implementación en Datos/ (memoria o SQL)
+    public void Cada_puerto_tiene_quien_lo_cumpla()
+    {
+        var implementaciones = TiposDe(&quot;Musa.Demo.Datos&quot;).Where(t =&gt; t.IsClass).SelectMany(t =&gt; t.GetInterfaces()).ToHashSet();
+        Assert.Empty(TiposDe(&quot;Musa.Demo.Puertos&quot;).Where(p =&gt; p.IsInterface &amp;&amp; !implementaciones.Contains(p)).Select(p =&gt; p.Name));
+    }
+
+    [Fact] // Y los puertos no miran hacia afuera: no conocen Datos ni Salida
+    public void Los_puertos_no_dependen_de_quien_los_implementa() =&gt;
+        Assert.Empty(TiposDe(&quot;Musa.Demo.Puertos&quot;).SelectMany(NucleoLimpioTests.Referencias)
+                                               .Where(t =&gt; t.Namespace is &quot;Musa.Demo.Datos&quot; or &quot;Musa.Demo.Salida&quot;).Select(t =&gt; t.Name).Distinct());
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E38_Puertos.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E38_Puertos.cs · escena 38: los puertos viven del lado de quien los usa.
+namespace Musa.Demo.Escenas;
+
+public sealed class E38_Puertos : IEscena
+{
+    public int Numero =&gt; 38;
+    public string Titulo =&gt; &quot;Los puertos viven del lado de quien los usa (R2)&quot;;
+    public string Idea =&gt; &quot;Una interfaz le pertenece a quien la NECESITA, no a quien la implementa. Si «dame los clientes» vive en la carpeta de la base de datos, el núcleo mira hacia la infraestructura aunque solo use interfaces.&quot;;
+    public string Analogia =&gt; &quot;Un receptor de membrana lo fabrica la célula que escucha, con la forma que ella necesita; la hormona que encaja puede venir de cualquier glándula.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Usas interfaces para tus repositorios. ¿Dónde las pones?&quot;,
+        &quot;Del lado de quien las consume (inversión de dependencias): en la capa de aplicación o en una carpeta de puertos, nunca junto &quot;
+        + &quot;a la implementación de base de datos. Así la infraestructura depende del núcleo y no al revés, y una prueba de arquitectura &quot;
+        + &quot;falla si el núcleo vuelve a referenciar la carpeta de datos.&quot;);
+
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Auditoría · R2, aceptado desde el principio&quot;);
+        Ui.Info(&quot;Las 9 interfaces (ILectorCatalogo, IRepositorioPedidos, IRegistroReservas…) vivían en Datos/, junto a sus implementaciones.&quot;);
+        Ui.Info(&quot;Los servicios y receptores solo usaban interfaces (la caracterización lo confirmó), pero tenían «using Musa.Demo.Datos».&quot;);
+        Ui.Nota(&quot;Funciona, pero la flecha apunta mal: para pedir algo, el núcleo tenía que mirar la carpeta de quien lo guarda.&quot;);
+
+        Ui.Paso(&quot;Ahora&quot;);
+        Ui.Ok(&quot;Puertos/   las 9 interfaces: lo que el núcleo le pide al mundo (namespace Musa.Demo.Puertos)&quot;);
+        Ui.Ok(&quot;Datos/     solo implementaciones: memoria y SQL Server cumplen los puertos&quot;);
+        Ui.Ok(&quot;Aplicación, Mensajería, Curación y Liquidaciones: ni un «using Musa.Demo.Datos»&quot;);
+        Ui.Info(&quot;Program.cs y las escenas siguen conociendo Datos/: son la raíz de composición y la vitrina, eligen las implementaciones.&quot;);
+
+        Ui.Paso(&quot;Vigilado (PuertosTests)&quot;);
+        Ui.Ok(&quot;Los consumidores no referencian Datos/ (IL, como NucleoLimpioTests)&quot;);
+        Ui.Ok(&quot;Datos/ no declara interfaces; cada puerto tiene al menos una implementación&quot;);
+        Ui.Ok(&quot;Los puertos no conocen Datos/ ni Salida/&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Movido:     Datos/Contratos.cs → Puertos/Puertos.cs (git mv) y las otras 6 interfaces, con sus comentarios&quot;);
+        Ui.Info(&quot;Ajustado:   «using» en 38 archivos; ningún cuerpo de método cambió&quot;);
+        Ui.Ok(&quot;Sin tocar:  las implementaciones, los servicios, los receptores y la salida de las escenas 1–37&quot;);
+        return Task.CompletedTask;
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/47-escena-39-capacidades</code>, sigue con las fronteras:
+qué <b>capacidades</b> tiene cada transporte, dichas en el código.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/46-escena-38-puertos</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test tests/Musa.Demo.Tests --filter PuertosTests</code></td><td>Las 5 pruebas de esta parte (1 de caracterización).</td></tr><tr><td><code>grep -rl "^public interface" src/Musa.Demo/Datos src/Musa.Demo/Puertos</code></td><td>Dónde viven las interfaces.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 38</code></td><td>Correr la escena 38.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
