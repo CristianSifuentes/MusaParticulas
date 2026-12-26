@@ -26,6 +26,11 @@ public sealed class E38_Puertos : IEscena
         Ui.Ok("Aplicación, Mensajería, Curación y Liquidaciones: ni un «using Musa.Demo.Datos»");
         Ui.Info("Program.cs y las escenas siguen conociendo Datos/: son la raíz de composición y la vitrina, eligen las implementaciones.");
 
+        Ui.Paso("Vigilado (PuertosTests)");
+        Ui.Ok("Los consumidores no referencian Datos/ (IL, como NucleoLimpioTests)");
+        Ui.Ok("Datos/ no declara interfaces; cada puerto tiene al menos una implementación");
+        Ui.Ok("Los puertos no conocen Datos/ ni Salida/");
+
         return Task.CompletedTask;
     }
 }
