@@ -124,4 +124,32 @@ public class LiquidacionTests
         Assert.Contains("3 intentos", Assert.Single(servicio.MensajesMuertos).Motivo);
         Assert.Equal(EstadoLiquidacion.Aprobada, l.Estado); // firmada, no pagada: la ve una persona
     }
+
+    [Fact] // El libro solo agrega: corregir es reversar, nunca editar
+    public void Un_error_se_corrige_con_un_reverso()
+    {
+        var libro = new LibroMayor();
+        var malo = new Movimiento(2, Dinero.EnBase(100m), "Pago con concepto equivocado", "TRX-0009");
+        libro.Registrar(malo);
+
+        libro.Reversar(malo, "concepto equivocado");
+        libro.Registrar(malo with { Concepto = "Pago de la liquidación #9" });
+
+        Assert.Equal(3, libro.Movimientos.Count);
+        Assert.Equal(Dinero.EnBase(100m), libro.SaldoDe(2, "USD"));
+    }
+
+    [Fact] // Arquitectura: el núcleo de Liquidaciones no habla con la consola ni con HTTP
+    public void El_modulo_liquidaciones_no_depende_de_la_consola_ni_de_http()
+    {
+        var modulo = typeof(Liquidacion).Assembly.GetTypes().Where(t => t.Namespace == typeof(Liquidacion).Namespace);
+
+        // El lector de firmas + IL de NucleoLimpioTests (internal desde la parte 31), otra vez reutilizado.
+        var violaciones = (from tipo in modulo
+                           from usado in NucleoLimpioTests.Referencias(tipo)
+                           where usado == typeof(Ui) || usado == typeof(Console) || usado.Namespace?.StartsWith("System.Net.Http") == true
+                           select $"{NucleoLimpioTests.RaizDe(tipo).Name} → {usado.Name}").Distinct().ToList();
+
+        Assert.True(violaciones.Count == 0, string.Join("\n", violaciones));
+    }
 }
