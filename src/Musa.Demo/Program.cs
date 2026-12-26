@@ -138,7 +138,12 @@ await using var proveedor = servicios.BuildServiceProvider(
 // Conectar receptores a las hormonas. Ventas no se entera de quién escucha.
 // El método del receptor se pasa SIN paréntesis: es un grupo de métodos que se convierte en el delegado Func<…>.
 var bus = proveedor.GetRequiredService<IBusDeEventos>();
-bus.Suscribir<PedidoCreado>("Notificaciones", proveedor.GetRequiredService<Notificaciones>().AlCrearseUnPedido);
+// Escena 32 · un receptor puede vivir en OTRO proceso (Musa.Notificaciones). Entonces este no se suscribe: la cola es la misma.
+// MUSA_RECEPTORES_REMOTOS=Notificaciones,Otra → una lista separada por comas, sin espacios sueltos ni entradas vacías.
+var remotos = (Environment.GetEnvironmentVariable("MUSA_RECEPTORES_REMOTOS") ?? "")
+              .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+if (!remotos.Contains("Notificaciones"))
+    bus.Suscribir<PedidoCreado>("Notificaciones", proveedor.GetRequiredService<Notificaciones>().AlCrearseUnPedido);
 bus.Suscribir<PedidoEnviado>("Inventario", proveedor.GetRequiredService<Inventario>().AlEnviarseUnPedido);
 bus.Suscribir<PedidoCreado>("Analítica", proveedor.GetRequiredService<AnaliticaVentas>().AlCrearseUnPedido);
 bus.Suscribir<PedidoEnviado>("Curación", proveedor.GetRequiredService<Tendencias>().AlEnviarseUnPedido);
