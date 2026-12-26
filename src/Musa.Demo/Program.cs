@@ -34,8 +34,15 @@ servicios.AddSingleton<IRepositorioPedidos, PedidosEnMemoria>();
 servicios.AddSingleton<BandejaDeEntrada>();                     // escena 20: cada receptor procesa cada hormona una vez (R18)
 // Una fábrica (sp => …): el bus necesita la bandeja, y se la pide al mismo contenedor.
 // Escena 28 · R19: 3 intentos con espera creciente; lo que no sale queda en mensajes muertos, por receptor.
-servicios.AddSingleton<IBusDeEventos>(sp => new BusEnMemoria(sp.GetRequiredService<BandejaDeEntrada>(),
-                                                             new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50))));
+// Escena 30 · con MUSA_BUS=amqp://… el MISMO demo corre sobre RabbitMQ: cambiar de transporte es esta línea.
+var amqp = Environment.GetEnvironmentVariable("MUSA_BUS");
+var politicaBus = new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50));
+if (string.IsNullOrWhiteSpace(amqp))
+    servicios.AddSingleton<IBusDeEventos>(sp => new BusEnMemoria(sp.GetRequiredService<BandejaDeEntrada>(), politicaBus));
+else
+    // .GetAwaiter().GetResult(): conectarse es async, la fábrica del contenedor no. Ocurre UNA vez, al arrancar.
+    servicios.AddSingleton<IBusDeEventos>(sp => BusRabbitMq.ConectarAsync(new Uri(amqp), sp.GetRequiredService<BandejaDeEntrada>(),
+                                                                          politicaBus).GetAwaiter().GetResult()); // al arrancar
 // El reloj del sistema, registrado como cualquier dependencia: en las pruebas se cambia por uno fijo.
 // AddSingleton(instancia): se registra un objeto ya creado, no un tipo.
 servicios.AddSingleton(TimeProvider.System);
@@ -144,6 +151,7 @@ Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancelar.Cancel(); };
 var catalogo = proveedor.GetRequiredService<ILectorCatalogo>();
 Ui.Encabezado("Musa · tienda online de arte · demo de código mantenible y evolutivo");
 Ui.Info($"Catálogo: {catalogo.Origen}");
+Ui.Info($"Bus:      {(string.IsNullOrWhiteSpace(amqp) ? "en memoria (Channel)" : "RabbitMQ (MUSA_BUS)")}");
 
 // Los números de escena que existen de verdad, ordenados: --todas y la T ya no suponen «de 1 a 11».
 int[] numeros;
