@@ -30,14 +30,25 @@ public sealed class BandejaDeSalida
     public async Task<int> DespacharAsync(IBusDeEventos bus, CancellationToken ct = default)
     {
         var publicadas = 0;
-        foreach (var hormona in Pendientes) // una foto de la fila
+        while (true)
         {
-            // PublicarAsync<object>: la hormona viaja como lo que es en tiempo de ejecución (el bus mira GetType()).
-            try { await bus.PublicarAsync<object>(hormona, ct); }
-            catch (Exception ex) when (ex is not OperationCanceledException) { _ = ex; continue; } // ✗ salta a la siguiente
-            lock (_candado) _pendientes.RemoveAll(p => p.Hormona == hormona);
+            IHormona hormona;
+            lock (_candado)
+            {
+                if (_pendientes.Count == 0) return publicadas;
+                hormona = _pendientes[0].Hormona; // siempre la PRIMERA: el orden de salida es el de llegada
+            }
+            try
+            {
+                await bus.PublicarAsync<object>(hormona, ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _ = ex;
+                return publicadas; // queda primera en la fila: la próxima vuelta la reintenta
+            }
+            lock (_candado) _pendientes.RemoveAt(0);
             publicadas++;
         }
-        return publicadas;
     }
 }
