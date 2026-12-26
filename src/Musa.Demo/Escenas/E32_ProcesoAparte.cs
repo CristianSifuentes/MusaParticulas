@@ -22,6 +22,10 @@ public sealed class E32_ProcesoAparte : IEscena
         Ui.Ok("Mismo nombre de receptor → misma cola «musa.Notificaciones.PedidoCreado»: el broker no sabe ni le importa en qué proceso está");
         Ui.Ok("MUSA_RECEPTORES_REMOTOS=Notificaciones → el demo deja de suscribirla; el resto sigue igual");
         Ui.Ok("RelevoBandejaDeSalida: cada 5 s despacha lo pendiente (PeriodicTimer), sin depender de que se cree un pedido");
+
+        Ui.Paso("Probado con dos procesos de verdad (ProcesoRemotoTests)");
+        Ui.Info("RabbitMQ en un contenedor → la prueba lanza «dotnet Musa.Notificaciones.dll» con MUSA_BUS → publica PedidoCreado #951 dos veces");
+        Ui.Ok("El otro proceso (otro pid) avisa por email y WhatsApp una vez, e ignora el duplicado con su bandeja de entrada");
         return Task.CompletedTask;
     }
 }
