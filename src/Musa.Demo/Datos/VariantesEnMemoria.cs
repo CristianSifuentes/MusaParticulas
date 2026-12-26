@@ -5,15 +5,6 @@ using Musa.Demo.Dominio;
 namespace Musa.Demo.Datos;
 
 /// <summary>
-/// Lectura de variantes (futura tabla Variantes). Interfaz NUEVA y aparte: ILectorCatalogo no se tocó,
-/// y quien solo lista el catálogo (reportes, Rx, cotizador) no carga con variantes (segregación de interfaces).
-/// </summary>
-public interface ILectorVariantes
-{
-    Task<IReadOnlyList<Variante>> VariantesAsync(CancellationToken ct = default);
-}
-
-/// <summary>
 /// Expandir sin romper: las variantes explícitas se cargan como DATOS y todo producto sin variantes
 /// recibe su variante única (el "relleno" de la migración, hecho en código). Vive en memoria aunque se use
 /// MUSA_CONN, porque la base Musa no tiene tabla Variantes y el demo nunca escribe en ella.

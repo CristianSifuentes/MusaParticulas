@@ -87,3 +87,12 @@ public interface ILectorOrganigrama
     /// <summary>Puestos que el organigrama necesita y que hoy no existen en Musa.</summary>
     Task<IReadOnlyList<Empleado>> PuestosNuevosAsync(CancellationToken ct = default);
 }
+
+/// <summary>
+/// Lectura de variantes (futura tabla Variantes). Interfaz NUEVA y aparte: ILectorCatalogo no se tocó,
+/// y quien solo lista el catálogo (reportes, Rx, cotizador) no carga con variantes (segregación de interfaces).
+/// </summary>
+public interface ILectorVariantes
+{
+    Task<IReadOnlyList<Variante>> VariantesAsync(CancellationToken ct = default);
+}
