@@ -21,8 +21,7 @@ public sealed class E29_AcuerdoUnico(ServicioAcuerdos servicio) : IEscena
     private static readonly Variante Enmarcada = new(1004, 33, "GRAB-001-GCA", "Xilografía Selva",
         new Dictionary<string, string> { ["presentación"] = "enmarcada" }, 189.99m, 3, VendedorId: 2);
 
-    // Sin async hasta el paso 16: un método async sin ningún await es la advertencia CS1998.
-    public Task EjecutarAsync(CancellationToken ct)
+    public async Task EjecutarAsync(CancellationToken ct)
     {
         var ahora = DateTimeOffset.UtcNow;
         var acuerdo = Negociar(1, ahora);
@@ -37,7 +36,13 @@ public sealed class E29_AcuerdoUnico(ServicioAcuerdos servicio) : IEscena
         Ui.Paso("Con el caso de uso: el acuerdo se TOMA antes de agregarlo");
         Mostrar("Pedido #933 lo usa", servicio.Usar(Pedido.EnLinea(933, 8, DateTime.Now), Enmarcada, acuerdo, ahora));
         Mostrar("Pedido #934 lo intenta", servicio.Usar(Pedido.EnLinea(934, 8, DateTime.Now), Enmarcada, acuerdo, ahora));
-        return Task.CompletedTask;
+
+        Ui.Paso("La carrera: 200 pedidos del cliente 8 en el mismo instante");
+        var otro = Negociar(2, ahora);
+        var carrera = new ServicioAcuerdos(new AcuerdosEnMemoria()); // un registro propio: no toca el del demo
+        var pedidos = Enumerable.Range(1, 200).Select(i => Pedido.EnLinea(10_000 + i, 8, DateTime.Now)).ToList();
+        var r = await Task.WhenAll(pedidos.Select(p => Task.Run(() => carrera.Usar(p, Enmarcada, otro, ahora), ct)));
+        Ui.Ok($"{r.Count(x => x.Exito)} ganador · {r.Count(x => !x.Exito)} rechazados con «ya se usó en el pedido #…»");
     }
 
     // Una negociación completa de la escena 23, para tener un acuerdo de verdad: 140 → 175 → 165, aceptada.
