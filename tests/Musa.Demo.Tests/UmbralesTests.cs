@@ -76,4 +76,23 @@ public class UmbralesTests
         Assert.Equal(new Dinero(esperado, "CLP"), regla.Calcular(new Dinero(subtotal, "CLP")).Valor);
         Assert.Equal(200m, regla.Calcular(2000m)); // y en USD sigue igual
     }
+
+    [Fact]
+    public void Un_umbral_es_inmutable_y_valida_la_moneda()
+    {
+        var conClp = DescuentoCorporativo.DesdeBase.Con("CLP", 1_800_000m);
+
+        Assert.False(DescuentoCorporativo.DesdeBase.En("CLP").Exito); // el original no cambió
+        Assert.True(conClp.En("CLP").Exito);
+        Assert.Throws<ArgumentException>(() => conClp.Con("pesos", 1m));
+    }
+
+    [Fact]
+    public void El_envio_se_cotiza_en_base_y_en_otra_moneda_falla_con_el_motivo()
+    {
+        var cotizador = new CotizadorEnvio([new EnvioBase(), new EnvioInternacional()]);
+
+        Assert.Equal([("Envío base", Dinero.EnBase(15m))], cotizador.Cotizar(Envio(100m), "USD").Valor!);
+        Assert.Contains("G11", cotizador.Cotizar(Envio(100m), "CLP").Error);
+    }
 }
