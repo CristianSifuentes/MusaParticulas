@@ -75,6 +75,17 @@ public sealed class E25_EstadoPorSubPedido(ILectorCatalogo catalogo, ILectorVari
         await bus.EsperarInactivoAsync(ct);
         Mostrar(mixto);
         Ui.Nota("PedidoEnviado salió UNA vez y al final: el Inventario, la Curación y las escenas 1–24 no se enteraron de que ahora hay partes.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Pedido.EnviarSubPedido y EnviadoEnParte, la hormona SubPedidoEnviado, ServicioPedidos.EnviarSubPedidoAsync, esta escena");
+        Ui.Info("Ajustado:   SubPedido.Estado (opcional, al final); Enviar() despacha lo que falte; Liquidacion mira el estado del sub-pedido");
+        Ui.Ok("Sin tocar:  EstadoPedido, EstadoCambiado, PedidoEnviado, el Inventario y los demás receptores");
+
+        Ui.Paso("La base (expandir)");
+        Ui.Info("1. SubPedidos (PedidoID, VendedorID, Estado, FechaEnvio NULL, Guia NULL), PK (PedidoID, VendedorID)");
+        Ui.Info("2. Rellenar: una fila por pedido existente, VendedorID = 1 y el mismo Estado del pedido");
+        Ui.Info("3. Pedidos.Estado se sigue escribiendo, en la MISMA transacción que la última fila de SubPedidos que sale");
+        Ui.Nota("Pendiente (escrito): cancelar o devolver una parte es un reembolso parcial, un movimiento nuevo (G10 para el cliente).");
     }
 
     private static void Mostrar(Pedido p) =>
