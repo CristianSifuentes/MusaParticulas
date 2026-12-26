@@ -22,6 +22,13 @@ public sealed record Umbral
     // new() { [clave] = valor }: un diccionario con un elemento (inicializador de índice).
     public static Umbral EnBase(string nombre, decimal monto) => new(nombre, new() { [Dinero.MonedaBase] = monto });
 
+    /// <summary>Una moneda más.</summary>
+    public Umbral Con(string moneda, decimal monto)
+    {
+        _porMoneda[moneda] = monto;
+        return this;
+    }
+
     /// <summary>El valor en la moneda base: lo que el código de siempre usaba como decimal.</summary>
     public decimal Base => _porMoneda[Dinero.MonedaBase];
 
