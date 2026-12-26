@@ -27,5 +27,15 @@ public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos) : IEscena
         Ui.Paso("Caso más simple: los pedidos de siempre son de mostrador");
         var deMostrador = await pedidos.CrearAsync(new SolicitudPedido(8, 4, 4, [(22, 1)]), ct);
         Ui.Ok($"Pedido #{deMostrador.Valor!.PedidoId} · sucursal {deMostrador.Valor.SucursalId} · empleado {deMostrador.Valor.EmpleadoId} · mostrador: {deMostrador.Valor.EsDeMostrador}");
+
+        Ui.Paso("Nuevo: un pedido en línea (sucursal y empleado nulos, los dos)");
+        var enLinea = await pedidos.CrearAsync(new SolicitudPedido(6, null, null, [(2, 1), (33, 1)]), ct);
+        Ui.Ok($"Pedido #{enLinea.Valor!.PedidoId} · sucursal — · empleado — · mostrador: {enLinea.Valor.EsDeMostrador} · total {Ui.Dinero(enLinea.Valor.TotalConMoneda)}");
+        var mitad = await pedidos.CrearAsync(new SolicitudPedido(6, 4, null, [(2, 1)]), ct);
+        Ui.Mal($"Sucursal sin empleado → {mitad.Error}");
+        // _ = : se descarta el pedido; solo interesa ver que el constructor lanza.
+        try { _ = new Pedido(999, 6, 4, null, DateTime.Now); }
+        catch (ArgumentException ex) { Ui.Mal($"new Pedido(… sucursal 4, empleado null …) → lanza: {ex.Message}"); }
+        Ui.Nota("En el caso de uso es una regla de negocio (Resultado); en el constructor, un error de programación (lanza), como un CHECK.");
     }
 }
