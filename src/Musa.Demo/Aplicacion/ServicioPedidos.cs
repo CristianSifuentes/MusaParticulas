@@ -101,15 +101,19 @@ public sealed class ServicioPedidos(
         var r = despachar(pedido); // la célula decide si puede enviarse
         if (!r.Exito) return r;    // su «no» sale tal cual
 
-        await repositorio.GuardarAsync(pedido, ct: ct);
-        foreach (var sub in pedido.SubPedidos.Where(s => s.Estado == EstadoPedido.Enviado && !antes.Contains(s.VendedorId)))
-            await bus.PublicarAsync(new SubPedidoEnviado(pedido.PedidoId, pedido.ClienteId, sub.VendedorId,
-                [.. sub.Lineas.Select(l => (l.VarianteId, l.Cantidad))]), ct);
+        // Las hormonas se ARMAN primero (no se publican): List<IHormona> porque son de dos tipos distintos.
+        List<IHormona> hormonas = [.. pedido.SubPedidos
+            .Where(s => s.Estado == EstadoPedido.Enviado && !antes.Contains(s.VendedorId))
+            .Select(s => new SubPedidoEnviado(pedido.PedidoId, pedido.ClienteId, s.VendedorId,
+                [.. s.Lineas.Select(l => (l.VarianteId, l.Cantidad))]))];
         // La hormona de siempre, igual que antes, y solo cuando el pedido ENTERO salió.
         if (pedido.Estado == EstadoPedido.Enviado)
-            await bus.PublicarAsync(new PedidoEnviado(pedido.PedidoId, pedido.ClienteId,
+            hormonas.Add(new PedidoEnviado(pedido.PedidoId, pedido.ClienteId,
                 [.. pedido.Lineas.Select(l => (l.ProductoId, l.Cantidad))],          // lo que los receptores viejos ya leían
-                [.. pedido.Lineas.Select(l => (l.VarianteId, l.Cantidad))]), ct);    // lo nuevo, agregado al final
+                [.. pedido.Lineas.Select(l => (l.VarianteId, l.Cantidad))]));        // lo nuevo, agregado al final
+
+        await repositorio.GuardarAsync(pedido, hormonas, ct);       // DC23: juntos
+        await repositorio.BandejaDeSalida.DespacharAsync(bus, ct);  // y publicar, aparte
         return Resultado.Ok();
     }
 }
