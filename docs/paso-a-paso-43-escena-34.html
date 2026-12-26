@@ -1,0 +1,902 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el sistema inmune</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 43 · guía para teclear a mano</p>
+<h1>El sistema<br>inmune</h1><p class="sub">escena 34: lo permanente no se reintenta</p>
+<p class="lead">La rama <code>feature/42-escena-34-fallas-permanentes</code> de <code>MusaEvolutivo</code> (2 commits: la caracterización y la escena; 14 archivos, 224 líneas) en <b>20 commits</b>: reintentar sirve para lo pasajero. El receptor, que conoce el dominio, dice qué pasó; la política decide si reintentar. Lo permanente va directo a mensajes muertos. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–2</td><td>Lo de hoy</td><td>caracterización: tres intentos para un cliente que no existe (207)</td></tr><tr><td>3–8</td><td>Decir y decidir</td><td>FallaPermanente, el receptor que la lanza, la política que escucha y su criterio (lista blanca)</td></tr><tr><td>9–11</td><td>En todos lados</td><td>RabbitMQ, Program y Musa.Notificaciones con la misma regla</td></tr><tr><td>12–16</td><td>Fijado</td><td>5 pruebas unitarias más la sexta cláusula del contrato del bus: 214 + 14</td></tr><tr><td>17–20</td><td>La escena 34</td><td>auditoría, la política con y sin criterio, RabbitMQ y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 34</b></td><td><b>las fallas permanentes</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 42</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/85-escena-34-fallas-permanentes</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 y 2 son la caracterización (corre <code>dotnet test tests/Musa.Demo.Tests</code>). Los pasos 4 a 8 se prueban en el laboratorio (plantilla A):
+un cliente que no existe (permanente) y un servicio caído que vuelve al tercer intento (pasajero). Los pasos 4 y 6 muestran un agujero a propósito que un paso siguiente cierra.
+Las pruebas de integración contra RabbitMQ necesitan <b>Docker</b> (Testcontainers); sin él, se omiten.
+Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714 de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Una herida que sana sola y un cuerpo extraño, frente al mismo sistema inmune.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Cuántas veces se reintenta cada falla.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        var notificaciones = new Notificaciones(new CatalogoEnMemoria(TimeSpan.Zero), [new NotificadorEmail(new EmailEnConsola())]);
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Lo que pasa hoy</div><h2>caracterización, un cliente inexistente hace fallar a Notificaciones</h2></div></div>
+<p class="analogia">Caracterización: un cliente inexistente hace fallar a Notificaciones.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/FallasPermanentesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/FallasPermanentesTests.cs | 29 +++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/FallasPermanentesTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,29 @@</span><span class="add">+// tests/Musa.Demo.Tests/FallasPermanentesTests.cs · primero lo que pasa hoy con una falla que nunca se va a arreglar.</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 34 · R19, lo que se sabe permanente no se reintenta. Primero la CARACTERIZACIÓN: con la política de la escena 28,</span><span class="add">+/// un PedidoCreado de un cliente inexistente se intenta 3 veces antes de morir. Se escribieron antes del cambio.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+[Collection(nameof(ConsolaCompartida))] // el bus escribe en consola: las pruebas que la silencian no corren a la vez</span><span class="add">+public class FallasPermanentesTests</span><span class="add">+{</span><span class="add">+</span><span class="add">+    private static Notificaciones Notificaciones() =&gt;</span><span class="add">+        new(new CatalogoEnMemoria(TimeSpan.Zero), [new NotificadorEmail(new EmailEnConsola())]);</span><span class="add">+</span><span class="add">+    // ── Caracterización ──────────────────────────────────────────────────────────────</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task Un_cliente_inexistente_hace_fallar_a_Notificaciones()</span><span class="add">+    {</span><span class="add">+        var falla = await Record.ExceptionAsync(() =&gt; Notificaciones().AlCrearseUnPedido(new PedidoCreado(901, 999, 10m), default));</span><span class="add">+</span><span class="add">+        Assert.NotNull(falla);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   206, Omitido:     0, Total:   206, Duración: 635 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con <code>First()</code> la falla es «Sequence contains no matching element»: un error del runtime, no del dominio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/FallasPermanentesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización, un cliente inexistente hace fallar a Notificaciones&quot;</b></pre><p class='commit'>Commit de referencia: 352a0aa. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Tres intentos para nada</div><h2>caracterización, con la política de la escena 28 se intenta tres veces</h2></div></div>
+<p class="analogia">Caracterización: con la política de la escena 28, ese pedido se intenta tres veces antes de morir.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/FallasPermanentesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/FallasPermanentesTests.cs | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/FallasPermanentesTests.cs</span><span class="hunk">@@ -13,10 +13,20 @@ namespace Musa.Demo.Tests;</span><span class="ctx"> [Collection(nameof(ConsolaCompartida))] // el bus escribe en consola: las pruebas que la silencian no corren a la vez</span><span class="ctx"> public class FallasPermanentesTests</span><span class="ctx"> {</span><span class="add">+    private static readonly PoliticaDeReintentos TresRapidos = new(3, TimeSpan.FromMilliseconds(1));</span><span class="ctx"> </span><span class="ctx">     private static Notificaciones Notificaciones() =&gt;</span><span class="ctx">         new(new CatalogoEnMemoria(TimeSpan.Zero), [new NotificadorEmail(new EmailEnConsola())]);</span><span class="ctx"> </span><span class="add">+    // Silencia la consola mientras corre el bus (sus mensajes no son parte de la prueba).</span><span class="add">+    private static async Task Callado(Func&lt;Task&gt; accion)</span><span class="add">+    {</span><span class="add">+        var original = Console.Out;</span><span class="add">+        Console.SetOut(TextWriter.Null);</span><span class="add">+        try { await accion(); }</span><span class="add">+        finally { Console.SetOut(original); }</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     // ── Caracterización ──────────────────────────────────────────────────────────────</span><span class="ctx"> </span><span class="ctx">     [Fact]</span><span class="hunk">@@ -26,4 +36,18 @@ public class FallasPermanentesTests</span><span class="ctx"> </span><span class="ctx">         Assert.NotNull(falla);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Con la política de la escena 28 se gastan los 3 intentos</span><span class="add">+    public async Task Con_la_politica_de_la_escena_28_se_intenta_tres_veces()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada(), TresRapidos);</span><span class="add">+        var notificaciones = Notificaciones();</span><span class="add">+        var intentos = 0;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, async (e, ct) =&gt; { intentos++; await notificaciones.AlCrearseUnPedido(e, ct); });</span><span class="add">+</span><span class="add">+        await Callado(async () =&gt; { await bus.PublicarAsync(new PedidoCreado(901, 999, 10m)); await bus.EsperarInactivoAsync(); });</span><span class="add">+</span><span class="add">+        Assert.Equal(3, intentos);</span><span class="add">+        Assert.Equal(3, Assert.Single(bus.MensajesMuertos).Intentos);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   207, Omitido:     0, Total:   207, Duración: 598 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual al primer commit del original (<code>882e4fb</code>).</li><li><code>[Collection(nameof(ConsolaCompartida))]</code>: las pruebas que silencian la consola no corren a la vez.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/FallasPermanentesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización, con la política de la escena 28 se intenta tres veces&quot;</b></pre><p class='commit'>Commit de referencia: 38275c0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Un nombre para lo permanente</div><h2>FallaPermanente</h2></div></div>
+<p class="analogia">FallaPermanente: el tipo con el que un receptor dice «reintentar no cambiaría nada».</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Mensajeria/FallaPermanente.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/FallaPermanente.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/FallaPermanente.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,9 @@</span><span class="add">+// Mensajeria/FallaPermanente.cs · «reintentar no va a cambiar nada», dicho con un tipo.</span><span class="add">+namespace Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 34 · R19. Un receptor la lanza cuando SABE que reintentar no va a cambiar nada: el cliente no existe, el dato</span><span class="add">+/// es inválido, la regla no se cumple. No es un error de red ni un servicio caído (eso sí se reintenta).</span><span class="add">+/// Quien decide qué hacer con ella es la política de reintentos (PoliticaDeReintentos.EsPermanente), no el receptor.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class FallaPermanente(string mensaje, Exception? causa = null) : Exception(mensaje, causa);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Un tipo propio, no un mensaje: la política puede preguntar <code>ex is FallaPermanente</code> sin leer textos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Mensajeria/FallaPermanente.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: FallaPermanente&quot;</b></pre><p class='commit'>Commit de referencia: 1fc63a8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">El receptor lo dice</div><h2>Notificaciones declara permanente un cliente que no existe</h2></div></div>
+<p class="analogia">Notificaciones lanza FallaPermanente si el cliente no existe. Pero la política todavía no escucha.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Receptores.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Receptores.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Receptores.cs</span><span class="hunk">@@ -53,7 +53,9 @@ public sealed class Notificaciones(ILectorCatalogo catalogo, IEnumerable&lt;Notific</span><span class="ctx">     public async Task AlCrearseUnPedido(PedidoCreado e, CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         // La hormona trae el id, no el cliente entero: el receptor busca lo que le falta.</span><span class="del">-        var cliente = (await catalogo.ClientesAsync(ct)).First(c =&gt; c.ClienteId == e.ClienteId);</span><span class="add">+        // Escena 34: un cliente que no existe no va a aparecer por reintentar. Se dice con nombre, y la política decide.</span><span class="add">+        var cliente = (await catalogo.ClientesAsync(ct)).FirstOrDefault(c =&gt; c.ClienteId == e.ClienteId)</span><span class="add">+                      ?? throw new FallaPermanente($&quot;el cliente {e.ClienteId} no existe&quot;);</span><span class="ctx">         Ui.Hormona($&quot;Notificaciones ← PedidoCreado #{e.PedidoId}&quot;);</span><span class="ctx">         foreach (var canal in canales) // late binding: cada canal responde a su manera</span><span class="ctx">             canal.Notificar(cliente, $&quot;recibimos tu pedido #{e.PedidoId} por {Ui.Dinero(e.TotalConMoneda)}&quot;);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var (nombre, politica) in new[] { (&quot;política de la escena 28&quot;, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(1))) })
+{
+    var bus = new BusEnMemoria(new BandejaDeEntrada(), politica);
+    int cliente = 0, caido = 0;
+    bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, async (e, c) =&gt; { cliente++; await notificaciones.AlCrearseUnPedido(e, c); });
+    // un servicio caído que vuelve al tercer intento: pasajero
+    bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt; ++caido &lt; 3 ? throw new HttpRequestException(&quot;el servicio de facturas no responde&quot;) : Task.CompletedTask);
+    await bus.PublicarAsync(new PedidoCreado(951, 999, 50m), ct);
+    await bus.EsperarInactivoAsync(ct);
+    Ui.Info($&quot;→ {nombre}: Notificaciones {cliente} intento(s) · Facturación {caido} intento(s) · muertos: {string.Join(&quot;, &quot;, bus.MensajesMuertos.Select(m =&gt; $&quot;{m.Receptor} tras {m.Intentos}&quot;))}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   💡 Notificaciones falló con PedidoCreado (intento 1 de 3): el cliente 999 no existe. Reintenta en 1 ms
+   💡 Notificaciones falló con PedidoCreado (intento 2 de 3): el cliente 999 no existe. Reintenta en 2 ms
+   ✗ Notificaciones falló con PedidoCreado: el cliente 999 no existe
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): el servicio de facturas no responde. Reintenta en 1 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): el servicio de facturas no responde. Reintenta en 2 ms
+   → política de la escena 28: Notificaciones 3 intento(s) · Facturación 3 intento(s) · muertos: Notificaciones tras 3</pre></div><h3>Por qué así</h3><ul><li>El receptor conoce el dominio: sabe que un cliente que no existe no va a aparecer. Lo dice; no decide.</li><li><b>El agujero</b>: la política de la escena 28 no distingue: el laboratorio muestra 3 intentos para el cliente 999.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Receptores.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Notificaciones declara permanente un cliente que no existe&quot;</b></pre><p class='commit'>Commit de referencia: 326fee8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La política escucha (por exclusión)</div><h2>PoliticaDeReintentos.EsPermanente y Reintenta</h2></div></div>
+<p class="analogia">PoliticaDeReintentos.EsPermanente y Reintenta; el criterio, por exclusión: todo lo que no sea un timeout.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -54,11 +54,19 @@ public interface IBusDeEventos</span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Escena 28 · R19. Cuántas veces se intenta un receptor con la MISMA entrega antes de rendirse, y cuánto se espera entre</span><span class="ctx"> /// intentos (se duplica cada vez). Caso más simple: un intento, que es lo que el bus hacía siempre.</span><span class="add">+/// Escena 34: EsPermanente (opcional, al final) dice qué fallas NO se reintentan: van directo a mensajes muertos.</span><span class="add">+/// Sin él, todo se reintenta como en la escena 28.</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="del">-public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera)</span><span class="add">+public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera, Func&lt;Exception, bool&gt;? EsPermanente = null)</span><span class="ctx"> {</span><span class="ctx">     // static readonly: UNA instancia compartida con nombre. Es inmutable (un record), así que compartirla es seguro.</span><span class="ctx">     public static readonly PoliticaDeReintentos UnIntento = new(1, TimeSpan.Zero);</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;El criterio de Musa: solo lo que el receptor declaró permanente. Un timeout o un servicio caído se reintentan.&lt;/summary&gt;</span><span class="add">+    public static bool FallaDeclaradaPermanente(Exception ex) =&gt; ex is not TimeoutException; // ✗ por exclusión: «todo lo que no sea un timeout»</span><span class="add">+</span><span class="add">+    // «!= true»: sin criterio (null) nada es permanente; con criterio, solo lo que el criterio diga.</span><span class="add">+    public bool Reintenta(Exception ex, int intento) =&gt; intento &lt; Intentos &amp;&amp; EsPermanente?.Invoke(ex) != true;</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;Una hormona que un receptor no pudo procesar. Se guarda entera para que una persona la pueda reintentar.&lt;/summary&gt;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var (nombre, politica) in new[] { (&quot;con criterio&quot;, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(1), PoliticaDeReintentos.FallaDeclaradaPermanente)) })
+{
+    var bus = new BusEnMemoria(new BandejaDeEntrada(), politica);
+    int cliente = 0, caido = 0;
+    bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, async (e, c) =&gt; { cliente++; await notificaciones.AlCrearseUnPedido(e, c); });
+    // un servicio caído que vuelve al tercer intento: pasajero
+    bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt; ++caido &lt; 3 ? throw new HttpRequestException(&quot;el servicio de facturas no responde&quot;) : Task.CompletedTask);
+    await bus.PublicarAsync(new PedidoCreado(951, 999, 50m), ct);
+    await bus.EsperarInactivoAsync(ct);
+    Ui.Info($&quot;→ {nombre}: Notificaciones {cliente} intento(s) · Facturación {caido} intento(s) · muertos: {string.Join(&quot;, &quot;, bus.MensajesMuertos.Select(m =&gt; $&quot;{m.Receptor} tras {m.Intentos}&quot;))}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   💡 Notificaciones falló con PedidoCreado (intento 1 de 3): el cliente 999 no existe. Reintenta en 1 ms
+   💡 Notificaciones falló con PedidoCreado (intento 2 de 3): el cliente 999 no existe. Reintenta en 2 ms
+   ✗ Notificaciones falló con PedidoCreado: el cliente 999 no existe
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): el servicio de facturas no responde. Reintenta en 1 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): el servicio de facturas no responde. Reintenta en 2 ms
+   → con criterio: Notificaciones 3 intento(s) · Facturación 3 intento(s) · muertos: Notificaciones tras 3</pre></div><h3>Por qué así</h3><ul><li><b>Opcional y al final</b>: las políticas que ya existían (<code>new(3, …)</code>) siguen compilando y significando lo mismo.</li><li>El bus todavía no le pregunta: el laboratorio sigue igual.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: PoliticaDeReintentos.EsPermanente y Reintenta&quot;</b></pre><p class='commit'>Commit de referencia: 63f2a8a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">El bus pregunta</div><h2>BusEnMemoria reintenta según la política</h2></div></div>
+<p class="analogia">BusEnMemoria le pregunta a la política. Pero un servicio caído muere al primer intento.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -191,7 +191,7 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">             // «when»: cancelar a propósito no es una falla del receptor; esa sí se deja subir.</span><span class="ctx">             catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)</span><span class="ctx">             {</span><span class="del">-                if (intento &lt; _politica.Intentos)</span><span class="add">+                if (_politica.Reintenta(ex, intento)) // escena 34: la política decide, también por el TIPO de falla</span><span class="ctx">                 {</span><span class="ctx">                     // Espera creciente: 1×, 2×, 4×… la espera base. TimeSpan × double da otro TimeSpan.</span><span class="ctx">                     var espera = _politica.Espera * Math.Pow(2, intento - 1);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var (nombre, politica) in new[] { (&quot;con criterio&quot;, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(1), PoliticaDeReintentos.FallaDeclaradaPermanente)) })
+{
+    var bus = new BusEnMemoria(new BandejaDeEntrada(), politica);
+    int cliente = 0, caido = 0;
+    bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, async (e, c) =&gt; { cliente++; await notificaciones.AlCrearseUnPedido(e, c); });
+    // un servicio caído que vuelve al tercer intento: pasajero
+    bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt; ++caido &lt; 3 ? throw new HttpRequestException(&quot;el servicio de facturas no responde&quot;) : Task.CompletedTask);
+    await bus.PublicarAsync(new PedidoCreado(951, 999, 50m), ct);
+    await bus.EsperarInactivoAsync(ct);
+    Ui.Info($&quot;→ {nombre}: Notificaciones {cliente} intento(s) · Facturación {caido} intento(s) · muertos: {string.Join(&quot;, &quot;, bus.MensajesMuertos.Select(m =&gt; $&quot;{m.Receptor} tras {m.Intentos}&quot;))}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ Notificaciones falló con PedidoCreado: el cliente 999 no existe
+   ✗ Facturación falló con PedidoCreado: el servicio de facturas no responde
+   → con criterio: Notificaciones 1 intento(s) · Facturación 1 intento(s) · muertos: Notificaciones tras 1, Facturación tras 1</pre></div><h3>Por qué así</h3><ul><li><b>El agujero</b>: el criterio por exclusión declara permanente todo lo que no sea un timeout. Un servicio caído (<code>HttpRequestException</code>) que habría vuelto al tercer intento muere en el primero.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: BusEnMemoria reintenta según la política&quot;</b></pre><p class='commit'>Commit de referencia: b097a4a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Lista blanca</div><h2>solo lo declarado permanente deja de reintentarse</h2></div></div>
+<p class="analogia">Permanente es solo lo que el receptor declaró: FallaPermanente. Todo lo demás se reintenta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -63,7 +63,7 @@ public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera, Func&lt;Ex</span><span class="ctx">     public static readonly PoliticaDeReintentos UnIntento = new(1, TimeSpan.Zero);</span><span class="ctx"> </span><span class="ctx">     /// &lt;summary&gt;El criterio de Musa: solo lo que el receptor declaró permanente. Un timeout o un servicio caído se reintentan.&lt;/summary&gt;</span><span class="del">-    public static bool FallaDeclaradaPermanente(Exception ex) =&gt; ex is not TimeoutException; // ✗ por exclusión: «todo lo que no sea un timeout»</span><span class="add">+    public static bool FallaDeclaradaPermanente(Exception ex) =&gt; ex is FallaPermanente; // lista blanca: lo que no se declaró, se reintenta</span><span class="ctx"> </span><span class="ctx">     // «!= true»: sin criterio (null) nada es permanente; con criterio, solo lo que el criterio diga.</span><span class="ctx">     public bool Reintenta(Exception ex, int intento) =&gt; intento &lt; Intentos &amp;&amp; EsPermanente?.Invoke(ex) != true;</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var (nombre, politica) in new[] { (&quot;con criterio&quot;, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(1), PoliticaDeReintentos.FallaDeclaradaPermanente)) })
+{
+    var bus = new BusEnMemoria(new BandejaDeEntrada(), politica);
+    int cliente = 0, caido = 0;
+    bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, async (e, c) =&gt; { cliente++; await notificaciones.AlCrearseUnPedido(e, c); });
+    // un servicio caído que vuelve al tercer intento: pasajero
+    bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt; ++caido &lt; 3 ? throw new HttpRequestException(&quot;el servicio de facturas no responde&quot;) : Task.CompletedTask);
+    await bus.PublicarAsync(new PedidoCreado(951, 999, 50m), ct);
+    await bus.EsperarInactivoAsync(ct);
+    Ui.Info($&quot;→ {nombre}: Notificaciones {cliente} intento(s) · Facturación {caido} intento(s) · muertos: {string.Join(&quot;, &quot;, bus.MensajesMuertos.Select(m =&gt; $&quot;{m.Receptor} tras {m.Intentos}&quot;))}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ Notificaciones falló con PedidoCreado: el cliente 999 no existe
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): el servicio de facturas no responde. Reintenta en 1 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): el servicio de facturas no responde. Reintenta en 2 ms
+   → con criterio: Notificaciones 1 intento(s) · Facturación 3 intento(s) · muertos: Notificaciones tras 1</pre></div><h3>Por qué así</h3><ul><li><b>Lista blanca, no negra</b>: equivocarse reintentando algo permanente cuesta tres intentos; equivocarse matando algo pasajero cuesta un pedido.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: solo lo declarado permanente deja de reintentarse&quot;</b></pre><p class='commit'>Commit de referencia: fbe5616. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Decir por qué murió</div><h2>un mensaje muerto por falla permanente lo dice</h2></div></div>
+<p class="analogia">Lo que muere antes de tiempo lo dice: «permanente: sin reintentos».</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -200,7 +200,8 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">                     continue;</span><span class="ctx">                 }</span><span class="ctx">                 if (_bandeja is not null &amp;&amp; hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar</span><span class="del">-                Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}&quot;);</span><span class="add">+                var permanente = intento &lt; _politica.Intentos; // se rindió antes de tiempo: la política la declaró permanente</span><span class="add">+                Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}{(permanente ? &quot; (permanente: sin reintentos)&quot; : &quot;&quot;)}&quot;);</span><span class="ctx">                 lock (_candado) _muertos.Add(new MensajeMuerto(receptor, evento, intento, ex.Message, DateTimeOffset.UtcNow));</span><span class="ctx">                 return false;</span><span class="ctx">             }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>foreach (var (nombre, politica) in new[] { (&quot;con criterio&quot;, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(1), PoliticaDeReintentos.FallaDeclaradaPermanente)) })
+{
+    var bus = new BusEnMemoria(new BandejaDeEntrada(), politica);
+    int cliente = 0, caido = 0;
+    bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, async (e, c) =&gt; { cliente++; await notificaciones.AlCrearseUnPedido(e, c); });
+    // un servicio caído que vuelve al tercer intento: pasajero
+    bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt; ++caido &lt; 3 ? throw new HttpRequestException(&quot;el servicio de facturas no responde&quot;) : Task.CompletedTask);
+    await bus.PublicarAsync(new PedidoCreado(951, 999, 50m), ct);
+    await bus.EsperarInactivoAsync(ct);
+    Ui.Info($&quot;→ {nombre}: Notificaciones {cliente} intento(s) · Facturación {caido} intento(s) · muertos: {string.Join(&quot;, &quot;, bus.MensajesMuertos.Select(m =&gt; $&quot;{m.Receptor} tras {m.Intentos}&quot;))}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ Notificaciones falló con PedidoCreado: el cliente 999 no existe (permanente: sin reintentos)
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): el servicio de facturas no responde. Reintenta en 1 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): el servicio de facturas no responde. Reintenta en 2 ms
+   → con criterio: Notificaciones 1 intento(s) · Facturación 3 intento(s) · muertos: Notificaciones tras 1</pre></div><h3>Por qué así</h3><ul><li>Se rindió antes del tope: por eso <code>intento &lt; Intentos</code> basta para saberlo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: un mensaje muerto por falla permanente lo dice&quot;</b></pre><p class='commit'>Commit de referencia: 52e4a46. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Lo mismo en RabbitMQ</div><h2>BusRabbitMq reintenta según la política</h2></div></div>
+<p class="analogia">BusRabbitMq usa la misma regla.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Salida/BusRabbitMq.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/BusRabbitMq.cs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/BusRabbitMq.cs</span><span class="hunk">@@ -117,9 +117,10 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable</span><span class="ctx">             {</span><span class="ctx">                 if (_bandeja is not null &amp;&amp; hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId);</span><span class="ctx">                 var intento = Intento(entrega.BasicProperties);</span><span class="del">-                if (intento &gt;= _politica.Intentos)</span><span class="add">+                if (!_politica.Reintenta(ex, intento)) // la misma regla que el bus en memoria</span><span class="ctx">                 {</span><span class="del">-                    Ui.Mal($&quot;{receptor} falló con {tipo}: {ex.Message} → {ColaDeMuertos}&quot;);</span><span class="add">+                    var permanente = intento &lt; _politica.Intentos;</span><span class="add">+                    Ui.Mal($&quot;{receptor} falló con {tipo}: {ex.Message}{(permanente ? &quot; (permanente: sin reintentos)&quot; : &quot;&quot;)} → {ColaDeMuertos}&quot;);</span><span class="ctx">                     // nack sin reencolar: el broker la manda al dead-letter exchange de la cola.</span><span class="ctx">                     await canal.BasicNackAsync(entrega.DeliveryTag, multiple: false, requeue: false); // el broker la manda a muertos</span><span class="ctx">                     Interlocked.Decrement(ref _pendientes);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   207, Omitido:     0, Total:   207, Duración: 713 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    12, Omitido:     0, Total:    12, Duración: 10 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La regla vive en la política, no en el transporte: los dos buses preguntan lo mismo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Salida/BusRabbitMq.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: BusRabbitMq reintenta según la política&quot;</b></pre><p class='commit'>Commit de referencia: eff2ef0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Al organismo</div><h2>Program usa el criterio de fallas permanentes</h2></div></div>
+<p class="analogia">Program activa el criterio en el bus del demo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -36,7 +36,7 @@ servicios.AddSingleton&lt;BandejaDeEntrada&gt;();                     // escena 20: ca</span><span class="ctx"> // Escena 28 · R19: 3 intentos con espera creciente; lo que no sale queda en mensajes muertos, por receptor.</span><span class="ctx"> // Escena 30 · con MUSA_BUS=amqp://… el MISMO demo corre sobre RabbitMQ: cambiar de transporte es esta línea.</span><span class="ctx"> var amqp = Environment.GetEnvironmentVariable(&quot;MUSA_BUS&quot;);</span><span class="del">-var politicaBus = new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50));</span><span class="add">+var politicaBus = new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50), PoliticaDeReintentos.FallaDeclaradaPermanente); // escena 34</span><span class="ctx"> if (string.IsNullOrWhiteSpace(amqp))</span><span class="ctx">     servicios.AddSingleton&lt;IBusDeEventos&gt;(sp =&gt; new BusEnMemoria(sp.GetRequiredService&lt;BandejaDeEntrada&gt;(), politicaBus));</span><span class="ctx"> else</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+33</pre></div><h3>Por qué así</h3><ul><li>Lo único visible en escenas anteriores: la 28 ahora dice «el cliente 999 no existe» y no reintenta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Program usa el criterio de fallas permanentes&quot;</b></pre><p class='commit'>Commit de referencia: 59a5421. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">En el otro proceso</div><h2>Musa.Notificaciones usa el criterio de fallas permanentes</h2></div></div>
+<p class="analogia">Musa.Notificaciones activa el mismo criterio.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Notificaciones/ReceptorRemoto.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Notificaciones/ReceptorRemoto.cs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Notificaciones/ReceptorRemoto.cs</span><span class="hunk">@@ -18,7 +18,8 @@ public sealed class ReceptorRemoto(Uri amqp, BandejaDeEntrada bandeja, Demo.Mens</span><span class="ctx"> {</span><span class="ctx">     protected override async Task ExecuteAsync(CancellationToken stoppingToken)</span><span class="ctx">     {</span><span class="del">-        await using var bus = await BusRabbitMq.ConectarAsync(amqp, bandeja, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50)),</span><span class="add">+        await using var bus = await BusRabbitMq.ConectarAsync(amqp, bandeja, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50),</span><span class="add">+                                                                                       PoliticaDeReintentos.FallaDeclaradaPermanente),</span><span class="ctx">                                                               ct: stoppingToken);</span><span class="ctx">         bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, notificaciones.AlCrearseUnPedido);</span><span class="ctx">         Ui.Ok($&quot;Notificaciones escuchando en otro proceso (pid {Environment.ProcessId})&quot;);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Ahí es donde más importa: es el proceso donde vive Notificaciones (escena 32).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Notificaciones/ReceptorRemoto.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Musa.Notificaciones usa el criterio de fallas permanentes&quot;</b></pre><p class='commit'>Commit de referencia: 542a9cd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">El receptor, fijado</div><h2>Notificaciones declara permanente un cliente inexistente</h2></div></div>
+<p class="analogia">Notificaciones dice que un cliente inexistente es permanente.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/FallasPermanentesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/FallasPermanentesTests.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/FallasPermanentesTests.cs</span><span class="hunk">@@ -50,4 +50,15 @@ public class FallasPermanentesTests</span><span class="ctx">         Assert.Equal(3, intentos);</span><span class="ctx">         Assert.Equal(3, Assert.Single(bus.MensajesMuertos).Intentos);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // ── Funciones de aptitud: lo permanente no gasta reintentos; lo pasajero sí los usa ──</span><span class="add">+</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task Notificaciones_dice_que_un_cliente_inexistente_es_permanente()</span><span class="add">+    {</span><span class="add">+        var falla = await Assert.ThrowsAsync&lt;FallaPermanente&gt;(() =&gt; Notificaciones().AlCrearseUnPedido(new PedidoCreado(901, 999, 10m), default));</span><span class="add">+</span><span class="add">+        Assert.Equal(&quot;el cliente 999 no existe&quot;, falla.Message);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   208, Omitido:     0, Total:   208, Duración: 596 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con el mensaje del dominio, no el del runtime.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/FallasPermanentesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: Notificaciones declara permanente un cliente inexistente&quot;</b></pre><p class='commit'>Commit de referencia: 0f8327c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Lo permanente, fijado</div><h2>con criterio, lo permanente muere al primer intento</h2></div></div>
+<p class="analogia">Con criterio, lo permanente muere al primer intento.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/FallasPermanentesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/FallasPermanentesTests.cs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/FallasPermanentesTests.cs</span><span class="hunk">@@ -53,6 +53,7 @@ public class FallasPermanentesTests</span><span class="ctx"> </span><span class="ctx">     // ── Funciones de aptitud: lo permanente no gasta reintentos; lo pasajero sí los usa ──</span><span class="ctx"> </span><span class="add">+    private static readonly PoliticaDeReintentos ConCriterio = new(3, TimeSpan.FromMilliseconds(1), PoliticaDeReintentos.FallaDeclaradaPermanente);</span><span class="ctx"> </span><span class="ctx">     [Fact]</span><span class="ctx">     public async Task Notificaciones_dice_que_un_cliente_inexistente_es_permanente()</span><span class="hunk">@@ -61,4 +62,19 @@ public class FallasPermanentesTests</span><span class="ctx"> </span><span class="ctx">         Assert.Equal(&quot;el cliente 999 no existe&quot;, falla.Message);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // El caso que dejó pendiente la escena 28</span><span class="add">+    public async Task Con_criterio_lo_permanente_muere_al_primer_intento()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada(), ConCriterio);</span><span class="add">+        var notificaciones = Notificaciones();</span><span class="add">+        var intentos = 0;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, async (e, ct) =&gt; { intentos++; await notificaciones.AlCrearseUnPedido(e, ct); });</span><span class="add">+</span><span class="add">+        await Callado(async () =&gt; { await bus.PublicarAsync(new PedidoCreado(901, 999, 10m)); await bus.EsperarInactivoAsync(); });</span><span class="add">+</span><span class="add">+        Assert.Equal(1, intentos);</span><span class="add">+        var muerto = Assert.Single(bus.MensajesMuertos);</span><span class="add">+        Assert.Equal((1, &quot;el cliente 999 no existe&quot;), (muerto.Intentos, muerto.Motivo));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   209, Omitido:     0, Total:   209, Duración: 621 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El caso que dejó pendiente la escena 28.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/FallasPermanentesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: con criterio, lo permanente muere al primer intento&quot;</b></pre><p class='commit'>Commit de referencia: ed94aee. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Lo pasajero, fijado</div><h2>con criterio, lo pasajero se sigue reintentando</h2></div></div>
+<p class="analogia">Con criterio, lo pasajero se sigue reintentando.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/FallasPermanentesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/FallasPermanentesTests.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/FallasPermanentesTests.cs</span><span class="hunk">@@ -77,4 +77,17 @@ public class FallasPermanentesTests</span><span class="ctx">         var muerto = Assert.Single(bus.MensajesMuertos);</span><span class="ctx">         Assert.Equal((1, &quot;el cliente 999 no existe&quot;), (muerto.Intentos, muerto.Motivo));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // El criterio no vuelve permanente lo pasajero</span><span class="add">+    public async Task Con_criterio_lo_pasajero_se_sigue_reintentando()</span><span class="add">+    {</span><span class="add">+        var bus = new BusEnMemoria(new BandejaDeEntrada(), ConCriterio);</span><span class="add">+        var intentos = 0;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt; ++intentos &lt; 3 ? throw new TimeoutException(&quot;lento&quot;) : Task.CompletedTask);</span><span class="add">+</span><span class="add">+        await Callado(async () =&gt; { await bus.PublicarAsync(new PedidoCreado(902, 8, 10m)); await bus.EsperarInactivoAsync(); });</span><span class="add">+</span><span class="add">+        Assert.Equal(3, intentos);</span><span class="add">+        Assert.Empty(bus.MensajesMuertos);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   210, Omitido:     0, Total:   210, Duración: 698 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El criterio no vuelve permanente lo pasajero.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/FallasPermanentesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: con criterio, lo pasajero se sigue reintentando&quot;</b></pre><p class='commit'>Commit de referencia: a0776fc. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La regla, fijada</div><h2>la regla de Reintenta, sola</h2></div></div>
+<p class="analogia">Reintenta: dentro del tope y solo lo pasajero.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/FallasPermanentesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/FallasPermanentesTests.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/FallasPermanentesTests.cs</span><span class="hunk">@@ -90,4 +90,16 @@ public class FallasPermanentesTests</span><span class="ctx">         Assert.Equal(3, intentos);</span><span class="ctx">         Assert.Empty(bus.MensajesMuertos);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Theory] // La regla, sola</span><span class="add">+    [InlineData(1, false, true)]</span><span class="add">+    [InlineData(2, false, true)]</span><span class="add">+    [InlineData(3, false, false)]</span><span class="add">+    [InlineData(1, true, false)]</span><span class="add">+    public void Reintenta_solo_lo_pasajero_y_dentro_del_tope(int intento, bool permanente, bool esperado)</span><span class="add">+    {</span><span class="add">+        Exception ex = permanente ? new FallaPermanente(&quot;no&quot;) : new TimeoutException(&quot;lento&quot;);</span><span class="add">+</span><span class="add">+        Assert.Equal(esperado, ConCriterio.Reintenta(ex, intento));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   214, Omitido:     0, Total:   214, Duración: 686 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Cuatro casos: los dos primeros intentos, el último y una falla permanente.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/FallasPermanentesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: la regla de Reintenta, sola&quot;</b></pre><p class='commit'>Commit de referencia: 0af87ce. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La sexta cláusula</div><h2>el contrato del bus, lo permanente muere al primer intento</h2></div></div>
+<p class="analogia">El contrato del bus: lo permanente muere al primer intento, contra los dos transportes.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.IntegracionTests/ContratoDelBus.cs</b>
+
+<b>$ # edita tests/Musa.Demo.IntegracionTests/ContratoEnMemoria.cs</b>
+
+<b>$ # edita tests/Musa.Demo.IntegracionTests/ContratoRabbitMq.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.IntegracionTests/ContratoDelBus.cs    | 19 +++++++++++++++++++
+ tests/Musa.Demo.IntegracionTests/ContratoEnMemoria.cs |  1 +
+ tests/Musa.Demo.IntegracionTests/ContratoRabbitMq.cs  |  1 +
+ 3 files changed, 21 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/ContratoDelBus.cs</span><span class="hunk">@@ -96,4 +96,23 @@ public abstract class ContratoDelBus</span><span class="ctx">         Assert.Equal((3, 1), (intentos, sanos));</span><span class="ctx">         Assert.Equal(1, await MuertosAsync(bus));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // Escena 34 · la sexta cláusula: una falla declarada permanente no gasta reintentos, en ningún transporte.</span><span class="add">+    protected async Task Lo_permanente_muere_al_primer_intento()</span><span class="add">+    {</span><span class="add">+        var bus = await CrearAsync(new BandejaDeEntrada(),</span><span class="add">+                                   new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(1), PoliticaDeReintentos.FallaDeclaradaPermanente));</span><span class="add">+        var intentos = 0;</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, (_, _) =&gt;</span><span class="add">+        {</span><span class="add">+            Interlocked.Increment(ref intentos);</span><span class="add">+            throw new FallaPermanente(&quot;el cliente 999 no existe&quot;);</span><span class="add">+        });</span><span class="add">+</span><span class="add">+        await bus.PublicarAsync(new PedidoCreado(906, 999, 10m));</span><span class="add">+        await bus.EsperarInactivoAsync(new CancellationTokenSource(TimeSpan.FromSeconds(20)).Token);</span><span class="add">+</span><span class="add">+        Assert.Equal(1, intentos);</span><span class="add">+        Assert.Equal(1, await MuertosAsync(bus));</span><span class="add">+    }</span><span class="ctx"> }</span><span class="dfile">tests/Musa.Demo.IntegracionTests/ContratoEnMemoria.cs</span><span class="hunk">@@ -16,4 +16,5 @@ public sealed class ContratoEnMemoria : ContratoDelBus</span><span class="ctx">     [Fact] public Task Duplicado() =&gt; Un_duplicado_no_produce_un_segundo_efecto();</span><span class="ctx">     [Fact] public Task Pasajero() =&gt; Lo_pasajero_se_reintenta_y_no_muere();</span><span class="ctx">     [Fact] public Task Venenoso() =&gt; Lo_venenoso_muere_solo_para_su_receptor();</span><span class="add">+    [Fact] public Task Permanente() =&gt; Lo_permanente_muere_al_primer_intento();</span><span class="ctx"> }</span><span class="dfile">tests/Musa.Demo.IntegracionTests/ContratoRabbitMq.cs</span><span class="hunk">@@ -60,4 +60,5 @@ public sealed class ContratoRabbitMq(RabbitMqReal rabbit) : ContratoDelBus, ICla</span><span class="ctx">     [FactConDocker] public Task Duplicado() =&gt; Un_duplicado_no_produce_un_segundo_efecto();</span><span class="ctx">     [FactConDocker] public Task Pasajero() =&gt; Lo_pasajero_se_reintenta_y_no_muere();</span><span class="ctx">     [FactConDocker] public Task Venenoso() =&gt; Lo_venenoso_muere_solo_para_su_receptor();</span><span class="add">+    [FactConDocker] public Task Permanente() =&gt; Lo_permanente_muere_al_primer_intento();</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   214, Omitido:     0, Total:   214, Duración: 696 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    14, Omitido:     0, Total:    14, Duración: 10 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Una cláusula en la clase abstracta y una línea en cada transporte: así se agrega una garantía a los dos a la vez.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.IntegracionTests/ContratoDelBus.cs
+ M tests/Musa.Demo.IntegracionTests/ContratoEnMemoria.cs
+ M tests/Musa.Demo.IntegracionTests/ContratoRabbitMq.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el contrato del bus, lo permanente muere al primer intento&quot;</b></pre><p class='commit'>Commit de referencia: 1dfbb1d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La escena 34 nace</div><h2>E34_FallasPermanentes nace con la auditoría</h2></div></div>
+<p class="analogia">La auditoría y el receptor que dice qué pasó.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E34_FallasPermanentes.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E34_FallasPermanentes.cs | 30 ++++++++++++++++++++++++++
+ 1 file changed, 30 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E34_FallasPermanentes.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,30 @@</span><span class="add">+// Escenas/E34_FallasPermanentes.cs · escena 34: el receptor dice qué pasó; la política decide.</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E34_FallasPermanentes : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 34;</span><span class="add">+    public string Titulo =&gt; &quot;Lo permanente no se reintenta: el receptor dice qué pasó, la política decide&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Reintentar sirve para lo pasajero. Un cliente que no existe no va a aparecer al tercer intento: se declara permanente y va directo a mensajes muertos.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;El sistema inmune distingue una herida que sana sola de un cuerpo extraño que no se va a disolver: a la primera le da tiempo, al segundo lo encapsula de inmediato.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Todos los errores de un consumidor se reintentan?&quot;,</span><span class="add">+        &quot;No. Separo pasajeros (timeout, servicio caído) de permanentes (dato inválido, entidad que no existe). El código que conoce el &quot;</span><span class="add">+        + &quot;dominio dice cuál es, con un tipo de excepción propio; la política de reintentos decide qué hace con él. Lo permanente va &quot;</span><span class="add">+        + &quot;directo a mensajes muertos: no gasta reintentos, no retrasa la fila y llega antes a una persona.&quot;);</span><span class="add">+</span><span class="add">+    // Sin async hasta el paso 18: un método async sin ningún await es la advertencia CS1998.</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Auditoría · lo que dejó escrito la escena 28&quot;);</span><span class="add">+        Ui.Info(&quot;Notificaciones buscaba al cliente con First(): si no existía, «Sequence contains no matching element» (un error del runtime, en inglés).&quot;);</span><span class="add">+        Ui.Info(&quot;La política reintentaba 3 veces con espera creciente algo que nunca iba a funcionar.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;1 · El receptor dice QUÉ pasó, con nombre&quot;);</span><span class="add">+        Ui.Ok(&quot;Notificaciones: FirstOrDefault(...) ?? throw new FallaPermanente(\&quot;el cliente 999 no existe\&quot;)&quot;);</span><span class="add">+        Ui.Nota(&quot;El receptor no decide si se reintenta: solo dice que reintentar no cambiaría nada.&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 34</b>
+══ 34. Lo permanente no se reintenta: el receptor dice qué pasó, la política decide ═══
+  Idea:     Reintentar sirve para lo pasajero. Un cliente que no existe no va a aparecer al tercer intento: se declara permanente y va directo a mensajes muertos.
+  Analogía: El sistema inmune distingue una herida que sana sola de un cuerpo extraño que no se va a disolver: a la primera le da tiempo, al segundo lo encapsula de inmediato.
+
+▸ Auditoría · lo que dejó escrito la escena 28
+   Notificaciones buscaba al cliente con First(): si no existía, «Sequence contains no matching element» (un error del runtime, en inglés).
+   La política reintentaba 3 veces con espera creciente algo que nunca iba a funcionar.
+
+▸ 1 · El receptor dice QUÉ pasó, con nombre
+   ✓ Notificaciones: FirstOrDefault(...) ?? throw new FallaPermanente(&quot;el cliente 999 no existe&quot;)
+   💡 El receptor no decide si se reintenta: solo dice que reintentar no cambiaría nada.
+
+  🎤 Entrevista: ¿Todos los errores de un consumidor se reintentan?
+     Responde:  No. Separo pasajeros (timeout, servicio caído) de permanentes (dato inválido, entidad que no existe). El código que conoce el dominio dice cuál es, con un tipo de excepción propio; la política de reintentos decide qué hace con él. Lo permanente va directo a mensajes muertos: no gasta reintentos, no retrasa la fila y llega antes a una persona.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+34</pre></div><h3>Por qué así</h3><ul><li>Todavía sin constructor: el parámetro llega en el paso 18, cuando se usa (si no, CS9113).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E34_FallasPermanentes.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E34_FallasPermanentes nace con la auditoría&quot;</b></pre><p class='commit'>Commit de referencia: 9278b69. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La política, en pantalla</div><h2>la escena compara la política con y sin criterio</h2></div></div>
+<p class="analogia">Sin criterio y con criterio: el cliente 999 y el timeout, uno al lado del otro.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E34_FallasPermanentes.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E34_FallasPermanentes.cs | 26 ++++++++++++++++++++++----
+ 1 file changed, 22 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E34_FallasPermanentes.cs</span><span class="hunk">@@ -3,7 +3,7 @@ using Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E34_FallasPermanentes : IEscena</span><span class="add">+public sealed class E34_FallasPermanentes(Notificaciones notificaciones) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 34;</span><span class="ctx">     public string Titulo =&gt; &quot;Lo permanente no se reintenta: el receptor dice qué pasó, la política decide&quot;;</span><span class="hunk">@@ -15,8 +15,7 @@ public sealed class E34_FallasPermanentes : IEscena</span><span class="ctx">         + &quot;dominio dice cuál es, con un tipo de excepción propio; la política de reintentos decide qué hace con él. Lo permanente va &quot;</span><span class="ctx">         + &quot;directo a mensajes muertos: no gasta reintentos, no retrasa la fila y llega antes a una persona.&quot;);</span><span class="ctx"> </span><span class="del">-    // Sin async hasta el paso 18: un método async sin ningún await es la advertencia CS1998.</span><span class="del">-    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         Ui.Paso(&quot;Auditoría · lo que dejó escrito la escena 28&quot;);</span><span class="ctx">         Ui.Info(&quot;Notificaciones buscaba al cliente con First(): si no existía, «Sequence contains no matching element» (un error del runtime, en inglés).&quot;);</span><span class="hunk">@@ -25,6 +24,25 @@ public sealed class E34_FallasPermanentes : IEscena</span><span class="ctx">         Ui.Paso(&quot;1 · El receptor dice QUÉ pasó, con nombre&quot;);</span><span class="ctx">         Ui.Ok(&quot;Notificaciones: FirstOrDefault(...) ?? throw new FallaPermanente(\&quot;el cliente 999 no existe\&quot;)&quot;);</span><span class="ctx">         Ui.Nota(&quot;El receptor no decide si se reintenta: solo dice que reintentar no cambiaría nada.&quot;);</span><span class="del">-        return Task.CompletedTask;</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;2 · La política decide qué hacer con eso&quot;);</span><span class="add">+        foreach (var (nombre, politica) in new[]</span><span class="add">+                 {</span><span class="add">+                     (&quot;Sin criterio (escena 28)&quot;, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(20))),</span><span class="add">+                     (&quot;Con criterio (Program.cs)&quot;, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(20), PoliticaDeReintentos.FallaDeclaradaPermanente)),</span><span class="add">+                 })</span><span class="add">+        {</span><span class="add">+            Ui.Info($&quot;{nombre}:&quot;);</span><span class="add">+            // Un bus propio por política: los dos casos no se mezclan.</span><span class="add">+            var bus = new BusEnMemoria(new BandejaDeEntrada(), politica);</span><span class="add">+            var intentos = 0;</span><span class="add">+            var lento = 0;</span><span class="add">+            bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, async (e, c) =&gt; { intentos++; await notificaciones.AlCrearseUnPedido(e, c); });</span><span class="add">+            bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt; ++lento &lt; 3 ? throw new TimeoutException(&quot;el servicio de facturas tardó demasiado&quot;) : Task.CompletedTask);</span><span class="add">+            await bus.PublicarAsync(new PedidoCreado(951, 999, 50m), ct);</span><span class="add">+            await bus.EsperarInactivoAsync(ct);</span><span class="add">+            Ui.Ok($&quot;   Notificaciones: {intentos} intento(s) para el cliente 999 · Facturación: {lento} intentos para el timeout · muertos: {bus.MensajesMuertos.Count}&quot;);</span><span class="add">+        }</span><span class="add">+        Ui.Nota(&quot;Con criterio, lo permanente no gastó reintentos ni retrasó la fila; el timeout se siguió reintentando igual.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 34</b>
+══ 34. Lo permanente no se reintenta: el receptor dice qué pasó, la política decide ═══
+  Idea:     Reintentar sirve para lo pasajero. Un cliente que no existe no va a aparecer al tercer intento: se declara permanente y va directo a mensajes muertos.
+  Analogía: El sistema inmune distingue una herida que sana sola de un cuerpo extraño que no se va a disolver: a la primera le da tiempo, al segundo lo encapsula de inmediato.
+
+▸ Auditoría · lo que dejó escrito la escena 28
+   Notificaciones buscaba al cliente con First(): si no existía, «Sequence contains no matching element» (un error del runtime, en inglés).
+   La política reintentaba 3 veces con espera creciente algo que nunca iba a funcionar.
+
+▸ 1 · El receptor dice QUÉ pasó, con nombre
+   ✓ Notificaciones: FirstOrDefault(...) ?? throw new FallaPermanente(&quot;el cliente 999 no existe&quot;)
+   💡 El receptor no decide si se reintenta: solo dice que reintentar no cambiaría nada.
+
+▸ 2 · La política decide qué hacer con eso
+   Sin criterio (escena 28):
+   💡 Notificaciones falló con PedidoCreado (intento 1 de 3): el cliente 999 no existe. Reintenta en 20 ms
+   💡 Notificaciones falló con PedidoCreado (intento 2 de 3): el cliente 999 no existe. Reintenta en 40 ms
+   ✗ Notificaciones falló con PedidoCreado: el cliente 999 no existe
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): el servicio de facturas tardó demasiado. Reintenta en 20 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): el servicio de facturas tardó demasiado. Reintenta en 40 ms
+   ✓    Notificaciones: 3 intento(s) para el cliente 999 · Facturación: 3 intentos para el timeout · muertos: 1
+   Con criterio (Program.cs):
+   ✗ Notificaciones falló con PedidoCreado: el cliente 999 no existe (permanente: sin reintentos)
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): el servicio de facturas tardó demasiado. Reintenta en 20 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): el servicio de facturas tardó demasiado. Reintenta en 40 ms
+   ✓    Notificaciones: 1 intento(s) para el cliente 999 · Facturación: 3 intentos para el timeout · muertos: 1
+   💡 Con criterio, lo permanente no gastó reintentos ni retrasó la fila; el timeout se siguió reintentando igual.
+
+  🎤 Entrevista: ¿Todos los errores de un consumidor se reintentan?
+     Responde:  No. Separo pasajeros (timeout, servicio caído) de permanentes (dato inválido, entidad que no existe). El código que conoce el dominio dice cuál es, con un tipo de excepción propio; la política de reintentos decide qué hace con él. Lo permanente va directo a mensajes muertos: no gasta reintentos, no retrasa la fila y llega antes a una persona.</pre></div><h3>Por qué así</h3><ul><li>La escena recibe Notificaciones por constructor: la del contenedor.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E34_FallasPermanentes.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena compara la política con y sin criterio&quot;</b></pre><p class='commit'>Commit de referencia: 2935744. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">RabbitMQ y el diff</div><h2>la escena muestra RabbitMQ y la forma del diff</h2></div></div>
+<p class="analogia">Lo mismo en RabbitMQ y la forma del diff.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E34_FallasPermanentes.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E34_FallasPermanentes.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E34_FallasPermanentes.cs</span><span class="hunk">@@ -44,5 +44,15 @@ public sealed class E34_FallasPermanentes(Notificaciones notificaciones) : IEsce</span><span class="ctx">             Ui.Ok($&quot;   Notificaciones: {intentos} intento(s) para el cliente 999 · Facturación: {lento} intentos para el timeout · muertos: {bus.MensajesMuertos.Count}&quot;);</span><span class="ctx">         }</span><span class="ctx">         Ui.Nota(&quot;Con criterio, lo permanente no gastó reintentos ni retrasó la fila; el timeout se siguió reintentando igual.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;3 · Lo mismo en RabbitMQ&quot;);</span><span class="add">+        Ui.Info(&quot;BusRabbitMq usa la misma regla: una FallaPermanente se rechaza sin reencolar en el primer intento → musa.muertos.&quot;);</span><span class="add">+        Ui.Ok(&quot;El contrato del bus tiene una prueba más («lo permanente muere al primer intento») y pasa contra los dos transportes.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   FallaPermanente, PoliticaDeReintentos.EsPermanente (opcional, al final) y Reintenta, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   Notificaciones lanza FallaPermanente; los dos buses preguntan a la política; Program.cs y Musa.Notificaciones activan el criterio&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  IBusDeEventos, las hormonas, la bandeja de entrada y la política por defecto (sin criterio = como antes)&quot;);</span><span class="add">+        Ui.Nota(&quot;Lo único visible en escenas anteriores: la escena 28 ahora muestra «el cliente 999 no existe» en vez del mensaje del runtime.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 34</b>
+══ 34. Lo permanente no se reintenta: el receptor dice qué pasó, la política decide ═══
+  Idea:     Reintentar sirve para lo pasajero. Un cliente que no existe no va a aparecer al tercer intento: se declara permanente y va directo a mensajes muertos.
+  Analogía: El sistema inmune distingue una herida que sana sola de un cuerpo extraño que no se va a disolver: a la primera le da tiempo, al segundo lo encapsula de inmediato.
+
+▸ Auditoría · lo que dejó escrito la escena 28
+   Notificaciones buscaba al cliente con First(): si no existía, «Sequence contains no matching element» (un error del runtime, en inglés).
+   La política reintentaba 3 veces con espera creciente algo que nunca iba a funcionar.
+
+▸ 1 · El receptor dice QUÉ pasó, con nombre
+   ✓ Notificaciones: FirstOrDefault(...) ?? throw new FallaPermanente(&quot;el cliente 999 no existe&quot;)
+   💡 El receptor no decide si se reintenta: solo dice que reintentar no cambiaría nada.
+
+▸ 2 · La política decide qué hacer con eso
+   Sin criterio (escena 28):
+   💡 Notificaciones falló con PedidoCreado (intento 1 de 3): el cliente 999 no existe. Reintenta en 20 ms
+   💡 Notificaciones falló con PedidoCreado (intento 2 de 3): el cliente 999 no existe. Reintenta en 40 ms
+   ✗ Notificaciones falló con PedidoCreado: el cliente 999 no existe
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): el servicio de facturas tardó demasiado. Reintenta en 20 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): el servicio de facturas tardó demasiado. Reintenta en 40 ms
+   ✓    Notificaciones: 3 intento(s) para el cliente 999 · Facturación: 3 intentos para el timeout · muertos: 1
+   Con criterio (Program.cs):
+   ✗ Notificaciones falló con PedidoCreado: el cliente 999 no existe (permanente: sin reintentos)
+   💡 Facturación falló con PedidoCreado (intento 1 de 3): el servicio de facturas tardó demasiado. Reintenta en 20 ms
+   💡 Facturación falló con PedidoCreado (intento 2 de 3): el servicio de facturas tardó demasiado. Reintenta en 40 ms
+   ✓    Notificaciones: 1 intento(s) para el cliente 999 · Facturación: 3 intentos para el timeout · muertos: 1
+   💡 Con criterio, lo permanente no gastó reintentos ni retrasó la fila; el timeout se siguió reintentando igual.
+
+▸ 3 · Lo mismo en RabbitMQ
+   BusRabbitMq usa la misma regla: una FallaPermanente se rechaza sin reencolar en el primer intento → musa.muertos.
+   ✓ El contrato del bus tiene una prueba más («lo permanente muere al primer intento») y pasa contra los dos transportes.
+
+▸ La forma del diff
+   ✓ Agregado:   FallaPermanente, PoliticaDeReintentos.EsPermanente (opcional, al final) y Reintenta, esta escena
+   Ajustado:   Notificaciones lanza FallaPermanente; los dos buses preguntan a la política; Program.cs y Musa.Notificaciones activan el criterio
+   ✓ Sin tocar:  IBusDeEventos, las hormonas, la bandeja de entrada y la política por defecto (sin criterio = como antes)
+   💡 Lo único visible en escenas anteriores: la escena 28 ahora muestra «el cliente 999 no existe» en vez del mensaje del runtime.
+
+  🎤 Entrevista: ¿Todos los errores de un consumidor se reintentan?
+     Responde:  No. Separo pasajeros (timeout, servicio caído) de permanentes (dato inválido, entidad que no existe). El código que conoce el dominio dice cuál es, con un tipo de excepción propio; la política de reintentos decide qué hace con él. Lo permanente va directo a mensajes muertos: no gasta reintentos, no retrasa la fila y llega antes a una persona.</pre></div><h3>Por qué así</h3><ul><li>Sin criterio = como antes: nada cambia para quien no lo pide.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E34_FallasPermanentes.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra RabbitMQ y la forma del diff&quot;</b></pre><p class='commit'>Commit de referencia: 207580c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>R19, lo permanente no se reintenta; la escena 34 en el README</h2></div></div>
+<p class="analogia">R19 cerrado; la escena 34 en el README.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md   |  8 +++++---
+ src/Musa.Demo/README.md         | 12 +++++++++++-
+ src/Musa.Demo/docs/evolucion.md |  2 +-
+ 3 files changed, 17 insertions(+), 5 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 33 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso, el contrato de las hormonas).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 34 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso, el contrato de las hormonas, fallas permanentes).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -134,6 +134,7 @@ flowchart LR</span><span class="ctx"> | DC35 | **RabbitMQ como adaptador** de `IBusDeEventos`, elegido en la raíz de composición con `MUSA_BUS`. Sobre en `MessageId`/`Type`, exchange topic, una cola quorum por receptor y tipo, confirmaciones del publicador; reintentos contados por el adaptador (copia con `musa-entrega` a la cola de ESE receptor) y dead-letter exchange al rendirse | Contar con `x-delivery-count` del broker (no llegó en RabbitMQ 4 con AMQP 0.9.1 en las pruebas); `requeue` infinito; un exchange por receptor; Service Bus primero (necesita cuenta en la nube) | un receptor vive en otro proceso o la carga pide particionar |</span><span class="ctx"> | DC36 | **Negociar no aparta; aceptar sí**, y en ese orden: `ServicioPiezaNegociada` aparta la obra (reserva atómica, por la vigencia del acuerdo) ANTES de aceptar; si ya no está, no acepta y la negociación sigue abierta; si la célula no acepta, suelta la obra. `Pedido.AgregarEjemplarAcordado` junta las reglas del ejemplar y del acuerdo | Apartar al abrir la negociación (exclusividad gratis por una oferta baja); aceptar y luego intentar apartar (se promete algo ya vendido); poner la disponibilidad dentro de `Negociacion` | G13 se responde con otro plazo o sin apartado |</span><span class="ctx"> | DC37 | **Mudar una célula, no reescribirla**: Notificaciones corre en `src/Musa.Notificaciones` (Generic Host + un `BackgroundService`) con el MISMO nombre de receptor, así que comparte la cola y el broker reparte (consumidores en competencia). El relevo de la bandeja de salida corre solo (`PeriodicTimer`, cada 5 s) cuando hay broker | Un servicio nuevo con su propio modelo de Notificaciones; HTTP entre procesos; depender de que alguien cree un pedido para vaciar la bandeja | dos instancias de un receptor (la bandeja de entrada pasa a una tabla compartida) |</span><span class="add">+| DC38 | **El receptor dice qué pasó; la política decide**: `FallaPermanente` (lanzada por quien conoce el dominio, p. ej. Notificaciones con un cliente inexistente) y `PoliticaDeReintentos.EsPermanente` (opcional, al final; sin él, todo se reintenta como antes). Los dos buses usan `Reintenta(ex, intento)` | Clasificar por tipo de excepción del runtime (`InvalidOperationException` es pasajera en un lado y permanente en otro); que el receptor decida reintentar; reintentar todo | aparecen fallas que solo un humano puede clasificar (entonces: muertos con etiqueta) |</span><span class="ctx"> | DC30 | Liquidar: el sistema propone (solo lo despachado, solo lo del vendedor), una **persona** firma, aprobar y encolar son un solo paso y el pago ocurre en una **vuelta posterior** con **clave de idempotencia**; tras 3 fallas, **mensajes muertos**; el libro mayor **solo agrega** | Pagar en el mismo paso que se aprueba; reintentar sin clave; corregir saldos con UPDATE | cambia el proveedor de pagos o su forma de idempotencia |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="hunk">@@ -167,7 +168,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R13 | Límite de uso del proveedor (`429`) o caída prolongada | Media | Media | **Mitigar**: caché con vencimiento, circuit breaker y degradación decidida por el negocio según la criticidad |</span><span class="ctx"> | R14 | Datos personales enviados a un tercero (o a una API de práctica) | Alta | Baja | **Resolver antes**: solo los datos mínimos; las APIs de práctica nunca reciben datos de clientes |</span><span class="ctx"> | R18 | ~~Receptores no idempotentes~~ | — | — | **Resuelto** en proceso (escena 20, DC22): el mismo hecho dos veces produce un solo efecto. Con un broker, la bandeja se guarda en la misma transacción que el efecto |</span><span class="del">-| R19 | ~~Si un receptor falla, el evento se pierde para ese receptor~~ | — | — | **Resuelto** (escenas 24, 27 y 28, DC33): pagos, publicación y receptores tienen reintentos y mensajes muertos. Pendiente: no reintentar lo que se sabe permanente, y los reintentos en memoria detienen la fila (en un broker no) |</span><span class="add">+| R19 | ~~Si un receptor falla, el evento se pierde para ese receptor~~ | — | — | **Resuelto** (escenas 24, 27 y 28, DC33): pagos, publicación y receptores tienen reintentos y mensajes muertos. Lo permanente ya no se reintenta (escena 34, DC38). Pendiente: los reintentos en memoria detienen la fila (en un broker no) |</span><span class="ctx"> | R20 | Los eventos no tienen identidad ni hora: no se pueden deduplicar, ordenar ni trazar | Media | — | DC21 |</span><span class="ctx"> | R21 | El canal es ilimitado (`CreateUnbounded`): sin contrapresión si un receptor se atrasa | Baja hoy | — | Canal acotado o broker |</span><span class="ctx"> | R10 | `Notificaciones` avisa por **todos** los canales en **cada** evento | Alta con volumen social (spam) | Baja hoy | Preferencias, avisos en la app y resumen antes del primer &quot;seguir&quot; |</span><span class="hunk">@@ -181,7 +182,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="ctx"> | Un receptor en otro proceso recibe una vez | `ProcesoRemotoTests`: lanza `Musa.Notificaciones` como proceso aparte contra RabbitMQ en un contenedor, publica el mismo evento dos veces → un aviso, el duplicado ignorado; `RelevoBandejaDeSalidaTests`: el relevo vacía la bandeja cuando el broker vuelve y apagarlo no pierde nada | 1 efecto, 0 perdidos | ✓ automatizada (la de procesos necesita Docker) |</span><span class="ctx"> | El broker se comporta como el bus en memoria | `ContratoDelBus`: las mismas 5 pruebas (sobre, abanico, duplicado, pasajero, venenoso) contra `BusEnMemoria` y contra RabbitMQ 4 en un contenedor | 10/10 | ✓ automatizada (la mitad necesita Docker) |</span><span class="del">-| Las 33 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 34 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="hunk">@@ -199,6 +200,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Cada vendedor despacha lo suyo sin romper a nadie | `EstadoSubPedidoTests`: caracterización del envío entero (un solo cambio de estado, un solo `PedidoEnviado`); con una parte enviada el pedido sigue en proceso y no acepta cambios; `PedidoEnviado` sale una vez y al final; la galería se liquida cuando sale lo suyo | 100 % | ✓ automatizada |</span><span class="ctx"> | Ningún umbral se compara en la escala equivocada | `UmbralesTests`: caracterización de los bordes (2,000 · 500 · 15/25/40/10); en USD el camino con `Dinero` da lo mismo que el `decimal`; 2,500 CLP contra el umbral en USD falla; con el umbral en CLP funciona | 0 comparaciones entre monedas | ✓ automatizada |</span><span class="ctx"> | Recibir dos veces el mismo evento no cambia nada | `IdempotenciaTests`: sin bandeja el stock baja 4 (el problema, fijado); con bandeja baja 2; 100 entregas simultáneas procesan una | 0 efectos duplicados | ✓ automatizada |</span><span class="add">+| Lo permanente no gasta reintentos | `FallasPermanentesTests` (caracterización: sin criterio, 3 intentos) y el contrato del bus en los dos transportes: con criterio, una `FallaPermanente` muere al primer intento y un timeout se sigue reintentando | 1 intento | ✓ automatizada |</span><span class="ctx"> | Ningún evento se pierde en silencio | `LiquidacionTests`, `BandejaDeSalidaTests` y `MensajesMuertosTests`: pagos, publicación y receptores; lo pasajero se reintenta solo, lo venenoso queda muerto solo para su receptor, reintentar lo procesa una vez | 0 perdidos | ✓ automatizada |</span><span class="ctx"> | Los eventos de ayer se siguen entendiendo | `ContratoHormonasTests`: v0 grabado y v1 se leen igual; el escritor produce v1 byte a byte; un v2 con campos nuevos se lee; lo obligatorio que falta o con tipo equivocado → `JsonException`; `MensajesViejosTests`: un v0 en la cola de RabbitMQ real lo lee el consumidor nuevo | 100 % | ✓ automatizada |</span><span class="ctx"> | Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -7,7 +7,7 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La esce</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 33 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 34 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud + el contrato del bus (la parte de RabbitMQ necesita Docker; sin él se salta)</span><span class="ctx"> ```</span><span class="hunk">@@ -49,6 +49,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 34 | **Fallas permanentes** | Un cliente que no existe no aparece al tercer intento: Notificaciones lanza `FallaPermanente` y, con criterio, va directo a muertos; un timeout se sigue reintentando | `Mensajeria/FallaPermanente.cs` |</span><span class="ctx"> | 33 | **El contrato de las hormonas** | v0 (grabado de la escena 30) viajaba con `Item1`/`Item2` y una propiedad calculada; v1 se escribe a mano, se documenta en AsyncAPI y el lector entiende las dos versiones, también en una cola de RabbitMQ real | `Salida/ContratoHormonas.cs`, `docs/asyncapi.yaml` |</span><span class="ctx"> | 32 | **Un receptor en otro proceso** | Notificaciones vive en `src/Musa.Notificaciones` (Generic Host); misma cola, mismo código; probado lanzando el proceso de verdad contra RabbitMQ; el relevo de la bandeja de salida corre solo | `src/Musa.Notificaciones/ReceptorRemoto.cs` |</span><span class="ctx"> | 31 | **Negociar una pieza única** | Negociar no aparta la obra; aceptar sí, y primero se aparta: si se vendió mientras negociaban, no se acepta y la negociación sigue abierta; 100 compradores de lista contra la aceptación → 1 dueño | `Aplicacion/ServicioPiezaNegociada.cs` |</span><span class="hunk">@@ -335,3 +336,12 @@ Cierra DC25. Mientras todo vivía en un proceso, el contrato era el tipo de C#;</span><span class="ctx"> - **Referencia.** El escritor tiene que producir `hormona-*.v1.json` byte a byte: cambiar el contrato obliga a regrabar, y eso se ve en el diff.</span><span class="ctx"> - **El día del despliegue.** `MensajesViejosTests` publica un cuerpo v0 en RabbitMQ real, como el publicador anterior, y el consumidor nuevo lo entiende.</span><span class="ctx"> - **Documentado.** `docs/asyncapi.yaml` (AsyncAPI 3.0): canales, mensajes, campos obligatorios y las reglas de evolución.</span><span class="add">+</span><span class="add">+## Escena 34: fallas permanentes</span><span class="add">+</span><span class="add">+Cierra el pendiente de la escena 28: reintentar sirve para lo pasajero, no para lo que nunca va a funcionar.</span><span class="add">+</span><span class="add">+- **El receptor dice qué pasó.** Notificaciones ya no usa `First()` (que fallaba con un mensaje del runtime en inglés): si el cliente no existe, lanza `FallaPermanente(&quot;el cliente 999 no existe&quot;)`.</span><span class="add">+- **La política decide.** `PoliticaDeReintentos` recibe, opcional y al final, `EsPermanente`. Con `FallaDeclaradaPermanente` (lo que usan `Program.cs` y `Musa.Notificaciones`), una falla permanente va directo a mensajes muertos en el primer intento; un timeout se sigue reintentando. Sin criterio, todo se reintenta como en la escena 28.</span><span class="add">+- **En los dos transportes.** `BusEnMemoria` y `BusRabbitMq` preguntan lo mismo (`Reintenta(ex, intento)`), y el contrato del bus suma una prueba que pasa contra los dos.</span><span class="add">+- **Lo visible en escenas anteriores.** La escena 28 ahora muestra «el cliente 999 no existe» en vez del mensaje del runtime, con los mismos 3 intentos (su política no tiene criterio).</span><span class="dfile">src/Musa.Demo/docs/evolucion.md</span><span class="hunk">@@ -80,7 +80,7 @@ Hoy todo vive en un proceso y el bus es un `Channel` en memoria. Fuera del proce</span><span class="ctx"> </span><span class="ctx"> 1. ✓ **Sobre + idempotencia** (DC21 en parte, DC22): `EventoId` en cada hormona y una bandeja de entrada por receptor. Hecho en la escena 20, probado entregando cada evento dos veces.</span><span class="ctx"> 2. ✓ **Bandeja de salida** (DC23): órdenes de pago (escena 24) y hormonas del bus (escena 27). El pedido y su hormona se guardan juntos; el relevo publica en orden, reintenta y manda a mensajes muertos.</span><span class="del">-3. ✓ **Reintentos y cola de mensajes muertos** (R19): pagos (24), publicación (27) y receptores (28). Lo pasajero se reintenta solo; lo venenoso queda por receptor hasta que una persona lo reintente.</span><span class="add">+3. ✓ **Reintentos y cola de mensajes muertos** (R19): pagos (24), publicación (27) y receptores (28). Lo pasajero se reintenta solo; lo venenoso queda por receptor hasta que una persona lo reintente. Lo que el receptor declara permanente va directo a muertos (escena 34).</span><span class="ctx"> 4. ✓ **Recién entonces un broker** (escena 30): `BusRabbitMq` detrás de `IBusDeEventos`, con el mismo contrato que el bus en memoria; `MUSA_BUS` corre todo el demo sobre RabbitMQ. Notificaciones ya vive en su propio proceso (escena 32) y el relevo de la bandeja de salida corre solo. Falta la bandeja de entrada compartida para varias instancias y, en la nube, un broker gestionado (DC24). Probado con **Testcontainers** (el repositorio ya usa Docker para SQL Server); en la nube, **LocalStack** o **Azurite** permiten ensayar sin costo.</span><span class="ctx"> 5. ✓ **Contratos de eventos** (DC25, escena 33): `ContratoHormonas` escribe v1 explícito y lee v0 y v1; `docs/asyncapi.yaml`; grabaciones v0 (reales) y v1 (referencia) con pruebas, también contra RabbitMQ real.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   214, Omitido:     0, Total:   214, Duración: 807 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    14, Omitido:     0, Total:    14, Duración: 11 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/42-escena-34-fallas-permanentes</code> (sin contar comentarios): 214 pruebas unitarias y 14 de integración.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+ M src/Musa.Demo/docs/evolucion.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: R19, lo permanente no se reintenta; la escena 34 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/85-escena-34-fallas-permanentes</b></pre><p class='commit'>Commit de referencia: af05ef0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Notificaciones vuelve a First()</h3><pre class='diff'><span class='add'>// en Notificaciones.AlCrearseUnPedido, «es lo mismo»
+var cliente = (await catalogo.ClientesAsync(ct)).First(c =&gt; c.ClienteId == e.ClienteId);</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Con error! - Con error:     2, Superado:   212, Omitido:     0, Total:   214, Duración: 670 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.66]     Musa.Demo.Tests.FallasPermanentesTests.Con_criterio_lo_permanente_muere_al_primer_intento [FAIL]
+[xUnit.net 00:00:00.67]     Musa.Demo.Tests.FallasPermanentesTests.Notificaciones_dice_que_un_cliente_inexistente_es_permanente [FAIL]</pre><p><code>Notificaciones_dice_que_un_cliente_inexistente_es_permanente</code> y <code>Con_criterio_lo_permanente_muere_al_primer_intento</code> se ponen rojas. La política tiene criterio, pero el receptor ya no dice qué pasó: «Sequence contains no matching element» se reintenta tres veces. Sin el receptor que conoce el dominio, la política no tiene a quién escuchar.</p></div><div class='evita'><h3>Experimento 2 · BusRabbitMq ignora la política</h3><pre class='diff'><span class='add'>// en BusRabbitMq, «RabbitMQ ya tiene su dead-letter»
+if (intento &gt;= _politica.Intentos)</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.IntegracionTests</b>
+Con error! - Con error:     1, Superado:    13, Omitido:     0, Total:    14, Duración: 11 s - Musa.Demo.IntegracionTests.dll (net10.0)
+[xUnit.net 00:00:11.91]     Musa.Demo.IntegracionTests.ContratoRabbitMq.Permanente [FAIL]</pre><p><code>ContratoRabbitMq.Permanente</code> se pone roja y <code>ContratoEnMemoria.Permanente</code> sigue verde: el mismo receptor, en un transporte, se intenta una vez y en el otro, tres. Para eso está el contrato corrido contra los dos.</p></div></section><section class='sec'><h2>La escena 34: las fallas permanentes</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/42-escena-34-fallas-permanentes</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Mensajeria/FallaPermanente.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Mensajeria/FallaPermanente.cs · «reintentar no va a cambiar nada», dicho con un tipo.
+namespace Musa.Demo.Mensajeria;
+
+/// &lt;summary&gt;
+/// Escena 34 · R19. Un receptor la lanza cuando SABE que reintentar no va a cambiar nada: el cliente no existe, el dato
+/// es inválido, la regla no se cumple. No es un error de red ni un servicio caído (eso sí se reintenta).
+/// Quien decide qué hacer con ella es la política de reintentos (PoliticaDeReintentos.EsPermanente), no el receptor.
+/// &lt;/summary&gt;
+public sealed class FallaPermanente(string mensaje, Exception? causa = null) : Exception(mensaje, causa);
+</span></pre><h3>tests/Musa.Demo.Tests/FallasPermanentesTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/FallasPermanentesTests.cs · primero lo que pasa hoy con una falla que nunca se va a arreglar.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Escena 34 · R19, lo que se sabe permanente no se reintenta. Primero la CARACTERIZACIÓN: con la política de la escena 28,
+/// un PedidoCreado de un cliente inexistente se intenta 3 veces antes de morir. Se escribieron antes del cambio.
+/// &lt;/summary&gt;
+[Collection(nameof(ConsolaCompartida))] // el bus escribe en consola: las pruebas que la silencian no corren a la vez
+public class FallasPermanentesTests
+{
+    private static readonly PoliticaDeReintentos TresRapidos = new(3, TimeSpan.FromMilliseconds(1));
+
+    private static Notificaciones Notificaciones() =&gt;
+        new(new CatalogoEnMemoria(TimeSpan.Zero), [new NotificadorEmail(new EmailEnConsola())]);
+
+    // Silencia la consola mientras corre el bus (sus mensajes no son parte de la prueba).
+    private static async Task Callado(Func&lt;Task&gt; accion)
+    {
+        var original = Console.Out;
+        Console.SetOut(TextWriter.Null);
+        try { await accion(); }
+        finally { Console.SetOut(original); }
+    }
+
+    // ── Caracterización ──────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Un_cliente_inexistente_hace_fallar_a_Notificaciones()
+    {
+        var falla = await Record.ExceptionAsync(() =&gt; Notificaciones().AlCrearseUnPedido(new PedidoCreado(901, 999, 10m), default));
+
+        Assert.NotNull(falla);
+    }
+
+    [Fact] // Con la política de la escena 28 se gastan los 3 intentos
+    public async Task Con_la_politica_de_la_escena_28_se_intenta_tres_veces()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), TresRapidos);
+        var notificaciones = Notificaciones();
+        var intentos = 0;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, async (e, ct) =&gt; { intentos++; await notificaciones.AlCrearseUnPedido(e, ct); });
+
+        await Callado(async () =&gt; { await bus.PublicarAsync(new PedidoCreado(901, 999, 10m)); await bus.EsperarInactivoAsync(); });
+
+        Assert.Equal(3, intentos);
+        Assert.Equal(3, Assert.Single(bus.MensajesMuertos).Intentos);
+    }
+
+    // ── Funciones de aptitud: lo permanente no gasta reintentos; lo pasajero sí los usa ──
+
+    private static readonly PoliticaDeReintentos ConCriterio = new(3, TimeSpan.FromMilliseconds(1), PoliticaDeReintentos.FallaDeclaradaPermanente);
+
+    [Fact]
+    public async Task Notificaciones_dice_que_un_cliente_inexistente_es_permanente()
+    {
+        var falla = await Assert.ThrowsAsync&lt;FallaPermanente&gt;(() =&gt; Notificaciones().AlCrearseUnPedido(new PedidoCreado(901, 999, 10m), default));
+
+        Assert.Equal(&quot;el cliente 999 no existe&quot;, falla.Message);
+    }
+
+    [Fact] // El caso que dejó pendiente la escena 28
+    public async Task Con_criterio_lo_permanente_muere_al_primer_intento()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), ConCriterio);
+        var notificaciones = Notificaciones();
+        var intentos = 0;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, async (e, ct) =&gt; { intentos++; await notificaciones.AlCrearseUnPedido(e, ct); });
+
+        await Callado(async () =&gt; { await bus.PublicarAsync(new PedidoCreado(901, 999, 10m)); await bus.EsperarInactivoAsync(); });
+
+        Assert.Equal(1, intentos);
+        var muerto = Assert.Single(bus.MensajesMuertos);
+        Assert.Equal((1, &quot;el cliente 999 no existe&quot;), (muerto.Intentos, muerto.Motivo));
+    }
+
+    [Fact] // El criterio no vuelve permanente lo pasajero
+    public async Task Con_criterio_lo_pasajero_se_sigue_reintentando()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), ConCriterio);
+        var intentos = 0;
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt; ++intentos &lt; 3 ? throw new TimeoutException(&quot;lento&quot;) : Task.CompletedTask);
+
+        await Callado(async () =&gt; { await bus.PublicarAsync(new PedidoCreado(902, 8, 10m)); await bus.EsperarInactivoAsync(); });
+
+        Assert.Equal(3, intentos);
+        Assert.Empty(bus.MensajesMuertos);
+    }
+
+    [Theory] // La regla, sola
+    [InlineData(1, false, true)]
+    [InlineData(2, false, true)]
+    [InlineData(3, false, false)]
+    [InlineData(1, true, false)]
+    public void Reintenta_solo_lo_pasajero_y_dentro_del_tope(int intento, bool permanente, bool esperado)
+    {
+        Exception ex = permanente ? new FallaPermanente(&quot;no&quot;) : new TimeoutException(&quot;lento&quot;);
+
+        Assert.Equal(esperado, ConCriterio.Reintenta(ex, intento));
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E34_FallasPermanentes.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E34_FallasPermanentes.cs · escena 34: el receptor dice qué pasó; la política decide.
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E34_FallasPermanentes(Notificaciones notificaciones) : IEscena
+{
+    public int Numero =&gt; 34;
+    public string Titulo =&gt; &quot;Lo permanente no se reintenta: el receptor dice qué pasó, la política decide&quot;;
+    public string Idea =&gt; &quot;Reintentar sirve para lo pasajero. Un cliente que no existe no va a aparecer al tercer intento: se declara permanente y va directo a mensajes muertos.&quot;;
+    public string Analogia =&gt; &quot;El sistema inmune distingue una herida que sana sola de un cuerpo extraño que no se va a disolver: a la primera le da tiempo, al segundo lo encapsula de inmediato.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Todos los errores de un consumidor se reintentan?&quot;,
+        &quot;No. Separo pasajeros (timeout, servicio caído) de permanentes (dato inválido, entidad que no existe). El código que conoce el &quot;
+        + &quot;dominio dice cuál es, con un tipo de excepción propio; la política de reintentos decide qué hace con él. Lo permanente va &quot;
+        + &quot;directo a mensajes muertos: no gasta reintentos, no retrasa la fila y llega antes a una persona.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Auditoría · lo que dejó escrito la escena 28&quot;);
+        Ui.Info(&quot;Notificaciones buscaba al cliente con First(): si no existía, «Sequence contains no matching element» (un error del runtime, en inglés).&quot;);
+        Ui.Info(&quot;La política reintentaba 3 veces con espera creciente algo que nunca iba a funcionar.&quot;);
+
+        Ui.Paso(&quot;1 · El receptor dice QUÉ pasó, con nombre&quot;);
+        Ui.Ok(&quot;Notificaciones: FirstOrDefault(...) ?? throw new FallaPermanente(\&quot;el cliente 999 no existe\&quot;)&quot;);
+        Ui.Nota(&quot;El receptor no decide si se reintenta: solo dice que reintentar no cambiaría nada.&quot;);
+
+        Ui.Paso(&quot;2 · La política decide qué hacer con eso&quot;);
+        foreach (var (nombre, politica) in new[]
+                 {
+                     (&quot;Sin criterio (escena 28)&quot;, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(20))),
+                     (&quot;Con criterio (Program.cs)&quot;, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(20), PoliticaDeReintentos.FallaDeclaradaPermanente)),
+                 })
+        {
+            Ui.Info($&quot;{nombre}:&quot;);
+            // Un bus propio por política: los dos casos no se mezclan.
+            var bus = new BusEnMemoria(new BandejaDeEntrada(), politica);
+            var intentos = 0;
+            var lento = 0;
+            bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, async (e, c) =&gt; { intentos++; await notificaciones.AlCrearseUnPedido(e, c); });
+            bus.Suscribir&lt;PedidoCreado&gt;(&quot;Facturación&quot;, (_, _) =&gt; ++lento &lt; 3 ? throw new TimeoutException(&quot;el servicio de facturas tardó demasiado&quot;) : Task.CompletedTask);
+            await bus.PublicarAsync(new PedidoCreado(951, 999, 50m), ct);
+            await bus.EsperarInactivoAsync(ct);
+            Ui.Ok($&quot;   Notificaciones: {intentos} intento(s) para el cliente 999 · Facturación: {lento} intentos para el timeout · muertos: {bus.MensajesMuertos.Count}&quot;);
+        }
+        Ui.Nota(&quot;Con criterio, lo permanente no gastó reintentos ni retrasó la fila; el timeout se siguió reintentando igual.&quot;);
+
+        Ui.Paso(&quot;3 · Lo mismo en RabbitMQ&quot;);
+        Ui.Info(&quot;BusRabbitMq usa la misma regla: una FallaPermanente se rechaza sin reencolar en el primer intento → musa.muertos.&quot;);
+        Ui.Ok(&quot;El contrato del bus tiene una prueba más («lo permanente muere al primer intento») y pasa contra los dos transportes.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   FallaPermanente, PoliticaDeReintentos.EsPermanente (opcional, al final) y Reintenta, esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   Notificaciones lanza FallaPermanente; los dos buses preguntan a la política; Program.cs y Musa.Notificaciones activan el criterio&quot;);
+        Ui.Ok(&quot;Sin tocar:  IBusDeEventos, las hormonas, la bandeja de entrada y la política por defecto (sin criterio = como antes)&quot;);
+        Ui.Nota(&quot;Lo único visible en escenas anteriores: la escena 28 ahora muestra «el cliente 999 no existe» en vez del mensaje del runtime.&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/43-escena-35-bandeja-compartida</code>, paga la deuda de la escena 32:
+la bandeja de entrada pasa a una <b>tabla compartida</b>, para que dos instancias no procesen el mismo duplicado.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/42-escena-34-fallas-permanentes</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test tests/Musa.Demo.Tests --filter FallasPermanentesTests</code></td><td>Las 9 pruebas de esta parte (2 de caracterización).</td></tr><tr><td><code>dotnet test tests/Musa.Demo.IntegracionTests --filter Permanente</code></td><td>La sexta cláusula, contra los dos transportes.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 34</code></td><td>Correr la escena 34.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
