@@ -74,6 +74,8 @@ public sealed class Negociacion
         // Ultima!: aquí ya hay una propuesta del comprador (si no, Validar habría dicho «no es tu turno»).
         if (monto.Monto <= Ultima!.Value.Monto.Monto)
             return Resultado.Falla("Una contraoferta tiene que ser mayor que la oferta que responde.");
+        if (monto.Monto < _piso.Monto)
+            return Resultado.Falla("La contraoferta está por debajo de lo que el vendedor puede aceptar."); // sin revelar el piso
         _propuestas.Add((Parte.Vendedor, monto, ahora));
         return Resultado.Ok();
     }
