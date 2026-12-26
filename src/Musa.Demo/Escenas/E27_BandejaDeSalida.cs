@@ -57,6 +57,23 @@ public sealed class E27_BandejaDeSalida(ILectorCatalogo catalogo, ILectorVariant
         Ui.Info("… el broker vuelve. La próxima vuelta del relevo:");
         Ui.Ok($"{await repo.BandejaDeSalida.DespacharAsync(broker, ct)} hormona publicada");
         await broker.EsperarInactivoAsync(ct);
+
+        Ui.Paso("La confirmación se pierde: al menos una vez");
+        broker.PublicarSinConfirmar = true;
+        var otro = (await servicio.CrearAsync(new SolicitudPedido(8, null, null, [(33, 1)]), ct)).Valor!;
+        await broker.EsperarInactivoAsync(ct);
+        Ui.Info($"Pedido #{otro.PedidoId}: el broker lo recibió, pero sin confirmación la hormona sigue en la bandeja ({repo.BandejaDeSalida.Pendientes.Count})");
+        await repo.BandejaDeSalida.DespacharAsync(broker, ct);
+        await broker.EsperarInactivoAsync(ct);
+        Ui.Ok($"Se republicó con el MISMO EventoId y la bandeja de entrada de Notificaciones la ignoró: {avisos} avisos por 2 pedidos");
+
+        Ui.Paso("Lo que nunca sale: mensajes muertos (R19 del lado de salida)");
+        broker.FallarProximas = BandejaDeSalida.MaxIntentos;
+        await servicio.CrearAsync(new SolicitudPedido(8, null, null, [(1, 1)]), ct); // el intento inmediato es el primero
+        for (var i = 1; i < BandejaDeSalida.MaxIntentos; i++) await repo.BandejaDeSalida.DespacharAsync(broker, ct);
+        foreach (var (h, motivo) in repo.BandejaDeSalida.MensajesMuertos)
+            Ui.Mal($"{h.GetType().Name} {h.EventoId.ToString()[..8]} → mensajes muertos: {motivo}");
+        Ui.Nota("No se reintenta para siempre ni se borra: una persona decide si la republica o la descarta.");
     }
 
     private static string Describir(IReadOnlyList<IHormona> hormonas) =>
