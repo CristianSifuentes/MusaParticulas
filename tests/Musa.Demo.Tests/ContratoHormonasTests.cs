@@ -24,4 +24,15 @@ public class ContratoHormonasTests
         Assert.Equal((Guid.Parse("0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01"), 951, 8, 64000m, (int?)12, "CLP"),
                      (e.EventoId, e.PedidoId, e.ClienteId, e.Total, e.SubdivisionEnvioId, e.Moneda));
     }
+
+    [Fact]
+    public void PedidoEnviado_v0_viaja_con_Item1_e_Item2()
+    {
+        var crudo = ContratosGrabados.Leer("hormona-PedidoEnviado.v0.json");
+        var e = JsonSerializer.Deserialize<PedidoEnviado>(crudo, ComoEnLaEscena30)!;
+
+        Assert.Contains("\"Item1\"", crudo);
+        Assert.Equal([(22, 2), (33, 1)], e.Lineas);
+        Assert.Equal([(22, 2), (1004, 1)], e.Variantes!);
+    }
 }
