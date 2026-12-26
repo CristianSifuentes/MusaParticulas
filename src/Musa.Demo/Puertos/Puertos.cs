@@ -116,3 +116,9 @@ public interface ILectorCreadores
     Task<IReadOnlyList<Creador>> CreadoresAsync(CancellationToken ct = default);
     Task<IReadOnlyList<Autoria>> AutoriasAsync(CancellationToken ct = default);
 }
+
+/// <summary>Lectura de vendedores (futura tabla Vendedores). Interfaz nueva y aparte: nada existente la necesita.</summary>
+public interface ILectorVendedores
+{
+    Task<IReadOnlyList<Vendedor>> VendedoresAsync(CancellationToken ct = default);
+}
