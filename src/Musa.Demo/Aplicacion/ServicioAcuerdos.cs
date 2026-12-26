@@ -8,6 +8,7 @@ namespace Musa.Demo.Aplicacion;
 /// Escena 29 · caso de uso «comprar a precio acordado». Orquesta dos garantías, igual que ServicioEjemplares:
 ///   - que el acuerdo no se haya usado en NINGÚN otro pedido: el registro, atómico;
 ///   - que ESTE pedido lo acepte (cliente, variante, vigencia, moneda): la membrana del Pedido.
+/// Si el pedido lo rechaza después de tomarlo, se libera (compensación): un acuerdo nunca queda tomado por nadie.
 /// </summary>
 public sealed class ServicioAcuerdos(IRegistroAcuerdos registro)
 {
@@ -18,6 +19,7 @@ public sealed class ServicioAcuerdos(IRegistroAcuerdos registro)
             return Resultado.Falla($"Ese precio acordado ya se usó en el pedido #{registro.UsadoPor(acuerdo.NegociacionId)}: vale para una compra.");
 
         var r = pedido.AgregarAcordado(variante, acuerdo, ahora);
+        if (!r.Exito) registro.Liberar(acuerdo.NegociacionId, pedido.PedidoId); // compensación
         return r;
     }
 }
