@@ -1,0 +1,25 @@
+// Escenas/E38_Puertos.cs · escena 38: los puertos viven del lado de quien los usa.
+namespace Musa.Demo.Escenas;
+
+public sealed class E38_Puertos : IEscena
+{
+    public int Numero => 38;
+    public string Titulo => "Los puertos viven del lado de quien los usa (R2)";
+    public string Idea => "Una interfaz le pertenece a quien la NECESITA, no a quien la implementa. Si «dame los clientes» vive en la carpeta de la base de datos, el núcleo mira hacia la infraestructura aunque solo use interfaces.";
+    public string Analogia => "Un receptor de membrana lo fabrica la célula que escucha, con la forma que ella necesita; la hormona que encaja puede venir de cualquier glándula.";
+    public (string, string) Entrevista => (
+        "Usas interfaces para tus repositorios. ¿Dónde las pones?",
+        "Del lado de quien las consume (inversión de dependencias): en la capa de aplicación o en una carpeta de puertos, nunca junto "
+        + "a la implementación de base de datos. Así la infraestructura depende del núcleo y no al revés, y una prueba de arquitectura "
+        + "falla si el núcleo vuelve a referenciar la carpeta de datos.");
+
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso("Auditoría · R2, aceptado desde el principio");
+        Ui.Info("Las 9 interfaces (ILectorCatalogo, IRepositorioPedidos, IRegistroReservas…) vivían en Datos/, junto a sus implementaciones.");
+        Ui.Info("Los servicios y receptores solo usaban interfaces (la caracterización lo confirmó), pero tenían «using Musa.Demo.Datos».");
+        Ui.Nota("Funciona, pero la flecha apunta mal: para pedir algo, el núcleo tenía que mirar la carpeta de quien lo guarda.");
+
+        return Task.CompletedTask;
+    }
+}
