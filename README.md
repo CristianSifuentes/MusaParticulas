@@ -47,6 +47,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 41 · La mitosis | `feature/40-escena-32-proceso-aparte` (1 commits) | `feature/81-escena-32-proceso-aparte` | [`docs/paso-a-paso-41-escena-32.pdf`](docs/paso-a-paso-41-escena-32.pdf) · 57 págs. |
 | 42 · El receptor de membrana | `feature/41-escena-33-contrato` (2 commits) | `feature/83-escena-33-contrato` | [`docs/paso-a-paso-42-escena-33.pdf`](docs/paso-a-paso-42-escena-33.pdf) · 61 págs. |
 | 43 · El sistema inmune | `feature/42-escena-34-fallas-permanentes` (2 commits) | `feature/85-escena-34-fallas-permanentes` | [`docs/paso-a-paso-43-escena-34.pdf`](docs/paso-a-paso-43-escena-34.pdf) · 53 págs. |
+| 44 · La matriz compartida | `feature/43-escena-35-bandeja-compartida` (2 commits) | `feature/87-escena-35-bandeja-compartida` | [`docs/paso-a-paso-44-escena-35.pdf`](docs/paso-a-paso-44-escena-35.pdf) · 56 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -606,6 +607,18 @@ La rama original tiene dos commits: los pasos 1–3 son la caracterización. Tre
 
 La rama original tiene dos commits: los pasos 1–2 son la caracterización. Dos agujeros mostrados y cerrados: la política que no escucha al receptor (4→6) y un criterio por exclusión que mata lo pasajero (6→7). Las pruebas de integración contra RabbitMQ necesitan Docker.
 
+## Parte 44 · La matriz compartida (escena 35: la bandeja de entrada compartida en SQL Server)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1 | Lo de hoy | caracterización: dos instancias, dos efectos (215) |
+| 2–5 | La interfaz | IBandejaDeEntrada asíncrona, los dos buses por ella y la bandeja compartida en memoria (216) |
+| 6–10 | La tabla | BandejaDeEntradaSql, SQL Server de prueba, 50 instancias a la vez y el INSERT como árbitro |
+| 11–13 | Dos procesos | Musa.Notificaciones con MUSA_BANDEJA y la prueba de dos procesos (216 + 17) |
+| 14–20 | La escena 35 | el problema, el árbitro, lo probado, en vivo, los límites y la historia clínica |
+
+La rama original tiene dos commits: el paso 1 es la caracterización. Dos agujeros mostrados y cerrados con pruebas reales: preguntar y después escribir (9→10, 50 instancias contra SQL Server) y un constructor cambiado sin cambiar el registro (11→12). Necesita Docker: SQL Server y RabbitMQ de prueba (Testcontainers).
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -695,7 +708,9 @@ La rama original tiene dos commits: los pasos 1–2 son la caracterización. Dos
 - `feature/83-escena-33-contrato`: los 20 pasos de la parte 42.
 - `feature/84-guia-escena-33`: la guía de la parte 42.
 - `feature/85-escena-34-fallas-permanentes`: los 20 pasos de la parte 43.
-- `feature/86-guia-escena-34`: la guía de la parte 43 y este README.
+- `feature/86-guia-escena-34`: la guía de la parte 43.
+- `feature/87-escena-35-bandeja-compartida`: los 20 pasos de la parte 44.
+- `feature/88-guia-escena-35`: la guía de la parte 44 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -743,6 +758,7 @@ git log --reverse --oneline --no-merges feature/78-guia-escena-30..feature/79-es
 git log --reverse --oneline --no-merges feature/80-guia-escena-31..feature/81-escena-32-proceso-aparte  # parte 41
 git log --reverse --oneline --no-merges feature/82-guia-escena-32..feature/83-escena-33-contrato  # parte 42
 git log --reverse --oneline --no-merges feature/84-guia-escena-33..feature/85-escena-34-fallas-permanentes  # parte 43
+git log --reverse --oneline --no-merges feature/86-guia-escena-34..feature/87-escena-35-bandeja-compartida  # parte 44
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

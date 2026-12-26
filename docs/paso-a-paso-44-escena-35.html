@@ -1,0 +1,956 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la matriz compartida</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 44 · guía para teclear a mano</p>
+<h1>La matriz<br>compartida</h1><p class="sub">escena 35: la bandeja de entrada compartida en SQL Server</p>
+<p class="lead">La rama <code>feature/43-escena-35-bandeja-compartida</code> de <code>MusaEvolutivo</code> (2 commits: la caracterización y la escena; 13 archivos, 405 líneas) en <b>20 commits</b>: para escalar un receptor a varias instancias, la memoria de «qué ya procesé» no puede vivir en cada una. Va a una tabla, y la clave primaria es el árbitro. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1</td><td>Lo de hoy</td><td>caracterización: dos instancias, dos efectos (215)</td></tr><tr><td>2–5</td><td>La interfaz</td><td>IBandejaDeEntrada asíncrona, los dos buses por ella y la bandeja compartida en memoria (216)</td></tr><tr><td>6–10</td><td>La tabla</td><td>BandejaDeEntradaSql, SQL Server de prueba, 50 instancias a la vez y el INSERT como árbitro</td></tr><tr><td>11–13</td><td>Dos procesos</td><td>Musa.Notificaciones con MUSA_BANDEJA y la prueba de dos procesos (216 + 17)</td></tr><tr><td>14–20</td><td>La escena 35</td><td>el problema, el árbitro, lo probado, en vivo, los límites y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 35</b></td><td><b>la bandeja de entrada compartida</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 43</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/87-escena-35-bandeja-compartida</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Esta parte no usa el laboratorio: los agujeros se ven con <code>dotnet test</code> contra un SQL Server y un RabbitMQ <b>de prueba</b>
+(Testcontainers: necesita <b>Docker</b>; sin él, esas pruebas se omiten). Nunca se toca la base de Musa.
+Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714 de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Dos instancias, dos efectos</div><h2>caracterización de dos instancias con bandejas de entrada separadas</h2></div></div>
+<p class="analogia">Caracterización: dos instancias, cada una con su bandeja en memoria; el duplicado produce dos efectos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/BandejaCompartidaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/BandejaCompartidaTests.cs | 41 +++++++++++++++++++++++++
+ 1 file changed, 41 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/BandejaCompartidaTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,41 @@</span><span class="add">+// tests/Musa.Demo.Tests/BandejaCompartidaTests.cs · dos instancias, cada una con su bandeja: el problema de la escena 32.</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 35 · la bandeja de entrada compartida. Primero la CARACTERIZACIÓN del problema que dejó escrito la escena 32:</span><span class="add">+/// dos instancias de un receptor, cada una con su bandeja en memoria, no ven los duplicados de la otra.</span><span class="add">+/// (Dos buses en memoria hacen de dos procesos: es determinista y no necesita broker.)</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+[Collection(nameof(ConsolaCompartida))]</span><span class="add">+public class BandejaCompartidaTests</span><span class="add">+{</span><span class="add">+    private static async Task&lt;int&gt; DosInstancias(BandejaDeEntrada bandejaA, BandejaDeEntrada bandejaB)</span><span class="add">+    {</span><span class="add">+        var efectos = 0;</span><span class="add">+        var a = new BusEnMemoria(bandejaA);</span><span class="add">+        var b = new BusEnMemoria(bandejaB);</span><span class="add">+        a.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, (_, _) =&gt; { Interlocked.Increment(ref efectos); return Task.CompletedTask; });</span><span class="add">+        b.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, (_, _) =&gt; { Interlocked.Increment(ref efectos); return Task.CompletedTask; });</span><span class="add">+        var evento = new PedidoCreado(951, 8, 120m);</span><span class="add">+</span><span class="add">+        var original = Console.Out;</span><span class="add">+        Console.SetOut(TextWriter.Null);</span><span class="add">+        try</span><span class="add">+        {</span><span class="add">+            await a.PublicarAsync(evento); // el broker se lo entrega a una instancia…</span><span class="add">+            await b.PublicarAsync(evento); // …y el duplicado, a la otra</span><span class="add">+            await a.EsperarInactivoAsync();</span><span class="add">+            await b.EsperarInactivoAsync();</span><span class="add">+        }</span><span class="add">+        finally { Console.SetOut(original); }</span><span class="add">+        return efectos;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // ── Caracterización ──────────────────────────────────────────────────────────────</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public async Task Con_una_bandeja_por_instancia_el_duplicado_produce_dos_efectos() =&gt;</span><span class="add">+        Assert.Equal(2, await DosInstancias(new BandejaDeEntrada(), new BandejaDeEntrada()));</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   215, Omitido:     0, Total:   215, Duración: 661 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es el problema que la escena 32 dejó escrito. Dos buses en memoria hacen de dos procesos: determinista y sin broker.</li><li>Con este paso la rama queda igual al primer commit del original (<code>ee92843</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/BandejaCompartidaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización de dos instancias con bandejas de entrada separadas&quot;</b></pre><p class='commit'>Commit de referencia: 96fae11. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Un contrato para la bandeja</div><h2>IBandejaDeEntrada, asíncrona, y la de memoria la implementa</h2></div></div>
+<p class="analogia">IBandejaDeEntrada, asíncrona; la de memoria la implementa de forma explícita.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs | 22 +++++++++++++++++++++-
+ 1 file changed, 21 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs</span><span class="hunk">@@ -12,13 +12,33 @@ public interface IHormona</span><span class="ctx">     Guid EventoId { get; }</span><span class="ctx"> }</span><span class="ctx"> </span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 35 · el contrato de una bandeja de entrada, para que pueda vivir fuera del proceso. Asíncrono porque la</span><span class="add">+/// compartida es E/S (una tabla). «PrimeraVez» tiene que ser ATÓMICO entre todos los procesos que la comparten.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface IBandejaDeEntrada</span><span class="add">+{</span><span class="add">+    ValueTask&lt;bool&gt; PrimeraVezAsync(string receptor, Guid eventoId, CancellationToken ct = default);</span><span class="add">+    ValueTask OlvidarAsync(string receptor, Guid eventoId, CancellationToken ct = default);</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> /// &lt;summary&gt;</span><span class="ctx"> /// Escena 20 · DC22: la bandeja de entrada. Recuerda, POR RECEPTOR, qué eventos ya procesó, para que un duplicado</span><span class="ctx"> /// no produzca dos efectos (R18). Vive del lado de quien recibe: con un broker, cada consumidor tendría la suya,</span><span class="ctx"> /// guardada en la MISMA transacción que su efecto (en SQL: tabla (Receptor, EventoId) con PK, insertada junto con el cambio).</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="del">-public sealed class BandejaDeEntrada</span><span class="add">+public sealed class BandejaDeEntrada : IBandejaDeEntrada</span><span class="ctx"> {</span><span class="add">+    // Implementación EXPLÍCITA: quien usa la clase concreta sigue viendo PrimeraVez y Olvidar (síncronos) como antes;</span><span class="add">+    // quien la usa por la interfaz, la versión asíncrona. En memoria no hay E/S: ValueTask ya resuelto, sin asignar.</span><span class="add">+    ValueTask&lt;bool&gt; IBandejaDeEntrada.PrimeraVezAsync(string receptor, Guid eventoId, CancellationToken ct) =&gt; ValueTask.FromResult(PrimeraVez(receptor, eventoId));</span><span class="add">+</span><span class="add">+    ValueTask IBandejaDeEntrada.OlvidarAsync(string receptor, Guid eventoId, CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Olvidar(receptor, eventoId);</span><span class="add">+        return ValueTask.CompletedTask;</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     // La llave es la TUPLA (receptor, evento). El valor no importa (byte 0): se usa como un conjunto concurrente.</span><span class="ctx">     private readonly ConcurrentDictionary&lt;(string Receptor, Guid EventoId), byte&gt; _procesados = new();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li><b>Asíncrona</b> porque la compartida va a ser E/S. La de memoria devuelve un <code>ValueTask</code> ya resuelto: no cuesta nada.</li><li><b>Implementación explícita</b>: quien usa la clase concreta (la escena 20, las pruebas) sigue viendo <code>PrimeraVez</code> y <code>Olvidar</code> como siempre.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/BandejaDeEntrada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: IBandejaDeEntrada, asíncrona, y la de memoria la implementa&quot;</b></pre><p class='commit'>Commit de referencia: d56dd14. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">El bus en memoria, por la interfaz</div><h2>BusEnMemoria recibe IBandejaDeEntrada</h2></div></div>
+<p class="analogia">BusEnMemoria recibe IBandejaDeEntrada y la usa con await.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Mensajeria/Bus.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Mensajeria/Bus.cs | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Mensajeria/Bus.cs</span><span class="hunk">@@ -82,7 +82,7 @@ public sealed record MensajeMuerto(string Receptor, object Evento, int Intentos,</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx"> {</span><span class="del">-    private readonly BandejaDeEntrada? _bandeja;</span><span class="add">+    private readonly IBandejaDeEntrada? _bandeja;</span><span class="ctx">     private readonly PoliticaDeReintentos _politica;</span><span class="ctx"> </span><span class="ctx">     // Channel&lt;object&gt;: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).</span><span class="hunk">@@ -101,7 +101,7 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">     // &quot;_ =&quot; descarta la Task a propósito (dice «sé que no la espero»).</span><span class="ctx">     // bandeja opcional: new BusEnMemoria() sigue compilando (las pruebas y escenas de siempre).</span><span class="ctx">     // Escena 28: la política, opcional y AL FINAL. Sin ella, un intento: el bus de siempre (y la escena 20).</span><span class="del">-    public BusEnMemoria(BandejaDeEntrada? bandeja = null, PoliticaDeReintentos? politica = null)</span><span class="add">+    public BusEnMemoria(IBandejaDeEntrada? bandeja = null, PoliticaDeReintentos? politica = null)</span><span class="ctx">     {</span><span class="ctx">         _bandeja = bandeja;</span><span class="ctx">         _politica = politica ?? PoliticaDeReintentos.UnIntento;</span><span class="hunk">@@ -174,7 +174,7 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">     {</span><span class="ctx">         // «as»: si el evento no es una IHormona, da null y el bus se comporta como antes.</span><span class="ctx">         var hormona = evento as IHormona;</span><span class="del">-        if (_bandeja is not null &amp;&amp; hormona is not null &amp;&amp; !_bandeja.PrimeraVez(receptor, hormona.EventoId))</span><span class="add">+        if (_bandeja is not null &amp;&amp; hormona is not null &amp;&amp; !await _bandeja.PrimeraVezAsync(receptor, hormona.EventoId))</span><span class="ctx">         {</span><span class="ctx">             Ui.Nota($&quot;{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})&quot;);</span><span class="ctx">             QuitarMuerto(receptor, evento);</span><span class="hunk">@@ -199,7 +199,7 @@ public sealed class BusEnMemoria : IBusDeEventos</span><span class="ctx">                     await Task.Delay(espera, ct);</span><span class="ctx">                     continue;</span><span class="ctx">                 }</span><span class="del">-                if (_bandeja is not null &amp;&amp; hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar</span><span class="add">+                if (_bandeja is not null &amp;&amp; hormona is not null) await _bandeja.OlvidarAsync(receptor, hormona.EventoId); // se podrá reintentar</span><span class="ctx">                 var permanente = intento &lt; _politica.Intentos; // se rindió antes de tiempo: la política la declaró permanente</span><span class="ctx">                 Ui.Mal($&quot;{receptor} falló con {evento.GetType().Name}: {ex.Message}{(permanente ? &quot; (permanente: sin reintentos)&quot; : &quot;&quot;)}&quot;);</span><span class="ctx">                 lock (_candado) _muertos.Add(new MensajeMuerto(receptor, evento, intento, ex.Message, DateTimeOffset.UtcNow));</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   215, Omitido:     0, Total:   215, Duración: 691 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Pasar de una clase a su interfaz no cambia a quien ya le pasaba la clase: <code>new BusEnMemoria(new BandejaDeEntrada())</code> sigue compilando.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Mensajeria/Bus.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: BusEnMemoria recibe IBandejaDeEntrada&quot;</b></pre><p class='commit'>Commit de referencia: 93df5cc. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">RabbitMQ, por la interfaz</div><h2>BusRabbitMq recibe IBandejaDeEntrada</h2></div></div>
+<p class="analogia">BusRabbitMq también.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Salida/BusRabbitMq.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/BusRabbitMq.cs | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/BusRabbitMq.cs</span><span class="hunk">@@ -28,7 +28,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable</span><span class="ctx">     private readonly IConnection _conexion;</span><span class="ctx">     private readonly IChannel _publicador;</span><span class="ctx">     private readonly SemaphoreSlim _turnoPublicar = new(1, 1); // un canal no se comparte entre publicaciones simultáneas</span><span class="del">-    private readonly BandejaDeEntrada? _bandeja;</span><span class="add">+    private readonly IBandejaDeEntrada? _bandeja;</span><span class="ctx">     private readonly PoliticaDeReintentos _politica;</span><span class="ctx">     private readonly string _prefijo;</span><span class="ctx">     private readonly ConcurrentDictionary&lt;Type, int&gt; _receptoresPorTipo = new();</span><span class="hunk">@@ -39,12 +39,12 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable</span><span class="ctx">     public string ColaDeMuertos =&gt; $&quot;{_prefijo}.muertos&quot;;</span><span class="ctx"> </span><span class="ctx">     // Constructor privado: la única puerta es ConectarAsync, porque conectarse es E/S (y un constructor no puede ser async).</span><span class="del">-    private BusRabbitMq(IConnection conexion, IChannel publicador, BandejaDeEntrada? bandeja, PoliticaDeReintentos politica, string prefijo)</span><span class="add">+    private BusRabbitMq(IConnection conexion, IChannel publicador, IBandejaDeEntrada? bandeja, PoliticaDeReintentos politica, string prefijo)</span><span class="ctx">     {</span><span class="ctx">         (_conexion, _publicador, _bandeja, _politica, _prefijo) = (conexion, publicador, bandeja, politica, prefijo);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="del">-    public static async Task&lt;BusRabbitMq&gt; ConectarAsync(Uri amqp, BandejaDeEntrada? bandeja = null, PoliticaDeReintentos? politica = null,</span><span class="add">+    public static async Task&lt;BusRabbitMq&gt; ConectarAsync(Uri amqp, IBandejaDeEntrada? bandeja = null, PoliticaDeReintentos? politica = null,</span><span class="ctx">                                                         string prefijo = &quot;musa&quot;, CancellationToken ct = default)</span><span class="ctx">     {</span><span class="ctx">         var conexion = await new ConnectionFactory { Uri = amqp, ClientProvidedName = &quot;musa-demo&quot; }.CreateConnectionAsync(ct);</span><span class="hunk">@@ -100,7 +100,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable</span><span class="ctx">                 return;</span><span class="ctx">             }</span><span class="ctx">             var hormona = evento as IHormona;</span><span class="del">-            if (_bandeja is not null &amp;&amp; hormona is not null &amp;&amp; !_bandeja.PrimeraVez(receptor, hormona.EventoId))</span><span class="add">+            if (_bandeja is not null &amp;&amp; hormona is not null &amp;&amp; !await _bandeja.PrimeraVezAsync(receptor, hormona.EventoId))</span><span class="ctx">             {</span><span class="ctx">                 Ui.Nota($&quot;{receptor} ignoró un duplicado de {tipo} ({hormona.EventoId.ToString()[..8]})&quot;);</span><span class="ctx">                 await canal.BasicAckAsync(entrega.DeliveryTag, multiple: false);</span><span class="hunk">@@ -115,7 +115,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable</span><span class="ctx">             }</span><span class="ctx">             catch (Exception ex)</span><span class="ctx">             {</span><span class="del">-                if (_bandeja is not null &amp;&amp; hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId);</span><span class="add">+                if (_bandeja is not null &amp;&amp; hormona is not null) await _bandeja.OlvidarAsync(receptor, hormona.EventoId);</span><span class="ctx">                 var intento = Intento(entrega.BasicProperties);</span><span class="ctx">                 if (!_politica.Reintenta(ex, intento)) // la misma regla que el bus en memoria</span><span class="ctx">                 {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>El adaptador del broker no sabe dónde vive la bandeja: eso lo decide quien lo arma.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Salida/BusRabbitMq.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: BusRabbitMq recibe IBandejaDeEntrada&quot;</b></pre><p class='commit'>Commit de referencia: c34e43a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La misma bandeja, fijada</div><h2>con una bandeja compartida el duplicado produce un efecto</h2></div></div>
+<p class="analogia">Si las dos instancias preguntan a la misma bandeja, un solo efecto.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/BandejaCompartidaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/BandejaCompartidaTests.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/BandejaCompartidaTests.cs</span><span class="hunk">@@ -38,4 +38,13 @@ public class BandejaCompartidaTests</span><span class="ctx">     [Fact]</span><span class="ctx">     public async Task Con_una_bandeja_por_instancia_el_duplicado_produce_dos_efectos() =&gt;</span><span class="ctx">         Assert.Equal(2, await DosInstancias(new BandejaDeEntrada(), new BandejaDeEntrada()));</span><span class="add">+</span><span class="add">+    // ── Funciones de aptitud: una sola bandeja para todas las instancias ──────────────────</span><span class="add">+</span><span class="add">+    [Fact] // La misma idea que la tabla compartida, en memoria: si las dos preguntan al mismo árbitro, un solo efecto</span><span class="add">+    public async Task Con_una_bandeja_compartida_el_duplicado_produce_un_efecto()</span><span class="add">+    {</span><span class="add">+        var compartida = new BandejaDeEntrada();</span><span class="add">+        Assert.Equal(1, await DosInstancias(compartida, compartida));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 700 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La idea, en memoria. Entre procesos de verdad, «la misma bandeja» tiene que ser una tabla.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/BandejaCompartidaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: con una bandeja compartida el duplicado produce un efecto&quot;</b></pre><p class='commit'>Commit de referencia: 80b41b9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Una tabla</div><h2>BandejaDeEntradaSql crea su tabla</h2></div></div>
+<p class="analogia">BandejaDeEntradaSql: la tabla con PRIMARY KEY (Receptor, EventoId), creada si falta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Datos/BandejaDeEntradaSql.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/BandejaDeEntradaSql.cs | 50 ++++++++++++++++++++++++++++++
+ 1 file changed, 50 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/BandejaDeEntradaSql.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,50 @@</span><span class="add">+// Datos/BandejaDeEntradaSql.cs · la bandeja de entrada en una tabla: la clave primaria decide quién procesa.</span><span class="add">+using Microsoft.Data.SqlClient;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Datos;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 35 · la bandeja de entrada COMPARTIDA: una tabla con PRIMARY KEY (Receptor, EventoId). Dos instancias de un</span><span class="add">+/// receptor que compiten por la misma cola preguntan aquí, y el INSERT es el árbitro: el primero entra, el segundo choca con</span><span class="add">+/// la clave (error 2627) y sabe que es un duplicado. Mismo patrón que la reserva de la escena 18: la base decide, no un SELECT.</span><span class="add">+///</span><span class="add">+/// Es lo PRIMERO que escribe en una base en todo el demo (DC2 decía «solo lectura»): por eso usa su propia conexión</span><span class="add">+/// (MUSA_BANDEJA) y su propia tabla, idealmente en una base de mensajería aparte de la de Musa. Nunca toca las 9 tablas.</span><span class="add">+///</span><span class="add">+/// Límite honesto: aquí el efecto (mandar un email) no está en la base, así que no puede ir en la misma transacción que el</span><span class="add">+/// INSERT. Si el proceso muere ENTRE el INSERT y el efecto, el evento queda como procesado sin efecto (como mucho una vez).</span><span class="add">+/// Un efecto que SÍ vive en la base (bajar stock) va en la misma transacción que el INSERT: eso es «exactamente un efecto».</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class BandejaDeEntradaSql</span><span class="add">+{</span><span class="add">+    private readonly string _conexion;</span><span class="add">+</span><span class="add">+    // Constructor privado: la única forma de obtener una es CrearAsync, que deja la tabla lista.</span><span class="add">+    private BandejaDeEntradaSql(string conexion) =&gt; _conexion = conexion;</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Crea la tabla si no existe (idempotente: la llaman todas las instancias al arrancar).&lt;/summary&gt;</span><span class="add">+    public static async Task&lt;BandejaDeEntradaSql&gt; CrearAsync(string conexion, CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        await using var c = new SqlConnection(conexion);</span><span class="add">+        await c.OpenAsync(ct);</span><span class="add">+        await using var cmd = new SqlCommand(&quot;&quot;&quot;</span><span class="add">+            IF OBJECT_ID(N&#x27;dbo.BandejaDeEntrada&#x27;, N&#x27;U&#x27;) IS NULL</span><span class="add">+                CREATE TABLE dbo.BandejaDeEntrada (</span><span class="add">+                    Receptor    NVARCHAR(100)    NOT NULL,</span><span class="add">+                    EventoId    UNIQUEIDENTIFIER NOT NULL,</span><span class="add">+                    ProcesadoEn DATETIME2(3)     NOT NULL CONSTRAINT DF_BandejaDeEntrada_ProcesadoEn DEFAULT SYSUTCDATETIME(),</span><span class="add">+                    CONSTRAINT PK_BandejaDeEntrada PRIMARY KEY (Receptor, EventoId));</span><span class="add">+            &quot;&quot;&quot;, c);</span><span class="add">+        await cmd.ExecuteNonQueryAsync(ct);</span><span class="add">+        return new BandejaDeEntradaSql(conexion);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    public async Task&lt;int&gt; ProcesadosAsync(string receptor, CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        await using var c = new SqlConnection(_conexion);</span><span class="add">+        await c.OpenAsync(ct);</span><span class="add">+        await using var cmd = new SqlCommand(&quot;SELECT COUNT(*) FROM dbo.BandejaDeEntrada WHERE Receptor = @r&quot;, c);</span><span class="add">+        cmd.Parameters.AddWithValue(&quot;@r&quot;, receptor);</span><span class="add">+        return (int)(await cmd.ExecuteScalarAsync(ct))!;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li><code>IF OBJECT_ID(…) IS NULL CREATE TABLE</code>: la llaman todas las instancias al arrancar y no pasa nada.</li><li><b>Lo primero que escribe en una base en todo el demo</b>: su propia conexión y su propia tabla, nunca las 9 de Musa.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Datos/BandejaDeEntradaSql.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: BandejaDeEntradaSql crea su tabla&quot;</b></pre><p class='commit'>Commit de referencia: e64b62e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Preguntar y escribir</div><h2>BandejaDeEntradaSql, PrimeraVez y Olvidar</h2></div></div>
+<p class="analogia">PrimeraVez y Olvidar contra la tabla: primero un SELECT, después el INSERT.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/BandejaDeEntradaSql.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/BandejaDeEntradaSql.cs | 30 +++++++++++++++++++++++++++++-
+ 1 file changed, 29 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/BandejaDeEntradaSql.cs</span><span class="hunk">@@ -1,5 +1,6 @@</span><span class="ctx"> // Datos/BandejaDeEntradaSql.cs · la bandeja de entrada en una tabla: la clave primaria decide quién procesa.</span><span class="ctx"> using Microsoft.Data.SqlClient;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Datos;</span><span class="ctx"> </span><span class="hunk">@@ -15,7 +16,7 @@ namespace Musa.Demo.Datos;</span><span class="ctx"> /// INSERT. Si el proceso muere ENTRE el INSERT y el efecto, el evento queda como procesado sin efecto (como mucho una vez).</span><span class="ctx"> /// Un efecto que SÍ vive en la base (bajar stock) va en la misma transacción que el INSERT: eso es «exactamente un efecto».</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="del">-public sealed class BandejaDeEntradaSql</span><span class="add">+public sealed class BandejaDeEntradaSql : IBandejaDeEntrada</span><span class="ctx"> {</span><span class="ctx">     private readonly string _conexion;</span><span class="ctx"> </span><span class="hunk">@@ -39,6 +40,33 @@ public sealed class BandejaDeEntradaSql</span><span class="ctx">         return new BandejaDeEntradaSql(conexion);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="add">+    public async ValueTask&lt;bool&gt; PrimeraVezAsync(string receptor, Guid eventoId, CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        await using var c = new SqlConnection(_conexion);</span><span class="add">+        await c.OpenAsync(ct);</span><span class="add">+        // ✗ Preguntar y después escribir: entre el SELECT y el INSERT, otra instancia puede preguntar lo mismo.</span><span class="add">+        await using var existe = new SqlCommand(&quot;SELECT COUNT(*) FROM dbo.BandejaDeEntrada WHERE Receptor = @r AND EventoId = @e&quot;, c);</span><span class="add">+        existe.Parameters.Add(new SqlParameter(&quot;@r&quot;, System.Data.SqlDbType.NVarChar, 100) { Value = receptor });</span><span class="add">+        existe.Parameters.Add(new SqlParameter(&quot;@e&quot;, System.Data.SqlDbType.UniqueIdentifier) { Value = eventoId });</span><span class="add">+        if ((int)(await existe.ExecuteScalarAsync(ct))! &gt; 0) return false;</span><span class="add">+        await using var cmd = new SqlCommand(&quot;INSERT INTO dbo.BandejaDeEntrada (Receptor, EventoId) VALUES (@r, @e)&quot;, c);</span><span class="add">+        // Parámetros con tipo y largo explícitos: el plan se reutiliza y no hay conversiones implícitas.</span><span class="add">+        cmd.Parameters.Add(new SqlParameter(&quot;@r&quot;, System.Data.SqlDbType.NVarChar, 100) { Value = receptor });</span><span class="add">+        cmd.Parameters.Add(new SqlParameter(&quot;@e&quot;, System.Data.SqlDbType.UniqueIdentifier) { Value = eventoId });</span><span class="add">+        await cmd.ExecuteNonQueryAsync(ct);</span><span class="add">+        return true;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    public async ValueTask OlvidarAsync(string receptor, Guid eventoId, CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        await using var c = new SqlConnection(_conexion);</span><span class="add">+        await c.OpenAsync(ct);</span><span class="add">+        await using var cmd = new SqlCommand(&quot;DELETE FROM dbo.BandejaDeEntrada WHERE Receptor = @r AND EventoId = @e&quot;, c);</span><span class="add">+        cmd.Parameters.Add(new SqlParameter(&quot;@r&quot;, System.Data.SqlDbType.NVarChar, 100) { Value = receptor });</span><span class="add">+        cmd.Parameters.Add(new SqlParameter(&quot;@e&quot;, System.Data.SqlDbType.UniqueIdentifier) { Value = eventoId });</span><span class="add">+        await cmd.ExecuteNonQueryAsync(ct);</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     public async Task&lt;int&gt; ProcesadosAsync(string receptor, CancellationToken ct = default)</span><span class="ctx">     {</span><span class="ctx">         await using var c = new SqlConnection(_conexion);</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li><b>El agujero</b> (todavía no se ve): entre el SELECT y el INSERT, otra instancia puede preguntar lo mismo. Es el patrón «preguntar y después actuar» de la escena 18.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/BandejaDeEntradaSql.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: BandejaDeEntradaSql, PrimeraVez y Olvidar&quot;</b></pre><p class='commit'>Commit de referencia: e07bc10. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Un SQL Server de prueba</div><h2>BandejaDeEntradaSql contra un SQL Server de prueba</h2></div></div>
+<p class="analogia">SqlServerReal (Testcontainers) y la primera prueba: el primero entra, el duplicado choca, olvidar permite reintentar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.IntegracionTests/SqlServerReal.cs</b>
+
+<b>$ # crea tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>.../BandejaCompartidaTests.cs                      | 22 +++++++++
+ tests/Musa.Demo.IntegracionTests/SqlServerReal.cs  | 57 ++++++++++++++++++++++
+ 2 files changed, 79 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,22 @@</span><span class="add">+// tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs · contra SQL Server de prueba, y dos procesos que la comparten.</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.IntegracionTests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Escena 35 · la bandeja de entrada compartida, contra SQL Server real; y dos procesos de Notificaciones que la comparten.&lt;/summary&gt;</span><span class="add">+public sealed class BandejaCompartidaTests(SqlServerReal sql) : IClassFixture&lt;SqlServerReal&gt;</span><span class="add">+{</span><span class="add">+    [FactConDocker] // La clave primaria es el árbitro</span><span class="add">+    public async Task El_primero_entra_el_duplicado_choca_y_olvidar_permite_reintentar()</span><span class="add">+    {</span><span class="add">+        IBandejaDeEntrada bandeja = await BandejaDeEntradaSql.CrearAsync(await sql.BaseNuevaAsync());</span><span class="add">+        var id = Guid.NewGuid();</span><span class="add">+</span><span class="add">+        Assert.True(await bandeja.PrimeraVezAsync(&quot;Notificaciones&quot;, id));</span><span class="add">+        Assert.False(await bandeja.PrimeraVezAsync(&quot;Notificaciones&quot;, id));</span><span class="add">+        Assert.True(await bandeja.PrimeraVezAsync(&quot;Inventario&quot;, id)); // es por receptor</span><span class="add">+        await bandeja.OlvidarAsync(&quot;Notificaciones&quot;, id);</span><span class="add">+        Assert.True(await bandeja.PrimeraVezAsync(&quot;Notificaciones&quot;, id));</span><span class="add">+    }</span><span class="add">+}</span><span class="dfile">tests/Musa.Demo.IntegracionTests/SqlServerReal.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,57 @@</span><span class="add">+// tests/Musa.Demo.IntegracionTests/SqlServerReal.cs · un SQL Server de prueba, creado y destruido por Testcontainers.</span><span class="add">+using DotNet.Testcontainers.Builders;</span><span class="add">+using DotNet.Testcontainers.Containers;</span><span class="add">+using Microsoft.Data.SqlClient;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.IntegracionTests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 35 · un SQL Server DE PRUEBA, en su propio contenedor, creado y destruido por Testcontainers. Nunca la base de</span><span class="add">+/// Musa. La clave se genera en cada corrida y solo vive en este proceso. Memoria limitada: Docker puede estar corriendo</span><span class="add">+/// otro SQL Server.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class SqlServerReal : IAsyncLifetime</span><span class="add">+{</span><span class="add">+    private readonly string _clave = $&quot;Prueba-{Guid.NewGuid():N}!Aa1&quot;;</span><span class="add">+</span><span class="add">+    public IContainer Contenedor { get; }</span><span class="add">+</span><span class="add">+    public SqlServerReal() =&gt; Contenedor = new ContainerBuilder(&quot;mcr.microsoft.com/mssql/server:2022-latest&quot;)</span><span class="add">+        .WithEnvironment(&quot;ACCEPT_EULA&quot;, &quot;Y&quot;)</span><span class="add">+        .WithEnvironment(&quot;MSSQL_SA_PASSWORD&quot;, _clave)</span><span class="add">+        .WithEnvironment(&quot;MSSQL_MEMORY_LIMIT_MB&quot;, &quot;1024&quot;)</span><span class="add">+        .WithPortBinding(1433, assignRandomHostPort: true)</span><span class="add">+        .WithWaitStrategy(Wait.ForUnixContainer().UntilMessageIsLogged(&quot;SQL Server is now ready for client connections&quot;))</span><span class="add">+        .Build();</span><span class="add">+</span><span class="add">+    public string Conexion(string baseDeDatos = &quot;master&quot;) =&gt;</span><span class="add">+        new SqlConnectionStringBuilder</span><span class="add">+        {</span><span class="add">+            DataSource = $&quot;{Contenedor.Hostname},{Contenedor.GetMappedPublicPort(1433)}&quot;,</span><span class="add">+            UserID = &quot;sa&quot;, Password = _clave, InitialCatalog = baseDeDatos, TrustServerCertificate = true, ConnectRetryCount = 5,</span><span class="add">+        }.ConnectionString;</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Una base nueva por prueba: «MusaMensajeria_xxxx». La bandeja nunca comparte base con los datos de Musa.&lt;/summary&gt;</span><span class="add">+    public async Task&lt;string&gt; BaseNuevaAsync()</span><span class="add">+    {</span><span class="add">+        var nombre = $&quot;MusaMensajeria_{Guid.NewGuid():N}&quot;[..30];</span><span class="add">+        for (var intento = 1; ; intento++) // recién arrancado, SQL Server puede rechazar las primeras conexiones</span><span class="add">+        {</span><span class="add">+            try</span><span class="add">+            {</span><span class="add">+                await using var c = new SqlConnection(Conexion());</span><span class="add">+                await c.OpenAsync();</span><span class="add">+                await using var cmd = new SqlCommand($&quot;CREATE DATABASE [{nombre}]&quot;, c);</span><span class="add">+                await cmd.ExecuteNonQueryAsync();</span><span class="add">+                return Conexion(nombre);</span><span class="add">+            }</span><span class="add">+            catch (SqlException) when (intento &lt; 10)</span><span class="add">+            {</span><span class="add">+                await Task.Delay(2000);</span><span class="add">+            }</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    public Task InitializeAsync() =&gt; Contenedor.StartAsync();</span><span class="add">+    public Task DisposeAsync() =&gt; Contenedor.DisposeAsync().AsTask();</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 842 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    15, Omitido:     0, Total:    15, Duración: 28 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Nunca la base de Musa</b>: un contenedor propio, una clave generada en cada corrida y una base nueva por prueba.</li><li>Uno después del otro, el SELECT y el INSERT funcionan: el agujero solo aparece con concurrencia.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs
+?? tests/Musa.Demo.IntegracionTests/SqlServerReal.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: BandejaDeEntradaSql contra un SQL Server de prueba&quot;</b></pre><p class='commit'>Commit de referencia: 8b1770d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Cincuenta a la vez</div><h2>entre muchas instancias a la vez gana una</h2></div></div>
+<p class="analogia">La prueba de concurrencia: 50 instancias con el mismo evento. Con SELECT + INSERT, falla.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs</span><span class="hunk">@@ -19,4 +19,16 @@ public sealed class BandejaCompartidaTests(SqlServerReal sql) : IClassFixture&lt;Sq</span><span class="ctx">         await bandeja.OlvidarAsync(&quot;Notificaciones&quot;, id);</span><span class="ctx">         Assert.True(await bandeja.PrimeraVezAsync(&quot;Notificaciones&quot;, id));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [FactConDocker] // 50 instancias a la vez con el mismo evento: una sola gana</span><span class="add">+    public async Task Entre_muchas_instancias_a_la_vez_gana_una()</span><span class="add">+    {</span><span class="add">+        var conexion = await sql.BaseNuevaAsync();</span><span class="add">+        IBandejaDeEntrada bandeja = await BandejaDeEntradaSql.CrearAsync(conexion);</span><span class="add">+        var id = Guid.NewGuid();</span><span class="add">+</span><span class="add">+        var r = await Task.WhenAll(Enumerable.Range(0, 50).Select(_ =&gt; Task.Run(async () =&gt; await bandeja.PrimeraVezAsync(&quot;Notificaciones&quot;, id))));</span><span class="add">+</span><span class="add">+        Assert.Equal(1, r.Count(x =&gt; x));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 833 ms - Musa.Demo.Tests.dll (net10.0)
+Con error! - Con error:     1, Superado:    15, Omitido:     0, Total:    16, Duración: 13 s - Musa.Demo.IntegracionTests.dll (net10.0)
+[xUnit.net 00:00:13.02]     Musa.Demo.IntegracionTests.BandejaCompartidaTests.Entre_muchas_instancias_a_la_vez_gana_una [FAIL]</pre></div><h3>Por qué así</h3><ul><li><b>El agujero, visto</b>: varias instancias pasan el SELECT a la vez; una gana el INSERT y las demás chocan con la clave… y lanzan una excepción en vez de responder «duplicado».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: entre muchas instancias a la vez gana una&quot;</b></pre><p class='commit'>Commit de referencia: 65f03a9. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">El INSERT es el árbitro</div><h2>el INSERT decide; chocar con la clave es un duplicado</h2></div></div>
+<p class="analogia">Sin SELECT: se intenta el INSERT, y chocar con la clave (2627) significa «duplicado».</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/BandejaDeEntradaSql.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/BandejaDeEntradaSql.cs | 18 +++++++++++-------
+ 1 file changed, 11 insertions(+), 7 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/BandejaDeEntradaSql.cs</span><span class="hunk">@@ -18,6 +18,8 @@ namespace Musa.Demo.Datos;</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public sealed class BandejaDeEntradaSql : IBandejaDeEntrada</span><span class="ctx"> {</span><span class="add">+    // Los números de error de SQL Server para «ya existe»: clave primaria (2627) e índice único (2601).</span><span class="add">+    private const int ClaveDuplicada = 2627, IndiceUnicoDuplicado = 2601;</span><span class="ctx">     private readonly string _conexion;</span><span class="ctx"> </span><span class="ctx">     // Constructor privado: la única forma de obtener una es CrearAsync, que deja la tabla lista.</span><span class="hunk">@@ -44,17 +46,19 @@ public sealed class BandejaDeEntradaSql : IBandejaDeEntrada</span><span class="ctx">     {</span><span class="ctx">         await using var c = new SqlConnection(_conexion);</span><span class="ctx">         await c.OpenAsync(ct);</span><span class="del">-        // ✗ Preguntar y después escribir: entre el SELECT y el INSERT, otra instancia puede preguntar lo mismo.</span><span class="del">-        await using var existe = new SqlCommand(&quot;SELECT COUNT(*) FROM dbo.BandejaDeEntrada WHERE Receptor = @r AND EventoId = @e&quot;, c);</span><span class="del">-        existe.Parameters.Add(new SqlParameter(&quot;@r&quot;, System.Data.SqlDbType.NVarChar, 100) { Value = receptor });</span><span class="del">-        existe.Parameters.Add(new SqlParameter(&quot;@e&quot;, System.Data.SqlDbType.UniqueIdentifier) { Value = eventoId });</span><span class="del">-        if ((int)(await existe.ExecuteScalarAsync(ct))! &gt; 0) return false;</span><span class="ctx">         await using var cmd = new SqlCommand(&quot;INSERT INTO dbo.BandejaDeEntrada (Receptor, EventoId) VALUES (@r, @e)&quot;, c);</span><span class="ctx">         // Parámetros con tipo y largo explícitos: el plan se reutiliza y no hay conversiones implícitas.</span><span class="ctx">         cmd.Parameters.Add(new SqlParameter(&quot;@r&quot;, System.Data.SqlDbType.NVarChar, 100) { Value = receptor });</span><span class="ctx">         cmd.Parameters.Add(new SqlParameter(&quot;@e&quot;, System.Data.SqlDbType.UniqueIdentifier) { Value = eventoId });</span><span class="del">-        await cmd.ExecuteNonQueryAsync(ct);</span><span class="del">-        return true;</span><span class="add">+        try</span><span class="add">+        {</span><span class="add">+            await cmd.ExecuteNonQueryAsync(ct);</span><span class="add">+            return true;</span><span class="add">+        }</span><span class="add">+        catch (SqlException ex) when (ex.Number is ClaveDuplicada or IndiceUnicoDuplicado)</span><span class="add">+        {</span><span class="add">+            return false; // otra instancia (o una entrega anterior) ya lo procesó</span><span class="add">+        }</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     public async ValueTask OlvidarAsync(string receptor, Guid eventoId, CancellationToken ct = default)</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 825 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    16, Omitido:     0, Total:    16, Duración: 12 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La base decide, no un SELECT: el mismo patrón que la reserva (escena 18) y el acuerdo de uso único (escena 29).</li><li>2627 es la clave primaria; 2601, un índice único. Se aceptan los dos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/BandejaDeEntradaSql.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: el INSERT decide; chocar con la clave es un duplicado&quot;</b></pre><p class='commit'>Commit de referencia: 74dcef5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">El receptor remoto, por la interfaz</div><h2>ReceptorRemoto recibe IBandejaDeEntrada</h2></div></div>
+<p class="analogia">ReceptorRemoto pide IBandejaDeEntrada. Pero el host todavía registra la clase.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Notificaciones/ReceptorRemoto.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Notificaciones/ReceptorRemoto.cs | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Notificaciones/ReceptorRemoto.cs</span><span class="hunk">@@ -10,11 +10,11 @@ namespace Musa.Notificaciones;</span><span class="ctx"> /// El adaptador entre el host y la célula: conecta el bus de RabbitMQ y suscribe Notificaciones con el MISMO nombre de</span><span class="ctx"> /// receptor que usa el demo. Por eso la cola es la misma: si los dos procesos se suscriben, compiten por los mensajes</span><span class="ctx"> /// (consumidores en competencia) y cada aviso lo procesa uno solo.</span><span class="del">-/// Nota: la bandeja de entrada vive en la memoria de ESTE proceso. Con dos instancias, un duplicado que llegue a la otra no</span><span class="del">-/// se detecta: para escalar, la bandeja va a una tabla compartida (Receptor, EventoId) con PK, como dice la escena 20.</span><span class="add">+/// Escena 35: con MUSA_BANDEJA la bandeja de entrada es una tabla compartida, y se pueden correr varias instancias: un</span><span class="add">+/// duplicado que le llegue a otra también se detecta. Sin ella, la bandeja vive en la memoria de este proceso (una instancia).</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> // Demo.Mensajeria.Notificaciones con prefijo: dentro del namespace Musa.Notificaciones, «Notificaciones» sería el namespace.</span><span class="del">-public sealed class ReceptorRemoto(Uri amqp, BandejaDeEntrada bandeja, Demo.Mensajeria.Notificaciones notificaciones) : BackgroundService</span><span class="add">+public sealed class ReceptorRemoto(Uri amqp, IBandejaDeEntrada bandeja, Demo.Mensajeria.Notificaciones notificaciones) : BackgroundService</span><span class="ctx"> {</span><span class="ctx">     protected override async Task ExecuteAsync(CancellationToken stoppingToken)</span><span class="ctx">     {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 900 ms - Musa.Demo.Tests.dll (net10.0)
+Con error! - Con error:     1, Superado:    15, Omitido:     0, Total:    16, Duración: 36 s - Musa.Demo.IntegracionTests.dll (net10.0)
+[xUnit.net 00:00:36.63]     Musa.Demo.IntegracionTests.ProcesoRemotoTests.Notificaciones_en_otro_proceso_recibe_lo_que_publica_este_y_una_sola_vez [FAIL]</pre></div><h3>Por qué así</h3><ul><li><b>El agujero</b>: compila, pero el contenedor no sabe resolver <code>IBandejaDeEntrada</code>. El proceso no arranca y la prueba de dos procesos (escena 32) se pone roja.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Notificaciones/ReceptorRemoto.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: ReceptorRemoto recibe IBandejaDeEntrada&quot;</b></pre><p class='commit'>Commit de referencia: 487df42. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">MUSA_BANDEJA</div><h2>Musa.Notificaciones usa MUSA_BANDEJA</h2></div></div>
+<p class="analogia">El host registra IBandejaDeEntrada: la tabla compartida con MUSA_BANDEJA, la de memoria sin ella.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Notificaciones/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Notificaciones/Program.cs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Notificaciones/Program.cs</span><span class="hunk">@@ -26,7 +26,12 @@ builder.Services.AddSingleton&lt;IPasarelaWhatsApp, WhatsAppEnConsola&gt;();</span><span class="ctx"> builder.Services.AddSingleton&lt;Notificador, NotificadorEmail&gt;();</span><span class="ctx"> builder.Services.AddSingleton&lt;Notificador, NotificadorWhatsApp&gt;();</span><span class="ctx"> builder.Services.AddSingleton&lt;Notificaciones&gt;();</span><span class="del">-builder.Services.AddSingleton&lt;BandejaDeEntrada&gt;(); // la de ESTE proceso: ver la nota en ReceptorRemoto</span><span class="add">+// Escena 35 · MUSA_BANDEJA (cadena de conexión de SQL Server) = bandeja compartida entre instancias; sin ella, en memoria.</span><span class="add">+var bandejaSql = Environment.GetEnvironmentVariable(&quot;MUSA_BANDEJA&quot;);</span><span class="add">+if (string.IsNullOrWhiteSpace(bandejaSql))</span><span class="add">+    builder.Services.AddSingleton&lt;IBandejaDeEntrada, BandejaDeEntrada&gt;();</span><span class="add">+else</span><span class="add">+    builder.Services.AddSingleton&lt;IBandejaDeEntrada&gt;(await BandejaDeEntradaSql.CrearAsync(bandejaSql)); // crea la tabla si falta</span><span class="ctx"> builder.Services.AddSingleton(new Uri(amqp));</span><span class="ctx"> builder.Services.AddHostedService&lt;ReceptorRemoto&gt;(); // el host lo arranca al iniciar y lo cancela al apagar</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 839 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    16, Omitido:     0, Total:    16, Duración: 19 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Cambiar un constructor obliga a cambiar el registro: el compilador no lo ve, el contenedor sí (al arrancar).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Notificaciones/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Musa.Notificaciones usa MUSA_BANDEJA&quot;</b></pre><p class='commit'>Commit de referencia: 7e37767. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Dos procesos, una tabla</div><h2>dos procesos que comparten la bandeja avisan una vez</h2></div></div>
+<p class="analogia">Dos procesos Musa.Notificaciones compiten por la cola y comparten la tabla: un solo aviso.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>.../BandejaCompartidaTests.cs                      | 66 +++++++++++++++++++++-
+ 1 file changed, 65 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs</span><span class="hunk">@@ -1,11 +1,14 @@</span><span class="ctx"> // tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs · contra SQL Server de prueba, y dos procesos que la comparten.</span><span class="add">+using System.Collections.Concurrent;</span><span class="add">+using System.Diagnostics;</span><span class="ctx"> using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Mensajeria;</span><span class="add">+using Musa.Demo.Salida;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.IntegracionTests;</span><span class="ctx"> </span><span class="ctx"> /// &lt;summary&gt;Escena 35 · la bandeja de entrada compartida, contra SQL Server real; y dos procesos de Notificaciones que la comparten.&lt;/summary&gt;</span><span class="del">-public sealed class BandejaCompartidaTests(SqlServerReal sql) : IClassFixture&lt;SqlServerReal&gt;</span><span class="add">+public sealed class BandejaCompartidaTests(SqlServerReal sql, RabbitMqReal rabbit) : IClassFixture&lt;SqlServerReal&gt;, IClassFixture&lt;RabbitMqReal&gt;</span><span class="ctx"> {</span><span class="ctx">     [FactConDocker] // La clave primaria es el árbitro</span><span class="ctx">     public async Task El_primero_entra_el_duplicado_choca_y_olvidar_permite_reintentar()</span><span class="hunk">@@ -31,4 +34,65 @@ public sealed class BandejaCompartidaTests(SqlServerReal sql) : IClassFixture&lt;Sq</span><span class="ctx"> </span><span class="ctx">         Assert.Equal(1, r.Count(x =&gt; x));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [FactConDocker] // Dos procesos de Notificaciones compiten por la cola y comparten la tabla: el duplicado produce UN aviso</span><span class="add">+    public async Task Dos_procesos_que_comparten_la_bandeja_avisan_una_vez()</span><span class="add">+    {</span><span class="add">+        var bandeja = await sql.BaseNuevaAsync();</span><span class="add">+        await BandejaDeEntradaSql.CrearAsync(bandeja); // la tabla existe antes de que arranquen</span><span class="add">+        var amqp = rabbit.Contenedor.GetConnectionString();</span><span class="add">+        var salidas = new[] { new ConcurrentQueue&lt;string&gt;(), new ConcurrentQueue&lt;string&gt;() };</span><span class="add">+        var procesos = salidas.Select(s =&gt; Lanzar(amqp, bandeja, s)).ToList();</span><span class="add">+        try</span><span class="add">+        {</span><span class="add">+            await Esperar(() =&gt; salidas.All(s =&gt; s.Any(l =&gt; l.Contains(&quot;escuchando en otro proceso&quot;))), salidas);</span><span class="add">+            await using var bus = await BusRabbitMq.ConectarAsync(new Uri(amqp));</span><span class="add">+            var evento = new PedidoCreado(961, 8, 120m);</span><span class="add">+            int Vistas(ConcurrentQueue&lt;string&gt; s) =&gt; s.Count(l =&gt; l.Contains(&quot;ignoró un duplicado&quot;) || l.Contains(&quot;Notificaciones ← PedidoCreado #961&quot;));</span><span class="add">+</span><span class="add">+            // El broker reparte como quiere: se publican copias del MISMO evento hasta que las dos instancias hayan visto alguna.</span><span class="add">+            var publicadas = 0;</span><span class="add">+            while (publicadas &lt; 60 &amp;&amp; !salidas.All(s =&gt; Vistas(s) &gt; 0))</span><span class="add">+            {</span><span class="add">+                await bus.PublicarAsync(evento);</span><span class="add">+                publicadas++;</span><span class="add">+                await Task.Delay(100);</span><span class="add">+            }</span><span class="add">+            await Esperar(() =&gt; salidas.Sum(Vistas) == publicadas, salidas); // todas las copias contabilizadas</span><span class="add">+</span><span class="add">+            Assert.All(salidas, s =&gt; Assert.True(Vistas(s) &gt; 0, &quot;Una instancia no recibió ninguna copia: no se probó nada entre procesos.&quot;));</span><span class="add">+            Assert.Equal(1, salidas.Sum(s =&gt; s.Count(l =&gt; l.Contains(&quot;Notificaciones ← PedidoCreado #961&quot;))));</span><span class="add">+            Assert.Equal(publicadas - 1, salidas.Sum(s =&gt; s.Count(l =&gt; l.Contains(&quot;ignoró un duplicado&quot;))));</span><span class="add">+        }</span><span class="add">+        finally</span><span class="add">+        {</span><span class="add">+            foreach (var p in procesos) { p.Kill(entireProcessTree: true); await p.WaitForExitAsync(); p.Dispose(); }</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Lanza Musa.Notificaciones como OTRO proceso, con su broker y su bandeja, y junta lo que imprime.</span><span class="add">+    private static Process Lanzar(string amqp, string bandeja, ConcurrentQueue&lt;string&gt; salida)</span><span class="add">+    {</span><span class="add">+        var ruta = Path.Combine(AppContext.BaseDirectory.Replace(Path.Combine(&quot;tests&quot;, &quot;Musa.Demo.IntegracionTests&quot;), Path.Combine(&quot;src&quot;, &quot;Musa.Notificaciones&quot;)), &quot;Musa.Notificaciones.dll&quot;);</span><span class="add">+        var p = Process.Start(new ProcessStartInfo(&quot;dotnet&quot;, $&quot;\&quot;{ruta}\&quot;&quot;)</span><span class="add">+        {</span><span class="add">+            RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false,</span><span class="add">+            Environment = { [&quot;MUSA_BUS&quot;] = amqp, [&quot;MUSA_BANDEJA&quot;] = bandeja },</span><span class="add">+        })!;</span><span class="add">+        p.OutputDataReceived += (_, e) =&gt; { if (e.Data is not null) salida.Enqueue(e.Data); };</span><span class="add">+        p.ErrorDataReceived += (_, e) =&gt; { if (e.Data is not null) salida.Enqueue(&quot;ERR &quot; + e.Data); };</span><span class="add">+        p.BeginOutputReadLine();</span><span class="add">+        p.BeginErrorReadLine();</span><span class="add">+        return p;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    private static async Task Esperar(Func&lt;bool&gt; condicion, ConcurrentQueue&lt;string&gt;[] salidas)</span><span class="add">+    {</span><span class="add">+        for (var i = 0; i &lt; 300; i++)</span><span class="add">+        {</span><span class="add">+            if (condicion()) return;</span><span class="add">+            await Task.Delay(100);</span><span class="add">+        }</span><span class="add">+        Assert.Fail(&quot;Los procesos no respondieron a tiempo:\n&quot; + string.Join(&quot;\n---\n&quot;, salidas.Select(s =&gt; string.Join(&quot;\n&quot;, s))));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 874 ms - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    17, Omitido:     0, Total:    17, Duración: 21 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El broker reparte como quiere: la prueba publica copias del mismo evento hasta que las dos instancias hayan visto alguna, y exige un solo aviso.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: dos procesos que comparten la bandeja avisan una vez&quot;</b></pre><p class='commit'>Commit de referencia: 1b84467. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">La escena 35 nace</div><h2>E35_BandejaCompartida nace con el problema de la escena 32</h2></div></div>
+<p class="analogia">El problema de la escena 32, en pantalla: dos efectos, y uno con la misma bandeja.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E35_BandejaCompartida.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E35_BandejaCompartida.cs | 43 ++++++++++++++++++++++++++
+ 1 file changed, 43 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E35_BandejaCompartida.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,43 @@</span><span class="add">+// Escenas/E35_BandejaCompartida.cs · escena 35: dos instancias, un solo efecto.</span><span class="add">+using Musa.Demo.Mensajeria;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E35_BandejaCompartida : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 35;</span><span class="add">+    public string Titulo =&gt; &quot;La bandeja de entrada compartida: dos instancias, un solo efecto&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Para escalar un receptor a varias instancias, la memoria de «qué ya procesé» no puede vivir en cada una. Va a una tabla, y la clave primaria es el árbitro.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Un tejido con muchas células del mismo tipo: si cada una llevara su propia cuenta, dos responderían a la misma señal. La matriz que comparten guarda la marca de «esto ya se atendió».&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Escalas un consumidor a tres instancias. ¿Cómo evitas que un mensaje duplicado se procese dos veces?&quot;,</span><span class="add">+        &quot;La idempotencia no puede vivir en memoria: cada instancia vería solo sus duplicados. Uso una tabla (Receptor, EventoId) con &quot;</span><span class="add">+        + &quot;clave primaria y el INSERT decide: el que choca con la clave es un duplicado. Si el efecto vive en la misma base, va en la &quot;</span><span class="add">+        + &quot;misma transacción que el INSERT; si es externo (un email), acepto que una caída entre los dos deja el evento como procesado &quot;</span><span class="add">+        + &quot;sin efecto, y lo digo.&quot;);</span><span class="add">+</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;El problema que dejó escrito la escena 32&quot;);</span><span class="add">+        Ui.Info($&quot;Una bandeja por instancia → el duplicado produce {await DosInstancias(new BandejaDeEntrada(), new BandejaDeEntrada(), ct)} efectos&quot;);</span><span class="add">+        var compartida = new BandejaDeEntrada();</span><span class="add">+        Ui.Ok($&quot;La MISMA bandeja para las dos → {await DosInstancias(compartida, compartida, ct)} efecto&quot;);</span><span class="add">+        Ui.Nota(&quot;Dos buses en memoria hacen de dos procesos. Entre procesos de verdad, «la misma bandeja» tiene que ser una tabla.&quot;);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Dos buses en memoria hacen de dos instancias; el mismo evento llega una vez a cada una.</span><span class="add">+    private static async Task&lt;int&gt; DosInstancias(BandejaDeEntrada a, BandejaDeEntrada b, CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        var efectos = 0;</span><span class="add">+        var busA = new BusEnMemoria(a);</span><span class="add">+        var busB = new BusEnMemoria(b);</span><span class="add">+        busA.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, (_, _) =&gt; { Interlocked.Increment(ref efectos); return Task.CompletedTask; });</span><span class="add">+        busB.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, (_, _) =&gt; { Interlocked.Increment(ref efectos); return Task.CompletedTask; });</span><span class="add">+        var evento = new PedidoCreado(951, 8, 120m);</span><span class="add">+        await busA.PublicarAsync(evento, ct);</span><span class="add">+        await busB.PublicarAsync(evento, ct);</span><span class="add">+        await busA.EsperarInactivoAsync(ct);</span><span class="add">+        await busB.EsperarInactivoAsync(ct);</span><span class="add">+        return efectos;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 35</b>
+══ 35. La bandeja de entrada compartida: dos instancias, un solo efecto ═══
+  Idea:     Para escalar un receptor a varias instancias, la memoria de «qué ya procesé» no puede vivir en cada una. Va a una tabla, y la clave primaria es el árbitro.
+  Analogía: Un tejido con muchas células del mismo tipo: si cada una llevara su propia cuenta, dos responderían a la misma señal. La matriz que comparten guarda la marca de «esto ya se atendió».
+
+▸ El problema que dejó escrito la escena 32
+   Una bandeja por instancia → el duplicado produce 2 efectos
+   💡 Notificaciones ignoró un duplicado de PedidoCreado (9565e524)
+   ✓ La MISMA bandeja para las dos → 1 efecto
+   💡 Dos buses en memoria hacen de dos procesos. Entre procesos de verdad, «la misma bandeja» tiene que ser una tabla.
+
+  🎤 Entrevista: Escalas un consumidor a tres instancias. ¿Cómo evitas que un mensaje duplicado se procese dos veces?
+     Responde:  La idempotencia no puede vivir en memoria: cada instancia vería solo sus duplicados. Uso una tabla (Receptor, EventoId) con clave primaria y el INSERT decide: el que choca con la clave es un duplicado. Si el efecto vive en la misma base, va en la misma transacción que el INSERT; si es externo (un email), acepto que una caída entre los dos deja el evento como procesado sin efecto, y lo digo.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+35</pre></div><h3>Por qué así</h3><ul><li>Las pruebas de los pasos 1 y 5, corriendo en la escena.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E35_BandejaCompartida.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E35_BandejaCompartida nace con el problema de la escena 32&quot;</b></pre><p class='commit'>Commit de referencia: 16395a7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">El árbitro, en pantalla</div><h2>la escena explica la tabla y el árbitro</h2></div></div>
+<p class="analogia">La tabla y el INSERT que decide.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E35_BandejaCompartida.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E35_BandejaCompartida.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E35_BandejaCompartida.cs</span><span class="hunk">@@ -23,6 +23,13 @@ public sealed class E35_BandejaCompartida : IEscena</span><span class="ctx">         var compartida = new BandejaDeEntrada();</span><span class="ctx">         Ui.Ok($&quot;La MISMA bandeja para las dos → {await DosInstancias(compartida, compartida, ct)} efecto&quot;);</span><span class="ctx">         Ui.Nota(&quot;Dos buses en memoria hacen de dos procesos. Entre procesos de verdad, «la misma bandeja» tiene que ser una tabla.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;BandejaDeEntradaSql: la clave primaria es el árbitro&quot;);</span><span class="add">+        Ui.Info(&quot;CREATE TABLE BandejaDeEntrada (Receptor NVARCHAR(100), EventoId UNIQUEIDENTIFIER, ProcesadoEn DATETIME2,&quot;);</span><span class="add">+        Ui.Info(&quot;                               PRIMARY KEY (Receptor, EventoId))&quot;);</span><span class="add">+        Ui.Info(&quot;PrimeraVez = INSERT … → entra: es la primera vez · choca con la clave (error 2627): es un duplicado&quot;);</span><span class="add">+        Ui.Info(&quot;Olvidar    = DELETE … → si el receptor falló, otra entrega lo puede reintentar&quot;);</span><span class="add">+        Ui.Nota(&quot;Mismo patrón que la reserva (escena 18) y el acuerdo (29): lo que se decide una sola vez, lo decide la base.&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Dos buses en memoria hacen de dos instancias; el mismo evento llega una vez a cada una.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 35</b>
+══ 35. La bandeja de entrada compartida: dos instancias, un solo efecto ═══
+  Idea:     Para escalar un receptor a varias instancias, la memoria de «qué ya procesé» no puede vivir en cada una. Va a una tabla, y la clave primaria es el árbitro.
+  Analogía: Un tejido con muchas células del mismo tipo: si cada una llevara su propia cuenta, dos responderían a la misma señal. La matriz que comparten guarda la marca de «esto ya se atendió».
+
+▸ El problema que dejó escrito la escena 32
+   Una bandeja por instancia → el duplicado produce 2 efectos
+   💡 Notificaciones ignoró un duplicado de PedidoCreado (40537565)
+   ✓ La MISMA bandeja para las dos → 1 efecto
+   💡 Dos buses en memoria hacen de dos procesos. Entre procesos de verdad, «la misma bandeja» tiene que ser una tabla.
+
+▸ BandejaDeEntradaSql: la clave primaria es el árbitro
+   CREATE TABLE BandejaDeEntrada (Receptor NVARCHAR(100), EventoId UNIQUEIDENTIFIER, ProcesadoEn DATETIME2,
+                                  PRIMARY KEY (Receptor, EventoId))
+   PrimeraVez = INSERT … → entra: es la primera vez · choca con la clave (error 2627): es un duplicado
+   Olvidar    = DELETE … → si el receptor falló, otra entrega lo puede reintentar
+   💡 Mismo patrón que la reserva (escena 18) y el acuerdo (29): lo que se decide una sola vez, lo decide la base.
+
+  🎤 Entrevista: Escalas un consumidor a tres instancias. ¿Cómo evitas que un mensaje duplicado se procese dos veces?
+     Responde:  La idempotencia no puede vivir en memoria: cada instancia vería solo sus duplicados. Uso una tabla (Receptor, EventoId) con clave primaria y el INSERT decide: el que choca con la clave es un duplicado. Si el efecto vive en la misma base, va en la misma transacción que el INSERT; si es externo (un email), acepto que una caída entre los dos deja el evento como procesado sin efecto, y lo digo.</pre></div><h3>Por qué así</h3><ul><li>Lo que se decide una sola vez, lo decide la base.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E35_BandejaCompartida.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena explica la tabla y el árbitro&quot;</b></pre><p class='commit'>Commit de referencia: 4f41176. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">Lo probado</div><h2>la escena cuenta lo probado contra SQL Server y dos procesos</h2></div></div>
+<p class="analogia">SQL Server y dos procesos de verdad.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E35_BandejaCompartida.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E35_BandejaCompartida.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E35_BandejaCompartida.cs</span><span class="hunk">@@ -30,6 +30,11 @@ public sealed class E35_BandejaCompartida : IEscena</span><span class="ctx">         Ui.Info(&quot;PrimeraVez = INSERT … → entra: es la primera vez · choca con la clave (error 2627): es un duplicado&quot;);</span><span class="ctx">         Ui.Info(&quot;Olvidar    = DELETE … → si el receptor falló, otra entrega lo puede reintentar&quot;);</span><span class="ctx">         Ui.Nota(&quot;Mismo patrón que la reserva (escena 18) y el acuerdo (29): lo que se decide una sola vez, lo decide la base.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Probado con SQL Server y dos procesos de verdad (IntegracionTests/BandejaCompartidaTests)&quot;);</span><span class="add">+        Ui.Ok(&quot;Un SQL Server DE PRUEBA en su propio contenedor (Testcontainers), con una base «MusaMensajeria_…» por prueba: nunca la base de Musa&quot;);</span><span class="add">+        Ui.Ok(&quot;50 instancias a la vez con el mismo evento → 1 gana&quot;);</span><span class="add">+        Ui.Ok(&quot;Dos procesos Musa.Notificaciones compiten por la cola y comparten la tabla → copias del mismo evento repartidas entre los dos, 1 solo aviso&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Dos buses en memoria hacen de dos instancias; el mismo evento llega una vez a cada una.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 35</b>
+══ 35. La bandeja de entrada compartida: dos instancias, un solo efecto ═══
+  Idea:     Para escalar un receptor a varias instancias, la memoria de «qué ya procesé» no puede vivir en cada una. Va a una tabla, y la clave primaria es el árbitro.
+  Analogía: Un tejido con muchas células del mismo tipo: si cada una llevara su propia cuenta, dos responderían a la misma señal. La matriz que comparten guarda la marca de «esto ya se atendió».
+
+▸ El problema que dejó escrito la escena 32
+   Una bandeja por instancia → el duplicado produce 2 efectos
+   💡 Notificaciones ignoró un duplicado de PedidoCreado (bf09632c)
+   ✓ La MISMA bandeja para las dos → 1 efecto
+   💡 Dos buses en memoria hacen de dos procesos. Entre procesos de verdad, «la misma bandeja» tiene que ser una tabla.
+
+▸ BandejaDeEntradaSql: la clave primaria es el árbitro
+   CREATE TABLE BandejaDeEntrada (Receptor NVARCHAR(100), EventoId UNIQUEIDENTIFIER, ProcesadoEn DATETIME2,
+                                  PRIMARY KEY (Receptor, EventoId))
+   PrimeraVez = INSERT … → entra: es la primera vez · choca con la clave (error 2627): es un duplicado
+   Olvidar    = DELETE … → si el receptor falló, otra entrega lo puede reintentar
+   💡 Mismo patrón que la reserva (escena 18) y el acuerdo (29): lo que se decide una sola vez, lo decide la base.
+
+▸ Probado con SQL Server y dos procesos de verdad (IntegracionTests/BandejaCompartidaTests)
+   ✓ Un SQL Server DE PRUEBA en su propio contenedor (Testcontainers), con una base «MusaMensajeria_…» por prueba: nunca la base de Musa
+   ✓ 50 instancias a la vez con el mismo evento → 1 gana
+   ✓ Dos procesos Musa.Notificaciones compiten por la cola y comparten la tabla → copias del mismo evento repartidas entre los dos, 1 solo aviso
+
+  🎤 Entrevista: Escalas un consumidor a tres instancias. ¿Cómo evitas que un mensaje duplicado se procese dos veces?
+     Responde:  La idempotencia no puede vivir en memoria: cada instancia vería solo sus duplicados. Uso una tabla (Receptor, EventoId) con clave primaria y el INSERT decide: el que choca con la clave es un duplicado. Si el efecto vive en la misma base, va en la misma transacción que el INSERT; si es externo (un email), acepto que una caída entre los dos deja el evento como procesado sin efecto, y lo digo.</pre></div><h3>Por qué así</h3><ul><li>Lo que la escena afirma lo comprueba <code>dotnet test</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E35_BandejaCompartida.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena cuenta lo probado contra SQL Server y dos procesos&quot;</b></pre><p class='commit'>Commit de referencia: 12aa651. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">En vivo</div><h2>la escena explica cómo verlo en vivo</h2></div></div>
+<p class="analogia">Cómo verlo con dos terminales.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E35_BandejaCompartida.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E35_BandejaCompartida.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E35_BandejaCompartida.cs</span><span class="hunk">@@ -35,6 +35,9 @@ public sealed class E35_BandejaCompartida : IEscena</span><span class="ctx">         Ui.Ok(&quot;Un SQL Server DE PRUEBA en su propio contenedor (Testcontainers), con una base «MusaMensajeria_…» por prueba: nunca la base de Musa&quot;);</span><span class="ctx">         Ui.Ok(&quot;50 instancias a la vez con el mismo evento → 1 gana&quot;);</span><span class="ctx">         Ui.Ok(&quot;Dos procesos Musa.Notificaciones compiten por la cola y comparten la tabla → copias del mismo evento repartidas entre los dos, 1 solo aviso&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Para verlo en vivo&quot;);</span><span class="add">+        Ui.Info(&quot;MUSA_BANDEJA=\&quot;Server=…;Database=MusaMensajeria;…\&quot; MUSA_BUS=amqp://… dotnet run --project src/Musa.Notificaciones   (en dos terminales)&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Dos buses en memoria hacen de dos instancias; el mismo evento llega una vez a cada una.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 35</b>
+══ 35. La bandeja de entrada compartida: dos instancias, un solo efecto ═══
+  Idea:     Para escalar un receptor a varias instancias, la memoria de «qué ya procesé» no puede vivir en cada una. Va a una tabla, y la clave primaria es el árbitro.
+  Analogía: Un tejido con muchas células del mismo tipo: si cada una llevara su propia cuenta, dos responderían a la misma señal. La matriz que comparten guarda la marca de «esto ya se atendió».
+
+▸ El problema que dejó escrito la escena 32
+   Una bandeja por instancia → el duplicado produce 2 efectos
+   💡 Notificaciones ignoró un duplicado de PedidoCreado (eec1cfef)
+   ✓ La MISMA bandeja para las dos → 1 efecto
+   💡 Dos buses en memoria hacen de dos procesos. Entre procesos de verdad, «la misma bandeja» tiene que ser una tabla.
+
+▸ BandejaDeEntradaSql: la clave primaria es el árbitro
+   CREATE TABLE BandejaDeEntrada (Receptor NVARCHAR(100), EventoId UNIQUEIDENTIFIER, ProcesadoEn DATETIME2,
+                                  PRIMARY KEY (Receptor, EventoId))
+   PrimeraVez = INSERT … → entra: es la primera vez · choca con la clave (error 2627): es un duplicado
+   Olvidar    = DELETE … → si el receptor falló, otra entrega lo puede reintentar
+   💡 Mismo patrón que la reserva (escena 18) y el acuerdo (29): lo que se decide una sola vez, lo decide la base.
+
+▸ Probado con SQL Server y dos procesos de verdad (IntegracionTests/BandejaCompartidaTests)
+   ✓ Un SQL Server DE PRUEBA en su propio contenedor (Testcontainers), con una base «MusaMensajeria_…» por prueba: nunca la base de Musa
+   ✓ 50 instancias a la vez con el mismo evento → 1 gana
+   ✓ Dos procesos Musa.Notificaciones compiten por la cola y comparten la tabla → copias del mismo evento repartidas entre los dos, 1 solo aviso
+
+▸ Para verlo en vivo
+   MUSA_BANDEJA=&quot;Server=…;Database=MusaMensajeria;…&quot; MUSA_BUS=amqp://… dotnet run --project src/Musa.Notificaciones   (en dos terminales)
+
+  🎤 Entrevista: Escalas un consumidor a tres instancias. ¿Cómo evitas que un mensaje duplicado se procese dos veces?
+     Responde:  La idempotencia no puede vivir en memoria: cada instancia vería solo sus duplicados. Uso una tabla (Receptor, EventoId) con clave primaria y el INSERT decide: el que choca con la clave es un duplicado. Si el efecto vive en la misma base, va en la misma transacción que el INSERT; si es externo (un email), acepto que una caída entre los dos deja el evento como procesado sin efecto, y lo digo.</pre></div><h3>Por qué así</h3><ul><li>La misma pareja de variables que usa la prueba.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E35_BandejaCompartida.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena explica cómo verlo en vivo&quot;</b></pre><p class='commit'>Commit de referencia: 71d3e84. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">Lo que no resuelve</div><h2>la escena dice lo que la bandeja compartida no resuelve</h2></div></div>
+<p class="analogia">Un efecto fuera de la base, y la primera escritura del demo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E35_BandejaCompartida.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E35_BandejaCompartida.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E35_BandejaCompartida.cs</span><span class="hunk">@@ -38,6 +38,12 @@ public sealed class E35_BandejaCompartida : IEscena</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Para verlo en vivo&quot;);</span><span class="ctx">         Ui.Info(&quot;MUSA_BANDEJA=\&quot;Server=…;Database=MusaMensajeria;…\&quot; MUSA_BUS=amqp://… dotnet run --project src/Musa.Notificaciones   (en dos terminales)&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Lo que esto NO resuelve (escrito)&quot;);</span><span class="add">+        Ui.Mal(&quot;Un email no vive en la base: si el proceso muere entre el INSERT y el envío, el evento queda «procesado» sin aviso (como mucho una vez).&quot;);</span><span class="add">+        Ui.Info(&quot;→ Un efecto que SÍ vive en la base (bajar stock) va en la misma transacción que el INSERT: un solo efecto, garantizado.&quot;);</span><span class="add">+        Ui.Mal(&quot;Es lo primero que escribe en una base en todo el demo (DC2 decía «solo lectura»).&quot;);</span><span class="add">+        Ui.Info(&quot;→ Por eso tiene su propia conexión (MUSA_BANDEJA) y su propia tabla, en una base de mensajería: nunca toca las 9 tablas de Musa.&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Dos buses en memoria hacen de dos instancias; el mismo evento llega una vez a cada una.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 35</b>
+══ 35. La bandeja de entrada compartida: dos instancias, un solo efecto ═══
+  Idea:     Para escalar un receptor a varias instancias, la memoria de «qué ya procesé» no puede vivir en cada una. Va a una tabla, y la clave primaria es el árbitro.
+  Analogía: Un tejido con muchas células del mismo tipo: si cada una llevara su propia cuenta, dos responderían a la misma señal. La matriz que comparten guarda la marca de «esto ya se atendió».
+
+▸ El problema que dejó escrito la escena 32
+   Una bandeja por instancia → el duplicado produce 2 efectos
+   💡 Notificaciones ignoró un duplicado de PedidoCreado (e87a62a6)
+   ✓ La MISMA bandeja para las dos → 1 efecto
+   💡 Dos buses en memoria hacen de dos procesos. Entre procesos de verdad, «la misma bandeja» tiene que ser una tabla.
+
+▸ BandejaDeEntradaSql: la clave primaria es el árbitro
+   CREATE TABLE BandejaDeEntrada (Receptor NVARCHAR(100), EventoId UNIQUEIDENTIFIER, ProcesadoEn DATETIME2,
+                                  PRIMARY KEY (Receptor, EventoId))
+   PrimeraVez = INSERT … → entra: es la primera vez · choca con la clave (error 2627): es un duplicado
+   Olvidar    = DELETE … → si el receptor falló, otra entrega lo puede reintentar
+   💡 Mismo patrón que la reserva (escena 18) y el acuerdo (29): lo que se decide una sola vez, lo decide la base.
+
+▸ Probado con SQL Server y dos procesos de verdad (IntegracionTests/BandejaCompartidaTests)
+   ✓ Un SQL Server DE PRUEBA en su propio contenedor (Testcontainers), con una base «MusaMensajeria_…» por prueba: nunca la base de Musa
+   ✓ 50 instancias a la vez con el mismo evento → 1 gana
+   ✓ Dos procesos Musa.Notificaciones compiten por la cola y comparten la tabla → copias del mismo evento repartidas entre los dos, 1 solo aviso
+
+▸ Para verlo en vivo
+   MUSA_BANDEJA=&quot;Server=…;Database=MusaMensajeria;…&quot; MUSA_BUS=amqp://… dotnet run --project src/Musa.Notificaciones   (en dos terminales)
+
+▸ Lo que esto NO resuelve (escrito)
+   ✗ Un email no vive en la base: si el proceso muere entre el INSERT y el envío, el evento queda «procesado» sin aviso (como mucho una vez).
+   → Un efecto que SÍ vive en la base (bajar stock) va en la misma transacción que el INSERT: un solo efecto, garantizado.
+   ✗ Es lo primero que escribe en una base en todo el demo (DC2 decía «solo lectura»).
+   → Por eso tiene su propia conexión (MUSA_BANDEJA) y su propia tabla, en una base de mensajería: nunca toca las 9 tablas de Musa.
+
+  🎤 Entrevista: Escalas un consumidor a tres instancias. ¿Cómo evitas que un mensaje duplicado se procese dos veces?
+     Responde:  La idempotencia no puede vivir en memoria: cada instancia vería solo sus duplicados. Uso una tabla (Receptor, EventoId) con clave primaria y el INSERT decide: el que choca con la clave es un duplicado. Si el efecto vive en la misma base, va en la misma transacción que el INSERT; si es externo (un email), acepto que una caída entre los dos deja el evento como procesado sin efecto, y lo digo.</pre></div><h3>Por qué así</h3><ul><li><b>Nombrar el límite</b>: un email no puede ir en la misma transacción que el INSERT.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E35_BandejaCompartida.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena dice lo que la bandeja compartida no resuelve&quot;</b></pre><p class='commit'>Commit de referencia: fc8eeed. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La forma del diff</div><h2>la escena muestra la forma del diff</h2></div></div>
+<p class="analogia">Agregado, ajustado y sin tocar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E35_BandejaCompartida.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E35_BandejaCompartida.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E35_BandejaCompartida.cs</span><span class="hunk">@@ -44,6 +44,11 @@ public sealed class E35_BandejaCompartida : IEscena</span><span class="ctx">         Ui.Info(&quot;→ Un efecto que SÍ vive en la base (bajar stock) va en la misma transacción que el INSERT: un solo efecto, garantizado.&quot;);</span><span class="ctx">         Ui.Mal(&quot;Es lo primero que escribe en una base en todo el demo (DC2 decía «solo lectura»).&quot;);</span><span class="ctx">         Ui.Info(&quot;→ Por eso tiene su propia conexión (MUSA_BANDEJA) y su propia tabla, en una base de mensajería: nunca toca las 9 tablas de Musa.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   IBandejaDeEntrada, BandejaDeEntradaSql, SqlServerReal y BandejaCompartidaTests, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   los dos buses reciben IBandejaDeEntrada (la de memoria la implementa); Musa.Notificaciones usa MUSA_BANDEJA&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  BandejaDeEntrada (en memoria), la escena 20, los receptores y las escenas 1–34&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Dos buses en memoria hacen de dos instancias; el mismo evento llega una vez a cada una.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 35</b>
+══ 35. La bandeja de entrada compartida: dos instancias, un solo efecto ═══
+  Idea:     Para escalar un receptor a varias instancias, la memoria de «qué ya procesé» no puede vivir en cada una. Va a una tabla, y la clave primaria es el árbitro.
+  Analogía: Un tejido con muchas células del mismo tipo: si cada una llevara su propia cuenta, dos responderían a la misma señal. La matriz que comparten guarda la marca de «esto ya se atendió».
+
+▸ El problema que dejó escrito la escena 32
+   Una bandeja por instancia → el duplicado produce 2 efectos
+   💡 Notificaciones ignoró un duplicado de PedidoCreado (140cf4cf)
+   ✓ La MISMA bandeja para las dos → 1 efecto
+   💡 Dos buses en memoria hacen de dos procesos. Entre procesos de verdad, «la misma bandeja» tiene que ser una tabla.
+
+▸ BandejaDeEntradaSql: la clave primaria es el árbitro
+   CREATE TABLE BandejaDeEntrada (Receptor NVARCHAR(100), EventoId UNIQUEIDENTIFIER, ProcesadoEn DATETIME2,
+                                  PRIMARY KEY (Receptor, EventoId))
+   PrimeraVez = INSERT … → entra: es la primera vez · choca con la clave (error 2627): es un duplicado
+   Olvidar    = DELETE … → si el receptor falló, otra entrega lo puede reintentar
+   💡 Mismo patrón que la reserva (escena 18) y el acuerdo (29): lo que se decide una sola vez, lo decide la base.
+
+▸ Probado con SQL Server y dos procesos de verdad (IntegracionTests/BandejaCompartidaTests)
+   ✓ Un SQL Server DE PRUEBA en su propio contenedor (Testcontainers), con una base «MusaMensajeria_…» por prueba: nunca la base de Musa
+   ✓ 50 instancias a la vez con el mismo evento → 1 gana
+   ✓ Dos procesos Musa.Notificaciones compiten por la cola y comparten la tabla → copias del mismo evento repartidas entre los dos, 1 solo aviso
+
+▸ Para verlo en vivo
+   MUSA_BANDEJA=&quot;Server=…;Database=MusaMensajeria;…&quot; MUSA_BUS=amqp://… dotnet run --project src/Musa.Notificaciones   (en dos terminales)
+
+▸ Lo que esto NO resuelve (escrito)
+   ✗ Un email no vive en la base: si el proceso muere entre el INSERT y el envío, el evento queda «procesado» sin aviso (como mucho una vez).
+   → Un efecto que SÍ vive en la base (bajar stock) va en la misma transacción que el INSERT: un solo efecto, garantizado.
+   ✗ Es lo primero que escribe en una base en todo el demo (DC2 decía «solo lectura»).
+   → Por eso tiene su propia conexión (MUSA_BANDEJA) y su propia tabla, en una base de mensajería: nunca toca las 9 tablas de Musa.
+
+▸ La forma del diff
+   ✓ Agregado:   IBandejaDeEntrada, BandejaDeEntradaSql, SqlServerReal y BandejaCompartidaTests, esta escena
+   Ajustado:   los dos buses reciben IBandejaDeEntrada (la de memoria la implementa); Musa.Notificaciones usa MUSA_BANDEJA
+   ✓ Sin tocar:  BandejaDeEntrada (en memoria), la escena 20, los receptores y las escenas 1–34
+
+  🎤 Entrevista: Escalas un consumidor a tres instancias. ¿Cómo evitas que un mensaje duplicado se procese dos veces?
+     Responde:  La idempotencia no puede vivir en memoria: cada instancia vería solo sus duplicados. Uso una tabla (Receptor, EventoId) con clave primaria y el INSERT decide: el que choca con la clave es un duplicado. Si el efecto vive en la misma base, va en la misma transacción que el INSERT; si es externo (un email), acepto que una caída entre los dos deja el evento como procesado sin efecto, y lo digo.</pre></div><h3>Por qué así</h3><ul><li>La bandeja en memoria sigue siendo el caso más simple: nada la reemplazó.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E35_BandejaCompartida.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff&quot;</b></pre><p class='commit'>Commit de referencia: 4164812. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>DC39, la bandeja de entrada compartida; la escena 35 en el README</h2></div></div>
+<p class="analogia">DC39; DC2 ajustada; la escena 35 en el README.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md   | 12 +++++++-----
+ src/Musa.Demo/README.md         | 14 +++++++++++++-
+ src/Musa.Demo/docs/evolucion.md |  2 +-
+ 3 files changed, 21 insertions(+), 7 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,14 +6,14 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 34 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso, el contrato de las hormonas, fallas permanentes).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 35 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso, el contrato de las hormonas, fallas permanentes, la bandeja de entrada compartida).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="ctx"> ## Qué NO es</span><span class="ctx"> </span><span class="ctx"> - **No es la API de Musa.** La API vive en [`../`](../README.md) con arquitectura celular (Kay entre células, Clean dentro; [D9](../docs/decisiones.md)). Este demo es el **laboratorio** donde se ensaya cada evolución antes de llevarla allá.</span><span class="del">-- **No escribe en la base.** Con `MUSA_CONN` solo hace `SELECT`. Pedidos, variantes, geografía y organigrama viven en memoria.</span><span class="add">+- **No escribe en la base de Musa.** Con `MUSA_CONN` solo hace `SELECT`. Pedidos, variantes, geografía y organigrama viven en memoria. La única escritura del demo es la bandeja de entrada compartida (escena 35), en su propia tabla y con su propia conexión (`MUSA_BANDEJA`), pensada para una base de mensajería aparte.</span><span class="ctx"> - **No es un marketplace (todavía).** El modelo ya conoce vendedores y sub-pedidos (escena 17), pero Musa es el único vendedor real, todo se cobra en la moneda base, el estado es del pedido entero y no hay liquidaciones. [`docs/evolucion.md`](docs/evolucion.md) dice cómo llegar sin caos.</span><span class="ctx"> - **No es una red social.** No hay cuentas, obras, publicaciones ni seguidores. [`docs/evolucion.md`](docs/evolucion.md) explica por qué se diseñaría **al lado** del comercio y no dentro.</span><span class="ctx"> - **No es distribuido (por defecto).** Un solo proceso y un bus en memoria. Con `MUSA_BUS=amqp://…` usa RabbitMQ (escena 30) y Notificaciones puede vivir en su propio proceso, `src/Musa.Notificaciones` (escena 32).</span><span class="hunk">@@ -108,7 +108,7 @@ flowchart LR</span><span class="ctx"> | # | Decisión | Descartado | Revisar si |</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | DC1 | Un proyecto con carpetas | Células con 4 capas como `prototipo-celular` (oculta los conceptos detrás de la estructura) | una escena necesita mostrar fronteras de ensamblado |</span><span class="del">-| DC2 | Filas reales de Musa en memoria; SQL solo lectura | Datos inventados (pierde credibilidad); escribir en la base (riesgo) | se necesita persistir pedidos |</span><span class="add">+| DC2 | Filas reales de Musa en memoria; SQL solo lectura | Datos inventados (pierde credibilidad); escribir en la base (riesgo) | se necesita persistir pedidos (la primera escritura llegó con la escena 35: solo la bandeja de entrada, en su propia base) |</span><span class="ctx"> | DC3 | Errores de negocio como `Resultado` | Excepciones para reglas esperadas | — (alineado con D4 de la API) |</span><span class="ctx"> | DC4 | Bus en memoria con `Channel` | `event` de C# para integrar módulos (acopla); broker real (infraestructura antes que negocio) | un receptor corre en otro proceso |</span><span class="ctx"> | DC5 | La foto en el detalle | Leer el catálogo al reportar (la historia cambia sola) | — |</span><span class="hunk">@@ -135,6 +135,7 @@ flowchart LR</span><span class="ctx"> | DC36 | **Negociar no aparta; aceptar sí**, y en ese orden: `ServicioPiezaNegociada` aparta la obra (reserva atómica, por la vigencia del acuerdo) ANTES de aceptar; si ya no está, no acepta y la negociación sigue abierta; si la célula no acepta, suelta la obra. `Pedido.AgregarEjemplarAcordado` junta las reglas del ejemplar y del acuerdo | Apartar al abrir la negociación (exclusividad gratis por una oferta baja); aceptar y luego intentar apartar (se promete algo ya vendido); poner la disponibilidad dentro de `Negociacion` | G13 se responde con otro plazo o sin apartado |</span><span class="ctx"> | DC37 | **Mudar una célula, no reescribirla**: Notificaciones corre en `src/Musa.Notificaciones` (Generic Host + un `BackgroundService`) con el MISMO nombre de receptor, así que comparte la cola y el broker reparte (consumidores en competencia). El relevo de la bandeja de salida corre solo (`PeriodicTimer`, cada 5 s) cuando hay broker | Un servicio nuevo con su propio modelo de Notificaciones; HTTP entre procesos; depender de que alguien cree un pedido para vaciar la bandeja | dos instancias de un receptor (la bandeja de entrada pasa a una tabla compartida) |</span><span class="ctx"> | DC38 | **El receptor dice qué pasó; la política decide**: `FallaPermanente` (lanzada por quien conoce el dominio, p. ej. Notificaciones con un cliente inexistente) y `PoliticaDeReintentos.EsPermanente` (opcional, al final; sin él, todo se reintenta como antes). Los dos buses usan `Reintenta(ex, intento)` | Clasificar por tipo de excepción del runtime (`InvalidOperationException` es pasajera en un lado y permanente en otro); que el receptor decida reintentar; reintentar todo | aparecen fallas que solo un humano puede clasificar (entonces: muertos con etiqueta) |</span><span class="add">+| DC39 | **Bandeja de entrada compartida** detrás de `IBandejaDeEntrada` (asíncrona): `BandejaDeEntradaSql` con PK `(Receptor, EventoId)`; el `INSERT` es el árbitro (error 2627 = duplicado). Su propia conexión y tabla; la de memoria sigue siendo el caso más simple | Bandeja en memoria por instancia (no ve los duplicados de las otras); Redis sin persistencia; `SELECT` y luego `INSERT` | el efecto vive en la misma base (entonces: misma transacción que el `INSERT`) |</span><span class="ctx"> | DC30 | Liquidar: el sistema propone (solo lo despachado, solo lo del vendedor), una **persona** firma, aprobar y encolar son un solo paso y el pago ocurre en una **vuelta posterior** con **clave de idempotencia**; tras 3 fallas, **mensajes muertos**; el libro mayor **solo agrega** | Pagar en el mismo paso que se aprueba; reintentar sin clave; corregir saldos con UPDATE | cambia el proveedor de pagos o su forma de idempotencia |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="hunk">@@ -182,7 +183,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="ctx"> | Un receptor en otro proceso recibe una vez | `ProcesoRemotoTests`: lanza `Musa.Notificaciones` como proceso aparte contra RabbitMQ en un contenedor, publica el mismo evento dos veces → un aviso, el duplicado ignorado; `RelevoBandejaDeSalidaTests`: el relevo vacía la bandeja cuando el broker vuelve y apagarlo no pierde nada | 1 efecto, 0 perdidos | ✓ automatizada (la de procesos necesita Docker) |</span><span class="ctx"> | El broker se comporta como el bus en memoria | `ContratoDelBus`: las mismas 5 pruebas (sobre, abanico, duplicado, pasajero, venenoso) contra `BusEnMemoria` y contra RabbitMQ 4 en un contenedor | 10/10 | ✓ automatizada (la mitad necesita Docker) |</span><span class="del">-| Las 34 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 35 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="hunk">@@ -200,6 +201,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Cada vendedor despacha lo suyo sin romper a nadie | `EstadoSubPedidoTests`: caracterización del envío entero (un solo cambio de estado, un solo `PedidoEnviado`); con una parte enviada el pedido sigue en proceso y no acepta cambios; `PedidoEnviado` sale una vez y al final; la galería se liquida cuando sale lo suyo | 100 % | ✓ automatizada |</span><span class="ctx"> | Ningún umbral se compara en la escala equivocada | `UmbralesTests`: caracterización de los bordes (2,000 · 500 · 15/25/40/10); en USD el camino con `Dinero` da lo mismo que el `decimal`; 2,500 CLP contra el umbral en USD falla; con el umbral en CLP funciona | 0 comparaciones entre monedas | ✓ automatizada |</span><span class="ctx"> | Recibir dos veces el mismo evento no cambia nada | `IdempotenciaTests`: sin bandeja el stock baja 4 (el problema, fijado); con bandeja baja 2; 100 entregas simultáneas procesan una | 0 efectos duplicados | ✓ automatizada |</span><span class="add">+| Varias instancias de un receptor, un solo efecto | `BandejaCompartidaTests` (unitaria: con bandejas separadas el duplicado da 2 efectos, con una compartida 1) e integración contra SQL Server de prueba: el duplicado choca con la clave; 50 a la vez → 1; dos procesos `Musa.Notificaciones` compitiendo por la cola → 1 aviso | 1 efecto | ✓ automatizada (la de SQL y procesos necesita Docker) |</span><span class="ctx"> | Lo permanente no gasta reintentos | `FallasPermanentesTests` (caracterización: sin criterio, 3 intentos) y el contrato del bus en los dos transportes: con criterio, una `FallaPermanente` muere al primer intento y un timeout se sigue reintentando | 1 intento | ✓ automatizada |</span><span class="ctx"> | Ningún evento se pierde en silencio | `LiquidacionTests`, `BandejaDeSalidaTests` y `MensajesMuertosTests`: pagos, publicación y receptores; lo pasajero se reintenta solo, lo venenoso queda muerto solo para su receptor, reintentar lo procesa una vez | 0 perdidos | ✓ automatizada |</span><span class="ctx"> | Los eventos de ayer se siguen entendiendo | `ContratoHormonasTests`: v0 grabado y v1 se leen igual; el escritor produce v1 byte a byte; un v2 con campos nuevos se lee; lo obligatorio que falta o con tipo equivocado → `JsonException`; `MensajesViejosTests`: un v0 en la cola de RabbitMQ real lo lee el consumidor nuevo | 100 % | ✓ automatizada |</span><span class="hunk">@@ -223,7 +225,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |</span><span class="ctx"> | Devoluciones en N días | mensaje nuevo en `Pedido` + hormona nueva | sí: un estado nuevo en `EstadoPedido` |</span><span class="ctx"> | Una galería como vendedora | escena 17 + R16 en [`docs/evolucion.md`](docs/evolucion.md) | sí: es un salto de modelo |</span><span class="del">-| Un receptor en otro proceso (broker) | Hecho para Notificaciones (escena 32): mismo nombre de receptor = misma cola; `MUSA_RECEPTORES_REMOTOS` lo saca del demo. Para escalar a varias instancias, la bandeja de entrada va a una tabla compartida | no |</span><span class="add">+| Un receptor en otro proceso (broker) | Hecho para Notificaciones (escena 32), y con varias instancias: la bandeja de entrada compartida en SQL (escena 35, `MUSA_BANDEJA`) | no |</span><span class="ctx"> | Una escena nueva | clase `IEscena` en `Escenas/` | no (se descubre sola) |</span><span class="ctx"> </span><span class="ctx"> ## Evolución</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -7,7 +7,7 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La esce</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 34 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 35 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud + el contrato del bus (la parte de RabbitMQ necesita Docker; sin él se salta)</span><span class="ctx"> ```</span><span class="hunk">@@ -49,6 +49,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 35 | **Bandeja de entrada compartida** | Con una bandeja por instancia, el duplicado da 2 efectos; con una tabla compartida (PK `(Receptor, EventoId)`), 1. Probado con SQL Server de prueba y dos procesos de Notificaciones | `Datos/BandejaDeEntradaSql.cs` |</span><span class="ctx"> | 34 | **Fallas permanentes** | Un cliente que no existe no aparece al tercer intento: Notificaciones lanza `FallaPermanente` y, con criterio, va directo a muertos; un timeout se sigue reintentando | `Mensajeria/FallaPermanente.cs` |</span><span class="ctx"> | 33 | **El contrato de las hormonas** | v0 (grabado de la escena 30) viajaba con `Item1`/`Item2` y una propiedad calculada; v1 se escribe a mano, se documenta en AsyncAPI y el lector entiende las dos versiones, también en una cola de RabbitMQ real | `Salida/ContratoHormonas.cs`, `docs/asyncapi.yaml` |</span><span class="ctx"> | 32 | **Un receptor en otro proceso** | Notificaciones vive en `src/Musa.Notificaciones` (Generic Host); misma cola, mismo código; probado lanzando el proceso de verdad contra RabbitMQ; el relevo de la bandeja de salida corre solo | `src/Musa.Notificaciones/ReceptorRemoto.cs` |</span><span class="hunk">@@ -345,3 +346,14 @@ Cierra el pendiente de la escena 28: reintentar sirve para lo pasajero, no para</span><span class="ctx"> - **La política decide.** `PoliticaDeReintentos` recibe, opcional y al final, `EsPermanente`. Con `FallaDeclaradaPermanente` (lo que usan `Program.cs` y `Musa.Notificaciones`), una falla permanente va directo a mensajes muertos en el primer intento; un timeout se sigue reintentando. Sin criterio, todo se reintenta como en la escena 28.</span><span class="ctx"> - **En los dos transportes.** `BusEnMemoria` y `BusRabbitMq` preguntan lo mismo (`Reintenta(ex, intento)`), y el contrato del bus suma una prueba que pasa contra los dos.</span><span class="ctx"> - **Lo visible en escenas anteriores.** La escena 28 ahora muestra «el cliente 999 no existe» en vez del mensaje del runtime, con los mismos 3 intentos (su política no tiene criterio).</span><span class="add">+</span><span class="add">+## Escena 35: la bandeja de entrada compartida</span><span class="add">+</span><span class="add">+Cierra lo que dejó escrito la escena 32: para correr varias instancias de un receptor, la memoria de «qué ya procesé» no puede vivir en cada una.</span><span class="add">+</span><span class="add">+- **El problema, fijado.** Dos instancias con su propia bandeja procesan el mismo duplicado dos veces; con la misma bandeja, una.</span><span class="add">+- **La tabla.** `BandejaDeEntradaSql` implementa `IBandejaDeEntrada` con `PRIMARY KEY (Receptor, EventoId)`. `PrimeraVez` es un `INSERT`: si choca con la clave (2627), es un duplicado. Los dos buses reciben la interfaz; la de memoria sigue siendo el caso más simple.</span><span class="add">+- **Probado de verdad.** Un SQL Server **de prueba** en su propio contenedor (Testcontainers), con una base nueva por prueba, nunca la de Musa. 50 instancias a la vez → 1 gana. Dos procesos `Musa.Notificaciones` compiten por la cola y comparten la tabla → copias del mismo evento repartidas entre los dos, un solo aviso.</span><span class="add">+- **En vivo.** `MUSA_BANDEJA` (cadena de conexión) en `Musa.Notificaciones`, en dos terminales.</span><span class="add">+- **Lo que no resuelve.** Un email no vive en la base: si el proceso muere entre el `INSERT` y el envío, queda como procesado sin aviso. Un efecto que sí vive en la base va en la misma transacción.</span><span class="add">+- **La primera escritura del demo.** Va a su propia tabla, con su propia conexión, idealmente en una base de mensajería: nunca toca las 9 tablas de Musa.</span><span class="dfile">src/Musa.Demo/docs/evolucion.md</span><span class="hunk">@@ -81,7 +81,7 @@ Hoy todo vive en un proceso y el bus es un `Channel` en memoria. Fuera del proce</span><span class="ctx"> 1. ✓ **Sobre + idempotencia** (DC21 en parte, DC22): `EventoId` en cada hormona y una bandeja de entrada por receptor. Hecho en la escena 20, probado entregando cada evento dos veces.</span><span class="ctx"> 2. ✓ **Bandeja de salida** (DC23): órdenes de pago (escena 24) y hormonas del bus (escena 27). El pedido y su hormona se guardan juntos; el relevo publica en orden, reintenta y manda a mensajes muertos.</span><span class="ctx"> 3. ✓ **Reintentos y cola de mensajes muertos** (R19): pagos (24), publicación (27) y receptores (28). Lo pasajero se reintenta solo; lo venenoso queda por receptor hasta que una persona lo reintente. Lo que el receptor declara permanente va directo a muertos (escena 34).</span><span class="del">-4. ✓ **Recién entonces un broker** (escena 30): `BusRabbitMq` detrás de `IBusDeEventos`, con el mismo contrato que el bus en memoria; `MUSA_BUS` corre todo el demo sobre RabbitMQ. Notificaciones ya vive en su propio proceso (escena 32) y el relevo de la bandeja de salida corre solo. Falta la bandeja de entrada compartida para varias instancias y, en la nube, un broker gestionado (DC24). Probado con **Testcontainers** (el repositorio ya usa Docker para SQL Server); en la nube, **LocalStack** o **Azurite** permiten ensayar sin costo.</span><span class="add">+4. ✓ **Recién entonces un broker** (escena 30): `BusRabbitMq` detrás de `IBusDeEventos`, con el mismo contrato que el bus en memoria; `MUSA_BUS` corre todo el demo sobre RabbitMQ. Notificaciones ya vive en su propio proceso (escena 32) y el relevo de la bandeja de salida corre solo. La bandeja de entrada compartida (escena 35) permite varias instancias. Falta, en la nube, un broker gestionado (DC24). Probado con **Testcontainers** (el repositorio ya usa Docker para SQL Server); en la nube, **LocalStack** o **Azurite** permiten ensayar sin costo.</span><span class="ctx"> 5. ✓ **Contratos de eventos** (DC25, escena 33): `ContratoHormonas` escribe v1 explícito y lee v0 y v1; `docs/asyncapi.yaml`; grabaciones v0 (reales) y v1 (referencia) con pruebas, también contra RabbitMQ real.</span><span class="ctx"> </span><span class="ctx"> **Streams públicos** (Wikimedia EventStreams, firehoses, cripto): son entes externos que **empujan** en vez de responder. Se tratan como en la escena 15: un adaptador los convierte en un `IObservable`, una capa anticorrupción los traduce y **nunca** entran al dominio ni al bus de Musa como vienen. Sirven para practicar volumen, ventanas y contrapresión, nunca con datos de clientes.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   216, Omitido:     0, Total:   216, Duración: 1 s - Musa.Demo.Tests.dll (net10.0)
+Correctas! - Con error:     0, Superado:    17, Omitido:     0, Total:    17, Duración: 24 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/43-escena-35-bandeja-compartida</code> (sin contar comentarios): 216 pruebas unitarias y 17 de integración.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+ M src/Musa.Demo/docs/evolucion.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC39, la bandeja de entrada compartida; la escena 35 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/87-escena-35-bandeja-compartida</b></pre><p class='commit'>Commit de referencia: 93e0c1b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Solo el error del índice único</h3><pre class='diff'><span class='add'>// en BandejaDeEntradaSql.PrimeraVezAsync, «un duplicado es el error 2601»
+catch (SqlException ex) when (ex.Number is IndiceUnicoDuplicado)</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.IntegracionTests --filter BandejaCompartidaTests</b>
+Con error! - Con error:     3, Superado:     0, Omitido:     0, Total:     3, Duración: 38 s - Musa.Demo.IntegracionTests.dll (net10.0)
+[xUnit.net 00:00:50.58]     Musa.Demo.IntegracionTests.BandejaCompartidaTests.Dos_procesos_que_comparten_la_bandeja_avisan_una_vez [FAIL]
+[xUnit.net 00:00:50.93]     Musa.Demo.IntegracionTests.BandejaCompartidaTests.Entre_muchas_instancias_a_la_vez_gana_una [FAIL]
+[xUnit.net 00:00:51.05]     Musa.Demo.IntegracionTests.BandejaCompartidaTests.El_primero_entra_el_duplicado_choca_y_olvidar_permite_reintentar [FAIL]</pre><p>Las pruebas que tienen un duplicado se ponen rojas: la tabla tiene una CLAVE PRIMARIA, y chocar con ella es el error 2627, no el 2601 (índice único). El duplicado sale como excepción en vez de como «ya lo procesé». El número de error es parte del contrato con la base: se prueba contra una de verdad.</p></div><div class='evita'><h3>Experimento 2 · El host ignora MUSA_BANDEJA</h3><pre class='diff'><span class='add'>// en Musa.Notificaciones/Program.cs, «en memoria es más rápido»
+if (true)
+    builder.Services.AddSingleton&lt;IBandejaDeEntrada, BandejaDeEntrada&gt;();</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.IntegracionTests --filter BandejaCompartidaTests</b>
+Con error! - Con error:     1, Superado:     2, Omitido:     0, Total:     3, Duración: 2 s - Musa.Demo.IntegracionTests.dll (net10.0)
+[xUnit.net 00:00:12.85]     Musa.Demo.IntegracionTests.BandejaCompartidaTests.Dos_procesos_que_comparten_la_bandeja_avisan_una_vez [FAIL]</pre><p><code>Dos_procesos_que_comparten_la_bandeja_avisan_una_vez</code> se pone roja: cada proceso vuelve a tener su propia bandeja y el duplicado que le llega a la otra instancia produce un segundo aviso. Es exactamente el problema de la escena 32, de vuelta.</p></div></section><section class='sec'><h2>La escena 35: la bandeja de entrada compartida</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/43-escena-35-bandeja-compartida</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Datos/BandejaDeEntradaSql.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Datos/BandejaDeEntradaSql.cs · la bandeja de entrada en una tabla: la clave primaria decide quién procesa.
+using Microsoft.Data.SqlClient;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Datos;
+
+/// &lt;summary&gt;
+/// Escena 35 · la bandeja de entrada COMPARTIDA: una tabla con PRIMARY KEY (Receptor, EventoId). Dos instancias de un
+/// receptor que compiten por la misma cola preguntan aquí, y el INSERT es el árbitro: el primero entra, el segundo choca con
+/// la clave (error 2627) y sabe que es un duplicado. Mismo patrón que la reserva de la escena 18: la base decide, no un SELECT.
+///
+/// Es lo PRIMERO que escribe en una base en todo el demo (DC2 decía «solo lectura»): por eso usa su propia conexión
+/// (MUSA_BANDEJA) y su propia tabla, idealmente en una base de mensajería aparte de la de Musa. Nunca toca las 9 tablas.
+///
+/// Límite honesto: aquí el efecto (mandar un email) no está en la base, así que no puede ir en la misma transacción que el
+/// INSERT. Si el proceso muere ENTRE el INSERT y el efecto, el evento queda como procesado sin efecto (como mucho una vez).
+/// Un efecto que SÍ vive en la base (bajar stock) va en la misma transacción que el INSERT: eso es «exactamente un efecto».
+/// &lt;/summary&gt;
+public sealed class BandejaDeEntradaSql : IBandejaDeEntrada
+{
+    // Los números de error de SQL Server para «ya existe»: clave primaria (2627) e índice único (2601).
+    private const int ClaveDuplicada = 2627, IndiceUnicoDuplicado = 2601;
+    private readonly string _conexion;
+
+    // Constructor privado: la única forma de obtener una es CrearAsync, que deja la tabla lista.
+    private BandejaDeEntradaSql(string conexion) =&gt; _conexion = conexion;
+
+    /// &lt;summary&gt;Crea la tabla si no existe (idempotente: la llaman todas las instancias al arrancar).&lt;/summary&gt;
+    public static async Task&lt;BandejaDeEntradaSql&gt; CrearAsync(string conexion, CancellationToken ct = default)
+    {
+        await using var c = new SqlConnection(conexion);
+        await c.OpenAsync(ct);
+        await using var cmd = new SqlCommand(&quot;&quot;&quot;
+            IF OBJECT_ID(N&#x27;dbo.BandejaDeEntrada&#x27;, N&#x27;U&#x27;) IS NULL
+                CREATE TABLE dbo.BandejaDeEntrada (
+                    Receptor    NVARCHAR(100)    NOT NULL,
+                    EventoId    UNIQUEIDENTIFIER NOT NULL,
+                    ProcesadoEn DATETIME2(3)     NOT NULL CONSTRAINT DF_BandejaDeEntrada_ProcesadoEn DEFAULT SYSUTCDATETIME(),
+                    CONSTRAINT PK_BandejaDeEntrada PRIMARY KEY (Receptor, EventoId));
+            &quot;&quot;&quot;, c);
+        await cmd.ExecuteNonQueryAsync(ct);
+        return new BandejaDeEntradaSql(conexion);
+    }
+
+    public async ValueTask&lt;bool&gt; PrimeraVezAsync(string receptor, Guid eventoId, CancellationToken ct = default)
+    {
+        await using var c = new SqlConnection(_conexion);
+        await c.OpenAsync(ct);
+        await using var cmd = new SqlCommand(&quot;INSERT INTO dbo.BandejaDeEntrada (Receptor, EventoId) VALUES (@r, @e)&quot;, c);
+        // Parámetros con tipo y largo explícitos: el plan se reutiliza y no hay conversiones implícitas.
+        cmd.Parameters.Add(new SqlParameter(&quot;@r&quot;, System.Data.SqlDbType.NVarChar, 100) { Value = receptor });
+        cmd.Parameters.Add(new SqlParameter(&quot;@e&quot;, System.Data.SqlDbType.UniqueIdentifier) { Value = eventoId });
+        try
+        {
+            await cmd.ExecuteNonQueryAsync(ct);
+            return true;
+        }
+        catch (SqlException ex) when (ex.Number is ClaveDuplicada or IndiceUnicoDuplicado)
+        {
+            return false; // otra instancia (o una entrega anterior) ya lo procesó
+        }
+    }
+
+    public async ValueTask OlvidarAsync(string receptor, Guid eventoId, CancellationToken ct = default)
+    {
+        await using var c = new SqlConnection(_conexion);
+        await c.OpenAsync(ct);
+        await using var cmd = new SqlCommand(&quot;DELETE FROM dbo.BandejaDeEntrada WHERE Receptor = @r AND EventoId = @e&quot;, c);
+        cmd.Parameters.Add(new SqlParameter(&quot;@r&quot;, System.Data.SqlDbType.NVarChar, 100) { Value = receptor });
+        cmd.Parameters.Add(new SqlParameter(&quot;@e&quot;, System.Data.SqlDbType.UniqueIdentifier) { Value = eventoId });
+        await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    public async Task&lt;int&gt; ProcesadosAsync(string receptor, CancellationToken ct = default)
+    {
+        await using var c = new SqlConnection(_conexion);
+        await c.OpenAsync(ct);
+        await using var cmd = new SqlCommand(&quot;SELECT COUNT(*) FROM dbo.BandejaDeEntrada WHERE Receptor = @r&quot;, c);
+        cmd.Parameters.AddWithValue(&quot;@r&quot;, receptor);
+        return (int)(await cmd.ExecuteScalarAsync(ct))!;
+    }
+}
+</span></pre><h3>tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.IntegracionTests/BandejaCompartidaTests.cs · contra SQL Server de prueba, y dos procesos que la comparten.
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using Musa.Demo.Datos;
+using Musa.Demo.Mensajeria;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.IntegracionTests;
+
+/// &lt;summary&gt;Escena 35 · la bandeja de entrada compartida, contra SQL Server real; y dos procesos de Notificaciones que la comparten.&lt;/summary&gt;
+public sealed class BandejaCompartidaTests(SqlServerReal sql, RabbitMqReal rabbit) : IClassFixture&lt;SqlServerReal&gt;, IClassFixture&lt;RabbitMqReal&gt;
+{
+    [FactConDocker] // La clave primaria es el árbitro
+    public async Task El_primero_entra_el_duplicado_choca_y_olvidar_permite_reintentar()
+    {
+        IBandejaDeEntrada bandeja = await BandejaDeEntradaSql.CrearAsync(await sql.BaseNuevaAsync());
+        var id = Guid.NewGuid();
+
+        Assert.True(await bandeja.PrimeraVezAsync(&quot;Notificaciones&quot;, id));
+        Assert.False(await bandeja.PrimeraVezAsync(&quot;Notificaciones&quot;, id));
+        Assert.True(await bandeja.PrimeraVezAsync(&quot;Inventario&quot;, id)); // es por receptor
+        await bandeja.OlvidarAsync(&quot;Notificaciones&quot;, id);
+        Assert.True(await bandeja.PrimeraVezAsync(&quot;Notificaciones&quot;, id));
+    }
+
+    [FactConDocker] // 50 instancias a la vez con el mismo evento: una sola gana
+    public async Task Entre_muchas_instancias_a_la_vez_gana_una()
+    {
+        var conexion = await sql.BaseNuevaAsync();
+        IBandejaDeEntrada bandeja = await BandejaDeEntradaSql.CrearAsync(conexion);
+        var id = Guid.NewGuid();
+
+        var r = await Task.WhenAll(Enumerable.Range(0, 50).Select(_ =&gt; Task.Run(async () =&gt; await bandeja.PrimeraVezAsync(&quot;Notificaciones&quot;, id))));
+
+        Assert.Equal(1, r.Count(x =&gt; x));
+    }
+
+    [FactConDocker] // Dos procesos de Notificaciones compiten por la cola y comparten la tabla: el duplicado produce UN aviso
+    public async Task Dos_procesos_que_comparten_la_bandeja_avisan_una_vez()
+    {
+        var bandeja = await sql.BaseNuevaAsync();
+        await BandejaDeEntradaSql.CrearAsync(bandeja); // la tabla existe antes de que arranquen
+        var amqp = rabbit.Contenedor.GetConnectionString();
+        var salidas = new[] { new ConcurrentQueue&lt;string&gt;(), new ConcurrentQueue&lt;string&gt;() };
+        var procesos = salidas.Select(s =&gt; Lanzar(amqp, bandeja, s)).ToList();
+        try
+        {
+            await Esperar(() =&gt; salidas.All(s =&gt; s.Any(l =&gt; l.Contains(&quot;escuchando en otro proceso&quot;))), salidas);
+            await using var bus = await BusRabbitMq.ConectarAsync(new Uri(amqp));
+            var evento = new PedidoCreado(961, 8, 120m);
+            int Vistas(ConcurrentQueue&lt;string&gt; s) =&gt; s.Count(l =&gt; l.Contains(&quot;ignoró un duplicado&quot;) || l.Contains(&quot;Notificaciones ← PedidoCreado #961&quot;));
+
+            // El broker reparte como quiere: se publican copias del MISMO evento hasta que las dos instancias hayan visto alguna.
+            var publicadas = 0;
+            while (publicadas &lt; 60 &amp;&amp; !salidas.All(s =&gt; Vistas(s) &gt; 0))
+            {
+                await bus.PublicarAsync(evento);
+                publicadas++;
+                await Task.Delay(100);
+            }
+            await Esperar(() =&gt; salidas.Sum(Vistas) == publicadas, salidas); // todas las copias contabilizadas
+
+            Assert.All(salidas, s =&gt; Assert.True(Vistas(s) &gt; 0, &quot;Una instancia no recibió ninguna copia: no se probó nada entre procesos.&quot;));
+            Assert.Equal(1, salidas.Sum(s =&gt; s.Count(l =&gt; l.Contains(&quot;Notificaciones ← PedidoCreado #961&quot;))));
+            Assert.Equal(publicadas - 1, salidas.Sum(s =&gt; s.Count(l =&gt; l.Contains(&quot;ignoró un duplicado&quot;))));
+        }
+        finally
+        {
+            foreach (var p in procesos) { p.Kill(entireProcessTree: true); await p.WaitForExitAsync(); p.Dispose(); }
+        }
+    }
+
+    // Lanza Musa.Notificaciones como OTRO proceso, con su broker y su bandeja, y junta lo que imprime.
+    private static Process Lanzar(string amqp, string bandeja, ConcurrentQueue&lt;string&gt; salida)
+    {
+        var ruta = Path.Combine(AppContext.BaseDirectory.Replace(Path.Combine(&quot;tests&quot;, &quot;Musa.Demo.IntegracionTests&quot;), Path.Combine(&quot;src&quot;, &quot;Musa.Notificaciones&quot;)), &quot;Musa.Notificaciones.dll&quot;);
+        var p = Process.Start(new ProcessStartInfo(&quot;dotnet&quot;, $&quot;\&quot;{ruta}\&quot;&quot;)
+        {
+            RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false,
+            Environment = { [&quot;MUSA_BUS&quot;] = amqp, [&quot;MUSA_BANDEJA&quot;] = bandeja },
+        })!;
+        p.OutputDataReceived += (_, e) =&gt; { if (e.Data is not null) salida.Enqueue(e.Data); };
+        p.ErrorDataReceived += (_, e) =&gt; { if (e.Data is not null) salida.Enqueue(&quot;ERR &quot; + e.Data); };
+        p.BeginOutputReadLine();
+        p.BeginErrorReadLine();
+        return p;
+    }
+
+    private static async Task Esperar(Func&lt;bool&gt; condicion, ConcurrentQueue&lt;string&gt;[] salidas)
+    {
+        for (var i = 0; i &lt; 300; i++)
+        {
+            if (condicion()) return;
+            await Task.Delay(100);
+        }
+        Assert.Fail(&quot;Los procesos no respondieron a tiempo:\n&quot; + string.Join(&quot;\n---\n&quot;, salidas.Select(s =&gt; string.Join(&quot;\n&quot;, s))));
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E35_BandejaCompartida.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E35_BandejaCompartida.cs · escena 35: dos instancias, un solo efecto.
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E35_BandejaCompartida : IEscena
+{
+    public int Numero =&gt; 35;
+    public string Titulo =&gt; &quot;La bandeja de entrada compartida: dos instancias, un solo efecto&quot;;
+    public string Idea =&gt; &quot;Para escalar un receptor a varias instancias, la memoria de «qué ya procesé» no puede vivir en cada una. Va a una tabla, y la clave primaria es el árbitro.&quot;;
+    public string Analogia =&gt; &quot;Un tejido con muchas células del mismo tipo: si cada una llevara su propia cuenta, dos responderían a la misma señal. La matriz que comparten guarda la marca de «esto ya se atendió».&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Escalas un consumidor a tres instancias. ¿Cómo evitas que un mensaje duplicado se procese dos veces?&quot;,
+        &quot;La idempotencia no puede vivir en memoria: cada instancia vería solo sus duplicados. Uso una tabla (Receptor, EventoId) con &quot;
+        + &quot;clave primaria y el INSERT decide: el que choca con la clave es un duplicado. Si el efecto vive en la misma base, va en la &quot;
+        + &quot;misma transacción que el INSERT; si es externo (un email), acepto que una caída entre los dos deja el evento como procesado &quot;
+        + &quot;sin efecto, y lo digo.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;El problema que dejó escrito la escena 32&quot;);
+        Ui.Info($&quot;Una bandeja por instancia → el duplicado produce {await DosInstancias(new BandejaDeEntrada(), new BandejaDeEntrada(), ct)} efectos&quot;);
+        var compartida = new BandejaDeEntrada();
+        Ui.Ok($&quot;La MISMA bandeja para las dos → {await DosInstancias(compartida, compartida, ct)} efecto&quot;);
+        Ui.Nota(&quot;Dos buses en memoria hacen de dos procesos. Entre procesos de verdad, «la misma bandeja» tiene que ser una tabla.&quot;);
+
+        Ui.Paso(&quot;BandejaDeEntradaSql: la clave primaria es el árbitro&quot;);
+        Ui.Info(&quot;CREATE TABLE BandejaDeEntrada (Receptor NVARCHAR(100), EventoId UNIQUEIDENTIFIER, ProcesadoEn DATETIME2,&quot;);
+        Ui.Info(&quot;                               PRIMARY KEY (Receptor, EventoId))&quot;);
+        Ui.Info(&quot;PrimeraVez = INSERT … → entra: es la primera vez · choca con la clave (error 2627): es un duplicado&quot;);
+        Ui.Info(&quot;Olvidar    = DELETE … → si el receptor falló, otra entrega lo puede reintentar&quot;);
+        Ui.Nota(&quot;Mismo patrón que la reserva (escena 18) y el acuerdo (29): lo que se decide una sola vez, lo decide la base.&quot;);
+
+        Ui.Paso(&quot;Probado con SQL Server y dos procesos de verdad (IntegracionTests/BandejaCompartidaTests)&quot;);
+        Ui.Ok(&quot;Un SQL Server DE PRUEBA en su propio contenedor (Testcontainers), con una base «MusaMensajeria_…» por prueba: nunca la base de Musa&quot;);
+        Ui.Ok(&quot;50 instancias a la vez con el mismo evento → 1 gana&quot;);
+        Ui.Ok(&quot;Dos procesos Musa.Notificaciones compiten por la cola y comparten la tabla → copias del mismo evento repartidas entre los dos, 1 solo aviso&quot;);
+
+        Ui.Paso(&quot;Para verlo en vivo&quot;);
+        Ui.Info(&quot;MUSA_BANDEJA=\&quot;Server=…;Database=MusaMensajeria;…\&quot; MUSA_BUS=amqp://… dotnet run --project src/Musa.Notificaciones   (en dos terminales)&quot;);
+
+        Ui.Paso(&quot;Lo que esto NO resuelve (escrito)&quot;);
+        Ui.Mal(&quot;Un email no vive en la base: si el proceso muere entre el INSERT y el envío, el evento queda «procesado» sin aviso (como mucho una vez).&quot;);
+        Ui.Info(&quot;→ Un efecto que SÍ vive en la base (bajar stock) va en la misma transacción que el INSERT: un solo efecto, garantizado.&quot;);
+        Ui.Mal(&quot;Es lo primero que escribe en una base en todo el demo (DC2 decía «solo lectura»).&quot;);
+        Ui.Info(&quot;→ Por eso tiene su propia conexión (MUSA_BANDEJA) y su propia tabla, en una base de mensajería: nunca toca las 9 tablas de Musa.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   IBandejaDeEntrada, BandejaDeEntradaSql, SqlServerReal y BandejaCompartidaTests, esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   los dos buses reciben IBandejaDeEntrada (la de memoria la implementa); Musa.Notificaciones usa MUSA_BANDEJA&quot;);
+        Ui.Ok(&quot;Sin tocar:  BandejaDeEntrada (en memoria), la escena 20, los receptores y las escenas 1–34&quot;);
+    }
+
+    // Dos buses en memoria hacen de dos instancias; el mismo evento llega una vez a cada una.
+    private static async Task&lt;int&gt; DosInstancias(BandejaDeEntrada a, BandejaDeEntrada b, CancellationToken ct)
+    {
+        var efectos = 0;
+        var busA = new BusEnMemoria(a);
+        var busB = new BusEnMemoria(b);
+        busA.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, (_, _) =&gt; { Interlocked.Increment(ref efectos); return Task.CompletedTask; });
+        busB.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, (_, _) =&gt; { Interlocked.Increment(ref efectos); return Task.CompletedTask; });
+        var evento = new PedidoCreado(951, 8, 120m);
+        await busA.PublicarAsync(evento, ct);
+        await busB.PublicarAsync(evento, ct);
+        await busA.EsperarInactivoAsync(ct);
+        await busB.EsperarInactivoAsync(ct);
+        return efectos;
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/44-escena-36-solo-el-contrato</code>, paga la otra deuda de la escena 32:
+Musa.Notificaciones deja de depender del proyecto entero y depende <b>solo del contrato</b>.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/43-escena-35-bandeja-compartida</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test tests/Musa.Demo.IntegracionTests --filter BandejaCompartidaTests</code></td><td>La tabla, 50 a la vez y dos procesos (necesita Docker).</td></tr><tr><td><code>dotnet test tests/Musa.Demo.Tests --filter BandejaCompartidaTests</code></td><td>La caracterización y la bandeja compartida en memoria.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 35</code></td><td>Correr la escena 35.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
