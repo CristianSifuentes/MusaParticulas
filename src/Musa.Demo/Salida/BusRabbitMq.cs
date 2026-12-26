@@ -30,6 +30,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
     private readonly IChannel _publicador;
     private readonly SemaphoreSlim _turnoPublicar = new(1, 1); // un canal no se comparte entre publicaciones simultáneas
     private readonly BandejaDeEntrada? _bandeja;
+    private readonly PoliticaDeReintentos _politica;
     private readonly string _prefijo;
     private readonly ConcurrentDictionary<Type, int> _receptoresPorTipo = new();
     private readonly List<IChannel> _consumidores = [];
@@ -41,7 +42,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
     // Constructor privado: la única puerta es ConectarAsync, porque conectarse es E/S (y un constructor no puede ser async).
     private BusRabbitMq(IConnection conexion, IChannel publicador, BandejaDeEntrada? bandeja, PoliticaDeReintentos politica, string prefijo)
     {
-        (_conexion, _publicador, _bandeja, _prefijo) = (conexion, publicador, bandeja, prefijo);
+        (_conexion, _publicador, _bandeja, _politica, _prefijo) = (conexion, publicador, bandeja, politica, prefijo);
     }
 
     public static async Task<BusRabbitMq> ConectarAsync(Uri amqp, BandejaDeEntrada? bandeja = null, PoliticaDeReintentos? politica = null,
@@ -115,9 +116,26 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
             catch (Exception ex)
             {
                 if (_bandeja is not null && hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId);
-                Ui.Mal($"{receptor} falló con {tipo}: {ex.Message}");
-                await canal.BasicAckAsync(entrega.DeliveryTag, multiple: false); // un solo intento: se suelta
-                Interlocked.Decrement(ref _pendientes);
+                var intento = Intento(entrega.BasicProperties);
+                if (intento >= _politica.Intentos)
+                {
+                    Ui.Mal($"{receptor} falló con {tipo}: {ex.Message} (se descarta)");
+                    await canal.BasicAckAsync(entrega.DeliveryTag, multiple: false); // ✗ ack: el broker la borra, se pierde
+                    Interlocked.Decrement(ref _pendientes);
+                    return;
+                }
+                var espera = _politica.Espera * Math.Pow(2, intento - 1);
+                Ui.Nota($"{receptor} falló con {tipo} (intento {intento} de {_politica.Intentos}): {ex.Message}. Reintenta en {espera.TotalMilliseconds:0} ms");
+                await Task.Delay(espera);
+                try
+                {
+                    await Republicar(cola, entrega, intento + 1); // primero la copia, confirmada por el broker…
+                    await canal.BasicAckAsync(entrega.DeliveryTag, multiple: false); // …después se suelta el original
+                }
+                catch (Exception) // si no se pudo republicar, que el broker la reentregue tal cual: no se pierde
+                {
+                    await canal.BasicNackAsync(entrega.DeliveryTag, multiple: false, requeue: true);
+                }
             }
         };
         await canal.BasicConsumeAsync(cola, autoAck: false, consumidor); // autoAck: false → nosotros decidimos cuándo borrar
@@ -163,6 +181,22 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
     }
 
     public async Task<uint> MuertosEnColaAsync(CancellationToken ct = default) => await _publicador.MessageCountAsync(ColaDeMuertos, ct);
+
+    // El número de intento viaja en un encabezado propio: sin él, es la primera entrega.
+    private static int Intento(IReadOnlyBasicProperties p) =>
+        p.Headers?.TryGetValue("musa-entrega", out var n) == true ? Convert.ToInt32(n) : 1;
+
+    /// <summary>La copia va por el exchange por defecto directo a la cola de ESE receptor: los demás no la reciben otra vez.</summary>
+    private async Task Republicar(string cola, BasicDeliverEventArgs entrega, int intento)
+    {
+        var propiedades = new BasicProperties(entrega.BasicProperties)
+        {
+            Headers = new Dictionary<string, object?>(entrega.BasicProperties.Headers ?? new Dictionary<string, object?>()) { ["musa-entrega"] = intento },
+        };
+        await _turnoPublicar.WaitAsync();
+        try { await _publicador.BasicPublishAsync("", cola, mandatory: false, propiedades, entrega.Body); }
+        finally { _turnoPublicar.Release(); }
+    }
 
     public async ValueTask DisposeAsync()
     {
