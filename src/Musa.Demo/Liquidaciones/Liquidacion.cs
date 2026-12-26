@@ -35,6 +35,7 @@ public sealed class Liquidacion
     public IReadOnlyList<LineaLiquidacion> Lineas { get; }
     public EstadoLiquidacion Estado { get; private set; } = EstadoLiquidacion.Propuesta;
     public string? AprobadaPor { get; private set; }
+    public string? ReferenciaPago { get; private set; }
 
     // Aggregate: suma los netos con el + de Dinero (sin semilla: Proponer garantiza al menos una línea desde el paso 3).
     public Dinero Total => Lineas.Select(l => l.Neto).Aggregate((a, b) => a + b);
@@ -82,5 +83,23 @@ public sealed class Liquidacion
         AprobadaPor = persona.Trim();
         // Aprobar DEVUELVE la orden de pago, no paga: quién y cuándo se paga lo decide el servicio (bandeja de salida).
         return Resultado<OrdenDePago>.Ok(new OrdenDePago(ClaveIdempotencia, LiquidacionId, VendedorId, Total));
+    }
+
+    /// <summary>Solo desde Aprobada: nunca se paga algo que nadie firmó.</summary>
+    public Resultado MarcarPagada(string referencia)
+    {
+        // Idempotente: la misma confirmación que llega dos veces no es un error ni un segundo pago.
+        if (Estado == EstadoLiquidacion.Pagada && referencia == ReferenciaPago) return Resultado.Ok(); // la misma confirmación, otra vez
+        if (Estado != EstadoLiquidacion.Aprobada) return Resultado.Falla($"Solo se paga una liquidación aprobada (esta está {Estado}).");
+        Estado = EstadoLiquidacion.Pagada;
+        ReferenciaPago = referencia;
+        return Resultado.Ok();
+    }
+
+    public Resultado Rechazar()
+    {
+        if (Estado != EstadoLiquidacion.Propuesta) return Resultado.Falla($"La liquidación está {Estado}.");
+        Estado = EstadoLiquidacion.Rechazada;
+        return Resultado.Ok();
     }
 }
