@@ -36,6 +36,18 @@ public sealed class E26_Umbrales : IEscena
         Ui.Info($"Subtotal: {Ui.Dinero(pedido.SubtotalConMoneda)} (EJEMPLO; del orden de decenas de USD)");
         Ui.Mal($"Antes (decimal):  64,000 ≥ 2,000 → descuento de {corporativo.Calcular(pedido.Subtotal):N2} CLP: el umbral se comparó en la escala equivocada");
         Ui.Ok($"Ahora (Dinero):   {corporativo.Calcular(pedido.SubtotalConMoneda).Error}");
+
+        Ui.Paso("Un porcentaje no tiene moneda");
+        IReglaDescuento premium = new DescuentoPremium();
+        Ui.Ok($"Premium 5 % de {Ui.Dinero(pedido.SubtotalConMoneda)} → {Ui.Dinero(premium.Calcular(pedido.SubtotalConMoneda).Valor!)}: correcto en cualquier moneda");
+
+        Ui.Paso("El negocio define el umbral en CLP (EJEMPLO), redondo y estable");
+        var enClp = DescuentoCorporativo.DesdeBase.Con("CLP", 1_800_000m); // 1_800_000: el _ separa miles en un literal
+        IReglaDescuento corporativoClp = DescuentoCorporativo.ConUmbral(enClp);
+        Ui.Info($"{enClp.Nombre} {enClp}");
+        Ui.Ok($"{Ui.Dinero(pedido.SubtotalConMoneda)} → descuento {Ui.Dinero(corporativoClp.Calcular(pedido.SubtotalConMoneda).Valor!)}: no llega al umbral");
+        Ui.Ok($"{Ui.Dinero(new Dinero(2_000_000m, "CLP"))} → descuento {Ui.Dinero(corporativoClp.Calcular(new Dinero(2_000_000m, "CLP")).Valor!)}");
+        Ui.Nota("¿Por qué no convertir 2,000 USD al tipo de cambio del día? Porque el umbral cambiaría cada mañana y tendría centavos: un umbral es una decisión comercial, no una conversión.");
         return Task.CompletedTask;
     }
 }
