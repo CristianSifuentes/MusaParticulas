@@ -15,6 +15,7 @@ public sealed class BandejaDeSalida
     public const int MaxIntentos = 3;
 
     private readonly Lock _candado = new();
+    private readonly SemaphoreSlim _turno = new(1, 1); // un solo relevo a la vez: el orden de salida es el de llegada
     // Cada hormona con sus intentos fallidos: la fila de la vesícula.
     private readonly List<(IHormona Hormona, int Intentos)> _pendientes = [];
     private readonly List<(IHormona Hormona, string Motivo)> _muertas = [];
@@ -34,36 +35,47 @@ public sealed class BandejaDeSalida
     /// </summary>
     public async Task<int> DespacharAsync(IBusDeEventos bus, CancellationToken ct = default)
     {
-        var publicadas = 0;
-        while (true)
+        // Un turno: dos relevos a la vez leerían la MISMA primera hormona, la publicarían dos veces y borrarían otra.
+        await _turno.WaitAsync(ct);
+        try
         {
-            IHormona hormona;
-            lock (_candado)
+            var publicadas = 0;
+            while (true)
             {
-                if (_pendientes.Count == 0) return publicadas;
-                hormona = _pendientes[0].Hormona; // siempre la PRIMERA: el orden de salida es el de llegada
-            }
-            try
-            {
-                await bus.PublicarAsync<object>(hormona, ct);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
+                IHormona hormona;
                 lock (_candado)
                 {
-                    var intentos = _pendientes[0].Intentos + 1;
-                    if (intentos < MaxIntentos)
-                    {
-                        _pendientes[0] = (hormona, intentos);
-                        return publicadas; // queda primera en la fila: la próxima vuelta la reintenta
-                    }
-                    _pendientes.RemoveAt(0);
-                    _muertas.Add((hormona, $"{intentos} intentos: {ex.Message}"));
+                    if (_pendientes.Count == 0) return publicadas;
+                    hormona = _pendientes[0].Hormona; // siempre la PRIMERA: el orden de salida es el de llegada
                 }
-                continue; // la muerta deja pasar a las que siguen
+                try
+                {
+                    // PublicarAsync<object>: la hormona viaja como lo que es en tiempo de ejecución (el bus mira GetType()).
+                    await bus.PublicarAsync<object>(hormona, ct);
+                }
+                // «when»: un filtro de excepción. Cancelar no es una falla del broker: esa sí se deja subir.
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    lock (_candado)
+                    {
+                        var intentos = _pendientes[0].Intentos + 1;
+                        if (intentos < MaxIntentos)
+                        {
+                            _pendientes[0] = (hormona, intentos);
+                            return publicadas; // queda primera en la fila: la próxima vuelta la reintenta
+                        }
+                        _pendientes.RemoveAt(0);
+                        _muertas.Add((hormona, $"{intentos} intentos: {ex.Message}"));
+                    }
+                    continue; // la muerta deja pasar a las que siguen
+                }
+                lock (_candado) _pendientes.RemoveAt(0);
+                publicadas++;
             }
-            lock (_candado) _pendientes.RemoveAt(0);
-            publicadas++;
+        }
+        finally
+        {
+            _turno.Release(); // pase lo que pase, el turno se devuelve
         }
     }
 }
