@@ -34,6 +34,13 @@ public sealed class E36_SoloElContrato : IEscena
         Ui.Mal("Hoy hay DOS receptores que avisan: el del demo (en proceso) y el de Notificaciones. Está escrito, no escondido:");
         Ui.Info("cuando Notificaciones sea el único que avisa, el demo borra el suyo (estrangulamiento). Y su directorio se alimentaría");
         Ui.Info("de eventos (ClienteRegistrado) o de la base de clientes: nunca de una referencia al código de otro proceso.");
+
+        Ui.Paso("Vigilado (IntegracionTests/DependenciasEntreProcesosTests, sin Docker)");
+        Ui.Ok("Musa.Contratos no referencia ningún proyecto de Musa");
+        Ui.Ok("Musa.Plataforma referencia solo Musa.Contratos");
+        Ui.Ok("Musa.Notificaciones referencia solo Musa.Contratos y Musa.Plataforma");
+        Ui.Ok("NucleoLimpioTests: el dominio tampoco puede ver Musa.Plataforma ni RabbitMQ");
+        Ui.Info("Y las pruebas de procesos (escenas 32 y 35) pasan igual con el Notificaciones nuevo: misma salida, otra dependencia.");
         return Task.CompletedTask;
     }
 }
