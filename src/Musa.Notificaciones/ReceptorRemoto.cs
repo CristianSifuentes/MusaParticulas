@@ -1,5 +1,6 @@
 // src/Musa.Notificaciones/ReceptorRemoto.cs · el adaptador entre el host y la célula.
 using Microsoft.Extensions.Hosting;
+using Musa.Contratos;
 using Musa.Demo;
 using Musa.Demo.Mensajeria;
 using Musa.Demo.Salida;

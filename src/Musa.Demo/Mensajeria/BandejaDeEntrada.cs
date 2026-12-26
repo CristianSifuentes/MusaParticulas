@@ -4,15 +4,6 @@ using System.Collections.Concurrent;
 namespace Musa.Demo.Mensajeria;
 
 /// <summary>
-/// Escena 20 · DC21 (mínimo): toda hormona tiene identidad. El EventoId nace con el evento y viaja con él:
-/// si el mismo hecho llega dos veces, trae el mismo id. Dos hechos distintos con el mismo contenido traen ids distintos.
-/// </summary>
-public interface IHormona
-{
-    Guid EventoId { get; }
-}
-
-/// <summary>
 /// Escena 35 · el contrato de una bandeja de entrada, para que pueda vivir fuera del proceso. Asíncrono porque la
 /// compartida es E/S (una tabla). «PrimeraVez» tiene que ser ATÓMICO entre todos los procesos que la comparten.
 /// </summary>

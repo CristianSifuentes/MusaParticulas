@@ -1,42 +1,8 @@
-// Mensajeria/Bus.cs · las HORMONAS de integración y el TORRENTE SANGUÍNEO que las lleva.
+// Mensajeria/Bus.cs · el TORRENTE SANGUÍNEO que lleva las hormonas (ellas viven en Musa.Contratos).
 using System.Threading.Channels; // Channel: una cola asíncrona productor → consumidor, incluida en .NET
-using Musa.Demo.Dominio;         // Dinero
+using Musa.Contratos;            // las hormonas y Dinero (escena 36)
 
 namespace Musa.Demo.Mensajeria;
-
-// Hormonas de integración: lo que una célula publica para quien quiera escuchar.
-// record inmutable: una hormona liberada no se modifica. Su nombre va en PASADO: describe algo que YA ocurrió.
-// SubdivisionEnvioId llegó con la escena 12: es opcional al final, así los receptores viejos no cambian.
-// Moneda llegó con la escena 16, con la misma regla. Un evento sin moneda está en la moneda base (lector tolerante).
-// EventoId llegó con la escena 20 (DC21) sin tocar ningún constructor: nace solo, viaja con el evento y un duplicado lo repite.
-public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, int? SubdivisionEnvioId = null,
-                                  string? Moneda = null) : IHormona
-{
-    // init: se puede fijar al crear (o en un «with»), nunca después. Guid.NewGuid(): un id único que nace con el evento.
-    public Guid EventoId { get; init; } = Guid.NewGuid();
-    // ?? : un evento viejo (sin moneda) se lee en la moneda base. Total sigue siendo decimal para los receptores de siempre.
-    public Dinero TotalConMoneda => new(Total, Moneda ?? Dinero.MonedaBase);
-}
-// Lleva solo lo que un receptor necesita (qué productos y cuántos), no el Pedido entero:
-// una tupla con nombres (ProductoId, Cantidad) por línea.
-
-// Variantes llegó con la escena 14, con la misma regla: se AGREGA un campo opcional al final; Lineas no se renombra ni se quita.
-// Un receptor viejo sigue leyendo Lineas (por producto); uno nuevo lee Variantes. En un bus real (JSON) agregar es
-// compatible, renombrar o quitar no lo es.
-public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList<(int ProductoId, int Cantidad)> Lineas,
-                                   IReadOnlyList<(int VarianteId, int Cantidad)>? Variantes = null) : IHormona
-{
-    public Guid EventoId { get; init; } = Guid.NewGuid();
-}
-
-// Escena 25 · R17. Una hormona NUEVA en vez de cambiar el significado de la vieja: PedidoEnviado sigue diciendo
-// "salió el pedido entero" y llega una sola vez; SubPedidoEnviado dice "salió la parte de este vendedor".
-// Quien quiera enterarse por partes se suscribe a la nueva; nadie que ya escuchaba se entera de nada distinto.
-public sealed record SubPedidoEnviado(int PedidoId, int ClienteId, int VendedorId,
-                                      IReadOnlyList<(int VarianteId, int Cantidad)> Variantes) : IHormona
-{
-    public Guid EventoId { get; init; } = Guid.NewGuid();
-}
 
 // El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.
 public interface IBusDeEventos
