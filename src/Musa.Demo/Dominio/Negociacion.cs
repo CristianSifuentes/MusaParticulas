@@ -11,3 +11,40 @@ public enum Parte { Comprador, Vendedor }
 /// <summary>Lo que sale de una negociación aceptada: un precio para ESTE cliente y ESTA variante, válido hasta Vence.</summary>
 // Un record posicional: inmutable y con igualdad por valor. El acuerdo es un HECHO; nadie lo edita después.
 public sealed record AcuerdoDePrecio(int NegociacionId, int ClienteId, int VarianteId, Dinero Precio, DateTimeOffset Vence);
+
+public sealed class Negociacion
+{
+    // El historial de la conversación: quién propuso, cuánto y cuándo. Solo se agregan filas.
+    private readonly List<(Parte Parte, Dinero Monto, DateTimeOffset Momento)> _propuestas = [];
+
+    public int NegociacionId { get; }
+    public int ClienteId { get; }
+    public Variante Variante { get; }
+    public Dinero PrecioDeLista { get; }
+    public DateTimeOffset Vence { get; }
+    public int TopeDeRondas { get; }
+    public EstadoNegociacion Estado { get; private set; } = EstadoNegociacion.Abierta;
+    public AcuerdoDePrecio? Acuerdo { get; private set; }
+    // AsReadOnly: quien lee el historial no lo puede modificar (la membrana, otra vez).
+    public IReadOnlyList<(Parte Parte, Dinero Monto, DateTimeOffset Momento)> Propuestas => _propuestas.AsReadOnly();
+
+    public static readonly TimeSpan VigenciaDelAcuerdo = TimeSpan.FromHours(24);
+
+    // Constructor PRIVADO: la única puerta es Abrir, que valida antes de dejar nacer la célula.
+    private Negociacion(int id, int clienteId, Variante variante, Dinero piso, DateTimeOffset vence, int topeDeRondas)
+    {
+        NegociacionId = id;
+        ClienteId = clienteId;
+        Variante = variante;
+        PrecioDeLista = new Dinero(variante.Precio, variante.Moneda);
+        Vence = vence;
+        TopeDeRondas = topeDeRondas;
+    }
+
+    // Una fábrica que responde Resultado: abrir una negociación imposible es una regla de NEGOCIO, no un bug.
+    public static Resultado<Negociacion> Abrir(int id, int clienteId, Variante variante, Dinero piso, DateTimeOffset ahora,
+                                               TimeSpan duracion, int topeDeRondas = 3)
+    {
+        return Resultado<Negociacion>.Ok(new Negociacion(id, clienteId, variante, piso, ahora + duracion, topeDeRondas));
+    }
+}
