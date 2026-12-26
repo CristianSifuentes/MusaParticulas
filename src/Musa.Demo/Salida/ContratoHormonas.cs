@@ -60,8 +60,18 @@ public static class ContratoHormonas
         return JsonSerializer.SerializeToUtf8Bytes(o);
     }
 
-    // ✗ Sin envolver: un tipo equivocado («pedidoId»:"abc») sale como InvalidOperationException, no como JsonException.
-    public static object Leer(Type tipo, ReadOnlySpan<byte> cuerpo) => LeerSinEnvolver(tipo, cuerpo);
+    /// <summary>Un sobre ilegible o sin un campo obligatorio es JsonException: el receptor lo manda a muertos sin reintentar.</summary>
+    public static object Leer(Type tipo, ReadOnlySpan<byte> cuerpo)
+    {
+        try
+        {
+            return LeerSinEnvolver(tipo, cuerpo);
+        }
+        catch (Exception ex) when (ex is not JsonException) // un tipo equivocado («pedidoId":"abc») también es un sobre ilegible
+        {
+            throw new JsonException($"Sobre ilegible para {tipo.Name}: {ex.Message}", ex);
+        }
+    }
 
     private static object LeerSinEnvolver(Type tipo, ReadOnlySpan<byte> cuerpo)
     {
