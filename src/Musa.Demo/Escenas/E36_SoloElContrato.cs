@@ -26,6 +26,14 @@ public sealed class E36_SoloElContrato : IEscena
         Ui.Ok("Musa.Notificaciones                                                          → solo contrato + plataforma");
         Ui.Info("Musa.Demo                                                                    → contrato + plataforma (como cualquier proceso)");
         Ui.Nota("Dinero vive en el contrato a propósito: es vocabulario compartido (shared kernel). El dominio puede usarlo; la plataforma, no al revés.");
+
+        Ui.Paso("Lo que Notificaciones tuvo que hacer suyo");
+        Ui.Ok("Destinatario (id y nombre): SU modelo del cliente, no el Cliente del catálogo con sus 6 campos");
+        Ui.Ok("DirectorioEnMemoria: su copia de los datos de referencia (los 9 clientes reales: id y nombre)");
+        Ui.Ok("AvisosDePedido: su receptor; mismo texto y misma FallaPermanente que la célula del demo");
+        Ui.Mal("Hoy hay DOS receptores que avisan: el del demo (en proceso) y el de Notificaciones. Está escrito, no escondido:");
+        Ui.Info("cuando Notificaciones sea el único que avisa, el demo borra el suyo (estrangulamiento). Y su directorio se alimentaría");
+        Ui.Info("de eventos (ClienteRegistrado) o de la base de clientes: nunca de una referencia al código de otro proceso.");
         return Task.CompletedTask;
     }
 }
