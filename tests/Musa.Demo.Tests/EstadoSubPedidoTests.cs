@@ -154,4 +154,28 @@ public class EstadoSubPedidoTests
         p.Completar();
         Assert.All(p.SubPedidos, s => Assert.Equal(EstadoPedido.Completado, s.Estado));
     }
+
+    [Fact] // Lo que R17 destraba: la galería cobra cuando sale LO SUYO, sin esperar a Musa
+    public void La_galeria_se_liquida_cuando_sale_su_parte()
+    {
+        var soloMusa = Mixto(944);
+        soloMusa.EnviarSubPedido(Vendedor.MusaId);
+        Assert.Contains("despachó", Liquidacion.Proponer(1, Galeria, [soloMusa]).Error);
+
+        var soloGaleria = Mixto(945);
+        soloGaleria.EnviarSubPedido(Galeria.VendedorId);
+        var l = Liquidacion.Proponer(1, Galeria, [soloGaleria]);
+        Assert.True(l.Exito);
+        Assert.Equal(189.99m, Assert.Single(l.Valor!.Lineas).Subtotal.Monto);
+    }
+
+    [Fact]
+    public void Lo_cancelado_no_se_liquida()
+    {
+        var p = Mixto(946);
+        p.Cancelar();
+
+        Assert.All(p.SubPedidos, s => Assert.Equal(EstadoPedido.Cancelado, s.Estado));
+        Assert.Contains("despachó", Liquidacion.Proponer(1, Galeria, [p]).Error);
+    }
 }
