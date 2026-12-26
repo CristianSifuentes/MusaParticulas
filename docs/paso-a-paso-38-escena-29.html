@@ -1,0 +1,962 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la llave de un solo uso</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 38 · guía para teclear a mano</p>
+<h1>La llave<br>de un solo uso</h1><p class="sub">escena 29: un precio acordado se usa una vez entre todos los pedidos</p>
+<p class="lead">La rama <code>feature/37-escena-29-acuerdo-unico</code> de <code>MusaEvolutivo</code> (2 commits: la caracterización y la escena; 10 archivos, 270 líneas) en <b>20 commits</b>: un pedido sabe lo que tiene adentro, no lo que hay en los demás. «Una sola vez entre todos los pedidos» no es regla de la célula: es una operación atómica fuera de ella, con compensación si el pedido rechaza el acuerdo y liberación si se cancela. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–2</td><td>El límite de la célula</td><td>caracterización: lo que el pedido garantiza y lo que no puede ver (171 pruebas)</td></tr><tr><td>3–5</td><td>El registro</td><td>el puerto y el registro en memoria: tomar y soltar solo lo propio</td></tr><tr><td>6–9</td><td>El caso de uso</td><td>tomar antes de agregar, compensar, liberar al cancelar y Program</td></tr><tr><td>10–13</td><td>Lo nuevo, fijado</td><td>5 pruebas: 176 en verde</td></tr><tr><td>14–20</td><td>La escena 29</td><td>auditoría, el caso de uso, la carrera, compensación, la base y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 29</b></td><td><b>el acuerdo único</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 37</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/75-escena-29-acuerdo-unico</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 y 2 son la caracterización (corre <code>dotnet test</code>). Los pasos 3 a 8 se prueban en el laboratorio (plantilla A);
+los pasos 4 y 6 muestran un agujero a propósito que el paso siguiente cierra. Desde el 14 corre <code>dotnet run -- --escena 29</code>.
+Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714 de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se prueba la llave en dos puertas y se mira quién lleva el registro.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Si un acuerdo puede usarse dos veces.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Lo que la célula ya garantiza</div><h2>caracterización, el pedido rechaza el mismo acuerdo dos veces</h2></div></div>
+<p class="analogia">Caracterización: dentro de un pedido, el mismo acuerdo no entra dos veces.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,26 @@</span><span class="add">+// tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs · primero lo que la célula ya garantiza; después, «una vez entre todos».</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 29 · un precio acordado se usa UNA vez. Primero la CARACTERIZACIÓN: lo que la membrana del pedido ya garantiza</span><span class="add">+/// y lo que no puede saber. Se escribieron antes del cambio y siguen siendo ciertas después: el límite es de la célula.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class AcuerdoUnicoTests</span><span class="add">+{</span><span class="add">+    private static readonly DateTimeOffset T0 = new(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);</span><span class="add">+    private static readonly Variante Enmarcada = new(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);</span><span class="add">+    private static readonly AcuerdoDePrecio Acuerdo = new(1, 8, 1004, Dinero.EnBase(165m), T0.AddHours(24));</span><span class="add">+</span><span class="add">+    // ── Caracterización ──────────────────────────────────────────────────────────────</span><span class="add">+</span><span class="add">+    [Fact] // Dentro de un pedido, el acuerdo no se repite</span><span class="add">+    public void El_pedido_rechaza_el_mismo_acuerdo_dos_veces()</span><span class="add">+    {</span><span class="add">+        var p = Pedido.EnLinea(901, 8, T0.DateTime);</span><span class="add">+</span><span class="add">+        Assert.True(p.AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);</span><span class="add">+        Assert.Equal(&quot;Ese acuerdo ya se usó en este pedido.&quot;, p.AgregarAcordado(Enmarcada, Acuerdo, T0).Error);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   170, Omitido:     0, Total:   170, Duración: 592 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La membrana de la parte 32 ya lo impide <b>dentro</b> de un pedido. Esta prueba fija hasta el texto del error.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización, el pedido rechaza el mismo acuerdo dos veces&quot;</b></pre><p class='commit'>Commit de referencia: fc5db93. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Lo que la célula no puede ver</div><h2>caracterización, la membrana del pedido no ve los otros pedidos</h2></div></div>
+<p class="analogia">Caracterización: dos pedidos distintos aceptan el mismo acuerdo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs</span><span class="hunk">@@ -23,4 +23,11 @@ public class AcuerdoUnicoTests</span><span class="ctx">         Assert.True(p.AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);</span><span class="ctx">         Assert.Equal(&quot;Ese acuerdo ya se usó en este pedido.&quot;, p.AgregarAcordado(Enmarcada, Acuerdo, T0).Error);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // El límite de la célula: un pedido no puede saber qué hay en OTRO pedido</span><span class="add">+    public void La_membrana_del_pedido_no_ve_los_otros_pedidos()</span><span class="add">+    {</span><span class="add">+        Assert.True(Pedido.EnLinea(902, 8, T0.DateTime).AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);</span><span class="add">+        Assert.True(Pedido.EnLinea(903, 8, T0.DateTime).AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   171, Omitido:     0, Total:   171, Duración: 562 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Una prueba que fija un <b>límite</b>, no un error: un pedido solo ve sus líneas. Sigue siendo cierta después del cambio.</li><li>Con este paso la rama queda igual al primer commit del original (<code>7c1a171</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización, la membrana del pedido no ve los otros pedidos&quot;</b></pre><p class='commit'>Commit de referencia: f36da88. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">El contrato del registro</div><h2>IRegistroAcuerdos, el puerto de los acuerdos usados</h2></div></div>
+<p class="analogia">IRegistroAcuerdos: intentar usar, liberar y saber quién lo usa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/Contratos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/Contratos.cs | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/Contratos.cs</span><span class="hunk">@@ -45,3 +45,18 @@ public interface IRepositorioPedidos</span><span class="ctx">     Pedido? Obtener(int pedidoId);</span><span class="ctx">     IReadOnlyList&lt;Pedido&gt; Todos();</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 29 · quién usó cada precio acordado. Como la reserva de un ejemplar (escena 18): la garantía «una sola vez, entre</span><span class="add">+/// TODOS los pedidos» no la puede dar un pedido, la da una operación atómica. En SQL: UPDATE AcuerdosDePrecio SET PedidoID = @p</span><span class="add">+/// WHERE NegociacionID = @n AND PedidoID IS NULL, y gana quien obtiene @@ROWCOUNT = 1 (liberable al cancelar, G12).</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public interface IRegistroAcuerdos</span><span class="add">+{</span><span class="add">+    /// &lt;summary&gt;Atómico: entre muchos pedidos a la vez, uno solo obtiene true. Un acuerdo ya usado, aunque sea por el mismo pedido, da false.&lt;/summary&gt;</span><span class="add">+    bool IntentarUsar(int negociacionId, int pedidoId);</span><span class="add">+    void Liberar(int negociacionId, int pedidoId);</span><span class="add">+    // int? : null si nadie lo usa.</span><span class="add">+    int? UsadoPor(int negociacionId);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>IRegistroAcuerdos? registro = null; // todavía no hay implementación: solo el contrato
+Ui.Info($&quot;IRegistroAcuerdos: {string.Join(&quot;, &quot;, typeof(IRegistroAcuerdos).GetMethods().Select(m =&gt; m.Name))} · implementación: {(registro is null ? &quot;ninguna aún&quot; : &quot;sí&quot;)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   IRegistroAcuerdos: IntentarUsar, Liberar, UsadoPor · implementación: ninguna aún</pre></div><h3>Por qué así</h3><ul><li>Como <code>IRegistroReservas</code> (parte 26): la garantía «una vez entre todos» vive en una operación atómica, no en la célula.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/Contratos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: IRegistroAcuerdos, el puerto de los acuerdos usados&quot;</b></pre><p class='commit'>Commit de referencia: d1da07c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">El registro en memoria</div><h2>AcuerdosEnMemoria, compare-and-set con TryAdd</h2></div></div>
+<p class="analogia">AcuerdosEnMemoria con TryAdd. Pero Liberar suelta el acuerdo aunque sea de otro pedido.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Datos/AcuerdosEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/AcuerdosEnMemoria.cs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/AcuerdosEnMemoria.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,17 @@</span><span class="add">+// Datos/AcuerdosEnMemoria.cs · el registro de acuerdos usados, en memoria. Un diccionario concurrente: acuerdo → pedido.</span><span class="add">+using System.Collections.Concurrent;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Datos;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Escena 29 · el registro en memoria. TryAdd es el compare-and-set: el primero que llega se queda con el acuerdo.&lt;/summary&gt;</span><span class="add">+public sealed class AcuerdosEnMemoria : IRegistroAcuerdos</span><span class="add">+{</span><span class="add">+    private readonly ConcurrentDictionary&lt;int, int&gt; _usados = new();</span><span class="add">+</span><span class="add">+    // TryAdd: si la clave ya está, no la reemplaza y devuelve false. Entre muchos hilos a la vez, uno solo gana.</span><span class="add">+    public bool IntentarUsar(int negociacionId, int pedidoId) =&gt; _usados.TryAdd(negociacionId, pedidoId);</span><span class="add">+</span><span class="add">+    public void Liberar(int negociacionId, int pedidoId) =&gt; _usados.TryRemove(negociacionId, out _); // ✗ lo suelta sea de quien sea</span><span class="add">+</span><span class="add">+    public int? UsadoPor(int negociacionId) =&gt; _usados.TryGetValue(negociacionId, out var p) ? p : null;</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var registro = new AcuerdosEnMemoria();
+Ui.Info($&quot;pedido #904 toma el acuerdo 1 → {registro.IntentarUsar(1, 904)} · ¿de quién es? #{registro.UsadoPor(1)}&quot;);
+Ui.Info($&quot;pedido #905 lo intenta → {registro.IntentarUsar(1, 905)}&quot;);
+registro.Liberar(1, 905); // el #905 «suelta» algo que nunca tuvo
+var duenio = registro.UsadoPor(1);
+if (duenio == 904) Ui.Ok($&quot;#905 intentó liberarlo: sigue siendo del #{duenio}&quot;);
+else Ui.Mal($&quot;#905 intentó liberarlo y lo soltó: ahora es de {(duenio is null ? &quot;nadie&quot; : $&quot;#{duenio}&quot;)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   pedido #904 toma el acuerdo 1 → True · ¿de quién es? #904
+   pedido #905 lo intenta → False
+   ✗ #905 intentó liberarlo y lo soltó: ahora es de nadie</pre></div><h3>Por qué así</h3><ul><li><code>TryAdd</code>: entre muchos hilos a la vez, uno solo gana. Otra vez el compare-and-set de la parte 26.</li><li><b>El agujero</b>: el pedido #905 «libera» un acuerdo que nunca tuvo, y el #904 lo pierde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Datos/AcuerdosEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: AcuerdosEnMemoria, compare-and-set con TryAdd&quot;</b></pre><p class='commit'>Commit de referencia: 1d0bc19. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Soltar solo lo propio</div><h2>Liberar solo suelta el acuerdo si es de ese pedido</h2></div></div>
+<p class="analogia">Liberar quita la entrada solo si TODAVÍA es de ese pedido.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Datos/AcuerdosEnMemoria.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Datos/AcuerdosEnMemoria.cs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Datos/AcuerdosEnMemoria.cs</span><span class="hunk">@@ -11,7 +11,9 @@ public sealed class AcuerdosEnMemoria : IRegistroAcuerdos</span><span class="ctx">     // TryAdd: si la clave ya está, no la reemplaza y devuelve false. Entre muchos hilos a la vez, uno solo gana.</span><span class="ctx">     public bool IntentarUsar(int negociacionId, int pedidoId) =&gt; _usados.TryAdd(negociacionId, pedidoId);</span><span class="ctx"> </span><span class="del">-    public void Liberar(int negociacionId, int pedidoId) =&gt; _usados.TryRemove(negociacionId, out _); // ✗ lo suelta sea de quien sea</span><span class="add">+    // TryRemove(KeyValuePair): solo quita la entrada si la clave TODAVÍA apunta a ese pedido (otro compare-and-set).</span><span class="add">+    public void Liberar(int negociacionId, int pedidoId) =&gt;</span><span class="add">+        _usados.TryRemove(new KeyValuePair&lt;int, int&gt;(negociacionId, pedidoId)); // solo si sigue siendo de ese pedido</span><span class="ctx"> </span><span class="ctx">     public int? UsadoPor(int negociacionId) =&gt; _usados.TryGetValue(negociacionId, out var p) ? p : null;</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var registro = new AcuerdosEnMemoria();
+Ui.Info($&quot;pedido #904 toma el acuerdo 1 → {registro.IntentarUsar(1, 904)} · ¿de quién es? #{registro.UsadoPor(1)}&quot;);
+Ui.Info($&quot;pedido #905 lo intenta → {registro.IntentarUsar(1, 905)}&quot;);
+registro.Liberar(1, 905); // el #905 «suelta» algo que nunca tuvo
+var duenio = registro.UsadoPor(1);
+if (duenio == 904) Ui.Ok($&quot;#905 intentó liberarlo: sigue siendo del #{duenio}&quot;);
+else Ui.Mal($&quot;#905 intentó liberarlo y lo soltó: ahora es de {(duenio is null ? &quot;nadie&quot; : $&quot;#{duenio}&quot;)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   pedido #904 toma el acuerdo 1 → True · ¿de quién es? #904
+   pedido #905 lo intenta → False
+   ✓ #905 intentó liberarlo: sigue siendo del #904</pre></div><h3>Por qué así</h3><ul><li><code>TryRemove(new KeyValuePair(clave, valor))</code>: quita solo si la clave sigue apuntando a ese valor. Un segundo compare-and-set.</li><li>En SQL: <code>UPDATE … SET PedidoID = NULL WHERE NegociacionID = @n AND PedidoID = @p</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Datos/AcuerdosEnMemoria.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: Liberar solo suelta el acuerdo si es de ese pedido&quot;</b></pre><p class='commit'>Commit de referencia: 94ba384. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Tomar antes de agregar</div><h2>ServicioAcuerdos toma el acuerdo antes de agregarlo</h2></div></div>
+<p class="analogia">ServicioAcuerdos: primero el registro (atómico), después la membrana del pedido. Pero si el pedido lo rechaza, el acuerdo queda tomado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,23 @@</span><span class="add">+// Aplicacion/ServicioAcuerdos.cs · el caso de uso «comprar a precio acordado»: tomar el acuerdo, y soltarlo si no se usa.</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Aplicacion;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 29 · caso de uso «comprar a precio acordado». Orquesta dos garantías, igual que ServicioEjemplares:</span><span class="add">+///   - que el acuerdo no se haya usado en NINGÚN otro pedido: el registro, atómico;</span><span class="add">+///   - que ESTE pedido lo acepte (cliente, variante, vigencia, moneda): la membrana del Pedido.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class ServicioAcuerdos(IRegistroAcuerdos registro)</span><span class="add">+{</span><span class="add">+    public Resultado Usar(Pedido pedido, Variante variante, AcuerdoDePrecio acuerdo, DateTimeOffset ahora)</span><span class="add">+    {</span><span class="add">+        // Primero TOMAR (atómico), después pedirle a la célula que lo acepte. Al revés, dos pedidos podrían aceptarlo a la vez.</span><span class="add">+        if (!registro.IntentarUsar(acuerdo.NegociacionId, pedido.PedidoId))</span><span class="add">+            return Resultado.Falla($&quot;Ese precio acordado ya se usó en el pedido #{registro.UsadoPor(acuerdo.NegociacionId)}: vale para una compra.&quot;);</span><span class="add">+</span><span class="add">+        var r = pedido.AgregarAcordado(variante, acuerdo, ahora);</span><span class="add">+        return r;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var t0 = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);
+var acuerdo = new AcuerdoDePrecio(1, 8, 1004, Dinero.EnBase(165m), t0.AddHours(24)); // del cliente 8
+var registro = new AcuerdosEnMemoria();
+var servicio = new ServicioAcuerdos(registro);
+var r = servicio.Usar(Pedido.EnLinea(905, 6, t0.DateTime), enmarcada, acuerdo, t0); // el cliente 6
+Ui.Mal($&quot;el cliente 6 lo intenta → {r.Error}&quot;);
+Ui.Info($&quot;¿quién tiene el acuerdo ahora? {(registro.UsadoPor(1) is int p ? $&quot;el pedido #{p}, que lo rechazó&quot; : &quot;nadie: quedó libre&quot;)}&quot;);
+var dueño = servicio.Usar(Pedido.EnLinea(906, 8, t0.DateTime), enmarcada, acuerdo, t0);
+Ui.Info($&quot;el cliente 8, su dueño, lo usa → {(dueño.Exito ? &quot;aceptado&quot; : dueño.Error)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ el cliente 6 lo intenta → Ese precio se acordó con otro cliente.
+   ¿quién tiene el acuerdo ahora? el pedido #905, que lo rechazó
+   el cliente 8, su dueño, lo usa → Ese precio acordado ya se usó en el pedido #905: vale para una compra.</pre></div><h3>Por qué así</h3><ul><li>El orden importa: si primero se agregara y después se tomara, dos pedidos podrían aceptarlo a la vez.</li><li><b>El agujero</b>: el cliente 6 intenta usar el acuerdo del cliente 8; el pedido lo rechaza, pero el acuerdo ya quedó tomado y su dueño no puede usarlo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ServicioAcuerdos toma el acuerdo antes de agregarlo&quot;</b></pre><p class='commit'>Commit de referencia: 993fca7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">La compensación</div><h2>si el pedido rechaza el acuerdo, se libera (compensación)</h2></div></div>
+<p class="analogia">Si el pedido lo rechaza después de tomarlo, el caso de uso lo libera.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs</span><span class="hunk">@@ -8,6 +8,7 @@ namespace Musa.Demo.Aplicacion;</span><span class="ctx"> /// Escena 29 · caso de uso «comprar a precio acordado». Orquesta dos garantías, igual que ServicioEjemplares:</span><span class="ctx"> ///   - que el acuerdo no se haya usado en NINGÚN otro pedido: el registro, atómico;</span><span class="ctx"> ///   - que ESTE pedido lo acepte (cliente, variante, vigencia, moneda): la membrana del Pedido.</span><span class="add">+/// Si el pedido lo rechaza después de tomarlo, se libera (compensación): un acuerdo nunca queda tomado por nadie.</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public sealed class ServicioAcuerdos(IRegistroAcuerdos registro)</span><span class="ctx"> {</span><span class="hunk">@@ -18,6 +19,7 @@ public sealed class ServicioAcuerdos(IRegistroAcuerdos registro)</span><span class="ctx">             return Resultado.Falla($&quot;Ese precio acordado ya se usó en el pedido #{registro.UsadoPor(acuerdo.NegociacionId)}: vale para una compra.&quot;);</span><span class="ctx"> </span><span class="ctx">         var r = pedido.AgregarAcordado(variante, acuerdo, ahora);</span><span class="add">+        if (!r.Exito) registro.Liberar(acuerdo.NegociacionId, pedido.PedidoId); // compensación</span><span class="ctx">         return r;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var t0 = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);
+var acuerdo = new AcuerdoDePrecio(1, 8, 1004, Dinero.EnBase(165m), t0.AddHours(24)); // del cliente 8
+var registro = new AcuerdosEnMemoria();
+var servicio = new ServicioAcuerdos(registro);
+var r = servicio.Usar(Pedido.EnLinea(905, 6, t0.DateTime), enmarcada, acuerdo, t0); // el cliente 6
+Ui.Mal($&quot;el cliente 6 lo intenta → {r.Error}&quot;);
+Ui.Info($&quot;¿quién tiene el acuerdo ahora? {(registro.UsadoPor(1) is int p ? $&quot;el pedido #{p}, que lo rechazó&quot; : &quot;nadie: quedó libre&quot;)}&quot;);
+var dueño = servicio.Usar(Pedido.EnLinea(906, 8, t0.DateTime), enmarcada, acuerdo, t0);
+Ui.Info($&quot;el cliente 8, su dueño, lo usa → {(dueño.Exito ? &quot;aceptado&quot; : dueño.Error)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ el cliente 6 lo intenta → Ese precio se acordó con otro cliente.
+   ¿quién tiene el acuerdo ahora? nadie: quedó libre
+   el cliente 8, su dueño, lo usa → aceptado</pre></div><h3>Por qué así</h3><ul><li>El mismo patrón que la reserva de un ejemplar (parte 26): tomar, intentar, y deshacer si falla.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: si el pedido rechaza el acuerdo, se libera (compensación)&quot;</b></pre><p class='commit'>Commit de referencia: 73c4848. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Cancelar devuelve el acuerdo</div><h2>cancelar un pedido libera sus acuerdos (G12)</h2></div></div>
+<p class="analogia">LiberarDe: un pedido cancelado suelta sus acuerdos (G12, provisional). Uno enviado, no.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs</span><span class="hunk">@@ -22,4 +22,17 @@ public sealed class ServicioAcuerdos(IRegistroAcuerdos registro)</span><span class="ctx">         if (!r.Exito) registro.Liberar(acuerdo.NegociacionId, pedido.PedidoId); // compensación</span><span class="ctx">         return r;</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// G12 (provisional): si el pedido se cancela, sus acuerdos vuelven a estar disponibles. Si ya vencieron, la membrana</span><span class="add">+    /// del próximo pedido los rechazará igual. Solo libera lo de un pedido Cancelado.</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    public int LiberarDe(Pedido pedido)</span><span class="add">+    {</span><span class="add">+        if (pedido.Estado != EstadoPedido.Cancelado) return 0;</span><span class="add">+        // NegociacionId!.Value: el Where ya descartó los null; «!» se lo dice al compilador.</span><span class="add">+        var acuerdos = pedido.Lineas.Where(l =&gt; l.NegociacionId is not null).Select(l =&gt; l.NegociacionId!.Value).ToList();</span><span class="add">+        foreach (var id in acuerdos) registro.Liberar(id, pedido.PedidoId);</span><span class="add">+        return acuerdos.Count;</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var t0 = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);
+var acuerdo = new AcuerdoDePrecio(1, 8, 1004, Dinero.EnBase(165m), t0.AddHours(24)); // del cliente 8
+var registro = new AcuerdosEnMemoria();
+var servicio = new ServicioAcuerdos(registro);
+var cancelado = Pedido.EnLinea(907, 8, t0.DateTime);
+servicio.Usar(cancelado, enmarcada, acuerdo, t0);
+Ui.Info($&quot;antes de cancelar → LiberarDe: {servicio.LiberarDe(cancelado)} · dueño #{registro.UsadoPor(1)}&quot;);
+cancelado.Cancelar();
+Ui.Ok($&quot;después de cancelar → LiberarDe: {servicio.LiberarDe(cancelado)} · dueño: {registro.UsadoPor(1)?.ToString() ?? &quot;nadie&quot;}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   antes de cancelar → LiberarDe: 0 · dueño #907
+   ✓ después de cancelar → LiberarDe: 1 · dueño: nadie</pre></div><h3>Por qué así</h3><ul><li>G12 está abierta: «si se cancela, ¿el cliente recupera el precio?». Provisional: sí, mientras no venza (la membrana del próximo pedido lo comprobará).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: cancelar un pedido libera sus acuerdos (G12)&quot;</b></pre><p class='commit'>Commit de referencia: 2ca4be6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Al organismo</div><h2>Program registra el registro de acuerdos y ServicioAcuerdos</h2></div></div>
+<p class="analogia">Program registra el registro (Singleton) y el caso de uso.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -85,6 +85,10 @@ servicios.AddSingleton&lt;ILectorCreadores, CreadoresEnMemoria&gt;();</span><span class="ctx"> servicios.AddSingleton&lt;IRegistroReservas, ReservasEnMemoria&gt;(); // Singleton: UN registro para todos, o no hay competencia que ganar</span><span class="ctx"> servicios.AddScoped&lt;ServicioEjemplares&gt;();</span><span class="ctx"> </span><span class="add">+// Escena 29 · un precio acordado se usa una vez entre TODOS los pedidos (atómico, como la reserva de la 18).</span><span class="add">+servicios.AddSingleton&lt;IRegistroAcuerdos, AcuerdosEnMemoria&gt;(); // Singleton: un registro para todos los pedidos</span><span class="add">+servicios.AddScoped&lt;ServicioAcuerdos&gt;();</span><span class="add">+</span><span class="ctx"> // Escena 17 · vendedores. Musa es el #1; todo lo que existe le pertenece.</span><span class="ctx"> servicios.AddSingleton&lt;ILectorVendedores, VendedoresEnMemoria&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+28
+
+<b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   171, Omitido:     0, Total:   171, Duración: 598 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><code>Singleton</code>: si cada pedido tuviera su propio registro, no habría nada que compartir ni competencia que ganar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Program registra el registro de acuerdos y ServicioAcuerdos&quot;</b></pre><p class='commit'>Commit de referencia: 550c541. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La carrera, fijada</div><h2>entre muchos pedidos a la vez, el acuerdo lo usa uno</h2></div></div>
+<p class="analogia">Con 2 y con 200 pedidos a la vez, gana uno.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs</span><span class="hunk">@@ -1,4 +1,6 @@</span><span class="ctx"> // tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs · primero lo que la célula ya garantiza; después, «una vez entre todos».</span><span class="add">+using Musa.Demo.Aplicacion;</span><span class="add">+using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Tests;</span><span class="hunk">@@ -30,4 +32,22 @@ public class AcuerdoUnicoTests</span><span class="ctx">         Assert.True(Pedido.EnLinea(902, 8, T0.DateTime).AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);</span><span class="ctx">         Assert.True(Pedido.EnLinea(903, 8, T0.DateTime).AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // ── Funciones de aptitud: un acuerdo, una compra ─────────────────────────────────</span><span class="add">+</span><span class="add">+    [Theory] // La carrera: muchos pedidos del mismo cliente a la vez con el mismo acuerdo. Gana uno.</span><span class="add">+    [InlineData(2)]</span><span class="add">+    [InlineData(200)]</span><span class="add">+    public async Task Entre_muchos_pedidos_a_la_vez_el_acuerdo_lo_usa_uno(int pedidos)</span><span class="add">+    {</span><span class="add">+        var servicio = new ServicioAcuerdos(new AcuerdosEnMemoria());</span><span class="add">+        var todos = Enumerable.Range(1, pedidos).Select(i =&gt; Pedido.EnLinea(1000 + i, 8, T0.DateTime)).ToList();</span><span class="add">+</span><span class="add">+        // Task.Run por pedido: de verdad en paralelo, como 200 compradores en el mismo segundo.</span><span class="add">+        var r = await Task.WhenAll(todos.Select(p =&gt; Task.Run(() =&gt; servicio.Usar(p, Enmarcada, Acuerdo, T0))));</span><span class="add">+</span><span class="add">+        Assert.Equal(1, r.Count(x =&gt; x.Exito));</span><span class="add">+        Assert.Equal(1, todos.Count(p =&gt; p.Lineas.Count == 1));</span><span class="add">+        Assert.All(r.Where(x =&gt; !x.Exito), x =&gt; Assert.Contains(&quot;ya se usó en el pedido #&quot;, x.Error));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   173, Omitido:     0, Total:   173, Duración: 563 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La teoría cuenta dos: 2 y 200 pedidos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: entre muchos pedidos a la vez, el acuerdo lo usa uno&quot;</b></pre><p class='commit'>Commit de referencia: ccfe227. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">El mismo pedido, fijado</div><h2>el mismo pedido tampoco lo usa dos veces y conserva su línea</h2></div></div>
+<p class="analogia">Tampoco lo usa dos veces, y el segundo intento no le quita el acuerdo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs</span><span class="hunk">@@ -50,4 +50,18 @@ public class AcuerdoUnicoTests</span><span class="ctx">         Assert.Equal(1, todos.Count(p =&gt; p.Lineas.Count == 1));</span><span class="ctx">         Assert.All(r.Where(x =&gt; !x.Exito), x =&gt; Assert.Contains(&quot;ya se usó en el pedido #&quot;, x.Error));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void El_mismo_pedido_tampoco_lo_usa_dos_veces_y_conserva_su_linea()</span><span class="add">+    {</span><span class="add">+        var registro = new AcuerdosEnMemoria();</span><span class="add">+        var servicio = new ServicioAcuerdos(registro);</span><span class="add">+        var p = Pedido.EnLinea(904, 8, T0.DateTime);</span><span class="add">+</span><span class="add">+        Assert.True(servicio.Usar(p, Enmarcada, Acuerdo, T0).Exito);</span><span class="add">+        Assert.False(servicio.Usar(p, Enmarcada, Acuerdo, T0).Exito);</span><span class="add">+</span><span class="add">+        Assert.Single(p.Lineas);</span><span class="add">+        Assert.Equal(904, registro.UsadoPor(Acuerdo.NegociacionId)); // el segundo intento no le quitó el acuerdo</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   174, Omitido:     0, Total:   174, Duración: 596 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>El segundo intento falla en el registro y no toca nada.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el mismo pedido tampoco lo usa dos veces y conserva su línea&quot;</b></pre><p class='commit'>Commit de referencia: 737c9f3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">La compensación, fijada</div><h2>si el pedido lo rechaza, el acuerdo queda libre</h2></div></div>
+<p class="analogia">Si el pedido lo rechaza, el acuerdo queda libre para su dueño.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs</span><span class="hunk">@@ -64,4 +64,17 @@ public class AcuerdoUnicoTests</span><span class="ctx">         Assert.Single(p.Lineas);</span><span class="ctx">         Assert.Equal(904, registro.UsadoPor(Acuerdo.NegociacionId)); // el segundo intento no le quitó el acuerdo</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Compensación: si el pedido lo rechaza, el acuerdo no queda tomado</span><span class="add">+    public void Si_el_pedido_lo_rechaza_el_acuerdo_queda_libre()</span><span class="add">+    {</span><span class="add">+        var registro = new AcuerdosEnMemoria();</span><span class="add">+        var servicio = new ServicioAcuerdos(registro);</span><span class="add">+</span><span class="add">+        var deOtroCliente = servicio.Usar(Pedido.EnLinea(905, 6, T0.DateTime), Enmarcada, Acuerdo, T0);</span><span class="add">+</span><span class="add">+        Assert.Contains(&quot;otro cliente&quot;, deOtroCliente.Error);</span><span class="add">+        Assert.Null(registro.UsadoPor(Acuerdo.NegociacionId));</span><span class="add">+        Assert.True(servicio.Usar(Pedido.EnLinea(906, 8, T0.DateTime), Enmarcada, Acuerdo, T0).Exito);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   175, Omitido:     0, Total:   175, Duración: 546 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es la prueba que habría atrapado el agujero del paso 6.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: si el pedido lo rechaza, el acuerdo queda libre&quot;</b></pre><p class='commit'>Commit de referencia: 3eba034. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">La cancelación, fijada</div><h2>cancelar libera el acuerdo y enviar no</h2></div></div>
+<p class="analogia">Cancelar devuelve el acuerdo; enviar no.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs</span><span class="hunk">@@ -77,4 +77,24 @@ public class AcuerdoUnicoTests</span><span class="ctx">         Assert.Null(registro.UsadoPor(Acuerdo.NegociacionId));</span><span class="ctx">         Assert.True(servicio.Usar(Pedido.EnLinea(906, 8, T0.DateTime), Enmarcada, Acuerdo, T0).Exito);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // G12 provisional: cancelar devuelve el acuerdo; enviar no</span><span class="add">+    public void Cancelar_el_pedido_libera_su_acuerdo_y_enviarlo_no()</span><span class="add">+    {</span><span class="add">+        var registro = new AcuerdosEnMemoria();</span><span class="add">+        var servicio = new ServicioAcuerdos(registro);</span><span class="add">+        var cancelado = Pedido.EnLinea(907, 8, T0.DateTime);</span><span class="add">+        var enviado = Pedido.EnLinea(908, 8, T0.DateTime);</span><span class="add">+        var otro = new AcuerdoDePrecio(2, 8, 1004, Dinero.EnBase(170m), T0.AddHours(24));</span><span class="add">+        servicio.Usar(cancelado, Enmarcada, Acuerdo, T0);</span><span class="add">+        servicio.Usar(enviado, Enmarcada, otro, T0);</span><span class="add">+</span><span class="add">+        enviado.Enviar();</span><span class="add">+        cancelado.Cancelar();</span><span class="add">+</span><span class="add">+        Assert.Equal(0, servicio.LiberarDe(enviado));</span><span class="add">+        Assert.Equal(1, servicio.LiberarDe(cancelado));</span><span class="add">+        Assert.True(servicio.Usar(Pedido.EnLinea(909, 8, T0.DateTime), Enmarcada, Acuerdo, T0).Exito);</span><span class="add">+        Assert.False(servicio.Usar(Pedido.EnLinea(910, 8, T0.DateTime), Enmarcada, otro, T0).Exito);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   176, Omitido:     0, Total:   176, Duración: 594 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Dos acuerdos, dos pedidos: el cancelado libera el suyo, el enviado lo conserva.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: cancelar libera el acuerdo y enviar no&quot;</b></pre><p class='commit'>Commit de referencia: d79c15c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">La escena 29 nace</div><h2>E29_AcuerdoUnico nace con la auditoría</h2></div></div>
+<p class="analogia">La auditoría: el mismo acuerdo, aceptado en dos pedidos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs | 48 +++++++++++++++++++++++++++++++
+ 1 file changed, 48 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,48 @@</span><span class="add">+// Escenas/E29_AcuerdoUnico.cs · escena 29: un precio acordado, una compra.</span><span class="add">+using Musa.Demo.Aplicacion;  // ServicioAcuerdos</span><span class="add">+using Musa.Demo.Datos;       // AcuerdosEnMemoria</span><span class="add">+using Musa.Demo.Dominio;     // Pedido, Negociacion, AcuerdoDePrecio</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E29_AcuerdoUnico : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 29;</span><span class="add">+    public string Titulo =&gt; &quot;Un precio acordado, una compra: lo que la célula no puede ver&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Un pedido sabe lo que tiene adentro, no lo que hay en los demás. «Una sola vez entre todos los pedidos» no es regla de la célula: es una operación atómica fuera de ella.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Una llave de un solo uso: la cerradura de cada puerta comprueba que la llave sea la correcta, pero que no se haya usado ya en otra puerta solo lo sabe quien lleva el registro.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Un cliente negoció un precio especial. ¿Cómo evitas que lo use en dos compras?&quot;,</span><span class="add">+        &quot;La validación del pedido (cliente, producto, vigencia) no alcanza: cada pedido solo se ve a sí mismo. Tomo el acuerdo con &quot;</span><span class="add">+        + &quot;una operación atómica antes de agregarlo (en SQL, un UPDATE condicional con @@ROWCOUNT = 1), y si el pedido lo &quot;</span><span class="add">+        + &quot;rechaza, lo libero. Es el mismo patrón que reservar una pieza única, y lo pruebo con cientos de pedidos a la vez.&quot;);</span><span class="add">+</span><span class="add">+    // EJEMPLOS: la galería y la xilografía enmarcada de la escena 17, negociadas como en la 23.</span><span class="add">+    private static readonly Variante Enmarcada = new(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,</span><span class="add">+        new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: 2);</span><span class="add">+</span><span class="add">+    // Sin async hasta el paso 16: un método async sin ningún await es la advertencia CS1998.</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        var ahora = DateTimeOffset.UtcNow;</span><span class="add">+        var acuerdo = Negociar(1, ahora);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Auditoría · lo que la escena 23 dejó escrito&quot;);</span><span class="add">+        Ui.Info($&quot;Acuerdo #{acuerdo.NegociacionId}: cliente {acuerdo.ClienteId}, «{Enmarcada.Descripcion}» a {Ui.Dinero(acuerdo.Precio)} (lista {Ui.Dinero(new Dinero(Enmarcada.Precio, Enmarcada.Moneda))})&quot;);</span><span class="add">+        var a = Pedido.EnLinea(931, 8, DateTime.Now);</span><span class="add">+        var b = Pedido.EnLinea(932, 8, DateTime.Now);</span><span class="add">+        Ui.Mal($&quot;Pedido #931 → {(a.AgregarAcordado(Enmarcada, acuerdo, ahora).Exito ? &quot;aceptado&quot; : &quot;no&quot;)} · pedido #932 → {(b.AgregarAcordado(Enmarcada, acuerdo, ahora).Exito ? &quot;aceptado&quot; : &quot;no&quot;)}: el mismo descuento, dos veces&quot;);</span><span class="add">+        Ui.Nota(&quot;No es un bug de la membrana: cada pedido solo ve sus líneas. La regla «una vez entre todos» no le pertenece.&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Una negociación completa de la escena 23, para tener un acuerdo de verdad: 140 → 175 → 165, aceptada.</span><span class="add">+    private static AcuerdoDePrecio Negociar(int id, DateTimeOffset ahora)</span><span class="add">+    {</span><span class="add">+        var n = Negociacion.Abrir(id, 8, Enmarcada, Dinero.EnBase(160m), ahora, TimeSpan.FromHours(48)).Valor!;</span><span class="add">+        n.Ofertar(Dinero.EnBase(140m), ahora);</span><span class="add">+        n.Contraofertar(Dinero.EnBase(175m), ahora);</span><span class="add">+        n.Ofertar(Dinero.EnBase(165m), ahora);</span><span class="add">+        return n.Aceptar(Parte.Vendedor, ahora).Valor!;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 29</b>
+══ 29. Un precio acordado, una compra: lo que la célula no puede ver ═══
+  Idea:     Un pedido sabe lo que tiene adentro, no lo que hay en los demás. «Una sola vez entre todos los pedidos» no es regla de la célula: es una operación atómica fuera de ella.
+  Analogía: Una llave de un solo uso: la cerradura de cada puerta comprueba que la llave sea la correcta, pero que no se haya usado ya en otra puerta solo lo sabe quien lleva el registro.
+
+▸ Auditoría · lo que la escena 23 dejó escrito
+   Acuerdo #1: cliente 8, «Xilografía Selva (presentación: enmarcada)» a $165.00 (lista $189.99)
+   ✗ Pedido #931 → aceptado · pedido #932 → aceptado: el mismo descuento, dos veces
+   💡 No es un bug de la membrana: cada pedido solo ve sus líneas. La regla «una vez entre todos» no le pertenece.
+
+  🎤 Entrevista: Un cliente negoció un precio especial. ¿Cómo evitas que lo use en dos compras?
+     Responde:  La validación del pedido (cliente, producto, vigencia) no alcanza: cada pedido solo se ve a sí mismo. Tomo el acuerdo con una operación atómica antes de agregarlo (en SQL, un UPDATE condicional con @@ROWCOUNT = 1), y si el pedido lo rechaza, lo libero. Es el mismo patrón que reservar una pieza única, y lo pruebo con cientos de pedidos a la vez.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+29</pre></div><h3>Por qué así</h3><ul><li>La escena negocia un acuerdo de verdad (escena 23) para tenerlo: 140 → 175 → 165, aceptada.</li><li>Todavía sin <code>async</code>: se vuelve asíncrono en el paso 16, con el primer <code>await</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E29_AcuerdoUnico nace con la auditoría&quot;</b></pre><p class='commit'>Commit de referencia: ecfb1ce. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">El caso de uso, en pantalla</div><h2>la escena usa el acuerdo con el caso de uso</h2></div></div>
+<p class="analogia">Con ServicioAcuerdos, el segundo pedido es rechazado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</span><span class="hunk">@@ -5,7 +5,7 @@ using Musa.Demo.Dominio;     // Pedido, Negociacion, AcuerdoDePrecio</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E29_AcuerdoUnico : IEscena</span><span class="add">+public sealed class E29_AcuerdoUnico(ServicioAcuerdos servicio) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 29;</span><span class="ctx">     public string Titulo =&gt; &quot;Un precio acordado, una compra: lo que la célula no puede ver&quot;;</span><span class="hunk">@@ -33,6 +33,10 @@ public sealed class E29_AcuerdoUnico : IEscena</span><span class="ctx">         var b = Pedido.EnLinea(932, 8, DateTime.Now);</span><span class="ctx">         Ui.Mal($&quot;Pedido #931 → {(a.AgregarAcordado(Enmarcada, acuerdo, ahora).Exito ? &quot;aceptado&quot; : &quot;no&quot;)} · pedido #932 → {(b.AgregarAcordado(Enmarcada, acuerdo, ahora).Exito ? &quot;aceptado&quot; : &quot;no&quot;)}: el mismo descuento, dos veces&quot;);</span><span class="ctx">         Ui.Nota(&quot;No es un bug de la membrana: cada pedido solo ve sus líneas. La regla «una vez entre todos» no le pertenece.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Con el caso de uso: el acuerdo se TOMA antes de agregarlo&quot;);</span><span class="add">+        Mostrar(&quot;Pedido #933 lo usa&quot;, servicio.Usar(Pedido.EnLinea(933, 8, DateTime.Now), Enmarcada, acuerdo, ahora));</span><span class="add">+        Mostrar(&quot;Pedido #934 lo intenta&quot;, servicio.Usar(Pedido.EnLinea(934, 8, DateTime.Now), Enmarcada, acuerdo, ahora));</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> </span><span class="hunk">@@ -45,4 +49,10 @@ public sealed class E29_AcuerdoUnico : IEscena</span><span class="ctx">         n.Ofertar(Dinero.EnBase(165m), ahora);</span><span class="ctx">         return n.Aceptar(Parte.Vendedor, ahora).Valor!;</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    private static void Mostrar(string accion, Resultado r)</span><span class="add">+    {</span><span class="add">+        if (r.Exito) Ui.Ok($&quot;{accion,-26} → aceptado a precio acordado&quot;);</span><span class="add">+        else Ui.Mal($&quot;{accion,-26} → {r.Error}&quot;);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 29</b>
+══ 29. Un precio acordado, una compra: lo que la célula no puede ver ═══
+  Idea:     Un pedido sabe lo que tiene adentro, no lo que hay en los demás. «Una sola vez entre todos los pedidos» no es regla de la célula: es una operación atómica fuera de ella.
+  Analogía: Una llave de un solo uso: la cerradura de cada puerta comprueba que la llave sea la correcta, pero que no se haya usado ya en otra puerta solo lo sabe quien lleva el registro.
+
+▸ Auditoría · lo que la escena 23 dejó escrito
+   Acuerdo #1: cliente 8, «Xilografía Selva (presentación: enmarcada)» a $165.00 (lista $189.99)
+   ✗ Pedido #931 → aceptado · pedido #932 → aceptado: el mismo descuento, dos veces
+   💡 No es un bug de la membrana: cada pedido solo ve sus líneas. La regla «una vez entre todos» no le pertenece.
+
+▸ Con el caso de uso: el acuerdo se TOMA antes de agregarlo
+   ✓ Pedido #933 lo usa         → aceptado a precio acordado
+   ✗ Pedido #934 lo intenta     → Ese precio acordado ya se usó en el pedido #933: vale para una compra.
+
+  🎤 Entrevista: Un cliente negoció un precio especial. ¿Cómo evitas que lo use en dos compras?
+     Responde:  La validación del pedido (cliente, producto, vigencia) no alcanza: cada pedido solo se ve a sí mismo. Tomo el acuerdo con una operación atómica antes de agregarlo (en SQL, un UPDATE condicional con @@ROWCOUNT = 1), y si el pedido lo rechaza, lo libero. Es el mismo patrón que reservar una pieza única, y lo pruebo con cientos de pedidos a la vez.</pre></div><h3>Por qué así</h3><ul><li>El constructor recibe el servicio justo cuando la escena lo usa.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena usa el acuerdo con el caso de uso&quot;</b></pre><p class='commit'>Commit de referencia: 99ac67e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La carrera, en pantalla</div><h2>la escena muestra la carrera de 200 pedidos</h2></div></div>
+<p class="analogia">200 pedidos en el mismo instante: un ganador.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</span><span class="hunk">@@ -21,8 +21,7 @@ public sealed class E29_AcuerdoUnico(ServicioAcuerdos servicio) : IEscena</span><span class="ctx">     private static readonly Variante Enmarcada = new(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,</span><span class="ctx">         new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: 2);</span><span class="ctx"> </span><span class="del">-    // Sin async hasta el paso 16: un método async sin ningún await es la advertencia CS1998.</span><span class="del">-    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         var ahora = DateTimeOffset.UtcNow;</span><span class="ctx">         var acuerdo = Negociar(1, ahora);</span><span class="hunk">@@ -37,7 +36,13 @@ public sealed class E29_AcuerdoUnico(ServicioAcuerdos servicio) : IEscena</span><span class="ctx">         Ui.Paso(&quot;Con el caso de uso: el acuerdo se TOMA antes de agregarlo&quot;);</span><span class="ctx">         Mostrar(&quot;Pedido #933 lo usa&quot;, servicio.Usar(Pedido.EnLinea(933, 8, DateTime.Now), Enmarcada, acuerdo, ahora));</span><span class="ctx">         Mostrar(&quot;Pedido #934 lo intenta&quot;, servicio.Usar(Pedido.EnLinea(934, 8, DateTime.Now), Enmarcada, acuerdo, ahora));</span><span class="del">-        return Task.CompletedTask;</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La carrera: 200 pedidos del cliente 8 en el mismo instante&quot;);</span><span class="add">+        var otro = Negociar(2, ahora);</span><span class="add">+        var carrera = new ServicioAcuerdos(new AcuerdosEnMemoria()); // un registro propio: no toca el del demo</span><span class="add">+        var pedidos = Enumerable.Range(1, 200).Select(i =&gt; Pedido.EnLinea(10_000 + i, 8, DateTime.Now)).ToList();</span><span class="add">+        var r = await Task.WhenAll(pedidos.Select(p =&gt; Task.Run(() =&gt; carrera.Usar(p, Enmarcada, otro, ahora), ct)));</span><span class="add">+        Ui.Ok($&quot;{r.Count(x =&gt; x.Exito)} ganador · {r.Count(x =&gt; !x.Exito)} rechazados con «ya se usó en el pedido #…»&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Una negociación completa de la escena 23, para tener un acuerdo de verdad: 140 → 175 → 165, aceptada.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 29</b>
+══ 29. Un precio acordado, una compra: lo que la célula no puede ver ═══
+  Idea:     Un pedido sabe lo que tiene adentro, no lo que hay en los demás. «Una sola vez entre todos los pedidos» no es regla de la célula: es una operación atómica fuera de ella.
+  Analogía: Una llave de un solo uso: la cerradura de cada puerta comprueba que la llave sea la correcta, pero que no se haya usado ya en otra puerta solo lo sabe quien lleva el registro.
+
+▸ Auditoría · lo que la escena 23 dejó escrito
+   Acuerdo #1: cliente 8, «Xilografía Selva (presentación: enmarcada)» a $165.00 (lista $189.99)
+   ✗ Pedido #931 → aceptado · pedido #932 → aceptado: el mismo descuento, dos veces
+   💡 No es un bug de la membrana: cada pedido solo ve sus líneas. La regla «una vez entre todos» no le pertenece.
+
+▸ Con el caso de uso: el acuerdo se TOMA antes de agregarlo
+   ✓ Pedido #933 lo usa         → aceptado a precio acordado
+   ✗ Pedido #934 lo intenta     → Ese precio acordado ya se usó en el pedido #933: vale para una compra.
+
+▸ La carrera: 200 pedidos del cliente 8 en el mismo instante
+   ✓ 1 ganador · 199 rechazados con «ya se usó en el pedido #…»
+
+  🎤 Entrevista: Un cliente negoció un precio especial. ¿Cómo evitas que lo use en dos compras?
+     Responde:  La validación del pedido (cliente, producto, vigencia) no alcanza: cada pedido solo se ve a sí mismo. Tomo el acuerdo con una operación atómica antes de agregarlo (en SQL, un UPDATE condicional con @@ROWCOUNT = 1), y si el pedido lo rechaza, lo libero. Es el mismo patrón que reservar una pieza única, y lo pruebo con cientos de pedidos a la vez.</pre></div><h3>Por qué así</h3><ul><li>La carrera usa su propio registro: no deja tomado el acuerdo del demo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la carrera de 200 pedidos&quot;</b></pre><p class='commit'>Commit de referencia: 6ca34d8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Compensar y cancelar, en pantalla</div><h2>la escena muestra la compensación y la cancelación</h2></div></div>
+<p class="analogia">Otro cliente lo intenta y queda libre; cancelar lo devuelve.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</span><span class="hunk">@@ -43,6 +43,16 @@ public sealed class E29_AcuerdoUnico(ServicioAcuerdos servicio) : IEscena</span><span class="ctx">         var pedidos = Enumerable.Range(1, 200).Select(i =&gt; Pedido.EnLinea(10_000 + i, 8, DateTime.Now)).ToList();</span><span class="ctx">         var r = await Task.WhenAll(pedidos.Select(p =&gt; Task.Run(() =&gt; carrera.Usar(p, Enmarcada, otro, ahora), ct)));</span><span class="ctx">         Ui.Ok($&quot;{r.Count(x =&gt; x.Exito)} ganador · {r.Count(x =&gt; !x.Exito)} rechazados con «ya se usó en el pedido #…»&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Compensación y cancelación&quot;);</span><span class="add">+        var tercero = Negociar(3, ahora);</span><span class="add">+        Mostrar(&quot;Otro cliente lo intenta&quot;, servicio.Usar(Pedido.EnLinea(935, 6, DateTime.Now), Enmarcada, tercero, ahora));</span><span class="add">+        Ui.Info(&quot;… y el acuerdo quedó libre: el pedido lo rechazó y el caso de uso lo soltó.&quot;);</span><span class="add">+        var cancelado = Pedido.EnLinea(936, 8, DateTime.Now);</span><span class="add">+        servicio.Usar(cancelado, Enmarcada, tercero, ahora);</span><span class="add">+        cancelado.Cancelar();</span><span class="add">+        Ui.Ok($&quot;Pedido #936 se cancela → {servicio.LiberarDe(cancelado)} acuerdo liberado (G12, provisional)&quot;);</span><span class="add">+        Mostrar(&quot;Pedido #937 lo usa&quot;, servicio.Usar(Pedido.EnLinea(937, 8, DateTime.Now), Enmarcada, tercero, ahora));</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Una negociación completa de la escena 23, para tener un acuerdo de verdad: 140 → 175 → 165, aceptada.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 29</b>
+══ 29. Un precio acordado, una compra: lo que la célula no puede ver ═══
+  Idea:     Un pedido sabe lo que tiene adentro, no lo que hay en los demás. «Una sola vez entre todos los pedidos» no es regla de la célula: es una operación atómica fuera de ella.
+  Analogía: Una llave de un solo uso: la cerradura de cada puerta comprueba que la llave sea la correcta, pero que no se haya usado ya en otra puerta solo lo sabe quien lleva el registro.
+
+▸ Auditoría · lo que la escena 23 dejó escrito
+   Acuerdo #1: cliente 8, «Xilografía Selva (presentación: enmarcada)» a $165.00 (lista $189.99)
+   ✗ Pedido #931 → aceptado · pedido #932 → aceptado: el mismo descuento, dos veces
+   💡 No es un bug de la membrana: cada pedido solo ve sus líneas. La regla «una vez entre todos» no le pertenece.
+
+▸ Con el caso de uso: el acuerdo se TOMA antes de agregarlo
+   ✓ Pedido #933 lo usa         → aceptado a precio acordado
+   ✗ Pedido #934 lo intenta     → Ese precio acordado ya se usó en el pedido #933: vale para una compra.
+
+▸ La carrera: 200 pedidos del cliente 8 en el mismo instante
+   ✓ 1 ganador · 199 rechazados con «ya se usó en el pedido #…»
+
+▸ Compensación y cancelación
+   ✗ Otro cliente lo intenta    → Ese precio se acordó con otro cliente.
+   … y el acuerdo quedó libre: el pedido lo rechazó y el caso de uso lo soltó.
+   ✓ Pedido #936 se cancela → 1 acuerdo liberado (G12, provisional)
+   ✓ Pedido #937 lo usa         → aceptado a precio acordado
+
+  🎤 Entrevista: Un cliente negoció un precio especial. ¿Cómo evitas que lo use en dos compras?
+     Responde:  La validación del pedido (cliente, producto, vigencia) no alcanza: cada pedido solo se ve a sí mismo. Tomo el acuerdo con una operación atómica antes de agregarlo (en SQL, un UPDATE condicional con @@ROWCOUNT = 1), y si el pedido lo rechaza, lo libero. Es el mismo patrón que reservar una pieza única, y lo pruebo con cientos de pedidos a la vez.</pre></div><h3>Por qué así</h3><ul><li>Después de cancelar el #936, el #937 lo puede usar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la compensación y la cancelación&quot;</b></pre><p class='commit'>Commit de referencia: b8de230. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La forma del diff</div><h2>la escena muestra la forma del diff</h2></div></div>
+<p class="analogia">Agregado, ajustado y sin tocar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</span><span class="hunk">@@ -53,6 +53,11 @@ public sealed class E29_AcuerdoUnico(ServicioAcuerdos servicio) : IEscena</span><span class="ctx">         cancelado.Cancelar();</span><span class="ctx">         Ui.Ok($&quot;Pedido #936 se cancela → {servicio.LiberarDe(cancelado)} acuerdo liberado (G12, provisional)&quot;);</span><span class="ctx">         Mostrar(&quot;Pedido #937 lo usa&quot;, servicio.Usar(Pedido.EnLinea(937, 8, DateTime.Now), Enmarcada, tercero, ahora));</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   IRegistroAcuerdos + AcuerdosEnMemoria, ServicioAcuerdos (tomar, compensar, liberar al cancelar), esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   2 líneas en Program.cs&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  Pedido.AgregarAcordado, Negociacion, AcuerdoDePrecio y las escenas 1–28&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Una negociación completa de la escena 23, para tener un acuerdo de verdad: 140 → 175 → 165, aceptada.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 29</b>
+══ 29. Un precio acordado, una compra: lo que la célula no puede ver ═══
+  Idea:     Un pedido sabe lo que tiene adentro, no lo que hay en los demás. «Una sola vez entre todos los pedidos» no es regla de la célula: es una operación atómica fuera de ella.
+  Analogía: Una llave de un solo uso: la cerradura de cada puerta comprueba que la llave sea la correcta, pero que no se haya usado ya en otra puerta solo lo sabe quien lleva el registro.
+
+▸ Auditoría · lo que la escena 23 dejó escrito
+   Acuerdo #1: cliente 8, «Xilografía Selva (presentación: enmarcada)» a $165.00 (lista $189.99)
+   ✗ Pedido #931 → aceptado · pedido #932 → aceptado: el mismo descuento, dos veces
+   💡 No es un bug de la membrana: cada pedido solo ve sus líneas. La regla «una vez entre todos» no le pertenece.
+
+▸ Con el caso de uso: el acuerdo se TOMA antes de agregarlo
+   ✓ Pedido #933 lo usa         → aceptado a precio acordado
+   ✗ Pedido #934 lo intenta     → Ese precio acordado ya se usó en el pedido #933: vale para una compra.
+
+▸ La carrera: 200 pedidos del cliente 8 en el mismo instante
+   ✓ 1 ganador · 199 rechazados con «ya se usó en el pedido #…»
+
+▸ Compensación y cancelación
+   ✗ Otro cliente lo intenta    → Ese precio se acordó con otro cliente.
+   … y el acuerdo quedó libre: el pedido lo rechazó y el caso de uso lo soltó.
+   ✓ Pedido #936 se cancela → 1 acuerdo liberado (G12, provisional)
+   ✓ Pedido #937 lo usa         → aceptado a precio acordado
+
+▸ La forma del diff
+   ✓ Agregado:   IRegistroAcuerdos + AcuerdosEnMemoria, ServicioAcuerdos (tomar, compensar, liberar al cancelar), esta escena
+   Ajustado:   2 líneas en Program.cs
+   ✓ Sin tocar:  Pedido.AgregarAcordado, Negociacion, AcuerdoDePrecio y las escenas 1–28
+
+  🎤 Entrevista: Un cliente negoció un precio especial. ¿Cómo evitas que lo use en dos compras?
+     Responde:  La validación del pedido (cliente, producto, vigencia) no alcanza: cada pedido solo se ve a sí mismo. Tomo el acuerdo con una operación atómica antes de agregarlo (en SQL, un UPDATE condicional con @@ROWCOUNT = 1), y si el pedido lo rechaza, lo libero. Es el mismo patrón que reservar una pieza única, y lo pruebo con cientos de pedidos a la vez.</pre></div><h3>Por qué así</h3><ul><li>La regla nueva no tocó la célula: vive en un caso de uso y un registro.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff&quot;</b></pre><p class='commit'>Commit de referencia: 31361cf. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">La base</div><h2>la escena muestra el acuerdo en SQL</h2></div></div>
+<p class="analogia">El UPDATE condicional, la liberación y por qué no un índice UNIQUE.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</span><span class="hunk">@@ -58,6 +58,14 @@ public sealed class E29_AcuerdoUnico(ServicioAcuerdos servicio) : IEscena</span><span class="ctx">         Ui.Ok(&quot;Agregado:   IRegistroAcuerdos + AcuerdosEnMemoria, ServicioAcuerdos (tomar, compensar, liberar al cancelar), esta escena&quot;);</span><span class="ctx">         Ui.Info(&quot;Ajustado:   2 líneas en Program.cs&quot;);</span><span class="ctx">         Ui.Ok(&quot;Sin tocar:  Pedido.AgregarAcordado, Negociacion, AcuerdoDePrecio y las escenas 1–28&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La base&quot;);</span><span class="add">+        Ui.Info(&quot;AcuerdosDePrecio (NegociacionID, ClienteID, VarianteID, Precio, Vence, PedidoID NULL)&quot;);</span><span class="add">+        Ui.Info(&quot;Usar = UPDATE AcuerdosDePrecio SET PedidoID = @p WHERE NegociacionID = @n AND PedidoID IS NULL → gana quien obtiene @@ROWCOUNT = 1&quot;);</span><span class="add">+        Ui.Info(&quot;Liberar al cancelar = UPDATE … SET PedidoID = NULL WHERE NegociacionID = @n AND PedidoID = @p&quot;);</span><span class="add">+        Ui.Nota(&quot;¿Y un índice UNIQUE filtrado sobre DetallePedidos(NegociacionID)? Más simple, pero la línea de un pedido cancelado seguiría ahí y bloquearía G12.&quot;);</span><span class="add">+        Ui.Nota(&quot;Mismo patrón que la reserva de la escena 18 (y R3): lo que se asigna una sola vez lo decide una operación atómica.&quot;);</span><span class="add">+        Ui.Nota(&quot;G12 · Si se cancela o devuelve la compra, ¿el cliente recupera el precio acordado? Provisional: sí, mientras no venza.&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Una negociación completa de la escena 23, para tener un acuerdo de verdad: 140 → 175 → 165, aceptada.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 29</b>
+══ 29. Un precio acordado, una compra: lo que la célula no puede ver ═══
+  Idea:     Un pedido sabe lo que tiene adentro, no lo que hay en los demás. «Una sola vez entre todos los pedidos» no es regla de la célula: es una operación atómica fuera de ella.
+  Analogía: Una llave de un solo uso: la cerradura de cada puerta comprueba que la llave sea la correcta, pero que no se haya usado ya en otra puerta solo lo sabe quien lleva el registro.
+
+▸ Auditoría · lo que la escena 23 dejó escrito
+   Acuerdo #1: cliente 8, «Xilografía Selva (presentación: enmarcada)» a $165.00 (lista $189.99)
+   ✗ Pedido #931 → aceptado · pedido #932 → aceptado: el mismo descuento, dos veces
+   💡 No es un bug de la membrana: cada pedido solo ve sus líneas. La regla «una vez entre todos» no le pertenece.
+
+▸ Con el caso de uso: el acuerdo se TOMA antes de agregarlo
+   ✓ Pedido #933 lo usa         → aceptado a precio acordado
+   ✗ Pedido #934 lo intenta     → Ese precio acordado ya se usó en el pedido #933: vale para una compra.
+
+▸ La carrera: 200 pedidos del cliente 8 en el mismo instante
+   ✓ 1 ganador · 199 rechazados con «ya se usó en el pedido #…»
+
+▸ Compensación y cancelación
+   ✗ Otro cliente lo intenta    → Ese precio se acordó con otro cliente.
+   … y el acuerdo quedó libre: el pedido lo rechazó y el caso de uso lo soltó.
+   ✓ Pedido #936 se cancela → 1 acuerdo liberado (G12, provisional)
+   ✓ Pedido #937 lo usa         → aceptado a precio acordado
+
+▸ La forma del diff
+   ✓ Agregado:   IRegistroAcuerdos + AcuerdosEnMemoria, ServicioAcuerdos (tomar, compensar, liberar al cancelar), esta escena
+   Ajustado:   2 líneas en Program.cs
+   ✓ Sin tocar:  Pedido.AgregarAcordado, Negociacion, AcuerdoDePrecio y las escenas 1–28
+
+▸ La base
+   AcuerdosDePrecio (NegociacionID, ClienteID, VarianteID, Precio, Vence, PedidoID NULL)
+   Usar = UPDATE AcuerdosDePrecio SET PedidoID = @p WHERE NegociacionID = @n AND PedidoID IS NULL → gana quien obtiene @@ROWCOUNT = 1
+   Liberar al cancelar = UPDATE … SET PedidoID = NULL WHERE NegociacionID = @n AND PedidoID = @p
+   💡 ¿Y un índice UNIQUE filtrado sobre DetallePedidos(NegociacionID)? Más simple, pero la línea de un pedido cancelado seguiría ahí y bloquearía G12.
+   💡 Mismo patrón que la reserva de la escena 18 (y R3): lo que se asigna una sola vez lo decide una operación atómica.
+   💡 G12 · Si se cancela o devuelve la compra, ¿el cliente recupera el precio acordado? Provisional: sí, mientras no venza.
+
+  🎤 Entrevista: Un cliente negoció un precio especial. ¿Cómo evitas que lo use en dos compras?
+     Responde:  La validación del pedido (cliente, producto, vigencia) no alcanza: cada pedido solo se ve a sí mismo. Tomo el acuerdo con una operación atómica antes de agregarlo (en SQL, un UPDATE condicional con @@ROWCOUNT = 1), y si el pedido lo rechaza, lo libero. Es el mismo patrón que reservar una pieza única, y lo pruebo con cientos de pedidos a la vez.</pre></div><h3>Por qué así</h3><ul><li>Un índice UNIQUE filtrado sobre las líneas sería más simple, pero la línea de un pedido cancelado seguiría ahí y bloquearía G12.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el acuerdo en SQL&quot;</b></pre><p class='commit'>Commit de referencia: c8de1d4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>DC34 y G12; la escena 29 en el README</h2></div></div>
+<p class="analogia">DC34; G12 provisional; el README cuenta la escena.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md   |  6 ++++--
+ src/Musa.Demo/README.md         | 16 ++++++++++++++--
+ src/Musa.Demo/docs/evolucion.md |  3 ++-
+ 3 files changed, 20 insertions(+), 5 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 28 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 29 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -128,6 +128,7 @@ flowchart LR</span><span class="ctx"> | DC31 | **Estado por sub-pedido**: `SubPedido.Estado` (opcional, al final, con los mismos estados); el pedido pasa a `Enviado` cuando salió la última parte y `Enviar()` despacha lo que falte. Lo parcial se avisa con una hormona **nueva**, `SubPedidoEnviado`; `PedidoEnviado` conserva su significado. La liquidación mira el estado del sub-pedido | Un estado nuevo `EnviadoParcial` en `EstadoPedido` (rompe a quien hace `switch`); publicar `PedidoEnviado` por cada parte (cambia su significado y descuenta inventario de más); pedidos separados por vendedor | llegan devoluciones o cancelaciones por parte (G10) |</span><span class="ctx"> | DC32 | **Umbrales por moneda** (`Umbral`): cada umbral o monto fijo dice su moneda y se define por moneda; un porcentaje no tiene moneda (cuerpo por defecto en `IReglaDescuento.Calcular(Dinero)`). Constructores públicos sin cambios; otra moneda entra por `ConUmbral` | Convertir al tipo de cambio del día (umbral que oscila y con centavos); un `if (moneda == &quot;USD&quot;)` en cada regla; cambiar la firma `Calcular(decimal)` de golpe | el negocio pide umbrales por país en vez de por moneda |</span><span class="ctx"> | DC33 | **Reintentos y mensajes muertos por receptor**: `PoliticaDeReintentos` (opcional en el bus, por defecto un intento: lo de siempre; en Program.cs, 3 con espera creciente). Si se rinde, `MensajeMuerto` con el evento entero y el motivo, solo para ese receptor; `ReintentarAsync` es una acción humana y pasa por la bandeja de entrada | Reintentar para siempre; descartar tras N fallas; una sola cola de muertos para todos los receptores (se perdería quién falló) | el bus pasa a un broker con DLQ nativa |</span><span class="add">+| DC34 | **Uso único del acuerdo** fuera de la célula: `ServicioAcuerdos` lo toma con `IRegistroAcuerdos` (atómico) antes de `AgregarAcordado`, compensa si el pedido lo rechaza y lo libera si el pedido se cancela (G12 provisional). En SQL, `UPDATE AcuerdosDePrecio … WHERE PedidoID IS NULL` con `@@ROWCOUNT = 1` | Validarlo en el pedido (no ve los demás); `SELECT` y luego `INSERT`; índice UNIQUE filtrado en `DetallePedidos` (bloquearía la liberación al cancelar) | G12 se cierra con «no se recupera» (entonces el índice basta) |</span><span class="ctx"> | DC30 | Liquidar: el sistema propone (solo lo despachado, solo lo del vendedor), una **persona** firma, aprobar y encolar son un solo paso y el pago ocurre en una **vuelta posterior** con **clave de idempotencia**; tras 3 fallas, **mensajes muertos**; el libro mayor **solo agrega** | Pagar en el mismo paso que se aprueba; reintentar sin clave; corregir saldos con UPDATE | cambia el proveedor de pagos o su forma de idempotencia |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="hunk">@@ -173,7 +174,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="del">-| Las 28 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 29 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="hunk">@@ -181,6 +182,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Nada se paga sin firma | `LiquidacionTests`: &quot;sistema&quot; o vacío no aprueba; no se marca pagada una propuesta; aprobar no llama a la pasarela | 0 | ✓ automatizada |</span><span class="ctx"> | Una obra única nunca está en dos pedidos activos | `EjemplarTests`: 2, 50 y 200 compradores concurrentes → 1 ganador; edición de 5 con 50 → 5 ganadores distintos; vencimiento, confirmación y compensación | 0 dobles ventas | ✓ automatizada |</span><span class="ctx"> | Nunca se suman monedas distintas | `DineroTests`: la suma mixta lanza; el pedido rechaza otra moneda; Analítica separa totales; Lealtad no da puntos sin tipo de cambio | 0 | ✓ automatizada |</span><span class="add">+| Un precio acordado se usa una vez | `AcuerdoUnicoTests`: caracterización (el pedido no ve los demás pedidos); 2 y 200 pedidos a la vez → 1 ganador; rechazo del pedido → acuerdo libre; cancelar libera, enviar no | 0 usos dobles | ✓ automatizada |</span><span class="ctx"> | Una negociación respeta sus reglas | `NegociacionTests`: turnos, no retroceder, piso validado y no expuesto (reflexión), tope de rondas, vencimiento, acuerdo ajeno/vencido/repetido rechazado | 100 % | ✓ automatizada |</span><span class="ctx"> | La curación solo lee y es desechable | `CuracionTests`: `Curacion/` no depende de servicios, repositorios, bus ni consola (IL); reconstruida desde los pedidos da lo mismo que en vivo; un envío duplicado no infla el ranking | 0 dependencias de escritura | ✓ automatizada |</span><span class="ctx"> | Ningún pedido desaparece de un reporte | `PedidoEnLineaTests`: la suma del reporte por sucursal es la suma de los pedidos, con pedidos en línea | 0 de diferencia | ✓ automatizada |</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -7,7 +7,7 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La esce</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 28 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 29 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud: lo que ya funcionaba sigue funcionando</span><span class="ctx"> ```</span><span class="hunk">@@ -35,6 +35,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 29 | **Acuerdo de uso único** | El mismo precio acordado entraba en dos pedidos: cada pedido solo se ve a sí mismo. `ServicioAcuerdos` lo toma de forma atómica (200 pedidos a la vez → 1), lo suelta si el pedido lo rechaza y lo libera al cancelar | `Aplicacion/ServicioAcuerdos.cs` |</span><span class="ctx"> | 28 | **Mensajes muertos** | Lo pasajero se reintenta solo con espera creciente; un `PedidoCreado` de un cliente inexistente queda muerto solo para Notificaciones; una persona arregla Facturación y lo reintenta sin segunda factura | `Mensajeria/Bus.cs` (`PoliticaDeReintentos`) |</span><span class="ctx"> | 27 | **Bandeja de salida** | Con el broker caído, «guardar y luego publicar» deja un pedido sin aviso. Ahora la hormona se guarda con el pedido y un relevo la publica en orden; si la confirmación se pierde, se republica y la bandeja de entrada la ignora; tras 3 fallas, mensajes muertos | `Mensajeria/BandejaDeSalida.cs` |</span><span class="ctx"> | 26 | **Umbrales con moneda** | «10 % desde 2,000» eran dólares sin decirlo: 64,000 CLP daban 6,400 CLP de descuento. `Umbral` por moneda; un porcentaje no tiene moneda; sin la moneda, la regla falla con nombre | `Dominio/Umbral.cs` |</span><span class="hunk">@@ -200,7 +201,7 @@ El primer contexto de la plataforma con carpeta propia: `Curacion/`.</span><span class="ctx"> - **Las reglas viven en la célula.** Turnos (nadie propone dos veces seguidas), no retroceder (el comprador no baja su oferta; el vendedor no sube su contraoferta), entre 0 y el precio de lista, tope de rondas (el sistema corta) y vencimiento.</span><span class="ctx"> - **Un piso que nunca se revela.** El vendedor tiene un mínimo; el sistema lo usa para validar contraofertas y aceptaciones, pero ningún mensaje lo dice y ningún miembro público lo expone (una prueba lo revisa por reflexión).</span><span class="ctx"> - **El acuerdo es para un cliente y una variante**, con 24 horas de vigencia. `Pedido.AgregarAcordado` rechaza un acuerdo ajeno, vencido o repetido, y guarda el precio como foto con `NegociacionId`. La comisión de la escena 17 sale sola sobre el precio acordado: $165 → $33 para Musa, $132 a liquidar.</span><span class="del">-- **Lo que no decide.** G9 (¿el piso es por variante o por negociación?), el uso único de un acuerdo entre pedidos (necesita un registro atómico, como la reserva) y negociar piezas únicas (combinar con la reserva; la membrana lo rechaza por ahora).</span><span class="add">+- **Lo que no decide.** G9 (¿el piso es por variante o por negociación?), el uso único de un acuerdo entre pedidos (resuelto en la escena 29) y negociar piezas únicas (combinar con la reserva; la membrana lo rechaza por ahora).</span><span class="ctx"> </span><span class="ctx"> ## Escena 24: liquidaciones</span><span class="ctx"> </span><span class="hunk">@@ -261,3 +262,14 @@ Cierra R19 del lado de los receptores. Hasta aquí, un receptor que fallaba se e</span><span class="ctx"> - **Lo de siempre no se movió.** La política es un parámetro opcional al final del bus y por defecto es un intento: la escena 20 se ve igual. `Program.cs` usa 3.</span><span class="ctx"> - **Con un broker.** Azure Service Bus tiene una subcola de mensajes muertos por suscripción; RabbitMQ, un dead-letter exchange.</span><span class="ctx"> - **Pendiente.** No reintentar lo que se sabe permanente; y aquí los reintentos detienen la fila mientras esperan (en un broker, no).</span><span class="add">+</span><span class="add">+## Escena 29: acuerdo de uso único</span><span class="add">+</span><span class="add">+Cierra el pendiente de la escena 23: un precio negociado vale para **una** compra.</span><span class="add">+</span><span class="add">+- **El límite de la célula.** El pedido rechaza el mismo acuerdo dos veces dentro de él, pero no puede saber qué hay en otro pedido: #931 y #932 lo aceptaban los dos. No es un bug de la membrana; la regla no le pertenece.</span><span class="add">+- **Tomar antes de agregar.** `ServicioAcuerdos.Usar` toma el acuerdo con `IRegistroAcuerdos` (atómico) y recién después llama a `AgregarAcordado`. Con 200 pedidos a la vez, gana uno.</span><span class="add">+- **Compensación.** Si el pedido lo rechaza (otro cliente, vencido…), el acuerdo se suelta: nunca queda tomado por nadie.</span><span class="add">+- **Cancelar (G12, provisional).** Si el pedido se cancela, el acuerdo vuelve a estar disponible mientras no venza; si se envió, no.</span><span class="add">+- **La base.** `UPDATE AcuerdosDePrecio SET PedidoID = @p WHERE NegociacionID = @n AND PedidoID IS NULL` y gana quien obtiene `@@ROWCOUNT = 1`. Un índice UNIQUE filtrado en `DetallePedidos` sería más simple, pero bloquearía la liberación al cancelar.</span><span class="add">+- **Sin tocar.** `Pedido.AgregarAcordado`, `Negociacion` y las escenas 1–28. Mismo patrón que la reserva de la escena 18.</span><span class="dfile">src/Musa.Demo/docs/evolucion.md</span><span class="hunk">@@ -19,7 +19,7 @@ La numeración se movió: las escenas 20 y 21 se usaron para cerrar R18 (idempot</span><span class="ctx"> | 18 ✓ | **Ejemplar** y reserva (hecha; falta pasar la reserva a la base) | variante fungible = contador | R3 |</span><span class="ctx"> | 19 ✓ | **Creador** (artista, marca, editorial): hecha con G1 y G2 provisionales; falta que una Cuenta «reclame» su Creador | autor dentro del nombre | — |</span><span class="ctx"> | 22 ✓ | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos**, en su propio módulo `Curacion/` | `AnaliticaVentas` | — |</span><span class="del">-| 23 ✓ | **Negociación** como célula nueva (hecha; falta el uso único entre pedidos y negociar piezas únicas) | cero rondas = precio de lista | — |</span><span class="add">+| 23 ✓ | **Negociación** como célula nueva (hecha; el uso único entre pedidos llegó en la 29; falta negociar piezas únicas) | cero rondas = precio de lista | — |</span><span class="ctx"> | 24 ✓ | Liquidaciones con bandeja de salida, aprobación humana, clave de idempotencia, mensajes muertos y libro mayor de solo agregar | no existe | R4 (para pagos) |</span><span class="ctx"> | 26 ✓ | **Umbrales por moneda**: Corporativo, envío y Lealtad dicen su moneda; sin la moneda la regla falla con nombre (faltan las tarifas en otras monedas, G11) | todo en USD = lo de siempre | R15 |</span><span class="ctx"> | 25 ✓ | **Estado por sub-pedido**: cada vendedor despacha lo suyo; `PedidoEnviado` sale con la última parte y la hormona nueva `SubPedidoEnviado` avisa cada una (falta cancelar o devolver una parte) | un pedido con un solo sub-pedido = enviar el pedido | R17 |</span><span class="hunk">@@ -48,6 +48,7 @@ No es más comercio: es otra especie. El comercio protege **dinero** con transac</span><span class="ctx"> | G9 | ¿El piso del vendedor es por variante o por negociación? ¿Quién lo define en una galería? | Por negociación; lo define el vendedor |</span><span class="ctx"> | G10 | Si ya salió una parte del pedido, ¿se puede cancelar el resto? ¿Quién devuelve el dinero y quién absorbe el envío? | Abierta: no se cancela un pedido enviado en parte |</span><span class="ctx"> | G11 | ¿Quién define los umbrales y tarifas en cada moneda (o país), y cada cuánto se revisan? | Abierta: solo existen en USD; otra moneda falla con nombre |</span><span class="add">+| G12 | Si un pedido con precio acordado se cancela o se devuelve, ¿el cliente recupera ese precio? | Provisional: sí, mientras el acuerdo no venza |</span><span class="ctx"> | G8 | ¿«Trata sobre» (Botero en «Botero - Obra Completa») es una relación del catálogo? | Abierta: no se carga |</span><span class="ctx"> | G3 | ¿&quot;Sin IA&quot; lo declara el artista, lo detecta un sistema o lo verifica la comunidad? | Procedencia con revisión humana (R11) |</span><span class="ctx"> | G4 | ¿El fan art es una obra derivada? ¿Se puede vender? | Relación &quot;inspirada en&quot; + política de derechos |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   176, Omitido:     0, Total:   176, Duración: 530 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/37-escena-29-acuerdo-unico</code> (sin contar comentarios), con 176 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+ M src/Musa.Demo/docs/evolucion.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC34 y G12; la escena 29 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/75-escena-29-acuerdo-unico</b></pre><p class='commit'>Commit de referencia: c8061fa. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Agregar primero, tomar después</h3><pre class='diff'><span class='add'>// en ServicioAcuerdos.Usar, «primero que el pedido valide, después lo anotamos»:
+var r = pedido.AgregarAcordado(variante, acuerdo, ahora);
+if (r.Exito &amp;&amp; !registro.IntentarUsar(…)) return Resultado.Falla(…);</span></pre><pre class="term"><b>$ dotnet test</b>
+Con error! - Con error:     3, Superado:   173, Omitido:     0, Total:   176, Duración: 625 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.16]     Musa.Demo.Tests.AcuerdoUnicoTests.Entre_muchos_pedidos_a_la_vez_el_acuerdo_lo_usa_uno(pedidos: 200) [FAIL]
+[xUnit.net 00:00:00.16]     Musa.Demo.Tests.AcuerdoUnicoTests.Entre_muchos_pedidos_a_la_vez_el_acuerdo_lo_usa_uno(pedidos: 2) [FAIL]
+[xUnit.net 00:00:00.16]     Musa.Demo.Tests.AcuerdoUnicoTests.El_mismo_pedido_tampoco_lo_usa_dos_veces_y_conserva_su_linea [FAIL]</pre><p>Se ponen rojas tres: los dos casos de la carrera y la del mismo pedido. Los perdedores devuelven Falla, pero la línea ya entró a su pedido: hay más de un pedido con la línea a precio acordado (y el mismo pedido termina con dos). El orden es la garantía: primero la operación atómica, después la célula.</p></div><div class='evita'><h3>Experimento 2 · Un registro por petición</h3><pre class='diff'><span class='add'>// en Program.cs:
+servicios.AddScoped&lt;IRegistroAcuerdos, AcuerdosEnMemoria&gt;();</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 29</b>
+   ✗ Pedido #931 → aceptado · pedido #932 → aceptado: el mismo descuento, dos veces
+   ✓ Pedido #933 lo usa         → aceptado a precio acordado
+   ✗ Pedido #934 lo intenta     → Ese precio acordado ya se usó en el pedido #933: vale para una compra.
+   ✗ Otro cliente lo intenta    → Ese precio se acordó con otro cliente.
+   ✓ Pedido #936 se cancela → 1 acuerdo liberado (G12, provisional)
+   ✓ Pedido #937 lo usa         → aceptado a precio acordado</pre><p>La escena 29 sigue igual: corre dentro de un solo scope, así que ve un único registro (y las pruebas arman el suyo, sin pasar por Program). Pero en una API cada petición tendría su propio registro: el acuerdo se podría usar una vez <b>por petición</b>. Ningún test lo atrapa: el ciclo de vida es parte de la corrección, y se revisa en la raíz de composición.</p></div></section><section class='sec'><h2>La escena 29: el acuerdo único</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/37-escena-29-acuerdo-unico</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Datos/AcuerdosEnMemoria.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Datos/AcuerdosEnMemoria.cs · el registro de acuerdos usados, en memoria. Un diccionario concurrente: acuerdo → pedido.
+using System.Collections.Concurrent;
+
+namespace Musa.Demo.Datos;
+
+/// &lt;summary&gt;Escena 29 · el registro en memoria. TryAdd es el compare-and-set: el primero que llega se queda con el acuerdo.&lt;/summary&gt;
+public sealed class AcuerdosEnMemoria : IRegistroAcuerdos
+{
+    private readonly ConcurrentDictionary&lt;int, int&gt; _usados = new();
+
+    // TryAdd: si la clave ya está, no la reemplaza y devuelve false. Entre muchos hilos a la vez, uno solo gana.
+    public bool IntentarUsar(int negociacionId, int pedidoId) =&gt; _usados.TryAdd(negociacionId, pedidoId);
+
+    // TryRemove(KeyValuePair): solo quita la entrada si la clave TODAVÍA apunta a ese pedido (otro compare-and-set).
+    public void Liberar(int negociacionId, int pedidoId) =&gt;
+        _usados.TryRemove(new KeyValuePair&lt;int, int&gt;(negociacionId, pedidoId)); // solo si sigue siendo de ese pedido
+
+    public int? UsadoPor(int negociacionId) =&gt; _usados.TryGetValue(negociacionId, out var p) ? p : null;
+}
+</span></pre><h3>src/Musa.Demo/Aplicacion/ServicioAcuerdos.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Aplicacion/ServicioAcuerdos.cs · el caso de uso «comprar a precio acordado»: tomar el acuerdo, y soltarlo si no se usa.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Aplicacion;
+
+/// &lt;summary&gt;
+/// Escena 29 · caso de uso «comprar a precio acordado». Orquesta dos garantías, igual que ServicioEjemplares:
+///   - que el acuerdo no se haya usado en NINGÚN otro pedido: el registro, atómico;
+///   - que ESTE pedido lo acepte (cliente, variante, vigencia, moneda): la membrana del Pedido.
+/// Si el pedido lo rechaza después de tomarlo, se libera (compensación): un acuerdo nunca queda tomado por nadie.
+/// &lt;/summary&gt;
+public sealed class ServicioAcuerdos(IRegistroAcuerdos registro)
+{
+    public Resultado Usar(Pedido pedido, Variante variante, AcuerdoDePrecio acuerdo, DateTimeOffset ahora)
+    {
+        // Primero TOMAR (atómico), después pedirle a la célula que lo acepte. Al revés, dos pedidos podrían aceptarlo a la vez.
+        if (!registro.IntentarUsar(acuerdo.NegociacionId, pedido.PedidoId))
+            return Resultado.Falla($&quot;Ese precio acordado ya se usó en el pedido #{registro.UsadoPor(acuerdo.NegociacionId)}: vale para una compra.&quot;);
+
+        var r = pedido.AgregarAcordado(variante, acuerdo, ahora);
+        if (!r.Exito) registro.Liberar(acuerdo.NegociacionId, pedido.PedidoId); // compensación
+        return r;
+    }
+
+    /// &lt;summary&gt;
+    /// G12 (provisional): si el pedido se cancela, sus acuerdos vuelven a estar disponibles. Si ya vencieron, la membrana
+    /// del próximo pedido los rechazará igual. Solo libera lo de un pedido Cancelado.
+    /// &lt;/summary&gt;
+    public int LiberarDe(Pedido pedido)
+    {
+        if (pedido.Estado != EstadoPedido.Cancelado) return 0;
+        // NegociacionId!.Value: el Where ya descartó los null; «!» se lo dice al compilador.
+        var acuerdos = pedido.Lineas.Where(l =&gt; l.NegociacionId is not null).Select(l =&gt; l.NegociacionId!.Value).ToList();
+        foreach (var id in acuerdos) registro.Liberar(id, pedido.PedidoId);
+        return acuerdos.Count;
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/AcuerdoUnicoTests.cs · primero lo que la célula ya garantiza; después, «una vez entre todos».
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Escena 29 · un precio acordado se usa UNA vez. Primero la CARACTERIZACIÓN: lo que la membrana del pedido ya garantiza
+/// y lo que no puede saber. Se escribieron antes del cambio y siguen siendo ciertas después: el límite es de la célula.
+/// &lt;/summary&gt;
+public class AcuerdoUnicoTests
+{
+    private static readonly DateTimeOffset T0 = new(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+    private static readonly Variante Enmarcada = new(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);
+    private static readonly AcuerdoDePrecio Acuerdo = new(1, 8, 1004, Dinero.EnBase(165m), T0.AddHours(24));
+
+    // ── Caracterización ──────────────────────────────────────────────────────────────
+
+    [Fact] // Dentro de un pedido, el acuerdo no se repite
+    public void El_pedido_rechaza_el_mismo_acuerdo_dos_veces()
+    {
+        var p = Pedido.EnLinea(901, 8, T0.DateTime);
+
+        Assert.True(p.AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);
+        Assert.Equal(&quot;Ese acuerdo ya se usó en este pedido.&quot;, p.AgregarAcordado(Enmarcada, Acuerdo, T0).Error);
+    }
+
+    [Fact] // El límite de la célula: un pedido no puede saber qué hay en OTRO pedido
+    public void La_membrana_del_pedido_no_ve_los_otros_pedidos()
+    {
+        Assert.True(Pedido.EnLinea(902, 8, T0.DateTime).AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);
+        Assert.True(Pedido.EnLinea(903, 8, T0.DateTime).AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);
+    }
+
+    // ── Funciones de aptitud: un acuerdo, una compra ─────────────────────────────────
+
+    [Theory] // La carrera: muchos pedidos del mismo cliente a la vez con el mismo acuerdo. Gana uno.
+    [InlineData(2)]
+    [InlineData(200)]
+    public async Task Entre_muchos_pedidos_a_la_vez_el_acuerdo_lo_usa_uno(int pedidos)
+    {
+        var servicio = new ServicioAcuerdos(new AcuerdosEnMemoria());
+        var todos = Enumerable.Range(1, pedidos).Select(i =&gt; Pedido.EnLinea(1000 + i, 8, T0.DateTime)).ToList();
+
+        // Task.Run por pedido: de verdad en paralelo, como 200 compradores en el mismo segundo.
+        var r = await Task.WhenAll(todos.Select(p =&gt; Task.Run(() =&gt; servicio.Usar(p, Enmarcada, Acuerdo, T0))));
+
+        Assert.Equal(1, r.Count(x =&gt; x.Exito));
+        Assert.Equal(1, todos.Count(p =&gt; p.Lineas.Count == 1));
+        Assert.All(r.Where(x =&gt; !x.Exito), x =&gt; Assert.Contains(&quot;ya se usó en el pedido #&quot;, x.Error));
+    }
+
+    [Fact]
+    public void El_mismo_pedido_tampoco_lo_usa_dos_veces_y_conserva_su_linea()
+    {
+        var registro = new AcuerdosEnMemoria();
+        var servicio = new ServicioAcuerdos(registro);
+        var p = Pedido.EnLinea(904, 8, T0.DateTime);
+
+        Assert.True(servicio.Usar(p, Enmarcada, Acuerdo, T0).Exito);
+        Assert.False(servicio.Usar(p, Enmarcada, Acuerdo, T0).Exito);
+
+        Assert.Single(p.Lineas);
+        Assert.Equal(904, registro.UsadoPor(Acuerdo.NegociacionId)); // el segundo intento no le quitó el acuerdo
+    }
+
+    [Fact] // Compensación: si el pedido lo rechaza, el acuerdo no queda tomado
+    public void Si_el_pedido_lo_rechaza_el_acuerdo_queda_libre()
+    {
+        var registro = new AcuerdosEnMemoria();
+        var servicio = new ServicioAcuerdos(registro);
+
+        var deOtroCliente = servicio.Usar(Pedido.EnLinea(905, 6, T0.DateTime), Enmarcada, Acuerdo, T0);
+
+        Assert.Contains(&quot;otro cliente&quot;, deOtroCliente.Error);
+        Assert.Null(registro.UsadoPor(Acuerdo.NegociacionId));
+        Assert.True(servicio.Usar(Pedido.EnLinea(906, 8, T0.DateTime), Enmarcada, Acuerdo, T0).Exito);
+    }
+
+    [Fact] // G12 provisional: cancelar devuelve el acuerdo; enviar no
+    public void Cancelar_el_pedido_libera_su_acuerdo_y_enviarlo_no()
+    {
+        var registro = new AcuerdosEnMemoria();
+        var servicio = new ServicioAcuerdos(registro);
+        var cancelado = Pedido.EnLinea(907, 8, T0.DateTime);
+        var enviado = Pedido.EnLinea(908, 8, T0.DateTime);
+        var otro = new AcuerdoDePrecio(2, 8, 1004, Dinero.EnBase(170m), T0.AddHours(24));
+        servicio.Usar(cancelado, Enmarcada, Acuerdo, T0);
+        servicio.Usar(enviado, Enmarcada, otro, T0);
+
+        enviado.Enviar();
+        cancelado.Cancelar();
+
+        Assert.Equal(0, servicio.LiberarDe(enviado));
+        Assert.Equal(1, servicio.LiberarDe(cancelado));
+        Assert.True(servicio.Usar(Pedido.EnLinea(909, 8, T0.DateTime), Enmarcada, Acuerdo, T0).Exito);
+        Assert.False(servicio.Usar(Pedido.EnLinea(910, 8, T0.DateTime), Enmarcada, otro, T0).Exito);
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E29_AcuerdoUnico.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E29_AcuerdoUnico.cs · escena 29: un precio acordado, una compra.
+using Musa.Demo.Aplicacion;  // ServicioAcuerdos
+using Musa.Demo.Datos;       // AcuerdosEnMemoria
+using Musa.Demo.Dominio;     // Pedido, Negociacion, AcuerdoDePrecio
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E29_AcuerdoUnico(ServicioAcuerdos servicio) : IEscena
+{
+    public int Numero =&gt; 29;
+    public string Titulo =&gt; &quot;Un precio acordado, una compra: lo que la célula no puede ver&quot;;
+    public string Idea =&gt; &quot;Un pedido sabe lo que tiene adentro, no lo que hay en los demás. «Una sola vez entre todos los pedidos» no es regla de la célula: es una operación atómica fuera de ella.&quot;;
+    public string Analogia =&gt; &quot;Una llave de un solo uso: la cerradura de cada puerta comprueba que la llave sea la correcta, pero que no se haya usado ya en otra puerta solo lo sabe quien lleva el registro.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Un cliente negoció un precio especial. ¿Cómo evitas que lo use en dos compras?&quot;,
+        &quot;La validación del pedido (cliente, producto, vigencia) no alcanza: cada pedido solo se ve a sí mismo. Tomo el acuerdo con &quot;
+        + &quot;una operación atómica antes de agregarlo (en SQL, un UPDATE condicional con @@ROWCOUNT = 1), y si el pedido lo &quot;
+        + &quot;rechaza, lo libero. Es el mismo patrón que reservar una pieza única, y lo pruebo con cientos de pedidos a la vez.&quot;);
+
+    // EJEMPLOS: la galería y la xilografía enmarcada de la escena 17, negociadas como en la 23.
+    private static readonly Variante Enmarcada = new(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,
+        new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: 2);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        var ahora = DateTimeOffset.UtcNow;
+        var acuerdo = Negociar(1, ahora);
+
+        Ui.Paso(&quot;Auditoría · lo que la escena 23 dejó escrito&quot;);
+        Ui.Info($&quot;Acuerdo #{acuerdo.NegociacionId}: cliente {acuerdo.ClienteId}, «{Enmarcada.Descripcion}» a {Ui.Dinero(acuerdo.Precio)} (lista {Ui.Dinero(new Dinero(Enmarcada.Precio, Enmarcada.Moneda))})&quot;);
+        var a = Pedido.EnLinea(931, 8, DateTime.Now);
+        var b = Pedido.EnLinea(932, 8, DateTime.Now);
+        Ui.Mal($&quot;Pedido #931 → {(a.AgregarAcordado(Enmarcada, acuerdo, ahora).Exito ? &quot;aceptado&quot; : &quot;no&quot;)} · pedido #932 → {(b.AgregarAcordado(Enmarcada, acuerdo, ahora).Exito ? &quot;aceptado&quot; : &quot;no&quot;)}: el mismo descuento, dos veces&quot;);
+        Ui.Nota(&quot;No es un bug de la membrana: cada pedido solo ve sus líneas. La regla «una vez entre todos» no le pertenece.&quot;);
+
+        Ui.Paso(&quot;Con el caso de uso: el acuerdo se TOMA antes de agregarlo&quot;);
+        Mostrar(&quot;Pedido #933 lo usa&quot;, servicio.Usar(Pedido.EnLinea(933, 8, DateTime.Now), Enmarcada, acuerdo, ahora));
+        Mostrar(&quot;Pedido #934 lo intenta&quot;, servicio.Usar(Pedido.EnLinea(934, 8, DateTime.Now), Enmarcada, acuerdo, ahora));
+
+        Ui.Paso(&quot;La carrera: 200 pedidos del cliente 8 en el mismo instante&quot;);
+        var otro = Negociar(2, ahora);
+        var carrera = new ServicioAcuerdos(new AcuerdosEnMemoria()); // un registro propio: no toca el del demo
+        var pedidos = Enumerable.Range(1, 200).Select(i =&gt; Pedido.EnLinea(10_000 + i, 8, DateTime.Now)).ToList();
+        var r = await Task.WhenAll(pedidos.Select(p =&gt; Task.Run(() =&gt; carrera.Usar(p, Enmarcada, otro, ahora), ct)));
+        Ui.Ok($&quot;{r.Count(x =&gt; x.Exito)} ganador · {r.Count(x =&gt; !x.Exito)} rechazados con «ya se usó en el pedido #…»&quot;);
+
+        Ui.Paso(&quot;Compensación y cancelación&quot;);
+        var tercero = Negociar(3, ahora);
+        Mostrar(&quot;Otro cliente lo intenta&quot;, servicio.Usar(Pedido.EnLinea(935, 6, DateTime.Now), Enmarcada, tercero, ahora));
+        Ui.Info(&quot;… y el acuerdo quedó libre: el pedido lo rechazó y el caso de uso lo soltó.&quot;);
+        var cancelado = Pedido.EnLinea(936, 8, DateTime.Now);
+        servicio.Usar(cancelado, Enmarcada, tercero, ahora);
+        cancelado.Cancelar();
+        Ui.Ok($&quot;Pedido #936 se cancela → {servicio.LiberarDe(cancelado)} acuerdo liberado (G12, provisional)&quot;);
+        Mostrar(&quot;Pedido #937 lo usa&quot;, servicio.Usar(Pedido.EnLinea(937, 8, DateTime.Now), Enmarcada, tercero, ahora));
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   IRegistroAcuerdos + AcuerdosEnMemoria, ServicioAcuerdos (tomar, compensar, liberar al cancelar), esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   2 líneas en Program.cs&quot;);
+        Ui.Ok(&quot;Sin tocar:  Pedido.AgregarAcordado, Negociacion, AcuerdoDePrecio y las escenas 1–28&quot;);
+
+        Ui.Paso(&quot;La base&quot;);
+        Ui.Info(&quot;AcuerdosDePrecio (NegociacionID, ClienteID, VarianteID, Precio, Vence, PedidoID NULL)&quot;);
+        Ui.Info(&quot;Usar = UPDATE AcuerdosDePrecio SET PedidoID = @p WHERE NegociacionID = @n AND PedidoID IS NULL → gana quien obtiene @@ROWCOUNT = 1&quot;);
+        Ui.Info(&quot;Liberar al cancelar = UPDATE … SET PedidoID = NULL WHERE NegociacionID = @n AND PedidoID = @p&quot;);
+        Ui.Nota(&quot;¿Y un índice UNIQUE filtrado sobre DetallePedidos(NegociacionID)? Más simple, pero la línea de un pedido cancelado seguiría ahí y bloquearía G12.&quot;);
+        Ui.Nota(&quot;Mismo patrón que la reserva de la escena 18 (y R3): lo que se asigna una sola vez lo decide una operación atómica.&quot;);
+        Ui.Nota(&quot;G12 · Si se cancela o devuelve la compra, ¿el cliente recupera el precio acordado? Provisional: sí, mientras no venza.&quot;);
+    }
+
+    // Una negociación completa de la escena 23, para tener un acuerdo de verdad: 140 → 175 → 165, aceptada.
+    private static AcuerdoDePrecio Negociar(int id, DateTimeOffset ahora)
+    {
+        var n = Negociacion.Abrir(id, 8, Enmarcada, Dinero.EnBase(160m), ahora, TimeSpan.FromHours(48)).Valor!;
+        n.Ofertar(Dinero.EnBase(140m), ahora);
+        n.Contraofertar(Dinero.EnBase(175m), ahora);
+        n.Ofertar(Dinero.EnBase(165m), ahora);
+        return n.Aceptar(Parte.Vendedor, ahora).Valor!;
+    }
+
+    private static void Mostrar(string accion, Resultado r)
+    {
+        if (r.Exito) Ui.Ok($&quot;{accion,-26} → aceptado a precio acordado&quot;);
+        else Ui.Mal($&quot;{accion,-26} → {r.Error}&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/38-escena-30-rabbitmq</code>, conecta el demo a un
+<b>broker de verdad</b>: el mismo bus, ahora sobre RabbitMQ.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/37-escena-29-acuerdo-unico</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test --filter AcuerdoUnicoTests</code></td><td>Las 7 pruebas de esta parte (2 de caracterización).</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 29</code></td><td>Correr la escena 29.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
