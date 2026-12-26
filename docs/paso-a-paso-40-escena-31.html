@@ -1,0 +1,1084 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la competencia por el receptor</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 40 · guía para teclear a mano</p>
+<h1>La competencia<br>por el receptor</h1><p class="sub">escena 31: negociar una pieza única (apartar antes de aceptar)</p>
+<p class="lead">La rama <code>feature/39-escena-31-pieza-unica</code> de <code>MusaEvolutivo</code> (2 commits: la caracterización y la escena; 9 archivos, 366 líneas) en <b>20 commits</b>: negociar no aparta la obra; aceptar sí, porque aceptar es prometer. Por eso primero se aparta y después se acepta: si la obra ya no está, no hay trato, y si la célula no acepta, la obra se suelta. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–2</td><td>Lo de hoy</td><td>caracterización: la célula negocia sin saber; el acuerdo y la reserva no se juntan (179)</td></tr><tr><td>3–4</td><td>La membrana</td><td><code>AgregarEjemplarAcordado</code>: ejemplar y acuerdo, una sola vez</td></tr><tr><td>5–9</td><td>El caso de uso</td><td>el orden equivocado, primero apartar, compensar, mirar antes de reservar y Program</td></tr><tr><td>10–15</td><td>Lo nuevo, fijado</td><td>9 pruebas: 188 en verde</td></tr><tr><td>16–20</td><td>La escena 31</td><td>auditoría, aceptar, la obra vendida, la carrera, el vencimiento y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 31</b></td><td><b>la pieza negociada</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 39</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/79-escena-31-pieza-unica</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 y 2 son la caracterización (corre <code>dotnet test tests/Musa.Demo.Tests</code>: las de integración de la parte 39 no hacen falta aquí).
+Los pasos 3 a 8 se prueban en el laboratorio (plantilla A); los pasos 3, 5, 6 y 7 muestran un agujero a propósito que el paso siguiente cierra.
+Desde el 16 corre <code>dotnet run -- --escena 31</code>. Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714 de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Dos señales compiten por un receptor y se mira a cuál responde la célula.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Si se puede prometer una obra que ya no está.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        var t0 = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+        var acuarela = new Variante(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,
+            new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);
+        var unica = Ejemplar.Unico(5001, 1006);
+        Negociacion Negociar(decimal oferta)
+        {
+            var n = Negociacion.Abrir(31, 8, acuarela, Dinero.EnBase(330m), t0, TimeSpan.FromHours(48)).Valor!;
+            n.Ofertar(Dinero.EnBase(300m), t0);
+            n.Contraofertar(Dinero.EnBase(360m), t0);
+            n.Ofertar(Dinero.EnBase(oferta), t0);
+            return n;
+        }
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Lo que la célula ya hace</div><h2>caracterización, una pieza única se negocia como cualquier otra</h2></div></div>
+<p class="analogia">Caracterización: una pieza única se negocia y se acepta como cualquier otra.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PiezaNegociadaTests.cs | 37 ++++++++++++++++++++++++++++
+ 1 file changed, 37 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,37 @@</span><span class="add">+// tests/Musa.Demo.Tests/PiezaNegociadaTests.cs · primero lo que hoy pasa al negociar una pieza única; después, apartar antes de aceptar.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 31 · negociar una pieza ÚNICA. Primero la CARACTERIZACIÓN: hoy la negociación no sabe si la obra sigue</span><span class="add">+/// disponible, y el pedido rechaza un acuerdo sobre algo que se vende por ejemplar. Se escribieron antes del cambio.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class PiezaNegociadaTests</span><span class="add">+{</span><span class="add">+    private static readonly DateTimeOffset T0 = new(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);</span><span class="add">+    // PorEjemplar: true → una obra que se vende por ejemplar concreto (escena 18), no por cantidad.</span><span class="add">+    private static readonly Variante Acuarela = new(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,</span><span class="add">+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);</span><span class="add">+</span><span class="add">+    // Una negociación lista para aceptar: 300 → 360 → 345, con piso 330.</span><span class="add">+    private static Negociacion Negociar()</span><span class="add">+    {</span><span class="add">+        var n = Negociacion.Abrir(31, 8, Acuarela, Dinero.EnBase(330m), T0, TimeSpan.FromHours(48)).Valor!;</span><span class="add">+        n.Ofertar(Dinero.EnBase(300m), T0);</span><span class="add">+        n.Contraofertar(Dinero.EnBase(360m), T0.AddMinutes(5));</span><span class="add">+        n.Ofertar(Dinero.EnBase(345m), T0.AddMinutes(9));</span><span class="add">+        return n;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // ── Caracterización ──────────────────────────────────────────────────────────────</span><span class="add">+</span><span class="add">+    [Fact] // La célula negocia sin saber si la obra sigue libre: eso no es asunto suyo</span><span class="add">+    public void Una_pieza_unica_se_negocia_y_se_acepta_como_cualquier_otra()</span><span class="add">+    {</span><span class="add">+        var acuerdo = Negociar().Aceptar(Parte.Vendedor, T0.AddMinutes(10));</span><span class="add">+</span><span class="add">+        Assert.True(acuerdo.Exito);</span><span class="add">+        Assert.Equal(Dinero.EnBase(345m), acuerdo.Valor!.Precio);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   177, Omitido:     0, Total:   177, Duración: 613 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La negociación no sabe si la obra sigue libre, y no debe saberlo: no es asunto de esa célula.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/PiezaNegociadaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización, una pieza única se negocia como cualquier otra&quot;</b></pre><p class='commit'>Commit de referencia: 6ea7b85. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Lo que hoy no se puede</div><h2>caracterización, el acuerdo y la reserva no se juntan</h2></div></div>
+<p class="analogia">Caracterización: el pedido rechaza un acuerdo sobre algo que se vende por ejemplar; por el camino del ejemplar, el precio es el de lista.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PiezaNegociadaTests.cs | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</span><span class="hunk">@@ -13,6 +13,7 @@ public class PiezaNegociadaTests</span><span class="ctx">     // PorEjemplar: true → una obra que se vende por ejemplar concreto (escena 18), no por cantidad.</span><span class="ctx">     private static readonly Variante Acuarela = new(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,</span><span class="ctx">         new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);</span><span class="add">+    private static readonly Ejemplar Unica = Ejemplar.Unico(5001, 1006);</span><span class="ctx"> </span><span class="ctx">     // Una negociación lista para aceptar: 300 → 360 → 345, con piso 330.</span><span class="ctx">     private static Negociacion Negociar()</span><span class="hunk">@@ -34,4 +35,25 @@ public class PiezaNegociadaTests</span><span class="ctx">         Assert.True(acuerdo.Exito);</span><span class="ctx">         Assert.Equal(Dinero.EnBase(345m), acuerdo.Valor!.Precio);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // El pedido no acepta el acuerdo por el camino de los fungibles</span><span class="add">+    public void El_pedido_rechaza_un_acuerdo_sobre_algo_que_se_vende_por_ejemplar()</span><span class="add">+    {</span><span class="add">+        var acuerdo = Negociar().Aceptar(Parte.Vendedor, T0.AddMinutes(10)).Valor!;</span><span class="add">+</span><span class="add">+        var r = Pedido.EnLinea(901, 8, T0.DateTime).AgregarAcordado(Acuarela, acuerdo, T0.AddMinutes(11));</span><span class="add">+</span><span class="add">+        Assert.False(r.Exito);</span><span class="add">+        Assert.Contains(&quot;ejemplar&quot;, r.Error);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Por el camino del ejemplar, el precio es el de lista</span><span class="add">+    public void AgregarEjemplar_usa_el_precio_de_lista()</span><span class="add">+    {</span><span class="add">+        var p = Pedido.EnLinea(902, 8, T0.DateTime);</span><span class="add">+        p.AgregarEjemplar(Acuarela, Unica);</span><span class="add">+</span><span class="add">+        var linea = Assert.Single(p.Lineas);</span><span class="add">+        Assert.Equal((389.99m, (int?)5001, (int?)null), (linea.PrecioUnitario, linea.EjemplarId, linea.NegociacionId));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   179, Omitido:     0, Total:   179, Duración: 595 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual al primer commit del original (<code>8029292</code>).</li><li>Desde la parte 30, las pruebas de integración viven aparte: en esta parte se corre solo <code>tests/Musa.Demo.Tests</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PiezaNegociadaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización, el acuerdo y la reserva no se juntan&quot;</b></pre><p class='commit'>Commit de referencia: e554ecc. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">La membrana nueva</div><h2>Pedido.AgregarEjemplarAcordado, ejemplar y acuerdo en una línea</h2></div></div>
+<p class="analogia">AgregarEjemplarAcordado: las reglas del ejemplar y las del acuerdo, juntas. Pero el mismo ejemplar entra dos veces.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 31 ++++++++++++++++++++++++++++++-
+ 1 file changed, 30 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -175,7 +175,7 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em</span><span class="ctx">         if (ahora &gt;= acuerdo.Vence)</span><span class="ctx">             return Resultado.Falla(&quot;El precio acordado ya venció.&quot;);</span><span class="ctx">         if (variante.PorEjemplar)</span><span class="del">-            return Resultado.Falla(&quot;Un ejemplar negociado se aparta con su reserva (escena 18): todavía no está soportado.&quot;);</span><span class="add">+            return Resultado.Falla(&quot;Un ejemplar negociado entra junto con su reserva: AgregarEjemplarAcordado (escena 31).&quot;);</span><span class="ctx">         if (MonedaDistinta(variante) is { } distinta) return distinta;</span><span class="ctx">         if (acuerdo.Precio.Moneda != Moneda || acuerdo.Precio.Monto &lt;= 0 || acuerdo.Precio.Monto &gt; variante.Precio)</span><span class="ctx">             return Resultado.Falla(&quot;El precio acordado no es válido para esta variante.&quot;);</span><span class="hunk">@@ -194,6 +194,35 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em</span><span class="ctx">         : EnviadoEnParte ? Resultado.Falla(&quot;Ya salió parte del pedido: no acepta más líneas.&quot;)</span><span class="ctx">         : null;</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// Escena 31 · una pieza ÚNICA a precio acordado: lo de AgregarEjemplar (un ejemplar concreto, cantidad 1, nunca dos</span><span class="add">+    /// veces) más lo de AgregarAcordado (este cliente, esta variante, vigente, en la moneda, sin pasar la lista, una vez).</span><span class="add">+    /// Que nadie más tenga la obra lo garantiza la reserva (ServicioPiezaNegociada), no el pedido.</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    public Resultado AgregarEjemplarAcordado(Variante variante, Ejemplar ejemplar, AcuerdoDePrecio acuerdo, DateTimeOffset ahora)</span><span class="add">+    {</span><span class="add">+        if (Cerrado() is { } cerrado) return cerrado;</span><span class="add">+        if (!variante.PorEjemplar)</span><span class="add">+            return Resultado.Falla($&quot;«{variante.Descripcion}» no se vende por ejemplar: usa AgregarAcordado.&quot;);</span><span class="add">+        if (ejemplar.VarianteId != variante.VarianteId)</span><span class="add">+            return Resultado.Falla($&quot;El ejemplar {ejemplar.Numeracion} no es de «{variante.Descripcion}».&quot;);</span><span class="add">+        if (acuerdo.ClienteId != ClienteId)</span><span class="add">+            return Resultado.Falla(&quot;Ese precio se acordó con otro cliente.&quot;);</span><span class="add">+        if (acuerdo.VarianteId != variante.VarianteId)</span><span class="add">+            return Resultado.Falla($&quot;El acuerdo no es para «{variante.Descripcion}».&quot;);</span><span class="add">+        if (ahora &gt;= acuerdo.Vence)</span><span class="add">+            return Resultado.Falla(&quot;El precio acordado ya venció.&quot;);</span><span class="add">+        if (MonedaDistinta(variante) is { } distinta) return distinta;</span><span class="add">+        if (acuerdo.Precio.Moneda != Moneda || acuerdo.Precio.Monto &lt;= 0 || acuerdo.Precio.Monto &gt; variante.Precio)</span><span class="add">+            return Resultado.Falla(&quot;El precio acordado no es válido para esta variante.&quot;);</span><span class="add">+</span><span class="add">+        // La línea lleva las DOS fotos: qué ejemplar (EjemplarId) y de qué acuerdo salió el precio (NegociacionId).</span><span class="add">+        _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId,</span><span class="add">+                                      $&quot;{variante.Descripcion} · {ejemplar.Numeracion} · precio acordado&quot;, 1, acuerdo.Precio.Monto,</span><span class="add">+                                      variante.VendedorId, ejemplar.EjemplarId, acuerdo.NegociacionId));</span><span class="add">+        return Resultado.Ok();</span><span class="add">+    }</span><span class="add">+</span><span class="ctx">     // La regla de la moneda, en un solo lugar: la usan AgregarLinea y (desde el paso 5) AgregarEjemplar.</span><span class="ctx">     private Resultado? MonedaDistinta(Variante variante) =&gt; variante.Moneda == Moneda</span><span class="ctx">         ? null</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var acuerdo = Negociar(345m).Aceptar(Parte.Vendedor, t0).Valor!; // un acuerdo de verdad: cliente 8, $345
+var p = Pedido.EnLinea(938, 8, t0.DateTime);
+Ui.Info($&quot;AgregarAcordado (camino de los fungibles) → {Pedido.EnLinea(937, 8, t0.DateTime).AgregarAcordado(acuarela, acuerdo, t0).Error}&quot;);
+foreach (var intento in new[] { &quot;primera vez&quot;, &quot;otra vez, el mismo ejemplar&quot; })
+{
+    var r = p.AgregarEjemplarAcordado(acuarela, unica, acuerdo, t0);
+    if (r.Exito) Ui.Ok($&quot;AgregarEjemplarAcordado, {intento} → aceptado&quot;);
+    else Ui.Mal($&quot;AgregarEjemplarAcordado, {intento} → {r.Error}&quot;);
+}
+Ui.Info($&quot;líneas en el pedido: {p.Lineas.Count}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   AgregarAcordado (camino de los fungibles) → Un ejemplar negociado entra junto con su reserva: AgregarEjemplarAcordado (escena 31).
+   ✓ AgregarEjemplarAcordado, primera vez → aceptado
+   ✓ AgregarEjemplarAcordado, otra vez, el mismo ejemplar → aceptado
+   líneas en el pedido: 2</pre></div><h3>Por qué así</h3><ul><li>El mensaje de <code>AgregarAcordado</code> para un ejemplar ahora dice el camino: «AgregarEjemplarAcordado». La caracterización del paso 2 sigue en verde: solo busca «ejemplar».</li><li><b>El agujero</b>: el mismo ejemplar y el mismo acuerdo entran dos veces al pedido.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Pedido.AgregarEjemplarAcordado, ejemplar y acuerdo en una línea&quot;</b></pre><p class='commit'>Commit de referencia: ad70de1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Una vez</div><h2>AgregarEjemplarAcordado no repite ejemplar ni acuerdo</h2></div></div>
+<p class="analogia">El ejemplar y el acuerdo no se repiten en el pedido.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Pedido.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Pedido.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Pedido.cs</span><span class="hunk">@@ -215,6 +215,10 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em</span><span class="ctx">         if (MonedaDistinta(variante) is { } distinta) return distinta;</span><span class="ctx">         if (acuerdo.Precio.Moneda != Moneda || acuerdo.Precio.Monto &lt;= 0 || acuerdo.Precio.Monto &gt; variante.Precio)</span><span class="ctx">             return Resultado.Falla(&quot;El precio acordado no es válido para esta variante.&quot;);</span><span class="add">+        if (_lineas.Any(l =&gt; l.EjemplarId == ejemplar.EjemplarId))</span><span class="add">+            return Resultado.Falla($&quot;El ejemplar {ejemplar.Numeracion} ya está en este pedido.&quot;);</span><span class="add">+        if (_lineas.Any(l =&gt; l.NegociacionId == acuerdo.NegociacionId))</span><span class="add">+            return Resultado.Falla(&quot;Ese acuerdo ya se usó en este pedido.&quot;);</span><span class="ctx"> </span><span class="ctx">         // La línea lleva las DOS fotos: qué ejemplar (EjemplarId) y de qué acuerdo salió el precio (NegociacionId).</span><span class="ctx">         _lineas.Add(new DetallePedido(variante.ProductoId, variante.VarianteId,</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var acuerdo = Negociar(345m).Aceptar(Parte.Vendedor, t0).Valor!; // un acuerdo de verdad: cliente 8, $345
+var p = Pedido.EnLinea(938, 8, t0.DateTime);
+Ui.Info($&quot;AgregarAcordado (camino de los fungibles) → {Pedido.EnLinea(937, 8, t0.DateTime).AgregarAcordado(acuarela, acuerdo, t0).Error}&quot;);
+foreach (var intento in new[] { &quot;primera vez&quot;, &quot;otra vez, el mismo ejemplar&quot; })
+{
+    var r = p.AgregarEjemplarAcordado(acuarela, unica, acuerdo, t0);
+    if (r.Exito) Ui.Ok($&quot;AgregarEjemplarAcordado, {intento} → aceptado&quot;);
+    else Ui.Mal($&quot;AgregarEjemplarAcordado, {intento} → {r.Error}&quot;);
+}
+Ui.Info($&quot;líneas en el pedido: {p.Lineas.Count}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   AgregarAcordado (camino de los fungibles) → Un ejemplar negociado entra junto con su reserva: AgregarEjemplarAcordado (escena 31).
+   ✓ AgregarEjemplarAcordado, primera vez → aceptado
+   ✗ AgregarEjemplarAcordado, otra vez, el mismo ejemplar → El ejemplar pieza única ya está en este pedido.
+   líneas en el pedido: 1</pre></div><h3>Por qué así</h3><ul><li>Son las mismas guardias de <code>AgregarEjemplar</code> (parte 26) y <code>AgregarAcordado</code> (parte 32), ahora juntas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Pedido.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: AgregarEjemplarAcordado no repite ejemplar ni acuerdo&quot;</b></pre><p class='commit'>Commit de referencia: fadc000. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Aceptar y apartar</div><h2>ServicioPiezaNegociada, aceptar y apartar (en el orden equivocado)</h2></div></div>
+<p class="analogia">ServicioPiezaNegociada en el orden ingenuo: primero acepta, después aparta. Si la obra ya se vendió, la promesa ya está hecha.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs | 46 ++++++++++++++++++++++
+ 1 file changed, 46 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,46 @@</span><span class="add">+// Aplicacion/ServicioPiezaNegociada.cs · aceptar una oferta sobre una pieza única: primero apartar, después prometer.</span><span class="add">+using Musa.Demo.Datos;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Aplicacion;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 31 · aceptar una oferta sobre una pieza ÚNICA. Mientras se negocia, la obra sigue a la venta: nadie la bloquea</span><span class="add">+/// por abrir una negociación (DC36). Pero ACEPTAR es prometerla, y no se promete lo que no se tiene. Por eso el orden es:</span><span class="add">+///   1. apartar la obra (atómico, escena 18) para el pedido del comprador, hasta que venza el acuerdo;</span><span class="add">+///   2. aceptar (la célula Negociacion valida turno, piso y vencimiento);</span><span class="add">+///   3. tomar el acuerdo (uso único, escena 29) y agregar la línea (la membrana del Pedido).</span><span class="add">+/// Si la obra ya no está, no se acepta y la negociación sigue abierta. Si la negociación no acepta, la obra se suelta.</span><span class="add">+/// G13 (provisional): aceptar aparta la obra por la vigencia del acuerdo (24 h) para que el comprador pague.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class ServicioPiezaNegociada(IRegistroReservas reservas, IRegistroAcuerdos acuerdos)</span><span class="add">+{</span><span class="add">+    public Resultado&lt;Pedido&gt; AceptarYApartar(Negociacion negociacion, Parte quien, IEnumerable&lt;Ejemplar&gt; ejemplares,</span><span class="add">+                                             int pedidoId, DateTimeOffset ahora)</span><span class="add">+    {</span><span class="add">+        var variante = negociacion.Variante;</span><span class="add">+        if (!variante.PorEjemplar)</span><span class="add">+            return Resultado&lt;Pedido&gt;.Falla($&quot;«{variante.Descripcion}» no se vende por ejemplar: Aceptar y ServicioAcuerdos alcanzan.&quot;);</span><span class="add">+</span><span class="add">+        // ✗ Primero aceptar (prometer)…</span><span class="add">+        var acuerdo = negociacion.Aceptar(quien, ahora);</span><span class="add">+        if (!acuerdo.Exito) return Resultado&lt;Pedido&gt;.Falla(acuerdo.Error!);</span><span class="add">+</span><span class="add">+        // …después apartar: si la obra ya no está, la promesa ya se hizo.</span><span class="add">+        var vence = ahora + Negociacion.VigenciaDelAcuerdo;</span><span class="add">+        var ejemplar = ejemplares.Where(e =&gt; e.VarianteId == variante.VarianteId)</span><span class="add">+                                 .FirstOrDefault(e =&gt; reservas.IntentarReservar(e.EjemplarId, pedidoId, vence, ahora));</span><span class="add">+        if (ejemplar is null)</span><span class="add">+            return Resultado&lt;Pedido&gt;.Falla($&quot;«{variante.Descripcion}» ya no está disponible: se vendió o la apartó otro comprador.&quot;);</span><span class="add">+</span><span class="add">+        // 3. Con la obra apartada y el acuerdo recién nacido, nada de esto puede fallar por una regla de negocio:</span><span class="add">+        //    si falla, es un error de programación y se lanza (Resultado es para reglas, no para bugs).</span><span class="add">+        if (!acuerdos.IntentarUsar(acuerdo.Valor!.NegociacionId, pedidoId))</span><span class="add">+            throw new InvalidOperationException($&quot;El acuerdo {acuerdo.Valor.NegociacionId} nació usado.&quot;);</span><span class="add">+        var pedido = Pedido.EnLinea(pedidoId, negociacion.ClienteId, ahora.DateTime, moneda: variante.Moneda);</span><span class="add">+        var linea = pedido.AgregarEjemplarAcordado(variante, ejemplar, acuerdo.Valor, ahora);</span><span class="add">+        if (!linea.Exito)</span><span class="add">+            throw new InvalidOperationException($&quot;La membrana rechazó un acuerdo recién aceptado: {linea.Error}&quot;);</span><span class="add">+        return Resultado&lt;Pedido&gt;.Ok(pedido);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var reservas = new ReservasEnMemoria();
+var servicio = new ServicioPiezaNegociada(reservas, new AcuerdosEnMemoria());
+var n = Negociar(345m);
+new ServicioEjemplares(reservas, new RelojManual(t0)).Apartar(Pedido.EnLinea(900, 6, t0.DateTime), acuarela, [unica]); // alguien la compró a lista
+var r = servicio.AceptarYApartar(n, Parte.Vendedor, [unica], 932, t0);
+Ui.Mal($&quot;la galería acepta → {r.Error}&quot;);
+Ui.Info($&quot;¿y la negociación? {n.Estado}{(n.Estado == EstadoNegociacion.Aceptada ? &quot;: se PROMETIÓ una obra que ya no estaba&quot; : &quot;: no se prometió nada&quot;)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ la galería acepta → «Acuarela Puerto de Valparaíso (edición: original)» ya no está disponible: se vendió o la apartó otro comprador.
+   ¿y la negociación? Aceptada: se PROMETIÓ una obra que ya no estaba</pre></div><h3>Por qué así</h3><ul><li><b>El agujero</b>: alguien compró la acuarela a precio de lista mientras negociaban. La galería acepta: el servicio responde «ya no está disponible»… pero la negociación ya quedó <b>Aceptada</b>. Se prometió algo que no se tenía.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ServicioPiezaNegociada, aceptar y apartar (en el orden equivocado)&quot;</b></pre><p class='commit'>Commit de referencia: 705c9f7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Primero la unión</div><h2>primero apartar, después aceptar</h2></div></div>
+<p class="analogia">Primero se aparta (atómico), después se acepta. Pero si la célula no acepta, la obra queda apartada.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs</span><span class="hunk">@@ -22,16 +22,16 @@ public sealed class ServicioPiezaNegociada(IRegistroReservas reservas, IRegistro</span><span class="ctx">         if (!variante.PorEjemplar)</span><span class="ctx">             return Resultado&lt;Pedido&gt;.Falla($&quot;«{variante.Descripcion}» no se vende por ejemplar: Aceptar y ServicioAcuerdos alcanzan.&quot;);</span><span class="ctx"> </span><span class="del">-        // ✗ Primero aceptar (prometer)…</span><span class="del">-        var acuerdo = negociacion.Aceptar(quien, ahora);</span><span class="del">-        if (!acuerdo.Exito) return Resultado&lt;Pedido&gt;.Falla(acuerdo.Error!);</span><span class="del">-</span><span class="del">-        // …después apartar: si la obra ya no está, la promesa ya se hizo.</span><span class="add">+        // 1. Apartar primero.</span><span class="ctx">         var vence = ahora + Negociacion.VigenciaDelAcuerdo;</span><span class="add">+        // FirstOrDefault con una condición que RESERVA: se queda con el primer ejemplar que logra apartar (en una pieza única, el único).</span><span class="ctx">         var ejemplar = ejemplares.Where(e =&gt; e.VarianteId == variante.VarianteId)</span><span class="ctx">                                  .FirstOrDefault(e =&gt; reservas.IntentarReservar(e.EjemplarId, pedidoId, vence, ahora));</span><span class="ctx">         if (ejemplar is null)</span><span class="del">-            return Resultado&lt;Pedido&gt;.Falla($&quot;«{variante.Descripcion}» ya no está disponible: se vendió o la apartó otro comprador.&quot;);</span><span class="add">+            return Resultado&lt;Pedido&gt;.Falla($&quot;«{variante.Descripcion}» ya no está disponible: se vendió o la apartó otro comprador. La negociación sigue abierta.&quot;);</span><span class="add">+</span><span class="add">+        var acuerdo = negociacion.Aceptar(quien, ahora);</span><span class="add">+        if (!acuerdo.Exito) return Resultado&lt;Pedido&gt;.Falla(acuerdo.Error!); // ✗ la obra queda apartada</span><span class="ctx"> </span><span class="ctx">         // 3. Con la obra apartada y el acuerdo recién nacido, nada de esto puede fallar por una regla de negocio:</span><span class="ctx">         //    si falla, es un error de programación y se lanza (Resultado es para reglas, no para bugs).</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var reservas = new ReservasEnMemoria();
+var servicio = new ServicioPiezaNegociada(reservas, new AcuerdosEnMemoria());
+var n = Negociar(345m);
+new ServicioEjemplares(reservas, new RelojManual(t0)).Apartar(Pedido.EnLinea(900, 6, t0.DateTime), acuarela, [unica]); // alguien la compró a lista
+var r = servicio.AceptarYApartar(n, Parte.Vendedor, [unica], 932, t0);
+Ui.Mal($&quot;la galería acepta → {r.Error}&quot;);
+Ui.Info($&quot;¿y la negociación? {n.Estado}{(n.Estado == EstadoNegociacion.Aceptada ? &quot;: se PROMETIÓ una obra que ya no estaba&quot; : &quot;: no se prometió nada&quot;)}&quot;);
+var reservas2 = new ReservasEnMemoria();
+var servicio2 = new ServicioPiezaNegociada(reservas2, new AcuerdosEnMemoria());
+var baja = Negociacion.Abrir(32, 8, acuarela, Dinero.EnBase(330m), t0, TimeSpan.FromHours(48)).Valor!;
+baja.Ofertar(Dinero.EnBase(300m), t0); // bajo el piso
+var r2 = servicio2.AceptarYApartar(baja, Parte.Vendedor, [unica], 933, t0);
+Ui.Mal($&quot;aceptar una oferta bajo el piso → {r2.Error}&quot;);
+Ui.Info($&quot;¿quién tiene la acuarela? {(reservas2.ApartadoPor(5001, t0) is int p ? $&quot;el pedido #{p}, sin trato&quot; : &quot;nadie: quedó libre&quot;)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ la galería acepta → «Acuarela Puerto de Valparaíso (edición: original)» ya no está disponible: se vendió o la apartó otro comprador. La negociación sigue abierta.
+   ¿y la negociación? Abierta: no se prometió nada
+   ✗ aceptar una oferta bajo el piso → Esa oferta está por debajo de lo que el vendedor puede aceptar.
+   ¿quién tiene la acuarela? el pedido #933, sin trato</pre></div><h3>Por qué así</h3><ul><li><b>Aceptar es prometer</b>: no se promete lo que no se tiene. Si la obra ya no está, no se acepta y la negociación sigue abierta.</li><li><b>El agujero</b>: una oferta bajo el piso. La obra se aparta, la célula no acepta… y la acuarela queda apartada para un pedido sin trato.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: primero apartar, después aceptar&quot;</b></pre><p class='commit'>Commit de referencia: cf00034. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Soltar si no hay trato</div><h2>si la negociación no acepta, se suelta la obra</h2></div></div>
+<p class="analogia">Si la célula no acepta, el servicio suelta la obra (compensación). Pero aceptar dos veces suelta la reserva del comprador.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs</span><span class="hunk">@@ -30,8 +30,13 @@ public sealed class ServicioPiezaNegociada(IRegistroReservas reservas, IRegistro</span><span class="ctx">         if (ejemplar is null)</span><span class="ctx">             return Resultado&lt;Pedido&gt;.Falla($&quot;«{variante.Descripcion}» ya no está disponible: se vendió o la apartó otro comprador. La negociación sigue abierta.&quot;);</span><span class="ctx"> </span><span class="add">+        // 2. Aceptar. Si la célula dice que no, se suelta la obra (compensación).</span><span class="ctx">         var acuerdo = negociacion.Aceptar(quien, ahora);</span><span class="del">-        if (!acuerdo.Exito) return Resultado&lt;Pedido&gt;.Falla(acuerdo.Error!); // ✗ la obra queda apartada</span><span class="add">+        if (!acuerdo.Exito)</span><span class="add">+        {</span><span class="add">+            reservas.Liberar(ejemplar.EjemplarId, pedidoId);</span><span class="add">+            return Resultado&lt;Pedido&gt;.Falla(acuerdo.Error!);</span><span class="add">+        }</span><span class="ctx"> </span><span class="ctx">         // 3. Con la obra apartada y el acuerdo recién nacido, nada de esto puede fallar por una regla de negocio:</span><span class="ctx">         //    si falla, es un error de programación y se lanza (Resultado es para reglas, no para bugs).</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var reservas = new ReservasEnMemoria();
+var servicio = new ServicioPiezaNegociada(reservas, new AcuerdosEnMemoria());
+var n = Negociar(345m);
+new ServicioEjemplares(reservas, new RelojManual(t0)).Apartar(Pedido.EnLinea(900, 6, t0.DateTime), acuarela, [unica]); // alguien la compró a lista
+var r = servicio.AceptarYApartar(n, Parte.Vendedor, [unica], 932, t0);
+Ui.Mal($&quot;la galería acepta → {r.Error}&quot;);
+Ui.Info($&quot;¿y la negociación? {n.Estado}{(n.Estado == EstadoNegociacion.Aceptada ? &quot;: se PROMETIÓ una obra que ya no estaba&quot; : &quot;: no se prometió nada&quot;)}&quot;);
+var reservas2 = new ReservasEnMemoria();
+var servicio2 = new ServicioPiezaNegociada(reservas2, new AcuerdosEnMemoria());
+var baja = Negociacion.Abrir(32, 8, acuarela, Dinero.EnBase(330m), t0, TimeSpan.FromHours(48)).Valor!;
+baja.Ofertar(Dinero.EnBase(300m), t0); // bajo el piso
+var r2 = servicio2.AceptarYApartar(baja, Parte.Vendedor, [unica], 933, t0);
+Ui.Mal($&quot;aceptar una oferta bajo el piso → {r2.Error}&quot;);
+Ui.Info($&quot;¿quién tiene la acuarela? {(reservas2.ApartadoPor(5001, t0) is int p ? $&quot;el pedido #{p}, sin trato&quot; : &quot;nadie: quedó libre&quot;)}&quot;);
+var reservas3 = new ReservasEnMemoria();
+var servicio3 = new ServicioPiezaNegociada(reservas3, new AcuerdosEnMemoria());
+var n3 = Negociar(345m);
+Ui.Ok($&quot;aceptar → {(servicio3.AceptarYApartar(n3, Parte.Vendedor, [unica], 934, t0).Exito ? &quot;apartada para #934&quot; : &quot;no&quot;)}&quot;);
+Ui.Mal($&quot;aceptar OTRA vez → {servicio3.AceptarYApartar(n3, Parte.Vendedor, [unica], 934, t0).Error}&quot;);
+Ui.Info($&quot;¿quién tiene la acuarela? {(reservas3.ApartadoPor(5001, t0) is int p3 ? $&quot;el pedido #{p3}&quot; : &quot;nadie: ¡se soltó la reserva del comprador!&quot;)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ la galería acepta → «Acuarela Puerto de Valparaíso (edición: original)» ya no está disponible: se vendió o la apartó otro comprador. La negociación sigue abierta.
+   ¿y la negociación? Abierta: no se prometió nada
+   ✗ aceptar una oferta bajo el piso → Esa oferta está por debajo de lo que el vendedor puede aceptar.
+   ¿quién tiene la acuarela? nadie: quedó libre
+   ✓ aceptar → apartada para #934
+   ✗ aceptar OTRA vez → La negociación está Aceptada.
+   ¿quién tiene la acuarela? nadie: ¡se soltó la reserva del comprador!</pre></div><h3>Por qué así</h3><ul><li><b>El agujero</b>: aceptar otra vez la misma negociación. La reserva dice «ya era mío» (es el mismo pedido), la célula dice «ya está Aceptada», y la compensación <b>suelta</b> la reserva del comprador que sí tenía trato.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: si la negociación no acepta, se suelta la obra&quot;</b></pre><p class='commit'>Commit de referencia: 6fc2502. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Mirar antes de reservar</div><h2>si la negociación no está abierta, no se toca la reserva</h2></div></div>
+<p class="analogia">Si la negociación no está abierta, se rechaza ANTES de tocar la reserva.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs</span><span class="hunk">@@ -22,6 +22,9 @@ public sealed class ServicioPiezaNegociada(IRegistroReservas reservas, IRegistro</span><span class="ctx">         if (!variante.PorEjemplar)</span><span class="ctx">             return Resultado&lt;Pedido&gt;.Falla($&quot;«{variante.Descripcion}» no se vende por ejemplar: Aceptar y ServicioAcuerdos alcanzan.&quot;);</span><span class="ctx"> </span><span class="add">+        if (negociacion.Estado != EstadoNegociacion.Abierta) // antes de reservar: si no, la compensación soltaría una reserva ajena</span><span class="add">+            return Resultado&lt;Pedido&gt;.Falla($&quot;La negociación está {negociacion.Estado}.&quot;);</span><span class="add">+</span><span class="ctx">         // 1. Apartar primero.</span><span class="ctx">         var vence = ahora + Negociacion.VigenciaDelAcuerdo;</span><span class="ctx">         // FirstOrDefault con una condición que RESERVA: se queda con el primer ejemplar que logra apartar (en una pieza única, el único).</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var reservas = new ReservasEnMemoria();
+var servicio = new ServicioPiezaNegociada(reservas, new AcuerdosEnMemoria());
+var n = Negociar(345m);
+new ServicioEjemplares(reservas, new RelojManual(t0)).Apartar(Pedido.EnLinea(900, 6, t0.DateTime), acuarela, [unica]); // alguien la compró a lista
+var r = servicio.AceptarYApartar(n, Parte.Vendedor, [unica], 932, t0);
+Ui.Mal($&quot;la galería acepta → {r.Error}&quot;);
+Ui.Info($&quot;¿y la negociación? {n.Estado}{(n.Estado == EstadoNegociacion.Aceptada ? &quot;: se PROMETIÓ una obra que ya no estaba&quot; : &quot;: no se prometió nada&quot;)}&quot;);
+var reservas2 = new ReservasEnMemoria();
+var servicio2 = new ServicioPiezaNegociada(reservas2, new AcuerdosEnMemoria());
+var baja = Negociacion.Abrir(32, 8, acuarela, Dinero.EnBase(330m), t0, TimeSpan.FromHours(48)).Valor!;
+baja.Ofertar(Dinero.EnBase(300m), t0); // bajo el piso
+var r2 = servicio2.AceptarYApartar(baja, Parte.Vendedor, [unica], 933, t0);
+Ui.Mal($&quot;aceptar una oferta bajo el piso → {r2.Error}&quot;);
+Ui.Info($&quot;¿quién tiene la acuarela? {(reservas2.ApartadoPor(5001, t0) is int p ? $&quot;el pedido #{p}, sin trato&quot; : &quot;nadie: quedó libre&quot;)}&quot;);
+var reservas3 = new ReservasEnMemoria();
+var servicio3 = new ServicioPiezaNegociada(reservas3, new AcuerdosEnMemoria());
+var n3 = Negociar(345m);
+Ui.Ok($&quot;aceptar → {(servicio3.AceptarYApartar(n3, Parte.Vendedor, [unica], 934, t0).Exito ? &quot;apartada para #934&quot; : &quot;no&quot;)}&quot;);
+Ui.Mal($&quot;aceptar OTRA vez → {servicio3.AceptarYApartar(n3, Parte.Vendedor, [unica], 934, t0).Error}&quot;);
+Ui.Info($&quot;¿quién tiene la acuarela? {(reservas3.ApartadoPor(5001, t0) is int p3 ? $&quot;el pedido #{p3}&quot; : &quot;nadie: ¡se soltó la reserva del comprador!&quot;)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ la galería acepta → «Acuarela Puerto de Valparaíso (edición: original)» ya no está disponible: se vendió o la apartó otro comprador. La negociación sigue abierta.
+   ¿y la negociación? Abierta: no se prometió nada
+   ✗ aceptar una oferta bajo el piso → Esa oferta está por debajo de lo que el vendedor puede aceptar.
+   ¿quién tiene la acuarela? nadie: quedó libre
+   ✓ aceptar → apartada para #934
+   ✗ aceptar OTRA vez → La negociación está Aceptada.
+   ¿quién tiene la acuarela? el pedido #934</pre></div><h3>Por qué así</h3><ul><li>Una compensación solo puede deshacer lo que <b>esta</b> llamada hizo. Por eso la guardia del estado va antes de reservar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: si la negociación no está abierta, no se toca la reserva&quot;</b></pre><p class='commit'>Commit de referencia: e86e575. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Al organismo</div><h2>Program registra ServicioPiezaNegociada</h2></div></div>
+<p class="analogia">Program registra ServicioPiezaNegociada.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Program.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Program.cs | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Program.cs</span><span class="hunk">@@ -95,6 +95,7 @@ servicios.AddScoped&lt;ServicioEjemplares&gt;();</span><span class="ctx"> // Escena 29 · un precio acordado se usa una vez entre TODOS los pedidos (atómico, como la reserva de la 18).</span><span class="ctx"> servicios.AddSingleton&lt;IRegistroAcuerdos, AcuerdosEnMemoria&gt;(); // Singleton: un registro para todos los pedidos</span><span class="ctx"> servicios.AddScoped&lt;ServicioAcuerdos&gt;();</span><span class="add">+servicios.AddScoped&lt;ServicioPiezaNegociada&gt;();               // escena 31: aceptar una pieza única la aparta</span><span class="ctx"> </span><span class="ctx"> // Escena 17 · vendedores. Musa es el #1; todo lo que existe le pertenece.</span><span class="ctx"> servicios.AddSingleton&lt;ILectorVendedores, VendedoresEnMemoria&gt;();</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+30
+
+<b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   179, Omitido:     0, Total:   179, Duración: 650 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Usa los registros que ya existían: el de reservas (parte 26) y el de acuerdos (parte 38).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Program.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Program registra ServicioPiezaNegociada&quot;</b></pre><p class='commit'>Commit de referencia: 492d590. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">Aceptar aparta, fijado</div><h2>aceptar aparta la obra al precio acordado</h2></div></div>
+<p class="analogia">La línea al precio acordado, el ejemplar y el acuerdo; la obra apartada mientras el acuerdo vive.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PiezaNegociadaTests.cs | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</span><span class="hunk">@@ -1,4 +1,6 @@</span><span class="ctx"> // tests/Musa.Demo.Tests/PiezaNegociadaTests.cs · primero lo que hoy pasa al negociar una pieza única; después, apartar antes de aceptar.</span><span class="add">+using Musa.Demo.Aplicacion;</span><span class="add">+using Musa.Demo.Datos;</span><span class="ctx"> using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Tests;</span><span class="hunk">@@ -56,4 +58,29 @@ public class PiezaNegociadaTests</span><span class="ctx">         var linea = Assert.Single(p.Lineas);</span><span class="ctx">         Assert.Equal((389.99m, (int?)5001, (int?)null), (linea.PrecioUnitario, linea.EjemplarId, linea.NegociacionId));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // ── Funciones de aptitud: aceptar es prometer, y no se promete lo que no se tiene ──</span><span class="add">+</span><span class="add">+    private static (ServicioPiezaNegociada Servicio, ReservasEnMemoria Reservas) Armar()</span><span class="add">+    {</span><span class="add">+        var reservas = new ReservasEnMemoria();</span><span class="add">+        return (new ServicioPiezaNegociada(reservas, new AcuerdosEnMemoria()), reservas);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    private static readonly DateTimeOffset Acepta = T0.AddMinutes(10);</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Aceptar_aparta_la_obra_para_el_comprador_al_precio_acordado()</span><span class="add">+    {</span><span class="add">+        var (servicio, reservas) = Armar();</span><span class="add">+        var n = Negociar();</span><span class="add">+</span><span class="add">+        var r = servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 931, Acepta);</span><span class="add">+</span><span class="add">+        Assert.True(r.Exito, r.Error);</span><span class="add">+        var linea = Assert.Single(r.Valor!.Lineas);</span><span class="add">+        Assert.Equal((345m, (int?)5001, (int?)31), (linea.PrecioUnitario, linea.EjemplarId, linea.NegociacionId));</span><span class="add">+        Assert.Equal(EstadoNegociacion.Aceptada, n.Estado);</span><span class="add">+        Assert.Equal(931, reservas.ApartadoPor(5001, Acepta.AddHours(23))); // apartada mientras el acuerdo vive</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   180, Omitido:     0, Total:   180, Duración: 612 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Apartada 23 horas después: el acuerdo dura 24.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PiezaNegociadaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: aceptar aparta la obra al precio acordado&quot;</b></pre><p class='commit'>Commit de referencia: abe7ce7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Ya vendida, fijado</div><h2>si la obra ya se vendió, no se acepta</h2></div></div>
+<p class="analogia">Si la obra ya se vendió, no se acepta y la negociación sigue abierta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PiezaNegociadaTests.cs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</span><span class="hunk">@@ -83,4 +83,18 @@ public class PiezaNegociadaTests</span><span class="ctx">         Assert.Equal(EstadoNegociacion.Aceptada, n.Estado);</span><span class="ctx">         Assert.Equal(931, reservas.ApartadoPor(5001, Acepta.AddHours(23))); // apartada mientras el acuerdo vive</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Se vendió mientras negociaban: no se acepta, y la negociación sigue abierta</span><span class="add">+    public void Si_la_obra_ya_se_vendio_no_se_acepta()</span><span class="add">+    {</span><span class="add">+        var (servicio, reservas) = Armar();</span><span class="add">+        var n = Negociar();</span><span class="add">+        new ServicioEjemplares(reservas, new Salida.RelojManual(Acepta)).Apartar(Pedido.EnLinea(900, 6, T0.DateTime), Acuarela, [Unica]);</span><span class="add">+</span><span class="add">+        var r = servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 932, Acepta);</span><span class="add">+</span><span class="add">+        Assert.Contains(&quot;ya no está disponible&quot;, r.Error);</span><span class="add">+        Assert.Equal(EstadoNegociacion.Abierta, n.Estado);</span><span class="add">+        Assert.Equal(900, reservas.ApartadoPor(5001, Acepta));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   181, Omitido:     0, Total:   181, Duración: 638 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es la prueba que habría atrapado el agujero del paso 5.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PiezaNegociadaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: si la obra ya se vendió, no se acepta&quot;</b></pre><p class='commit'>Commit de referencia: 2daddc0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Sin trato, fijado</div><h2>si la negociación no acepta, la obra queda libre</h2></div></div>
+<p class="analogia">Si la célula no acepta, la obra queda libre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PiezaNegociadaTests.cs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</span><span class="hunk">@@ -97,4 +97,18 @@ public class PiezaNegociadaTests</span><span class="ctx">         Assert.Equal(EstadoNegociacion.Abierta, n.Estado);</span><span class="ctx">         Assert.Equal(900, reservas.ApartadoPor(5001, Acepta));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // La célula no acepta (bajo el piso): la obra se suelta</span><span class="add">+    public void Si_la_negociacion_no_acepta_la_obra_queda_libre()</span><span class="add">+    {</span><span class="add">+        var (servicio, reservas) = Armar();</span><span class="add">+        var n = Negociacion.Abrir(32, 8, Acuarela, Dinero.EnBase(330m), T0, TimeSpan.FromHours(48)).Valor!;</span><span class="add">+        n.Ofertar(Dinero.EnBase(300m), T0); // bajo el piso de 330</span><span class="add">+</span><span class="add">+        var r = servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 933, Acepta);</span><span class="add">+</span><span class="add">+        Assert.False(r.Exito);</span><span class="add">+        Assert.Null(reservas.ApartadoPor(5001, Acepta));</span><span class="add">+        Assert.Equal(EstadoNegociacion.Abierta, n.Estado);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   182, Omitido:     0, Total:   182, Duración: 601 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es la prueba que habría atrapado el agujero del paso 6.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PiezaNegociadaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: si la negociación no acepta, la obra queda libre&quot;</b></pre><p class='commit'>Commit de referencia: 74140dc. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Dos veces, fijado</div><h2>aceptar dos veces no suelta la obra</h2></div></div>
+<p class="analogia">Aceptar dos veces no suelta la obra.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PiezaNegociadaTests.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</span><span class="hunk">@@ -111,4 +111,15 @@ public class PiezaNegociadaTests</span><span class="ctx">         Assert.Null(reservas.ApartadoPor(5001, Acepta));</span><span class="ctx">         Assert.Equal(EstadoNegociacion.Abierta, n.Estado);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Repetir la aceptación no suelta la reserva que ya existe</span><span class="add">+    public void Aceptar_dos_veces_no_suelta_la_obra()</span><span class="add">+    {</span><span class="add">+        var (servicio, reservas) = Armar();</span><span class="add">+        var n = Negociar();</span><span class="add">+        servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 934, Acepta);</span><span class="add">+</span><span class="add">+        Assert.False(servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 934, Acepta).Exito);</span><span class="add">+        Assert.Equal(934, reservas.ApartadoPor(5001, Acepta));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   183, Omitido:     0, Total:   183, Duración: 577 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es la prueba que habría atrapado el agujero del paso 7.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PiezaNegociadaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: aceptar dos veces no suelta la obra&quot;</b></pre><p class='commit'>Commit de referencia: deb5b13. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">La carrera, fijada</div><h2>entre compradores de lista y la aceptación gana uno</h2></div></div>
+<p class="analogia">100 compradores de lista contra la aceptación: un solo dueño, y la negociación se acepta solo si ganó.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PiezaNegociadaTests.cs | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</span><span class="hunk">@@ -122,4 +122,23 @@ public class PiezaNegociadaTests</span><span class="ctx">         Assert.False(servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 934, Acepta).Exito);</span><span class="ctx">         Assert.Equal(934, reservas.ApartadoPor(5001, Acepta));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // int _: la teoría repite la MISMA carrera tres veces; una carrera que pasa una vez puede fallar la siguiente.</span><span class="add">+    [Theory] // La carrera: 100 compradores a precio de lista contra la galería que acepta una oferta. Una sola obra, un solo dueño.</span><span class="add">+    [InlineData(1)]</span><span class="add">+    [InlineData(2)]</span><span class="add">+    [InlineData(3)]</span><span class="add">+    public async Task Entre_compradores_de_lista_y_la_aceptacion_gana_uno(int _)</span><span class="add">+    {</span><span class="add">+        var (servicio, reservas) = Armar();</span><span class="add">+        var lista = new ServicioEjemplares(reservas, new Salida.RelojManual(Acepta));</span><span class="add">+        var n = Negociar();</span><span class="add">+</span><span class="add">+        var compras = Enumerable.Range(1, 100).Select(i =&gt; Task.Run(() =&gt; lista.Apartar(Pedido.EnLinea(10_000 + i, 6, T0.DateTime), Acuarela, [Unica]).Exito));</span><span class="add">+        var aceptar = Task.Run(() =&gt; servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 935, Acepta).Exito);</span><span class="add">+        var resultados = await Task.WhenAll(compras.Append(aceptar));</span><span class="add">+</span><span class="add">+        Assert.Equal(1, resultados.Count(x =&gt; x));</span><span class="add">+        Assert.Equal(resultados[^1], n.Estado == EstadoNegociacion.Aceptada); // aceptó solo si ganó la obra</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   186, Omitido:     0, Total:   186, Duración: 596 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La teoría repite la misma carrera tres veces: una carrera que pasa una vez puede fallar la siguiente.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PiezaNegociadaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: entre compradores de lista y la aceptación gana uno&quot;</b></pre><p class='commit'>Commit de referencia: 4e84beb. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">El vencimiento y la membrana, fijados</div><h2>acuerdo y reserva vencen juntos; la membrana de AgregarEjemplarAcordado</h2></div></div>
+<p class="analogia">El acuerdo y la reserva vencen juntos; la membrana nueva rechaza lo que no corresponde.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/PiezaNegociadaTests.cs | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</span><span class="hunk">@@ -141,4 +141,30 @@ public class PiezaNegociadaTests</span><span class="ctx">         Assert.Equal(1, resultados.Count(x =&gt; x));</span><span class="ctx">         Assert.Equal(resultados[^1], n.Estado == EstadoNegociacion.Aceptada); // aceptó solo si ganó la obra</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Si no paga en 24 h, la obra vuelve a la venta y el precio acordado ya no sirve</span><span class="add">+    public void El_acuerdo_y_la_reserva_vencen_juntos()</span><span class="add">+    {</span><span class="add">+        var (servicio, reservas) = Armar();</span><span class="add">+        var r = servicio.AceptarYApartar(Negociar(), Parte.Vendedor, [Unica], 936, Acepta).Valor!;</span><span class="add">+        var despues = Acepta + Negociacion.VigenciaDelAcuerdo + TimeSpan.FromMinutes(1);</span><span class="add">+</span><span class="add">+        Assert.Null(reservas.ApartadoPor(5001, despues));</span><span class="add">+        Assert.Contains(&quot;venció&quot;, Pedido.EnLinea(937, 8, T0.DateTime)</span><span class="add">+            .AgregarEjemplarAcordado(Acuarela, Unica, new AcuerdoDePrecio(31, 8, 1006, Dinero.EnBase(345m), Acepta + Negociacion.VigenciaDelAcuerdo), despues).Error);</span><span class="add">+        Assert.Equal(345m, r.Total);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // La membrana nueva</span><span class="add">+    public void AgregarEjemplarAcordado_rechaza_lo_que_no_corresponde()</span><span class="add">+    {</span><span class="add">+        var acuerdo = new AcuerdoDePrecio(31, 8, 1006, Dinero.EnBase(345m), Acepta.AddHours(24));</span><span class="add">+        var bloc = new Variante(22, 22, &quot;MAT-003&quot;, &quot;Bloc&quot;, Variante.SinAtributos, 22.99m, 180);</span><span class="add">+        var p = Pedido.EnLinea(938, 8, T0.DateTime);</span><span class="add">+</span><span class="add">+        Assert.Contains(&quot;no se vende por ejemplar&quot;, p.AgregarEjemplarAcordado(bloc, Unica, acuerdo, Acepta).Error);</span><span class="add">+        Assert.Contains(&quot;otro cliente&quot;, Pedido.EnLinea(939, 6, T0.DateTime).AgregarEjemplarAcordado(Acuarela, Unica, acuerdo, Acepta).Error);</span><span class="add">+        Assert.True(p.AgregarEjemplarAcordado(Acuarela, Unica, acuerdo, Acepta).Exito);</span><span class="add">+        Assert.Contains(&quot;ya está en este pedido&quot;, p.AgregarEjemplarAcordado(Acuarela, Unica, acuerdo, Acepta).Error);</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   188, Omitido:     0, Total:   188, Duración: 605 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La segunda es la prueba que habría atrapado el agujero del paso 3.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/PiezaNegociadaTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: acuerdo y reserva vencen juntos; la membrana de AgregarEjemplarAcordado&quot;</b></pre><p class='commit'>Commit de referencia: 8972fc7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La escena 31 nace</div><h2>E31_PiezaNegociada nace con la auditoría</h2></div></div>
+<p class="analogia">La auditoría y la negociación: mientras se negocia, la obra sigue a la venta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E31_PiezaNegociada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E31_PiezaNegociada.cs | 54 +++++++++++++++++++++++++++++
+ 1 file changed, 54 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E31_PiezaNegociada.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,54 @@</span><span class="add">+// Escenas/E31_PiezaNegociada.cs · escena 31: aceptar es prometer, y no se promete lo que no se tiene.</span><span class="add">+using Musa.Demo.Aplicacion;  // ServicioPiezaNegociada, ServicioEjemplares</span><span class="add">+using Musa.Demo.Datos;       // ReservasEnMemoria, AcuerdosEnMemoria</span><span class="add">+using Musa.Demo.Dominio;     // Negociacion, Ejemplar, Pedido</span><span class="add">+using Musa.Demo.Salida;      // RelojManual</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E31_PiezaNegociada : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 31;</span><span class="add">+    public string Titulo =&gt; &quot;Negociar una pieza única: aceptar es prometer, y no se promete lo que no se tiene&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Negociar no aparta la obra: sigue a la venta. Aceptar sí la aparta, y por eso primero se aparta y después se acepta. Si ya no está, no hay trato.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Dos señales compiten por el mismo receptor: la célula no responde a la que «casi» se unió. Primero la unión, después la respuesta.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;En tu marketplace se puede hacer una oferta por una obra única. ¿Qué pasa si alguien la compra a precio de lista mientras negocian?&quot;,</span><span class="add">+        &quot;Que gana quien la aparte primero, con la misma operación atómica de siempre. Negociar no bloquea la obra (sería regalarle &quot;</span><span class="add">+        + &quot;48 horas de exclusividad a cualquiera que ofrezca poco). Aceptar sí: el caso de uso aparta la obra ANTES de aceptar; si ya &quot;</span><span class="add">+        + &quot;no está, no acepta y la negociación sigue abierta. Si la célula no acepta, suelta la obra. El acuerdo y la reserva vencen &quot;</span><span class="add">+        + &quot;juntos: si no paga en 24 horas, vuelve a la venta.&quot;);</span><span class="add">+</span><span class="add">+    // EJEMPLOS (no son datos de Musa): dos originales únicos.</span><span class="add">+    private static readonly Variante Acuarela = new(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,</span><span class="add">+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);</span><span class="add">+    private static readonly Variante Oleo = new(1007, 1, &quot;PINT-001-ORIG&quot;, &quot;Óleo Atardecer en los Andes&quot;,</span><span class="add">+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 1250m, 1, PorEjemplar: true);</span><span class="add">+</span><span class="add">+    // Sin async hasta el paso 18: un método async sin ningún await es la advertencia CS1998.</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        // Registros y servicios PROPIOS de la escena, con un reloj fijo: la salida no depende del día.</span><span class="add">+        var ahora = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;Auditoría · lo que la escena 23 dejó escrito&quot;);</span><span class="add">+        Ui.Info(&quot;Negociacion no sabe si la obra sigue libre (y no debe: no es asunto suyo).&quot;);</span><span class="add">+        Ui.Info(&quot;Pedido.AgregarAcordado rechaza lo que se vende por ejemplar: el precio acordado y la reserva no se juntaban.&quot;);</span><span class="add">+        Ui.Nota(&quot;Dos salidas malas: bloquear la obra al abrir la negociación (48 h de exclusividad por una oferta baja) o no bloquearla nunca (aceptar algo ya vendido).&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;1 · Se negocia, y mientras tanto la obra sigue a la venta&quot;);</span><span class="add">+        var n = Negociar(41, 8, Acuarela, piso: 330m, ahora, (300m, 360m, 345m));</span><span class="add">+        Ui.Info($&quot;Cliente 8 ofrece $300 → la galería contraoferta $360 → el cliente sube a $345 · negociación {n.Estado}, la acuarela sin apartar&quot;);</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    // Una tupla con nombres como parámetro: los tres montos de la conversación, en orden.</span><span class="add">+    private static Negociacion Negociar(int id, int clienteId, Variante variante, decimal piso, DateTimeOffset ahora, (decimal Oferta, decimal Contra, decimal Final) pasos)</span><span class="add">+    {</span><span class="add">+        var n = Negociacion.Abrir(id, clienteId, variante, Dinero.EnBase(piso), ahora, TimeSpan.FromHours(48)).Valor!;</span><span class="add">+        n.Ofertar(Dinero.EnBase(pasos.Oferta), ahora);</span><span class="add">+        n.Contraofertar(Dinero.EnBase(pasos.Contra), ahora);</span><span class="add">+        n.Ofertar(Dinero.EnBase(pasos.Final), ahora);</span><span class="add">+        return n;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 31</b>
+══ 31. Negociar una pieza única: aceptar es prometer, y no se promete lo que no se tiene ═══
+  Idea:     Negociar no aparta la obra: sigue a la venta. Aceptar sí la aparta, y por eso primero se aparta y después se acepta. Si ya no está, no hay trato.
+  Analogía: Dos señales compiten por el mismo receptor: la célula no responde a la que «casi» se unió. Primero la unión, después la respuesta.
+
+▸ Auditoría · lo que la escena 23 dejó escrito
+   Negociacion no sabe si la obra sigue libre (y no debe: no es asunto suyo).
+   Pedido.AgregarAcordado rechaza lo que se vende por ejemplar: el precio acordado y la reserva no se juntaban.
+   💡 Dos salidas malas: bloquear la obra al abrir la negociación (48 h de exclusividad por una oferta baja) o no bloquearla nunca (aceptar algo ya vendido).
+
+▸ 1 · Se negocia, y mientras tanto la obra sigue a la venta
+   Cliente 8 ofrece $300 → la galería contraoferta $360 → el cliente sube a $345 · negociación Abierta, la acuarela sin apartar
+
+  🎤 Entrevista: En tu marketplace se puede hacer una oferta por una obra única. ¿Qué pasa si alguien la compra a precio de lista mientras negocian?
+     Responde:  Que gana quien la aparte primero, con la misma operación atómica de siempre. Negociar no bloquea la obra (sería regalarle 48 horas de exclusividad a cualquiera que ofrezca poco). Aceptar sí: el caso de uso aparta la obra ANTES de aceptar; si ya no está, no acepta y la negociación sigue abierta. Si la célula no acepta, suelta la obra. El acuerdo y la reserva vencen juntos: si no paga en 24 horas, vuelve a la venta.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+31</pre></div><h3>Por qué así</h3><ul><li>Negociar no bloquea: sería regalar 48 horas de exclusividad a cualquiera que ofrezca poco.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E31_PiezaNegociada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E31_PiezaNegociada nace con la auditoría&quot;</b></pre><p class='commit'>Commit de referencia: 15e5271. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">Aceptar y la obra vendida, en pantalla</div><h2>la escena muestra aceptar y apartar, y la obra que ya se vendió</h2></div></div>
+<p class="analogia">La galería acepta y la obra queda apartada; el óleo se vendió mientras negociaban.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E31_PiezaNegociada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E31_PiezaNegociada.cs | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E31_PiezaNegociada.cs</span><span class="hunk">@@ -30,6 +30,11 @@ public sealed class E31_PiezaNegociada : IEscena</span><span class="ctx">     {</span><span class="ctx">         // Registros y servicios PROPIOS de la escena, con un reloj fijo: la salida no depende del día.</span><span class="ctx">         var ahora = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);</span><span class="add">+        var reservas = new ReservasEnMemoria();</span><span class="add">+        var servicio = new ServicioPiezaNegociada(reservas, new AcuerdosEnMemoria());</span><span class="add">+        var aLista = new ServicioEjemplares(reservas, new RelojManual(ahora));</span><span class="add">+        var acuarela = Ejemplar.Unico(6001, Acuarela.VarianteId);</span><span class="add">+        var oleo = Ejemplar.Unico(6002, Oleo.VarianteId);</span><span class="ctx"> </span><span class="ctx">         Ui.Paso(&quot;Auditoría · lo que la escena 23 dejó escrito&quot;);</span><span class="ctx">         Ui.Info(&quot;Negociacion no sabe si la obra sigue libre (y no debe: no es asunto suyo).&quot;);</span><span class="hunk">@@ -39,6 +44,19 @@ public sealed class E31_PiezaNegociada : IEscena</span><span class="ctx">         Ui.Paso(&quot;1 · Se negocia, y mientras tanto la obra sigue a la venta&quot;);</span><span class="ctx">         var n = Negociar(41, 8, Acuarela, piso: 330m, ahora, (300m, 360m, 345m));</span><span class="ctx">         Ui.Info($&quot;Cliente 8 ofrece $300 → la galería contraoferta $360 → el cliente sube a $345 · negociación {n.Estado}, la acuarela sin apartar&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;2 · La galería acepta: primero se aparta, después se acepta&quot;);</span><span class="add">+        var r = servicio.AceptarYApartar(n, Parte.Vendedor, [acuarela], 941, ahora);</span><span class="add">+        var linea = r.Valor!.Lineas[0];</span><span class="add">+        Ui.Ok($&quot;Pedido #941 · {linea.Descripcion} · {Ui.Dinero(new Dinero(linea.PrecioUnitario, r.Valor.Moneda))}&quot;);</span><span class="add">+        Ui.Ok($&quot;Acuarela apartada para #941 hasta {(ahora + Negociacion.VigenciaDelAcuerdo):dd/MM HH:mm} (lo que dura el acuerdo) · negociación {n.Estado}&quot;);</span><span class="add">+        Ui.Mal($&quot;Otro cliente la compra a precio de lista → {aLista.Apartar(Pedido.EnLinea(942, 6, DateTime.Now), Acuarela, [acuarela]).Error}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;3 · Se vendió mientras negociaban&quot;);</span><span class="add">+        var n2 = Negociar(42, 7, Oleo, piso: 1100m, ahora, (1000m, 1200m, 1150m));</span><span class="add">+        Ui.Ok($&quot;Cliente 6 compra el óleo a $1,250 → {(aLista.Apartar(Pedido.EnLinea(943, 6, DateTime.Now), Oleo, [oleo]).Exito ? &quot;apartado&quot; : &quot;no&quot;)}&quot;);</span><span class="add">+        Ui.Mal($&quot;La galería acepta la oferta de $1,150 del cliente 7 → {servicio.AceptarYApartar(n2, Parte.Vendedor, [oleo], 944, ahora).Error}&quot;);</span><span class="add">+        Ui.Info($&quot;Negociación {n2.Estado}: no se prometió nada. La galería puede rechazarla o la deja vencer.&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 31</b>
+══ 31. Negociar una pieza única: aceptar es prometer, y no se promete lo que no se tiene ═══
+  Idea:     Negociar no aparta la obra: sigue a la venta. Aceptar sí la aparta, y por eso primero se aparta y después se acepta. Si ya no está, no hay trato.
+  Analogía: Dos señales compiten por el mismo receptor: la célula no responde a la que «casi» se unió. Primero la unión, después la respuesta.
+
+▸ Auditoría · lo que la escena 23 dejó escrito
+   Negociacion no sabe si la obra sigue libre (y no debe: no es asunto suyo).
+   Pedido.AgregarAcordado rechaza lo que se vende por ejemplar: el precio acordado y la reserva no se juntaban.
+   💡 Dos salidas malas: bloquear la obra al abrir la negociación (48 h de exclusividad por una oferta baja) o no bloquearla nunca (aceptar algo ya vendido).
+
+▸ 1 · Se negocia, y mientras tanto la obra sigue a la venta
+   Cliente 8 ofrece $300 → la galería contraoferta $360 → el cliente sube a $345 · negociación Abierta, la acuarela sin apartar
+
+▸ 2 · La galería acepta: primero se aparta, después se acepta
+   ✓ Pedido #941 · Acuarela Puerto de Valparaíso (edición: original) · pieza única · precio acordado · $345.00
+   ✓ Acuarela apartada para #941 hasta 20/12 12:00 (lo que dura el acuerdo) · negociación Aceptada
+   ✗ Otro cliente la compra a precio de lista → «Acuarela Puerto de Valparaíso (edición: original)» está agotada: todos sus ejemplares están apartados o vendidos.
+
+▸ 3 · Se vendió mientras negociaban
+   ✓ Cliente 6 compra el óleo a $1,250 → apartado
+   ✗ La galería acepta la oferta de $1,150 del cliente 7 → «Óleo Atardecer en los Andes (edición: original)» ya no está disponible: se vendió o la apartó otro comprador. La negociación sigue abierta.
+   Negociación Abierta: no se prometió nada. La galería puede rechazarla o la deja vencer.
+
+  🎤 Entrevista: En tu marketplace se puede hacer una oferta por una obra única. ¿Qué pasa si alguien la compra a precio de lista mientras negocian?
+     Responde:  Que gana quien la aparte primero, con la misma operación atómica de siempre. Negociar no bloquea la obra (sería regalarle 48 horas de exclusividad a cualquiera que ofrezca poco). Aceptar sí: el caso de uso aparta la obra ANTES de aceptar; si ya no está, no acepta y la negociación sigue abierta. Si la célula no acepta, suelta la obra. El acuerdo y la reserva vencen juntos: si no paga en 24 horas, vuelve a la venta.</pre></div><h3>Por qué así</h3><ul><li>Registros y servicios propios de la escena, con un reloj fijo: la salida no depende del día.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E31_PiezaNegociada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra aceptar y apartar, y la obra que ya se vendió&quot;</b></pre><p class='commit'>Commit de referencia: b00d8dd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La carrera, en pantalla</div><h2>la escena muestra la carrera</h2></div></div>
+<p class="analogia">100 compradores contra la aceptación, en el mismo instante.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E31_PiezaNegociada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E31_PiezaNegociada.cs | 15 ++++++++++++---
+ 1 file changed, 12 insertions(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E31_PiezaNegociada.cs</span><span class="hunk">@@ -25,8 +25,7 @@ public sealed class E31_PiezaNegociada : IEscena</span><span class="ctx">     private static readonly Variante Oleo = new(1007, 1, &quot;PINT-001-ORIG&quot;, &quot;Óleo Atardecer en los Andes&quot;,</span><span class="ctx">         new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 1250m, 1, PorEjemplar: true);</span><span class="ctx"> </span><span class="del">-    // Sin async hasta el paso 18: un método async sin ningún await es la advertencia CS1998.</span><span class="del">-    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="ctx">     {</span><span class="ctx">         // Registros y servicios PROPIOS de la escena, con un reloj fijo: la salida no depende del día.</span><span class="ctx">         var ahora = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);</span><span class="hunk">@@ -57,7 +56,17 @@ public sealed class E31_PiezaNegociada : IEscena</span><span class="ctx">         Ui.Ok($&quot;Cliente 6 compra el óleo a $1,250 → {(aLista.Apartar(Pedido.EnLinea(943, 6, DateTime.Now), Oleo, [oleo]).Exito ? &quot;apartado&quot; : &quot;no&quot;)}&quot;);</span><span class="ctx">         Ui.Mal($&quot;La galería acepta la oferta de $1,150 del cliente 7 → {servicio.AceptarYApartar(n2, Parte.Vendedor, [oleo], 944, ahora).Error}&quot;);</span><span class="ctx">         Ui.Info($&quot;Negociación {n2.Estado}: no se prometió nada. La galería puede rechazarla o la deja vencer.&quot;);</span><span class="del">-        return Task.CompletedTask;</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;4 · La carrera: 100 compradores a precio de lista contra la aceptación, en el mismo instante&quot;);</span><span class="add">+        var reservas3 = new ReservasEnMemoria();</span><span class="add">+        var servicio3 = new ServicioPiezaNegociada(reservas3, new AcuerdosEnMemoria());</span><span class="add">+        var lista3 = new ServicioEjemplares(reservas3, new RelojManual(ahora));</span><span class="add">+        var unica = Ejemplar.Unico(6003, Acuarela.VarianteId);</span><span class="add">+        var n3 = Negociar(43, 8, Acuarela, piso: 330m, ahora, (300m, 360m, 345m));</span><span class="add">+        var compras = Enumerable.Range(1, 100).Select(i =&gt; Task.Run(() =&gt; lista3.Apartar(Pedido.EnLinea(10_000 + i, 6, DateTime.Now), Acuarela, [unica]).Exito, ct));</span><span class="add">+        var aceptar = Task.Run(() =&gt; servicio3.AceptarYApartar(n3, Parte.Vendedor, [unica], 945, ahora).Exito, ct);</span><span class="add">+        var resultados = await Task.WhenAll(compras.Append(aceptar));</span><span class="add">+        Ui.Ok($&quot;{resultados.Count(x =&gt; x)} dueño · ganó {(resultados[^1] ? &quot;la oferta aceptada&quot; : &quot;un comprador de lista&quot;)} · negociación {n3.Estado}&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Una tupla con nombres como parámetro: los tres montos de la conversación, en orden.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 31</b>
+══ 31. Negociar una pieza única: aceptar es prometer, y no se promete lo que no se tiene ═══
+  Idea:     Negociar no aparta la obra: sigue a la venta. Aceptar sí la aparta, y por eso primero se aparta y después se acepta. Si ya no está, no hay trato.
+  Analogía: Dos señales compiten por el mismo receptor: la célula no responde a la que «casi» se unió. Primero la unión, después la respuesta.
+
+▸ Auditoría · lo que la escena 23 dejó escrito
+   Negociacion no sabe si la obra sigue libre (y no debe: no es asunto suyo).
+   Pedido.AgregarAcordado rechaza lo que se vende por ejemplar: el precio acordado y la reserva no se juntaban.
+   💡 Dos salidas malas: bloquear la obra al abrir la negociación (48 h de exclusividad por una oferta baja) o no bloquearla nunca (aceptar algo ya vendido).
+
+▸ 1 · Se negocia, y mientras tanto la obra sigue a la venta
+   Cliente 8 ofrece $300 → la galería contraoferta $360 → el cliente sube a $345 · negociación Abierta, la acuarela sin apartar
+
+▸ 2 · La galería acepta: primero se aparta, después se acepta
+   ✓ Pedido #941 · Acuarela Puerto de Valparaíso (edición: original) · pieza única · precio acordado · $345.00
+   ✓ Acuarela apartada para #941 hasta 20/12 12:00 (lo que dura el acuerdo) · negociación Aceptada
+   ✗ Otro cliente la compra a precio de lista → «Acuarela Puerto de Valparaíso (edición: original)» está agotada: todos sus ejemplares están apartados o vendidos.
+
+▸ 3 · Se vendió mientras negociaban
+   ✓ Cliente 6 compra el óleo a $1,250 → apartado
+   ✗ La galería acepta la oferta de $1,150 del cliente 7 → «Óleo Atardecer en los Andes (edición: original)» ya no está disponible: se vendió o la apartó otro comprador. La negociación sigue abierta.
+   Negociación Abierta: no se prometió nada. La galería puede rechazarla o la deja vencer.
+
+▸ 4 · La carrera: 100 compradores a precio de lista contra la aceptación, en el mismo instante
+   ✓ 1 dueño · ganó la oferta aceptada · negociación Aceptada
+
+  🎤 Entrevista: En tu marketplace se puede hacer una oferta por una obra única. ¿Qué pasa si alguien la compra a precio de lista mientras negocian?
+     Responde:  Que gana quien la aparte primero, con la misma operación atómica de siempre. Negociar no bloquea la obra (sería regalarle 48 horas de exclusividad a cualquiera que ofrezca poco). Aceptar sí: el caso de uso aparta la obra ANTES de aceptar; si ya no está, no acepta y la negociación sigue abierta. Si la célula no acepta, suelta la obra. El acuerdo y la reserva vencen juntos: si no paga en 24 horas, vuelve a la venta.</pre></div><h3>Por qué así</h3><ul><li>Quién gana cambia en cada corrida; que haya un solo dueño, no.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E31_PiezaNegociada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la carrera&quot;</b></pre><p class='commit'>Commit de referencia: 41ae4b4. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">El vencimiento, en pantalla</div><h2>la escena muestra el vencimiento, la forma del diff y la base</h2></div></div>
+<p class="analogia">Si no paga en 24 h, la obra vuelve a la venta; la forma del diff y la base.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E31_PiezaNegociada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E31_PiezaNegociada.cs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E31_PiezaNegociada.cs</span><span class="hunk">@@ -67,6 +67,20 @@ public sealed class E31_PiezaNegociada : IEscena</span><span class="ctx">         var aceptar = Task.Run(() =&gt; servicio3.AceptarYApartar(n3, Parte.Vendedor, [unica], 945, ahora).Exito, ct);</span><span class="ctx">         var resultados = await Task.WhenAll(compras.Append(aceptar));</span><span class="ctx">         Ui.Ok($&quot;{resultados.Count(x =&gt; x)} dueño · ganó {(resultados[^1] ? &quot;la oferta aceptada&quot; : &quot;un comprador de lista&quot;)} · negociación {n3.Estado}&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;5 · Si no paga en 24 horas&quot;);</span><span class="add">+        var despues = ahora + Negociacion.VigenciaDelAcuerdo + TimeSpan.FromMinutes(1);</span><span class="add">+        Ui.Ok($&quot;Reserva de #941 a las {despues:dd/MM HH:mm} → {(reservas.ApartadoPor(acuarela.EjemplarId, despues) is null ? &quot;vencida: la acuarela vuelve a la venta&quot; : &quot;sigue&quot;)}&quot;);</span><span class="add">+        Ui.Nota(&quot;El acuerdo y la reserva vencen juntos: no queda un precio especial sobre una obra que ya no está apartada.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   Pedido.AgregarEjemplarAcordado, ServicioPiezaNegociada (apartar → aceptar → agregar), esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   el mensaje de AgregarAcordado para un ejemplar (ahora dice el camino) y 1 línea en Program.cs&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  Negociacion, la reserva, el registro de acuerdos y las escenas 1–30&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La base&quot;);</span><span class="add">+        Ui.Info(&quot;Nada nuevo: Ejemplares.ReservaVence = el vencimiento del acuerdo; DetallePedidos lleva EjemplarID y NegociacionID a la vez.&quot;);</span><span class="add">+        Ui.Nota(&quot;G13 · ¿Aceptar una oferta aparta la obra? ¿Por cuánto tiempo? Provisional: sí, lo que dura el acuerdo (24 h).&quot;);</span><span class="ctx">     }</span><span class="ctx"> </span><span class="ctx">     // Una tupla con nombres como parámetro: los tres montos de la conversación, en orden.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 31</b>
+══ 31. Negociar una pieza única: aceptar es prometer, y no se promete lo que no se tiene ═══
+  Idea:     Negociar no aparta la obra: sigue a la venta. Aceptar sí la aparta, y por eso primero se aparta y después se acepta. Si ya no está, no hay trato.
+  Analogía: Dos señales compiten por el mismo receptor: la célula no responde a la que «casi» se unió. Primero la unión, después la respuesta.
+
+▸ Auditoría · lo que la escena 23 dejó escrito
+   Negociacion no sabe si la obra sigue libre (y no debe: no es asunto suyo).
+   Pedido.AgregarAcordado rechaza lo que se vende por ejemplar: el precio acordado y la reserva no se juntaban.
+   💡 Dos salidas malas: bloquear la obra al abrir la negociación (48 h de exclusividad por una oferta baja) o no bloquearla nunca (aceptar algo ya vendido).
+
+▸ 1 · Se negocia, y mientras tanto la obra sigue a la venta
+   Cliente 8 ofrece $300 → la galería contraoferta $360 → el cliente sube a $345 · negociación Abierta, la acuarela sin apartar
+
+▸ 2 · La galería acepta: primero se aparta, después se acepta
+   ✓ Pedido #941 · Acuarela Puerto de Valparaíso (edición: original) · pieza única · precio acordado · $345.00
+   ✓ Acuarela apartada para #941 hasta 20/12 12:00 (lo que dura el acuerdo) · negociación Aceptada
+   ✗ Otro cliente la compra a precio de lista → «Acuarela Puerto de Valparaíso (edición: original)» está agotada: todos sus ejemplares están apartados o vendidos.
+
+▸ 3 · Se vendió mientras negociaban
+   ✓ Cliente 6 compra el óleo a $1,250 → apartado
+   ✗ La galería acepta la oferta de $1,150 del cliente 7 → «Óleo Atardecer en los Andes (edición: original)» ya no está disponible: se vendió o la apartó otro comprador. La negociación sigue abierta.
+   Negociación Abierta: no se prometió nada. La galería puede rechazarla o la deja vencer.
+
+▸ 4 · La carrera: 100 compradores a precio de lista contra la aceptación, en el mismo instante
+   ✓ 1 dueño · ganó la oferta aceptada · negociación Aceptada
+
+▸ 5 · Si no paga en 24 horas
+   ✓ Reserva de #941 a las 20/12 12:01 → vencida: la acuarela vuelve a la venta
+   💡 El acuerdo y la reserva vencen juntos: no queda un precio especial sobre una obra que ya no está apartada.
+
+▸ La forma del diff
+   ✓ Agregado:   Pedido.AgregarEjemplarAcordado, ServicioPiezaNegociada (apartar → aceptar → agregar), esta escena
+   Ajustado:   el mensaje de AgregarAcordado para un ejemplar (ahora dice el camino) y 1 línea en Program.cs
+   ✓ Sin tocar:  Negociacion, la reserva, el registro de acuerdos y las escenas 1–30
+
+▸ La base
+   Nada nuevo: Ejemplares.ReservaVence = el vencimiento del acuerdo; DetallePedidos lleva EjemplarID y NegociacionID a la vez.
+   💡 G13 · ¿Aceptar una oferta aparta la obra? ¿Por cuánto tiempo? Provisional: sí, lo que dura el acuerdo (24 h).
+
+  🎤 Entrevista: En tu marketplace se puede hacer una oferta por una obra única. ¿Qué pasa si alguien la compra a precio de lista mientras negocian?
+     Responde:  Que gana quien la aparte primero, con la misma operación atómica de siempre. Negociar no bloquea la obra (sería regalarle 48 horas de exclusividad a cualquiera que ofrezca poco). Aceptar sí: el caso de uso aparta la obra ANTES de aceptar; si ya no está, no acepta y la negociación sigue abierta. Si la célula no acepta, suelta la obra. El acuerdo y la reserva vencen juntos: si no paga en 24 horas, vuelve a la venta.</pre></div><h3>Por qué así</h3><ul><li>En la base no hay nada nuevo: la reserva ya tenía vencimiento, y la línea ya tenía las dos columnas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E31_PiezaNegociada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el vencimiento, la forma del diff y la base&quot;</b></pre><p class='commit'>Commit de referencia: 421d3bd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>DC36 y G13; la escena 31 en el README</h2></div></div>
+<p class="analogia">DC36; G13 provisional; el README cuenta la escena.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md   |  8 +++++---
+ src/Musa.Demo/README.md         | 17 +++++++++++++++--
+ src/Musa.Demo/docs/evolucion.md |  3 ++-
+ 3 files changed, 22 insertions(+), 6 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 30 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 31 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -125,12 +125,13 @@ flowchart LR</span><span class="ctx"> | DC26 | `Creador` + `Autoria(producto, creador, rol)`; las autorías se cargan como **datos revisados**, nunca extraídas de los nombres; lo que no se sabe queda sin registrar | `CreadorId` en Productos (un solo creador y un solo rol); partir los nombres por el guion (convierte «Obra Completa» en autor) | se confirma G2 o se decide G8 |</span><span class="ctx"> | DC27 | Sucursal y empleado pasan a opcionales con la regla **los dos o ninguno** (mostrador / en línea); los reportes usan LEFT JOIN y una fila &quot;en línea&quot; | Moverlos ya al sub-pedido de Musa (sin necesidad hoy); dejarlos NOT NULL con un &quot;empleado web&quot; ficticio (datos falsos) | un mismo pedido mezcla mostrador y en línea |</span><span class="ctx"> | DC28 | La curación es un **módulo que solo lee**: proyecciones desde hormonas y colecciones con IDs y fechas; lo patrocinado se etiqueta | Columnas `EsBestseller`/`EsRecomendado`/`Orden` en Productos; calcular &quot;más vendidos&quot; con consultas en vivo sobre Pedidos | la curación necesita datos que no viajan en ninguna hormona |</span><span class="del">-| DC29 | La negociación es una **célula aparte** que produce un `AcuerdoDePrecio`; el pedido lo valida (`AgregarAcordado`) y guarda el precio como foto, con `NegociacionId` para auditar | Un campo `Descuento` editable en la línea; negociar dentro del pedido | se negocian piezas únicas (combinar con la reserva) |</span><span class="add">+| DC29 | La negociación es una **célula aparte** que produce un `AcuerdoDePrecio`; el pedido lo valida (`AgregarAcordado`) y guarda el precio como foto, con `NegociacionId` para auditar | Un campo `Descuento` editable en la línea; negociar dentro del pedido | — (las piezas únicas llegaron en la escena 31, DC36) |</span><span class="ctx"> | DC31 | **Estado por sub-pedido**: `SubPedido.Estado` (opcional, al final, con los mismos estados); el pedido pasa a `Enviado` cuando salió la última parte y `Enviar()` despacha lo que falte. Lo parcial se avisa con una hormona **nueva**, `SubPedidoEnviado`; `PedidoEnviado` conserva su significado. La liquidación mira el estado del sub-pedido | Un estado nuevo `EnviadoParcial` en `EstadoPedido` (rompe a quien hace `switch`); publicar `PedidoEnviado` por cada parte (cambia su significado y descuenta inventario de más); pedidos separados por vendedor | llegan devoluciones o cancelaciones por parte (G10) |</span><span class="ctx"> | DC32 | **Umbrales por moneda** (`Umbral`): cada umbral o monto fijo dice su moneda y se define por moneda; un porcentaje no tiene moneda (cuerpo por defecto en `IReglaDescuento.Calcular(Dinero)`). Constructores públicos sin cambios; otra moneda entra por `ConUmbral` | Convertir al tipo de cambio del día (umbral que oscila y con centavos); un `if (moneda == &quot;USD&quot;)` en cada regla; cambiar la firma `Calcular(decimal)` de golpe | el negocio pide umbrales por país en vez de por moneda |</span><span class="ctx"> | DC33 | **Reintentos y mensajes muertos por receptor**: `PoliticaDeReintentos` (opcional en el bus, por defecto un intento: lo de siempre; en Program.cs, 3 con espera creciente). Si se rinde, `MensajeMuerto` con el evento entero y el motivo, solo para ese receptor; `ReintentarAsync` es una acción humana y pasa por la bandeja de entrada | Reintentar para siempre; descartar tras N fallas; una sola cola de muertos para todos los receptores (se perdería quién falló) | el bus pasa a un broker con DLQ nativa |</span><span class="ctx"> | DC34 | **Uso único del acuerdo** fuera de la célula: `ServicioAcuerdos` lo toma con `IRegistroAcuerdos` (atómico) antes de `AgregarAcordado`, compensa si el pedido lo rechaza y lo libera si el pedido se cancela (G12 provisional). En SQL, `UPDATE AcuerdosDePrecio … WHERE PedidoID IS NULL` con `@@ROWCOUNT = 1` | Validarlo en el pedido (no ve los demás); `SELECT` y luego `INSERT`; índice UNIQUE filtrado en `DetallePedidos` (bloquearía la liberación al cancelar) | G12 se cierra con «no se recupera» (entonces el índice basta) |</span><span class="ctx"> | DC35 | **RabbitMQ como adaptador** de `IBusDeEventos`, elegido en la raíz de composición con `MUSA_BUS`. Sobre en `MessageId`/`Type`, exchange topic, una cola quorum por receptor y tipo, confirmaciones del publicador; reintentos contados por el adaptador (copia con `musa-entrega` a la cola de ESE receptor) y dead-letter exchange al rendirse | Contar con `x-delivery-count` del broker (no llegó en RabbitMQ 4 con AMQP 0.9.1 en las pruebas); `requeue` infinito; un exchange por receptor; Service Bus primero (necesita cuenta en la nube) | un receptor vive en otro proceso o la carga pide particionar |</span><span class="add">+| DC36 | **Negociar no aparta; aceptar sí**, y en ese orden: `ServicioPiezaNegociada` aparta la obra (reserva atómica, por la vigencia del acuerdo) ANTES de aceptar; si ya no está, no acepta y la negociación sigue abierta; si la célula no acepta, suelta la obra. `Pedido.AgregarEjemplarAcordado` junta las reglas del ejemplar y del acuerdo | Apartar al abrir la negociación (exclusividad gratis por una oferta baja); aceptar y luego intentar apartar (se promete algo ya vendido); poner la disponibilidad dentro de `Negociacion` | G13 se responde con otro plazo o sin apartado |</span><span class="ctx"> | DC30 | Liquidar: el sistema propone (solo lo despachado, solo lo del vendedor), una **persona** firma, aprobar y encolar son un solo paso y el pago ocurre en una **vuelta posterior** con **clave de idempotencia**; tras 3 fallas, **mensajes muertos**; el libro mayor **solo agrega** | Pagar en el mismo paso que se aprueba; reintentar sin clave; corregir saldos con UPDATE | cambia el proveedor de pagos o su forma de idempotencia |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="hunk">@@ -177,7 +178,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="ctx"> | El broker se comporta como el bus en memoria | `ContratoDelBus`: las mismas 5 pruebas (sobre, abanico, duplicado, pasajero, venenoso) contra `BusEnMemoria` y contra RabbitMQ 4 en un contenedor | 10/10 | ✓ automatizada (la mitad necesita Docker) |</span><span class="del">-| Las 30 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 31 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="hunk">@@ -185,6 +186,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Nada se paga sin firma | `LiquidacionTests`: &quot;sistema&quot; o vacío no aprueba; no se marca pagada una propuesta; aprobar no llama a la pasarela | 0 | ✓ automatizada |</span><span class="ctx"> | Una obra única nunca está en dos pedidos activos | `EjemplarTests`: 2, 50 y 200 compradores concurrentes → 1 ganador; edición de 5 con 50 → 5 ganadores distintos; vencimiento, confirmación y compensación | 0 dobles ventas | ✓ automatizada |</span><span class="ctx"> | Nunca se suman monedas distintas | `DineroTests`: la suma mixta lanza; el pedido rechaza otra moneda; Analítica separa totales; Lealtad no da puntos sin tipo de cambio | 0 | ✓ automatizada |</span><span class="add">+| Una pieza única negociada nunca se promete dos veces | `PiezaNegociadaTests`: caracterización (la célula negocia sin saber de disponibilidad); aceptar aparta por la vigencia del acuerdo; vendida antes → no se acepta y sigue abierta; la célula no acepta → la obra se suelta; aceptar dos veces no suelta; 100 compradores de lista contra la aceptación → 1 dueño; acuerdo y reserva vencen juntos | 0 obras prometidas dos veces | ✓ automatizada |</span><span class="ctx"> | Un precio acordado se usa una vez | `AcuerdoUnicoTests`: caracterización (el pedido no ve los demás pedidos); 2 y 200 pedidos a la vez → 1 ganador; rechazo del pedido → acuerdo libre; cancelar libera, enviar no | 0 usos dobles | ✓ automatizada |</span><span class="ctx"> | Una negociación respeta sus reglas | `NegociacionTests`: turnos, no retroceder, piso validado y no expuesto (reflexión), tope de rondas, vencimiento, acuerdo ajeno/vencido/repetido rechazado | 100 % | ✓ automatizada |</span><span class="ctx"> | La curación solo lee y es desechable | `CuracionTests`: `Curacion/` no depende de servicios, repositorios, bus ni consola (IL); reconstruida desde los pedidos da lo mismo que en vivo; un envío duplicado no infla el ranking | 0 dependencias de escritura | ✓ automatizada |</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -7,7 +7,7 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La esce</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 30 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 31 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud + el contrato del bus (la parte de RabbitMQ necesita Docker; sin él se salta)</span><span class="ctx"> ```</span><span class="hunk">@@ -42,6 +42,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 31 | **Negociar una pieza única** | Negociar no aparta la obra; aceptar sí, y primero se aparta: si se vendió mientras negociaban, no se acepta y la negociación sigue abierta; 100 compradores de lista contra la aceptación → 1 dueño | `Aplicacion/ServicioPiezaNegociada.cs` |</span><span class="ctx"> | 30 | **Un broker de verdad** | `BusRabbitMq` detrás de `IBusDeEventos`; el mismo contrato (5 pruebas) pasa contra el bus en memoria y contra RabbitMQ 4 en un contenedor; con `MUSA_BUS` las 30 escenas corren sobre RabbitMQ | `Salida/BusRabbitMq.cs` |</span><span class="ctx"> | 29 | **Acuerdo de uso único** | El mismo precio acordado entraba en dos pedidos: cada pedido solo se ve a sí mismo. `ServicioAcuerdos` lo toma de forma atómica (200 pedidos a la vez → 1), lo suelta si el pedido lo rechaza y lo libera al cancelar | `Aplicacion/ServicioAcuerdos.cs` |</span><span class="ctx"> | 28 | **Mensajes muertos** | Lo pasajero se reintenta solo con espera creciente; un `PedidoCreado` de un cliente inexistente queda muerto solo para Notificaciones; una persona arregla Facturación y lo reintenta sin segunda factura | `Mensajeria/Bus.cs` (`PoliticaDeReintentos`) |</span><span class="hunk">@@ -209,7 +210,7 @@ El primer contexto de la plataforma con carpeta propia: `Curacion/`.</span><span class="ctx"> - **Las reglas viven en la célula.** Turnos (nadie propone dos veces seguidas), no retroceder (el comprador no baja su oferta; el vendedor no sube su contraoferta), entre 0 y el precio de lista, tope de rondas (el sistema corta) y vencimiento.</span><span class="ctx"> - **Un piso que nunca se revela.** El vendedor tiene un mínimo; el sistema lo usa para validar contraofertas y aceptaciones, pero ningún mensaje lo dice y ningún miembro público lo expone (una prueba lo revisa por reflexión).</span><span class="ctx"> - **El acuerdo es para un cliente y una variante**, con 24 horas de vigencia. `Pedido.AgregarAcordado` rechaza un acuerdo ajeno, vencido o repetido, y guarda el precio como foto con `NegociacionId`. La comisión de la escena 17 sale sola sobre el precio acordado: $165 → $33 para Musa, $132 a liquidar.</span><span class="del">-- **Lo que no decide.** G9 (¿el piso es por variante o por negociación?), el uso único de un acuerdo entre pedidos (resuelto en la escena 29) y negociar piezas únicas (combinar con la reserva; la membrana lo rechaza por ahora).</span><span class="add">+- **Lo que no decide.** G9 (¿el piso es por variante o por negociación?), el uso único de un acuerdo entre pedidos (resuelto en la escena 29) y negociar piezas únicas (resuelto en la escena 31; la membrana lo rechaza por ahora).</span><span class="ctx"> </span><span class="ctx"> ## Escena 24: liquidaciones</span><span class="ctx"> </span><span class="hunk">@@ -292,3 +293,15 @@ El cuarto peldaño de la escalera (DC24). Llega al final a propósito: idempoten</span><span class="ctx"> - **El contrato.** `tests/Musa.Demo.IntegracionTests/ContratoDelBus.cs`: 5 pruebas escritas una vez, corridas contra `BusEnMemoria` (siempre) y contra RabbitMQ 4 en un contenedor (Testcontainers; se saltan sin Docker). 10/10.</span><span class="ctx"> - **Todo el demo.** Con `MUSA_BUS`, las 30 escenas corren sobre RabbitMQ y las hormonas de las escenas 1–29 son las mismas que en memoria.</span><span class="ctx"> - **Deuda escrita.** `Suscribir` es síncrono (espera la E/S al arrancar); las tuplas viajan como `Item1`/`Item2` (DC25: un contrato explícito); los receptores siguen en el mismo proceso.</span><span class="add">+</span><span class="add">+## Escena 31: negociar una pieza única</span><span class="add">+</span><span class="add">+Cierra el último pendiente de la escena 23. Una oferta por una obra única junta dos cosas que ya existían: la negociación (23) y la reserva atómica (18).</span><span class="add">+</span><span class="add">+- **Negociar no aparta.** Mientras se negocia, la obra sigue a la venta. Apartarla al abrir la negociación regalaría 48 horas de exclusividad a cualquiera que ofrezca poco.</span><span class="add">+- **Aceptar sí, y primero se aparta.** `ServicioPiezaNegociada.AceptarYApartar` aparta la obra para el pedido del comprador por lo que dura el acuerdo (24 h), después le pide a la célula que acepte, y recién entonces agrega la línea. Si la obra ya no está, no acepta y la negociación sigue abierta; si la célula no acepta (bajo el piso, vencida), suelta la obra.</span><span class="add">+- **La membrana.** `Pedido.AgregarEjemplarAcordado` junta las reglas del ejemplar (uno concreto, cantidad 1, nunca dos veces) y las del acuerdo (cliente, variante, vigencia, moneda, sin pasar la lista, una vez).</span><span class="add">+- **Lo que no puede fallar, lanza.** Con la obra apartada y el acuerdo recién nacido, tomar el acuerdo y agregar la línea no pueden fallar por una regla: si fallan, es un error de programación.</span><span class="add">+- **La carrera.** 100 compradores a precio de lista contra la aceptación: un solo dueño, y la negociación queda aceptada solo si ganó la obra.</span><span class="add">+- **Vencen juntos.** Si no paga en 24 horas, la reserva y el acuerdo vencen a la vez y la obra vuelve a la venta.</span><span class="add">+- **G13 (provisional).** ¿Aceptar aparta la obra, y por cuánto? Hoy: sí, 24 h.</span><span class="dfile">src/Musa.Demo/docs/evolucion.md</span><span class="hunk">@@ -19,7 +19,7 @@ La numeración se movió: las escenas 20 y 21 se usaron para cerrar R18 (idempot</span><span class="ctx"> | 18 ✓ | **Ejemplar** y reserva (hecha; falta pasar la reserva a la base) | variante fungible = contador | R3 |</span><span class="ctx"> | 19 ✓ | **Creador** (artista, marca, editorial): hecha con G1 y G2 provisionales; falta que una Cuenta «reclame» su Creador | autor dentro del nombre | — |</span><span class="ctx"> | 22 ✓ | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos**, en su propio módulo `Curacion/` | `AnaliticaVentas` | — |</span><span class="del">-| 23 ✓ | **Negociación** como célula nueva (hecha; el uso único entre pedidos llegó en la 29; falta negociar piezas únicas) | cero rondas = precio de lista | — |</span><span class="add">+| 23 ✓ | **Negociación** como célula nueva (hecha; el uso único entre pedidos llegó en la 29 y las piezas únicas en la 31) | cero rondas = precio de lista | — |</span><span class="ctx"> | 24 ✓ | Liquidaciones con bandeja de salida, aprobación humana, clave de idempotencia, mensajes muertos y libro mayor de solo agregar | no existe | R4 (para pagos) |</span><span class="ctx"> | 26 ✓ | **Umbrales por moneda**: Corporativo, envío y Lealtad dicen su moneda; sin la moneda la regla falla con nombre (faltan las tarifas en otras monedas, G11) | todo en USD = lo de siempre | R15 |</span><span class="ctx"> | 25 ✓ | **Estado por sub-pedido**: cada vendedor despacha lo suyo; `PedidoEnviado` sale con la última parte y la hormona nueva `SubPedidoEnviado` avisa cada una (falta cancelar o devolver una parte) | un pedido con un solo sub-pedido = enviar el pedido | R17 |</span><span class="hunk">@@ -49,6 +49,7 @@ No es más comercio: es otra especie. El comercio protege **dinero** con transac</span><span class="ctx"> | G10 | Si ya salió una parte del pedido, ¿se puede cancelar el resto? ¿Quién devuelve el dinero y quién absorbe el envío? | Abierta: no se cancela un pedido enviado en parte |</span><span class="ctx"> | G11 | ¿Quién define los umbrales y tarifas en cada moneda (o país), y cada cuánto se revisan? | Abierta: solo existen en USD; otra moneda falla con nombre |</span><span class="ctx"> | G12 | Si un pedido con precio acordado se cancela o se devuelve, ¿el cliente recupera ese precio? | Provisional: sí, mientras el acuerdo no venza |</span><span class="add">+| G13 | ¿Aceptar una oferta sobre una obra única la aparta para ese comprador? ¿Por cuánto tiempo tiene para pagar? | Provisional: sí, lo que dura el acuerdo (24 h) |</span><span class="ctx"> | G8 | ¿«Trata sobre» (Botero en «Botero - Obra Completa») es una relación del catálogo? | Abierta: no se carga |</span><span class="ctx"> | G3 | ¿&quot;Sin IA&quot; lo declara el artista, lo detecta un sistema o lo verifica la comunidad? | Procedencia con revisión humana (R11) |</span><span class="ctx"> | G4 | ¿El fan art es una obra derivada? ¿Se puede vender? | Relación &quot;inspirada en&quot; + política de derechos |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   188, Omitido:     0, Total:   188, Duración: 596 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/39-escena-31-pieza-unica</code> (sin contar comentarios), con 188 pruebas unitarias en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+ M src/Musa.Demo/docs/evolucion.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC36 y G13; la escena 31 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/79-escena-31-pieza-unica</b></pre><p class='commit'>Commit de referencia: 4b658b1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Bloquear la obra al abrir la negociación</h3><pre class='diff'><span class='add'>// en ServicioPiezaNegociada: apartar por toda la negociación (48 h), no por la vigencia del acuerdo
+var vence = ahora + TimeSpan.FromHours(48);</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Con error! - Con error:     1, Superado:   187, Omitido:     0, Total:   188, Duración: 580 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.32]     Musa.Demo.Tests.PiezaNegociadaTests.El_acuerdo_y_la_reserva_vencen_juntos [FAIL]</pre><p><code>El_acuerdo_y_la_reserva_vencen_juntos</code> se pone roja: un minuto después de vencer el acuerdo, la obra sigue apartada. El precio especial ya no sirve, pero nadie más la puede comprar. La reserva y el acuerdo tienen que vencer juntos.</p></div><div class='evita'><h3>Experimento 2 · La guardia del estado, después de reservar</h3><pre class='diff'><span class='add'>// en ServicioPiezaNegociada.AceptarYApartar, borra la guardia del estado:
+if (negociacion.Estado != EstadoNegociacion.Abierta) return …</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Con error! - Con error:     1, Superado:   187, Omitido:     0, Total:   188, Duración: 546 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.17]     Musa.Demo.Tests.PiezaNegociadaTests.Aceptar_dos_veces_no_suelta_la_obra [FAIL]</pre><p><code>Aceptar_dos_veces_no_suelta_la_obra</code> se pone roja: el segundo intento reserva («ya era mío»), la célula no acepta y la compensación suelta la reserva del comprador. Una compensación solo debe deshacer lo que la misma llamada hizo.</p></div></section><section class='sec'><h2>La escena 31: la pieza negociada</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/39-escena-31-pieza-unica</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Aplicacion/ServicioPiezaNegociada.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Aplicacion/ServicioPiezaNegociada.cs · aceptar una oferta sobre una pieza única: primero apartar, después prometer.
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Aplicacion;
+
+/// &lt;summary&gt;
+/// Escena 31 · aceptar una oferta sobre una pieza ÚNICA. Mientras se negocia, la obra sigue a la venta: nadie la bloquea
+/// por abrir una negociación (DC36). Pero ACEPTAR es prometerla, y no se promete lo que no se tiene. Por eso el orden es:
+///   1. apartar la obra (atómico, escena 18) para el pedido del comprador, hasta que venza el acuerdo;
+///   2. aceptar (la célula Negociacion valida turno, piso y vencimiento);
+///   3. tomar el acuerdo (uso único, escena 29) y agregar la línea (la membrana del Pedido).
+/// Si la obra ya no está, no se acepta y la negociación sigue abierta. Si la negociación no acepta, la obra se suelta.
+/// G13 (provisional): aceptar aparta la obra por la vigencia del acuerdo (24 h) para que el comprador pague.
+/// &lt;/summary&gt;
+public sealed class ServicioPiezaNegociada(IRegistroReservas reservas, IRegistroAcuerdos acuerdos)
+{
+    public Resultado&lt;Pedido&gt; AceptarYApartar(Negociacion negociacion, Parte quien, IEnumerable&lt;Ejemplar&gt; ejemplares,
+                                             int pedidoId, DateTimeOffset ahora)
+    {
+        var variante = negociacion.Variante;
+        if (!variante.PorEjemplar)
+            return Resultado&lt;Pedido&gt;.Falla($&quot;«{variante.Descripcion}» no se vende por ejemplar: Aceptar y ServicioAcuerdos alcanzan.&quot;);
+
+        if (negociacion.Estado != EstadoNegociacion.Abierta) // antes de reservar: si no, la compensación soltaría una reserva ajena
+            return Resultado&lt;Pedido&gt;.Falla($&quot;La negociación está {negociacion.Estado}.&quot;);
+
+        // 1. Apartar primero.
+        var vence = ahora + Negociacion.VigenciaDelAcuerdo;
+        // FirstOrDefault con una condición que RESERVA: se queda con el primer ejemplar que logra apartar (en una pieza única, el único).
+        var ejemplar = ejemplares.Where(e =&gt; e.VarianteId == variante.VarianteId)
+                                 .FirstOrDefault(e =&gt; reservas.IntentarReservar(e.EjemplarId, pedidoId, vence, ahora));
+        if (ejemplar is null)
+            return Resultado&lt;Pedido&gt;.Falla($&quot;«{variante.Descripcion}» ya no está disponible: se vendió o la apartó otro comprador. La negociación sigue abierta.&quot;);
+
+        // 2. Aceptar. Si la célula dice que no, se suelta la obra (compensación).
+        var acuerdo = negociacion.Aceptar(quien, ahora);
+        if (!acuerdo.Exito)
+        {
+            reservas.Liberar(ejemplar.EjemplarId, pedidoId);
+            return Resultado&lt;Pedido&gt;.Falla(acuerdo.Error!);
+        }
+
+        // 3. Con la obra apartada y el acuerdo recién nacido, nada de esto puede fallar por una regla de negocio:
+        //    si falla, es un error de programación y se lanza (Resultado es para reglas, no para bugs).
+        if (!acuerdos.IntentarUsar(acuerdo.Valor!.NegociacionId, pedidoId))
+            throw new InvalidOperationException($&quot;El acuerdo {acuerdo.Valor.NegociacionId} nació usado.&quot;);
+        var pedido = Pedido.EnLinea(pedidoId, negociacion.ClienteId, ahora.DateTime, moneda: variante.Moneda);
+        var linea = pedido.AgregarEjemplarAcordado(variante, ejemplar, acuerdo.Valor, ahora);
+        if (!linea.Exito)
+            throw new InvalidOperationException($&quot;La membrana rechazó un acuerdo recién aceptado: {linea.Error}&quot;);
+        return Resultado&lt;Pedido&gt;.Ok(pedido);
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/PiezaNegociadaTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/PiezaNegociadaTests.cs · primero lo que hoy pasa al negociar una pieza única; después, apartar antes de aceptar.
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Escena 31 · negociar una pieza ÚNICA. Primero la CARACTERIZACIÓN: hoy la negociación no sabe si la obra sigue
+/// disponible, y el pedido rechaza un acuerdo sobre algo que se vende por ejemplar. Se escribieron antes del cambio.
+/// &lt;/summary&gt;
+public class PiezaNegociadaTests
+{
+    private static readonly DateTimeOffset T0 = new(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+    // PorEjemplar: true → una obra que se vende por ejemplar concreto (escena 18), no por cantidad.
+    private static readonly Variante Acuarela = new(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,
+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);
+    private static readonly Ejemplar Unica = Ejemplar.Unico(5001, 1006);
+
+    // Una negociación lista para aceptar: 300 → 360 → 345, con piso 330.
+    private static Negociacion Negociar()
+    {
+        var n = Negociacion.Abrir(31, 8, Acuarela, Dinero.EnBase(330m), T0, TimeSpan.FromHours(48)).Valor!;
+        n.Ofertar(Dinero.EnBase(300m), T0);
+        n.Contraofertar(Dinero.EnBase(360m), T0.AddMinutes(5));
+        n.Ofertar(Dinero.EnBase(345m), T0.AddMinutes(9));
+        return n;
+    }
+
+    // ── Caracterización ──────────────────────────────────────────────────────────────
+
+    [Fact] // La célula negocia sin saber si la obra sigue libre: eso no es asunto suyo
+    public void Una_pieza_unica_se_negocia_y_se_acepta_como_cualquier_otra()
+    {
+        var acuerdo = Negociar().Aceptar(Parte.Vendedor, T0.AddMinutes(10));
+
+        Assert.True(acuerdo.Exito);
+        Assert.Equal(Dinero.EnBase(345m), acuerdo.Valor!.Precio);
+    }
+
+    [Fact] // El pedido no acepta el acuerdo por el camino de los fungibles
+    public void El_pedido_rechaza_un_acuerdo_sobre_algo_que_se_vende_por_ejemplar()
+    {
+        var acuerdo = Negociar().Aceptar(Parte.Vendedor, T0.AddMinutes(10)).Valor!;
+
+        var r = Pedido.EnLinea(901, 8, T0.DateTime).AgregarAcordado(Acuarela, acuerdo, T0.AddMinutes(11));
+
+        Assert.False(r.Exito);
+        Assert.Contains(&quot;ejemplar&quot;, r.Error);
+    }
+
+    [Fact] // Por el camino del ejemplar, el precio es el de lista
+    public void AgregarEjemplar_usa_el_precio_de_lista()
+    {
+        var p = Pedido.EnLinea(902, 8, T0.DateTime);
+        p.AgregarEjemplar(Acuarela, Unica);
+
+        var linea = Assert.Single(p.Lineas);
+        Assert.Equal((389.99m, (int?)5001, (int?)null), (linea.PrecioUnitario, linea.EjemplarId, linea.NegociacionId));
+    }
+
+    // ── Funciones de aptitud: aceptar es prometer, y no se promete lo que no se tiene ──
+
+    private static (ServicioPiezaNegociada Servicio, ReservasEnMemoria Reservas) Armar()
+    {
+        var reservas = new ReservasEnMemoria();
+        return (new ServicioPiezaNegociada(reservas, new AcuerdosEnMemoria()), reservas);
+    }
+
+    private static readonly DateTimeOffset Acepta = T0.AddMinutes(10);
+
+    [Fact]
+    public void Aceptar_aparta_la_obra_para_el_comprador_al_precio_acordado()
+    {
+        var (servicio, reservas) = Armar();
+        var n = Negociar();
+
+        var r = servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 931, Acepta);
+
+        Assert.True(r.Exito, r.Error);
+        var linea = Assert.Single(r.Valor!.Lineas);
+        Assert.Equal((345m, (int?)5001, (int?)31), (linea.PrecioUnitario, linea.EjemplarId, linea.NegociacionId));
+        Assert.Equal(EstadoNegociacion.Aceptada, n.Estado);
+        Assert.Equal(931, reservas.ApartadoPor(5001, Acepta.AddHours(23))); // apartada mientras el acuerdo vive
+    }
+
+    [Fact] // Se vendió mientras negociaban: no se acepta, y la negociación sigue abierta
+    public void Si_la_obra_ya_se_vendio_no_se_acepta()
+    {
+        var (servicio, reservas) = Armar();
+        var n = Negociar();
+        new ServicioEjemplares(reservas, new Salida.RelojManual(Acepta)).Apartar(Pedido.EnLinea(900, 6, T0.DateTime), Acuarela, [Unica]);
+
+        var r = servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 932, Acepta);
+
+        Assert.Contains(&quot;ya no está disponible&quot;, r.Error);
+        Assert.Equal(EstadoNegociacion.Abierta, n.Estado);
+        Assert.Equal(900, reservas.ApartadoPor(5001, Acepta));
+    }
+
+    [Fact] // La célula no acepta (bajo el piso): la obra se suelta
+    public void Si_la_negociacion_no_acepta_la_obra_queda_libre()
+    {
+        var (servicio, reservas) = Armar();
+        var n = Negociacion.Abrir(32, 8, Acuarela, Dinero.EnBase(330m), T0, TimeSpan.FromHours(48)).Valor!;
+        n.Ofertar(Dinero.EnBase(300m), T0); // bajo el piso de 330
+
+        var r = servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 933, Acepta);
+
+        Assert.False(r.Exito);
+        Assert.Null(reservas.ApartadoPor(5001, Acepta));
+        Assert.Equal(EstadoNegociacion.Abierta, n.Estado);
+    }
+
+    [Fact] // Repetir la aceptación no suelta la reserva que ya existe
+    public void Aceptar_dos_veces_no_suelta_la_obra()
+    {
+        var (servicio, reservas) = Armar();
+        var n = Negociar();
+        servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 934, Acepta);
+
+        Assert.False(servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 934, Acepta).Exito);
+        Assert.Equal(934, reservas.ApartadoPor(5001, Acepta));
+    }
+
+    // int _: la teoría repite la MISMA carrera tres veces; una carrera que pasa una vez puede fallar la siguiente.
+    [Theory] // La carrera: 100 compradores a precio de lista contra la galería que acepta una oferta. Una sola obra, un solo dueño.
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public async Task Entre_compradores_de_lista_y_la_aceptacion_gana_uno(int _)
+    {
+        var (servicio, reservas) = Armar();
+        var lista = new ServicioEjemplares(reservas, new Salida.RelojManual(Acepta));
+        var n = Negociar();
+
+        var compras = Enumerable.Range(1, 100).Select(i =&gt; Task.Run(() =&gt; lista.Apartar(Pedido.EnLinea(10_000 + i, 6, T0.DateTime), Acuarela, [Unica]).Exito));
+        var aceptar = Task.Run(() =&gt; servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 935, Acepta).Exito);
+        var resultados = await Task.WhenAll(compras.Append(aceptar));
+
+        Assert.Equal(1, resultados.Count(x =&gt; x));
+        Assert.Equal(resultados[^1], n.Estado == EstadoNegociacion.Aceptada); // aceptó solo si ganó la obra
+    }
+
+    [Fact] // Si no paga en 24 h, la obra vuelve a la venta y el precio acordado ya no sirve
+    public void El_acuerdo_y_la_reserva_vencen_juntos()
+    {
+        var (servicio, reservas) = Armar();
+        var r = servicio.AceptarYApartar(Negociar(), Parte.Vendedor, [Unica], 936, Acepta).Valor!;
+        var despues = Acepta + Negociacion.VigenciaDelAcuerdo + TimeSpan.FromMinutes(1);
+
+        Assert.Null(reservas.ApartadoPor(5001, despues));
+        Assert.Contains(&quot;venció&quot;, Pedido.EnLinea(937, 8, T0.DateTime)
+            .AgregarEjemplarAcordado(Acuarela, Unica, new AcuerdoDePrecio(31, 8, 1006, Dinero.EnBase(345m), Acepta + Negociacion.VigenciaDelAcuerdo), despues).Error);
+        Assert.Equal(345m, r.Total);
+    }
+
+    [Fact] // La membrana nueva
+    public void AgregarEjemplarAcordado_rechaza_lo_que_no_corresponde()
+    {
+        var acuerdo = new AcuerdoDePrecio(31, 8, 1006, Dinero.EnBase(345m), Acepta.AddHours(24));
+        var bloc = new Variante(22, 22, &quot;MAT-003&quot;, &quot;Bloc&quot;, Variante.SinAtributos, 22.99m, 180);
+        var p = Pedido.EnLinea(938, 8, T0.DateTime);
+
+        Assert.Contains(&quot;no se vende por ejemplar&quot;, p.AgregarEjemplarAcordado(bloc, Unica, acuerdo, Acepta).Error);
+        Assert.Contains(&quot;otro cliente&quot;, Pedido.EnLinea(939, 6, T0.DateTime).AgregarEjemplarAcordado(Acuarela, Unica, acuerdo, Acepta).Error);
+        Assert.True(p.AgregarEjemplarAcordado(Acuarela, Unica, acuerdo, Acepta).Exito);
+        Assert.Contains(&quot;ya está en este pedido&quot;, p.AgregarEjemplarAcordado(Acuarela, Unica, acuerdo, Acepta).Error);
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E31_PiezaNegociada.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E31_PiezaNegociada.cs · escena 31: aceptar es prometer, y no se promete lo que no se tiene.
+using Musa.Demo.Aplicacion;  // ServicioPiezaNegociada, ServicioEjemplares
+using Musa.Demo.Datos;       // ReservasEnMemoria, AcuerdosEnMemoria
+using Musa.Demo.Dominio;     // Negociacion, Ejemplar, Pedido
+using Musa.Demo.Salida;      // RelojManual
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E31_PiezaNegociada : IEscena
+{
+    public int Numero =&gt; 31;
+    public string Titulo =&gt; &quot;Negociar una pieza única: aceptar es prometer, y no se promete lo que no se tiene&quot;;
+    public string Idea =&gt; &quot;Negociar no aparta la obra: sigue a la venta. Aceptar sí la aparta, y por eso primero se aparta y después se acepta. Si ya no está, no hay trato.&quot;;
+    public string Analogia =&gt; &quot;Dos señales compiten por el mismo receptor: la célula no responde a la que «casi» se unió. Primero la unión, después la respuesta.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;En tu marketplace se puede hacer una oferta por una obra única. ¿Qué pasa si alguien la compra a precio de lista mientras negocian?&quot;,
+        &quot;Que gana quien la aparte primero, con la misma operación atómica de siempre. Negociar no bloquea la obra (sería regalarle &quot;
+        + &quot;48 horas de exclusividad a cualquiera que ofrezca poco). Aceptar sí: el caso de uso aparta la obra ANTES de aceptar; si ya &quot;
+        + &quot;no está, no acepta y la negociación sigue abierta. Si la célula no acepta, suelta la obra. El acuerdo y la reserva vencen &quot;
+        + &quot;juntos: si no paga en 24 horas, vuelve a la venta.&quot;);
+
+    // EJEMPLOS (no son datos de Musa): dos originales únicos.
+    private static readonly Variante Acuarela = new(1006, 2, &quot;PINT-002-ORIG&quot;, &quot;Acuarela Puerto de Valparaíso&quot;,
+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 389.99m, 1, PorEjemplar: true);
+    private static readonly Variante Oleo = new(1007, 1, &quot;PINT-001-ORIG&quot;, &quot;Óleo Atardecer en los Andes&quot;,
+        new Dictionary&lt;string, string&gt; { [&quot;edición&quot;] = &quot;original&quot; }, 1250m, 1, PorEjemplar: true);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // Registros y servicios PROPIOS de la escena, con un reloj fijo: la salida no depende del día.
+        var ahora = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+        var reservas = new ReservasEnMemoria();
+        var servicio = new ServicioPiezaNegociada(reservas, new AcuerdosEnMemoria());
+        var aLista = new ServicioEjemplares(reservas, new RelojManual(ahora));
+        var acuarela = Ejemplar.Unico(6001, Acuarela.VarianteId);
+        var oleo = Ejemplar.Unico(6002, Oleo.VarianteId);
+
+        Ui.Paso(&quot;Auditoría · lo que la escena 23 dejó escrito&quot;);
+        Ui.Info(&quot;Negociacion no sabe si la obra sigue libre (y no debe: no es asunto suyo).&quot;);
+        Ui.Info(&quot;Pedido.AgregarAcordado rechaza lo que se vende por ejemplar: el precio acordado y la reserva no se juntaban.&quot;);
+        Ui.Nota(&quot;Dos salidas malas: bloquear la obra al abrir la negociación (48 h de exclusividad por una oferta baja) o no bloquearla nunca (aceptar algo ya vendido).&quot;);
+
+        Ui.Paso(&quot;1 · Se negocia, y mientras tanto la obra sigue a la venta&quot;);
+        var n = Negociar(41, 8, Acuarela, piso: 330m, ahora, (300m, 360m, 345m));
+        Ui.Info($&quot;Cliente 8 ofrece $300 → la galería contraoferta $360 → el cliente sube a $345 · negociación {n.Estado}, la acuarela sin apartar&quot;);
+
+        Ui.Paso(&quot;2 · La galería acepta: primero se aparta, después se acepta&quot;);
+        var r = servicio.AceptarYApartar(n, Parte.Vendedor, [acuarela], 941, ahora);
+        var linea = r.Valor!.Lineas[0];
+        Ui.Ok($&quot;Pedido #941 · {linea.Descripcion} · {Ui.Dinero(new Dinero(linea.PrecioUnitario, r.Valor.Moneda))}&quot;);
+        Ui.Ok($&quot;Acuarela apartada para #941 hasta {(ahora + Negociacion.VigenciaDelAcuerdo):dd/MM HH:mm} (lo que dura el acuerdo) · negociación {n.Estado}&quot;);
+        Ui.Mal($&quot;Otro cliente la compra a precio de lista → {aLista.Apartar(Pedido.EnLinea(942, 6, DateTime.Now), Acuarela, [acuarela]).Error}&quot;);
+
+        Ui.Paso(&quot;3 · Se vendió mientras negociaban&quot;);
+        var n2 = Negociar(42, 7, Oleo, piso: 1100m, ahora, (1000m, 1200m, 1150m));
+        Ui.Ok($&quot;Cliente 6 compra el óleo a $1,250 → {(aLista.Apartar(Pedido.EnLinea(943, 6, DateTime.Now), Oleo, [oleo]).Exito ? &quot;apartado&quot; : &quot;no&quot;)}&quot;);
+        Ui.Mal($&quot;La galería acepta la oferta de $1,150 del cliente 7 → {servicio.AceptarYApartar(n2, Parte.Vendedor, [oleo], 944, ahora).Error}&quot;);
+        Ui.Info($&quot;Negociación {n2.Estado}: no se prometió nada. La galería puede rechazarla o la deja vencer.&quot;);
+
+        Ui.Paso(&quot;4 · La carrera: 100 compradores a precio de lista contra la aceptación, en el mismo instante&quot;);
+        var reservas3 = new ReservasEnMemoria();
+        var servicio3 = new ServicioPiezaNegociada(reservas3, new AcuerdosEnMemoria());
+        var lista3 = new ServicioEjemplares(reservas3, new RelojManual(ahora));
+        var unica = Ejemplar.Unico(6003, Acuarela.VarianteId);
+        var n3 = Negociar(43, 8, Acuarela, piso: 330m, ahora, (300m, 360m, 345m));
+        var compras = Enumerable.Range(1, 100).Select(i =&gt; Task.Run(() =&gt; lista3.Apartar(Pedido.EnLinea(10_000 + i, 6, DateTime.Now), Acuarela, [unica]).Exito, ct));
+        var aceptar = Task.Run(() =&gt; servicio3.AceptarYApartar(n3, Parte.Vendedor, [unica], 945, ahora).Exito, ct);
+        var resultados = await Task.WhenAll(compras.Append(aceptar));
+        Ui.Ok($&quot;{resultados.Count(x =&gt; x)} dueño · ganó {(resultados[^1] ? &quot;la oferta aceptada&quot; : &quot;un comprador de lista&quot;)} · negociación {n3.Estado}&quot;);
+
+        Ui.Paso(&quot;5 · Si no paga en 24 horas&quot;);
+        var despues = ahora + Negociacion.VigenciaDelAcuerdo + TimeSpan.FromMinutes(1);
+        Ui.Ok($&quot;Reserva de #941 a las {despues:dd/MM HH:mm} → {(reservas.ApartadoPor(acuarela.EjemplarId, despues) is null ? &quot;vencida: la acuarela vuelve a la venta&quot; : &quot;sigue&quot;)}&quot;);
+        Ui.Nota(&quot;El acuerdo y la reserva vencen juntos: no queda un precio especial sobre una obra que ya no está apartada.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   Pedido.AgregarEjemplarAcordado, ServicioPiezaNegociada (apartar → aceptar → agregar), esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   el mensaje de AgregarAcordado para un ejemplar (ahora dice el camino) y 1 línea en Program.cs&quot;);
+        Ui.Ok(&quot;Sin tocar:  Negociacion, la reserva, el registro de acuerdos y las escenas 1–30&quot;);
+
+        Ui.Paso(&quot;La base&quot;);
+        Ui.Info(&quot;Nada nuevo: Ejemplares.ReservaVence = el vencimiento del acuerdo; DetallePedidos lleva EjemplarID y NegociacionID a la vez.&quot;);
+        Ui.Nota(&quot;G13 · ¿Aceptar una oferta aparta la obra? ¿Por cuánto tiempo? Provisional: sí, lo que dura el acuerdo (24 h).&quot;);
+    }
+
+    // Una tupla con nombres como parámetro: los tres montos de la conversación, en orden.
+    private static Negociacion Negociar(int id, int clienteId, Variante variante, decimal piso, DateTimeOffset ahora, (decimal Oferta, decimal Contra, decimal Final) pasos)
+    {
+        var n = Negociacion.Abrir(id, clienteId, variante, Dinero.EnBase(piso), ahora, TimeSpan.FromHours(48)).Valor!;
+        n.Ofertar(Dinero.EnBase(pasos.Oferta), ahora);
+        n.Contraofertar(Dinero.EnBase(pasos.Contra), ahora);
+        n.Ofertar(Dinero.EnBase(pasos.Final), ahora);
+        return n;
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/40-escena-32-proceso-aparte</code>, saca a Notificaciones a su
+<b>propio proceso</b>: el mismo receptor, escuchando el broker desde afuera.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/39-escena-31-pieza-unica</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test tests/Musa.Demo.Tests --filter PiezaNegociadaTests</code></td><td>Las 12 pruebas de esta parte (3 de caracterización).</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 31</code></td><td>Correr la escena 31.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
