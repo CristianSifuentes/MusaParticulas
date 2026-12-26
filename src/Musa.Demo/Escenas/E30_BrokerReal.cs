@@ -25,6 +25,14 @@ public sealed class E30_BrokerReal : IEscena
         Ui.Ok("Escena 27 · bandeja de salida: guardar y publicar ya no se separan");
         Ui.Ok("Escena 28 · reintentos y mensajes muertos por receptor");
         Ui.Nota("Por eso este paso es pequeño: el broker trae «al menos una vez», reentregas y caídas, y el diseño ya las esperaba.");
+
+        Ui.Paso("Cómo se traduce cada decisión a RabbitMQ");
+        Ui.Info("Sobre (DC21)            EventoId → MessageId · tipo → Type · cuerpo JSON · persistente");
+        Ui.Info("Abanico                 exchange topic «musa.hormonas», routing key = tipo; una cola quorum por receptor y tipo");
+        Ui.Info("Publicar                con confirmaciones del broker: si no confirma, lanza y la bandeja de salida reintenta");
+        Ui.Info("Reintentos (DC33)       copia a la cola de ESE receptor con «musa-entrega» = n; los demás no la ven otra vez");
+        Ui.Info("Mensajes muertos        al último intento, rechazo sin reencolar → dead-letter exchange «musa.muertos»");
+        Ui.Info("Idempotencia (DC22)     sigue en el receptor: el broker no garantiza «exactamente una vez»");
         return Task.CompletedTask;
     }
 }
