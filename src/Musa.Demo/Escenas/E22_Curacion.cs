@@ -9,7 +9,7 @@ namespace Musa.Demo.Escenas;
 
 // Tendencias llega por constructor: es la MISMA instancia que Program suscribió al bus (Singleton).
 public sealed class E22_Curacion(ServicioPedidos pedidos, IBusDeEventos bus, Tendencias tendencias,
-                                 ILectorCatalogo catalogo) : IEscena
+                                 IRepositorioPedidos repositorio, ILectorCatalogo catalogo) : IEscena
 {
     public int Numero => 22;
     public string Titulo => "Curación como proyección: lo que se recomienda nunca se escribe en el producto";
@@ -40,5 +40,12 @@ public sealed class E22_Curacion(ServicioPedidos pedidos, IBusDeEventos bus, Ten
         foreach (var (productoId, unidades) in enVivo)
             Ui.Ok($"{unidades,3} u.  #{productoId,-3} {porId.GetValueOrDefault(productoId)?.NombreProducto ?? "(ya no está en el catálogo)"}");
         Ui.Nota("Si corriste las escenas anteriores, sus envíos también cuentan: Curación escucha a todo el organismo.");
+
+        Ui.Paso("Tirar la proyección y reconstruirla desde la fuente de verdad");
+        var reconstruida = Tendencias.Reconstruir(repositorio.Todos()).MasVendidos(5);
+        Ui.Info($"Reconstruida desde los {repositorio.Todos().Count} pedidos guardados: {string.Join(" · ", reconstruida.Select(t => $"#{t.ProductoId}={t.Unidades}"))}");
+        // SequenceEqual: mismos elementos en el mismo orden (las tuplas se comparan por valor).
+        if (reconstruida.SequenceEqual(enVivo)) Ui.Ok("Coincide con la vista en vivo: la proyección es desechable");
+        else Ui.Mal("No coincide: algún envío no quedó en los pedidos guardados (eso es justo lo que una bandeja de salida evitaría)");
     }
 }
