@@ -30,6 +30,15 @@ public sealed class E33_ContratoHormonas : IEscena
         Ui.Ok(ContratosGrabados.Leer("hormona-PedidoEnviado.v1.json"));
         Ui.Ok(ContratosGrabados.Leer("hormona-PedidoCreado.v1.json"));
         Ui.Info("Sobre: Type = «musa.pedido.enviado» · encabezado musa-version = 1 · MessageId = eventoId · routing key sin cambios");
+
+        Ui.Paso("El día del despliegue: en la cola hay de las dos");
+        foreach (var version in new[] { "v0", "v1" })
+        {
+            var e = (PedidoEnviado)ContratoHormonas.Leer(typeof(PedidoEnviado),
+                Encoding.UTF8.GetBytes(ContratosGrabados.Leer($"hormona-PedidoEnviado.{version}.json")));
+            Ui.Ok($"{version} → PedidoEnviado #{e.PedidoId}: líneas {string.Join(", ", e.Lineas.Select(l => $"{l.ProductoId}×{l.Cantidad}"))} · variantes {string.Join(", ", e.Variantes!.Select(v => $"{v.VarianteId}×{v.Cantidad}"))}");
+        }
+        Ui.Nota("Probado también contra RabbitMQ real: un cuerpo v0 publicado como lo haría la versión anterior lo lee el consumidor nuevo (MensajesViejosTests).");
         return Task.CompletedTask;
     }
 }
