@@ -50,6 +50,7 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
     // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
     // [] es una colección vacía (C# 12); que es una List lo dice la declaración.
     private readonly List<DetallePedido> _lineas = [];
+    private readonly Dictionary<int, EstadoPedido> _estadoSub = []; // escena 25: el estado de cada vendedor (R17)
 
     // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).
     public int PedidoId { get; } = pedidoId;
@@ -88,11 +89,14 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
     public Dinero SubtotalConMoneda => new(Subtotal, Moneda);
     public Dinero TotalConMoneda => new(Total, Moneda);
 
-    /// <summary>Escena 17: el pedido visto por vendedor. Hoy siempre hay uno solo: el de Musa.</summary>
+    /// <summary>Escena 17: el pedido visto por vendedor. Hoy siempre hay uno solo: el de Musa.
+    /// Escena 25: cada sub-pedido lleva su propio estado; el del pedido es la suma de los suyos.</summary>
     // Calculada, como Subtotal: se agrupan las líneas por vendedor cada vez que se pide. Nada que mantener sincronizado.
     public IReadOnlyList<SubPedido> SubPedidos =>
         [.. _lineas.GroupBy(l => l.VendedorId).OrderBy(g => g.Key)
-                   .Select(g => new SubPedido(g.Key, g.ToList(), new Dinero(g.Sum(l => l.Subtotal), Moneda)))];
+                   // GetValueOrDefault: un vendedor que todavía no despachó está EnProceso (no hace falta guardarlo).
+                   .Select(g => new SubPedido(g.Key, g.ToList(), new Dinero(g.Sum(l => l.Subtotal), Moneda),
+                                              _estadoSub.GetValueOrDefault(g.Key, EstadoPedido.EnProceso)))];
 
     /// <summary>Lo único que un vendedor puede ver del pedido: su parte. Nunca las líneas de otro vendedor.</summary>
     public SubPedido? SubPedidoDe(int vendedorId) => SubPedidos.FirstOrDefault(s => s.VendedorId == vendedorId);
