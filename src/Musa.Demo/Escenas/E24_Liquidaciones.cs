@@ -71,5 +71,21 @@ public sealed class E24_Liquidaciones : IEscena
         caida.Aprobar(2, "Ana (Finanzas)");
         for (var i = 0; i < ServicioLiquidaciones.MaxIntentos; i++) await caida.ProcesarBandejaAsync(ct);
         Ui.Mal($"Liquidación #2: {caida.MensajesMuertos[0].Motivo} → mensajes muertos · estado {otra.Estado}: firmada, no pagada, a la vista de una persona");
+
+        Ui.Paso("5 · El libro mayor solo agrega");
+        var malo = new Movimiento(2, Dinero.EnBase(10m), "Ajuste con concepto equivocado", "AJ-0001");
+        libro.Registrar(malo);
+        libro.Reversar(malo, "concepto equivocado");
+        foreach (var m in libro.Movimientos)
+            Ui.Info($"{m.Referencia,-12} {m.Concepto,-38} {Ui.Dinero(m.Monto),10}");
+        Ui.Ok($"Saldo pagado a la galería: {Ui.Dinero(libro.SaldoDe(2, "USD"))} = la liquidación · el error y su reverso quedan en el historial");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   módulo Liquidaciones/ (Liquidacion, ServicioLiquidaciones con bandeja de salida y mensajes muertos, LibroMayor), PasarelaPagosSimulada, esta escena");
+        Ui.Ok("Sin tocar:  Pedido, comisiones (escena 17), negociación (escena 23), el bus y las escenas 1–23");
+
+        Ui.Paso("En la base");
+        Ui.Info("Liquidaciones + LineasLiquidacion; BandejaDeSalida (Id, Tipo, Contenido, Intentos, Estado) insertada en la MISMA transacción que la aprobación");
+        Ui.Info("Pagos con UNIQUE (ClaveIdempotencia) · LibroMayor solo con INSERT (DENY UPDATE, DELETE): corregir es agregar un reverso");
     }
 }
