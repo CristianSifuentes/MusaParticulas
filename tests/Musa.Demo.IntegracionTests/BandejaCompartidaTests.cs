@@ -19,4 +19,16 @@ public sealed class BandejaCompartidaTests(SqlServerReal sql) : IClassFixture<Sq
         await bandeja.OlvidarAsync("Notificaciones", id);
         Assert.True(await bandeja.PrimeraVezAsync("Notificaciones", id));
     }
+
+    [FactConDocker] // 50 instancias a la vez con el mismo evento: una sola gana
+    public async Task Entre_muchas_instancias_a_la_vez_gana_una()
+    {
+        var conexion = await sql.BaseNuevaAsync();
+        IBandejaDeEntrada bandeja = await BandejaDeEntradaSql.CrearAsync(conexion);
+        var id = Guid.NewGuid();
+
+        var r = await Task.WhenAll(Enumerable.Range(0, 50).Select(_ => Task.Run(async () => await bandeja.PrimeraVezAsync("Notificaciones", id))));
+
+        Assert.Equal(1, r.Count(x => x));
+    }
 }
