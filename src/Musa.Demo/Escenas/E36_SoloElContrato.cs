@@ -19,6 +19,13 @@ public sealed class E36_SoloElContrato : IEscena
         Ui.Paso("Auditoría · lo que dejó escrito la escena 32");
         Ui.Mal("Musa.Notificaciones → Musa.Demo: el proyecto entero (dominio, datos, escenas) para reusar UNA clase");
         Ui.Nota("Separados en procesos, pero no en despliegues: cambiar una escena del demo obligaba a recompilar Notificaciones.");
+
+        Ui.Paso("Los proyectos ahora");
+        Ui.Ok("Musa.Contratos    las hormonas, Dinero y ContratoHormonas (+ grabaciones v0/v1)   → no depende de nada de Musa");
+        Ui.Ok("Musa.Plataforma   el bus (memoria y RabbitMQ), reintentos, bandejas de entrada, consola → solo del contrato");
+        Ui.Ok("Musa.Notificaciones                                                          → solo contrato + plataforma");
+        Ui.Info("Musa.Demo                                                                    → contrato + plataforma (como cualquier proceso)");
+        Ui.Nota("Dinero vive en el contrato a propósito: es vocabulario compartido (shared kernel). El dominio puede usarlo; la plataforma, no al revés.");
         return Task.CompletedTask;
     }
 }
