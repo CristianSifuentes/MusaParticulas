@@ -1,0 +1,65 @@
+// Salida/ContratoHormonas.cs · el formato de las hormonas en el cable, escrito a mano: ya no lo decide el serializador.
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+namespace Musa.Demo.Salida;
+
+/// <summary>
+/// Escena 33 · DC25, el contrato EXPLÍCITO de las hormonas en el cable. Hasta aquí el contrato era el tipo de C#: lo que
+/// System.Text.Json decidiera (Item1/Item2 en las tuplas, y TotalConMoneda, una propiedad calculada, viajando de regalo).
+/// Ahora el formato se escribe a mano, campo por campo, y es una capa anticorrupción en los dos sentidos:
+///   - Escribir: siempre v1, camelCase, nombres explícitos, nada calculado. Documentado en docs/asyncapi.yaml.
+///   - Leer: lector TOLERANTE. Entiende v1 y v0 (lo que publicaba la escena 30, grabado en Contratos/), ignora campos que no
+///     conoce (un v2 que solo agregue campos se lee sin cambiar nada) y deja en null lo opcional que falte.
+/// Reglas de evolución: agregar campos opcionales está bien; renombrar, quitar o cambiar el significado de uno NO es una
+/// versión nueva: es una hormona nueva, con otro nombre. La routing key sigue siendo el nombre del tipo, para no tocar las
+/// colas ya creadas (renombrarla sería romper a los suscriptores en producción).
+/// </summary>
+public static class ContratoHormonas
+{
+    public const int Version = 1;
+
+    // El nombre en el cable es estable aunque la clase de C# se renombre.
+    public static string NombreDe(Type tipo) => tipo.Name switch
+    {
+        nameof(PedidoCreado) => "musa.pedido.creado",
+        nameof(PedidoEnviado) => "musa.pedido.enviado",
+        nameof(SubPedidoEnviado) => "musa.subpedido.enviado",
+        _ => throw new ArgumentException($"{tipo.Name} no tiene contrato en el cable.", nameof(tipo)),
+    };
+
+    public static byte[] Escribir(IHormona hormona)
+    {
+        var o = new JsonObject { ["version"] = Version, ["eventoId"] = hormona.EventoId };
+        switch (hormona)
+        {
+            case PedidoCreado e:
+                o["pedidoId"] = e.PedidoId;
+                o["clienteId"] = e.ClienteId;
+                o["total"] = e.Total;
+                o["moneda"] = e.Moneda ?? Dinero.MonedaBase; // en el cable la moneda siempre va: nadie tiene que adivinarla
+                if (e.SubdivisionEnvioId is { } sub) o["subdivisionEnvioId"] = sub;
+                break;
+            case PedidoEnviado e:
+                o["pedidoId"] = e.PedidoId;
+                o["clienteId"] = e.ClienteId;
+                o["lineas"] = Pares(e.Lineas, "productoId");
+                if (e.Variantes is { } v) o["variantes"] = Pares(v, "varianteId");
+                break;
+            case SubPedidoEnviado e:
+                o["pedidoId"] = e.PedidoId;
+                o["clienteId"] = e.ClienteId;
+                o["vendedorId"] = e.VendedorId;
+                o["variantes"] = Pares(e.Variantes, "varianteId");
+                break;
+            default:
+                throw new ArgumentException($"{hormona.GetType().Name} no tiene contrato en el cable.", nameof(hormona));
+        }
+        return JsonSerializer.SerializeToUtf8Bytes(o);
+    }
+
+    private static JsonArray Pares(IEnumerable<(int Id, int Cantidad)> pares, string nombreId) =>
+        [.. pares.Select(x => new JsonObject { [nombreId] = x.Id, ["cantidad"] = x.Cantidad })];
+}
