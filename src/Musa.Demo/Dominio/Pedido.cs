@@ -212,10 +212,17 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
     }
 
     // El ciclo de vida: EnProceso → Enviado → Completado.
+    /// <summary>El mensaje de siempre: envía lo que falte, de todos los vendedores a la vez. Con un solo vendedor es lo de antes.</summary>
     public Resultado Enviar()
     {
         if (_lineas.Count == 0) return Resultado.Falla("Un pedido sin líneas no se puede enviar.");
-        return Transicion(EstadoPedido.EnProceso, EstadoPedido.Enviado);
+        // El mismo mensaje de error que daba Transicion: la caracterización (paso 1) lo exige palabra por palabra.
+        if (Estado != EstadoPedido.EnProceso)
+            return Resultado.Falla($"Solo un pedido {EstadoPedido.EnProceso} pasa a {EstadoPedido.Enviado} (este está {Estado}).");
+        foreach (var sub in SubPedidos.Where(s => s.Estado == EstadoPedido.EnProceso))
+            _estadoSub[sub.VendedorId] = EstadoPedido.Enviado;
+        CambiarA(EstadoPedido.Enviado);
+        return Resultado.Ok();
     }
 
     /// <summary>
@@ -235,7 +242,12 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
         return Resultado.Ok();
     }
 
-    public Resultado Completar() => Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);
+    public Resultado Completar()
+    {
+        var r = Transicion(EstadoPedido.Enviado, EstadoPedido.Completado);
+        if (r.Exito) MarcarTodos(EstadoPedido.Completado);
+        return r;
+    }
 
     // Se cancela desde EnProceso o Enviado. «is A or B»: un patrón que compara con varios valores.
     public Resultado Cancelar()
@@ -255,7 +267,7 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
         foreach (var vendedorId in _lineas.Select(l => l.VendedorId).Distinct()) _estadoSub[vendedorId] = estado;
     }
 
-    // private: la regla «solo se pasa de A a B» se escribe una vez y la usan Enviar y Completar.
+    // private: la regla «solo se pasa de A a B» se escribe una vez. Desde la escena 25 la usa Completar (Enviar despacha por partes).
     private Resultado Transicion(EstadoPedido desde, EstadoPedido hacia)
     {
         if (Estado != desde)
