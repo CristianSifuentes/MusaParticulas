@@ -60,6 +60,48 @@ public static class ContratoHormonas
         return JsonSerializer.SerializeToUtf8Bytes(o);
     }
 
+    // ✗ Sin envolver: un tipo equivocado («pedidoId»:"abc») sale como InvalidOperationException, no como JsonException.
+    public static object Leer(Type tipo, ReadOnlySpan<byte> cuerpo) => LeerSinEnvolver(tipo, cuerpo);
+
+    private static object LeerSinEnvolver(Type tipo, ReadOnlySpan<byte> cuerpo)
+    {
+        var p = new Campos(JsonNode.Parse(cuerpo) as JsonObject ?? throw new JsonException("El cuerpo no es un objeto JSON."));
+        var eventoId = p.GuidOpcional("eventoId") ?? throw new JsonException("Sin eventoId: no se puede saber si es un duplicado.");
+        return tipo.Name switch
+        {
+            nameof(PedidoCreado) => new PedidoCreado(p.Entero("pedidoId"), p.Entero("clienteId"), p.Decimal("total"),
+                                                     p.EnteroOpcional("subdivisionEnvioId"), p.TextoOpcional("moneda")) { EventoId = eventoId },
+            nameof(PedidoEnviado) => new PedidoEnviado(p.Entero("pedidoId"), p.Entero("clienteId"), p.Pares("lineas", "productoId")!,
+                                                       p.Pares("variantes", "varianteId", opcional: true)) { EventoId = eventoId },
+            nameof(SubPedidoEnviado) => new SubPedidoEnviado(p.Entero("pedidoId"), p.Entero("clienteId"), p.Entero("vendedorId"),
+                                                             p.Pares("variantes", "varianteId")!) { EventoId = eventoId },
+            _ => throw new JsonException($"No hay contrato para {tipo.Name}."),
+        };
+    }
+
     private static JsonArray Pares(IEnumerable<(int Id, int Cantidad)> pares, string nombreId) =>
         [.. pares.Select(x => new JsonObject { [nombreId] = x.Id, ["cantidad"] = x.Cantidad })];
+
+    private sealed class Campos(JsonObject raiz)
+    {
+        private JsonNode? Nodo(JsonObject o, string nombre) => o[nombre]; // ✗ exacto: «PedidoId» (v0) no es «pedidoId»
+
+        private JsonNode Obligatorio(string nombre) => Nodo(raiz, nombre) ?? throw new JsonException($"Falta el campo obligatorio «{nombre}».");
+
+        public int Entero(string n) => Obligatorio(n).GetValue<int>();
+        public decimal Decimal(string n) => Obligatorio(n).GetValue<decimal>();
+        public int? EnteroOpcional(string n) => Nodo(raiz, n)?.GetValue<int>();
+        public string? TextoOpcional(string n) => Nodo(raiz, n)?.GetValue<string>();
+        public Guid? GuidOpcional(string n) => Nodo(raiz, n) is { } v ? Guid.Parse(v.GetValue<string>()) : null;
+
+        public IReadOnlyList<(int, int)>? Pares(string nombre, string nombreId, bool opcional = false)
+        {
+            var nodo = Nodo(raiz, nombre);
+            if (nodo is null)
+                return opcional ? null : throw new JsonException($"Falta el campo obligatorio «{nombre}».");
+            return [.. nodo.AsArray().Select(x => x!.AsObject()).Select(o =>
+                ((Nodo(o, nombreId) ?? throw new JsonException($"Una línea de «{nombre}» no tiene {nombreId}.")).GetValue<int>(),
+                 (Nodo(o, "cantidad") ?? throw new JsonException($"Una línea de «{nombre}» no tiene cantidad.")).GetValue<int>()))];
+        }
+    }
 }
