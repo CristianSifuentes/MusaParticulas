@@ -5,7 +5,7 @@ using Musa.Demo.Dominio;     // Pedido, Variante
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos) : IEscena
+public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos, ILectorVariantes lectorVariantes) : IEscena
 {
     public int Numero => 21;
     public string Titulo => "Pedidos en línea: sin sucursal ni empleado, sin desaparecer de los reportes (R16)";
@@ -37,5 +37,13 @@ public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos) : IEscena
         try { _ = new Pedido(999, 6, 4, null, DateTime.Now); }
         catch (ArgumentException ex) { Ui.Mal($"new Pedido(… sucursal 4, empleado null …) → lanza: {ex.Message}"); }
         Ui.Nota("En el caso de uso es una regla de negocio (Resultado); en el constructor, un error de programación (lanza), como un CHECK.");
+
+        Ui.Paso("Y con una galería: en línea es la forma natural");
+        var variantes = (await lectorVariantes.VariantesAsync(ct)).ToDictionary(v => v.VarianteId);
+        var mixto = Pedido.EnLinea(912, 8, DateTime.Now);
+        mixto.AgregarLinea(variantes[22], 1);
+        mixto.AgregarLinea(new Variante(1004, 33, "GRAB-001-GCA", "Xilografía Selva",
+            new Dictionary<string, string> { ["presentación"] = "enmarcada" }, 189.99m, 3, VendedorId: 2), 1);
+        Ui.Ok($"Pedido.EnLinea #{mixto.PedidoId}: {mixto.SubPedidos.Count} sub-pedidos (Musa y la galería de ejemplo), sin local ni empleado");
     }
 }
