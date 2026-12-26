@@ -20,6 +20,8 @@ public sealed class E32_ProcesoAparte : IEscena
         Ui.Paso("Lo que hizo falta (casi nada, porque ya hablaba por hormonas)");
         Ui.Ok("src/Musa.Notificaciones: un host de .NET (Generic Host) con UN BackgroundService que suscribe la célula de siempre");
         Ui.Ok("Mismo nombre de receptor → misma cola «musa.Notificaciones.PedidoCreado»: el broker no sabe ni le importa en qué proceso está");
+        Ui.Ok("MUSA_RECEPTORES_REMOTOS=Notificaciones → el demo deja de suscribirla; el resto sigue igual");
+        Ui.Ok("RelevoBandejaDeSalida: cada 5 s despacha lo pendiente (PeriodicTimer), sin depender de que se cree un pedido");
         return Task.CompletedTask;
     }
 }
