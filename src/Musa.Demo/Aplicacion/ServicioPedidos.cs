@@ -1,7 +1,7 @@
 // Aplicacion/ServicioPedidos.cs · el CASO DE USO: coordina a los órganos sin hacer el trabajo de ninguno.
-using Musa.Demo.Datos;       // los puertos: ILectorCatalogo, ILectorVariantes, IRepositorioPedidos
 using Musa.Demo.Dominio;     // la célula Pedido, Resultado y las reglas de descuento
 using Musa.Demo.Mensajeria;  // IBusDeEventos y las hormonas
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Aplicacion;
 

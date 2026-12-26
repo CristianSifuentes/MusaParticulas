@@ -5,6 +5,7 @@ using Musa.Demo.Datos;               // IRegistroReservas, ReservasEnMemoria
 using Musa.Demo.Dominio;             // Ejemplar, Pedido, Variante
 using Musa.Demo.Mensajeria;          // Inventario
 using Musa.Demo.Salida;              // RelojManual
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

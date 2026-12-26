@@ -2,6 +2,7 @@
 using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido, ReporteVentasPorSucursal
 using Musa.Demo.Datos;       // ILectorCatalogo, ILectorVariantes, IRepositorioPedidos
 using Musa.Demo.Dominio;     // Pedido, Variante
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

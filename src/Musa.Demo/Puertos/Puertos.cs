@@ -1,9 +1,13 @@
-// Datos/Contratos.cs · los PUERTOS: lo que Musa le pide al mundo de afuera, sin saber quién le responde.
+// Puertos/Puertos.cs · los PUERTOS: lo que el núcleo le pide al mundo de afuera, sin saber quién le responde.
 // Un puerto es una interfaz. Un ADAPTADOR es una clase que la cumple: en memoria, SQL Server, mañana una API.
-using Musa.Demo.Mensajeria; // escena 27: IHormona y BandejaDeSalida
+using Musa.Demo.Mensajeria; // escena 27: BandejaDeSalida
 using Musa.Demo.Dominio; // los puertos hablan en el idioma del dominio: Pais, Producto, Pedido…
 
-namespace Musa.Demo.Datos;
+namespace Musa.Demo.Puertos;
+
+// Escena 38 · cierra R2. Los PUERTOS viven aquí, del lado de quien los usa (Aplicación, Mensajería, Curación, Liquidaciones),
+// y Datos/ solo los implementa (memoria o SQL Server). Antes vivían en Datos/, junto a sus implementaciones: para pedir
+// «dame los clientes» había que mirar la carpeta de quien los guarda.
 
 // Segregación de interfaces: quien solo LEE el catálogo (reportes, cotizador) no ve
 // métodos para guardar pedidos, y quien guarda pedidos no carga con el catálogo.
@@ -46,7 +50,6 @@ public interface IRepositorioPedidos
     IReadOnlyList<Pedido> Todos();
 }
 
-
 /// <summary>
 /// Escena 29 · quién usó cada precio acordado. Como la reserva de un ejemplar (escena 18): la garantía «una sola vez, entre
 /// TODOS los pedidos» no la puede dar un pedido, la da una operación atómica. En SQL: UPDATE AcuerdosDePrecio SET PedidoID = @p
@@ -59,4 +62,63 @@ public interface IRegistroAcuerdos
     void Liberar(int negociacionId, int pedidoId);
     // int? : null si nadie lo usa.
     int? UsadoPor(int negociacionId);
+}
+
+/// <summary>
+/// Segregación de interfaces: la geografía es un contrato aparte; no engordamos ILectorCatalogo
+/// ni obligamos a quien solo lee productos a conocer subdivisiones.
+/// </summary>
+public interface ILectorGeografia
+{
+    Task<IReadOnlyList<Subdivision>> SubdivisionesAsync(CancellationToken ct = default);
+
+    /// <summary>Traduce la Ciudad (texto libre) a una subdivisión. Null si el país no se reporta por subdivisión.</summary>
+    Task<Subdivision?> ResolverAsync(int paisId, string? ciudad, CancellationToken ct = default);
+}
+
+/// <summary>
+/// Contrato aparte (segregación de interfaces): quien lee productos no tiene por qué saber del organigrama.
+/// </summary>
+public interface ILectorOrganigrama
+{
+    /// <summary>Lo que sería la columna Empleados.JefeID.</summary>
+    Task<IReadOnlyList<RelacionJefe>> RelacionesAsync(CancellationToken ct = default);
+
+    /// <summary>Puestos que el organigrama necesita y que hoy no existen en Musa.</summary>
+    Task<IReadOnlyList<Empleado>> PuestosNuevosAsync(CancellationToken ct = default);
+}
+
+/// <summary>
+/// Lectura de variantes (futura tabla Variantes). Interfaz NUEVA y aparte: ILectorCatalogo no se tocó,
+/// y quien solo lista el catálogo (reportes, Rx, cotizador) no carga con variantes (segregación de interfaces).
+/// </summary>
+public interface ILectorVariantes
+{
+    Task<IReadOnlyList<Variante>> VariantesAsync(CancellationToken ct = default);
+}
+
+/// <summary>
+/// Quién tiene apartado cada ejemplar. La operación clave es ATÓMICA: entre muchos que lo intentan a la vez, gana uno.
+/// En SQL Server sería un UPDATE condicional ("… SET PedidoID = @p WHERE EjemplarID = @e AND libre") que solo vale si
+/// @@ROWCOUNT = 1, o un índice UNIQUE sobre las reservas activas: la base decide, no un "if" leído antes.
+/// </summary>
+public interface IRegistroReservas
+{
+    bool IntentarReservar(int ejemplarId, int pedidoId, DateTimeOffset vence, DateTimeOffset ahora);
+    bool Confirmar(int ejemplarId, int pedidoId);
+    void Liberar(int ejemplarId, int pedidoId);
+    int? ApartadoPor(int ejemplarId, DateTimeOffset ahora);
+}
+
+/// <summary>Lectura de creadores y autorías (futuras tablas Creadores y Autorias). Interfaz nueva; nada existente la necesita.</summary>
+public interface ILectorCreadores
+{
+    Task<IReadOnlyList<Creador>> CreadoresAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<Autoria>> AutoriasAsync(CancellationToken ct = default);
+}
+
+/// <summary>Lectura de vendedores (futura tabla Vendedores). Interfaz nueva y aparte: nada existente la necesita.</summary>
+public interface ILectorVendedores
+{
+    Task<IReadOnlyList<Vendedor>> VendedoresAsync(CancellationToken ct = default);
 }

@@ -1,6 +1,7 @@
 // Escenas/E03_InterfazVsAbstracta.cs · escena 3: dos formas de abstraer, frente a frente.
 using Musa.Demo.Datos;   // ILectorCatalogo
 using Musa.Demo.Dominio; // IReglaDescuento, Notificador
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

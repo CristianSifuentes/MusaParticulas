@@ -1,5 +1,6 @@
 // Datos/CatalogoEnMemoria.cs · un ADAPTADOR del puerto ILectorCatalogo: lee arreglos en memoria.
 using Musa.Demo.Dominio;
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Datos;
 

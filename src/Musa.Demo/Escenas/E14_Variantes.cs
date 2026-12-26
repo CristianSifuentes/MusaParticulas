@@ -4,6 +4,7 @@ using Musa.Demo.Aplicacion;           // ServicioPedidos, SolicitudPedido
 using Musa.Demo.Datos;                // ILectorCatalogo, ILectorVariantes, VariantesEnMemoria
 using Musa.Demo.Dominio;              // Pedido, Variante
 using Musa.Demo.Mensajeria;           // IBusDeEventos, Inventario
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

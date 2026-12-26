@@ -4,6 +4,7 @@ using Musa.Demo.Curacion;    // Tendencias, Coleccion
 using Musa.Demo.Datos;       // ILectorCatalogo, IRepositorioPedidos
 using Musa.Demo.Mensajeria;  // IBusDeEventos
 using Musa.Demo.Salida;      // RelojManual
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

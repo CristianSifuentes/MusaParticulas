@@ -3,6 +3,7 @@ using System.Reactive.Linq;              // Observable.Interval, Where, Select, 
 using System.Reactive.Subjects;          // Subject<T>: un flujo al que se le empujan valores a mano
 using System.Reactive.Threading.Tasks;   // ToTask: de un IObservable a una Task que se puede esperar
 using Musa.Demo.Datos;                   // ILectorCatalogo
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

@@ -1,6 +1,7 @@
 // Datos/CatalogoSqlServer.cs · OTRO adaptador del mismo puerto: lee la base Musa real.
 using Microsoft.Data.SqlClient; // SqlConnection, SqlCommand, SqlDataReader (llega con el paquete NuGet)
 using Musa.Demo.Dominio;
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Datos;
 

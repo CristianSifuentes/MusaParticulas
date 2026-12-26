@@ -1,6 +1,7 @@
 // Escenas/E02_Oop.cs · escena 2: los cuatro pilares de la orientación a objetos, sobre el descuento.
 using Musa.Demo.Datos;   // ILectorCatalogo
 using Musa.Demo.Dominio; // Pedido, Notificador, CalculadoraDescuentos
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

@@ -12,6 +12,7 @@ using Musa.Demo.Dominio;                        // Notificador y sus canales
 using Musa.Demo.Escenas;                        // IEscena
 using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores
 using Musa.Demo.Salida;                         // los adaptadores de consola de los puertos
+using Musa.Demo.Puertos;
 
 // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, "·" puede salir como "?".
 Console.OutputEncoding = Encoding.UTF8;

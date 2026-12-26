@@ -1,6 +1,7 @@
 // Escenas/E20_Idempotencia.cs · escena 20: el mismo hecho dos veces, un solo efecto.
 using Musa.Demo.Datos;       // ILectorCatalogo, ILectorVariantes, ILectorGeografia
 using Musa.Demo.Mensajeria;  // BusEnMemoria, BandejaDeEntrada, Inventario, AnaliticaVentas
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

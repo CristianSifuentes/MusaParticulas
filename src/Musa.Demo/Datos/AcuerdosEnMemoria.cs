@@ -1,5 +1,6 @@
 // Datos/AcuerdosEnMemoria.cs · el registro de acuerdos usados, en memoria. Un diccionario concurrente: acuerdo → pedido.
 using System.Collections.Concurrent;
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Datos;
 

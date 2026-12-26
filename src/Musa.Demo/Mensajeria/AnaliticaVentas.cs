@@ -1,7 +1,7 @@
 // Mensajeria/AnaliticaVentas.cs · una CÉLULA NUEVA: escucha las ventas y lleva su propio resumen por ubicación.
 using System.Collections.Concurrent;
-using Musa.Demo.Datos;
 using Musa.Demo.Dominio;
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Mensajeria;
 

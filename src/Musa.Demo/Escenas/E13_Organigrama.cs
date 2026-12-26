@@ -3,6 +3,7 @@ using Musa.Demo.Aplicacion;  // ServicioPedidos, SolicitudPedido
 using Musa.Demo.Datos;       // ILectorCatalogo, ILectorOrganigrama, OrganigramaEnMemoria
 using Musa.Demo.Dominio;     // Organigrama, RelacionJefe, Empleado
 using Musa.Demo.Mensajeria;  // IBusDeEventos
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

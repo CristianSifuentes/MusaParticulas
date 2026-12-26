@@ -4,6 +4,7 @@ using Musa.Demo.Datos;       // PedidosEnMemoria y los puertos
 using Musa.Demo.Dominio;     // Pedido, CalculadoraDescuentos
 using Musa.Demo.Mensajeria;  // BusEnMemoria, BandejaDeEntrada, BandejaDeSalida, las hormonas
 using Musa.Demo.Salida;      // BrokerSimulado
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

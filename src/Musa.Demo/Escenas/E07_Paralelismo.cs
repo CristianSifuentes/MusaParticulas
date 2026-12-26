@@ -2,6 +2,7 @@
 using System.Diagnostics; // Stopwatch
 using Musa.Demo.Datos;    // ILectorCatalogo
 using Musa.Demo.Dominio;  // Producto
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 

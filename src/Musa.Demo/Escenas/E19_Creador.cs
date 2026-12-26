@@ -1,6 +1,7 @@
 // Escenas/E19_Creador.cs · escena 19: quién hizo cada cosa, sin inventarlo.
 using Musa.Demo.Datos;     // ILectorCatalogo, ILectorCreadores
 using Musa.Demo.Dominio;   // Creador, Autorias
+using Musa.Demo.Puertos;
 
 namespace Musa.Demo.Escenas;
 
