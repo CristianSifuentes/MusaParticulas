@@ -77,4 +77,24 @@ public class AcuerdoUnicoTests
         Assert.Null(registro.UsadoPor(Acuerdo.NegociacionId));
         Assert.True(servicio.Usar(Pedido.EnLinea(906, 8, T0.DateTime), Enmarcada, Acuerdo, T0).Exito);
     }
+
+    [Fact] // G12 provisional: cancelar devuelve el acuerdo; enviar no
+    public void Cancelar_el_pedido_libera_su_acuerdo_y_enviarlo_no()
+    {
+        var registro = new AcuerdosEnMemoria();
+        var servicio = new ServicioAcuerdos(registro);
+        var cancelado = Pedido.EnLinea(907, 8, T0.DateTime);
+        var enviado = Pedido.EnLinea(908, 8, T0.DateTime);
+        var otro = new AcuerdoDePrecio(2, 8, 1004, Dinero.EnBase(170m), T0.AddHours(24));
+        servicio.Usar(cancelado, Enmarcada, Acuerdo, T0);
+        servicio.Usar(enviado, Enmarcada, otro, T0);
+
+        enviado.Enviar();
+        cancelado.Cancelar();
+
+        Assert.Equal(0, servicio.LiberarDe(enviado));
+        Assert.Equal(1, servicio.LiberarDe(cancelado));
+        Assert.True(servicio.Usar(Pedido.EnLinea(909, 8, T0.DateTime), Enmarcada, Acuerdo, T0).Exito);
+        Assert.False(servicio.Usar(Pedido.EnLinea(910, 8, T0.DateTime), Enmarcada, otro, T0).Exito);
+    }
 }
