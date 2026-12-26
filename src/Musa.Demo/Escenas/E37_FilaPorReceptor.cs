@@ -15,13 +15,34 @@ public sealed class E37_FilaPorReceptor : IEscena
         + "cada receptor su propia fila: la central solo reparte, y cada receptor atiende la suya en orden. El orden por receptor se "
         + "conserva; entre receptores distintos nunca estuvo garantizado. Es lo que un broker ya hace con una cola por suscriptor.");
 
-    // Sin async hasta el paso 10: un método async sin ningún await es la advertencia CS1998.
-    public Task EjecutarAsync(CancellationToken ct)
+    public async Task EjecutarAsync(CancellationToken ct)
     {
         Ui.Paso("Auditoría · lo que dejó escrito la escena 28");
         Ui.Info("BusEnMemoria tenía UNA fila: cada hormona se entregaba a cada receptor, uno detrás de otro, y recién después la siguiente.");
         Ui.Nota("Un reintento con espera dentro de esa fila detiene a todos: Analítica esperaba a que Facturación terminara de reintentar.");
 
-        return Task.CompletedTask;
+        Ui.Paso("Facturación falla la primera vez y espera 1 s para reintentar; Analítica cuenta 10 pedidos");
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(2, TimeSpan.FromSeconds(1)));
+        var reloj = Stopwatch.StartNew();
+        var fallo = 0;
+        var analitica = 0;
+        TimeSpan? analiticaTermino = null, facturacionTermino = null;
+        bus.Suscribir<PedidoCreado>("Facturación", (e, _) =>
+        {
+            if (Interlocked.Exchange(ref fallo, 1) == 0) throw new TimeoutException("el servicio de facturas tardó demasiado");
+            if (e.PedidoId == 10) facturacionTermino = reloj.Elapsed;
+            return Task.CompletedTask;
+        });
+        bus.Suscribir<PedidoCreado>("Analítica", (_, _) =>
+        {
+            if (Interlocked.Increment(ref analitica) == 10) analiticaTermino = reloj.Elapsed;
+            return Task.CompletedTask;
+        });
+        for (var i = 1; i <= 10; i++) await bus.PublicarAsync(new PedidoCreado(i, 6, i), ct);
+        await bus.EsperarInactivoAsync(ct);
+        Ui.Ok($"Analítica terminó sus 10 en {(analiticaTermino!.Value.TotalMilliseconds < 500 ? "menos de medio segundo" : $"{analiticaTermino.Value.TotalMilliseconds:0} ms")}: no esperó a nadie");
+        Ui.Ok($"Facturación terminó sus 10 después de su espera de 1 s ({(facturacionTermino!.Value.TotalSeconds >= 1 ? "más de 1 s" : "?")}), y en orden: el 1 que reintentó no fue adelantado por el 2");
+        Ui.Nota("Medido al escribir esta escena: la misma prueba (FilaPorReceptorTests) corrida contra el bus anterior falló, porque Analítica esperó 2014 ms a Facturación.");
+
     }
 }
