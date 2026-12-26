@@ -23,4 +23,14 @@ public class PedidoEnLineaTests
         // Comparar dos valores de una vez con una tupla: (4, 4) contra (int?, int?).
         Assert.Equal((4, 4), (p.SucursalId, p.EmpleadoId));
     }
+
+    [Fact]
+    public void Un_pedido_en_linea_no_tiene_sucursal_ni_empleado()
+    {
+        var p = Pedido.EnLinea(902, 8, Fecha);
+
+        Assert.False(p.EsDeMostrador);
+        Assert.Null(p.SucursalId);
+        Assert.Null(p.EmpleadoId);
+    }
 }
