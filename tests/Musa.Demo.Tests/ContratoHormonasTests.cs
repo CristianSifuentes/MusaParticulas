@@ -110,4 +110,21 @@ public class ContratoHormonasTests
         Assert.Null(e.Variantes);
         Assert.Equal(Id2, e.EventoId);
     }
+
+    [Theory] // Lo obligatorio que falta es un sobre ilegible: JsonException → muertos sin reintentar
+    [InlineData("""{"eventoId":"0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01","clienteId":8,"total":10}""")]
+    [InlineData("""{"pedidoId":1,"clienteId":8,"total":10}""")]
+    [InlineData("""[1,2,3]""")]
+    [InlineData("""{"eventoId":"no-es-un-guid","pedidoId":1,"clienteId":8,"total":10}""")]
+    [InlineData("""{"eventoId":"0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c01","pedidoId":"abc","clienteId":8,"total":10}""")]
+    public void Lo_obligatorio_que_falta_no_se_inventa(string cuerpo) =>
+        Assert.Throws<JsonException>(() => ContratoHormonas.Leer(typeof(PedidoCreado), System.Text.Encoding.UTF8.GetBytes(cuerpo)));
+
+    [Fact]
+    public void Cada_hormona_tiene_un_nombre_estable_en_el_cable()
+    {
+        Assert.Equal("musa.pedido.creado", ContratoHormonas.NombreDe(typeof(PedidoCreado)));
+        Assert.Equal("musa.pedido.enviado", ContratoHormonas.NombreDe(typeof(PedidoEnviado)));
+        Assert.Equal("musa.subpedido.enviado", ContratoHormonas.NombreDe(typeof(SubPedidoEnviado)));
+    }
 }
