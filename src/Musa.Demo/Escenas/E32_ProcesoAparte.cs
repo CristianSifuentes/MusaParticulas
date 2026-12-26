@@ -26,6 +26,13 @@ public sealed class E32_ProcesoAparte : IEscena
         Ui.Paso("Probado con dos procesos de verdad (ProcesoRemotoTests)");
         Ui.Info("RabbitMQ en un contenedor → la prueba lanza «dotnet Musa.Notificaciones.dll» con MUSA_BUS → publica PedidoCreado #951 dos veces");
         Ui.Ok("El otro proceso (otro pid) avisa por email y WhatsApp una vez, e ignora el duplicado con su bandeja de entrada");
+
+        Ui.Paso("Lo que deja de ser cierto al separar procesos");
+        Ui.Mal("La bandeja de entrada vive en la memoria de cada proceso: con DOS instancias de Notificaciones compitiendo por la cola,");
+        Ui.Mal("un duplicado que llegue a la otra instancia no se detecta.");
+        Ui.Info("→ Para escalar: BandejaDeEntrada (Receptor, EventoId) PRIMARY KEY en una base compartida, insertada con el efecto (escena 20).");
+        Ui.Mal("Notificaciones referencia el proyecto entero del demo para reusar la clase.");
+        Ui.Info("→ Lo que de verdad debe compartirse son los CONTRATOS de las hormonas (DC25), no el código: es el siguiente paso.");
         return Task.CompletedTask;
     }
 }
