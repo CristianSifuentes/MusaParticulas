@@ -1,0 +1,42 @@
+// Escenas/E28_MensajesMuertos.cs · escena 28: un receptor que falla siempre no se pierde en silencio.
+using Musa.Demo.Mensajeria;  // BusEnMemoria, PoliticaDeReintentos, MensajeMuerto, Notificaciones
+
+namespace Musa.Demo.Escenas;
+
+// Notificaciones, el receptor REAL: busca al cliente y falla de verdad si no existe.
+public sealed class E28_MensajesMuertos(Notificaciones notificaciones) : IEscena
+{
+    public int Numero => 28;
+    public string Titulo => "Mensajes muertos: un receptor que falla siempre no se pierde en silencio (R19)";
+    public string Idea => "Lo pasajero se reintenta solo; lo que nunca va a funcionar se aparta, por receptor, para que lo vea una persona. Ni se pierde ni se reintenta para siempre.";
+    public string Analogia => "El sistema inmune: una infección leve se resuelve sola; un patógeno que no se puede destruir se encapsula en un granuloma. Queda aislado y a la vista, y el resto del organismo sigue funcionando.";
+    public (string, string) Entrevista => (
+        "Un consumidor de tu cola falla siempre con un mensaje. ¿Qué haces?",
+        "Distingo lo pasajero de lo venenoso. Reintento unas pocas veces con espera creciente; si no sale, lo muevo a una cola de "
+        + "mensajes muertos por consumidor (los demás ya lo procesaron), con el motivo y el mensaje entero. Alerto, una persona "
+        + "arregla la causa y lo reenvía solo a ese consumidor; la idempotencia evita un segundo efecto. Nunca lo reintento para "
+        + "siempre: bloquea la fila y gasta recursos.");
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // Un bus PROPIO, con bandeja de entrada y 3 intentos cortos: lo que pasa aquí no toca a las demás escenas.
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(20)));
+        var analitica = 0;
+        var facturacionCaida = false;
+        var facturas = 0;
+        var lenta = 0;
+        bus.Suscribir<PedidoCreado>("Notificaciones", notificaciones.AlCrearseUnPedido);
+        bus.Suscribir<PedidoCreado>("Analítica", (_, _) => { Interlocked.Increment(ref analitica); return Task.CompletedTask; });
+        bus.Suscribir<PedidoCreado>("Facturación", (e, _) => // EJEMPLO: un servicio externo de facturas
+        {
+            if (e.PedidoId == 941 && ++lenta < 3) throw new TimeoutException("el servicio de facturas tardó demasiado");
+            if (facturacionCaida) throw new InvalidOperationException("servicio de facturas caído");
+            Interlocked.Increment(ref facturas);
+            return Task.CompletedTask;
+        });
+
+        Ui.Paso("Auditoría · hasta hoy, una falla se escribía en consola y se olvidaba");
+        Ui.Info("BusEnMemoria: catch → Ui.Mal(\"… falló con …\") y sigue. La escena 20 la reintentaba solo si alguien REENVIABA el evento.");
+        Ui.Nota("Nadie lo reenvía solo. Con un receptor que falla siempre, esa hormona se perdía para él sin que nadie lo supiera.");
+    }
+}
