@@ -1,0 +1,1262 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la coagulación</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 33 · guía para teclear a mano</p>
+<h1>La<br>coagulación</h1><p class="sub">escena 24: liquidaciones sin pago doble ni sin firma</p>
+<p class="lead">La rama <code>feature/32-escena-24-liquidaciones</code> de <code>MusaEvolutivo</code> (1 commit, 8 archivos, 497 líneas) en <b>20 commits</b>: pagarle a un vendedor es mover dinero de un tercero. El sistema propone, una persona firma, el pago ocurre después con una clave que hace imposible pagar dos veces, lo que falla demasiado queda a la vista y el libro mayor solo agrega. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–3</td><td>El sistema propone</td><td>vocabulario, puerto de la pasarela y solo lo despachado del vendedor</td></tr><tr><td>4–6</td><td>La persona firma</td><td>la orden sin pagar, nunca «sistema», nunca pagar sin firma</td></tr><tr><td>7–8</td><td>El libro mayor</td><td>solo agregar; corregir es reversar</td></tr><tr><td>9–11</td><td>El pago, después</td><td>la pasarela con la trampa, la bandeja de salida y los mensajes muertos</td></tr><tr><td>12–15</td><td>Lo nuevo, fijado</td><td>13 pruebas: 129 en verde</td></tr><tr><td>16–20</td><td>La escena 24</td><td>propuesta, firma, la trampa, el libro y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 24</b></td><td><b>las liquidaciones</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 32</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/65-escena-24-liquidaciones</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 20).</p>
+<h3>El laboratorio</h3><p>Los pasos 1 a 11 se prueban en el laboratorio (plantilla A). Los pasos 2, 4 y 10 muestran un agujero a propósito que el paso siguiente cierra,
+y el 9 muestra la trampa del pago doble. Desde el 11 corre <code>dotnet test</code> y desde el 16, <code>dotnet run -- --escena 24</code>.
+Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714 de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Dominio;
+using Musa.Demo.Liquidaciones;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se dispara un paso de la cascada y se mira si exige el anterior.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Si el dinero puede moverse sin firma o dos veces.&quot;);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        await Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">El vocabulario del dinero ajeno</div><h2>Liquidaciones/ nace con su vocabulario y el puerto IPasarelaPagos</h2></div></div>
+<p class="analogia">Estados, la línea con su neto, la orden de pago con su clave y el puerto hacia la pasarela.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Liquidaciones/Liquidacion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Liquidaciones/Liquidacion.cs | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Liquidaciones/Liquidacion.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,28 @@</span><span class="add">+// Liquidaciones/Liquidacion.cs · el segundo módulo con carpeta propia: pagarle a un tercero, con todas las reglas juntas.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Liquidaciones;</span><span class="add">+</span><span class="add">+// Escena 24 · liquidar es pagarle a un vendedor lo que vendió, menos la comisión. Mueve dinero de TERCEROS, así que aquí</span><span class="add">+// se juntan todas las reglas que veníamos escribiendo: el sistema propone, una persona firma, el pago se ejecuta en una</span><span class="add">+// vuelta posterior (bandeja de salida, DC23), con clave de idempotencia ante la pasarela, y lo que falla demasiadas veces</span><span class="add">+// va a mensajes muertos (R19) para que lo vea una persona. Nada se corrige con UPDATE: se agregan asientos.</span><span class="add">+</span><span class="add">+public enum EstadoLiquidacion { Propuesta, Aprobada, Pagada, Rechazada }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Una línea por sub-pedido del vendedor. Neto = lo que se le paga.&lt;/summary&gt;</span><span class="add">+public sealed record LineaLiquidacion(int PedidoId, Dinero Subtotal, Dinero Comision)</span><span class="add">+{</span><span class="add">+    // Dinero - Dinero: el operador de la escena 16, que se niega a restar monedas distintas.</span><span class="add">+    public Dinero Neto =&gt; Subtotal - Comision;</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Lo que se le manda a la pasarela. La clave es estable: reintentar con ella nunca paga dos veces.&lt;/summary&gt;</span><span class="add">+public sealed record OrdenDePago(string ClaveIdempotencia, int LiquidacionId, int VendedorId, Dinero Monto);</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Puerto hacia la pasarela de pagos (un ente externo, escena 15). En producción: el API de transferencias del proveedor.&lt;/summary&gt;</span><span class="add">+// Resultado&lt;string&gt;: la referencia de la transferencia, o por qué no se pudo. Una caída es una respuesta, no una excepción.</span><span class="add">+public interface IPasarelaPagos</span><span class="add">+{</span><span class="add">+    Task&lt;Resultado&lt;string&gt;&gt; TransferirAsync(OrdenDePago orden, CancellationToken ct = default);</span><span class="add">+}</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var linea = new LineaLiquidacion(901, Dinero.EnBase(189.99m), Dinero.EnBase(38.00m));
+Ui.Info($&quot;pedido #{linea.PedidoId}: {linea.Subtotal} − {linea.Comision} = {linea.Neto}&quot;);
+Ui.Info($&quot;{new OrdenDePago(&quot;liquidacion-1&quot;, 1, 2, linea.Neto)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   pedido #901: 189.99 USD − 38.00 USD = 151.99 USD
+   OrdenDePago { ClaveIdempotencia = liquidacion-1, LiquidacionId = 1, VendedorId = 2, Monto = 151.99 USD }</pre></div><h3>Por qué así</h3><ul><li><b>Segundo contexto con carpeta propia</b>: <code>Liquidaciones/</code>. Mueve dinero de terceros: aquí se juntan todas las reglas de las partes anteriores.</li><li>La pasarela es un <b>ente externo</b> (escena 15): el núcleo solo conoce el puerto. Una caída es un <code>Resultado</code>, no una excepción.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Liquidaciones/
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Liquidaciones/ nace con su vocabulario y el puerto IPasarelaPagos&quot;</b></pre><p class='commit'>Commit de referencia: f566115. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El sistema propone</div><h2>Liquidacion.Proponer toma solo el sub-pedido del vendedor</h2></div></div>
+<p class="analogia">La célula Liquidacion toma el sub-pedido del vendedor y calcula comisión y neto. Pero liquida también lo que no se despachó.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Liquidaciones/Liquidacion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Liquidaciones/Liquidacion.cs | 36 ++++++++++++++++++++++++++++++
+ 1 file changed, 36 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Liquidaciones/Liquidacion.cs</span><span class="hunk">@@ -25,4 +25,40 @@ public sealed record OrdenDePago(string ClaveIdempotencia, int LiquidacionId, in</span><span class="ctx"> public interface IPasarelaPagos</span><span class="ctx"> {</span><span class="ctx">     Task&lt;Resultado&lt;string&gt;&gt; TransferirAsync(OrdenDePago orden, CancellationToken ct = default);</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;La célula. Sus montos se fijan al proponerla y no cambian; solo avanza de estado por mensajes.&lt;/summary&gt;</span><span class="add">+public sealed class Liquidacion</span><span class="add">+{</span><span class="add">+    public int LiquidacionId { get; }</span><span class="add">+    public int VendedorId { get; }</span><span class="add">+    public IReadOnlyList&lt;LineaLiquidacion&gt; Lineas { get; }</span><span class="add">+    public EstadoLiquidacion Estado { get; private set; } = EstadoLiquidacion.Propuesta;</span><span class="add">+</span><span class="add">+    // Aggregate: suma los netos con el + de Dinero (sin semilla: Proponer garantiza al menos una línea desde el paso 3).</span><span class="add">+    public Dinero Total =&gt; Lineas.Select(l =&gt; l.Neto).Aggregate((a, b) =&gt; a + b);</span><span class="add">+    // La clave sale de la IDENTIDAD de la liquidación: la misma liquidación siempre manda la misma clave.</span><span class="add">+    public string ClaveIdempotencia =&gt; $&quot;liquidacion-{LiquidacionId}&quot;;</span><span class="add">+</span><span class="add">+    private Liquidacion(int id, int vendedorId, IReadOnlyList&lt;LineaLiquidacion&gt; lineas)</span><span class="add">+    {</span><span class="add">+        LiquidacionId = id;</span><span class="add">+        VendedorId = vendedorId;</span><span class="add">+        Lineas = lineas;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// El SISTEMA propone: de cada pedido DESPACHADO toma solo la parte del vendedor (su sub-pedido) y calcula subtotal,</span><span class="add">+    /// comisión y neto. Lo que no se despachó no se liquida; lo de otros vendedores no se ve.</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    public static Resultado&lt;Liquidacion&gt; Proponer(int id, Vendedor vendedor, IEnumerable&lt;Pedido&gt; pedidos)</span><span class="add">+    {</span><span class="add">+        var lista = pedidos.ToList(); // se recorre varias veces: se materializa una sola vez</span><span class="add">+</span><span class="add">+        // Solo el sub-pedido de ESTE vendedor (escena 17): lo de Musa u otros vendedores ni siquiera se ve.</span><span class="add">+        var subPedidos = lista.Select(p =&gt; (p.PedidoId, Sub: p.SubPedidoDe(vendedor.VendedorId))).Where(s =&gt; s.Sub is not null).ToList();</span><span class="add">+</span><span class="add">+        var lineas = subPedidos.Select(s =&gt; new LineaLiquidacion(s.PedidoId, s.Sub!.Subtotal, vendedor.ComisionSobre(s.Sub.Subtotal))).ToList();</span><span class="add">+        return Resultado&lt;Liquidacion&gt;.Ok(new Liquidacion(id, vendedor.VendedorId, lineas));</span><span class="add">+    }</span><span class="ctx"> }</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var fecha = new DateTime(2026, 12, 19);
+var galeria = new Vendedor(2, &quot;Galería&quot;, 2, 0.20m);
+var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);
+var bloc = new Variante(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Variante.SinAtributos, 22.99m, 180);
+var despachado = Pedido.EnLinea(901, 8, fecha);
+despachado.AgregarLinea(enmarcada, 1);
+despachado.AgregarLinea(bloc, 1);
+despachado.Enviar();
+var sinEnviar = Pedido.EnLinea(902, 8, fecha);
+sinEnviar.AgregarLinea(enmarcada, 1);
+var r = Liquidacion.Proponer(1, galeria, [despachado, sinEnviar]);
+if (r.Exito) Ui.Mal($&quot;con el #902 sin despachar → propuesta de {r.Valor!.Total} ({r.Valor.Lineas.Count} líneas)&quot;);
+else Ui.Ok($&quot;con el #902 sin despachar → {r.Error}&quot;);
+var buena = Liquidacion.Proponer(1, galeria, [despachado]).Valor!;
+foreach (var l in buena.Lineas) Ui.Info($&quot;pedido #{l.PedidoId}: {l.Subtotal} − {l.Comision} = {l.Neto} (el bloc de Musa no aparece)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ con el #902 sin despachar → propuesta de 303.98 USD (2 líneas)
+   pedido #901: 189.99 USD − 38.00 USD = 151.99 USD (el bloc de Musa no aparece)</pre></div><h3>Por qué así</h3><ul><li>Solo el sub-pedido del vendedor (escena 17): el bloc de Musa del mismo pedido ni siquiera aparece.</li><li><b>El agujero</b>: el pedido #902 todavía no sale y se liquida igual. Pagarle a un vendedor algo que no despachó es dinero que quizá no vuelve.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Liquidaciones/Liquidacion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Liquidacion.Proponer toma solo el sub-pedido del vendedor&quot;</b></pre><p class='commit'>Commit de referencia: f5f1833. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Solo lo despachado</div><h2>Proponer liquida solo lo despachado, sin repetir y en una moneda</h2></div></div>
+<p class="analogia">Proponer valida: despachado, sin repetir pedidos, con algo que liquidar y en una sola moneda.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Liquidaciones/Liquidacion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Liquidaciones/Liquidacion.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Liquidaciones/Liquidacion.cs</span><span class="hunk">@@ -54,9 +54,17 @@ public sealed class Liquidacion</span><span class="ctx">     public static Resultado&lt;Liquidacion&gt; Proponer(int id, Vendedor vendedor, IEnumerable&lt;Pedido&gt; pedidos)</span><span class="ctx">     {</span><span class="ctx">         var lista = pedidos.ToList(); // se recorre varias veces: se materializa una sola vez</span><span class="add">+        // «is not (A or B)»: patrón negado y combinado (C# 9).</span><span class="add">+        if (lista.Any(p =&gt; p.Estado is not (EstadoPedido.Enviado or EstadoPedido.Completado)))</span><span class="add">+            return Resultado&lt;Liquidacion&gt;.Falla(&quot;Solo se liquida lo que ya se despachó.&quot;);</span><span class="add">+        if (lista.Select(p =&gt; p.PedidoId).Distinct().Count() != lista.Count)</span><span class="add">+            return Resultado&lt;Liquidacion&gt;.Falla(&quot;Un pedido no se liquida dos veces en la misma liquidación.&quot;);</span><span class="ctx"> </span><span class="ctx">         // Solo el sub-pedido de ESTE vendedor (escena 17): lo de Musa u otros vendedores ni siquiera se ve.</span><span class="ctx">         var subPedidos = lista.Select(p =&gt; (p.PedidoId, Sub: p.SubPedidoDe(vendedor.VendedorId))).Where(s =&gt; s.Sub is not null).ToList();</span><span class="add">+        if (subPedidos.Count == 0) return Resultado&lt;Liquidacion&gt;.Falla(&quot;No hay nada de este vendedor que liquidar.&quot;);</span><span class="add">+        if (subPedidos.Select(s =&gt; s.Sub!.Subtotal.Moneda).Distinct().Count() &gt; 1)</span><span class="add">+            return Resultado&lt;Liquidacion&gt;.Falla(&quot;Una liquidación va en una sola moneda.&quot;);</span><span class="ctx"> </span><span class="ctx">         var lineas = subPedidos.Select(s =&gt; new LineaLiquidacion(s.PedidoId, s.Sub!.Subtotal, vendedor.ComisionSobre(s.Sub.Subtotal))).ToList();</span><span class="ctx">         return Resultado&lt;Liquidacion&gt;.Ok(new Liquidacion(id, vendedor.VendedorId, lineas));</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var fecha = new DateTime(2026, 12, 19);
+var galeria = new Vendedor(2, &quot;Galería&quot;, 2, 0.20m);
+var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);
+var bloc = new Variante(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Variante.SinAtributos, 22.99m, 180);
+var despachado = Pedido.EnLinea(901, 8, fecha);
+despachado.AgregarLinea(enmarcada, 1);
+despachado.AgregarLinea(bloc, 1);
+despachado.Enviar();
+var sinEnviar = Pedido.EnLinea(902, 8, fecha);
+sinEnviar.AgregarLinea(enmarcada, 1);
+var r = Liquidacion.Proponer(1, galeria, [despachado, sinEnviar]);
+if (r.Exito) Ui.Mal($&quot;con el #902 sin despachar → propuesta de {r.Valor!.Total} ({r.Valor.Lineas.Count} líneas)&quot;);
+else Ui.Ok($&quot;con el #902 sin despachar → {r.Error}&quot;);
+var buena = Liquidacion.Proponer(1, galeria, [despachado]).Valor!;
+foreach (var l in buena.Lineas) Ui.Info($&quot;pedido #{l.PedidoId}: {l.Subtotal} − {l.Comision} = {l.Neto} (el bloc de Musa no aparece)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ con el #902 sin despachar → Solo se liquida lo que ya se despachó.
+   pedido #901: 189.99 USD − 38.00 USD = 151.99 USD (el bloc de Musa no aparece)</pre></div><h3>Por qué así</h3><ul><li><code>is not (Enviado or Completado)</code>: un patrón negado y combinado (C# 9).</li><li>Con la regla de «al menos una línea», <code>Total</code> puede usar <code>Aggregate</code> sin semilla sin miedo a una lista vacía.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Liquidaciones/Liquidacion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: Proponer liquida solo lo despachado, sin repetir y en una moneda&quot;</b></pre><p class='commit'>Commit de referencia: 47f7998. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">La firma</div><h2>Liquidacion.Aprobar devuelve la orden de pago</h2></div></div>
+<p class="analogia">Aprobar devuelve la orden de pago, sin pagar. Pero acepta la firma «sistema».</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Liquidaciones/Liquidacion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Liquidaciones/Liquidacion.cs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Liquidaciones/Liquidacion.cs</span><span class="hunk">@@ -34,6 +34,7 @@ public sealed class Liquidacion</span><span class="ctx">     public int VendedorId { get; }</span><span class="ctx">     public IReadOnlyList&lt;LineaLiquidacion&gt; Lineas { get; }</span><span class="ctx">     public EstadoLiquidacion Estado { get; private set; } = EstadoLiquidacion.Propuesta;</span><span class="add">+    public string? AprobadaPor { get; private set; }</span><span class="ctx"> </span><span class="ctx">     // Aggregate: suma los netos con el + de Dinero (sin semilla: Proponer garantiza al menos una línea desde el paso 3).</span><span class="ctx">     public Dinero Total =&gt; Lineas.Select(l =&gt; l.Neto).Aggregate((a, b) =&gt; a + b);</span><span class="hunk">@@ -69,4 +70,14 @@ public sealed class Liquidacion</span><span class="ctx">         var lineas = subPedidos.Select(s =&gt; new LineaLiquidacion(s.PedidoId, s.Sub!.Subtotal, vendedor.ComisionSobre(s.Sub.Subtotal))).ToList();</span><span class="ctx">         return Resultado&lt;Liquidacion&gt;.Ok(new Liquidacion(id, vendedor.VendedorId, lineas));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Una PERSONA firma. &quot;sistema&quot; no firma: el modelo propone, el sistema valida, el humano firma.&lt;/summary&gt;</span><span class="add">+    public Resultado&lt;OrdenDePago&gt; Aprobar(string persona)</span><span class="add">+    {</span><span class="add">+        if (Estado != EstadoLiquidacion.Propuesta) return Resultado&lt;OrdenDePago&gt;.Falla($&quot;La liquidación está {Estado}.&quot;);</span><span class="add">+        Estado = EstadoLiquidacion.Aprobada;</span><span class="add">+        AprobadaPor = persona.Trim();</span><span class="add">+        // Aprobar DEVUELVE la orden de pago, no paga: quién y cuándo se paga lo decide el servicio (bandeja de salida).</span><span class="add">+        return Resultado&lt;OrdenDePago&gt;.Ok(new OrdenDePago(ClaveIdempotencia, LiquidacionId, VendedorId, Total));</span><span class="add">+    }</span><span class="ctx"> }</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var fecha = new DateTime(2026, 12, 19);
+var galeria = new Vendedor(2, &quot;Galería&quot;, 2, 0.20m);
+var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);
+var bloc = new Variante(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Variante.SinAtributos, 22.99m, 180);
+var despachado = Pedido.EnLinea(901, 8, fecha);
+despachado.AgregarLinea(enmarcada, 1);
+despachado.AgregarLinea(bloc, 1);
+despachado.Enviar();
+var sinEnviar = Pedido.EnLinea(902, 8, fecha);
+sinEnviar.AgregarLinea(enmarcada, 1);
+var liquidacion = Liquidacion.Proponer(1, galeria, [despachado]).Valor!;
+foreach (var persona in new[] { &quot;sistema&quot;, &quot;  &quot;, &quot;Ana (Finanzas)&quot; })
+{
+    var orden = Liquidacion.Proponer(1, galeria, [despachado]).Valor!.Aprobar(persona);
+    if (orden.Exito) Ui.Info($&quot;firma «{persona}» → orden {orden.Valor!.ClaveIdempotencia} por {orden.Valor.Monto}&quot;);
+    else Ui.Mal($&quot;firma «{persona}» → {orden.Error}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   firma «sistema» → orden liquidacion-1 por 151.99 USD
+   firma «  » → orden liquidacion-1 por 151.99 USD
+   firma «Ana (Finanzas)» → orden liquidacion-1 por 151.99 USD</pre></div><h3>Por qué así</h3><ul><li>Aprobar <b>devuelve</b> la orden, no llama a la pasarela: quién y cuándo paga lo decide el servicio (paso 10).</li><li><b>El agujero</b>: «sistema» y una firma en blanco aprueban. El Plan FDE dice: el modelo propone, el sistema valida, <b>el humano firma</b>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Liquidaciones/Liquidacion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Liquidacion.Aprobar devuelve la orden de pago&quot;</b></pre><p class='commit'>Commit de referencia: 2415a0b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Una persona con nombre</div><h2>solo una persona con nombre aprueba una liquidación</h2></div></div>
+<p class="analogia">«sistema» no firma, ni una firma vacía.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Liquidaciones/Liquidacion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Liquidaciones/Liquidacion.cs | 3 +++
+ 1 file changed, 3 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Liquidaciones/Liquidacion.cs</span><span class="hunk">@@ -75,6 +75,9 @@ public sealed class Liquidacion</span><span class="ctx">     public Resultado&lt;OrdenDePago&gt; Aprobar(string persona)</span><span class="ctx">     {</span><span class="ctx">         if (Estado != EstadoLiquidacion.Propuesta) return Resultado&lt;OrdenDePago&gt;.Falla($&quot;La liquidación está {Estado}.&quot;);</span><span class="add">+        // OrdinalIgnoreCase: «Sistema» y «SISTEMA» tampoco firman.</span><span class="add">+        if (string.IsNullOrWhiteSpace(persona) || persona.Trim().Equals(&quot;sistema&quot;, StringComparison.OrdinalIgnoreCase))</span><span class="add">+            return Resultado&lt;OrdenDePago&gt;.Falla(&quot;Una liquidación la aprueba una persona con nombre, nunca el sistema.&quot;);</span><span class="ctx">         Estado = EstadoLiquidacion.Aprobada;</span><span class="ctx">         AprobadaPor = persona.Trim();</span><span class="ctx">         // Aprobar DEVUELVE la orden de pago, no paga: quién y cuándo se paga lo decide el servicio (bandeja de salida).</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var fecha = new DateTime(2026, 12, 19);
+var galeria = new Vendedor(2, &quot;Galería&quot;, 2, 0.20m);
+var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);
+var bloc = new Variante(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Variante.SinAtributos, 22.99m, 180);
+var despachado = Pedido.EnLinea(901, 8, fecha);
+despachado.AgregarLinea(enmarcada, 1);
+despachado.AgregarLinea(bloc, 1);
+despachado.Enviar();
+var sinEnviar = Pedido.EnLinea(902, 8, fecha);
+sinEnviar.AgregarLinea(enmarcada, 1);
+var liquidacion = Liquidacion.Proponer(1, galeria, [despachado]).Valor!;
+foreach (var persona in new[] { &quot;sistema&quot;, &quot;  &quot;, &quot;Ana (Finanzas)&quot; })
+{
+    var orden = Liquidacion.Proponer(1, galeria, [despachado]).Valor!.Aprobar(persona);
+    if (orden.Exito) Ui.Info($&quot;firma «{persona}» → orden {orden.Valor!.ClaveIdempotencia} por {orden.Valor.Monto}&quot;);
+    else Ui.Mal($&quot;firma «{persona}» → {orden.Error}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ firma «sistema» → Una liquidación la aprueba una persona con nombre, nunca el sistema.
+   ✗ firma «  » → Una liquidación la aprueba una persona con nombre, nunca el sistema.
+   firma «Ana (Finanzas)» → orden liquidacion-1 por 151.99 USD</pre></div><h3>Por qué así</h3><ul><li><code>StringComparison.OrdinalIgnoreCase</code>: «Sistema» y «SISTEMA» tampoco firman.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Liquidaciones/Liquidacion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;fix: solo una persona con nombre aprueba una liquidación&quot;</b></pre><p class='commit'>Commit de referencia: 8945f41. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Nunca sin firma</div><h2>MarcarPagada (solo lo firmado) y Rechazar</h2></div></div>
+<p class="analogia">MarcarPagada solo desde Aprobada (e idempotente ante la misma confirmación); Rechazar solo desde Propuesta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Liquidaciones/Liquidacion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Liquidaciones/Liquidacion.cs | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Liquidaciones/Liquidacion.cs</span><span class="hunk">@@ -35,6 +35,7 @@ public sealed class Liquidacion</span><span class="ctx">     public IReadOnlyList&lt;LineaLiquidacion&gt; Lineas { get; }</span><span class="ctx">     public EstadoLiquidacion Estado { get; private set; } = EstadoLiquidacion.Propuesta;</span><span class="ctx">     public string? AprobadaPor { get; private set; }</span><span class="add">+    public string? ReferenciaPago { get; private set; }</span><span class="ctx"> </span><span class="ctx">     // Aggregate: suma los netos con el + de Dinero (sin semilla: Proponer garantiza al menos una línea desde el paso 3).</span><span class="ctx">     public Dinero Total =&gt; Lineas.Select(l =&gt; l.Neto).Aggregate((a, b) =&gt; a + b);</span><span class="hunk">@@ -83,4 +84,22 @@ public sealed class Liquidacion</span><span class="ctx">         // Aprobar DEVUELVE la orden de pago, no paga: quién y cuándo se paga lo decide el servicio (bandeja de salida).</span><span class="ctx">         return Resultado&lt;OrdenDePago&gt;.Ok(new OrdenDePago(ClaveIdempotencia, LiquidacionId, VendedorId, Total));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Solo desde Aprobada: nunca se paga algo que nadie firmó.&lt;/summary&gt;</span><span class="add">+    public Resultado MarcarPagada(string referencia)</span><span class="add">+    {</span><span class="add">+        // Idempotente: la misma confirmación que llega dos veces no es un error ni un segundo pago.</span><span class="add">+        if (Estado == EstadoLiquidacion.Pagada &amp;&amp; referencia == ReferenciaPago) return Resultado.Ok(); // la misma confirmación, otra vez</span><span class="add">+        if (Estado != EstadoLiquidacion.Aprobada) return Resultado.Falla($&quot;Solo se paga una liquidación aprobada (esta está {Estado}).&quot;);</span><span class="add">+        Estado = EstadoLiquidacion.Pagada;</span><span class="add">+        ReferenciaPago = referencia;</span><span class="add">+        return Resultado.Ok();</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    public Resultado Rechazar()</span><span class="add">+    {</span><span class="add">+        if (Estado != EstadoLiquidacion.Propuesta) return Resultado.Falla($&quot;La liquidación está {Estado}.&quot;);</span><span class="add">+        Estado = EstadoLiquidacion.Rechazada;</span><span class="add">+        return Resultado.Ok();</span><span class="add">+    }</span><span class="ctx"> }</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var fecha = new DateTime(2026, 12, 19);
+var galeria = new Vendedor(2, &quot;Galería&quot;, 2, 0.20m);
+var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);
+var bloc = new Variante(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Variante.SinAtributos, 22.99m, 180);
+var despachado = Pedido.EnLinea(901, 8, fecha);
+despachado.AgregarLinea(enmarcada, 1);
+despachado.AgregarLinea(bloc, 1);
+despachado.Enviar();
+var sinEnviar = Pedido.EnLinea(902, 8, fecha);
+sinEnviar.AgregarLinea(enmarcada, 1);
+var liquidacion = Liquidacion.Proponer(1, galeria, [despachado]).Valor!;
+Ui.Mal($&quot;pagar sin firma → {liquidacion.MarcarPagada(&quot;TRX-0001&quot;).Error}&quot;);
+liquidacion.Aprobar(&quot;Ana (Finanzas)&quot;);
+Ui.Ok($&quot;después de firmar → {(liquidacion.MarcarPagada(&quot;TRX-0001&quot;).Exito ? &quot;pagada&quot; : &quot;no&quot;)} · la misma confirmación otra vez → {(liquidacion.MarcarPagada(&quot;TRX-0001&quot;).Exito ? &quot;ok, sin cambios&quot; : &quot;error&quot;)}&quot;);
+Ui.Info($&quot;estado {liquidacion.Estado} · firmó {liquidacion.AprobadaPor} · referencia {liquidacion.ReferenciaPago}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ pagar sin firma → Solo se paga una liquidación aprobada (esta está Propuesta).
+   ✓ después de firmar → pagada · la misma confirmación otra vez → ok, sin cambios
+   estado Pagada · firmó Ana (Finanzas) · referencia TRX-0001</pre></div><h3>Por qué así</h3><ul><li>La misma confirmación que llega dos veces no es un error: <code>MarcarPagada</code> es idempotente.</li><li>Ningún camino lleva de Propuesta a Pagada sin pasar por Aprobada: la cascada exige cada paso.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Liquidaciones/Liquidacion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: MarcarPagada (solo lo firmado) y Rechazar&quot;</b></pre><p class='commit'>Commit de referencia: 18cd509. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El libro mayor</div><h2>LibroMayor de solo agregar</h2></div></div>
+<p class="analogia">Un libro de solo agregar: Registrar, Movimientos y SaldoDe.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Liquidaciones/Liquidacion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Liquidaciones/Liquidacion.cs | 22 +++++++++++++++++++++-
+ 1 file changed, 21 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Liquidaciones/Liquidacion.cs</span><span class="hunk">@@ -102,4 +102,24 @@ public sealed class Liquidacion</span><span class="ctx">         Estado = EstadoLiquidacion.Rechazada;</span><span class="ctx">         return Resultado.Ok();</span><span class="ctx">     }</span><span class="del">-}</span><span class="ctx">\ No newline at end of file</span><span class="add">+}</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Un asiento. El libro solo AGREGA: un error se corrige con un reverso y un asiento nuevo, nunca editando.&lt;/summary&gt;</span><span class="add">+public sealed record Movimiento(int VendedorId, Dinero Monto, string Concepto, string Referencia);</span><span class="add">+</span><span class="add">+public sealed class LibroMayor</span><span class="add">+{</span><span class="add">+    private readonly List&lt;Movimiento&gt; _movimientos = [];</span><span class="add">+    private readonly Lock _candado = new(); // System.Threading.Lock (.NET 9): el candado dedicado de la parte 26</span><span class="add">+</span><span class="add">+    // Se devuelve una COPIA ([.. lista]) tomada bajo el candado: quien lee no ve la lista cambiar mientras la recorre.</span><span class="add">+    public IReadOnlyList&lt;Movimiento&gt; Movimientos { get { lock (_candado) return [.. _movimientos]; } }</span><span class="add">+</span><span class="add">+    // No hay Editar ni Borrar: la única forma de cambiar el libro es agregar.</span><span class="add">+    public void Registrar(Movimiento m) { lock (_candado) _movimientos.Add(m); }</span><span class="add">+</span><span class="add">+    // Aggregate CON semilla (Dinero.Cero): un vendedor sin movimientos tiene saldo cero, no una excepción.</span><span class="add">+    public Dinero SaldoDe(int vendedorId, string moneda) =&gt;</span><span class="add">+        Movimientos.Where(m =&gt; m.VendedorId == vendedorId &amp;&amp; m.Monto.Moneda == moneda)</span><span class="add">+                   .Select(m =&gt; m.Monto).Aggregate(Dinero.Cero(moneda), (a, b) =&gt; a + b);</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var libro = new LibroMayor();
+libro.Registrar(new Movimiento(2, Dinero.EnBase(151.99m), &quot;Pago de la liquidación #1&quot;, &quot;TRX-0001&quot;));
+libro.Registrar(new Movimiento(2, Dinero.EnBase(10m), &quot;Ajuste&quot;, &quot;AJ-0001&quot;));
+Ui.Info($&quot;movimientos: {libro.Movimientos.Count} · saldo de la galería: {libro.SaldoDe(2, &quot;USD&quot;)} · de un vendedor sin movimientos: {libro.SaldoDe(9, &quot;USD&quot;)}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   movimientos: 2 · saldo de la galería: 161.99 USD · de un vendedor sin movimientos: 0.00 USD</pre></div><h3>Por qué así</h3><ul><li>No hay método para editar ni borrar: la única forma de cambiar el libro es agregar un asiento.</li><li><code>Aggregate</code> con semilla (<code>Dinero.Cero</code>): un vendedor sin movimientos tiene saldo cero, no una excepción.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Liquidaciones/Liquidacion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: LibroMayor de solo agregar&quot;</b></pre><p class='commit'>Commit de referencia: c07819c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Corregir sin borrar</div><h2>LibroMayor.Reversar</h2></div></div>
+<p class="analogia">Un error se corrige con un reverso: otro asiento, con el monto en negativo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Liquidaciones/Liquidacion.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Liquidaciones/Liquidacion.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Liquidaciones/Liquidacion.cs</span><span class="hunk">@@ -118,6 +118,10 @@ public sealed class LibroMayor</span><span class="ctx">     // No hay Editar ni Borrar: la única forma de cambiar el libro es agregar.</span><span class="ctx">     public void Registrar(Movimiento m) { lock (_candado) _movimientos.Add(m); }</span><span class="ctx"> </span><span class="add">+    // with: un asiento nuevo, copia del original con el monto en negativo. El original queda intacto en el historial.</span><span class="add">+    public void Reversar(Movimiento m, string motivo) =&gt;</span><span class="add">+        Registrar(m with { Monto = m.Monto * -1m, Concepto = $&quot;Reverso: {motivo}&quot;, Referencia = $&quot;rev-{m.Referencia}&quot; });</span><span class="add">+</span><span class="ctx">     // Aggregate CON semilla (Dinero.Cero): un vendedor sin movimientos tiene saldo cero, no una excepción.</span><span class="ctx">     public Dinero SaldoDe(int vendedorId, string moneda) =&gt;</span><span class="ctx">         Movimientos.Where(m =&gt; m.VendedorId == vendedorId &amp;&amp; m.Monto.Moneda == moneda)</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var libro = new LibroMayor();
+var malo = new Movimiento(2, Dinero.EnBase(10m), &quot;Ajuste con concepto equivocado&quot;, &quot;AJ-0001&quot;);
+libro.Registrar(malo);
+libro.Reversar(malo, &quot;concepto equivocado&quot;);
+foreach (var m in libro.Movimientos) Ui.Info($&quot;{m.Referencia,-12} {m.Concepto,-38} {m.Monto,10}&quot;);
+Ui.Ok($&quot;saldo: {libro.SaldoDe(2, &quot;USD&quot;)} · el error y su reverso quedan en el historial&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   AJ-0001      Ajuste con concepto equivocado          10.00 USD
+   rev-AJ-0001  Reverso: concepto equivocado           -10.00 USD
+   ✓ saldo: 0.00 USD · el error y su reverso quedan en el historial</pre></div><h3>Por qué así</h3><ul><li>El original queda en el historial: auditar es poder ver el error <b>y</b> su corrección.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Liquidaciones/Liquidacion.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: LibroMayor.Reversar&quot;</b></pre><p class='commit'>Commit de referencia: 7bf1f54. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La pasarela de mentira</div><h2>Salida/PasarelaPagosSimulada con caída y respuesta perdida</h2></div></div>
+<p class="analogia">Una pasarela simulada con las dos fallas que importan: caída, y «transfiere y no responde».</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Salida/PasarelaPagosSimulada.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Salida/PasarelaPagosSimulada.cs | 41 +++++++++++++++++++++++++++
+ 1 file changed, 41 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Salida/PasarelaPagosSimulada.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,41 @@</span><span class="add">+// Salida/PasarelaPagosSimulada.cs · una pasarela de mentira con las dos fallas que importan.</span><span class="add">+using System.Collections.Concurrent;</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Liquidaciones;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Una pasarela de pagos de mentira, con las dos fallas que importan:</span><span class="add">+///   - FallarProximas: no transfiere y responde error (caída).</span><span class="add">+///   - CobrarSinResponder: TRANSFIERE y luego se corta la respuesta. Es la trampa clásica: quien reintenta sin clave</span><span class="add">+///     de idempotencia paga dos veces. Con la clave, la pasarela reconoce la orden y devuelve la misma referencia.</span><span class="add">+/// Las pasarelas reales ofrecen lo mismo (una clave de idempotencia por petición); el nombre exacto depende del proveedor.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class PasarelaPagosSimulada : IPasarelaPagos</span><span class="add">+{</span><span class="add">+    private readonly ConcurrentDictionary&lt;string, string&gt; _porClave = new();</span><span class="add">+    private int _siguiente;</span><span class="add">+</span><span class="add">+    public int Transferencias =&gt; _porClave.Count; // una transferencia por clave, nunca más</span><span class="add">+    public int FallarProximas { get; set; }</span><span class="add">+    public bool CobrarSinResponder { get; set; }</span><span class="add">+</span><span class="add">+    public Task&lt;Resultado&lt;string&gt;&gt; TransferirAsync(OrdenDePago orden, CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        if (FallarProximas &gt; 0)</span><span class="add">+        {</span><span class="add">+            FallarProximas--;</span><span class="add">+            return Task.FromResult(Resultado&lt;string&gt;.Falla(&quot;la pasarela no está disponible&quot;));</span><span class="add">+        }</span><span class="add">+        // GetOrAdd: si la clave ya pasó por aquí, devuelve la MISMA referencia sin transferir otra vez.</span><span class="add">+        // Interlocked.Increment: un contador seguro entre hilos. :D4 → 4 dígitos con ceros a la izquierda.</span><span class="add">+        var referencia = _porClave.GetOrAdd(orden.ClaveIdempotencia, _ =&gt; $&quot;TRX-{Interlocked.Increment(ref _siguiente):D4}&quot;);</span><span class="add">+        if (CobrarSinResponder)</span><span class="add">+        {</span><span class="add">+            CobrarSinResponder = false;</span><span class="add">+            return Task.FromResult(Resultado&lt;string&gt;.Falla(&quot;tiempo de espera agotado (¿se transfirió o no?)&quot;));</span><span class="add">+        }</span><span class="add">+        return Task.FromResult(Resultado&lt;string&gt;.Ok(referencia));</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var pasarela = new PasarelaPagosSimulada { CobrarSinResponder = true };
+var orden = new OrdenDePago(&quot;liquidacion-1&quot;, 1, 2, Dinero.EnBase(151.99m));
+var primera = await pasarela.TransferirAsync(orden, ct);
+Ui.Mal($&quot;intento 1 → {primera.Error} · transferencias reales: {pasarela.Transferencias}&quot;);
+var segunda = await pasarela.TransferirAsync(orden, ct);
+Ui.Ok($&quot;intento 2, misma clave → {segunda.Valor} · transferencias reales: {pasarela.Transferencias}&quot;);
+var otraClave = await pasarela.TransferirAsync(orden with { ClaveIdempotencia = &quot;liquidacion-1-bis&quot; }, ct);
+Ui.Mal($&quot;intento 3, OTRA clave → {otraClave.Valor} · transferencias reales: {pasarela.Transferencias} (un pago doble)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✗ intento 1 → tiempo de espera agotado (¿se transfirió o no?) · transferencias reales: 1
+   ✓ intento 2, misma clave → TRX-0001 · transferencias reales: 1
+   ✗ intento 3, OTRA clave → TRX-0002 · transferencias reales: 2 (un pago doble)</pre></div><h3>Por qué así</h3><ul><li><b>La trampa clásica</b>: la pasarela transfiere y se corta la respuesta. Con la misma clave, el reintento devuelve la misma referencia; con otra clave, es un pago doble.</li><li>Vive en <code>Salida/</code>, como los demás adaptadores: el núcleo nunca la ve.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Salida/PasarelaPagosSimulada.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Salida/PasarelaPagosSimulada con caída y respuesta perdida&quot;</b></pre><p class='commit'>Commit de referencia: eca7708. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La bandeja de salida</div><h2>ServicioLiquidaciones con bandeja de salida (DC23)</h2></div></div>
+<p class="analogia">ServicioLiquidaciones: aprobar y encolar juntos, pagar en una vuelta posterior. Pero lo que falla se reintenta para siempre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Liquidaciones/ServicioLiquidaciones.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>.../Liquidaciones/ServicioLiquidaciones.cs         | 65 ++++++++++++++++++++++
+ 1 file changed, 65 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Liquidaciones/ServicioLiquidaciones.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,65 @@</span><span class="add">+// Liquidaciones/ServicioLiquidaciones.cs · aprobar y encolar juntos; pagar después; lo que falla demasiado, a la vista.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Liquidaciones;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// DC23 · la bandeja de SALIDA: aprobar y encolar la orden de pago ocurren en el mismo paso atómico (en SQL, la misma</span><span class="add">+/// transacción). Pagar ocurre DESPUÉS, en ProcesarBandejaAsync. Si el proceso se cae entre los dos, la orden sigue en la</span><span class="add">+/// bandeja y se paga en la siguiente vuelta: nunca &quot;se aprobó pero nadie se enteró&quot;, ni &quot;se pagó sin aprobación&quot;.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class ServicioLiquidaciones(IPasarelaPagos pasarela, LibroMayor libro)</span><span class="add">+{</span><span class="add">+    // El candado hace de «transacción»: aprobar + encolar, o tomar el lote, nunca a medias.</span><span class="add">+    private readonly Lock _transaccion = new();</span><span class="add">+    private readonly Dictionary&lt;int, Liquidacion&gt; _liquidaciones = [];</span><span class="add">+    private readonly List&lt;(OrdenDePago Orden, int Intentos)&gt; _pendientes = [];</span><span class="add">+</span><span class="add">+    public IReadOnlyList&lt;OrdenDePago&gt; Pendientes { get { lock (_transaccion) return [.. _pendientes.Select(p =&gt; p.Orden)]; } }</span><span class="add">+</span><span class="add">+    public void Registrar(Liquidacion liquidacion) { lock (_transaccion) _liquidaciones[liquidacion.LiquidacionId] = liquidacion; }</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Aprobar + encolar, juntos. No llama a la pasarela.&lt;/summary&gt;</span><span class="add">+    public Resultado Aprobar(int liquidacionId, string persona)</span><span class="add">+    {</span><span class="add">+        lock (_transaccion)</span><span class="add">+        {</span><span class="add">+            if (!_liquidaciones.TryGetValue(liquidacionId, out var liquidacion)) return Resultado.Falla($&quot;No existe la liquidación {liquidacionId}.&quot;);</span><span class="add">+            var orden = liquidacion.Aprobar(persona);</span><span class="add">+            if (!orden.Exito) return Resultado.Falla(orden.Error!);</span><span class="add">+            _pendientes.Add((orden.Valor!, 0)); // la orden entra a la bandeja en el MISMO paso que la firma</span><span class="add">+            return Resultado.Ok();</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;La vuelta posterior: intenta pagar cada orden pendiente. Seguro de correr muchas veces.&lt;/summary&gt;</span><span class="add">+    public async Task&lt;int&gt; ProcesarBandejaAsync(CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        List&lt;(OrdenDePago Orden, int Intentos)&gt; lote;</span><span class="add">+        lock (_transaccion) lote = [.. _pendientes]; // una foto del lote: no se llama a la pasarela con el candado tomado</span><span class="add">+</span><span class="add">+        var pagadas = 0;</span><span class="add">+        foreach (var (orden, intentos) in lote)</span><span class="add">+        {</span><span class="add">+            var r = await pasarela.TransferirAsync(orden, ct);</span><span class="add">+            lock (_transaccion)</span><span class="add">+            {</span><span class="add">+                _pendientes.RemoveAll(p =&gt; p.Orden == orden);</span><span class="add">+                if (r.Exito)</span><span class="add">+                {</span><span class="add">+                    var liquidacion = _liquidaciones[orden.LiquidacionId];</span><span class="add">+                    var yaEstaba = liquidacion.Estado == EstadoLiquidacion.Pagada;</span><span class="add">+                    liquidacion.MarcarPagada(r.Valor!);</span><span class="add">+                    if (!yaEstaba) // una confirmación repetida no asienta dos veces</span><span class="add">+                    {</span><span class="add">+                        libro.Registrar(new Movimiento(orden.VendedorId, orden.Monto, $&quot;Pago de la liquidación #{orden.LiquidacionId}&quot;, r.Valor!));</span><span class="add">+                        pagadas++;</span><span class="add">+                    }</span><span class="add">+                }</span><span class="add">+                else</span><span class="add">+                    _pendientes.Add((orden, intentos + 1)); // vuelve a la bandeja con un intento más</span><span class="add">+            }</span><span class="add">+        }</span><span class="add">+        return pagadas;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var fecha = new DateTime(2026, 12, 19);
+var galeria = new Vendedor(2, &quot;Galería&quot;, 2, 0.20m);
+var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);
+var bloc = new Variante(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Variante.SinAtributos, 22.99m, 180);
+var despachado = Pedido.EnLinea(901, 8, fecha);
+despachado.AgregarLinea(enmarcada, 1);
+despachado.AgregarLinea(bloc, 1);
+despachado.Enviar();
+var sinEnviar = Pedido.EnLinea(902, 8, fecha);
+sinEnviar.AgregarLinea(enmarcada, 1);
+var liquidacion = Liquidacion.Proponer(1, galeria, [despachado]).Valor!;
+var servicio = new ServicioLiquidaciones(new PasarelaPagosSimulada { FallarProximas = 10 }, new LibroMayor());
+servicio.Registrar(liquidacion);
+servicio.Aprobar(1, &quot;Ana (Finanzas)&quot;);
+for (var vuelta = 1; vuelta &lt;= 4; vuelta++)
+{
+    await servicio.ProcesarBandejaAsync(ct);
+    Ui.Info($&quot;vuelta {vuelta}: pendientes {servicio.Pendientes.Count} · estado {liquidacion.Estado}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   vuelta 1: pendientes 1 · estado Aprobada
+   vuelta 2: pendientes 1 · estado Aprobada
+   vuelta 3: pendientes 1 · estado Aprobada
+   vuelta 4: pendientes 1 · estado Aprobada</pre></div><h3>Por qué así</h3><ul><li><b>DC23</b>: si el proceso se cae entre aprobar y pagar, la orden sigue en la bandeja. Nunca «se aprobó y nadie se enteró».</li><li>Se toma una foto del lote bajo el candado y se llama a la pasarela <b>fuera</b> de él: nunca se espera E/S con un candado tomado.</li><li><b>El agujero</b>: con la pasarela caída, la orden vuelve a la bandeja en cada vuelta, sin fin.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Liquidaciones/ServicioLiquidaciones.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ServicioLiquidaciones con bandeja de salida (DC23)&quot;</b></pre><p class='commit'>Commit de referencia: d062650. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Mensajes muertos</div><h2>tras 3 fallas, la orden va a mensajes muertos (R19)</h2></div></div>
+<p class="analogia">Tras 3 fallas, la orden va a mensajes muertos: no se pierde ni se reintenta para siempre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Liquidaciones/ServicioLiquidaciones.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Liquidaciones/ServicioLiquidaciones.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Liquidaciones/ServicioLiquidaciones.cs</span><span class="hunk">@@ -7,15 +7,20 @@ namespace Musa.Demo.Liquidaciones;</span><span class="ctx"> /// DC23 · la bandeja de SALIDA: aprobar y encolar la orden de pago ocurren en el mismo paso atómico (en SQL, la misma</span><span class="ctx"> /// transacción). Pagar ocurre DESPUÉS, en ProcesarBandejaAsync. Si el proceso se cae entre los dos, la orden sigue en la</span><span class="ctx"> /// bandeja y se paga en la siguiente vuelta: nunca &quot;se aprobó pero nadie se enteró&quot;, ni &quot;se pagó sin aprobación&quot;.</span><span class="add">+/// R19 · tras MaxIntentos fallidos, la orden va a mensajes muertos: no se pierde ni se reintenta para siempre; la ve una persona.</span><span class="ctx"> /// &lt;/summary&gt;</span><span class="ctx"> public sealed class ServicioLiquidaciones(IPasarelaPagos pasarela, LibroMayor libro)</span><span class="ctx"> {</span><span class="add">+    public const int MaxIntentos = 3;</span><span class="add">+</span><span class="ctx">     // El candado hace de «transacción»: aprobar + encolar, o tomar el lote, nunca a medias.</span><span class="ctx">     private readonly Lock _transaccion = new();</span><span class="ctx">     private readonly Dictionary&lt;int, Liquidacion&gt; _liquidaciones = [];</span><span class="ctx">     private readonly List&lt;(OrdenDePago Orden, int Intentos)&gt; _pendientes = [];</span><span class="add">+    private readonly List&lt;(OrdenDePago Orden, string Motivo)&gt; _muertos = [];</span><span class="ctx"> </span><span class="ctx">     public IReadOnlyList&lt;OrdenDePago&gt; Pendientes { get { lock (_transaccion) return [.. _pendientes.Select(p =&gt; p.Orden)]; } }</span><span class="add">+    public IReadOnlyList&lt;(OrdenDePago Orden, string Motivo)&gt; MensajesMuertos { get { lock (_transaccion) return [.. _muertos]; } }</span><span class="ctx"> </span><span class="ctx">     public void Registrar(Liquidacion liquidacion) { lock (_transaccion) _liquidaciones[liquidacion.LiquidacionId] = liquidacion; }</span><span class="ctx"> </span><span class="hunk">@@ -56,6 +61,8 @@ public sealed class ServicioLiquidaciones(IPasarelaPagos pasarela, LibroMayor li</span><span class="ctx">                         pagadas++;</span><span class="ctx">                     }</span><span class="ctx">                 }</span><span class="add">+                else if (intentos + 1 &gt;= MaxIntentos)</span><span class="add">+                    _muertos.Add((orden, $&quot;{intentos + 1} intentos: {r.Error}&quot;));</span><span class="ctx">                 else</span><span class="ctx">                     _pendientes.Add((orden, intentos + 1)); // vuelve a la bandeja con un intento más</span><span class="ctx">             }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var fecha = new DateTime(2026, 12, 19);
+var galeria = new Vendedor(2, &quot;Galería&quot;, 2, 0.20m);
+var enmarcada = new Variante(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);
+var bloc = new Variante(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Variante.SinAtributos, 22.99m, 180);
+var despachado = Pedido.EnLinea(901, 8, fecha);
+despachado.AgregarLinea(enmarcada, 1);
+despachado.AgregarLinea(bloc, 1);
+despachado.Enviar();
+var sinEnviar = Pedido.EnLinea(902, 8, fecha);
+sinEnviar.AgregarLinea(enmarcada, 1);
+var liquidacion = Liquidacion.Proponer(1, galeria, [despachado]).Valor!;
+var servicio = new ServicioLiquidaciones(new PasarelaPagosSimulada { FallarProximas = 10 }, new LibroMayor());
+servicio.Registrar(liquidacion);
+servicio.Aprobar(1, &quot;Ana (Finanzas)&quot;);
+for (var vuelta = 1; vuelta &lt;= 4; vuelta++)
+{
+    await servicio.ProcesarBandejaAsync(ct);
+    Ui.Info($&quot;vuelta {vuelta}: pendientes {servicio.Pendientes.Count} · estado {liquidacion.Estado}&quot;);
+}
+Ui.Info($&quot;mensajes muertos: {string.Join(&quot; · &quot;, servicio.MensajesMuertos.Select(m =&gt; m.Motivo))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   vuelta 1: pendientes 1 · estado Aprobada
+   vuelta 2: pendientes 1 · estado Aprobada
+   vuelta 3: pendientes 0 · estado Aprobada
+   vuelta 4: pendientes 0 · estado Aprobada
+   mensajes muertos: 3 intentos: la pasarela no está disponible</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   116, Omitido:     0, Total:   116, Duración: 292 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La orden queda <b>firmada y no pagada</b>, a la vista de una persona. Es R19 resuelto para pagos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Liquidaciones/ServicioLiquidaciones.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: tras 3 fallas, la orden va a mensajes muertos (R19)&quot;</b></pre><p class='commit'>Commit de referencia: 507dec6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">Proponer, fijado</div><h2>proponer toma solo lo del vendedor y lo despachado</h2></div></div>
+<p class="analogia">Solo lo del vendedor y solo lo despachado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/LiquidacionTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/LiquidacionTests.cs | 50 +++++++++++++++++++++++++++++++
+ 1 file changed, 50 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/LiquidacionTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,50 @@</span><span class="add">+// tests/Musa.Demo.Tests/LiquidacionTests.cs · nada se paga sin firma, nunca dos veces, y nada se pierde en silencio.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+using Musa.Demo.Liquidaciones;</span><span class="add">+using Musa.Demo.Salida;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Funciones de aptitud de la escena 24. Mueve dinero de terceros, así que las invariantes son las del Plan FDE:</span><span class="add">+/// nada se paga sin una persona que firme, se paga en una vuelta posterior, nunca dos veces, y nada se pierde en silencio.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class LiquidacionTests</span><span class="add">+{</span><span class="add">+    private static readonly DateTime Fecha = new(2026, 12, 19);</span><span class="add">+    private static readonly Vendedor Galeria = new(2, &quot;Galería&quot;, 2, 0.20m);</span><span class="add">+    private static readonly Variante Enmarcada = new(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);</span><span class="add">+    private static readonly Variante Bloc = new(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Variante.SinAtributos, 22.99m, 180);</span><span class="add">+</span><span class="add">+    // params: se pueden pasar las variantes sueltas, separadas por comas.</span><span class="add">+    private static Pedido Despachado(int id, params Variante[] variantes)</span><span class="add">+    {</span><span class="add">+        var p = Pedido.EnLinea(id, 8, Fecha);</span><span class="add">+        foreach (var v in variantes) p.AgregarLinea(v, 1);</span><span class="add">+        p.Enviar();</span><span class="add">+        return p;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    private static Liquidacion Propuesta(int id = 1) =&gt;</span><span class="add">+        Liquidacion.Proponer(id, Galeria, [Despachado(901, Enmarcada, Bloc), Despachado(902, Enmarcada)]).Valor!;</span><span class="add">+</span><span class="add">+    [Fact] // El sistema propone: solo la parte del vendedor, neto = subtotal − comisión, sin perder un centavo</span><span class="add">+    public void Proponer_toma_solo_lo_del_vendedor()</span><span class="add">+    {</span><span class="add">+        var l = Propuesta();</span><span class="add">+</span><span class="add">+        Assert.Equal(2, l.Lineas.Count);</span><span class="add">+        Assert.All(l.Lineas, x =&gt; Assert.Equal(Dinero.EnBase(189.99m), x.Subtotal));</span><span class="add">+        Assert.Equal(Dinero.EnBase(2 * (189.99m - 38.00m)), l.Total);</span><span class="add">+        Assert.Equal(EstadoLiquidacion.Propuesta, l.Estado);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void No_se_liquida_lo_que_no_se_despacho()</span><span class="add">+    {</span><span class="add">+        var sinEnviar = Pedido.EnLinea(903, 8, Fecha);</span><span class="add">+        sinEnviar.AgregarLinea(Enmarcada, 1);</span><span class="add">+</span><span class="add">+        Assert.Contains(&quot;despachó&quot;, Liquidacion.Proponer(1, Galeria, [sinEnviar]).Error);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   118, Omitido:     0, Total:   118, Duración: 299 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es la prueba que habría atrapado el agujero del paso 2.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/LiquidacionTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: proponer toma solo lo del vendedor y lo despachado&quot;</b></pre><p class='commit'>Commit de referencia: b500cf2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">La firma, fijada</div><h2>solo una persona firma y nada se paga sin firma</h2></div></div>
+<p class="analogia">Cuatro firmas inválidas y nunca un pago sin firma.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/LiquidacionTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/LiquidacionTests.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/LiquidacionTests.cs</span><span class="hunk">@@ -47,4 +47,16 @@ public class LiquidacionTests</span><span class="ctx"> </span><span class="ctx">         Assert.Contains(&quot;despachó&quot;, Liquidacion.Proponer(1, Galeria, [sinEnviar]).Error);</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Theory] // El humano firma</span><span class="add">+    [InlineData(&quot;&quot;)]</span><span class="add">+    [InlineData(&quot;  &quot;)]</span><span class="add">+    [InlineData(&quot;sistema&quot;)]</span><span class="add">+    [InlineData(&quot;Sistema&quot;)]</span><span class="add">+    public void Solo_una_persona_con_nombre_aprueba(string persona) =&gt;</span><span class="add">+        Assert.False(Propuesta().Aprobar(persona).Exito);</span><span class="add">+</span><span class="add">+    [Fact]</span><span class="add">+    public void Nunca_se_paga_algo_que_nadie_firmo() =&gt;</span><span class="add">+        Assert.False(Propuesta().MarcarPagada(&quot;TRX-0001&quot;).Exito);</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   123, Omitido:     0, Total:   123, Duración: 280 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La teoría cuenta cuatro: vacía, espacios, «sistema» y «Sistema». Es la prueba que habría atrapado el agujero del paso 4.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/LiquidacionTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: solo una persona firma y nada se paga sin firma&quot;</b></pre><p class='commit'>Commit de referencia: 847dfde. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">La bandeja, fijada</div><h2>bandeja de salida, idempotencia y mensajes muertos</h2></div></div>
+<p class="analogia">Aprobar no paga; la vuelta paga una vez; el reintento no paga dos veces; tras 3 fallas, mensajes muertos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/LiquidacionTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/LiquidacionTests.cs | 65 +++++++++++++++++++++++++++++++
+ 1 file changed, 65 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/LiquidacionTests.cs</span><span class="hunk">@@ -59,4 +59,69 @@ public class LiquidacionTests</span><span class="ctx">     [Fact]</span><span class="ctx">     public void Nunca_se_paga_algo_que_nadie_firmo() =&gt;</span><span class="ctx">         Assert.False(Propuesta().MarcarPagada(&quot;TRX-0001&quot;).Exito);</span><span class="add">+</span><span class="add">+    [Fact] // Aprobar encola, pero NO paga en el mismo paso</span><span class="add">+    public void Aprobar_encola_la_orden_sin_llamar_a_la_pasarela()</span><span class="add">+    {</span><span class="add">+        var pasarela = new PasarelaPagosSimulada();</span><span class="add">+        var servicio = new ServicioLiquidaciones(pasarela, new LibroMayor());</span><span class="add">+        servicio.Registrar(Propuesta());</span><span class="add">+</span><span class="add">+        Assert.True(servicio.Aprobar(1, &quot;Ana (Finanzas)&quot;).Exito);</span><span class="add">+</span><span class="add">+        Assert.Single(servicio.Pendientes);</span><span class="add">+        Assert.Equal(0, pasarela.Transferencias);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // La vuelta posterior paga, marca y asienta</span><span class="add">+    public async Task La_vuelta_posterior_paga_una_vez_y_asienta()</span><span class="add">+    {</span><span class="add">+        var pasarela = new PasarelaPagosSimulada();</span><span class="add">+        var libro = new LibroMayor();</span><span class="add">+        var servicio = new ServicioLiquidaciones(pasarela, libro);</span><span class="add">+        var l = Propuesta();</span><span class="add">+        servicio.Registrar(l);</span><span class="add">+        servicio.Aprobar(1, &quot;Ana (Finanzas)&quot;);</span><span class="add">+</span><span class="add">+        Assert.Equal(1, await servicio.ProcesarBandejaAsync());</span><span class="add">+        Assert.Equal(0, await servicio.ProcesarBandejaAsync()); // correr la vuelta otra vez no hace nada</span><span class="add">+</span><span class="add">+        Assert.Equal(EstadoLiquidacion.Pagada, l.Estado);</span><span class="add">+        Assert.Equal(1, pasarela.Transferencias);</span><span class="add">+        Assert.Equal(l.Total, libro.SaldoDe(2, &quot;USD&quot;));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // La trampa clásica: la pasarela cobra y no responde. El reintento con la misma clave NO paga dos veces.</span><span class="add">+    public async Task Un_reintento_tras_un_tiempo_agotado_no_paga_dos_veces()</span><span class="add">+    {</span><span class="add">+        var pasarela = new PasarelaPagosSimulada { CobrarSinResponder = true };</span><span class="add">+        var libro = new LibroMayor();</span><span class="add">+        var servicio = new ServicioLiquidaciones(pasarela, libro);</span><span class="add">+        var l = Propuesta();</span><span class="add">+        servicio.Registrar(l);</span><span class="add">+        servicio.Aprobar(1, &quot;Ana (Finanzas)&quot;);</span><span class="add">+</span><span class="add">+        Assert.Equal(0, await servicio.ProcesarBandejaAsync()); // tiempo agotado: queda pendiente</span><span class="add">+        Assert.Equal(1, await servicio.ProcesarBandejaAsync()); // reintento: la pasarela reconoce la clave</span><span class="add">+</span><span class="add">+        Assert.Equal(1, pasarela.Transferencias);</span><span class="add">+        Assert.Single(libro.Movimientos);</span><span class="add">+        Assert.Equal(EstadoLiquidacion.Pagada, l.Estado);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // R19: lo que falla demasiadas veces no se pierde ni se reintenta para siempre</span><span class="add">+    public async Task Tras_tres_fallas_la_orden_va_a_mensajes_muertos()</span><span class="add">+    {</span><span class="add">+        var pasarela = new PasarelaPagosSimulada { FallarProximas = 10 };</span><span class="add">+        var servicio = new ServicioLiquidaciones(pasarela, new LibroMayor());</span><span class="add">+        var l = Propuesta();</span><span class="add">+        servicio.Registrar(l);</span><span class="add">+        servicio.Aprobar(1, &quot;Ana (Finanzas)&quot;);</span><span class="add">+</span><span class="add">+        for (var i = 0; i &lt; ServicioLiquidaciones.MaxIntentos; i++) await servicio.ProcesarBandejaAsync();</span><span class="add">+</span><span class="add">+        Assert.Empty(servicio.Pendientes);</span><span class="add">+        Assert.Contains(&quot;3 intentos&quot;, Assert.Single(servicio.MensajesMuertos).Motivo);</span><span class="add">+        Assert.Equal(EstadoLiquidacion.Aprobada, l.Estado); // firmada, no pagada: la ve una persona</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   127, Omitido:     0, Total:   127, Duración: 280 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Las dos funciones de aptitud de dinero del ARCHITECTURE.md pasan a automatizadas: «nunca un doble pago» y «nada se paga sin firma».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/LiquidacionTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: bandeja de salida, idempotencia y mensajes muertos&quot;</b></pre><p class='commit'>Commit de referencia: 51780b5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">El libro y la arquitectura, fijados</div><h2>el libro se corrige con un reverso y el módulo no depende de la consola</h2></div></div>
+<p class="analogia">Corregir es reversar; el módulo no habla con la consola ni con HTTP.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/LiquidacionTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/LiquidacionTests.cs | 28 ++++++++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/LiquidacionTests.cs</span><span class="hunk">@@ -124,4 +124,32 @@ public class LiquidacionTests</span><span class="ctx">         Assert.Contains(&quot;3 intentos&quot;, Assert.Single(servicio.MensajesMuertos).Motivo);</span><span class="ctx">         Assert.Equal(EstadoLiquidacion.Aprobada, l.Estado); // firmada, no pagada: la ve una persona</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // El libro solo agrega: corregir es reversar, nunca editar</span><span class="add">+    public void Un_error_se_corrige_con_un_reverso()</span><span class="add">+    {</span><span class="add">+        var libro = new LibroMayor();</span><span class="add">+        var malo = new Movimiento(2, Dinero.EnBase(100m), &quot;Pago con concepto equivocado&quot;, &quot;TRX-0009&quot;);</span><span class="add">+        libro.Registrar(malo);</span><span class="add">+</span><span class="add">+        libro.Reversar(malo, &quot;concepto equivocado&quot;);</span><span class="add">+        libro.Registrar(malo with { Concepto = &quot;Pago de la liquidación #9&quot; });</span><span class="add">+</span><span class="add">+        Assert.Equal(3, libro.Movimientos.Count);</span><span class="add">+        Assert.Equal(Dinero.EnBase(100m), libro.SaldoDe(2, &quot;USD&quot;));</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [Fact] // Arquitectura: el núcleo de Liquidaciones no habla con la consola ni con HTTP</span><span class="add">+    public void El_modulo_liquidaciones_no_depende_de_la_consola_ni_de_http()</span><span class="add">+    {</span><span class="add">+        var modulo = typeof(Liquidacion).Assembly.GetTypes().Where(t =&gt; t.Namespace == typeof(Liquidacion).Namespace);</span><span class="add">+</span><span class="add">+        // El lector de firmas + IL de NucleoLimpioTests (internal desde la parte 31), otra vez reutilizado.</span><span class="add">+        var violaciones = (from tipo in modulo</span><span class="add">+                           from usado in NucleoLimpioTests.Referencias(tipo)</span><span class="add">+                           where usado == typeof(Ui) || usado == typeof(Console) || usado.Namespace?.StartsWith(&quot;System.Net.Http&quot;) == true</span><span class="add">+                           select $&quot;{NucleoLimpioTests.RaizDe(tipo).Name} → {usado.Name}&quot;).Distinct().ToList();</span><span class="add">+</span><span class="add">+        Assert.True(violaciones.Count == 0, string.Join(&quot;\n&quot;, violaciones));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   129, Omitido:     0, Total:   129, Duración: 279 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La prueba de arquitectura reutiliza el lector de IL por segunda vez (la primera fue Curación).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/LiquidacionTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el libro se corrige con un reverso y el módulo no depende de la consola&quot;</b></pre><p class='commit'>Commit de referencia: 8b1ae3f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La escena 24 nace</div><h2>E24_Liquidaciones nace con la propuesta</h2></div></div>
+<p class="analogia">Tres pedidos de ejemplo y el primer eslabón: el sistema propone.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E24_Liquidaciones.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E24_Liquidaciones.cs | 48 ++++++++++++++++++++++++++++++
+ 1 file changed, 48 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E24_Liquidaciones.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,48 @@</span><span class="add">+// Escenas/E24_Liquidaciones.cs · escena 24: pagarle a un tercero sin pagar dos veces ni sin firma.</span><span class="add">+using Musa.Demo.Dominio;         // Pedido, Variante, Vendedor, Dinero</span><span class="add">+using Musa.Demo.Liquidaciones;   // Liquidacion, ServicioLiquidaciones, LibroMayor</span><span class="add">+using Musa.Demo.Salida;          // PasarelaPagosSimulada</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E24_Liquidaciones : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 24;</span><span class="add">+    public string Titulo =&gt; &quot;Liquidaciones: pagarle a un tercero sin pagar dos veces ni sin firma&quot;;</span><span class="add">+    public string Idea =&gt; &quot;El sistema propone, una persona firma y el pago ocurre después, con una clave que hace imposible pagar dos veces.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;La coagulación: una cascada de pasos donde cada uno exige el anterior. Saltarse uno es tan grave como no detenerse nunca.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;¿Cómo diseñas el pago a un vendedor de tu marketplace?&quot;,</span><span class="add">+        &quot;El sistema calcula la liquidación (solo lo despachado, menos la comisión) y una persona la aprueba. Aprobar y encolar la &quot;</span><span class="add">+        + &quot;orden son una sola transacción (bandeja de salida); el pago ocurre en una vuelta posterior, con una clave de idempotencia &quot;</span><span class="add">+        + &quot;estable para que un reintento tras un tiempo agotado no pague dos veces. Tras N fallas va a mensajes muertos para revisión humana, &quot;</span><span class="add">+        + &quot;y el libro mayor solo agrega asientos: un error se corrige con un reverso.&quot;);</span><span class="add">+</span><span class="add">+    // EJEMPLOS: la galería de la escena 17 y dos pedidos en línea despachados (uno a precio de lista, otro negociado en la 23).</span><span class="add">+    private static readonly Vendedor Galeria = new(2, &quot;Galería Cerro Alegre (ejemplo)&quot;, 2, 0.20m);</span><span class="add">+    private static readonly Variante Enmarcada = new(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,</span><span class="add">+        new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: 2);</span><span class="add">+    private static readonly Variante Bloc = new(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Variante.SinAtributos, 22.99m, 180);</span><span class="add">+</span><span class="add">+    public async Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        // Tres pedidos de ejemplo: uno mixto (galería + Musa), uno negociado y uno que todavía no sale.</span><span class="add">+        var hoy = DateTimeOffset.UtcNow;</span><span class="add">+        var deLista = Pedido.EnLinea(917, 8, DateTime.Now);</span><span class="add">+        deLista.AgregarLinea(Enmarcada, 1);</span><span class="add">+        deLista.AgregarLinea(Bloc, 2);</span><span class="add">+        deLista.Enviar();</span><span class="add">+        var negociado = Pedido.EnLinea(918, 8, DateTime.Now);</span><span class="add">+        negociado.AgregarAcordado(Enmarcada, new AcuerdoDePrecio(1, 8, 1004, Dinero.EnBase(165m), hoy.AddHours(24)), hoy);</span><span class="add">+        negociado.Enviar();</span><span class="add">+        var sinEnviar = Pedido.EnLinea(919, 8, DateTime.Now);</span><span class="add">+        sinEnviar.AgregarLinea(Enmarcada, 1);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;1 · El sistema PROPONE (solo lo despachado, solo lo de la galería)&quot;);</span><span class="add">+        Ui.Mal($&quot;Con el pedido #919 sin despachar → {Liquidacion.Proponer(1, Galeria, [sinEnviar]).Error}&quot;);</span><span class="add">+        var liquidacion = Liquidacion.Proponer(1, Galeria, [deLista, negociado]).Valor!;</span><span class="add">+        foreach (var l in liquidacion.Lineas)</span><span class="add">+            Ui.Info($&quot;Pedido #{l.PedidoId}: subtotal {Ui.Dinero(l.Subtotal),9} − comisión {Ui.Dinero(l.Comision),7} = {Ui.Dinero(l.Neto),9}&quot;);</span><span class="add">+        Ui.Ok($&quot;Liquidación #{liquidacion.LiquidacionId}: {Ui.Dinero(liquidacion.Total)} a la galería · el bloc de Musa del pedido #917 no aparece&quot;);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 24</b>
+══ 24. Liquidaciones: pagarle a un tercero sin pagar dos veces ni sin firma ═══
+  Idea:     El sistema propone, una persona firma y el pago ocurre después, con una clave que hace imposible pagar dos veces.
+  Analogía: La coagulación: una cascada de pasos donde cada uno exige el anterior. Saltarse uno es tan grave como no detenerse nunca.
+
+▸ 1 · El sistema PROPONE (solo lo despachado, solo lo de la galería)
+   ✗ Con el pedido #919 sin despachar → Solo se liquida lo que ya se despachó.
+   Pedido #917: subtotal   $189.99 − comisión  $38.00 =   $151.99
+   Pedido #918: subtotal   $165.00 − comisión  $33.00 =   $132.00
+   ✓ Liquidación #1: $283.99 a la galería · el bloc de Musa del pedido #917 no aparece
+
+  🎤 Entrevista: ¿Cómo diseñas el pago a un vendedor de tu marketplace?
+     Responde:  El sistema calcula la liquidación (solo lo despachado, menos la comisión) y una persona la aprueba. Aprobar y encolar la orden son una sola transacción (bandeja de salida); el pago ocurre en una vuelta posterior, con una clave de idempotencia estable para que un reintento tras un tiempo agotado no pague dos veces. Tras N fallas va a mensajes muertos para revisión humana, y el libro mayor solo agrega asientos: un error se corrige con un reverso.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+24</pre></div><h3>Por qué así</h3><ul><li>La escena arma sus propios pedidos de ejemplo: uno mixto, uno negociado (escena 23) y uno sin despachar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E24_Liquidaciones.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E24_Liquidaciones nace con la propuesta&quot;</b></pre><p class='commit'>Commit de referencia: 94ac35a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La firma, en pantalla</div><h2>la escena muestra la firma y la bandeja de salida</h2></div></div>
+<p class="analogia">Pagar sin firma, firmar como «sistema» y firmar con nombre: la orden queda en la bandeja.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E24_Liquidaciones.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E24_Liquidaciones.cs | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E24_Liquidaciones.cs</span><span class="hunk">@@ -44,5 +44,17 @@ public sealed class E24_Liquidaciones : IEscena</span><span class="ctx">         foreach (var l in liquidacion.Lineas)</span><span class="ctx">             Ui.Info($&quot;Pedido #{l.PedidoId}: subtotal {Ui.Dinero(l.Subtotal),9} − comisión {Ui.Dinero(l.Comision),7} = {Ui.Dinero(l.Neto),9}&quot;);</span><span class="ctx">         Ui.Ok($&quot;Liquidación #{liquidacion.LiquidacionId}: {Ui.Dinero(liquidacion.Total)} a la galería · el bloc de Musa del pedido #917 no aparece&quot;);</span><span class="add">+</span><span class="add">+        // { CobrarSinResponder = true }: inicializador de objeto. La pasarela va a transferir y cortar la respuesta.</span><span class="add">+        var pasarela = new PasarelaPagosSimulada { CobrarSinResponder = true };</span><span class="add">+        var libro = new LibroMayor();</span><span class="add">+        var servicio = new ServicioLiquidaciones(pasarela, libro);</span><span class="add">+        servicio.Registrar(liquidacion);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;2 · Una PERSONA firma; el pago NO ocurre en el mismo paso&quot;);</span><span class="add">+        Ui.Mal($&quot;Pagar sin firma → {liquidacion.MarcarPagada(&quot;TRX-0000&quot;).Error}&quot;);</span><span class="add">+        Ui.Mal($&quot;Firma «sistema» → {servicio.Aprobar(1, &quot;sistema&quot;).Error}&quot;);</span><span class="add">+        Ui.Ok($&quot;Firma «Ana (Finanzas)» → {(servicio.Aprobar(1, &quot;Ana (Finanzas)&quot;).Exito ? &quot;aprobada&quot; : &quot;no&quot;)} · órdenes en la bandeja de salida: {servicio.Pendientes.Count} · transferencias hechas: {pasarela.Transferencias}&quot;);</span><span class="add">+        Ui.Nota(&quot;Aprobar y encolar son una sola transacción (DC23): si el proceso se cae ahora, la orden sigue ahí y se paga en la próxima vuelta.&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 24</b>
+══ 24. Liquidaciones: pagarle a un tercero sin pagar dos veces ni sin firma ═══
+  Idea:     El sistema propone, una persona firma y el pago ocurre después, con una clave que hace imposible pagar dos veces.
+  Analogía: La coagulación: una cascada de pasos donde cada uno exige el anterior. Saltarse uno es tan grave como no detenerse nunca.
+
+▸ 1 · El sistema PROPONE (solo lo despachado, solo lo de la galería)
+   ✗ Con el pedido #919 sin despachar → Solo se liquida lo que ya se despachó.
+   Pedido #917: subtotal   $189.99 − comisión  $38.00 =   $151.99
+   Pedido #918: subtotal   $165.00 − comisión  $33.00 =   $132.00
+   ✓ Liquidación #1: $283.99 a la galería · el bloc de Musa del pedido #917 no aparece
+
+▸ 2 · Una PERSONA firma; el pago NO ocurre en el mismo paso
+   ✗ Pagar sin firma → Solo se paga una liquidación aprobada (esta está Propuesta).
+   ✗ Firma «sistema» → Una liquidación la aprueba una persona con nombre, nunca el sistema.
+   ✓ Firma «Ana (Finanzas)» → aprobada · órdenes en la bandeja de salida: 1 · transferencias hechas: 0
+   💡 Aprobar y encolar son una sola transacción (DC23): si el proceso se cae ahora, la orden sigue ahí y se paga en la próxima vuelta.
+
+  🎤 Entrevista: ¿Cómo diseñas el pago a un vendedor de tu marketplace?
+     Responde:  El sistema calcula la liquidación (solo lo despachado, menos la comisión) y una persona la aprueba. Aprobar y encolar la orden son una sola transacción (bandeja de salida); el pago ocurre en una vuelta posterior, con una clave de idempotencia estable para que un reintento tras un tiempo agotado no pague dos veces. Tras N fallas va a mensajes muertos para revisión humana, y el libro mayor solo agrega asientos: un error se corrige con un reverso.</pre></div><h3>Por qué así</h3><ul><li>Después de firmar hay 1 orden en la bandeja y <b>0</b> transferencias: aprobar no paga.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E24_Liquidaciones.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la firma y la bandeja de salida&quot;</b></pre><p class='commit'>Commit de referencia: 5abfb3e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">18</span><div>
+<div class="nivel">La trampa, en pantalla</div><h2>la escena muestra la trampa del pago doble y los mensajes muertos</h2></div></div>
+<p class="analogia">La pasarela transfiere y no responde; el reintento con la clave no paga dos veces. Y lo que falla, a mensajes muertos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E24_Liquidaciones.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E24_Liquidaciones.cs | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E24_Liquidaciones.cs</span><span class="hunk">@@ -56,5 +56,20 @@ public sealed class E24_Liquidaciones : IEscena</span><span class="ctx">         Ui.Mal($&quot;Firma «sistema» → {servicio.Aprobar(1, &quot;sistema&quot;).Error}&quot;);</span><span class="ctx">         Ui.Ok($&quot;Firma «Ana (Finanzas)» → {(servicio.Aprobar(1, &quot;Ana (Finanzas)&quot;).Exito ? &quot;aprobada&quot; : &quot;no&quot;)} · órdenes en la bandeja de salida: {servicio.Pendientes.Count} · transferencias hechas: {pasarela.Transferencias}&quot;);</span><span class="ctx">         Ui.Nota(&quot;Aprobar y encolar son una sola transacción (DC23): si el proceso se cae ahora, la orden sigue ahí y se paga en la próxima vuelta.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;3 · La vuelta posterior, con la trampa clásica: la pasarela transfiere y se corta la respuesta&quot;);</span><span class="add">+        await servicio.ProcesarBandejaAsync(ct);</span><span class="add">+        Ui.Mal($&quot;Vuelta 1: tiempo agotado · ¿se pagó? La pasarela ya hizo {pasarela.Transferencias} transferencia · la orden sigue pendiente ({servicio.Pendientes.Count})&quot;);</span><span class="add">+        await servicio.ProcesarBandejaAsync(ct);</span><span class="add">+        Ui.Ok($&quot;Vuelta 2: reintento con la clave «{liquidacion.ClaveIdempotencia}» → la pasarela la reconoce · transferencias: {pasarela.Transferencias} · estado: {liquidacion.Estado} ({liquidacion.ReferenciaPago})&quot;);</span><span class="add">+        Ui.Nota(&quot;Sin la clave, el reintento habría sido una segunda transferencia: un pago doble a un tercero.&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;4 · Lo que falla demasiado va a mensajes muertos (R19)&quot;);</span><span class="add">+        var otra = Liquidacion.Proponer(2, Galeria, [negociado]).Valor!;</span><span class="add">+        var caida = new ServicioLiquidaciones(new PasarelaPagosSimulada { FallarProximas = 10 }, new LibroMayor());</span><span class="add">+        caida.Registrar(otra);</span><span class="add">+        caida.Aprobar(2, &quot;Ana (Finanzas)&quot;);</span><span class="add">+        for (var i = 0; i &lt; ServicioLiquidaciones.MaxIntentos; i++) await caida.ProcesarBandejaAsync(ct);</span><span class="add">+        Ui.Mal($&quot;Liquidación #2: {caida.MensajesMuertos[0].Motivo} → mensajes muertos · estado {otra.Estado}: firmada, no pagada, a la vista de una persona&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 24</b>
+══ 24. Liquidaciones: pagarle a un tercero sin pagar dos veces ni sin firma ═══
+  Idea:     El sistema propone, una persona firma y el pago ocurre después, con una clave que hace imposible pagar dos veces.
+  Analogía: La coagulación: una cascada de pasos donde cada uno exige el anterior. Saltarse uno es tan grave como no detenerse nunca.
+
+▸ 1 · El sistema PROPONE (solo lo despachado, solo lo de la galería)
+   ✗ Con el pedido #919 sin despachar → Solo se liquida lo que ya se despachó.
+   Pedido #917: subtotal   $189.99 − comisión  $38.00 =   $151.99
+   Pedido #918: subtotal   $165.00 − comisión  $33.00 =   $132.00
+   ✓ Liquidación #1: $283.99 a la galería · el bloc de Musa del pedido #917 no aparece
+
+▸ 2 · Una PERSONA firma; el pago NO ocurre en el mismo paso
+   ✗ Pagar sin firma → Solo se paga una liquidación aprobada (esta está Propuesta).
+   ✗ Firma «sistema» → Una liquidación la aprueba una persona con nombre, nunca el sistema.
+   ✓ Firma «Ana (Finanzas)» → aprobada · órdenes en la bandeja de salida: 1 · transferencias hechas: 0
+   💡 Aprobar y encolar son una sola transacción (DC23): si el proceso se cae ahora, la orden sigue ahí y se paga en la próxima vuelta.
+
+▸ 3 · La vuelta posterior, con la trampa clásica: la pasarela transfiere y se corta la respuesta
+   ✗ Vuelta 1: tiempo agotado · ¿se pagó? La pasarela ya hizo 1 transferencia · la orden sigue pendiente (1)
+   ✓ Vuelta 2: reintento con la clave «liquidacion-1» → la pasarela la reconoce · transferencias: 1 · estado: Pagada (TRX-0001)
+   💡 Sin la clave, el reintento habría sido una segunda transferencia: un pago doble a un tercero.
+
+▸ 4 · Lo que falla demasiado va a mensajes muertos (R19)
+   ✗ Liquidación #2: 3 intentos: la pasarela no está disponible → mensajes muertos · estado Aprobada: firmada, no pagada, a la vista de una persona
+
+  🎤 Entrevista: ¿Cómo diseñas el pago a un vendedor de tu marketplace?
+     Responde:  El sistema calcula la liquidación (solo lo despachado, menos la comisión) y una persona la aprueba. Aprobar y encolar la orden son una sola transacción (bandeja de salida); el pago ocurre en una vuelta posterior, con una clave de idempotencia estable para que un reintento tras un tiempo agotado no pague dos veces. Tras N fallas va a mensajes muertos para revisión humana, y el libro mayor solo agrega asientos: un error se corrige con un reverso.</pre></div><h3>Por qué así</h3><ul><li>Sin la clave, la vuelta 2 habría sido una segunda transferencia.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E24_Liquidaciones.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la trampa del pago doble y los mensajes muertos&quot;</b></pre><p class='commit'>Commit de referencia: 51c64b0. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">19</span><div>
+<div class="nivel">El libro, en pantalla</div><h2>la escena muestra el libro mayor, la forma del diff y la base</h2></div></div>
+<p class="analogia">Un asiento equivocado y su reverso; la forma del diff y la base.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E24_Liquidaciones.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E24_Liquidaciones.cs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E24_Liquidaciones.cs</span><span class="hunk">@@ -71,5 +71,21 @@ public sealed class E24_Liquidaciones : IEscena</span><span class="ctx">         caida.Aprobar(2, &quot;Ana (Finanzas)&quot;);</span><span class="ctx">         for (var i = 0; i &lt; ServicioLiquidaciones.MaxIntentos; i++) await caida.ProcesarBandejaAsync(ct);</span><span class="ctx">         Ui.Mal($&quot;Liquidación #2: {caida.MensajesMuertos[0].Motivo} → mensajes muertos · estado {otra.Estado}: firmada, no pagada, a la vista de una persona&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;5 · El libro mayor solo agrega&quot;);</span><span class="add">+        var malo = new Movimiento(2, Dinero.EnBase(10m), &quot;Ajuste con concepto equivocado&quot;, &quot;AJ-0001&quot;);</span><span class="add">+        libro.Registrar(malo);</span><span class="add">+        libro.Reversar(malo, &quot;concepto equivocado&quot;);</span><span class="add">+        foreach (var m in libro.Movimientos)</span><span class="add">+            Ui.Info($&quot;{m.Referencia,-12} {m.Concepto,-38} {Ui.Dinero(m.Monto),10}&quot;);</span><span class="add">+        Ui.Ok($&quot;Saldo pagado a la galería: {Ui.Dinero(libro.SaldoDe(2, &quot;USD&quot;))} = la liquidación · el error y su reverso quedan en el historial&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   módulo Liquidaciones/ (Liquidacion, ServicioLiquidaciones con bandeja de salida y mensajes muertos, LibroMayor), PasarelaPagosSimulada, esta escena&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  Pedido, comisiones (escena 17), negociación (escena 23), el bus y las escenas 1–23&quot;);</span><span class="add">+</span><span class="add">+        Ui.Paso(&quot;En la base&quot;);</span><span class="add">+        Ui.Info(&quot;Liquidaciones + LineasLiquidacion; BandejaDeSalida (Id, Tipo, Contenido, Intentos, Estado) insertada en la MISMA transacción que la aprobación&quot;);</span><span class="add">+        Ui.Info(&quot;Pagos con UNIQUE (ClaveIdempotencia) · LibroMayor solo con INSERT (DENY UPDATE, DELETE): corregir es agregar un reverso&quot;);</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(86,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 24</b>
+══ 24. Liquidaciones: pagarle a un tercero sin pagar dos veces ni sin firma ═══
+  Idea:     El sistema propone, una persona firma y el pago ocurre después, con una clave que hace imposible pagar dos veces.
+  Analogía: La coagulación: una cascada de pasos donde cada uno exige el anterior. Saltarse uno es tan grave como no detenerse nunca.
+
+▸ 1 · El sistema PROPONE (solo lo despachado, solo lo de la galería)
+   ✗ Con el pedido #919 sin despachar → Solo se liquida lo que ya se despachó.
+   Pedido #917: subtotal   $189.99 − comisión  $38.00 =   $151.99
+   Pedido #918: subtotal   $165.00 − comisión  $33.00 =   $132.00
+   ✓ Liquidación #1: $283.99 a la galería · el bloc de Musa del pedido #917 no aparece
+
+▸ 2 · Una PERSONA firma; el pago NO ocurre en el mismo paso
+   ✗ Pagar sin firma → Solo se paga una liquidación aprobada (esta está Propuesta).
+   ✗ Firma «sistema» → Una liquidación la aprueba una persona con nombre, nunca el sistema.
+   ✓ Firma «Ana (Finanzas)» → aprobada · órdenes en la bandeja de salida: 1 · transferencias hechas: 0
+   💡 Aprobar y encolar son una sola transacción (DC23): si el proceso se cae ahora, la orden sigue ahí y se paga en la próxima vuelta.
+
+▸ 3 · La vuelta posterior, con la trampa clásica: la pasarela transfiere y se corta la respuesta
+   ✗ Vuelta 1: tiempo agotado · ¿se pagó? La pasarela ya hizo 1 transferencia · la orden sigue pendiente (1)
+   ✓ Vuelta 2: reintento con la clave «liquidacion-1» → la pasarela la reconoce · transferencias: 1 · estado: Pagada (TRX-0001)
+   💡 Sin la clave, el reintento habría sido una segunda transferencia: un pago doble a un tercero.
+
+▸ 4 · Lo que falla demasiado va a mensajes muertos (R19)
+   ✗ Liquidación #2: 3 intentos: la pasarela no está disponible → mensajes muertos · estado Aprobada: firmada, no pagada, a la vista de una persona
+
+▸ 5 · El libro mayor solo agrega
+   TRX-0001     Pago de la liquidación #1                 $283.99
+   AJ-0001      Ajuste con concepto equivocado             $10.00
+   rev-AJ-0001  Reverso: concepto equivocado              -$10.00
+   ✓ Saldo pagado a la galería: $283.99 = la liquidación · el error y su reverso quedan en el historial
+
+▸ La forma del diff
+   ✓ Agregado:   módulo Liquidaciones/ (Liquidacion, ServicioLiquidaciones con bandeja de salida y mensajes muertos, LibroMayor), PasarelaPagosSimulada, esta escena
+   ✓ Sin tocar:  Pedido, comisiones (escena 17), negociación (escena 23), el bus y las escenas 1–23
+
+▸ En la base
+   Liquidaciones + LineasLiquidacion; BandejaDeSalida (Id, Tipo, Contenido, Intentos, Estado) insertada en la MISMA transacción que la aprobación
+   Pagos con UNIQUE (ClaveIdempotencia) · LibroMayor solo con INSERT (DENY UPDATE, DELETE): corregir es agregar un reverso
+
+  🎤 Entrevista: ¿Cómo diseñas el pago a un vendedor de tu marketplace?
+     Responde:  El sistema calcula la liquidación (solo lo despachado, menos la comisión) y una persona la aprueba. Aprobar y encolar la orden son una sola transacción (bandeja de salida); el pago ocurre en una vuelta posterior, con una clave de idempotencia estable para que un reintento tras un tiempo agotado no pague dos veces. Tras N fallas va a mensajes muertos para revisión humana, y el libro mayor solo agrega asientos: un error se corrige con un reverso.</pre></div><h3>Por qué así</h3><ul><li>En SQL, el libro mayor solo con <code>INSERT</code>: los permisos (<code>DENY UPDATE, DELETE</code>) hacen la regla imposible de romper.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E24_Liquidaciones.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra el libro mayor, la forma del diff y la base&quot;</b></pre><p class='commit'>Commit de referencia: 8bd69b6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">20</span><div>
+<div class="nivel">La historia clínica</div><h2>DC30, DC23 y R19 para pagos; la escena 24 en el README</h2></div></div>
+<p class="analogia">DC30; DC23, R4 y R19 resueltos para pagos; el glosario y el mapa de módulos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/docs/evolucion.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md   | 24 ++++++++++++++++--------
+ src/Musa.Demo/README.md         | 17 +++++++++++++++--
+ src/Musa.Demo/docs/evolucion.md |  6 +++---
+ 3 files changed, 34 insertions(+), 13 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 23 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y doce evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 24 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -31,6 +31,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> | `Mensajeria/` | El bus (`Channel`), las hormonas (`PedidoCreado`, `PedidoEnviado`) y los receptores (Inventario, Notificaciones, Lealtad, Analítica) | Dominio, Datos |</span><span class="ctx"> | `Salida/` | **Adaptadores** de los puertos: consola para los avisos, `PaisesRestCountries` (anticorrupción) y `Contratos/` con las respuestas grabadas de entes externos | Dominio, `Ui`, `HttpClient` |</span><span class="ctx"> | `Curacion/` | Primer **contexto** de la plataforma con carpeta propia: proyecciones (`Tendencias`) y colecciones curadas. Solo lee | Dominio, Mensajería (las hormonas que escucha); lo vigila `CuracionTests` |</span><span class="add">+| `Liquidaciones/` | Segundo contexto con carpeta propia: pagar a los vendedores. Propone el sistema, firma una persona, paga una vuelta posterior (bandeja de salida), con clave de idempotencia, mensajes muertos y libro mayor de solo agregar | Dominio; nunca consola ni HTTP (lo vigila `LiquidacionTests`) |</span><span class="ctx"> | `Escenas/` | Una clase por escena (`IEscena`); se descubren por reflexión | todo |</span><span class="ctx"> | `Program.cs` | **Raíz de composición**: el único lugar que conoce clases concretas | todo |</span><span class="ctx"> | `tests/Musa.Demo.Tests/` | Funciones de aptitud | el demo |</span><span class="hunk">@@ -38,7 +39,7 @@ Mostrarle a un cliente, y en una entrevista técnica, que el código de una tien</span><span class="ctx"> ```mermaid</span><span class="ctx"> flowchart LR</span><span class="ctx">     U[Persona en consola] --&gt; P[Program.cs&lt;br/&gt;raíz de composición]</span><span class="del">-    P --&gt; E[Escenas 1–23]</span><span class="add">+    P --&gt; E[Escenas 1–24]</span><span class="ctx">     E --&gt; S[ServicioPedidos]</span><span class="ctx">     S --&gt; D[Pedido · la célula]</span><span class="ctx">     S --&gt; L[(ILectorCatalogo&lt;br/&gt;ILectorVariantes&lt;br/&gt;memoria o SQL solo lectura)]</span><span class="hunk">@@ -48,6 +49,7 @@ flowchart LR</span><span class="ctx">     B --&gt; Y[Lealtad]</span><span class="ctx">     B --&gt; A[Analítica]</span><span class="ctx">     B --&gt; C[Curación]</span><span class="add">+    L[Liquidaciones] -- orden de pago con clave --&gt; PP[(Pasarela de pagos)]</span><span class="ctx"> ```</span><span class="ctx"> </span><span class="ctx"> ## Conceptos clave (glosario)</span><span class="hunk">@@ -76,6 +78,9 @@ flowchart LR</span><span class="ctx"> | **Colección curada** | Selección editorial con autor y fechas; guarda solo IDs. Si es **patrocinada**, se etiqueta | una categoría |</span><span class="ctx"> | **Negociación** | Célula con turnos, sin retroceder, tope de rondas y vencimiento; el piso del vendedor se valida pero nunca se expone | un descuento |</span><span class="ctx"> | **Acuerdo de precio** | Lo que sale de una negociación aceptada: precio para un cliente y una variante, con vencimiento; el pedido lo guarda como foto | el precio de lista |</span><span class="add">+| **Liquidación** | Lo que se le paga a un vendedor por lo despachado, menos la comisión. Propuesta → Aprobada (por una persona) → Pagada | la comisión |</span><span class="add">+| **Bandeja de salida** | Lo que hay que enviar afuera, guardado en el mismo paso que el cambio que lo origina, y enviado después | publicar en el mismo paso |</span><span class="add">+| **Clave de idempotencia** | Identificador estable de una orden ante la pasarela: reintentar con ella nunca paga dos veces | el id de la transferencia |</span><span class="ctx"> | **Caso más simple** | Regla de evolución: generalizar para que lo de hoy sea el caso trivial del modelo nuevo | caso especial con `if` |</span><span class="ctx"> | **Creador** | Quien hizo algo: artista, autor, marca o editorial (G2). Sin tipo fijo | `Cuenta` (Gombrich nunca tendrá una); `Vendedor` (quien vende) |</span><span class="ctx"> | **Autoría** | La relación producto–creador–rol. El rol vive aquí, no en la persona: Frida Kahlo es autora **y** artista de su diario | una columna `CreadorId` en Productos |</span><span class="hunk">@@ -119,9 +124,10 @@ flowchart LR</span><span class="ctx"> | DC27 | Sucursal y empleado pasan a opcionales con la regla **los dos o ninguno** (mostrador / en línea); los reportes usan LEFT JOIN y una fila &quot;en línea&quot; | Moverlos ya al sub-pedido de Musa (sin necesidad hoy); dejarlos NOT NULL con un &quot;empleado web&quot; ficticio (datos falsos) | un mismo pedido mezcla mostrador y en línea |</span><span class="ctx"> | DC28 | La curación es un **módulo que solo lee**: proyecciones desde hormonas y colecciones con IDs y fechas; lo patrocinado se etiqueta | Columnas `EsBestseller`/`EsRecomendado`/`Orden` en Productos; calcular &quot;más vendidos&quot; con consultas en vivo sobre Pedidos | la curación necesita datos que no viajan en ninguna hormona |</span><span class="ctx"> | DC29 | La negociación es una **célula aparte** que produce un `AcuerdoDePrecio`; el pedido lo valida (`AgregarAcordado`) y guarda el precio como foto, con `NegociacionId` para auditar | Un campo `Descuento` editable en la línea; negociar dentro del pedido | se negocian piezas únicas (combinar con la reserva) |</span><span class="add">+| DC30 | Liquidar: el sistema propone (solo lo despachado, solo lo del vendedor), una **persona** firma, aprobar y encolar son un solo paso y el pago ocurre en una **vuelta posterior** con **clave de idempotencia**; tras 3 fallas, **mensajes muertos**; el libro mayor **solo agrega** | Pagar en el mismo paso que se aprueba; reintentar sin clave; corregir saldos con UPDATE | cambia el proveedor de pagos o su forma de idempotencia |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="del">-| DC23 *(propuesta)* | **Bandeja de salida transaccional** (outbox) antes del primer broker: el evento se guarda con el pedido y se publica después (cierra R4) | Guardar y luego publicar (doble escritura) | — |</span><span class="add">+| DC23 *(en parte)* | **Bandeja de salida transaccional** (outbox). Hecha para las órdenes de pago (escena 24). Falta para las hormonas del bus: el evento se guarda con el pedido y se publica después | Guardar y luego publicar (doble escritura) | — |</span><span class="ctx"> | DC24 *(propuesta)* | **Escalera del broker:** en proceso → outbox en proceso → broker gestionado (cola o tópico) cuando un receptor viva en otro proceso → streaming (Kafka) solo si se necesita reproducir la historia o alto volumen | Kafka o microservicios desde el inicio (desarrollo orientado al currículum) | el feed social se separa (DC13) |</span><span class="ctx"> | DC25 *(propuesta)* | El contrato de cada hormona se documenta en **AsyncAPI** y se prueba con eventos **grabados** de versiones anteriores | Tipos C# compartidos como único contrato | — |</span><span class="ctx"> | DC10 *(abierta)* | Atributos de variante: ¿JSON en una columna o tabla `VarianteAtributos`? | Columnas fijas por atributo | al implementar facetas tipo Farfetch |</span><span class="hunk">@@ -138,7 +144,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R1 | ~~`Dominio/Notificador.cs` escribía en consola (`Ui.Info`)~~ | — | — | **Resuelto** (DC14): puertos en el dominio, adaptadores en `Salida/`. Commits `a605191` (deuda registrada) → el siguiente (deuda pagada) |</span><span class="ctx"> | R2 | Los contratos (`ILector…`) viven en `Datos/`, junto a sus implementaciones | Baja | Siempre | Aceptado; en la API viven en `Application` (D2) |</span><span class="ctx"> | R3 | Asignar algo único (un id, un ejemplar) con &quot;leer y luego escribir&quot; | Alta con piezas únicas | — | **Mitigado** para ejemplares (escena 18, DC20): reserva atómica probada con 200 compradores concurrentes. El id del pedido en memoria es atómico (`Interlocked`); en la base, `IDENTITY` |</span><span class="del">-| R4 | Publicar la hormona no es parte de la transacción del pedido | Alta con dinero de terceros | Media | **Resolver** con bandeja de salida (*outbox*) antes de liquidar a vendedores |</span><span class="add">+| R4 *(en parte)* | Publicar la hormona no es parte de la transacción del pedido | Alta con dinero de terceros | Media | **Resolver** con bandeja de salida (*outbox*) antes de liquidar a vendedores |</span><span class="ctx"> | R5 | `ServicioPedidos` lee todos los clientes y variantes para usar uno | Media | Crece con el catálogo | Mitigar con lecturas por id al usar catálogos grandes |</span><span class="ctx"> | R6 | `Envio.cs` decide por ids de categoría (`[1, 2, 5]`) | Media | Crece con la taxonomía | Mitigar: reglas por capacidad (`Tiene(&quot;fragil&quot;)`) |</span><span class="ctx"> | R7 | ~~Montos como `decimal` sin moneda~~ | — | — | **Resuelto** (escena 16, DC18): `Dinero`, `Pedido.Moneda`, `PedidoCreado.Moneda`; Lealtad y Analítica ya no mezclan monedas. Falta convertir: necesita tipo de cambio |</span><span class="hunk">@@ -151,7 +157,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R13 | Límite de uso del proveedor (`429`) o caída prolongada | Media | Media | **Mitigar**: caché con vencimiento, circuit breaker y degradación decidida por el negocio según la criticidad |</span><span class="ctx"> | R14 | Datos personales enviados a un tercero (o a una API de práctica) | Alta | Baja | **Resolver antes**: solo los datos mínimos; las APIs de práctica nunca reciben datos de clientes |</span><span class="ctx"> | R18 | ~~Receptores no idempotentes~~ | — | — | **Resuelto** en proceso (escena 20, DC22): el mismo hecho dos veces produce un solo efecto. Con un broker, la bandeja se guarda en la misma transacción que el efecto |</span><span class="del">-| R19 | Si un receptor falla, `BusEnMemoria` lo registra en consola y sigue: el evento se pierde para ese receptor | Media | Baja hoy | Reintentos con espera creciente y cola de mensajes muertos |</span><span class="add">+| R19 | Si un receptor falla, `BusEnMemoria` lo registra en consola y sigue: el evento se pierde para ese receptor | Media | Baja hoy | **Resuelto para pagos** (escena 24: 3 intentos y mensajes muertos). En el bus, la bandeja de entrada ya permite reintentar (escena 20); falta la cola de mensajes muertos |</span><span class="ctx"> | R20 | Los eventos no tienen identidad ni hora: no se pueden deduplicar, ordenar ni trazar | Media | — | DC21 |</span><span class="ctx"> | R21 | El canal es ilimitado (`CreateUnbounded`): sin contrapresión si un receptor se atrasa | Baja hoy | — | Canal acotado o broker |</span><span class="ctx"> | R10 | `Notificaciones` avisa por **todos** los canales en **cada** evento | Alta con volumen social (spam) | Baja hoy | Preferencias, avisos en la app y resumen antes del primer &quot;seguir&quot; |</span><span class="hunk">@@ -163,11 +169,12 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> |---|---|---|---|</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="del">-| Las 23 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 24 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="del">-| Nunca un doble cobro | la clave de idempotencia se genera una vez por pedido y se reutiliza en cada intento | 0 | ✗ llega con la pasarela de pagos |</span><span class="add">+| Nunca un doble pago | `LiquidacionTests`: la pasarela transfiere y no responde; el reintento con la misma clave no paga dos veces; correr la vuelta dos veces no paga dos veces | 0 | ✓ automatizada |</span><span class="add">+| Nada se paga sin firma | `LiquidacionTests`: &quot;sistema&quot; o vacío no aprueba; no se marca pagada una propuesta; aprobar no llama a la pasarela | 0 | ✓ automatizada |</span><span class="ctx"> | Una obra única nunca está en dos pedidos activos | `EjemplarTests`: 2, 50 y 200 compradores concurrentes → 1 ganador; edición de 5 con 50 → 5 ganadores distintos; vencimiento, confirmación y compensación | 0 dobles ventas | ✓ automatizada |</span><span class="ctx"> | Nunca se suman monedas distintas | `DineroTests`: la suma mixta lanza; el pedido rechaza otra moneda; Analítica separa totales; Lealtad no da puntos sin tipo de cambio | 0 | ✓ automatizada |</span><span class="ctx"> | Una negociación respeta sus reglas | `NegociacionTests`: turnos, no retroceder, piso validado y no expuesto (reflexión), tope de rondas, vencimiento, acuerdo ajeno/vencido/repetido rechazado | 100 % | ✓ automatizada |</span><span class="hunk">@@ -176,7 +183,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Ni un centavo se pierde entre vendedores | `VendedorTests`: la suma de los sub-pedidos es el subtotal; comisión + liquidación = subtotal, también con redondeo | 0 de diferencia | ✓ automatizada |</span><span class="ctx"> | Un vendedor solo ve lo suyo | `VendedorTests`: `SubPedidoDe` devuelve solo las líneas del vendedor | 0 líneas ajenas | ◐ en el dominio; falta en la API y en los datos |</span><span class="ctx"> | Recibir dos veces el mismo evento no cambia nada | `IdempotenciaTests`: sin bandeja el stock baja 4 (el problema, fijado); con bandeja baja 2; 100 entregas simultáneas procesan una | 0 efectos duplicados | ✓ automatizada |</span><span class="del">-| Ningún evento se pierde en silencio | un receptor que falla N veces deja el evento en la cola de mensajes muertos | 0 perdidos | ✗ llega con R19 |</span><span class="add">+| Ningún evento se pierde en silencio | lo que falla N veces queda en mensajes muertos | 0 perdidos | ◐ órdenes de pago sí (escena 24); hormonas del bus todavía no |</span><span class="ctx"> | Los eventos de ayer se siguen entendiendo | eventos grabados de la versión anterior pasados por los receptores actuales | 100 % | ◐ hoy por código (lector tolerante); falta grabarlos |</span><span class="ctx"> | Lo social no toca el comercio | ningún módulo social escribe en tablas de comercio; las escenas 1–14 dan los mismos números | 0 escrituras | ✗ llega con DC11 |</span><span class="ctx"> | Bloquear es absoluto | quien está bloqueado no ve, comenta ni menciona | 0 | ✗ llega con el grafo social |</span><span class="hunk">@@ -193,6 +200,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Integrar una API externa | clasificarla por criticidad → puerto en `Dominio/` → adaptador anticorrupción en `Salida/` → `AddHttpClient(...).AddStandardResilienceHandler()` en `Program.cs` → prueba de contrato | no |</span><span class="ctx"> | Reaccionar a una venta (puntos, reporte, recomendación) | receptor nuevo + `bus.Suscribir`; si es una vista para recomendar, en `Curacion/` | no |</span><span class="ctx"> | Una colección o exposición nueva | filas de `Coleccion` (IDs y fechas) | no |</span><span class="add">+| Pagar con otro proveedor | adaptador nuevo de `IPasarelaPagos` en `Salida/`, con su forma de idempotencia | no |</span><span class="ctx"> | Un país con subdivisiones | filas en `GeografiaEnMemoria` | no |</span><span class="ctx"> | Un formato o edición de un producto | filas en `VariantesEnMemoria` | no |</span><span class="ctx"> | Devoluciones en N días | mensaje nuevo en `Pedido` + hormona nueva | sí: un estado nuevo en `EstadoPedido` |</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -3,11 +3,11 @@</span><span class="ctx"> &gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md). Hacia dónde puede crecer (plataforma, red social, distribuido): [`docs/evolucion.md`](docs/evolucion.md).</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="del">-Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero la 17 convierte a Musa en el vendedor #1 de una futura plataforma la 18 garantiza que una obra única nunca se venda dos veces la 19 registra quién creó cada cosa sin inventarlo la 20 hace que un evento repetido no produzca dos efectos la 21 abre los pedidos en línea sin que desaparezcan de los reportes la 22 calcula lo que se recomienda sin escribirlo en el producto y la 23 negocia precios con una célula nueva.</span><span class="add">+Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero la 17 convierte a Musa en el vendedor #1 de una futura plataforma la 18 garantiza que una obra única nunca se venda dos veces la 19 registra quién creó cada cosa sin inventarlo la 20 hace que un evento repetido no produzca dos efectos la 21 abre los pedidos en línea sin que desaparezcan de los reportes la 22 calcula lo que se recomienda sin escribirlo en el producto la 23 negocia precios con una célula nueva y la 24 le paga a los vendedores sin pagar dos veces ni sin firma.</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 23 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 24 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud: lo que ya funcionaba sigue funcionando</span><span class="ctx"> ```</span><span class="hunk">@@ -35,6 +35,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 24 | **Liquidaciones** | El sistema propone, una persona firma, el pago ocurre después con clave de idempotencia (la pasarela transfiere y no responde: el reintento no paga dos veces), mensajes muertos y libro mayor de solo agregar | `Liquidaciones/ServicioLiquidaciones.cs` |</span><span class="ctx"> | 23 | **Negociación** | Una célula con turnos, sin retroceder, tope de rondas, vencimiento y un piso que se valida sin revelarse; el acuerdo entra al pedido como foto | `Dominio/Negociacion.cs` |</span><span class="ctx"> | 22 | **Curación como proyección** | «Más vendidos» se calcula escuchando hormonas y se puede tirar y reconstruir; las colecciones guardan IDs y fechas; lo patrocinado se etiqueta | `Curacion/Tendencias.cs` |</span><span class="ctx"> | 21 | **Pedidos en línea** | Sucursal y empleado van juntos o no va ninguno; un INNER JOIN haría desaparecer los pedidos en línea de los reportes sin ningún error (R16) | `Aplicacion/ReporteVentasPorSucursal.cs` |</span><span class="hunk">@@ -196,3 +197,15 @@ El primer contexto de la plataforma con carpeta propia: `Curacion/`.</span><span class="ctx"> - **Un piso que nunca se revela.** El vendedor tiene un mínimo; el sistema lo usa para validar contraofertas y aceptaciones, pero ningún mensaje lo dice y ningún miembro público lo expone (una prueba lo revisa por reflexión).</span><span class="ctx"> - **El acuerdo es para un cliente y una variante**, con 24 horas de vigencia. `Pedido.AgregarAcordado` rechaza un acuerdo ajeno, vencido o repetido, y guarda el precio como foto con `NegociacionId`. La comisión de la escena 17 sale sola sobre el precio acordado: $165 → $33 para Musa, $132 a liquidar.</span><span class="ctx"> - **Lo que no decide.** G9 (¿el piso es por variante o por negociación?), el uso único de un acuerdo entre pedidos (necesita un registro atómico, como la reserva) y negociar piezas únicas (combinar con la reserva; la membrana lo rechaza por ahora).</span><span class="add">+</span><span class="add">+## Escena 24: liquidaciones</span><span class="add">+</span><span class="add">+Pagarle a un vendedor mueve dinero de **terceros**. Por eso aquí se juntan todas las reglas que venían escritas.</span><span class="add">+</span><span class="add">+- **El sistema propone.** `Liquidacion.Proponer` toma solo los pedidos despachados y, de cada uno, solo el sub-pedido del vendedor: subtotal − comisión = neto. Del pedido #917, el bloc de Musa no aparece.</span><span class="add">+- **Una persona firma.** &quot;sistema&quot; o un nombre vacío no aprueban; nada se marca pagado sin aprobación.</span><span class="add">+- **Bandeja de salida (DC23).** Aprobar y encolar la orden de pago son un solo paso; el pago ocurre en una vuelta posterior. Si el proceso se cae en medio, la orden sigue ahí.</span><span class="add">+- **La trampa clásica.** La pasarela transfiere y se corta la respuesta. El reintento lleva la misma clave de idempotencia (`liquidacion-1`), la pasarela la reconoce y **no** paga dos veces.</span><span class="add">+- **Mensajes muertos (R19).** Tras 3 fallas, la orden sale de la bandeja y queda a la vista de una persona; la liquidación sigue firmada, no pagada.</span><span class="add">+- **Libro mayor de solo agregar.** Un error se corrige con un reverso y un asiento nuevo; el historial muestra los tres. En SQL: `DENY UPDATE, DELETE`.</span><span class="add">+- **Vigilado.** `LiquidacionTests` cubre todo lo anterior y revisa, sobre el IL, que el módulo no dependa de la consola ni de HTTP.</span><span class="dfile">src/Musa.Demo/docs/evolucion.md</span><span class="hunk">@@ -20,7 +20,7 @@ La numeración se movió: las escenas 20 y 21 se usaron para cerrar R18 (idempot</span><span class="ctx"> | 19 ✓ | **Creador** (artista, marca, editorial): hecha con G1 y G2 provisionales; falta que una Cuenta «reclame» su Creador | autor dentro del nombre | — |</span><span class="ctx"> | 22 ✓ | Curación (colecciones, exposiciones, tendencias) como **proyección de eventos**, en su propio módulo `Curacion/` | `AnaliticaVentas` | — |</span><span class="ctx"> | 23 ✓ | **Negociación** como célula nueva (hecha; falta el uso único entre pedidos y negociar piezas únicas) | cero rondas = precio de lista | — |</span><span class="del">-| 24 | Liquidaciones con bandeja de salida y aprobación humana | no existe | R4 |</span><span class="add">+| 24 ✓ | Liquidaciones con bandeja de salida, aprobación humana, clave de idempotencia, mensajes muertos y libro mayor de solo agregar | no existe | R4 (para pagos) |</span><span class="ctx"> </span><span class="ctx"> Contextos destino (módulos de un monolito, como en D9; mitosis solo si un equipo lo justifica): **Catálogo · Vendedores · Comercial · Pedidos · Pagos y liquidaciones · Logística · Curación**. Cada uno escribe solo en sus tablas; los demás se enteran por hormonas. Pagos, búsqueda y traducciones se **compran** antes de construirse.</span><span class="ctx"> </span><span class="hunk">@@ -73,8 +73,8 @@ Hoy todo vive en un proceso y el bus es un `Channel` en memoria. Fuera del proce</span><span class="ctx"> **Lo que falta, en orden (tamaño justo):**</span><span class="ctx"> </span><span class="ctx"> 1. ✓ **Sobre + idempotencia** (DC21 en parte, DC22): `EventoId` en cada hormona y una bandeja de entrada por receptor. Hecho en la escena 20, probado entregando cada evento dos veces.</span><span class="del">-2. **Bandeja de salida** (DC23): el evento se guarda con el pedido y un publicador lo envía después.</span><span class="del">-3. **Reintentos y cola de mensajes muertos** (R19).</span><span class="add">+2. ◐ **Bandeja de salida** (DC23): hecha para las órdenes de pago (escena 24); falta para las hormonas del bus.</span><span class="add">+3. ◐ **Reintentos y cola de mensajes muertos** (R19): hechos para los pagos; en el bus, la bandeja de entrada ya permite reintentar.</span><span class="ctx"> 4. **Recién entonces un broker**, y gestionado (DC24), cuando un receptor viva en otro proceso. Probado con **Testcontainers** (el repositorio ya usa Docker para SQL Server); en la nube, **LocalStack** o **Azurite** permiten ensayar sin costo.</span><span class="ctx"> 5. **Contratos de eventos** en AsyncAPI, con eventos grabados de la versión anterior (DC25).</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test</b>
+Correctas! - Con error:     0, Superado:   129, Omitido:     0, Total:   129, Duración: 276 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/32-escena-24-liquidaciones</code> (sin contar comentarios), con 129 pruebas en verde.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+ M src/Musa.Demo/docs/evolucion.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC30, DC23 y R19 para pagos; la escena 24 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/65-escena-24-liquidaciones</b></pre><p class='commit'>Commit de referencia: 6d9f5de. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 20 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · Aprobar y pagar en el mismo paso</h3><pre class='diff'><span class='add'>// en ServicioLiquidaciones.Aprobar, «para ganar tiempo»:
+_ = pasarela.TransferirAsync(orden.Valor!);</span></pre><pre class="term"><b>$ dotnet test</b>
+Con error! - Con error:     2, Superado:   127, Omitido:     0, Total:   129, Duración: 317 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.14]     Musa.Demo.Tests.LiquidacionTests.Aprobar_encola_la_orden_sin_llamar_a_la_pasarela [FAIL]
+[xUnit.net 00:00:00.14]     Musa.Demo.Tests.LiquidacionTests.Un_reintento_tras_un_tiempo_agotado_no_paga_dos_veces [FAIL]</pre><p>Se ponen rojas dos: <code>Aprobar_encola_la_orden_sin_llamar_a_la_pasarela</code> (ya hubo una transferencia al firmar) y la del reintento (la vuelta posterior encuentra una transferencia de más). Si el proceso se cae justo después de firmar, nadie sabe si se pagó, y la vuelta posterior intentaría pagar otra vez. Firmar y pagar son dos eslabones distintos de la cascada.</p></div><div class='evita'><h3>Experimento 2 · Una pasarela que ignora la clave</h3><pre class='diff'><span class='add'>// en PasarelaPagosSimulada, una pasarela que no deduplica:
+var referencia = _porClave.GetOrAdd(Guid.NewGuid().ToString(), …);</span></pre><pre class="term"><b>$ dotnet test</b>
+Con error! - Con error:     1, Superado:   128, Omitido:     0, Total:   129, Duración: 281 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.15]     Musa.Demo.Tests.LiquidacionTests.Un_reintento_tras_un_tiempo_agotado_no_paga_dos_veces [FAIL]</pre><p><code>Un_reintento_tras_un_tiempo_agotado_no_paga_dos_veces</code> se pone roja: el reintento llega con la misma clave, pero la pasarela no la usa y transfiere otra vez. La clave sirve solo si las dos partes la respetan: Musa la manda estable (sale de la identidad de la liquidación y queda fija en la orden al firmar) y la pasarela tiene que deduplicar con ella. Antes de integrar un proveedor de pagos, se verifica que lo haga.</p></div></section><section class='sec'><h2>La escena 24: las liquidaciones</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/32-escena-24-liquidaciones</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Liquidaciones/Liquidacion.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Liquidaciones/Liquidacion.cs · el segundo módulo con carpeta propia: pagarle a un tercero, con todas las reglas juntas.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Liquidaciones;
+
+// Escena 24 · liquidar es pagarle a un vendedor lo que vendió, menos la comisión. Mueve dinero de TERCEROS, así que aquí
+// se juntan todas las reglas que veníamos escribiendo: el sistema propone, una persona firma, el pago se ejecuta en una
+// vuelta posterior (bandeja de salida, DC23), con clave de idempotencia ante la pasarela, y lo que falla demasiadas veces
+// va a mensajes muertos (R19) para que lo vea una persona. Nada se corrige con UPDATE: se agregan asientos.
+
+public enum EstadoLiquidacion { Propuesta, Aprobada, Pagada, Rechazada }
+
+/// &lt;summary&gt;Una línea por sub-pedido del vendedor. Neto = lo que se le paga.&lt;/summary&gt;
+public sealed record LineaLiquidacion(int PedidoId, Dinero Subtotal, Dinero Comision)
+{
+    // Dinero - Dinero: el operador de la escena 16, que se niega a restar monedas distintas.
+    public Dinero Neto =&gt; Subtotal - Comision;
+}
+
+/// &lt;summary&gt;Lo que se le manda a la pasarela. La clave es estable: reintentar con ella nunca paga dos veces.&lt;/summary&gt;
+public sealed record OrdenDePago(string ClaveIdempotencia, int LiquidacionId, int VendedorId, Dinero Monto);
+
+/// &lt;summary&gt;Puerto hacia la pasarela de pagos (un ente externo, escena 15). En producción: el API de transferencias del proveedor.&lt;/summary&gt;
+// Resultado&lt;string&gt;: la referencia de la transferencia, o por qué no se pudo. Una caída es una respuesta, no una excepción.
+public interface IPasarelaPagos
+{
+    Task&lt;Resultado&lt;string&gt;&gt; TransferirAsync(OrdenDePago orden, CancellationToken ct = default);
+}
+
+/// &lt;summary&gt;La célula. Sus montos se fijan al proponerla y no cambian; solo avanza de estado por mensajes.&lt;/summary&gt;
+public sealed class Liquidacion
+{
+    public int LiquidacionId { get; }
+    public int VendedorId { get; }
+    public IReadOnlyList&lt;LineaLiquidacion&gt; Lineas { get; }
+    public EstadoLiquidacion Estado { get; private set; } = EstadoLiquidacion.Propuesta;
+    public string? AprobadaPor { get; private set; }
+    public string? ReferenciaPago { get; private set; }
+
+    // Aggregate: suma los netos con el + de Dinero (sin semilla: Proponer garantiza al menos una línea desde el paso 3).
+    public Dinero Total =&gt; Lineas.Select(l =&gt; l.Neto).Aggregate((a, b) =&gt; a + b);
+    // La clave sale de la IDENTIDAD de la liquidación: la misma liquidación siempre manda la misma clave.
+    public string ClaveIdempotencia =&gt; $&quot;liquidacion-{LiquidacionId}&quot;;
+
+    private Liquidacion(int id, int vendedorId, IReadOnlyList&lt;LineaLiquidacion&gt; lineas)
+    {
+        LiquidacionId = id;
+        VendedorId = vendedorId;
+        Lineas = lineas;
+    }
+
+    /// &lt;summary&gt;
+    /// El SISTEMA propone: de cada pedido DESPACHADO toma solo la parte del vendedor (su sub-pedido) y calcula subtotal,
+    /// comisión y neto. Lo que no se despachó no se liquida; lo de otros vendedores no se ve.
+    /// &lt;/summary&gt;
+    public static Resultado&lt;Liquidacion&gt; Proponer(int id, Vendedor vendedor, IEnumerable&lt;Pedido&gt; pedidos)
+    {
+        var lista = pedidos.ToList(); // se recorre varias veces: se materializa una sola vez
+        // «is not (A or B)»: patrón negado y combinado (C# 9).
+        if (lista.Any(p =&gt; p.Estado is not (EstadoPedido.Enviado or EstadoPedido.Completado)))
+            return Resultado&lt;Liquidacion&gt;.Falla(&quot;Solo se liquida lo que ya se despachó.&quot;);
+        if (lista.Select(p =&gt; p.PedidoId).Distinct().Count() != lista.Count)
+            return Resultado&lt;Liquidacion&gt;.Falla(&quot;Un pedido no se liquida dos veces en la misma liquidación.&quot;);
+
+        // Solo el sub-pedido de ESTE vendedor (escena 17): lo de Musa u otros vendedores ni siquiera se ve.
+        var subPedidos = lista.Select(p =&gt; (p.PedidoId, Sub: p.SubPedidoDe(vendedor.VendedorId))).Where(s =&gt; s.Sub is not null).ToList();
+        if (subPedidos.Count == 0) return Resultado&lt;Liquidacion&gt;.Falla(&quot;No hay nada de este vendedor que liquidar.&quot;);
+        if (subPedidos.Select(s =&gt; s.Sub!.Subtotal.Moneda).Distinct().Count() &gt; 1)
+            return Resultado&lt;Liquidacion&gt;.Falla(&quot;Una liquidación va en una sola moneda.&quot;);
+
+        var lineas = subPedidos.Select(s =&gt; new LineaLiquidacion(s.PedidoId, s.Sub!.Subtotal, vendedor.ComisionSobre(s.Sub.Subtotal))).ToList();
+        return Resultado&lt;Liquidacion&gt;.Ok(new Liquidacion(id, vendedor.VendedorId, lineas));
+    }
+
+    /// &lt;summary&gt;Una PERSONA firma. &quot;sistema&quot; no firma: el modelo propone, el sistema valida, el humano firma.&lt;/summary&gt;
+    public Resultado&lt;OrdenDePago&gt; Aprobar(string persona)
+    {
+        if (Estado != EstadoLiquidacion.Propuesta) return Resultado&lt;OrdenDePago&gt;.Falla($&quot;La liquidación está {Estado}.&quot;);
+        // OrdinalIgnoreCase: «Sistema» y «SISTEMA» tampoco firman.
+        if (string.IsNullOrWhiteSpace(persona) || persona.Trim().Equals(&quot;sistema&quot;, StringComparison.OrdinalIgnoreCase))
+            return Resultado&lt;OrdenDePago&gt;.Falla(&quot;Una liquidación la aprueba una persona con nombre, nunca el sistema.&quot;);
+        Estado = EstadoLiquidacion.Aprobada;
+        AprobadaPor = persona.Trim();
+        // Aprobar DEVUELVE la orden de pago, no paga: quién y cuándo se paga lo decide el servicio (bandeja de salida).
+        return Resultado&lt;OrdenDePago&gt;.Ok(new OrdenDePago(ClaveIdempotencia, LiquidacionId, VendedorId, Total));
+    }
+
+    /// &lt;summary&gt;Solo desde Aprobada: nunca se paga algo que nadie firmó.&lt;/summary&gt;
+    public Resultado MarcarPagada(string referencia)
+    {
+        // Idempotente: la misma confirmación que llega dos veces no es un error ni un segundo pago.
+        if (Estado == EstadoLiquidacion.Pagada &amp;&amp; referencia == ReferenciaPago) return Resultado.Ok(); // la misma confirmación, otra vez
+        if (Estado != EstadoLiquidacion.Aprobada) return Resultado.Falla($&quot;Solo se paga una liquidación aprobada (esta está {Estado}).&quot;);
+        Estado = EstadoLiquidacion.Pagada;
+        ReferenciaPago = referencia;
+        return Resultado.Ok();
+    }
+
+    public Resultado Rechazar()
+    {
+        if (Estado != EstadoLiquidacion.Propuesta) return Resultado.Falla($&quot;La liquidación está {Estado}.&quot;);
+        Estado = EstadoLiquidacion.Rechazada;
+        return Resultado.Ok();
+    }
+}
+
+/// &lt;summary&gt;Un asiento. El libro solo AGREGA: un error se corrige con un reverso y un asiento nuevo, nunca editando.&lt;/summary&gt;
+public sealed record Movimiento(int VendedorId, Dinero Monto, string Concepto, string Referencia);
+
+public sealed class LibroMayor
+{
+    private readonly List&lt;Movimiento&gt; _movimientos = [];
+    private readonly Lock _candado = new(); // System.Threading.Lock (.NET 9): el candado dedicado de la parte 26
+
+    // Se devuelve una COPIA ([.. lista]) tomada bajo el candado: quien lee no ve la lista cambiar mientras la recorre.
+    public IReadOnlyList&lt;Movimiento&gt; Movimientos { get { lock (_candado) return [.. _movimientos]; } }
+
+    // No hay Editar ni Borrar: la única forma de cambiar el libro es agregar.
+    public void Registrar(Movimiento m) { lock (_candado) _movimientos.Add(m); }
+
+    // with: un asiento nuevo, copia del original con el monto en negativo. El original queda intacto en el historial.
+    public void Reversar(Movimiento m, string motivo) =&gt;
+        Registrar(m with { Monto = m.Monto * -1m, Concepto = $&quot;Reverso: {motivo}&quot;, Referencia = $&quot;rev-{m.Referencia}&quot; });
+
+    // Aggregate CON semilla (Dinero.Cero): un vendedor sin movimientos tiene saldo cero, no una excepción.
+    public Dinero SaldoDe(int vendedorId, string moneda) =&gt;
+        Movimientos.Where(m =&gt; m.VendedorId == vendedorId &amp;&amp; m.Monto.Moneda == moneda)
+                   .Select(m =&gt; m.Monto).Aggregate(Dinero.Cero(moneda), (a, b) =&gt; a + b);
+}
+</span></pre><h3>src/Musa.Demo/Liquidaciones/ServicioLiquidaciones.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Liquidaciones/ServicioLiquidaciones.cs · aprobar y encolar juntos; pagar después; lo que falla demasiado, a la vista.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Liquidaciones;
+
+/// &lt;summary&gt;
+/// DC23 · la bandeja de SALIDA: aprobar y encolar la orden de pago ocurren en el mismo paso atómico (en SQL, la misma
+/// transacción). Pagar ocurre DESPUÉS, en ProcesarBandejaAsync. Si el proceso se cae entre los dos, la orden sigue en la
+/// bandeja y se paga en la siguiente vuelta: nunca &quot;se aprobó pero nadie se enteró&quot;, ni &quot;se pagó sin aprobación&quot;.
+/// R19 · tras MaxIntentos fallidos, la orden va a mensajes muertos: no se pierde ni se reintenta para siempre; la ve una persona.
+/// &lt;/summary&gt;
+public sealed class ServicioLiquidaciones(IPasarelaPagos pasarela, LibroMayor libro)
+{
+    public const int MaxIntentos = 3;
+
+    // El candado hace de «transacción»: aprobar + encolar, o tomar el lote, nunca a medias.
+    private readonly Lock _transaccion = new();
+    private readonly Dictionary&lt;int, Liquidacion&gt; _liquidaciones = [];
+    private readonly List&lt;(OrdenDePago Orden, int Intentos)&gt; _pendientes = [];
+    private readonly List&lt;(OrdenDePago Orden, string Motivo)&gt; _muertos = [];
+
+    public IReadOnlyList&lt;OrdenDePago&gt; Pendientes { get { lock (_transaccion) return [.. _pendientes.Select(p =&gt; p.Orden)]; } }
+    public IReadOnlyList&lt;(OrdenDePago Orden, string Motivo)&gt; MensajesMuertos { get { lock (_transaccion) return [.. _muertos]; } }
+
+    public void Registrar(Liquidacion liquidacion) { lock (_transaccion) _liquidaciones[liquidacion.LiquidacionId] = liquidacion; }
+
+    /// &lt;summary&gt;Aprobar + encolar, juntos. No llama a la pasarela.&lt;/summary&gt;
+    public Resultado Aprobar(int liquidacionId, string persona)
+    {
+        lock (_transaccion)
+        {
+            if (!_liquidaciones.TryGetValue(liquidacionId, out var liquidacion)) return Resultado.Falla($&quot;No existe la liquidación {liquidacionId}.&quot;);
+            var orden = liquidacion.Aprobar(persona);
+            if (!orden.Exito) return Resultado.Falla(orden.Error!);
+            _pendientes.Add((orden.Valor!, 0)); // la orden entra a la bandeja en el MISMO paso que la firma
+            return Resultado.Ok();
+        }
+    }
+
+    /// &lt;summary&gt;La vuelta posterior: intenta pagar cada orden pendiente. Seguro de correr muchas veces.&lt;/summary&gt;
+    public async Task&lt;int&gt; ProcesarBandejaAsync(CancellationToken ct = default)
+    {
+        List&lt;(OrdenDePago Orden, int Intentos)&gt; lote;
+        lock (_transaccion) lote = [.. _pendientes]; // una foto del lote: no se llama a la pasarela con el candado tomado
+
+        var pagadas = 0;
+        foreach (var (orden, intentos) in lote)
+        {
+            var r = await pasarela.TransferirAsync(orden, ct);
+            lock (_transaccion)
+            {
+                _pendientes.RemoveAll(p =&gt; p.Orden == orden);
+                if (r.Exito)
+                {
+                    var liquidacion = _liquidaciones[orden.LiquidacionId];
+                    var yaEstaba = liquidacion.Estado == EstadoLiquidacion.Pagada;
+                    liquidacion.MarcarPagada(r.Valor!);
+                    if (!yaEstaba) // una confirmación repetida no asienta dos veces
+                    {
+                        libro.Registrar(new Movimiento(orden.VendedorId, orden.Monto, $&quot;Pago de la liquidación #{orden.LiquidacionId}&quot;, r.Valor!));
+                        pagadas++;
+                    }
+                }
+                else if (intentos + 1 &gt;= MaxIntentos)
+                    _muertos.Add((orden, $&quot;{intentos + 1} intentos: {r.Error}&quot;));
+                else
+                    _pendientes.Add((orden, intentos + 1)); // vuelve a la bandeja con un intento más
+            }
+        }
+        return pagadas;
+    }
+}
+</span></pre><h3>src/Musa.Demo/Salida/PasarelaPagosSimulada.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Salida/PasarelaPagosSimulada.cs · una pasarela de mentira con las dos fallas que importan.
+using System.Collections.Concurrent;
+using Musa.Demo.Dominio;
+using Musa.Demo.Liquidaciones;
+
+namespace Musa.Demo.Salida;
+
+/// &lt;summary&gt;
+/// Una pasarela de pagos de mentira, con las dos fallas que importan:
+///   - FallarProximas: no transfiere y responde error (caída).
+///   - CobrarSinResponder: TRANSFIERE y luego se corta la respuesta. Es la trampa clásica: quien reintenta sin clave
+///     de idempotencia paga dos veces. Con la clave, la pasarela reconoce la orden y devuelve la misma referencia.
+/// Las pasarelas reales ofrecen lo mismo (una clave de idempotencia por petición); el nombre exacto depende del proveedor.
+/// &lt;/summary&gt;
+public sealed class PasarelaPagosSimulada : IPasarelaPagos
+{
+    private readonly ConcurrentDictionary&lt;string, string&gt; _porClave = new();
+    private int _siguiente;
+
+    public int Transferencias =&gt; _porClave.Count; // una transferencia por clave, nunca más
+    public int FallarProximas { get; set; }
+    public bool CobrarSinResponder { get; set; }
+
+    public Task&lt;Resultado&lt;string&gt;&gt; TransferirAsync(OrdenDePago orden, CancellationToken ct = default)
+    {
+        if (FallarProximas &gt; 0)
+        {
+            FallarProximas--;
+            return Task.FromResult(Resultado&lt;string&gt;.Falla(&quot;la pasarela no está disponible&quot;));
+        }
+        // GetOrAdd: si la clave ya pasó por aquí, devuelve la MISMA referencia sin transferir otra vez.
+        // Interlocked.Increment: un contador seguro entre hilos. :D4 → 4 dígitos con ceros a la izquierda.
+        var referencia = _porClave.GetOrAdd(orden.ClaveIdempotencia, _ =&gt; $&quot;TRX-{Interlocked.Increment(ref _siguiente):D4}&quot;);
+        if (CobrarSinResponder)
+        {
+            CobrarSinResponder = false;
+            return Task.FromResult(Resultado&lt;string&gt;.Falla(&quot;tiempo de espera agotado (¿se transfirió o no?)&quot;));
+        }
+        return Task.FromResult(Resultado&lt;string&gt;.Ok(referencia));
+    }
+}
+</span></pre><h3>tests/Musa.Demo.Tests/LiquidacionTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/LiquidacionTests.cs · nada se paga sin firma, nunca dos veces, y nada se pierde en silencio.
+using Musa.Demo.Dominio;
+using Musa.Demo.Liquidaciones;
+using Musa.Demo.Salida;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Funciones de aptitud de la escena 24. Mueve dinero de terceros, así que las invariantes son las del Plan FDE:
+/// nada se paga sin una persona que firme, se paga en una vuelta posterior, nunca dos veces, y nada se pierde en silencio.
+/// &lt;/summary&gt;
+public class LiquidacionTests
+{
+    private static readonly DateTime Fecha = new(2026, 12, 19);
+    private static readonly Vendedor Galeria = new(2, &quot;Galería&quot;, 2, 0.20m);
+    private static readonly Variante Enmarcada = new(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;, Variante.SinAtributos, 189.99m, 3, VendedorId: 2);
+    private static readonly Variante Bloc = new(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Variante.SinAtributos, 22.99m, 180);
+
+    // params: se pueden pasar las variantes sueltas, separadas por comas.
+    private static Pedido Despachado(int id, params Variante[] variantes)
+    {
+        var p = Pedido.EnLinea(id, 8, Fecha);
+        foreach (var v in variantes) p.AgregarLinea(v, 1);
+        p.Enviar();
+        return p;
+    }
+
+    private static Liquidacion Propuesta(int id = 1) =&gt;
+        Liquidacion.Proponer(id, Galeria, [Despachado(901, Enmarcada, Bloc), Despachado(902, Enmarcada)]).Valor!;
+
+    [Fact] // El sistema propone: solo la parte del vendedor, neto = subtotal − comisión, sin perder un centavo
+    public void Proponer_toma_solo_lo_del_vendedor()
+    {
+        var l = Propuesta();
+
+        Assert.Equal(2, l.Lineas.Count);
+        Assert.All(l.Lineas, x =&gt; Assert.Equal(Dinero.EnBase(189.99m), x.Subtotal));
+        Assert.Equal(Dinero.EnBase(2 * (189.99m - 38.00m)), l.Total);
+        Assert.Equal(EstadoLiquidacion.Propuesta, l.Estado);
+    }
+
+    [Fact]
+    public void No_se_liquida_lo_que_no_se_despacho()
+    {
+        var sinEnviar = Pedido.EnLinea(903, 8, Fecha);
+        sinEnviar.AgregarLinea(Enmarcada, 1);
+
+        Assert.Contains(&quot;despachó&quot;, Liquidacion.Proponer(1, Galeria, [sinEnviar]).Error);
+    }
+
+    [Theory] // El humano firma
+    [InlineData(&quot;&quot;)]
+    [InlineData(&quot;  &quot;)]
+    [InlineData(&quot;sistema&quot;)]
+    [InlineData(&quot;Sistema&quot;)]
+    public void Solo_una_persona_con_nombre_aprueba(string persona) =&gt;
+        Assert.False(Propuesta().Aprobar(persona).Exito);
+
+    [Fact]
+    public void Nunca_se_paga_algo_que_nadie_firmo() =&gt;
+        Assert.False(Propuesta().MarcarPagada(&quot;TRX-0001&quot;).Exito);
+
+    [Fact] // Aprobar encola, pero NO paga en el mismo paso
+    public void Aprobar_encola_la_orden_sin_llamar_a_la_pasarela()
+    {
+        var pasarela = new PasarelaPagosSimulada();
+        var servicio = new ServicioLiquidaciones(pasarela, new LibroMayor());
+        servicio.Registrar(Propuesta());
+
+        Assert.True(servicio.Aprobar(1, &quot;Ana (Finanzas)&quot;).Exito);
+
+        Assert.Single(servicio.Pendientes);
+        Assert.Equal(0, pasarela.Transferencias);
+    }
+
+    [Fact] // La vuelta posterior paga, marca y asienta
+    public async Task La_vuelta_posterior_paga_una_vez_y_asienta()
+    {
+        var pasarela = new PasarelaPagosSimulada();
+        var libro = new LibroMayor();
+        var servicio = new ServicioLiquidaciones(pasarela, libro);
+        var l = Propuesta();
+        servicio.Registrar(l);
+        servicio.Aprobar(1, &quot;Ana (Finanzas)&quot;);
+
+        Assert.Equal(1, await servicio.ProcesarBandejaAsync());
+        Assert.Equal(0, await servicio.ProcesarBandejaAsync()); // correr la vuelta otra vez no hace nada
+
+        Assert.Equal(EstadoLiquidacion.Pagada, l.Estado);
+        Assert.Equal(1, pasarela.Transferencias);
+        Assert.Equal(l.Total, libro.SaldoDe(2, &quot;USD&quot;));
+    }
+
+    [Fact] // La trampa clásica: la pasarela cobra y no responde. El reintento con la misma clave NO paga dos veces.
+    public async Task Un_reintento_tras_un_tiempo_agotado_no_paga_dos_veces()
+    {
+        var pasarela = new PasarelaPagosSimulada { CobrarSinResponder = true };
+        var libro = new LibroMayor();
+        var servicio = new ServicioLiquidaciones(pasarela, libro);
+        var l = Propuesta();
+        servicio.Registrar(l);
+        servicio.Aprobar(1, &quot;Ana (Finanzas)&quot;);
+
+        Assert.Equal(0, await servicio.ProcesarBandejaAsync()); // tiempo agotado: queda pendiente
+        Assert.Equal(1, await servicio.ProcesarBandejaAsync()); // reintento: la pasarela reconoce la clave
+
+        Assert.Equal(1, pasarela.Transferencias);
+        Assert.Single(libro.Movimientos);
+        Assert.Equal(EstadoLiquidacion.Pagada, l.Estado);
+    }
+
+    [Fact] // R19: lo que falla demasiadas veces no se pierde ni se reintenta para siempre
+    public async Task Tras_tres_fallas_la_orden_va_a_mensajes_muertos()
+    {
+        var pasarela = new PasarelaPagosSimulada { FallarProximas = 10 };
+        var servicio = new ServicioLiquidaciones(pasarela, new LibroMayor());
+        var l = Propuesta();
+        servicio.Registrar(l);
+        servicio.Aprobar(1, &quot;Ana (Finanzas)&quot;);
+
+        for (var i = 0; i &lt; ServicioLiquidaciones.MaxIntentos; i++) await servicio.ProcesarBandejaAsync();
+
+        Assert.Empty(servicio.Pendientes);
+        Assert.Contains(&quot;3 intentos&quot;, Assert.Single(servicio.MensajesMuertos).Motivo);
+        Assert.Equal(EstadoLiquidacion.Aprobada, l.Estado); // firmada, no pagada: la ve una persona
+    }
+
+    [Fact] // El libro solo agrega: corregir es reversar, nunca editar
+    public void Un_error_se_corrige_con_un_reverso()
+    {
+        var libro = new LibroMayor();
+        var malo = new Movimiento(2, Dinero.EnBase(100m), &quot;Pago con concepto equivocado&quot;, &quot;TRX-0009&quot;);
+        libro.Registrar(malo);
+
+        libro.Reversar(malo, &quot;concepto equivocado&quot;);
+        libro.Registrar(malo with { Concepto = &quot;Pago de la liquidación #9&quot; });
+
+        Assert.Equal(3, libro.Movimientos.Count);
+        Assert.Equal(Dinero.EnBase(100m), libro.SaldoDe(2, &quot;USD&quot;));
+    }
+
+    [Fact] // Arquitectura: el núcleo de Liquidaciones no habla con la consola ni con HTTP
+    public void El_modulo_liquidaciones_no_depende_de_la_consola_ni_de_http()
+    {
+        var modulo = typeof(Liquidacion).Assembly.GetTypes().Where(t =&gt; t.Namespace == typeof(Liquidacion).Namespace);
+
+        // El lector de firmas + IL de NucleoLimpioTests (internal desde la parte 31), otra vez reutilizado.
+        var violaciones = (from tipo in modulo
+                           from usado in NucleoLimpioTests.Referencias(tipo)
+                           where usado == typeof(Ui) || usado == typeof(Console) || usado.Namespace?.StartsWith(&quot;System.Net.Http&quot;) == true
+                           select $&quot;{NucleoLimpioTests.RaizDe(tipo).Name} → {usado.Name}&quot;).Distinct().ToList();
+
+        Assert.True(violaciones.Count == 0, string.Join(&quot;\n&quot;, violaciones));
+    }
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E24_Liquidaciones.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E24_Liquidaciones.cs · escena 24: pagarle a un tercero sin pagar dos veces ni sin firma.
+using Musa.Demo.Dominio;         // Pedido, Variante, Vendedor, Dinero
+using Musa.Demo.Liquidaciones;   // Liquidacion, ServicioLiquidaciones, LibroMayor
+using Musa.Demo.Salida;          // PasarelaPagosSimulada
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E24_Liquidaciones : IEscena
+{
+    public int Numero =&gt; 24;
+    public string Titulo =&gt; &quot;Liquidaciones: pagarle a un tercero sin pagar dos veces ni sin firma&quot;;
+    public string Idea =&gt; &quot;El sistema propone, una persona firma y el pago ocurre después, con una clave que hace imposible pagar dos veces.&quot;;
+    public string Analogia =&gt; &quot;La coagulación: una cascada de pasos donde cada uno exige el anterior. Saltarse uno es tan grave como no detenerse nunca.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;¿Cómo diseñas el pago a un vendedor de tu marketplace?&quot;,
+        &quot;El sistema calcula la liquidación (solo lo despachado, menos la comisión) y una persona la aprueba. Aprobar y encolar la &quot;
+        + &quot;orden son una sola transacción (bandeja de salida); el pago ocurre en una vuelta posterior, con una clave de idempotencia &quot;
+        + &quot;estable para que un reintento tras un tiempo agotado no pague dos veces. Tras N fallas va a mensajes muertos para revisión humana, &quot;
+        + &quot;y el libro mayor solo agrega asientos: un error se corrige con un reverso.&quot;);
+
+    // EJEMPLOS: la galería de la escena 17 y dos pedidos en línea despachados (uno a precio de lista, otro negociado en la 23).
+    private static readonly Vendedor Galeria = new(2, &quot;Galería Cerro Alegre (ejemplo)&quot;, 2, 0.20m);
+    private static readonly Variante Enmarcada = new(1004, 33, &quot;GRAB-001-GCA&quot;, &quot;Xilografía Selva&quot;,
+        new Dictionary&lt;string, string&gt; { [&quot;presentación&quot;] = &quot;enmarcada&quot; }, 189.99m, 3, VendedorId: 2);
+    private static readonly Variante Bloc = new(22, 22, &quot;MAT-003&quot;, &quot;Bloc de Acuarela 300 g&quot;, Variante.SinAtributos, 22.99m, 180);
+
+    public async Task EjecutarAsync(CancellationToken ct)
+    {
+        // Tres pedidos de ejemplo: uno mixto (galería + Musa), uno negociado y uno que todavía no sale.
+        var hoy = DateTimeOffset.UtcNow;
+        var deLista = Pedido.EnLinea(917, 8, DateTime.Now);
+        deLista.AgregarLinea(Enmarcada, 1);
+        deLista.AgregarLinea(Bloc, 2);
+        deLista.Enviar();
+        var negociado = Pedido.EnLinea(918, 8, DateTime.Now);
+        negociado.AgregarAcordado(Enmarcada, new AcuerdoDePrecio(1, 8, 1004, Dinero.EnBase(165m), hoy.AddHours(24)), hoy);
+        negociado.Enviar();
+        var sinEnviar = Pedido.EnLinea(919, 8, DateTime.Now);
+        sinEnviar.AgregarLinea(Enmarcada, 1);
+
+        Ui.Paso(&quot;1 · El sistema PROPONE (solo lo despachado, solo lo de la galería)&quot;);
+        Ui.Mal($&quot;Con el pedido #919 sin despachar → {Liquidacion.Proponer(1, Galeria, [sinEnviar]).Error}&quot;);
+        var liquidacion = Liquidacion.Proponer(1, Galeria, [deLista, negociado]).Valor!;
+        foreach (var l in liquidacion.Lineas)
+            Ui.Info($&quot;Pedido #{l.PedidoId}: subtotal {Ui.Dinero(l.Subtotal),9} − comisión {Ui.Dinero(l.Comision),7} = {Ui.Dinero(l.Neto),9}&quot;);
+        Ui.Ok($&quot;Liquidación #{liquidacion.LiquidacionId}: {Ui.Dinero(liquidacion.Total)} a la galería · el bloc de Musa del pedido #917 no aparece&quot;);
+
+        // { CobrarSinResponder = true }: inicializador de objeto. La pasarela va a transferir y cortar la respuesta.
+        var pasarela = new PasarelaPagosSimulada { CobrarSinResponder = true };
+        var libro = new LibroMayor();
+        var servicio = new ServicioLiquidaciones(pasarela, libro);
+        servicio.Registrar(liquidacion);
+
+        Ui.Paso(&quot;2 · Una PERSONA firma; el pago NO ocurre en el mismo paso&quot;);
+        Ui.Mal($&quot;Pagar sin firma → {liquidacion.MarcarPagada(&quot;TRX-0000&quot;).Error}&quot;);
+        Ui.Mal($&quot;Firma «sistema» → {servicio.Aprobar(1, &quot;sistema&quot;).Error}&quot;);
+        Ui.Ok($&quot;Firma «Ana (Finanzas)» → {(servicio.Aprobar(1, &quot;Ana (Finanzas)&quot;).Exito ? &quot;aprobada&quot; : &quot;no&quot;)} · órdenes en la bandeja de salida: {servicio.Pendientes.Count} · transferencias hechas: {pasarela.Transferencias}&quot;);
+        Ui.Nota(&quot;Aprobar y encolar son una sola transacción (DC23): si el proceso se cae ahora, la orden sigue ahí y se paga en la próxima vuelta.&quot;);
+
+        Ui.Paso(&quot;3 · La vuelta posterior, con la trampa clásica: la pasarela transfiere y se corta la respuesta&quot;);
+        await servicio.ProcesarBandejaAsync(ct);
+        Ui.Mal($&quot;Vuelta 1: tiempo agotado · ¿se pagó? La pasarela ya hizo {pasarela.Transferencias} transferencia · la orden sigue pendiente ({servicio.Pendientes.Count})&quot;);
+        await servicio.ProcesarBandejaAsync(ct);
+        Ui.Ok($&quot;Vuelta 2: reintento con la clave «{liquidacion.ClaveIdempotencia}» → la pasarela la reconoce · transferencias: {pasarela.Transferencias} · estado: {liquidacion.Estado} ({liquidacion.ReferenciaPago})&quot;);
+        Ui.Nota(&quot;Sin la clave, el reintento habría sido una segunda transferencia: un pago doble a un tercero.&quot;);
+
+        Ui.Paso(&quot;4 · Lo que falla demasiado va a mensajes muertos (R19)&quot;);
+        var otra = Liquidacion.Proponer(2, Galeria, [negociado]).Valor!;
+        var caida = new ServicioLiquidaciones(new PasarelaPagosSimulada { FallarProximas = 10 }, new LibroMayor());
+        caida.Registrar(otra);
+        caida.Aprobar(2, &quot;Ana (Finanzas)&quot;);
+        for (var i = 0; i &lt; ServicioLiquidaciones.MaxIntentos; i++) await caida.ProcesarBandejaAsync(ct);
+        Ui.Mal($&quot;Liquidación #2: {caida.MensajesMuertos[0].Motivo} → mensajes muertos · estado {otra.Estado}: firmada, no pagada, a la vista de una persona&quot;);
+
+        Ui.Paso(&quot;5 · El libro mayor solo agrega&quot;);
+        var malo = new Movimiento(2, Dinero.EnBase(10m), &quot;Ajuste con concepto equivocado&quot;, &quot;AJ-0001&quot;);
+        libro.Registrar(malo);
+        libro.Reversar(malo, &quot;concepto equivocado&quot;);
+        foreach (var m in libro.Movimientos)
+            Ui.Info($&quot;{m.Referencia,-12} {m.Concepto,-38} {Ui.Dinero(m.Monto),10}&quot;);
+        Ui.Ok($&quot;Saldo pagado a la galería: {Ui.Dinero(libro.SaldoDe(2, &quot;USD&quot;))} = la liquidación · el error y su reverso quedan en el historial&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   módulo Liquidaciones/ (Liquidacion, ServicioLiquidaciones con bandeja de salida y mensajes muertos, LibroMayor), PasarelaPagosSimulada, esta escena&quot;);
+        Ui.Ok(&quot;Sin tocar:  Pedido, comisiones (escena 17), negociación (escena 23), el bus y las escenas 1–23&quot;);
+
+        Ui.Paso(&quot;En la base&quot;);
+        Ui.Info(&quot;Liquidaciones + LineasLiquidacion; BandejaDeSalida (Id, Tipo, Contenido, Intentos, Estado) insertada en la MISMA transacción que la aprobación&quot;);
+        Ui.Info(&quot;Pagos con UNIQUE (ClaveIdempotencia) · LibroMayor solo con INSERT (DENY UPDATE, DELETE): corregir es agregar un reverso&quot;);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/33-escena-25-sub-pedido</code>, le da a cada vendedor el
+<b>estado de su propio sub-pedido</b>: cada uno despacha lo suyo (cierra R17).</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/32-escena-24-liquidaciones</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test --filter LiquidacionTests</code></td><td>Las 13 pruebas de esta parte.</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 24</code></td><td>Correr la escena 24.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
