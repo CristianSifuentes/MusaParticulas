@@ -58,6 +58,8 @@ public sealed class BusEnMemoria : IBusDeEventos
     // Una lista de tuplas con nombre; [] = lista vacía.
     private readonly List<(string Receptor, Type Tipo, Func<object, CancellationToken, Task> Manejar)> _receptores = [];
     private readonly List<MensajeMuerto> _muertos = []; // escena 28: lo que cada receptor no pudo procesar
+    // Escena 37 · una fila por receptor: la central solo reparte. ✗ Por ahora, una por receptor Y TIPO.
+    private readonly Dictionary<(string Receptor, Type Tipo), Channel<(object Evento, Func<object, CancellationToken, Task> Manejar)>> _filas = [];
     // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.
     private readonly Lock _candado = new();
     // Cuántas hormonas circulan todavía. Se cambia con Interlocked (atómico): publican y bombean hilos distintos.
@@ -82,7 +84,13 @@ public sealed class BusEnMemoria : IBusDeEventos
         // El bus guarda receptores de muchos tipos en UNA lista, así que envuelve el manejador:
         // la lambda recibe object y lo convierte a T con (T)evento antes de llamarlo.
         lock (_candado)
+        {
             _receptores.Add((receptor, typeof(T), (evento, ct) => manejador((T)evento, ct)));
+            // ✗ Una fila por receptor Y tipo: A atiende PedidoCreado y PedidoEnviado en dos filas, cada una a su ritmo.
+            var fila = Channel.CreateUnbounded<(object, Func<object, CancellationToken, Task>)>(new UnboundedChannelOptions { SingleReader = true });
+            _filas[(receptor, typeof(T))] = fila;
+            _ = Task.Run(() => AtenderAsync(receptor, fila.Reader)); // su propio lector, para siempre
+        }
     }
 
     // Publicar = dejar la hormona en la sangre. WriteAsync en un canal sin límite termina al instante.
@@ -131,6 +139,15 @@ public sealed class BusEnMemoria : IBusDeEventos
                 await EntregarAsync(receptor, evento, manejar, CancellationToken.None);
                 // Un receptor que falla no tumba a los demás ni al que publicó.
             Interlocked.Decrement(ref _pendientes); // esta hormona ya llegó a todos sus receptores
+        }
+    }
+
+    /// <summary>La fila de UN receptor: en orden, de a una. Sus reintentos (y su lentitud) se quedan aquí.</summary>
+    private async Task AtenderAsync(string receptor, ChannelReader<(object Evento, Func<object, CancellationToken, Task> Manejar)> fila)
+    {
+        await foreach (var (evento, manejar) in fila.ReadAllAsync())
+        {
+            await EntregarAsync(receptor, evento, manejar, CancellationToken.None); // un receptor que falla no tumba a nadie
         }
     }
 
