@@ -36,6 +36,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 30 · La difusión simple | `feature/29-escena-21-pedido-en-linea` (1 commits) | `feature/59-escena-21-pedido-en-linea` | [`docs/paso-a-paso-30-escena-21.pdf`](docs/paso-a-paso-30-escena-21.pdf) · 57 págs. |
 | 31 · La detección de quórum | `feature/30-escena-22-curacion` (1 commits) | `feature/61-escena-22-curacion` | [`docs/paso-a-paso-31-escena-22.pdf`](docs/paso-a-paso-31-escena-22.pdf) · 60 págs. |
 | 32 · La señalización con retroalimentación | `feature/31-escena-23-negociacion` (1 commits) | `feature/63-escena-23-negociacion` | [`docs/paso-a-paso-32-escena-23.pdf`](docs/paso-a-paso-32-escena-23.pdf) · 61 págs. |
+| 33 · La coagulación | `feature/32-escena-24-liquidaciones` (1 commits) | `feature/65-escena-24-liquidaciones` | [`docs/paso-a-paso-33-escena-24.pdf`](docs/paso-a-paso-33-escena-24.pdf) · 63 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -461,6 +462,19 @@ Tres agujeros mostrados y cerrados: empates en el orden interno del diccionario 
 
 Cuatro agujeros mostrados y cerrados: abrir una negociación imposible (2→3), contraofertar bajo el piso (5→6), aceptar bajo el piso (9→10) y sumar una unidad de lista a la línea negociada (12→13). El piso del vendedor se valida en todas las puertas y nunca aparece en un mensaje.
 
+## Parte 33 · La coagulación (escena 24: liquidaciones sin pago doble ni sin firma)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | El sistema propone | vocabulario, puerto de la pasarela y solo lo despachado del vendedor |
+| 4–6 | La persona firma | la orden sin pagar, nunca «sistema», nunca pagar sin firma |
+| 7–8 | El libro mayor | solo agregar; corregir es reversar |
+| 9–11 | El pago, después | la pasarela con la trampa, la bandeja de salida y los mensajes muertos |
+| 12–15 | Lo nuevo, fijado | 13 pruebas: 129 en verde |
+| 16–20 | La escena 24 | propuesta, firma, la trampa, el libro y la historia clínica |
+
+Tres agujeros mostrados y cerrados: liquidar lo que no se despachó (2→3), aceptar la firma «sistema» (4→5) y reintentar un pago fallido para siempre (10→11). El laboratorio del paso 9 muestra la trampa del pago doble: con la misma clave, una transferencia; con otra, dos.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -528,7 +542,9 @@ Cuatro agujeros mostrados y cerrados: abrir una negociación imposible (2→3), 
 - `feature/61-escena-22-curacion`: los 20 pasos de la parte 31.
 - `feature/62-guia-escena-22`: la guía de la parte 31.
 - `feature/63-escena-23-negociacion`: los 20 pasos de la parte 32.
-- `feature/64-guia-escena-23`: la guía de la parte 32 y este README.
+- `feature/64-guia-escena-23`: la guía de la parte 32.
+- `feature/65-escena-24-liquidaciones`: los 20 pasos de la parte 33.
+- `feature/66-guia-escena-24`: la guía de la parte 33 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -565,6 +581,7 @@ git log --reverse --oneline --no-merges feature/56-guia-escena-19..feature/57-es
 git log --reverse --oneline --no-merges feature/58-guia-escena-20..feature/59-escena-21-pedido-en-linea  # parte 30
 git log --reverse --oneline --no-merges feature/60-guia-escena-21..feature/61-escena-22-curacion  # parte 31
 git log --reverse --oneline --no-merges feature/62-guia-escena-22..feature/63-escena-23-negociacion  # parte 32
+git log --reverse --oneline --no-merges feature/64-guia-escena-23..feature/65-escena-24-liquidaciones  # parte 33
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
