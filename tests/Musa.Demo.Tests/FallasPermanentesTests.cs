@@ -90,4 +90,16 @@ public class FallasPermanentesTests
         Assert.Equal(3, intentos);
         Assert.Empty(bus.MensajesMuertos);
     }
+
+    [Theory] // La regla, sola
+    [InlineData(1, false, true)]
+    [InlineData(2, false, true)]
+    [InlineData(3, false, false)]
+    [InlineData(1, true, false)]
+    public void Reintenta_solo_lo_pasajero_y_dentro_del_tope(int intento, bool permanente, bool esperado)
+    {
+        Exception ex = permanente ? new FallaPermanente("no") : new TimeoutException("lento");
+
+        Assert.Equal(esperado, ConCriterio.Reintenta(ex, intento));
+    }
 }
