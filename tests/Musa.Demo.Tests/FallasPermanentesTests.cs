@@ -53,6 +53,7 @@ public class FallasPermanentesTests
 
     // ── Funciones de aptitud: lo permanente no gasta reintentos; lo pasajero sí los usa ──
 
+    private static readonly PoliticaDeReintentos ConCriterio = new(3, TimeSpan.FromMilliseconds(1), PoliticaDeReintentos.FallaDeclaradaPermanente);
 
     [Fact]
     public async Task Notificaciones_dice_que_un_cliente_inexistente_es_permanente()
@@ -60,5 +61,20 @@ public class FallasPermanentesTests
         var falla = await Assert.ThrowsAsync<FallaPermanente>(() => Notificaciones().AlCrearseUnPedido(new PedidoCreado(901, 999, 10m), default));
 
         Assert.Equal("el cliente 999 no existe", falla.Message);
+    }
+
+    [Fact] // El caso que dejó pendiente la escena 28
+    public async Task Con_criterio_lo_permanente_muere_al_primer_intento()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), ConCriterio);
+        var notificaciones = Notificaciones();
+        var intentos = 0;
+        bus.Suscribir<PedidoCreado>("Notificaciones", async (e, ct) => { intentos++; await notificaciones.AlCrearseUnPedido(e, ct); });
+
+        await Callado(async () => { await bus.PublicarAsync(new PedidoCreado(901, 999, 10m)); await bus.EsperarInactivoAsync(); });
+
+        Assert.Equal(1, intentos);
+        var muerto = Assert.Single(bus.MensajesMuertos);
+        Assert.Equal((1, "el cliente 999 no existe"), (muerto.Intentos, muerto.Motivo));
     }
 }
