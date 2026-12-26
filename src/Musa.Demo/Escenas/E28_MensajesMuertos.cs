@@ -66,5 +66,15 @@ public sealed class E28_MensajesMuertos(Notificaciones notificaciones) : IEscena
         Ui.Ok($"Facturación volvió → reintentar #944: {(await bus.ReintentarAsync(factura, ct) ? "procesado" : "no")} · facturas: {facturas}");
         Ui.Info($"Reintentarlo otra vez → {(await bus.ReintentarAsync(factura, ct) ? "procesado" : "ya no está en la cola: no hay segunda factura")}");
         Ui.Info($"El de Notificaciones (#942) queda para quien sepa si el cliente 999 debe existir: {bus.MensajesMuertos.Count} en la cola");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   PoliticaDeReintentos, MensajeMuerto, BusEnMemoria.MensajesMuertos y ReintentarAsync, esta escena");
+        Ui.Info("Ajustado:   BusEnMemoria (reintenta según la política; un parámetro opcional al final) y 1 línea en Program.cs (3 intentos)");
+        Ui.Ok("Sin tocar:  IBusDeEventos, los receptores, las hormonas y la escena 20 (su bus usa un intento: el caso de siempre)");
+
+        Ui.Paso("Con un broker de verdad");
+        Ui.Info("Azure Service Bus: subcola de mensajes muertos por suscripción (MaxDeliveryCount). RabbitMQ: dead-letter exchange.");
+        Ui.Info("En SQL, del lado del receptor: MensajesMuertos (Receptor, EventoId, Contenido JSON, Intentos, Motivo, Momento) y una alerta.");
+        Ui.Nota("Aquí los reintentos detienen la fila mientras esperan; en un broker cada mensaje se reintenta por separado. Pendiente: no reintentar lo que se sabe permanente.");
     }
 }
