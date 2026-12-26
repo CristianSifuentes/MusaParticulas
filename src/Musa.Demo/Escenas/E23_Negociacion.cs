@@ -46,6 +46,23 @@ public sealed class E23_Negociacion : IEscena
         // {…:dd/MM HH:mm}: formato de fecha dentro de la interpolación.
         Ui.Info($"Estado: {n.Estado} · acuerdo para el cliente {acuerdo.Valor!.ClienteId} por {Ui.Dinero(acuerdo.Valor.Precio)}, válido hasta {acuerdo.Valor.Vence:dd/MM HH:mm} UTC");
         Ui.Nota("El piso (160) nunca aparece en un mensaje: «está por debajo de lo que el vendedor puede aceptar». El sistema valida; nadie lo ve.");
+
+        Ui.Paso("El acuerdo entra al pedido como foto");
+        var pedido = Pedido.EnLinea(914, 8, DateTime.Now);
+        Mostrar("Otro cliente usa el acuerdo", Pedido.EnLinea(915, 6, DateTime.Now).AgregarAcordado(Enmarcada, acuerdo.Valor, reloj.GetUtcNow()));
+        Mostrar("El cliente 8 lo usa", pedido.AgregarAcordado(Enmarcada, acuerdo.Valor, reloj.GetUtcNow()));
+        Mostrar("Lo usa otra vez", pedido.AgregarAcordado(Enmarcada, acuerdo.Valor, reloj.GetUtcNow()));
+        var galeria = new Vendedor(2, "Galería Cerro Alegre (ejemplo)", 2, 0.20m);
+        var sub = pedido.SubPedidoDe(2)!;
+        Ui.Ok($"Línea a {Ui.Dinero(pedido.Lineas[0].PrecioUnitario)} · comisión Musa {Ui.Dinero(galeria.ComisionSobre(sub.Subtotal))} · a liquidar {Ui.Dinero(sub.Subtotal - galeria.ComisionSobre(sub.Subtotal))}");
+        reloj.Avanzar(TimeSpan.FromDays(2));
+        Mostrar("Dos días después", Pedido.EnLinea(916, 8, DateTime.Now).AgregarAcordado(Enmarcada, acuerdo.Valor, reloj.GetUtcNow()));
+
+        Ui.Paso("El tope de rondas: el sistema corta");
+        var larga = Negociacion.Abrir(2, 8, Enmarcada, D(160m), reloj.GetUtcNow(), TimeSpan.FromHours(48), topeDeRondas: 2).Valor!;
+        larga.Ofertar(D(100m), reloj.GetUtcNow()); larga.Contraofertar(D(185m), reloj.GetUtcNow());
+        larga.Ofertar(D(110m), reloj.GetUtcNow()); larga.Contraofertar(D(180m), reloj.GetUtcNow());
+        Mostrar("Tercera oferta con tope 2", larga.Ofertar(D(120m), reloj.GetUtcNow()));
         return Task.CompletedTask;
     }
 
