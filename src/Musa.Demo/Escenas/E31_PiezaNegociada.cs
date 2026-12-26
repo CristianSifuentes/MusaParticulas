@@ -30,6 +30,11 @@ public sealed class E31_PiezaNegociada : IEscena
     {
         // Registros y servicios PROPIOS de la escena, con un reloj fijo: la salida no depende del día.
         var ahora = new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero);
+        var reservas = new ReservasEnMemoria();
+        var servicio = new ServicioPiezaNegociada(reservas, new AcuerdosEnMemoria());
+        var aLista = new ServicioEjemplares(reservas, new RelojManual(ahora));
+        var acuarela = Ejemplar.Unico(6001, Acuarela.VarianteId);
+        var oleo = Ejemplar.Unico(6002, Oleo.VarianteId);
 
         Ui.Paso("Auditoría · lo que la escena 23 dejó escrito");
         Ui.Info("Negociacion no sabe si la obra sigue libre (y no debe: no es asunto suyo).");
@@ -39,6 +44,19 @@ public sealed class E31_PiezaNegociada : IEscena
         Ui.Paso("1 · Se negocia, y mientras tanto la obra sigue a la venta");
         var n = Negociar(41, 8, Acuarela, piso: 330m, ahora, (300m, 360m, 345m));
         Ui.Info($"Cliente 8 ofrece $300 → la galería contraoferta $360 → el cliente sube a $345 · negociación {n.Estado}, la acuarela sin apartar");
+
+        Ui.Paso("2 · La galería acepta: primero se aparta, después se acepta");
+        var r = servicio.AceptarYApartar(n, Parte.Vendedor, [acuarela], 941, ahora);
+        var linea = r.Valor!.Lineas[0];
+        Ui.Ok($"Pedido #941 · {linea.Descripcion} · {Ui.Dinero(new Dinero(linea.PrecioUnitario, r.Valor.Moneda))}");
+        Ui.Ok($"Acuarela apartada para #941 hasta {(ahora + Negociacion.VigenciaDelAcuerdo):dd/MM HH:mm} (lo que dura el acuerdo) · negociación {n.Estado}");
+        Ui.Mal($"Otro cliente la compra a precio de lista → {aLista.Apartar(Pedido.EnLinea(942, 6, DateTime.Now), Acuarela, [acuarela]).Error}");
+
+        Ui.Paso("3 · Se vendió mientras negociaban");
+        var n2 = Negociar(42, 7, Oleo, piso: 1100m, ahora, (1000m, 1200m, 1150m));
+        Ui.Ok($"Cliente 6 compra el óleo a $1,250 → {(aLista.Apartar(Pedido.EnLinea(943, 6, DateTime.Now), Oleo, [oleo]).Exito ? "apartado" : "no")}");
+        Ui.Mal($"La galería acepta la oferta de $1,150 del cliente 7 → {servicio.AceptarYApartar(n2, Parte.Vendedor, [oleo], 944, ahora).Error}");
+        Ui.Info($"Negociación {n2.Estado}: no se prometió nada. La galería puede rechazarla o la deja vencer.");
         return Task.CompletedTask;
     }
 
