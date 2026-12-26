@@ -242,8 +242,17 @@ public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? em
     {
         if (Estado is EstadoPedido.Completado or EstadoPedido.Cancelado)
             return Resultado.Falla($"No se puede cancelar un pedido {Estado}.");
+        if (EnviadoEnParte) // devolver una parte es un reembolso parcial: un movimiento nuevo, no borrar lo que salió (pendiente)
+            return Resultado.Falla("Ya salió parte del pedido: no se cancela entero (reembolso parcial, pendiente).");
+        MarcarTodos(EstadoPedido.Cancelado);
         CambiarA(EstadoPedido.Cancelado);
         return Resultado.Ok();
+    }
+
+    // Distinct: un vendedor con varias líneas se marca una vez. Lo usan Cancelar y (desde el paso 8) Completar.
+    private void MarcarTodos(EstadoPedido estado)
+    {
+        foreach (var vendedorId in _lineas.Select(l => l.VendedorId).Distinct()) _estadoSub[vendedorId] = estado;
     }
 
     // private: la regla «solo se pasa de A a B» se escribe una vez y la usan Enviar y Completar.
