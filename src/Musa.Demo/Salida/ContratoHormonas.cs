@@ -82,9 +82,11 @@ public static class ContratoHormonas
     private static JsonArray Pares(IEnumerable<(int Id, int Cantidad)> pares, string nombreId) =>
         [.. pares.Select(x => new JsonObject { [nombreId] = x.Id, ["cantidad"] = x.Cantidad })];
 
+    /// <summary>Busca cada campo sin distinguir mayúsculas (v0 era PascalCase, v1 es camelCase).</summary>
     private sealed class Campos(JsonObject raiz)
     {
-        private JsonNode? Nodo(JsonObject o, string nombre) => o[nombre]; // ✗ exacto: «PedidoId» (v0) no es «pedidoId»
+        private JsonNode? Nodo(JsonObject o, string nombre) =>
+            o.FirstOrDefault(kv => string.Equals(kv.Key, nombre, StringComparison.OrdinalIgnoreCase)).Value;
 
         private JsonNode Obligatorio(string nombre) => Nodo(raiz, nombre) ?? throw new JsonException($"Falta el campo obligatorio «{nombre}».");
 
@@ -94,14 +96,15 @@ public static class ContratoHormonas
         public string? TextoOpcional(string n) => Nodo(raiz, n)?.GetValue<string>();
         public Guid? GuidOpcional(string n) => Nodo(raiz, n) is { } v ? Guid.Parse(v.GetValue<string>()) : null;
 
+        /// <summary>v1: [{"productoId":22,"cantidad":2}] · v0: [{"Item1":22,"Item2":2}]. Los dos se leen igual.</summary>
         public IReadOnlyList<(int, int)>? Pares(string nombre, string nombreId, bool opcional = false)
         {
             var nodo = Nodo(raiz, nombre);
             if (nodo is null)
                 return opcional ? null : throw new JsonException($"Falta el campo obligatorio «{nombre}».");
             return [.. nodo.AsArray().Select(x => x!.AsObject()).Select(o =>
-                ((Nodo(o, nombreId) ?? throw new JsonException($"Una línea de «{nombre}» no tiene {nombreId}.")).GetValue<int>(),
-                 (Nodo(o, "cantidad") ?? throw new JsonException($"Una línea de «{nombre}» no tiene cantidad.")).GetValue<int>()))];
+                ((Nodo(o, nombreId) ?? Nodo(o, "Item1") ?? throw new JsonException($"Una línea de «{nombre}» no tiene {nombreId}.")).GetValue<int>(),
+                 (Nodo(o, "cantidad") ?? Nodo(o, "Item2") ?? throw new JsonException($"Una línea de «{nombre}» no tiene cantidad.")).GetValue<int>()))];
         }
     }
 }
