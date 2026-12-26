@@ -9,7 +9,8 @@ namespace Musa.Demo.Aplicacion;
 // No es un Pedido: todavía nadie verificó que el cliente o los productos existan.
 // Escena 14: cada línea pide una VARIANTE. Para los productos de siempre el id de su variante única es el mismo
 // ProductoId, así que las solicitudes de las escenas 8, 10 y 12 no cambiaron ni un número.
-public sealed record SolicitudPedido(int ClienteId, int SucursalId, int EmpleadoId,
+// Escena 21: SucursalId y EmpleadoId son opcionales (null y null = pedido en línea). Las solicitudes de siempre no cambian.
+public sealed record SolicitudPedido(int ClienteId, int? SucursalId, int? EmpleadoId,
                                      IReadOnlyList<(int VarianteId, int Cantidad)> Lineas,
                                      int? SubdivisionEnvioId = null); // dirección de envío, si el cliente la da
 
@@ -44,6 +45,9 @@ public sealed class ServicioPedidos(
 
         var cliente = clientesTarea.Result.FirstOrDefault(c => c.ClienteId == solicitud.ClienteId); // .Result es seguro: ya terminó
         if (cliente is null) return Resultado<Pedido>.Falla($"El cliente {solicitud.ClienteId} no existe.");
+        // La misma regla que el constructor, pero aquí es de NEGOCIO: quien llama recibe un Resultado, no una excepción.
+        if ((solicitud.SucursalId is null) != (solicitud.EmpleadoId is null))
+            return Resultado<Pedido>.Falla("Un pedido de mostrador lleva sucursal y empleado; uno en línea, ninguno de los dos.");
 
         // Envío explícito o, si no lo hay, la subdivisión de la ciudad del cliente. Se guarda como foto.
         // ?? : si lo de la izquierda es null, usa lo de la derecha. ?. : si Resolver da null, todo da null.

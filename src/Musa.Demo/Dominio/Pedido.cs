@@ -32,9 +32,20 @@ public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido 
 /// nadie escribe Estado, Descuento ni las líneas directamente; solo se envían mensajes
 /// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.
 /// </summary>
-public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido,
+// Escena 21: int? (Nullable<int>) en sucursal y empleado. Un int entra donde se espera int? (conversión implícita),
+// así que nadie que ya crea pedidos tuvo que cambiar.
+public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? empleadoId, DateTime fechaPedido,
                           int? subdivisionEnvioId = null, string moneda = Dinero.MonedaBase)
 {
+    /// <summary>
+    /// Escena 21 · cierra R16. Un pedido de MOSTRADOR (los de siempre) tiene sucursal y empleado; uno EN LÍNEA no tiene ninguno.
+    /// Tener uno sin el otro es un error de programación, como el CHECK que lo prohibiría en la base.
+    /// </summary>
+    // Un método de FÁBRICA estático: el nombre dice la intención (EnLinea) en vez de dos null sueltos.
+    public static Pedido EnLinea(int pedidoId, int clienteId, DateTime fechaPedido, int? subdivisionEnvioId = null,
+                                 string moneda = Dinero.MonedaBase) =>
+        new(pedidoId, clienteId, null, null, fechaPedido, subdivisionEnvioId, moneda);
+
     // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
     // [] es una colección vacía (C# 12); que es una List lo dice la declaración.
     private readonly List<DetallePedido> _lineas = [];
@@ -42,8 +53,14 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
     // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).
     public int PedidoId { get; } = pedidoId;
     public int ClienteId { get; } = clienteId;
-    public int SucursalId { get; } = sucursalId;
-    public int EmpleadoId { get; } = empleadoId;
+    // La regla «los dos o ninguno», en el inicializador: ?: elige y «throw» es una expresión (C# 7). (a is null) == (b is null):
+    // verdadero si los dos faltan o los dos están.
+    public int? SucursalId { get; } = (sucursalId is null) == (empleadoId is null)
+        ? sucursalId
+        : throw new ArgumentException("Un pedido lleva sucursal Y empleado (mostrador) o ninguno de los dos (en línea).");
+    public int? EmpleadoId { get; } = empleadoId;
+    // Una propiedad calculada (=>): se evalúa cada vez que se lee, no guarda nada.
+    public bool EsDeMostrador => SucursalId is not null;
     public DateTime FechaPedido { get; } = fechaPedido;
 
     /// <summary>
