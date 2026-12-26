@@ -69,6 +69,12 @@ public sealed class E25_EstadoPorSubPedido(ILectorCatalogo catalogo, ILectorVari
         Ui.Mal($"Cancelar()          → {mixto.Cancelar().Error}");
         var liquidacion = Liquidacion.Proponer(1, Galeria, [mixto]);
         Ui.Ok($"Liquidación de la galería, sin esperar a Musa → {Ui.Dinero(liquidacion.Valor!.Total)} (propuesta; la firma sigue siendo humana)");
+
+        Ui.Paso("Viernes · Musa despacha la suya");
+        await servicio.EnviarSubPedidoAsync(926, Vendedor.MusaId, ct);
+        await bus.EsperarInactivoAsync(ct);
+        Mostrar(mixto);
+        Ui.Nota("PedidoEnviado salió UNA vez y al final: el Inventario, la Curación y las escenas 1–24 no se enteraron de que ahora hay partes.");
     }
 
     private static void Mostrar(Pedido p) =>
