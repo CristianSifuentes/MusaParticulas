@@ -32,7 +32,9 @@ public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido 
 /// nadie escribe Estado, Descuento ni las líneas directamente; solo se envían mensajes
 /// (AgregarLinea, AplicarDescuento, Enviar, Completar, Cancelar) y la célula decide.
 /// </summary>
-public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empleadoId, DateTime fechaPedido,
+// Escena 21: int? (Nullable<int>) en sucursal y empleado. Un int entra donde se espera int? (conversión implícita),
+// así que nadie que ya crea pedidos tuvo que cambiar.
+public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? empleadoId, DateTime fechaPedido,
                           int? subdivisionEnvioId = null, string moneda = Dinero.MonedaBase)
 {
     // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
@@ -42,8 +44,8 @@ public sealed class Pedido(int pedidoId, int clienteId, int sucursalId, int empl
     // Identidad: se fija al nacer y no cambia nunca ({ get; } sin set).
     public int PedidoId { get; } = pedidoId;
     public int ClienteId { get; } = clienteId;
-    public int SucursalId { get; } = sucursalId;
-    public int EmpleadoId { get; } = empleadoId;
+    public int? SucursalId { get; } = sucursalId;
+    public int? EmpleadoId { get; } = empleadoId;
     public DateTime FechaPedido { get; } = fechaPedido;
 
     /// <summary>
