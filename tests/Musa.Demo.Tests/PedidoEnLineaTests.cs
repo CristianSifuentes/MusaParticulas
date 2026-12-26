@@ -61,4 +61,21 @@ public class PedidoEnLineaTests
         Assert.False(aMedias.Exito);
         Assert.Contains("ninguno de los dos", aMedias.Error);
     }
+
+    [Fact] // Función de aptitud: ningún pedido desaparece de un reporte
+    public async Task El_reporte_por_sucursal_suma_todos_los_pedidos()
+    {
+        var repo = new PedidosEnMemoria();
+        var servicio = Servicio(repo);
+        await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(22, 2)]));
+        await servicio.CrearAsync(new SolicitudPedido(6, null, null, [(2, 1)]));
+        var sucursales = await Catalogo.SucursalesAsync();
+
+        var reporte = ReporteVentasPorSucursal.Calcular(repo.Todos(), sucursales);
+        var interno = ReporteVentasPorSucursal.ConJoinInterno(repo.Todos(), sucursales);
+
+        Assert.Equal(repo.Todos().Sum(p => p.Total), reporte.Sum(r => r.Total));
+        Assert.Contains(reporte, r => r.Sucursal == ReporteVentasPorSucursal.EnLinea && r.Pedidos == 1);
+        Assert.True(interno.Sum(r => r.Total) < repo.Todos().Sum(p => p.Total)); // el problema, fijado
+    }
 }
