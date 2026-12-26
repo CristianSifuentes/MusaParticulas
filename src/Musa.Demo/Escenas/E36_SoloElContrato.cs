@@ -41,6 +41,11 @@ public sealed class E36_SoloElContrato : IEscena
         Ui.Ok("Musa.Notificaciones referencia solo Musa.Contratos y Musa.Plataforma");
         Ui.Ok("NucleoLimpioTests: el dominio tampoco puede ver Musa.Plataforma ni RabbitMQ");
         Ui.Info("Y las pruebas de procesos (escenas 32 y 35) pasan igual con el Notificaciones nuevo: misma salida, otra dependencia.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Musa.Contratos, Musa.Plataforma, el modelo propio de Notificaciones, DependenciasEntreProcesosTests, esta escena");
+        Ui.Info("Movido:     hormonas, Dinero, ContratoHormonas y grabaciones → Contratos; bus, bandejas, reintentos y Ui → Plataforma (con git mv)");
+        Ui.Ok("Sin tocar:  la lógica de cada clase movida, los receptores del demo y la salida de las escenas 1–35");
         return Task.CompletedTask;
     }
 }
