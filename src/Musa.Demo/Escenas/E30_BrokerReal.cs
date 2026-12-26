@@ -50,6 +50,12 @@ public sealed class E30_BrokerReal : IEscena
         }
         else
             await EnVivoAsync(new Uri(amqp), ct);
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   BusRabbitMq (Salida), el proyecto Musa.Demo.IntegracionTests con el contrato, esta escena");
+        Ui.Info("Ajustado:   Program.cs elige el transporte con MUSA_BUS; RabbitMQ.Client 7.3.1");
+        Ui.Ok("Sin tocar:  IBusDeEventos, las hormonas, los receptores, ServicioPedidos, la bandeja de salida y las escenas 1–29");
+        Ui.Nota("Deuda escrita: Suscribir es síncrono (nació en memoria) y espera la E/S al arrancar; las tuplas viajan como Item1/Item2 (DC25: contrato explícito).");
     }
 
     // Un bus PROPIO con un prefijo único: lo que pasa aquí no se mezcla con las colas del demo ni de otra corrida.
