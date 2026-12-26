@@ -57,12 +57,15 @@ public sealed class Negociacion
     }
     // [^1]: índice desde el final (C# 8): la última propuesta. Tupla anulable: null si todavía nadie habló.
     private (Parte Parte, Dinero Monto, DateTimeOffset Momento)? Ultima => _propuestas.Count == 0 ? null : _propuestas[^1];
+    private Dinero? UltimaDe(Parte parte) => _propuestas.Where(p => p.Parte == parte).Select(p => p.Monto).LastOrDefault();
 
-    /// <summary>El comprador propone, solo cuando le toca y entre 0 y la lista.</summary>
+    /// <summary>El comprador propone. Nunca más que la lista, nunca menos que su oferta anterior, y solo cuando le toca.</summary>
     public Resultado Ofertar(Dinero monto, DateTimeOffset ahora)
     {
         // «is { } falla»: si Validar devolvió un Resultado (no null), es la falla y se devuelve tal cual.
         if (Validar(ahora, Parte.Comprador, monto) is { } falla) return falla;
+        if (UltimaDe(Parte.Comprador) is { } anterior && monto.Monto < anterior.Monto)
+            return Resultado.Falla($"No se retrocede: ya ofreciste {anterior}.");
         _propuestas.Add((Parte.Comprador, monto, ahora));
         return Resultado.Ok();
     }
@@ -76,6 +79,8 @@ public sealed class Negociacion
             return Resultado.Falla("Una contraoferta tiene que ser mayor que la oferta que responde.");
         if (monto.Monto < _piso.Monto)
             return Resultado.Falla("La contraoferta está por debajo de lo que el vendedor puede aceptar."); // sin revelar el piso
+        if (UltimaDe(Parte.Vendedor) is { } anterior && monto.Monto > anterior.Monto)
+            return Resultado.Falla($"No se retrocede: ya contraofertaste {anterior}.");
         _propuestas.Add((Parte.Vendedor, monto, ahora));
         return Resultado.Ok();
     }
