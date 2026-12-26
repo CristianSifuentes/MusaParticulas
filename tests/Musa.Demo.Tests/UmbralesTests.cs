@@ -60,4 +60,20 @@ public class UmbralesTests
         Assert.False(r.Exito);
         Assert.Contains("no está definido en CLP", r.Error);
     }
+
+    [Fact] // Un porcentaje no tiene moneda
+    // El cast a IReglaDescuento: Premium no redefine Calcular(Dinero); el método por defecto solo se ve a través de la interfaz.
+    public void Un_porcentaje_se_calcula_en_cualquier_moneda() =>
+        Assert.Equal(new Dinero(3200m, "CLP"), ((IReglaDescuento)new DescuentoPremium()).Calcular(new Dinero(64000m, "CLP")).Valor);
+
+    [Theory] // Con el umbral definido por el negocio en CLP (EJEMPLO), la regla funciona en CLP
+    [InlineData(1_799_999, 0)]
+    [InlineData(1_800_000, 180_000)]
+    public void Con_el_umbral_definido_en_CLP_corporativo_funciona_en_CLP(decimal subtotal, decimal esperado)
+    {
+        var regla = DescuentoCorporativo.ConUmbral(DescuentoCorporativo.DesdeBase.Con("CLP", 1_800_000m));
+
+        Assert.Equal(new Dinero(esperado, "CLP"), regla.Calcular(new Dinero(subtotal, "CLP")).Valor);
+        Assert.Equal(200m, regla.Calcular(2000m)); // y en USD sigue igual
+    }
 }
