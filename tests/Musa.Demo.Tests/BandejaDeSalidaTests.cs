@@ -46,4 +46,27 @@ public class BandejaDeSalidaTests
             h => Assert.Equal((pedido.PedidoId, pedido.Total), (((PedidoCreado)h).PedidoId, ((PedidoCreado)h).Total)),
             h => Assert.Equal(pedido.PedidoId, ((PedidoEnviado)h).PedidoId));
     }
+
+    [Fact]
+    public async Task Cincuenta_pedidos_a_la_vez_publican_cincuenta_PedidoCreado_distintos()
+    {
+        var bus = new BusEnMemoria();
+        var recibidas = Escuchar(bus);
+        var servicio = Servicio(new PedidosEnMemoria(), bus);
+
+        await Task.WhenAll(Enumerable.Range(0, 50).Select(_ => servicio.CrearAsync(new SolicitudPedido(6, 5, 5, [(22, 1)]))));
+        await bus.EsperarInactivoAsync();
+
+        Assert.Equal(50, recibidas.OfType<PedidoCreado>().Select(e => e.PedidoId).Distinct().Count());
+    }
+
+    [Fact] // Lo que enseña la escena 4 (I y D): no debe moverse
+    public void La_superficie_que_muestra_la_escena_4_no_cambia()
+    {
+        // !IsSpecialName: deja fuera los get_/set_ de las propiedades; solo los métodos «de verdad».
+        Assert.Equal(["SiguienteId", "GuardarAsync", "Obtener", "Todos"],
+            typeof(IRepositorioPedidos).GetMethods().Where(m => !m.IsSpecialName).Select(m => m.Name));
+        Assert.Equal(["ILectorCatalogo", "ILectorVariantes", "IRepositorioPedidos", "CalculadoraDescuentos", "IBusDeEventos", "ILectorGeografia", "TimeProvider"],
+            typeof(ServicioPedidos).GetConstructors().Single().GetParameters().Select(p => p.ParameterType.Name));
+    }
 }
