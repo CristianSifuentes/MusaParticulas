@@ -23,4 +23,11 @@ public class AcuerdoUnicoTests
         Assert.True(p.AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);
         Assert.Equal("Ese acuerdo ya se usó en este pedido.", p.AgregarAcordado(Enmarcada, Acuerdo, T0).Error);
     }
+
+    [Fact] // El límite de la célula: un pedido no puede saber qué hay en OTRO pedido
+    public void La_membrana_del_pedido_no_ve_los_otros_pedidos()
+    {
+        Assert.True(Pedido.EnLinea(902, 8, T0.DateTime).AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);
+        Assert.True(Pedido.EnLinea(903, 8, T0.DateTime).AgregarAcordado(Enmarcada, Acuerdo, T0).Exito);
+    }
 }
