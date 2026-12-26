@@ -22,6 +22,9 @@ public sealed class ServicioPiezaNegociada(IRegistroReservas reservas, IRegistro
         if (!variante.PorEjemplar)
             return Resultado<Pedido>.Falla($"«{variante.Descripcion}» no se vende por ejemplar: Aceptar y ServicioAcuerdos alcanzan.");
 
+        if (negociacion.Estado != EstadoNegociacion.Abierta) // antes de reservar: si no, la compensación soltaría una reserva ajena
+            return Resultado<Pedido>.Falla($"La negociación está {negociacion.Estado}.");
+
         // 1. Apartar primero.
         var vence = ahora + Negociacion.VigenciaDelAcuerdo;
         // FirstOrDefault con una condición que RESERVA: se queda con el primer ejemplar que logra apartar (en una pieza única, el único).
