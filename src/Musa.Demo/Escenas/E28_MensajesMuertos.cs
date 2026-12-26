@@ -38,5 +38,10 @@ public sealed class E28_MensajesMuertos(Notificaciones notificaciones) : IEscena
         Ui.Paso("Auditoría · hasta hoy, una falla se escribía en consola y se olvidaba");
         Ui.Info("BusEnMemoria: catch → Ui.Mal(\"… falló con …\") y sigue. La escena 20 la reintentaba solo si alguien REENVIABA el evento.");
         Ui.Nota("Nadie lo reenvía solo. Con un receptor que falla siempre, esa hormona se perdía para él sin que nadie lo supiera.");
+
+        Ui.Paso("1 · Lo pasajero: se reintenta solo, con espera creciente");
+        await bus.PublicarAsync(new PedidoCreado(941, 8, 120m), ct);
+        await bus.EsperarInactivoAsync(ct);
+        Ui.Ok($"Facturación lo logró al tercer intento · mensajes muertos: {bus.MensajesMuertos.Count}");
     }
 }
