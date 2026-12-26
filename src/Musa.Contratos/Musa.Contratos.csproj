@@ -7,4 +7,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Las grabaciones viajan DENTRO del contrato: cualquier consumidor puede probar que las entiende. -->
+    <EmbeddedResource Include="Grabaciones/*.json" LogicalName="Grabaciones.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>
