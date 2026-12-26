@@ -19,8 +19,7 @@ public sealed class E26_Umbrales : IEscena
     // EJEMPLO: la lámina en CLP de la escena 16. Los montos en CLP de abajo los decidiría el negocio; aquí son ilustrativos.
     private static readonly Variante Lamina = new(2001, 37, "ILUS-002-CL", "Lámina Flora Andina", Variante.SinAtributos, 32000m, 10, "CLP");
 
-    // Sin async hasta el paso 19: un método async sin ningún await es la advertencia CS1998.
-    public Task EjecutarAsync(CancellationToken ct)
+    public async Task EjecutarAsync(CancellationToken ct)
     {
         Ui.Paso("Auditoría · los montos que eran dólares sin decirlo");
         foreach (var u in new[] { DescuentoCorporativo.DesdeBase, TarifasEnvio.Base, TarifasEnvio.MinimoFragil, TarifasEnvio.SeguroDesde,
@@ -48,6 +47,25 @@ public sealed class E26_Umbrales : IEscena
         Ui.Ok($"{Ui.Dinero(pedido.SubtotalConMoneda)} → descuento {Ui.Dinero(corporativoClp.Calcular(pedido.SubtotalConMoneda).Valor!)}: no llega al umbral");
         Ui.Ok($"{Ui.Dinero(new Dinero(2_000_000m, "CLP"))} → descuento {Ui.Dinero(corporativoClp.Calcular(new Dinero(2_000_000m, "CLP")).Valor!)}");
         Ui.Nota("¿Por qué no convertir 2,000 USD al tipo de cambio del día? Porque el umbral cambiaría cada mañana y tendría centavos: un umbral es una decisión comercial, no una conversión.");
-        return Task.CompletedTask;
+
+        Ui.Paso("Envío y Lealtad");
+        var cotizador = new CotizadorEnvio([new EnvioBase(), new EnvioInternacional()]);
+        var chile = new Pais(2, "CL", "Chile", "América del Sur");
+        var contexto = new ContextoEnvio(new Producto(37, "ILUS-002", "Lámina Flora Andina", 4, 34.99m, 10), chile, chile);
+        Ui.Ok($"Cotizar en USD → {string.Join(", ", cotizador.Cotizar(contexto, "USD").Valor!.Select(c => $"{c.Cargo} {Ui.Dinero(c.Monto)}"))}");
+        Ui.Mal($"Cotizar en CLP → {cotizador.Cotizar(contexto, "CLP").Error}");
+        var lealtad = ProgramaLealtad.ConUmbral(ProgramaLealtad.PuntoCadaBase.Con("CLP", 90_000m));
+        await lealtad.AlCrearseUnPedido(new PedidoCreado(927, 2, 270_000m, null, "CLP"), ct);
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Umbral (Dominio), TarifasEnvio, IReglaDescuento.Calcular(Dinero) con cuerpo por defecto, CotizadorEnvio.Cotizar(…, moneda), esta escena");
+        Ui.Info("Ajustado:   Corporativo y Lealtad leen su Umbral (el constructor público no cambió; otra moneda entra por ConUmbral); ServicioPedidos descuenta con Dinero");
+        Ui.Ok("Sin tocar:  Regular, Premium, VIP (un porcentaje no tiene moneda), la calculadora, el registro en DI y las escenas 1–25");
+
+        Ui.Paso("La base (expandir)");
+        Ui.Info("1. Umbrales (Clave, Moneda CHAR(3), Monto, VigenteDesde), PK (Clave, Moneda, VigenteDesde)");
+        Ui.Info("2. Rellenar con los de hoy en USD: Corporativo 2000, EnvioBase 15, … , LealtadPuntoCada 100");
+        Ui.Info("3. Una moneda nueva = filas nuevas que aprueba el negocio, no un deploy");
+        Ui.Nota("G11 · ¿Quién define los umbrales y tarifas en cada moneda, y cada cuánto se revisan? Abierta: hoy solo existen en USD.");
     }
 }
