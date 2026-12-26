@@ -5,6 +5,18 @@ namespace Musa.Demo.Dominio;
 // ✗ Herencia: EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacionalConSeguro… (explosión de clases)
 // ✓ Composición: el cotizador TIENE una lista de cargos pequeños, y cada uno decide si aplica.
 
+// Escena 26 · R15: los montos fijos dicen su moneda (Umbral). El cotizador trabaja sobre Producto.Precio, que está en la
+// moneda base, así que cotizar en otra moneda se rechaza con nombre: falta la tarifa en esa moneda (G11), no un decimal.
+// static class: solo constantes con nombre. Un lugar para todos los montos fijos del envío.
+public static class TarifasEnvio
+{
+    public static readonly Umbral Base = Umbral.EnBase("Envío base", 15m);
+    public static readonly Umbral MinimoFragil = Umbral.EnBase("Embalaje frágil, mínimo", 10m);
+    public static readonly Umbral SeguroDesde = Umbral.EnBase("Seguro de obra, desde", 500m);
+    public static readonly Umbral Certificado = Umbral.EnBase("Certificado de autenticidad", 25m);
+    public static readonly Umbral Internacional = Umbral.EnBase("Envío internacional", 40m);
+}
+
 // Todo lo que un cargo necesita para decidir, en un solo paquete.
 public sealed record ContextoEnvio(Producto Producto, Pais PaisSucursal, Pais PaisCliente);
 
@@ -20,7 +32,7 @@ public sealed class EnvioBase : ICargoEnvio
 {
     public string Nombre => "Envío base";
     public bool Aplica(ContextoEnvio c) => true; // siempre
-    public decimal Calcular(ContextoEnvio c) => 15m;
+    public decimal Calcular(ContextoEnvio c) => TarifasEnvio.Base.Base;
 }
 
 public sealed class EmbalajeFragil : ICargoEnvio
@@ -29,13 +41,13 @@ public sealed class EmbalajeFragil : ICargoEnvio
     private static readonly int[] Fragiles = [1, 2, 5]; // Pintura, Escultura, Cerámica
     public string Nombre => "Embalaje frágil (4 %, mín. $10)";
     public bool Aplica(ContextoEnvio c) => Fragiles.Contains(c.Producto.CategoriaId);
-    public decimal Calcular(ContextoEnvio c) => Math.Max(10m, Math.Round(c.Producto.Precio * 0.04m, 2));
+    public decimal Calcular(ContextoEnvio c) => Math.Max(TarifasEnvio.MinimoFragil.Base, Math.Round(c.Producto.Precio * 0.04m, 2));
 }
 
 public sealed class SeguroDeObra : ICargoEnvio
 {
     public string Nombre => "Seguro de obra (1.5 % si vale ≥ $500)";
-    public bool Aplica(ContextoEnvio c) => c.Producto.Precio >= 500m;
+    public bool Aplica(ContextoEnvio c) => c.Producto.Precio >= TarifasEnvio.SeguroDesde.Base;
     public decimal Calcular(ContextoEnvio c) => Math.Round(c.Producto.Precio * 0.015m, 2);
 }
 
@@ -44,14 +56,14 @@ public sealed class CertificadoAutenticidad : ICargoEnvio
     private static readonly int[] Originales = [1, 2, 3]; // Pintura, Escultura, Fotografía
     public string Nombre => "Certificado de autenticidad";
     public bool Aplica(ContextoEnvio c) => Originales.Contains(c.Producto.CategoriaId);
-    public decimal Calcular(ContextoEnvio c) => 25m;
+    public decimal Calcular(ContextoEnvio c) => TarifasEnvio.Certificado.Base;
 }
 
 public sealed class EnvioInternacional : ICargoEnvio
 {
     public string Nombre => "Envío internacional";
     public bool Aplica(ContextoEnvio c) => c.PaisSucursal.PaisId != c.PaisCliente.PaisId;
-    public decimal Calcular(ContextoEnvio c) => 40m;
+    public decimal Calcular(ContextoEnvio c) => TarifasEnvio.Internacional.Base;
 }
 
 // El cotizador TIENE cargos (composición) y no sabe cuáles ni cuántos.
