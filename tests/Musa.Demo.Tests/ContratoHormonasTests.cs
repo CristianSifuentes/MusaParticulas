@@ -89,4 +89,25 @@ public class ContratoHormonasTests
         Assert.DoesNotContain("Item1", v1);
         Assert.DoesNotContain("TotalConMoneda", v1);
     }
+
+    [Fact] // Lector tolerante: un v2 que AGREGA campos se lee sin cambiar nada (mensaje construido, no grabado)
+    public void Un_campo_desconocido_se_ignora()
+    {
+        var v2 = """{"version":2,"eventoId":"0b9c3f1e-6a2d-4c8e-9f10-2a7b5d3e4c09","pedidoId":960,"clienteId":8,"total":10,"moneda":"USD","canal":"app","cupon":{"codigo":"X"}}"""u8;
+
+        var e = (PedidoCreado)ContratoHormonas.Leer(typeof(PedidoCreado), v2);
+
+        Assert.Equal((960, 10m, "USD"), (e.PedidoId, e.Total, e.Moneda));
+    }
+
+    [Fact] // Lo opcional que falta queda en null; sin eventoId, vale el MessageId del sobre (mensaje construido)
+    public void Lo_opcional_falta_y_el_id_sale_del_sobre()
+    {
+        var minimo = """{"pedidoId":961,"clienteId":8,"lineas":[{"productoId":22,"cantidad":1}]}"""u8;
+
+        var e = (PedidoEnviado)ContratoHormonas.Leer(typeof(PedidoEnviado), minimo, messageId: Id2.ToString());
+
+        Assert.Null(e.Variantes);
+        Assert.Equal(Id2, e.EventoId);
+    }
 }
