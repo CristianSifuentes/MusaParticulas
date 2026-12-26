@@ -1,7 +1,8 @@
-// Ui.cs · la única voz de la consola: todo lo que se escribe en pantalla pasa por aquí.
+// Musa.Plataforma/Ui.cs · la única voz de la consola: todo lo que se escribe en pantalla pasa por aquí.
+using Musa.Contratos;
 using System.Globalization; // CultureInfo
 
-namespace Musa.Demo; // namespace "de archivo" (C# 10): todo el archivo vive en Musa.Demo, sin llaves extra
+namespace Musa.Plataforma;
 
 /// <summary>Salida de consola con colores. Un solo lugar para el "cómo se ve" (cohesión).</summary>
 public static class Ui // static: no se crea con "new" ni se hereda; solo agrupa funciones

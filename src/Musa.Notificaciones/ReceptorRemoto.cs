@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Hosting;
 using Musa.Contratos;
 using Musa.Demo;
+using Musa.Plataforma;
 using Musa.Demo.Mensajeria;
 using Musa.Demo.Salida;
 

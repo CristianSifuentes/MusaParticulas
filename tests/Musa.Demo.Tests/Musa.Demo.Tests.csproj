@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <Using Include="Musa.Contratos" />
+    <Using Include="Musa.Plataforma" />
   </ItemGroup>
 
 </Project>
