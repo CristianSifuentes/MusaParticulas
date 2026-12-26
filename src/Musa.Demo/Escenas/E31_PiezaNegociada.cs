@@ -67,6 +67,20 @@ public sealed class E31_PiezaNegociada : IEscena
         var aceptar = Task.Run(() => servicio3.AceptarYApartar(n3, Parte.Vendedor, [unica], 945, ahora).Exito, ct);
         var resultados = await Task.WhenAll(compras.Append(aceptar));
         Ui.Ok($"{resultados.Count(x => x)} dueño · ganó {(resultados[^1] ? "la oferta aceptada" : "un comprador de lista")} · negociación {n3.Estado}");
+
+        Ui.Paso("5 · Si no paga en 24 horas");
+        var despues = ahora + Negociacion.VigenciaDelAcuerdo + TimeSpan.FromMinutes(1);
+        Ui.Ok($"Reserva de #941 a las {despues:dd/MM HH:mm} → {(reservas.ApartadoPor(acuarela.EjemplarId, despues) is null ? "vencida: la acuarela vuelve a la venta" : "sigue")}");
+        Ui.Nota("El acuerdo y la reserva vencen juntos: no queda un precio especial sobre una obra que ya no está apartada.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Pedido.AgregarEjemplarAcordado, ServicioPiezaNegociada (apartar → aceptar → agregar), esta escena");
+        Ui.Info("Ajustado:   el mensaje de AgregarAcordado para un ejemplar (ahora dice el camino) y 1 línea en Program.cs");
+        Ui.Ok("Sin tocar:  Negociacion, la reserva, el registro de acuerdos y las escenas 1–30");
+
+        Ui.Paso("La base");
+        Ui.Info("Nada nuevo: Ejemplares.ReservaVence = el vencimiento del acuerdo; DetallePedidos lleva EjemplarID y NegociacionID a la vez.");
+        Ui.Nota("G13 · ¿Aceptar una oferta aparta la obra? ¿Por cuánto tiempo? Provisional: sí, lo que dura el acuerdo (24 h).");
     }
 
     // Una tupla con nombres como parámetro: los tres montos de la conversación, en orden.
