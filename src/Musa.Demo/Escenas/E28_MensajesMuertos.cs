@@ -50,5 +50,14 @@ public sealed class E28_MensajesMuertos(Notificaciones notificaciones) : IEscena
         await bus.EsperarInactivoAsync(ct);
         Ui.Ok($"Analítica procesó los 3 ({analitica}), Facturación también ({facturas}): un receptor enfermo no contagia a los demás");
         Ui.Nota("El error no es de red: Notificaciones busca al cliente con First() y el 999 no está. Reintentarlo mil veces no lo arregla.");
+
+        Ui.Paso("3 · Facturación se cae un rato");
+        facturacionCaida = true;
+        await bus.PublicarAsync(new PedidoCreado(944, 8, 90m), ct);
+        await bus.EsperarInactivoAsync(ct);
+
+        Ui.Paso("La cola de mensajes muertos, por receptor");
+        foreach (var m in bus.MensajesMuertos)
+            Ui.Mal($"{m.Receptor,-15} {m.Evento.GetType().Name} #{((PedidoCreado)m.Evento).PedidoId} · {m.Intentos} intentos · {m.Motivo}");
     }
 }
