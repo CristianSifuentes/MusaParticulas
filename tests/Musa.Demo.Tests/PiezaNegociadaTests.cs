@@ -97,4 +97,18 @@ public class PiezaNegociadaTests
         Assert.Equal(EstadoNegociacion.Abierta, n.Estado);
         Assert.Equal(900, reservas.ApartadoPor(5001, Acepta));
     }
+
+    [Fact] // La célula no acepta (bajo el piso): la obra se suelta
+    public void Si_la_negociacion_no_acepta_la_obra_queda_libre()
+    {
+        var (servicio, reservas) = Armar();
+        var n = Negociacion.Abrir(32, 8, Acuarela, Dinero.EnBase(330m), T0, TimeSpan.FromHours(48)).Valor!;
+        n.Ofertar(Dinero.EnBase(300m), T0); // bajo el piso de 330
+
+        var r = servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 933, Acepta);
+
+        Assert.False(r.Exito);
+        Assert.Null(reservas.ApartadoPor(5001, Acepta));
+        Assert.Equal(EstadoNegociacion.Abierta, n.Estado);
+    }
 }
