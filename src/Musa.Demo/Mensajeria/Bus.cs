@@ -126,23 +126,33 @@ public sealed class BusEnMemoria : IBusDeEventos
             lock (_candado) copia = [.. _receptores.Where(r => r.Tipo == evento.GetType())]; // [.. x]: una lista nueva con x
 
             foreach (var (receptor, _, manejar) in copia)
-            {
-                // «as»: si el evento no es una IHormona, da null y el bus se comporta como antes.
-                var hormona = evento as IHormona;
-                if (_bandeja is not null && hormona is not null && !_bandeja.PrimeraVez(receptor, hormona.EventoId))
-                {
-                    Ui.Nota($"{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})");
-                    continue;
-                }
-                try { await manejar(evento, CancellationToken.None); }
-                catch (Exception ex)
-                {
-                    if (_bandeja is not null && hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar
-                    Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}");
-                }
+                await EntregarAsync(receptor, evento, manejar, CancellationToken.None);
                 // Un receptor que falla no tumba a los demás ni al que publicó.
-            }
             Interlocked.Decrement(ref _pendientes); // esta hormona ya llegó a todos sus receptores
+        }
+    }
+
+    // Escena 28: la entrega a UN receptor, en su propio método (la usan el corazón y, desde el paso 7, ReintentarAsync).
+    // true = la procesó (o ya la había procesado); false = se rindió.
+    private async Task<bool> EntregarAsync(string receptor, object evento, Func<object, CancellationToken, Task> manejar, CancellationToken ct)
+    {
+        // «as»: si el evento no es una IHormona, da null y el bus se comporta como antes.
+        var hormona = evento as IHormona;
+        if (_bandeja is not null && hormona is not null && !_bandeja.PrimeraVez(receptor, hormona.EventoId))
+        {
+            Ui.Nota($"{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})");
+            return true;
+        }
+        try
+        {
+            await manejar(evento, ct);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            if (_bandeja is not null && hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar
+            Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}");
+            return false;
         }
     }
 }
