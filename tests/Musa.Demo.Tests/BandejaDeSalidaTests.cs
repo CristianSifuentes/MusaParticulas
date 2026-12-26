@@ -110,4 +110,21 @@ public class BandejaDeSalidaTests
         await broker.EsperarInactivoAsync();
         Assert.Collection(recibidas, h => Assert.IsType<PedidoCreado>(h), h => Assert.IsType<PedidoEnviado>(h));
     }
+
+    [Fact] // Al menos una vez + bandeja de entrada = un solo efecto
+    public async Task Si_la_confirmacion_se_pierde_se_republica_y_el_receptor_lo_ignora()
+    {
+        var broker = new BrokerSimulado(new BusEnMemoria(new BandejaDeEntrada())) { PublicarSinConfirmar = true };
+        var efectos = 0;
+        broker.Suscribir<PedidoCreado>("Notificaciones", (_, _) => { Interlocked.Increment(ref efectos); return Task.CompletedTask; });
+        var repo = new PedidosEnMemoria();
+
+        await Servicio(repo, broker).CrearAsync(new SolicitudPedido(6, 5, 5, [(22, 1)]));
+        Assert.Single(repo.BandejaDeSalida.Pendientes); // se publicó, pero sin confirmación sigue en la bandeja
+        await repo.BandejaDeSalida.DespacharAsync(broker);
+        await broker.EsperarInactivoAsync();
+
+        Assert.Equal(1, efectos);
+        Assert.Empty(repo.BandejaDeSalida.Pendientes);
+    }
 }
