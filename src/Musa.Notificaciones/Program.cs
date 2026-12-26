@@ -8,6 +8,7 @@ using Musa.Demo.Dominio;
 using Musa.Demo.Mensajeria;
 using Musa.Demo.Salida;
 using Musa.Notificaciones;
+using Musa.Plataforma;
 
 // Escena 32 · la célula Notificaciones en su PROPIO proceso. Es la misma clase que corre dentro del demo:
 // cambió dónde vive, no lo que hace. Escucha la cola «musa.Notificaciones.PedidoCreado» del broker de MUSA_BUS.

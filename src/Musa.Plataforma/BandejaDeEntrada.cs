@@ -1,7 +1,9 @@
-// Mensajeria/BandejaDeEntrada.cs · la identidad de cada hormona y la memoria de cada receptor.
+// Musa.Plataforma/BandejaDeEntrada.cs · la identidad de cada hormona y la memoria de cada receptor.
 using System.Collections.Concurrent;
 
-namespace Musa.Demo.Mensajeria;
+using Musa.Contratos;
+
+namespace Musa.Plataforma;
 
 /// <summary>
 /// Escena 35 · el contrato de una bandeja de entrada, para que pueda vivir fuera del proceso. Asíncrono porque la

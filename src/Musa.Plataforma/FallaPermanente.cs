@@ -1,5 +1,7 @@
-// Mensajeria/FallaPermanente.cs · «reintentar no va a cambiar nada», dicho con un tipo.
-namespace Musa.Demo.Mensajeria;
+// Musa.Plataforma/FallaPermanente.cs · «reintentar no va a cambiar nada», dicho con un tipo.
+using Musa.Contratos;
+
+namespace Musa.Plataforma;
 
 /// <summary>
 /// Escena 34 · R19. Un receptor la lanza cuando SABE que reintentar no va a cambiar nada: el cliente no existe, el dato

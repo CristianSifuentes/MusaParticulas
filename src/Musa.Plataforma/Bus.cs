@@ -1,8 +1,8 @@
-// Mensajeria/Bus.cs · el TORRENTE SANGUÍNEO que lleva las hormonas (ellas viven en Musa.Contratos).
+// Musa.Plataforma/Bus.cs · el TORRENTE SANGUÍNEO que lleva las hormonas (ellas viven en Musa.Contratos).
 using System.Threading.Channels; // Channel: una cola asíncrona productor → consumidor, incluida en .NET
 using Musa.Contratos;            // las hormonas y Dinero (escena 36)
 
-namespace Musa.Demo.Mensajeria;
+namespace Musa.Plataforma;
 
 // El contrato del torrente sanguíneo. Quien publica y quien escucha dependen de ESTO, no de un bus concreto.
 public interface IBusDeEventos
