@@ -100,6 +100,8 @@ public sealed class Negociacion
         // «is not { } ultima»: no hay última propuesta (null). Si la hay, la saca en «ultima».
         if (Ultima is not { } ultima || ultima.Parte == quien)
             return Resultado<AcuerdoDePrecio>.Falla("Solo se acepta la última propuesta de la otra parte.");
+        if (quien == Parte.Vendedor && ultima.Monto.Monto < _piso.Monto)
+            return Resultado<AcuerdoDePrecio>.Falla("Esa oferta está por debajo de lo que el vendedor puede aceptar.");
 
         Estado = EstadoNegociacion.Aceptada;
         Acuerdo = new AcuerdoDePrecio(NegociacionId, ClienteId, Variante.VarianteId, ultima.Monto, ahora + VigenciaDelAcuerdo);
