@@ -40,6 +40,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 34 · El organismo multicelular | `feature/33-escena-25-sub-pedido` (2 commits) | `feature/67-escena-25-sub-pedido` | [`docs/paso-a-paso-34-escena-25.pdf`](docs/paso-a-paso-34-escena-25.pdf) · 64 págs. |
 | 35 · La termorregulación | `feature/34-escena-26-umbrales` (2 commits) | `feature/69-escena-26-umbrales` | [`docs/paso-a-paso-35-escena-26.pdf`](docs/paso-a-paso-35-escena-26.pdf) · 60 págs. |
 | 36 · La vesícula | `feature/35-escena-27-bandeja-de-salida` (2 commits) | `feature/71-escena-27-bandeja-de-salida` | [`docs/paso-a-paso-36-escena-27.pdf`](docs/paso-a-paso-36-escena-27.pdf) · 68 págs. |
+| 37 · El granuloma | `feature/36-escena-28-mensajes-muertos` (2 commits) | `feature/73-escena-28-mensajes-muertos` | [`docs/paso-a-paso-37-escena-28.pdf`](docs/paso-a-paso-37-escena-28.pdf) · 63 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -515,6 +516,18 @@ La rama original tiene dos commits: los pasos 1–2 son la caracterización (los
 
 La rama original tiene dos commits: los pasos 1–2 son la caracterización (qué se publica, en qué orden, y la superficie de la escena 4). Cuatro agujeros mostrados y cerrados: un relevo que desordena (4→5), una hormona que bloquea para siempre (5→6), dos relevos que se pisan (6→7) y un caso de uso que todavía publica directo (8→9→10).
 
+## Parte 37 · El granuloma (escena 28: mensajes muertos por receptor (cierra R19))
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–2 | Lo que hace hoy el bus | caracterización: un intento por hormona y la regla de la escena 20 (165 pruebas) |
+| 3–5 | Reintentar | la política, el refactor de la entrega y los reintentos con espera creciente |
+| 6–9 | El granuloma | mensajes muertos por receptor, reintentar a mano, lo resuelto se va y Program |
+| 10–13 | Lo nuevo, fijado | 4 pruebas: 169 en verde |
+| 14–20 | La escena 28 | pasajero, venenoso, la cola, la decisión, los brokers y la historia clínica |
+
+La rama original tiene dos commits: los pasos 1–2 son la caracterización (un intento por hormona y la regla de la escena 20). El paso 4 es un refactor sin cambio de comportamiento. Dos agujeros mostrados y cerrados: lo que se rinde se pierde en silencio (5→6) y una reentrega exitosa deja el muerto en la cola (7→8).
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -590,7 +603,9 @@ La rama original tiene dos commits: los pasos 1–2 son la caracterización (qu�
 - `feature/69-escena-26-umbrales`: los 20 pasos de la parte 35.
 - `feature/70-guia-escena-26`: la guía de la parte 35.
 - `feature/71-escena-27-bandeja-de-salida`: los 20 pasos de la parte 36.
-- `feature/72-guia-escena-27`: la guía de la parte 36 y este README.
+- `feature/72-guia-escena-27`: la guía de la parte 36.
+- `feature/73-escena-28-mensajes-muertos`: los 20 pasos de la parte 37.
+- `feature/74-guia-escena-28`: la guía de la parte 37 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -631,6 +646,7 @@ git log --reverse --oneline --no-merges feature/64-guia-escena-23..feature/65-es
 git log --reverse --oneline --no-merges feature/66-guia-escena-24..feature/67-escena-25-sub-pedido  # parte 34
 git log --reverse --oneline --no-merges feature/68-guia-escena-25..feature/69-escena-26-umbrales  # parte 35
 git log --reverse --oneline --no-merges feature/70-guia-escena-26..feature/71-escena-27-bandeja-de-salida  # parte 36
+git log --reverse --oneline --no-merges feature/72-guia-escena-27..feature/73-escena-28-mensajes-muertos  # parte 37
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
