@@ -25,5 +25,10 @@ public sealed record Umbral
     /// <summary>El valor en la moneda base: lo que el código de siempre usaba como decimal.</summary>
     public decimal Base => _porMoneda[Dinero.MonedaBase];
 
+    /// <summary>Sin valor para esa moneda, falla con nombre y apellido: nunca compara 2,000 CLP contra un umbral pensado en USD.</summary>
+    public Resultado<Dinero> En(string moneda) => _porMoneda.TryGetValue(moneda, out var monto)
+        ? Resultado<Dinero>.Ok(new Dinero(monto, moneda))
+        : Resultado<Dinero>.Falla($"«{Nombre}» no está definido en {moneda}: un umbral se define por moneda, no se convierte solo.");
+
     public override string ToString() => string.Join(" · ", _porMoneda.Select(p => new Dinero(p.Value, p.Key).ToString()));
 }
