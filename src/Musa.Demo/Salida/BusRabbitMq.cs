@@ -29,6 +29,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
     private readonly IConnection _conexion;
     private readonly IChannel _publicador;
     private readonly SemaphoreSlim _turnoPublicar = new(1, 1); // un canal no se comparte entre publicaciones simultáneas
+    private readonly BandejaDeEntrada? _bandeja;
     private readonly string _prefijo;
     private readonly ConcurrentDictionary<Type, int> _receptoresPorTipo = new();
     private readonly List<IChannel> _consumidores = [];
@@ -40,7 +41,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
     // Constructor privado: la única puerta es ConectarAsync, porque conectarse es E/S (y un constructor no puede ser async).
     private BusRabbitMq(IConnection conexion, IChannel publicador, BandejaDeEntrada? bandeja, PoliticaDeReintentos politica, string prefijo)
     {
-        (_conexion, _publicador, _prefijo) = (conexion, publicador, prefijo);
+        (_conexion, _publicador, _bandeja, _prefijo) = (conexion, publicador, bandeja, prefijo);
     }
 
     public static async Task<BusRabbitMq> ConectarAsync(Uri amqp, BandejaDeEntrada? bandeja = null, PoliticaDeReintentos? politica = null,
@@ -97,6 +98,14 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
                 Interlocked.Decrement(ref _pendientes);
                 return;
             }
+            var hormona = evento as IHormona;
+            if (_bandeja is not null && hormona is not null && !_bandeja.PrimeraVez(receptor, hormona.EventoId))
+            {
+                Ui.Nota($"{receptor} ignoró un duplicado de {tipo} ({hormona.EventoId.ToString()[..8]})");
+                await canal.BasicAckAsync(entrega.DeliveryTag, multiple: false);
+                Interlocked.Decrement(ref _pendientes);
+                return;
+            }
             try
             {
                 await manejador(evento, CancellationToken.None);
@@ -105,6 +114,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
             }
             catch (Exception ex)
             {
+                if (_bandeja is not null && hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId);
                 Ui.Mal($"{receptor} falló con {tipo}: {ex.Message}");
                 await canal.BasicAckAsync(entrega.DeliveryTag, multiple: false); // un solo intento: se suelta
                 Interlocked.Decrement(ref _pendientes);
