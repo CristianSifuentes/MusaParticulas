@@ -1,0 +1,58 @@
+// Escenas/E23_Negociacion.cs · escena 23: una negociación con turnos, tope de rondas y un piso que nunca se revela.
+using Musa.Demo.Dominio;  // Negociacion, AcuerdoDePrecio, Pedido, Variante, Vendedor
+using Musa.Demo.Salida;   // RelojManual
+
+namespace Musa.Demo.Escenas;
+
+// Sin constructor: la escena solo usa células del dominio y un reloj propio. No necesita nada del contenedor.
+public sealed class E23_Negociacion : IEscena
+{
+    public int Numero => 23;
+    public string Titulo => "Negociación: una célula nueva con turnos, tope de rondas y un piso que nunca se revela";
+    public string Idea => "«Precio negociado» es una conversación con reglas. Su resultado es un acuerdo para un cliente y una variante, que el pedido valida.";
+    public string Analogia => "Señalización con retroalimentación: cada señal provoca una respuesta, y un umbral interno, que nadie ve desde afuera, decide cuándo se activa.";
+    public (string, string) Entrevista => (
+        "¿Cómo modelas un precio negociado sin ensuciar el pedido?",
+        "Como una célula aparte con su máquina de estados: turnos, sin retroceder, tope de rondas y vencimiento. El piso del vendedor "
+        + "lo valida el sistema pero nunca se expone. El resultado es un AcuerdoDePrecio para un cliente y una variante, con fecha de "
+        + "vencimiento; el pedido lo valida y guarda el precio como foto. Comprar a precio de lista es una negociación de cero rondas.");
+
+    // EJEMPLO: la xilografía enmarcada de la galería (escena 17), con un piso secreto de 160.
+    private static readonly Variante Enmarcada = new(1004, 33, "GRAB-001-GCA", "Xilografía Selva",
+        new Dictionary<string, string> { ["presentación"] = "enmarcada" }, 189.99m, 3, VendedorId: 2);
+    private static Dinero D(decimal m) => Dinero.EnBase(m);
+
+    // Sin async: nada se espera. Se devuelve Task.CompletedTask al final.
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        var reloj = new RelojManual(new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero)); // el tiempo lo decide la escena
+
+        Ui.Paso("Caso más simple: comprar a precio de lista es una negociación de cero rondas");
+        var deLista = Pedido.EnLinea(913, 8, DateTime.Now);
+        deLista.AgregarLinea(Enmarcada, 1);
+        Ui.Ok($"AgregarLinea, como siempre → {Ui.Dinero(deLista.TotalConMoneda)}");
+
+        Ui.Paso($"Una negociación (EJEMPLO): {Enmarcada.Descripcion}, lista {Ui.Dinero(Enmarcada.Precio)}, tope de 3 rondas, 48 h");
+        var n = Negociacion.Abrir(1, 8, Enmarcada, D(160m), reloj.GetUtcNow(), TimeSpan.FromHours(48)).Valor!;
+        Mostrar("Comprador ofrece   $140.00", n.Ofertar(D(140m), reloj.GetUtcNow()));
+        var temprano = n.Aceptar(Parte.Vendedor, reloj.GetUtcNow());
+        Mostrar("Vendedor acepta    $140.00", temprano.Exito ? Resultado.Ok() : Resultado.Falla(temprano.Error!));
+        reloj.Avanzar(TimeSpan.FromMinutes(20));
+        Mostrar("Vendedor contra    $175.00", n.Contraofertar(D(175m), reloj.GetUtcNow()));
+        Mostrar("Comprador ofrece   $130.00", n.Ofertar(D(130m), reloj.GetUtcNow()));
+        Mostrar("Comprador ofrece   $165.00", n.Ofertar(D(165m), reloj.GetUtcNow()));
+        var acuerdo = n.Aceptar(Parte.Vendedor, reloj.GetUtcNow());
+        Mostrar("Vendedor acepta    $165.00", acuerdo.Exito ? Resultado.Ok() : Resultado.Falla(acuerdo.Error!));
+        // {…:dd/MM HH:mm}: formato de fecha dentro de la interpolación.
+        Ui.Info($"Estado: {n.Estado} · acuerdo para el cliente {acuerdo.Valor!.ClienteId} por {Ui.Dinero(acuerdo.Valor.Precio)}, válido hasta {acuerdo.Valor.Vence:dd/MM HH:mm} UTC");
+        Ui.Nota("El piso (160) nunca aparece en un mensaje: «está por debajo de lo que el vendedor puede aceptar». El sistema valida; nadie lo ve.");
+        return Task.CompletedTask;
+    }
+
+    // {accion,-28}: alineado a la izquierda en 28 columnas, para que las flechas queden en fila.
+    private static void Mostrar(string accion, Resultado r)
+    {
+        if (r.Exito) Ui.Ok($"{accion,-28} → aceptado");
+        else Ui.Mal($"{accion,-28} → {r.Error}");
+    }
+}
