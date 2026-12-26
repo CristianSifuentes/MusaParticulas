@@ -59,5 +59,16 @@ public sealed class E21_PedidoEnLinea(ServicioPedidos pedidos, ILectorCatalogo c
         foreach (var (sucursal, n, total) in izquierdo)
             Ui.Info($"   {sucursal,-32} {n,3} pedidos  {Ui.Dinero(total),12}");
         Ui.Nota("Escena 13 (ventas por rama del organigrama): un pedido en línea no es de ningún empleado y no se suma a ninguna rama. Es correcto, pero hay que saberlo.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Pedido.EnLinea, EsDeMostrador, ReporteVentasPorSucursal (con su versión ✗ para comparar), esta escena");
+        Ui.Info("Ajustado:   Pedido.SucursalId/EmpleadoId y SolicitudPedido a int? con la regla «los dos o ninguno»; ServicioPedidos la valida");
+        Ui.Ok("Sin tocar:  quienes pasan sucursal y empleado (escenas 1–20 y sus pruebas): un int entra donde se espera int?");
+
+        Ui.Paso("La base, en un solo despliegue (relajar no requiere migrar datos)");
+        Ui.Info("1. ALTER COLUMN SucursalID / EmpleadoID NULL");
+        Ui.Info("2. CHECK ((SucursalID IS NULL AND EmpleadoID IS NULL) OR (SucursalID IS NOT NULL AND EmpleadoID IS NOT NULL))");
+        Ui.Info("3. ANTES de desplegar: buscar cada INNER JOIN Sucursales/Empleados en reportes y vistas, y decidir LEFT JOIN o filtro explícito");
+        Ui.Nota("Pendiente: el envío de un pedido en línea sale desde el país del VENDEDOR, no de una sucursal (EnvioInternacional usa la sucursal).");
     }
 }
