@@ -1,0 +1,83 @@
+// Salida/BusRabbitMq.cs · el mismo IBusDeEventos, sobre un broker de verdad. Un adaptador, como PaisesRestCountries.
+using System.Collections.Concurrent;
+using System.Text.Json;
+using Musa.Demo.Mensajeria;
+using RabbitMQ.Client;
+using RabbitMQ.Client.Events;
+
+namespace Musa.Demo.Salida;
+
+/// <summary>
+/// Escena 30 · el mismo IBusDeEventos, ahora sobre un broker de verdad (RabbitMQ). Es un ADAPTADOR, como PaisesRestCountries:
+/// nada de Dominio, Aplicacion ni los receptores sabe que existe. Cambiar de transporte = esta clase + una línea en Program.cs.
+///
+/// Cómo se traducen las decisiones ya tomadas:
+///   - DC21 · el sobre: EventoId viaja como MessageId, el tipo como Type, el cuerpo en JSON.
+///   - DC22 · la bandeja de entrada sigue del lado del receptor: el broker garantiza «al menos una vez», no «exactamente una».
+///   - DC33 · reintentos: el adaptador republica una copia a la misma cola con el encabezado «musa-entrega» (el conteo propio
+///     del broker no es portable entre versiones); en el último intento la rechaza sin reencolar y el BROKER la manda al
+///     dead-letter exchange. Costo: el reintento va al final de la cola de ESE receptor (los demás no se enteran).
+///   - Confirmaciones del publicador: PublicarAsync no vuelve hasta que el broker confirma; si no, lanza (y la bandeja de
+///     salida de la escena 27 lo reintenta).
+/// Topología: exchange topic «{prefijo}.hormonas» (routing key = tipo de hormona), una cola por receptor y tipo,
+/// y «{prefijo}.muertos» para lo que se rinde.
+/// </summary>
+public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
+{
+
+    private readonly IConnection _conexion;
+    private readonly IChannel _publicador;
+    private readonly string _prefijo;
+    private readonly List<IChannel> _consumidores = [];
+
+    private string Hormonas => $"{_prefijo}.hormonas";
+    public string ColaDeMuertos => $"{_prefijo}.muertos";
+
+    // Constructor privado: la única puerta es ConectarAsync, porque conectarse es E/S (y un constructor no puede ser async).
+    private BusRabbitMq(IConnection conexion, IChannel publicador, BandejaDeEntrada? bandeja, PoliticaDeReintentos politica, string prefijo)
+    {
+        (_conexion, _publicador, _prefijo) = (conexion, publicador, prefijo);
+    }
+
+    public static async Task<BusRabbitMq> ConectarAsync(Uri amqp, BandejaDeEntrada? bandeja = null, PoliticaDeReintentos? politica = null,
+                                                        string prefijo = "musa", CancellationToken ct = default)
+    {
+        var conexion = await new ConnectionFactory { Uri = amqp, ClientProvidedName = "musa-demo" }.CreateConnectionAsync(ct);
+        // Confirmaciones del publicador: el broker avisa que guardó cada mensaje. Sin esto, «publicado» solo quiere decir «enviado».
+        var publicador = await conexion.CreateChannelAsync(new CreateChannelOptions(publisherConfirmationsEnabled: true,
+                                                                                    publisherConfirmationTrackingEnabled: true), ct);
+        var bus = new BusRabbitMq(conexion, publicador, bandeja, politica ?? new PoliticaDeReintentos(3, TimeSpan.Zero), prefijo);
+        // Topic: cada mensaje lleva una routing key (el tipo de hormona) y llega a las colas atadas a esa clave.
+        await publicador.ExchangeDeclareAsync(bus.Hormonas, ExchangeType.Topic, durable: true, autoDelete: false, cancellationToken: ct);
+        // Fanout: todo lo que llega al exchange de muertos va a su única cola.
+        await publicador.ExchangeDeclareAsync(bus.ColaDeMuertos, ExchangeType.Fanout, durable: true, autoDelete: false, cancellationToken: ct);
+        await publicador.QueueDeclareAsync(bus.ColaDeMuertos, durable: true, exclusive: false, autoDelete: false, cancellationToken: ct);
+        await publicador.QueueBindAsync(bus.ColaDeMuertos, bus.ColaDeMuertos, routingKey: "", cancellationToken: ct);
+        return bus;
+    }
+
+    // Todavía no: en el paso 6 llegan las colas y los consumidores.
+    public void Suscribir<T>(string receptor, Func<T, CancellationToken, Task> manejador) =>
+        throw new NotImplementedException("Suscribir llega en el paso 6");
+
+    public async ValueTask PublicarAsync<T>(T evento, CancellationToken ct = default) where T : notnull
+    {
+        var tipo = evento.GetType();
+        var propiedades = new BasicProperties();
+        var cuerpo = JsonSerializer.SerializeToUtf8Bytes(evento, tipo);
+        await _publicador.BasicPublishAsync(Hormonas, tipo.Name, mandatory: false, propiedades, cuerpo, ct);
+    }
+
+    // Todavía no hay receptores (paso 6): no hay nada que esperar.
+    public Task EsperarInactivoAsync(CancellationToken ct = default) => Task.CompletedTask;
+
+    public async Task<uint> MuertosEnColaAsync(CancellationToken ct = default) => await _publicador.MessageCountAsync(ColaDeMuertos, ct);
+
+    public async ValueTask DisposeAsync()
+    {
+        foreach (var canal in _consumidores) await canal.CloseAsync();
+        await _publicador.CloseAsync();
+        await _conexion.CloseAsync();
+        _conexion.Dispose();
+    }
+}
