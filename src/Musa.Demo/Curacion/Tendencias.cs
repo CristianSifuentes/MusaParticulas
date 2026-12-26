@@ -29,4 +29,16 @@ public sealed class Tendencias
     public IReadOnlyList<(int ProductoId, int Unidades)> MasVendidos(int cuantos) =>
         // ThenBy: el desempate es parte del contrato. Sin él, dos productos empatados salen en el orden interno del diccionario.
         [.. _unidadesPorProducto.OrderByDescending(p => p.Value).ThenBy(p => p.Key).Take(cuantos).Select(p => (p.Key, p.Value))];
+
+    /// <summary>Tirar y reconstruir: desde los pedidos despachados (la fuente de verdad), sin tocarlos.</summary>
+    // static: no parte de una instancia; FABRICA una nueva desde cero.
+    public static Tendencias Reconstruir(IEnumerable<Pedido> pedidos)
+    {
+        var nueva = new Tendencias();
+        foreach (var p in pedidos)
+            // Se re-emite la misma hormona que habría llegado por el bus: una sola forma de sumar, en vivo o reconstruido.
+            nueva.AlEnviarseUnPedido(new PedidoEnviado(p.PedidoId, p.ClienteId,
+                [.. p.Lineas.Select(l => (l.ProductoId, l.Cantidad))]), CancellationToken.None);
+        return nueva;
+    }
 }
