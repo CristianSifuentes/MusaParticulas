@@ -46,4 +46,25 @@ public class CuracionTests
 
         Assert.Equal([(22, 3)], t.MasVendidos(1));
     }
+
+    [Fact] // La proyección es desechable: reconstruida desde los pedidos, da lo mismo que en vivo
+    public async Task Reconstruir_desde_los_pedidos_da_lo_mismo_que_en_vivo()
+    {
+        var catalogo = new CatalogoEnMemoria(TimeSpan.Zero);
+        var repo = new PedidosEnMemoria();
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        var enVivo = new Tendencias();
+        bus.Suscribir<PedidoEnviado>("Curación", enVivo.AlEnviarseUnPedido);
+        var servicio = new ServicioPedidos(catalogo, new VariantesEnMemoria(catalogo), repo,
+            new CalculadoraDescuentos([new DescuentoRegular()]), bus, new GeografiaEnMemoria(), TimeProvider.System);
+
+        // Tres pedidos creados Y enviados (cada uno con sus líneas)...
+        foreach (var lineas in new IReadOnlyList<(int, int)>[] { [(22, 3), (36, 1)], [(22, 2), (2, 1)], [(36, 2)] })
+            await servicio.EnviarAsync((await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, lineas))).Valor!.PedidoId);
+        await servicio.CrearAsync(new SolicitudPedido(8, 4, 4, [(1, 9)])); // creado pero NO enviado: no cuenta
+        await bus.EsperarInactivoAsync();
+
+        Assert.Equal(enVivo.MasVendidos(10), Tendencias.Reconstruir(repo.Todos()).MasVendidos(10));
+        Assert.DoesNotContain(enVivo.MasVendidos(10), t => t.ProductoId == 1);
+    }
 }
