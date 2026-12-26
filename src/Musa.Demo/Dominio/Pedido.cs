@@ -37,6 +37,15 @@ public sealed class EstadoCambiadoEventArgs(EstadoPedido anterior, EstadoPedido 
 public sealed class Pedido(int pedidoId, int clienteId, int? sucursalId, int? empleadoId, DateTime fechaPedido,
                           int? subdivisionEnvioId = null, string moneda = Dinero.MonedaBase)
 {
+    /// <summary>
+    /// Escena 21 · cierra R16. Un pedido de MOSTRADOR (los de siempre) tiene sucursal y empleado; uno EN LÍNEA no tiene ninguno.
+    /// Tener uno sin el otro es un error de programación, como el CHECK que lo prohibiría en la base.
+    /// </summary>
+    // Un método de FÁBRICA estático: el nombre dice la intención (EnLinea) en vez de dos null sueltos.
+    public static Pedido EnLinea(int pedidoId, int clienteId, DateTime fechaPedido, int? subdivisionEnvioId = null,
+                                 string moneda = Dinero.MonedaBase) =>
+        new(pedidoId, clienteId, null, null, fechaPedido, subdivisionEnvioId, moneda);
+
     // El citoplasma: la lista real es privada. readonly impide reemplazar la lista (no agregarle).
     // [] es una colección vacía (C# 12); que es una List lo dice la declaración.
     private readonly List<DetallePedido> _lineas = [];
