@@ -5,18 +5,6 @@ using Musa.Demo.Dominio;
 namespace Musa.Demo.Datos;
 
 /// <summary>
-/// Contrato aparte (segregación de interfaces): quien lee productos no tiene por qué saber del organigrama.
-/// </summary>
-public interface ILectorOrganigrama
-{
-    /// <summary>Lo que sería la columna Empleados.JefeID.</summary>
-    Task<IReadOnlyList<RelacionJefe>> RelacionesAsync(CancellationToken ct = default);
-
-    /// <summary>Puestos que el organigrama necesita y que hoy no existen en Musa.</summary>
-    Task<IReadOnlyList<Empleado>> PuestosNuevosAsync(CancellationToken ct = default);
-}
-
-/// <summary>
 /// v1 en memoria: Musa no tiene Empleados.JefeID y el demo no escribe en la base.
 /// Empleados REALES de Argentina, Chile y Ecuador; solo la Dirección Regional es nueva.
 /// Por sucursal hay 2 empleados (árbol de 1 nivel), así que el árbol se arma a nivel REGIONAL.

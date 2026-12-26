@@ -75,3 +75,15 @@ public interface ILectorGeografia
     /// <summary>Traduce la Ciudad (texto libre) a una subdivisión. Null si el país no se reporta por subdivisión.</summary>
     Task<Subdivision?> ResolverAsync(int paisId, string? ciudad, CancellationToken ct = default);
 }
+
+/// <summary>
+/// Contrato aparte (segregación de interfaces): quien lee productos no tiene por qué saber del organigrama.
+/// </summary>
+public interface ILectorOrganigrama
+{
+    /// <summary>Lo que sería la columna Empleados.JefeID.</summary>
+    Task<IReadOnlyList<RelacionJefe>> RelacionesAsync(CancellationToken ct = default);
+
+    /// <summary>Puestos que el organigrama necesita y que hoy no existen en Musa.</summary>
+    Task<IReadOnlyList<Empleado>> PuestosNuevosAsync(CancellationToken ct = default);
+}
