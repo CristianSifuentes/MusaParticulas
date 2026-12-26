@@ -200,7 +200,8 @@ public sealed class BusEnMemoria : IBusDeEventos
                     continue;
                 }
                 if (_bandeja is not null && hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar
-                Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}");
+                var permanente = intento < _politica.Intentos; // se rindió antes de tiempo: la política la declaró permanente
+                Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}{(permanente ? " (permanente: sin reintentos)" : "")}");
                 lock (_candado) _muertos.Add(new MensajeMuerto(receptor, evento, intento, ex.Message, DateTimeOffset.UtcNow));
                 return false;
             }
