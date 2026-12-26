@@ -35,7 +35,8 @@ public sealed class Tendencias
     public static Tendencias Reconstruir(IEnumerable<Pedido> pedidos)
     {
         var nueva = new Tendencias();
-        foreach (var p in pedidos)
+        // «is A or B»: patrón combinado (C# 9). Solo cuenta lo que de verdad salió: un pedido creado y no enviado no es una venta.
+        foreach (var p in pedidos.Where(p => p.Estado is EstadoPedido.Enviado or EstadoPedido.Completado))
             // Se re-emite la misma hormona que habría llegado por el bus: una sola forma de sumar, en vivo o reconstruido.
             nueva.AlEnviarseUnPedido(new PedidoEnviado(p.PedidoId, p.ClienteId,
                 [.. p.Lineas.Select(l => (l.ProductoId, l.Cantidad))]), CancellationToken.None);
