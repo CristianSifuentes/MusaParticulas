@@ -16,6 +16,7 @@ public sealed class Negociacion
 {
     // El historial de la conversación: quién propuso, cuánto y cuándo. Solo se agregan filas.
     private readonly List<(Parte Parte, Dinero Monto, DateTimeOffset Momento)> _propuestas = [];
+    private readonly Dinero _piso; // lo mínimo que acepta el vendedor: el sistema lo usa para validar, pero NUNCA lo expone
 
     public int NegociacionId { get; }
     public int ClienteId { get; }
@@ -37,6 +38,7 @@ public sealed class Negociacion
         ClienteId = clienteId;
         Variante = variante;
         PrecioDeLista = new Dinero(variante.Precio, variante.Moneda);
+        _piso = piso;
         Vence = vence;
         TopeDeRondas = topeDeRondas;
     }
@@ -62,6 +64,17 @@ public sealed class Negociacion
         // «is { } falla»: si Validar devolvió un Resultado (no null), es la falla y se devuelve tal cual.
         if (Validar(ahora, Parte.Comprador, monto) is { } falla) return falla;
         _propuestas.Add((Parte.Comprador, monto, ahora));
+        return Resultado.Ok();
+    }
+
+    /// <summary>El vendedor responde con otro precio: por encima de la oferta, sin pasar la lista ni bajar de su piso.</summary>
+    public Resultado Contraofertar(Dinero monto, DateTimeOffset ahora)
+    {
+        if (Validar(ahora, Parte.Vendedor, monto) is { } falla) return falla;
+        // Ultima!: aquí ya hay una propuesta del comprador (si no, Validar habría dicho «no es tu turno»).
+        if (monto.Monto <= Ultima!.Value.Monto.Monto)
+            return Resultado.Falla("Una contraoferta tiene que ser mayor que la oferta que responde.");
+        _propuestas.Add((Parte.Vendedor, monto, ahora));
         return Resultado.Ok();
     }
 
