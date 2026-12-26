@@ -29,4 +29,14 @@
     <EmbeddedResource Include="Salida/Contratos/*.json" LogicalName="Contratos.%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- Escena 36 · el contrato y la plataforma salieron a sus propios proyectos; el demo los usa como cualquier otro proceso. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Musa.Contratos\Musa.Contratos.csproj" />
+  </ItemGroup>
+
+  <!-- Using globales: los archivos del demo no cambian sus «using Musa.Demo…»; lo movido se encuentra igual. -->
+  <ItemGroup>
+    <Using Include="Musa.Contratos" />
+  </ItemGroup>
+
 </Project>

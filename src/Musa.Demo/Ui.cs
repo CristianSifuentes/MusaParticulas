@@ -45,7 +45,7 @@ public static class Ui // static: no se crea con "new" ni se hereda; solo agrupa
 
     /// <summary>La moneda base se sigue viendo como siempre ("$873.97"); cualquier otra se nombra ("140,000.00 CLP").</summary>
     // Una sobrecarga: Dominio.Dinero con el namespace, porque dentro de Ui «Dinero» ya es el nombre de este método.
-    public static string Dinero(Dominio.Dinero d) => d.Moneda == Dominio.Dinero.MonedaBase ? Dinero(d.Monto) : d.ToString();
+    public static string Dinero(Contratos.Dinero d) => d.Moneda == Contratos.Dinero.MonedaBase ? Dinero(d.Monto) : d.ToString();
 
     // private: nadie fuera de Ui escribe en consola por su cuenta.
     private static void Escribir(ConsoleColor color, string texto)
