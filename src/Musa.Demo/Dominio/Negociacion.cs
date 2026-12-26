@@ -53,4 +53,37 @@ public sealed class Negociacion
             return Resultado<Negociacion>.Falla("Una negociación necesita al menos una ronda.");
         return Resultado<Negociacion>.Ok(new Negociacion(id, clienteId, variante, piso, ahora + duracion, topeDeRondas));
     }
+    // [^1]: índice desde el final (C# 8): la última propuesta. Tupla anulable: null si todavía nadie habló.
+    private (Parte Parte, Dinero Monto, DateTimeOffset Momento)? Ultima => _propuestas.Count == 0 ? null : _propuestas[^1];
+
+    /// <summary>El comprador propone, solo cuando le toca y entre 0 y la lista.</summary>
+    public Resultado Ofertar(Dinero monto, DateTimeOffset ahora)
+    {
+        // «is { } falla»: si Validar devolvió un Resultado (no null), es la falla y se devuelve tal cual.
+        if (Validar(ahora, Parte.Comprador, monto) is { } falla) return falla;
+        _propuestas.Add((Parte.Comprador, monto, ahora));
+        return Resultado.Ok();
+    }
+
+    // Las reglas comunes a Ofertar y Contraofertar, en un solo lugar. null = todo en orden.
+    private Resultado? Validar(DateTimeOffset ahora, Parte quien, Dinero monto)
+    {
+        if (Expirar(ahora) is { } vencida) return vencida;
+        if (Estado != EstadoNegociacion.Abierta) return Resultado.Falla($"La negociación está {Estado}.");
+        // De quién es el turno: empieza el comprador y luego se alternan.
+        var toca = Ultima is null ? Parte.Comprador : (Ultima.Value.Parte == Parte.Comprador ? Parte.Vendedor : Parte.Comprador);
+        if (quien != toca) return Resultado.Falla($"No es tu turno: le toca al {toca.ToString().ToLowerInvariant()}.");
+        if (monto.Moneda != PrecioDeLista.Moneda) return Resultado.Falla($"La negociación es en {PrecioDeLista.Moneda}.");
+        if (monto.Monto <= 0 || monto.Monto > PrecioDeLista.Monto)
+            return Resultado.Falla($"Una propuesta va entre 0 y el precio de lista ({PrecioDeLista}).");
+        return null;
+    }
+
+    // El vencimiento se revisa al recibir un mensaje: no hace falta un temporizador que cierre negociaciones.
+    private Resultado? Expirar(DateTimeOffset ahora)
+    {
+        if (Estado != EstadoNegociacion.Abierta || ahora < Vence) return null;
+        Estado = EstadoNegociacion.Cerrada;
+        return Resultado.Falla("La negociación venció sin acuerdo.");
+    }
 }
