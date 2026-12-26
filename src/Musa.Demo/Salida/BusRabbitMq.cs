@@ -79,6 +79,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
         await canal.QueueDeclareAsync(cola, durable: true, exclusive: false, autoDelete: false, arguments: new Dictionary<string, object?>
         {
             ["x-queue-type"] = "quorum",                    // replicada y durable: lo recomendado para no perder mensajes
+            ["x-dead-letter-exchange"] = ColaDeMuertos,     // un rechazo sin reencolar va aquí
         });
         await canal.QueueBindAsync(cola, Hormonas, routingKey: tipo);
         await canal.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false); // de a uno: el orden de llegada se respeta
@@ -119,8 +120,9 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
                 var intento = Intento(entrega.BasicProperties);
                 if (intento >= _politica.Intentos)
                 {
-                    Ui.Mal($"{receptor} falló con {tipo}: {ex.Message} (se descarta)");
-                    await canal.BasicAckAsync(entrega.DeliveryTag, multiple: false); // ✗ ack: el broker la borra, se pierde
+                    Ui.Mal($"{receptor} falló con {tipo}: {ex.Message} → {ColaDeMuertos}");
+                    // nack sin reencolar: el broker la manda al dead-letter exchange de la cola.
+                    await canal.BasicNackAsync(entrega.DeliveryTag, multiple: false, requeue: false); // el broker la manda a muertos
                     Interlocked.Decrement(ref _pendientes);
                     return;
                 }
