@@ -37,6 +37,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 31 · La detección de quórum | `feature/30-escena-22-curacion` (1 commits) | `feature/61-escena-22-curacion` | [`docs/paso-a-paso-31-escena-22.pdf`](docs/paso-a-paso-31-escena-22.pdf) · 60 págs. |
 | 32 · La señalización con retroalimentación | `feature/31-escena-23-negociacion` (1 commits) | `feature/63-escena-23-negociacion` | [`docs/paso-a-paso-32-escena-23.pdf`](docs/paso-a-paso-32-escena-23.pdf) · 61 págs. |
 | 33 · La coagulación | `feature/32-escena-24-liquidaciones` (1 commits) | `feature/65-escena-24-liquidaciones` | [`docs/paso-a-paso-33-escena-24.pdf`](docs/paso-a-paso-33-escena-24.pdf) · 63 págs. |
+| 34 · El organismo multicelular | `feature/33-escena-25-sub-pedido` (2 commits) | `feature/67-escena-25-sub-pedido` | [`docs/paso-a-paso-34-escena-25.pdf`](docs/paso-a-paso-34-escena-25.pdf) · 64 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -475,6 +476,18 @@ Cuatro agujeros mostrados y cerrados: abrir una negociación imposible (2→3), 
 
 Tres agujeros mostrados y cerrados: liquidar lo que no se despachó (2→3), aceptar la firma «sistema» (4→5) y reintentar un pago fallido para siempre (10→11). El laboratorio del paso 9 muestra la trampa del pago doble: con la misma clave, una transferencia; con otra, dos.
 
+## Parte 34 · El organismo multicelular (escena 25: estado por sub-pedido (cierra R17))
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–2 | Fijar lo de hoy | caracterización: el pedido se envía y se cancela entero (133 pruebas) |
+| 3–8 | Cada parte, su estado | `EnviarSubPedido`, la membrana de lo enviado en parte y `Enviar` que despacha lo que falte |
+| 9–11 | Lo que destraba | la liquidación por sub-pedido, `SubPedidoEnviado` y el servicio que avisa por partes |
+| 12–15 | Lo nuevo, fijado | 8 pruebas: 141 en verde |
+| 16–20 | La escena 25 | auditoría, el lunes, el viernes, la base y la historia clínica |
+
+La rama original tiene dos commits: los pasos 1–2 son la caracterización (el pedido se envía entero) y no se ponen rojos después. Tres agujeros mostrados y cerrados: tocar un pedido enviado en parte (5→6→7), un Enviar() que deja partes atrás (7→8) y una galería que espera a Musa para cobrar (8→9). PedidoEnviado no cambia de significado: lo parcial va en una hormona nueva.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -544,7 +557,9 @@ Tres agujeros mostrados y cerrados: liquidar lo que no se despachó (2→3), ace
 - `feature/63-escena-23-negociacion`: los 20 pasos de la parte 32.
 - `feature/64-guia-escena-23`: la guía de la parte 32.
 - `feature/65-escena-24-liquidaciones`: los 20 pasos de la parte 33.
-- `feature/66-guia-escena-24`: la guía de la parte 33 y este README.
+- `feature/66-guia-escena-24`: la guía de la parte 33.
+- `feature/67-escena-25-sub-pedido`: los 20 pasos de la parte 34.
+- `feature/68-guia-escena-25`: la guía de la parte 34 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -582,6 +597,7 @@ git log --reverse --oneline --no-merges feature/58-guia-escena-20..feature/59-es
 git log --reverse --oneline --no-merges feature/60-guia-escena-21..feature/61-escena-22-curacion  # parte 31
 git log --reverse --oneline --no-merges feature/62-guia-escena-22..feature/63-escena-23-negociacion  # parte 32
 git log --reverse --oneline --no-merges feature/64-guia-escena-23..feature/65-escena-24-liquidaciones  # parte 33
+git log --reverse --oneline --no-merges feature/66-guia-escena-24..feature/67-escena-25-sub-pedido  # parte 34
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
