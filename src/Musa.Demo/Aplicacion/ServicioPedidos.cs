@@ -75,7 +75,7 @@ public sealed class ServicioPedidos(
         var d = pedido.AplicarDescuento(descuento.Valor!.Monto);
         if (!d.Exito) return Resultado<Pedido>.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido
 
-        await repositorio.GuardarAsync(pedido, ct); // solo se guarda lo que la célula aceptó entero
+        await repositorio.GuardarAsync(pedido, ct: ct); // solo se guarda lo que la célula aceptó entero
         await bus.PublicarAsync(new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total, pedido.SubdivisionEnvioId,
                                                  pedido.Moneda), ct); // después de guardar
         return Resultado<Pedido>.Ok(pedido);
@@ -100,7 +100,7 @@ public sealed class ServicioPedidos(
         var r = despachar(pedido); // la célula decide si puede enviarse
         if (!r.Exito) return r;    // su «no» sale tal cual
 
-        await repositorio.GuardarAsync(pedido, ct);
+        await repositorio.GuardarAsync(pedido, ct: ct);
         foreach (var sub in pedido.SubPedidos.Where(s => s.Estado == EstadoPedido.Enviado && !antes.Contains(s.VendedorId)))
             await bus.PublicarAsync(new SubPedidoEnviado(pedido.PedidoId, pedido.ClienteId, sub.VendedorId,
                 [.. sub.Lineas.Select(l => (l.VarianteId, l.Cantidad))]), ct);
