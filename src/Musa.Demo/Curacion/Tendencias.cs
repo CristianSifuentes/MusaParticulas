@@ -1,0 +1,31 @@
+// Curacion/Tendencias.cs · el primer módulo de la plataforma con carpeta propia: lo que se recomienda, calculado, nunca escrito.
+using System.Collections.Concurrent;
+using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
+
+// Un espacio de nombres propio: Curación es un contexto aparte (un módulo del monolito), no una pieza de Dominio.
+namespace Musa.Demo.Curacion;
+
+/// <summary>
+/// Escena 22 · "Más vendidos" es una PROYECCIÓN: una vista que se calcula escuchando hormonas, nunca una columna
+/// (EsBestseller) en Productos. Por eso se puede tirar y reconstruir desde la fuente de verdad, y nunca escribe
+/// en catálogo ni en pedidos. Escucha PedidoEnviado (lo vendido y despachado), en silencio: no ensucia la consola.
+/// Con un broker, la bandeja de entrada (escena 20) la protege de duplicados igual que a los demás receptores.
+/// </summary>
+public sealed class Tendencias
+{
+    // Concurrent: el bus entrega desde otro hilo mientras alguien puede estar leyendo el ranking.
+    private readonly ConcurrentDictionary<int, int> _unidadesPorProducto = new();
+
+    // La firma de cualquier receptor del bus: (evento, ct) → Task. No hay await adentro, así que devuelve una Task ya terminada.
+    public Task AlEnviarseUnPedido(PedidoEnviado e, CancellationToken ct)
+    {
+        foreach (var (productoId, cantidad) in e.Lineas)
+            // AddOrUpdate: si no existe, pone «cantidad»; si existe, aplica la función. Atómico respecto a otros hilos.
+            _unidadesPorProducto.AddOrUpdate(productoId, cantidad, (_, actual) => actual + cantidad);
+        return Task.CompletedTask;
+    }
+
+    public IReadOnlyList<(int ProductoId, int Unidades)> MasVendidos(int cuantos) =>
+        [.. _unidadesPorProducto.OrderByDescending(p => p.Value).Take(cuantos).Select(p => (p.Key, p.Value))];
+}
