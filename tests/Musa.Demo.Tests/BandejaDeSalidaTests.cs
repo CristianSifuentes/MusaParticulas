@@ -127,4 +127,23 @@ public class BandejaDeSalidaTests
         Assert.Equal(1, efectos);
         Assert.Empty(repo.BandejaDeSalida.Pendientes);
     }
+
+    [Fact] // R19 del lado de salida: nada se reintenta para siempre ni se pierde en silencio
+    public async Task Tras_tres_fallas_va_a_mensajes_muertos_y_deja_pasar_a_las_demas()
+    {
+        var broker = new BrokerSimulado(new BusEnMemoria());
+        var recibidas = Escuchar(broker);
+        var bandeja = new BandejaDeSalida();
+        bandeja.Encolar([new PedidoCreado(901, 6, 10m), new PedidoCreado(902, 6, 20m)]);
+
+        broker.FallarProximas = BandejaDeSalida.MaxIntentos;
+        for (var i = 0; i < BandejaDeSalida.MaxIntentos; i++) await bandeja.DespacharAsync(broker);
+        await broker.EsperarInactivoAsync();
+
+        var (muerta, motivo) = Assert.Single(bandeja.MensajesMuertos);
+        Assert.Equal(901, ((PedidoCreado)muerta).PedidoId);
+        Assert.Contains("3 intentos", motivo);
+        Assert.Equal(902, ((PedidoCreado)Assert.Single(recibidas)).PedidoId);
+        Assert.Empty(bandeja.Pendientes);
+    }
 }
