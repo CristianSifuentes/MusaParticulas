@@ -1,29 +1,26 @@
 // src/Musa.Notificaciones/ReceptorRemoto.cs · el adaptador entre el host y la célula.
 using Microsoft.Extensions.Hosting;
 using Musa.Contratos;
-using Musa.Demo;
 using Musa.Plataforma;
-using Musa.Demo.Mensajeria;
-using Musa.Demo.Salida;
 
 namespace Musa.Notificaciones;
 
 /// <summary>
-/// El adaptador entre el host y la célula: conecta el bus de RabbitMQ y suscribe Notificaciones con el MISMO nombre de
+/// El adaptador entre el host y el receptor: conecta el bus de RabbitMQ y suscribe AvisosDePedido con el MISMO nombre de
 /// receptor que usa el demo. Por eso la cola es la misma: si los dos procesos se suscriben, compiten por los mensajes
 /// (consumidores en competencia) y cada aviso lo procesa uno solo.
 /// Escena 35: con MUSA_BANDEJA la bandeja de entrada es una tabla compartida, y se pueden correr varias instancias: un
 /// duplicado que le llegue a otra también se detecta. Sin ella, la bandeja vive en la memoria de este proceso (una instancia).
 /// </summary>
 // Demo.Mensajeria.Notificaciones con prefijo: dentro del namespace Musa.Notificaciones, «Notificaciones» sería el namespace.
-public sealed class ReceptorRemoto(Uri amqp, IBandejaDeEntrada bandeja, Demo.Mensajeria.Notificaciones notificaciones) : BackgroundService
+public sealed class ReceptorRemoto(Uri amqp, IBandejaDeEntrada bandeja, AvisosDePedido avisos) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         await using var bus = await BusRabbitMq.ConectarAsync(amqp, bandeja, new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50),
                                                                                        PoliticaDeReintentos.FallaDeclaradaPermanente),
                                                               ct: stoppingToken);
-        bus.Suscribir<PedidoCreado>("Notificaciones", notificaciones.AlCrearseUnPedido);
+        bus.Suscribir<PedidoCreado>("Notificaciones", avisos.AlCrearseUnPedido);
         Ui.Ok($"Notificaciones escuchando en otro proceso (pid {Environment.ProcessId})");
         // Esperar hasta que el host pida apagar: mientras tanto, el consumidor de RabbitMQ trabaja solo.
         try { await Task.Delay(Timeout.Infinite, stoppingToken); }
