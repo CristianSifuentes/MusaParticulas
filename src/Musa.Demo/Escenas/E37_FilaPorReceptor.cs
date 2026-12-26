@@ -44,5 +44,11 @@ public sealed class E37_FilaPorReceptor : IEscena
         Ui.Ok($"Facturación terminó sus 10 después de su espera de 1 s ({(facturacionTermino!.Value.TotalSeconds >= 1 ? "más de 1 s" : "?")}), y en orden: el 1 que reintentó no fue adelantado por el 2");
         Ui.Nota("Medido al escribir esta escena: la misma prueba (FilaPorReceptorTests) corrida contra el bus anterior falló, porque Analítica esperó 2014 ms a Facturación.");
 
+        Ui.Paso("Lo que se garantiza y lo que no");
+        Ui.Ok("Cada receptor recibe sus hormonas en el orden en que se publicaron, aunque sean de tipos distintos (una fila por receptor, no por tipo)");
+        Ui.Ok("EsperarInactivo sigue significando «todos los receptores terminaron todo»");
+        Ui.Mal("Entre receptores distintos no hay orden: en la salida del demo, Lealtad puede aparecer antes que Notificaciones. Nunca estuvo garantizado.");
+        Ui.Info("Es lo mismo que ya pasaba con RabbitMQ (escena 30): una cola por receptor. El bus en memoria ahora se parece más al de verdad.");
+
     }
 }
