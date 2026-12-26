@@ -77,4 +77,17 @@ public class FallasPermanentesTests
         var muerto = Assert.Single(bus.MensajesMuertos);
         Assert.Equal((1, "el cliente 999 no existe"), (muerto.Intentos, muerto.Motivo));
     }
+
+    [Fact] // El criterio no vuelve permanente lo pasajero
+    public async Task Con_criterio_lo_pasajero_se_sigue_reintentando()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), ConCriterio);
+        var intentos = 0;
+        bus.Suscribir<PedidoCreado>("Facturación", (_, _) => ++intentos < 3 ? throw new TimeoutException("lento") : Task.CompletedTask);
+
+        await Callado(async () => { await bus.PublicarAsync(new PedidoCreado(902, 8, 10m)); await bus.EsperarInactivoAsync(); });
+
+        Assert.Equal(3, intentos);
+        Assert.Empty(bus.MensajesMuertos);
+    }
 }
