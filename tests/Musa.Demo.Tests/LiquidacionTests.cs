@@ -47,4 +47,16 @@ public class LiquidacionTests
 
         Assert.Contains("despachó", Liquidacion.Proponer(1, Galeria, [sinEnviar]).Error);
     }
+
+    [Theory] // El humano firma
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("sistema")]
+    [InlineData("Sistema")]
+    public void Solo_una_persona_con_nombre_aprueba(string persona) =>
+        Assert.False(Propuesta().Aprobar(persona).Exito);
+
+    [Fact]
+    public void Nunca_se_paga_algo_que_nadie_firmo() =>
+        Assert.False(Propuesta().MarcarPagada("TRX-0001").Exito);
 }
