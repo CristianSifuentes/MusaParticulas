@@ -39,6 +39,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 33 · La coagulación | `feature/32-escena-24-liquidaciones` (1 commits) | `feature/65-escena-24-liquidaciones` | [`docs/paso-a-paso-33-escena-24.pdf`](docs/paso-a-paso-33-escena-24.pdf) · 63 págs. |
 | 34 · El organismo multicelular | `feature/33-escena-25-sub-pedido` (2 commits) | `feature/67-escena-25-sub-pedido` | [`docs/paso-a-paso-34-escena-25.pdf`](docs/paso-a-paso-34-escena-25.pdf) · 64 págs. |
 | 35 · La termorregulación | `feature/34-escena-26-umbrales` (2 commits) | `feature/69-escena-26-umbrales` | [`docs/paso-a-paso-35-escena-26.pdf`](docs/paso-a-paso-35-escena-26.pdf) · 60 págs. |
+| 36 · La vesícula | `feature/35-escena-27-bandeja-de-salida` (2 commits) | `feature/71-escena-27-bandeja-de-salida` | [`docs/paso-a-paso-36-escena-27.pdf`](docs/paso-a-paso-36-escena-27.pdf) · 68 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -502,6 +503,18 @@ La rama original tiene dos commits: los pasos 1–2 son la caracterización (el 
 
 La rama original tiene dos commits: los pasos 1–2 son la caracterización (los bordes exactos de hoy) y no se ponen rojos después. Dos agujeros mostrados y cerrados: un Umbral.Con que modifica el original compartido (5→6) y un corporativo que hereda el cálculo por porcentaje y le da 10 % a 2,500 pesos (7→8).
 
+## Parte 36 · La vesícula (escena 27: bandeja de salida para las hormonas (cierra DC23 y R4))
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–2 | Lo que se publica hoy | caracterización: orden, 50 a la vez y la superficie de la escena 4 (158 pruebas) |
+| 3–7 | La vesícula | el broker que falla y la `BandejaDeSalida`: orden, mensajes muertos y un relevo a la vez |
+| 8–10 | Guardar juntos | el repositorio con sus hormonas, y crear y enviar que despachan aparte |
+| 11–15 | Lo nuevo, fijado | 5 pruebas: 163 en verde |
+| 16–20 | La escena 27 | el problema, la solución, al menos una vez, mensajes muertos y la historia clínica |
+
+La rama original tiene dos commits: los pasos 1–2 son la caracterización (qué se publica, en qué orden, y la superficie de la escena 4). Cuatro agujeros mostrados y cerrados: un relevo que desordena (4→5), una hormona que bloquea para siempre (5→6), dos relevos que se pisan (6→7) y un caso de uso que todavía publica directo (8→9→10).
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -575,7 +588,9 @@ La rama original tiene dos commits: los pasos 1–2 son la caracterización (los
 - `feature/67-escena-25-sub-pedido`: los 20 pasos de la parte 34.
 - `feature/68-guia-escena-25`: la guía de la parte 34.
 - `feature/69-escena-26-umbrales`: los 20 pasos de la parte 35.
-- `feature/70-guia-escena-26`: la guía de la parte 35 y este README.
+- `feature/70-guia-escena-26`: la guía de la parte 35.
+- `feature/71-escena-27-bandeja-de-salida`: los 20 pasos de la parte 36.
+- `feature/72-guia-escena-27`: la guía de la parte 36 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -615,6 +630,7 @@ git log --reverse --oneline --no-merges feature/62-guia-escena-22..feature/63-es
 git log --reverse --oneline --no-merges feature/64-guia-escena-23..feature/65-escena-24-liquidaciones  # parte 33
 git log --reverse --oneline --no-merges feature/66-guia-escena-24..feature/67-escena-25-sub-pedido  # parte 34
 git log --reverse --oneline --no-merges feature/68-guia-escena-25..feature/69-escena-26-umbrales  # parte 35
+git log --reverse --oneline --no-merges feature/70-guia-escena-26..feature/71-escena-27-bandeja-de-salida  # parte 36
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
