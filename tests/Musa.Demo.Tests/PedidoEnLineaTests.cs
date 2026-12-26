@@ -33,4 +33,11 @@ public class PedidoEnLineaTests
         Assert.Null(p.SucursalId);
         Assert.Null(p.EmpleadoId);
     }
+
+    // [Theory] + [InlineData]: la misma prueba con varios datos. Cada InlineData cuenta como una prueba.
+    [Theory] // El CHECK en código: los dos o ninguno
+    [InlineData(4, null)]
+    [InlineData(null, 4)]
+    public void Sucursal_y_empleado_van_juntos(int? sucursal, int? empleado) =>
+        Assert.Throws<ArgumentException>(() => new Pedido(903, 8, sucursal, empleado, Fecha));
 }
