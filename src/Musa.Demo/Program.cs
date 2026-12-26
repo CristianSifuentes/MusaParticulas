@@ -153,6 +153,12 @@ bus.Suscribir<PedidoEnviado>("Curación", proveedor.GetRequiredService<Tendencia
 using var cancelar = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancelar.Cancel(); };
 
+// Escena 32 · con un broker, el relevo de la bandeja de salida da vueltas en segundo plano (en memoria no hace falta).
+// «_ =»: la tarea se descarta a propósito; termina sola cuando se cancela «cancelar» (Ctrl+C).
+if (!string.IsNullOrWhiteSpace(amqp))
+    _ = new RelevoBandejaDeSalida(proveedor.GetRequiredService<IRepositorioPedidos>().BandejaDeSalida, bus, TimeSpan.FromSeconds(5))
+        .CorrerAsync(cancelar.Token);
+
 // Se pide al contenedor como cualquier consumidor: Program no sabe (ni le importa) qué adaptador llegó.
 var catalogo = proveedor.GetRequiredService<ILectorCatalogo>();
 Ui.Encabezado("Musa · tienda online de arte · demo de código mantenible y evolutivo");
