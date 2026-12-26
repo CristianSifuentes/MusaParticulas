@@ -54,4 +54,41 @@ public class NegociacionTests
         n.Ofertar(D(150m), T0);
         Assert.Contains("No se retrocede", n.Contraofertar(D(180m), T0).Error);
     }
+
+    [Fact] // El sistema valida contra el piso, sin revelarlo
+    public void El_vendedor_no_puede_bajar_de_su_piso_y_el_piso_no_se_expone()
+    {
+        var n = Abrir();
+        n.Ofertar(D(140m), T0);
+
+        Assert.False(n.Contraofertar(D(150m), T0).Exito);   // bajo el piso de 160
+        Assert.False(n.Aceptar(Parte.Vendedor, T0).Exito);  // aceptar 140 tampoco
+        Assert.DoesNotContain("160", n.Contraofertar(D(150m), T0).Error);
+        // Reflexión: ningún miembro PÚBLICO de la clase se llama como el piso. Si alguien lo expone, esta prueba avisa.
+        Assert.DoesNotContain(typeof(Negociacion).GetMembers(BindingFlags.Public | BindingFlags.Instance), m => m.Name.Contains("Piso"));
+    }
+
+    [Fact] // Tope de rondas: el sistema corta
+    public void Al_llegar_al_tope_de_rondas_se_cierra_sin_acuerdo()
+    {
+        var n = Abrir(tope: 2);
+        n.Ofertar(D(100m), T0); n.Contraofertar(D(185m), T0);
+        n.Ofertar(D(110m), T0); n.Contraofertar(D(180m), T0);
+
+        var tercera = n.Ofertar(D(120m), T0);
+
+        Assert.Contains("tope de 2 rondas", tercera.Error);
+        Assert.Equal(EstadoNegociacion.Cerrada, n.Estado);
+        Assert.Null(n.Acuerdo);
+    }
+
+    [Fact]
+    public void Una_negociacion_vence()
+    {
+        var n = Abrir();
+        n.Ofertar(D(140m), T0);
+
+        Assert.Contains("venció", n.Contraofertar(D(175m), T0.AddHours(49)).Error);
+        Assert.Equal(EstadoNegociacion.Cerrada, n.Estado);
+    }
 }
