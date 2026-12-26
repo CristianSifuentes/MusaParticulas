@@ -16,11 +16,12 @@ public sealed class RelevoBandejaDeSalida(BandejaDeSalida bandeja, IBusDeEventos
         // PeriodicTimer: un tic cada «intervalo», sin solaparse (la vuelta siguiente espera a que termine la anterior).
         // TimeProvider: en las pruebas se puede cambiar el reloj; en producción es el del sistema.
         using var timer = new PeriodicTimer(intervalo, reloj ?? TimeProvider.System);
-        // ✗ while: la primera vuelta llega después del primer tic. Lo pendiente al arrancar espera un intervalo entero.
-        while (await timer.WaitForNextTickAsync(ct))
+        // do…while: la primera vuelta es al arrancar; después, una por tic.
+        do
         {
             Vueltas++;
             await bandeja.DespacharAsync(bus, ct);
         }
+        while (await timer.WaitForNextTickAsync(ct)); // ✗ al apagar, esto LANZA OperationCanceledException
     }
 }
