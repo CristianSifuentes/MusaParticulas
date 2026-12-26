@@ -1,5 +1,6 @@
 // tests/Musa.Demo.Tests/UmbralesTests.cs · primero los bordes de hoy; después, cada umbral dice su moneda.
 using Musa.Demo.Dominio;
+using Musa.Demo.Mensajeria;
 
 namespace Musa.Demo.Tests;
 
@@ -7,6 +8,8 @@ namespace Musa.Demo.Tests;
 /// Escena 26 · R15, umbrales en moneda base. Primero la CARACTERIZACIÓN: los bordes exactos de hoy, en la moneda base.
 /// Se escribieron antes del cambio; si alguna se pone roja, el cambio movió un umbral que ya funcionaba.
 /// </summary>
+// La prueba de Lealtad (paso 16) captura la consola: comparte la colección de las demás pruebas que la tocan.
+[Collection(nameof(ConsolaCompartida))]
 public class UmbralesTests
 {
     private static readonly Pais Chile = new(2, "CL", "Chile", "América del Sur");
@@ -94,5 +97,25 @@ public class UmbralesTests
 
         Assert.Equal([("Envío base", Dinero.EnBase(15m))], cotizador.Cotizar(Envio(100m), "USD").Valor!);
         Assert.Contains("G11", cotizador.Cotizar(Envio(100m), "CLP").Error);
+    }
+
+    [Fact] // Lealtad con su tabla en CLP (EJEMPLO): 1 punto cada 90,000 CLP
+    public async Task Lealtad_da_puntos_en_CLP_solo_si_el_negocio_lo_definio()
+    {
+        var conClp = ProgramaLealtad.ConUmbral(ProgramaLealtad.PuntoCadaBase.Con("CLP", 90_000m));
+        var salida = await Capturar(() => conClp.AlCrearseUnPedido(new PedidoCreado(903, 2, 270_000m, null, "CLP"), default));
+
+        Assert.Contains("+3 puntos al cliente 2", salida);
+    }
+
+    // Lealtad avisa por consola: se redirige a un StringWriter y se devuelve lo que escribió.
+    private static async Task<string> Capturar(Func<Task> accion)
+    {
+        var original = Console.Out;
+        var escritor = new StringWriter();
+        Console.SetOut(escritor);
+        try { await accion(); }
+        finally { Console.SetOut(original); }
+        return escritor.ToString();
     }
 }
