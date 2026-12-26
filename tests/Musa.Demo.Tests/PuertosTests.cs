@@ -44,4 +44,9 @@ public class PuertosTests
         var implementaciones = TiposDe("Musa.Demo.Datos").Where(t => t.IsClass).SelectMany(t => t.GetInterfaces()).ToHashSet();
         Assert.Empty(TiposDe("Musa.Demo.Puertos").Where(p => p.IsInterface && !implementaciones.Contains(p)).Select(p => p.Name));
     }
+
+    [Fact] // Y los puertos no miran hacia afuera: no conocen Datos ni Salida
+    public void Los_puertos_no_dependen_de_quien_los_implementa() =>
+        Assert.Empty(TiposDe("Musa.Demo.Puertos").SelectMany(NucleoLimpioTests.Referencias)
+                                               .Where(t => t.Namespace is "Musa.Demo.Datos" or "Musa.Demo.Salida").Select(t => t.Name).Distinct());
 }
