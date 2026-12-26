@@ -74,4 +74,12 @@ public sealed class CotizadorEnvio(IEnumerable<ICargoEnvio> cargos)
         cargos.Where(c => c.Aplica(contexto))
               .Select(c => (c.Nombre, c.Calcular(contexto)))
               .ToList();
+
+    /// <summary>La misma cotización, con la moneda dicha. Hoy solo existe en la moneda base: en otra, falla con el motivo.</summary>
+    // Una sobrecarga: mismo nombre, otros parámetros. La de siempre (sin moneda) no cambia.
+    public Resultado<IReadOnlyList<(string Cargo, Dinero Monto)>> Cotizar(ContextoEnvio contexto, string moneda) =>
+        moneda == Dinero.MonedaBase
+            ? Resultado<IReadOnlyList<(string Cargo, Dinero Monto)>>.Ok([.. Cotizar(contexto).Select(c => (c.Cargo, Dinero.EnBase(c.Monto)))])
+            : Resultado<IReadOnlyList<(string Cargo, Dinero Monto)>>.Falla(
+                $"El envío se cotiza sobre precios en {Dinero.MonedaBase}: en {moneda} faltan la tarifa y el precio en esa moneda (G11).");
 }
