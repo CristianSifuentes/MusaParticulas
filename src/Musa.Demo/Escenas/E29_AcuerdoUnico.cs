@@ -43,6 +43,16 @@ public sealed class E29_AcuerdoUnico(ServicioAcuerdos servicio) : IEscena
         var pedidos = Enumerable.Range(1, 200).Select(i => Pedido.EnLinea(10_000 + i, 8, DateTime.Now)).ToList();
         var r = await Task.WhenAll(pedidos.Select(p => Task.Run(() => carrera.Usar(p, Enmarcada, otro, ahora), ct)));
         Ui.Ok($"{r.Count(x => x.Exito)} ganador · {r.Count(x => !x.Exito)} rechazados con «ya se usó en el pedido #…»");
+
+        Ui.Paso("Compensación y cancelación");
+        var tercero = Negociar(3, ahora);
+        Mostrar("Otro cliente lo intenta", servicio.Usar(Pedido.EnLinea(935, 6, DateTime.Now), Enmarcada, tercero, ahora));
+        Ui.Info("… y el acuerdo quedó libre: el pedido lo rechazó y el caso de uso lo soltó.");
+        var cancelado = Pedido.EnLinea(936, 8, DateTime.Now);
+        servicio.Usar(cancelado, Enmarcada, tercero, ahora);
+        cancelado.Cancelar();
+        Ui.Ok($"Pedido #936 se cancela → {servicio.LiberarDe(cancelado)} acuerdo liberado (G12, provisional)");
+        Mostrar("Pedido #937 lo usa", servicio.Usar(Pedido.EnLinea(937, 8, DateTime.Now), Enmarcada, tercero, ahora));
     }
 
     // Una negociación completa de la escena 23, para tener un acuerdo de verdad: 140 → 175 → 165, aceptada.
