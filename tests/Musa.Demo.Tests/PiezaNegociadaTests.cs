@@ -122,4 +122,23 @@ public class PiezaNegociadaTests
         Assert.False(servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 934, Acepta).Exito);
         Assert.Equal(934, reservas.ApartadoPor(5001, Acepta));
     }
+
+    // int _: la teoría repite la MISMA carrera tres veces; una carrera que pasa una vez puede fallar la siguiente.
+    [Theory] // La carrera: 100 compradores a precio de lista contra la galería que acepta una oferta. Una sola obra, un solo dueño.
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public async Task Entre_compradores_de_lista_y_la_aceptacion_gana_uno(int _)
+    {
+        var (servicio, reservas) = Armar();
+        var lista = new ServicioEjemplares(reservas, new Salida.RelojManual(Acepta));
+        var n = Negociar();
+
+        var compras = Enumerable.Range(1, 100).Select(i => Task.Run(() => lista.Apartar(Pedido.EnLinea(10_000 + i, 6, T0.DateTime), Acuarela, [Unica]).Exito));
+        var aceptar = Task.Run(() => servicio.AceptarYApartar(n, Parte.Vendedor, [Unica], 935, Acepta).Exito);
+        var resultados = await Task.WhenAll(compras.Append(aceptar));
+
+        Assert.Equal(1, resultados.Count(x => x));
+        Assert.Equal(resultados[^1], n.Estado == EstadoNegociacion.Aceptada); // aceptó solo si ganó la obra
+    }
 }
