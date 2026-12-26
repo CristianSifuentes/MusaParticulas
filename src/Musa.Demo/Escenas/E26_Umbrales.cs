@@ -1,0 +1,41 @@
+// Escenas/E26_Umbrales.cs · escena 26: «desde 2,000» ¿2,000 qué?
+using Musa.Demo.Dominio;     // Umbral, las reglas, el cotizador, Pedido
+using Musa.Demo.Mensajeria;  // ProgramaLealtad, PedidoCreado
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E26_Umbrales : IEscena
+{
+    public int Numero => 26;
+    public string Titulo => "Umbrales con moneda: «desde 2,000» ¿2,000 qué? (R15)";
+    public string Idea => "Un porcentaje no tiene moneda; un umbral o un monto fijo sí. Se definen por moneda, los decide el negocio y nunca se convierten solos.";
+    public string Analogia => "Un termostato calibrado en °F: si lo mueves a un país que piensa en °C sin recalibrarlo, enciende la calefacción a 70 grados. Cada escala necesita su propia marca.";
+    public (string, string) Entrevista => (
+        "Tu tienda empieza a vender en pesos chilenos. ¿Qué se rompe sin dar ningún error?",
+        "Los umbrales y montos fijos: «10 % desde 2,000» o «envío 15» eran dólares sin decirlo, y 2,000 CLP son unos 2 dólares. "
+        + "Los porcentajes no tienen moneda; los umbrales sí. Los modelo como un valor por moneda que define el negocio (redondo y estable, "
+        + "no el tipo de cambio del día) y, si falta la moneda, la regla falla con nombre en vez de comparar peras con manzanas.");
+
+    // EJEMPLO: la lámina en CLP de la escena 16. Los montos en CLP de abajo los decidiría el negocio; aquí son ilustrativos.
+    private static readonly Variante Lamina = new(2001, 37, "ILUS-002-CL", "Lámina Flora Andina", Variante.SinAtributos, 32000m, 10, "CLP");
+
+    // Sin async hasta el paso 19: un método async sin ningún await es la advertencia CS1998.
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso("Auditoría · los montos que eran dólares sin decirlo");
+        foreach (var u in new[] { DescuentoCorporativo.DesdeBase, TarifasEnvio.Base, TarifasEnvio.MinimoFragil, TarifasEnvio.SeguroDesde,
+                                  TarifasEnvio.Certificado, TarifasEnvio.Internacional, ProgramaLealtad.PuntoCadaBase })
+            Ui.Info($"{u.Nombre,-30} {u}");
+        Ui.Nota("Antes eran 2000m, 15m, 10m, 500m, 25m, 40m y 100m sueltos en el código. El número no cambió: ahora dice su moneda.");
+
+        Ui.Paso("El bug silencioso: un cliente corporativo compra 2 láminas en CLP");
+        var pedido = new Pedido(926, 3, 4, 4, DateTime.Now, moneda: "CLP");
+        pedido.AgregarLinea(Lamina, 2);
+        // Declarada como la INTERFAZ: así se ven las dos sobrecargas de Calcular (decimal y Dinero).
+        IReglaDescuento corporativo = new DescuentoCorporativo();
+        Ui.Info($"Subtotal: {Ui.Dinero(pedido.SubtotalConMoneda)} (EJEMPLO; del orden de decenas de USD)");
+        Ui.Mal($"Antes (decimal):  64,000 ≥ 2,000 → descuento de {corporativo.Calcular(pedido.Subtotal):N2} CLP: el umbral se comparó en la escala equivocada");
+        Ui.Ok($"Ahora (Dinero):   {corporativo.Calcular(pedido.SubtotalConMoneda).Error}");
+        return Task.CompletedTask;
+    }
+}
