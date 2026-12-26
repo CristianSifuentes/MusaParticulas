@@ -1,0 +1,25 @@
+// Escenas/E32_ProcesoAparte.cs · escena 32: un receptor en otro proceso.
+namespace Musa.Demo.Escenas;
+
+public sealed class E32_ProcesoAparte : IEscena
+{
+    public int Numero => 32;
+    public string Titulo => "Un receptor en otro proceso: la misma célula, otra casa";
+    public string Idea => "Notificaciones sale del demo y vive en su propio proceso. No cambió la clase: cambió dónde vive. Lo que comparten los dos procesos es el broker, nada más.";
+    public string Analogia => "Mitosis: la célula hija lleva el mismo ADN y responde a las mismas hormonas, pero ya tiene su propia membrana. Si una enferma, la otra sigue.";
+    public (string, string) Entrevista => (
+        "¿Cuándo sacas un módulo de tu monolito a un servicio aparte, y qué se rompe?",
+        "Cuando lo justifica algo concreto: escalarlo por separado, otro equipo, otra cadencia de despliegue o aislar sus fallas. "
+        + "Si ya habla solo por eventos, mudarlo es cambiar dónde corre, no qué hace. Lo que se rompe son los supuestos de memoria "
+        + "compartida: la bandeja de entrada de cada proceso ya no ve los duplicados del otro (va a una tabla compartida), y el "
+        + "relevo de la bandeja de salida tiene que correr solo, no depender de que alguien cree un pedido.");
+
+    // Sin await: la escena cuenta lo que pasó y dónde verlo; la prueba con dos procesos vive en ProcesoRemotoTests.
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso("Lo que hizo falta (casi nada, porque ya hablaba por hormonas)");
+        Ui.Ok("src/Musa.Notificaciones: un host de .NET (Generic Host) con UN BackgroundService que suscribe la célula de siempre");
+        Ui.Ok("Mismo nombre de receptor → misma cola «musa.Notificaciones.PedidoCreado»: el broker no sabe ni le importa en qué proceso está");
+        return Task.CompletedTask;
+    }
+}
