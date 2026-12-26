@@ -35,6 +35,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 29 · La desensibilización | `feature/28-escena-20-idempotencia` (1 commits) | `feature/57-escena-20-idempotencia` | [`docs/paso-a-paso-29-escena-20.pdf`](docs/paso-a-paso-29-escena-20.pdf) · 54 págs. |
 | 30 · La difusión simple | `feature/29-escena-21-pedido-en-linea` (1 commits) | `feature/59-escena-21-pedido-en-linea` | [`docs/paso-a-paso-30-escena-21.pdf`](docs/paso-a-paso-30-escena-21.pdf) · 57 págs. |
 | 31 · La detección de quórum | `feature/30-escena-22-curacion` (1 commits) | `feature/61-escena-22-curacion` | [`docs/paso-a-paso-31-escena-22.pdf`](docs/paso-a-paso-31-escena-22.pdf) · 60 págs. |
+| 32 · La señalización con retroalimentación | `feature/31-escena-23-negociacion` (1 commits) | `feature/63-escena-23-negociacion` | [`docs/paso-a-paso-32-escena-23.pdf`](docs/paso-a-paso-32-escena-23.pdf) · 61 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -447,6 +448,19 @@ El paso 1 relaja la membrana y deja pasar un pedido a medias; el 2 lo cierra. El
 
 Tres agujeros mostrados y cerrados: empates en el orden interno del diccionario (1→2), una reconstrucción que cuenta lo que nunca se envió (3→4) y una colección que se rompe con un ID que ya no existe (6→7). Curación no escribe en consola, así que las 21 escenas anteriores no cambian su salida.
 
+## Parte 32 · La señalización con retroalimentación (escena 23: negociación como célula nueva)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | La célula nace | estados, partes, `AcuerdoDePrecio` y `Abrir` que valida |
+| 4–8 | La conversación | ofertar, contraofertar bajo el piso secreto, no retroceder y el tope |
+| 9–11 | Los finales | aceptar (también contra el piso) y rechazar |
+| 12–13 | Al pedido | `AgregarAcordado` y lista separada de lo negociado |
+| 14–16 | Lo nuevo, fijado | 11 pruebas: 116 en verde |
+| 17–20 | La escena 23 | lista, negociación, acuerdo, tope, lo que no se decide y la historia clínica |
+
+Cuatro agujeros mostrados y cerrados: abrir una negociación imposible (2→3), contraofertar bajo el piso (5→6), aceptar bajo el piso (9→10) y sumar una unidad de lista a la línea negociada (12→13). El piso del vendedor se valida en todas las puertas y nunca aparece en un mensaje.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -512,7 +526,9 @@ Tres agujeros mostrados y cerrados: empates en el orden interno del diccionario 
 - `feature/59-escena-21-pedido-en-linea`: los 20 pasos de la parte 30.
 - `feature/60-guia-escena-21`: la guía de la parte 30.
 - `feature/61-escena-22-curacion`: los 20 pasos de la parte 31.
-- `feature/62-guia-escena-22`: la guía de la parte 31 y este README.
+- `feature/62-guia-escena-22`: la guía de la parte 31.
+- `feature/63-escena-23-negociacion`: los 20 pasos de la parte 32.
+- `feature/64-guia-escena-23`: la guía de la parte 32 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -548,6 +564,7 @@ git log --reverse --oneline --no-merges feature/54-guia-evolucion..feature/55-es
 git log --reverse --oneline --no-merges feature/56-guia-escena-19..feature/57-escena-20-idempotencia  # parte 29
 git log --reverse --oneline --no-merges feature/58-guia-escena-20..feature/59-escena-21-pedido-en-linea  # parte 30
 git log --reverse --oneline --no-merges feature/60-guia-escena-21..feature/61-escena-22-curacion  # parte 31
+git log --reverse --oneline --no-merges feature/62-guia-escena-22..feature/63-escena-23-negociacion  # parte 32
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
