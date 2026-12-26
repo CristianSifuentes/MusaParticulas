@@ -64,4 +64,36 @@ public abstract class ContratoDelBus
 
         Assert.Equal(1, efectos);
     }
+
+    protected async Task Lo_pasajero_se_reintenta_y_no_muere()
+    {
+        var bus = await CrearAsync(new BandejaDeEntrada(), TresIntentos);
+        var intentos = 0;
+        bus.Suscribir<PedidoCreado>("Facturación", (_, _) =>
+            Interlocked.Increment(ref intentos) < 3 ? throw new TimeoutException("lento") : Task.CompletedTask);
+
+        await bus.PublicarAsync(new PedidoCreado(904, 6, 10m));
+        await bus.EsperarInactivoAsync(new CancellationTokenSource(TimeSpan.FromSeconds(20)).Token);
+
+        Assert.Equal(3, intentos);
+        Assert.Equal(0, await MuertosAsync(bus));
+    }
+
+    protected async Task Lo_venenoso_muere_solo_para_su_receptor()
+    {
+        var bus = await CrearAsync(new BandejaDeEntrada(), TresIntentos);
+        int intentos = 0, sanos = 0;
+        bus.Suscribir<PedidoCreado>("Notificaciones", (_, _) =>
+        {
+            Interlocked.Increment(ref intentos);
+            throw new InvalidOperationException("el cliente 999 no existe");
+        });
+        bus.Suscribir<PedidoCreado>("Analítica", (_, _) => { Interlocked.Increment(ref sanos); return Task.CompletedTask; });
+
+        await bus.PublicarAsync(new PedidoCreado(905, 999, 10m));
+        await bus.EsperarInactivoAsync(new CancellationTokenSource(TimeSpan.FromSeconds(20)).Token);
+
+        Assert.Equal((3, 1), (intentos, sanos));
+        Assert.Equal(1, await MuertosAsync(bus));
+    }
 }
