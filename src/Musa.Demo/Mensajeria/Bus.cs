@@ -63,7 +63,7 @@ public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera, Func<Ex
     public static readonly PoliticaDeReintentos UnIntento = new(1, TimeSpan.Zero);
 
     /// <summary>El criterio de Musa: solo lo que el receptor declaró permanente. Un timeout o un servicio caído se reintentan.</summary>
-    public static bool FallaDeclaradaPermanente(Exception ex) => ex is not TimeoutException; // ✗ por exclusión: «todo lo que no sea un timeout»
+    public static bool FallaDeclaradaPermanente(Exception ex) => ex is FallaPermanente; // lista blanca: lo que no se declaró, se reintenta
 
     // «!= true»: sin criterio (null) nada es permanente; con criterio, solo lo que el criterio diga.
     public bool Reintenta(Exception ex, int intento) => intento < Intentos && EsPermanente?.Invoke(ex) != true;
