@@ -54,11 +54,19 @@ public interface IBusDeEventos
 /// <summary>
 /// Escena 28 · R19. Cuántas veces se intenta un receptor con la MISMA entrega antes de rendirse, y cuánto se espera entre
 /// intentos (se duplica cada vez). Caso más simple: un intento, que es lo que el bus hacía siempre.
+/// Escena 34: EsPermanente (opcional, al final) dice qué fallas NO se reintentan: van directo a mensajes muertos.
+/// Sin él, todo se reintenta como en la escena 28.
 /// </summary>
-public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera)
+public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera, Func<Exception, bool>? EsPermanente = null)
 {
     // static readonly: UNA instancia compartida con nombre. Es inmutable (un record), así que compartirla es seguro.
     public static readonly PoliticaDeReintentos UnIntento = new(1, TimeSpan.Zero);
+
+    /// <summary>El criterio de Musa: solo lo que el receptor declaró permanente. Un timeout o un servicio caído se reintentan.</summary>
+    public static bool FallaDeclaradaPermanente(Exception ex) => ex is FallaPermanente; // lista blanca: lo que no se declaró, se reintenta
+
+    // «!= true»: sin criterio (null) nada es permanente; con criterio, solo lo que el criterio diga.
+    public bool Reintenta(Exception ex, int intento) => intento < Intentos && EsPermanente?.Invoke(ex) != true;
 }
 
 /// <summary>Una hormona que un receptor no pudo procesar. Se guarda entera para que una persona la pueda reintentar.</summary>
@@ -183,7 +191,7 @@ public sealed class BusEnMemoria : IBusDeEventos
             // «when»: cancelar a propósito no es una falla del receptor; esa sí se deja subir.
             catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
             {
-                if (intento < _politica.Intentos)
+                if (_politica.Reintenta(ex, intento)) // escena 34: la política decide, también por el TIPO de falla
                 {
                     // Espera creciente: 1×, 2×, 4×… la espera base. TimeSpan × double da otro TimeSpan.
                     var espera = _politica.Espera * Math.Pow(2, intento - 1);
@@ -192,7 +200,8 @@ public sealed class BusEnMemoria : IBusDeEventos
                     continue;
                 }
                 if (_bandeja is not null && hormona is not null) _bandeja.Olvidar(receptor, hormona.EventoId); // se podrá reintentar
-                Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}");
+                var permanente = intento < _politica.Intentos; // se rindió antes de tiempo: la política la declaró permanente
+                Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}{(permanente ? " (permanente: sin reintentos)" : "")}");
                 lock (_candado) _muertos.Add(new MensajeMuerto(receptor, evento, intento, ex.Message, DateTimeOffset.UtcNow));
                 return false;
             }
