@@ -93,4 +93,18 @@ public class FilaPorReceptorTests
         Assert.Equal(10, sanos);
         Assert.Empty(bus.MensajesMuertos);
     }
+
+    [Fact] // EsperarInactivo sigue significando «todos los receptores terminaron todo»
+    public async Task EsperarInactivo_espera_a_la_fila_mas_lenta()
+    {
+        var bus = new BusEnMemoria();
+        var lentos = 0;
+        bus.Suscribir<PedidoCreado>("Lento", async (_, _) => { await Task.Delay(50); Interlocked.Increment(ref lentos); });
+        bus.Suscribir<PedidoCreado>("Rápido", (_, _) => Task.CompletedTask);
+
+        for (var i = 1; i <= 5; i++) await bus.PublicarAsync(new PedidoCreado(i, 6, i));
+        await bus.EsperarInactivoAsync();
+
+        Assert.Equal(5, lentos);
+    }
 }
