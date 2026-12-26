@@ -26,3 +26,39 @@ public interface IPasarelaPagos
 {
     Task<Resultado<string>> TransferirAsync(OrdenDePago orden, CancellationToken ct = default);
 }
+
+/// <summary>La célula. Sus montos se fijan al proponerla y no cambian; solo avanza de estado por mensajes.</summary>
+public sealed class Liquidacion
+{
+    public int LiquidacionId { get; }
+    public int VendedorId { get; }
+    public IReadOnlyList<LineaLiquidacion> Lineas { get; }
+    public EstadoLiquidacion Estado { get; private set; } = EstadoLiquidacion.Propuesta;
+
+    // Aggregate: suma los netos con el + de Dinero (sin semilla: Proponer garantiza al menos una línea desde el paso 3).
+    public Dinero Total => Lineas.Select(l => l.Neto).Aggregate((a, b) => a + b);
+    // La clave sale de la IDENTIDAD de la liquidación: la misma liquidación siempre manda la misma clave.
+    public string ClaveIdempotencia => $"liquidacion-{LiquidacionId}";
+
+    private Liquidacion(int id, int vendedorId, IReadOnlyList<LineaLiquidacion> lineas)
+    {
+        LiquidacionId = id;
+        VendedorId = vendedorId;
+        Lineas = lineas;
+    }
+
+    /// <summary>
+    /// El SISTEMA propone: de cada pedido DESPACHADO toma solo la parte del vendedor (su sub-pedido) y calcula subtotal,
+    /// comisión y neto. Lo que no se despachó no se liquida; lo de otros vendedores no se ve.
+    /// </summary>
+    public static Resultado<Liquidacion> Proponer(int id, Vendedor vendedor, IEnumerable<Pedido> pedidos)
+    {
+        var lista = pedidos.ToList(); // se recorre varias veces: se materializa una sola vez
+
+        // Solo el sub-pedido de ESTE vendedor (escena 17): lo de Musa u otros vendedores ni siquiera se ve.
+        var subPedidos = lista.Select(p => (p.PedidoId, Sub: p.SubPedidoDe(vendedor.VendedorId))).Where(s => s.Sub is not null).ToList();
+
+        var lineas = subPedidos.Select(s => new LineaLiquidacion(s.PedidoId, s.Sub!.Subtotal, vendedor.ComisionSobre(s.Sub.Subtotal))).ToList();
+        return Resultado<Liquidacion>.Ok(new Liquidacion(id, vendedor.VendedorId, lineas));
+    }
+}
