@@ -23,6 +23,13 @@ public sealed class E35_BandejaCompartida : IEscena
         var compartida = new BandejaDeEntrada();
         Ui.Ok($"La MISMA bandeja para las dos → {await DosInstancias(compartida, compartida, ct)} efecto");
         Ui.Nota("Dos buses en memoria hacen de dos procesos. Entre procesos de verdad, «la misma bandeja» tiene que ser una tabla.");
+
+        Ui.Paso("BandejaDeEntradaSql: la clave primaria es el árbitro");
+        Ui.Info("CREATE TABLE BandejaDeEntrada (Receptor NVARCHAR(100), EventoId UNIQUEIDENTIFIER, ProcesadoEn DATETIME2,");
+        Ui.Info("                               PRIMARY KEY (Receptor, EventoId))");
+        Ui.Info("PrimeraVez = INSERT … → entra: es la primera vez · choca con la clave (error 2627): es un duplicado");
+        Ui.Info("Olvidar    = DELETE … → si el receptor falló, otra entrega lo puede reintentar");
+        Ui.Nota("Mismo patrón que la reserva (escena 18) y el acuerdo (29): lo que se decide una sola vez, lo decide la base.");
     }
 
     // Dos buses en memoria hacen de dos instancias; el mismo evento llega una vez a cada una.
