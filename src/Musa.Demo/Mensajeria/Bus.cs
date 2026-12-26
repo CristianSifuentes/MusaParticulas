@@ -52,6 +52,16 @@ public interface IBusDeEventos
 }
 
 /// <summary>
+/// Escena 28 · R19. Cuántas veces se intenta un receptor con la MISMA entrega antes de rendirse, y cuánto se espera entre
+/// intentos (se duplica cada vez). Caso más simple: un intento, que es lo que el bus hacía siempre.
+/// </summary>
+public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera)
+{
+    // static readonly: UNA instancia compartida con nombre. Es inmutable (un record), así que compartirla es seguro.
+    public static readonly PoliticaDeReintentos UnIntento = new(1, TimeSpan.Zero);
+}
+
+/// <summary>
 /// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores
 /// ni sabe cuántos hay. En producción esto sería RabbitMQ, Azure Service Bus, Kafka…
 /// Escena 20: con una BandejaDeEntrada, cada receptor procesa cada hormona una sola vez aunque llegue repetida (R18).
