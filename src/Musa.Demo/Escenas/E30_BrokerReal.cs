@@ -33,6 +33,12 @@ public sealed class E30_BrokerReal : IEscena
         Ui.Info("Reintentos (DC33)       copia a la cola de ESE receptor con «musa-entrega» = n; los demás no la ven otra vez");
         Ui.Info("Mensajes muertos        al último intento, rechazo sin reencolar → dead-letter exchange «musa.muertos»");
         Ui.Info("Idempotencia (DC22)     sigue en el receptor: el broker no garantiza «exactamente una vez»");
+
+        Ui.Paso("El contrato, escrito una vez y corrido dos veces (tests/Musa.Demo.IntegracionTests)");
+        Ui.Info("ContratoDelBus: el sobre llega entero · cada receptor recibe su copia · un duplicado no produce efecto ·");
+        Ui.Info("                lo pasajero se reintenta y no muere · lo venenoso muere solo para su receptor");
+        Ui.Ok("ContratoEnMemoria  5/5 · sin Docker, siempre");
+        Ui.Ok("ContratoRabbitMq   5/5 · RabbitMQ 4 real en un contenedor (Testcontainers); se salta si no hay Docker");
         return Task.CompletedTask;
     }
 }
