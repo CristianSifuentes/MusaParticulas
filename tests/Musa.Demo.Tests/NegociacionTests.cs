@@ -91,4 +91,47 @@ public class NegociacionTests
         Assert.Contains("venció", n.Contraofertar(D(175m), T0.AddHours(49)).Error);
         Assert.Equal(EstadoNegociacion.Cerrada, n.Estado);
     }
+
+    private static AcuerdoDePrecio Acordar()
+    {
+        var n = Abrir();
+        n.Ofertar(D(165m), T0);
+        return n.Aceptar(Parte.Vendedor, T0).Valor!;
+    }
+
+    [Fact] // El precio acordado entra al pedido como foto, y la comisión se calcula sobre él
+    public void El_pedido_usa_el_precio_acordado_y_la_comision_sale_de_ahi()
+    {
+        var pedido = Pedido.EnLinea(901, 8, T0.DateTime);
+
+        Assert.True(pedido.AgregarAcordado(Enmarcada, Acordar(), T0.AddHours(1)).Exito);
+
+        var linea = Assert.Single(pedido.Lineas); // Single: exactamente una línea, y la devuelve
+        Assert.Equal(165m, linea.PrecioUnitario);
+        Assert.Equal(1, linea.NegociacionId);
+        var galeria = new Vendedor(2, "Galería", 2, 0.20m);
+        Assert.Equal(D(33m), galeria.ComisionSobre(pedido.SubPedidoDe(2)!.Subtotal));
+    }
+
+    [Fact]
+    public void Un_acuerdo_ajeno_vencido_o_repetido_se_rechaza()
+    {
+        var acuerdo = Acordar();
+
+        Assert.Contains("otro cliente", Pedido.EnLinea(902, 6, T0.DateTime).AgregarAcordado(Enmarcada, acuerdo, T0).Error);
+        Assert.Contains("venció", Pedido.EnLinea(903, 8, T0.DateTime).AgregarAcordado(Enmarcada, acuerdo, T0.AddDays(2)).Error);
+        var pedido = Pedido.EnLinea(904, 8, T0.DateTime);
+        pedido.AgregarAcordado(Enmarcada, acuerdo, T0);
+        Assert.Contains("ya se usó", pedido.AgregarAcordado(Enmarcada, acuerdo, T0).Error);
+    }
+
+    [Fact] // Caso más simple: sin acuerdo, todo sigue a precio de lista y no se mezcla con lo negociado
+    public void Lista_y_acordado_son_lineas_distintas()
+    {
+        var pedido = Pedido.EnLinea(905, 8, T0.DateTime);
+        pedido.AgregarAcordado(Enmarcada, Acordar(), T0);
+        pedido.AgregarLinea(Enmarcada, 1);
+
+        Assert.Equal([165m, 189.99m], pedido.Lineas.Select(l => l.PrecioUnitario));
+    }
 }
