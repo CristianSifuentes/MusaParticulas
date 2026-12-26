@@ -44,5 +44,17 @@ public sealed class E24_Liquidaciones : IEscena
         foreach (var l in liquidacion.Lineas)
             Ui.Info($"Pedido #{l.PedidoId}: subtotal {Ui.Dinero(l.Subtotal),9} − comisión {Ui.Dinero(l.Comision),7} = {Ui.Dinero(l.Neto),9}");
         Ui.Ok($"Liquidación #{liquidacion.LiquidacionId}: {Ui.Dinero(liquidacion.Total)} a la galería · el bloc de Musa del pedido #917 no aparece");
+
+        // { CobrarSinResponder = true }: inicializador de objeto. La pasarela va a transferir y cortar la respuesta.
+        var pasarela = new PasarelaPagosSimulada { CobrarSinResponder = true };
+        var libro = new LibroMayor();
+        var servicio = new ServicioLiquidaciones(pasarela, libro);
+        servicio.Registrar(liquidacion);
+
+        Ui.Paso("2 · Una PERSONA firma; el pago NO ocurre en el mismo paso");
+        Ui.Mal($"Pagar sin firma → {liquidacion.MarcarPagada("TRX-0000").Error}");
+        Ui.Mal($"Firma «sistema» → {servicio.Aprobar(1, "sistema").Error}");
+        Ui.Ok($"Firma «Ana (Finanzas)» → {(servicio.Aprobar(1, "Ana (Finanzas)").Exito ? "aprobada" : "no")} · órdenes en la bandeja de salida: {servicio.Pendientes.Count} · transferencias hechas: {pasarela.Transferencias}");
+        Ui.Nota("Aprobar y encolar son una sola transacción (DC23): si el proceso se cae ahora, la orden sigue ahí y se paga en la próxima vuelta.");
     }
 }
