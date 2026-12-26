@@ -9,6 +9,14 @@ namespace Musa.Demo.Tests;
 [Collection(nameof(ConsolaCompartida))]
 public class FilaPorReceptorTests
 {
+    private static async Task Callado(Func<Task> accion)
+    {
+        var original = Console.Out;
+        Console.SetOut(TextWriter.Null);
+        try { await accion(); }
+        finally { Console.SetOut(original); }
+    }
+
     // ── Caracterización ──────────────────────────────────────────────────────────────
 
     [Fact]
@@ -31,5 +39,27 @@ public class FilaPorReceptorTests
 
         Assert.Equal(Enumerable.Range(1, 50).SelectMany(i => new[] { i, -i }), a);
         Assert.Equal(Enumerable.Range(1, 50), b);
+    }
+
+    [Fact] // Un reintento no cambia el orden de ESE receptor: el 2 no se adelanta al 1 que se reintenta
+    public async Task Un_reintento_no_cambia_el_orden_de_su_receptor()
+    {
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(20)));
+        var orden = new List<int>();
+        var fallo = false;
+        bus.Suscribir<PedidoCreado>("Facturación", (e, _) =>
+        {
+            if (e.PedidoId == 1 && !fallo) { fallo = true; throw new TimeoutException("lento"); }
+            orden.Add(e.PedidoId);
+            return Task.CompletedTask;
+        });
+
+        await Callado(async () =>
+        {
+            for (var i = 1; i <= 5; i++) await bus.PublicarAsync(new PedidoCreado(i, 6, i));
+            await bus.EsperarInactivoAsync();
+        });
+
+        Assert.Equal([1, 2, 3, 4, 5], orden);
     }
 }
