@@ -78,4 +78,15 @@ public class PedidoEnLineaTests
         Assert.Contains(reporte, r => r.Sucursal == ReporteVentasPorSucursal.EnLinea && r.Pedidos == 1);
         Assert.True(interno.Sum(r => r.Total) < repo.Todos().Sum(p => p.Total)); // el problema, fijado
     }
+
+    [Fact] // Una galería en línea: sub-pedidos sin local
+    public void Un_pedido_en_linea_puede_tener_varios_vendedores()
+    {
+        var p = Pedido.EnLinea(904, 8, Fecha);
+        p.AgregarLinea(new Variante(22, 22, "MAT-003", "Bloc de Acuarela 300 g", Variante.SinAtributos, 22.99m, 180), 1);
+        p.AgregarLinea(new Variante(1004, 33, "GRAB-001-GCA", "Xilografía Selva", Variante.SinAtributos, 189.99m, 3, VendedorId: 2), 1);
+
+        Assert.Equal(2, p.SubPedidos.Count);
+        Assert.False(p.EsDeMostrador);
+    }
 }
