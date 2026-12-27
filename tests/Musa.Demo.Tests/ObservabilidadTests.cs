@@ -103,6 +103,26 @@ public class ObservabilidadTests
         Assert.All(receptores, r => Assert.Equal("ok", r.GetTagItem("musa.resultado")));
     }
 
+    [Fact] // El caso difícil: el broker estaba caído y el relevo publica DESPUÉS, fuera de cualquier traza. Sigue siendo la del pedido.
+    public async Task Lo_que_publica_el_relevo_despues_sigue_en_la_traza_del_pedido()
+    {
+        using var tramos = new Tramos();
+        var broker = new BrokerSimulado(new BusEnMemoria()) { FallarProximas = 1 };
+        broker.Suscribir<PedidoCreado>("Notificaciones", (_, _) => Task.CompletedTask);
+        var repo = new PedidosEnMemoria();
+
+        var traza = await CrearUnPedido(tramos, repo, broker);
+        Assert.Single(repo.BandejaDeSalida.Pendientes);
+        await Task.Run(() => repo.BandejaDeSalida.DespacharAsync(broker)); // otra tarea, sin traza ambiente
+        await broker.EsperarInactivoAsync();
+        var t = tramos.De(traza);
+
+        var despachar = Assert.Single(t, a => a.DisplayName == "despachar PedidoCreado" && t.Any(p => p.ParentSpanId == a.SpanId));
+        var recibe = Assert.Single(t, a => a.DisplayName == "Notificaciones procesa PedidoCreado");
+        Assert.Equal(traza, recibe.TraceId);
+        Assert.Contains(t, a => a.DisplayName == "publicar PedidoCreado" && a.ParentSpanId == despachar.SpanId && recibe.ParentSpanId == a.SpanId);
+    }
+
     [Fact] // La hora del hecho nace sola, como el EventoId
     public void Una_hormona_nueva_dice_cuando_ocurrio()
     {
