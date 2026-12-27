@@ -7,3 +7,16 @@ después el ritual para cambiar, y recién entonces los cambios concretos de neg
 
 Para aprender rápido sin perder contexto, léelo de arriba hacia abajo. Para preparar una entrevista, al revés: toma una escena
 y súbela hasta su idea (la columna «Idea» de cada tabla es la respuesta corta).
+
+```mermaid
+mindmap
+  root((Código que crece sin caos))
+    N1 Forma de pensar
+      Células y membranas
+      Hormonas entre células
+      El caso más simple
+      La foto del momento
+      Lo único lo decide la base
+      Nada se pierde en silencio
+      Se comparte el contrato
+```
