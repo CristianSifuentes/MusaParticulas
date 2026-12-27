@@ -30,6 +30,16 @@ public sealed class E40_ServiceBus : IEscena
         Ui.Info("Levanta el emulador (ver README) y:");
         Ui.Info("MUSA_SERVICEBUS=\"Endpoint=sb://localhost;…;UseDevelopmentEmulator=true;\" MUSA_SERVICEBUS_ADMIN=\"Endpoint=sb://localhost:5300;…\" dotnet run --project src/Musa.Demo -- --todas");
 
+        Ui.Paso("Contra Azure real (lo corres tú: la cuenta es tuya)");
+        Ui.Info("1. Crea un namespace de Service Bus (nivel Standard: los tópicos no existen en Basic).");
+        Ui.Info("2. dotnet user-secrets set MUSA_SERVICEBUS \"<cadena del namespace>\" --project src/Musa.Demo");
+        Ui.Info("3. dotnet run --project src/Musa.Demo -- --todas");
+        Ui.Nota("La cadena queda en ~/.microsoft/usersecrets/musa-demo, fuera del repositorio. Una variable de entorno con el mismo nombre la reemplaza.");
+
+        Ui.Paso("Lo que el emulador no es");
+        Ui.Mal("No persiste entre reinicios, admite 10 conexiones y 50 entidades, y en un Mac arm64 corre emulado (imagen amd64).");
+        Ui.Info("Sirve para probar el adaptador y el contrato; el rendimiento y los límites reales se miden en Azure.");
+
         return Task.CompletedTask;
     }
 }
