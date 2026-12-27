@@ -18,7 +18,14 @@ public static class TarifasEnvio
 }
 
 // Todo lo que un cargo necesita para decidir, en un solo paquete.
-public sealed record ContextoEnvio(Producto Producto, Pais PaisSucursal, Pais PaisCliente);
+// Escena 39: un dato más, OPCIONAL y al final; quien ya construía un ContextoEnvio con tres datos no cambia nada.
+/// <summary>Escena 39: Capacidades (opcional, al final) las agrega el cotizador a partir de la categoría; las reglas preguntan Tiene(...).</summary>
+public sealed record ContextoEnvio(Producto Producto, Pais PaisSucursal, Pais PaisCliente, IReadOnlySet<string>? Capacidades = null)
+{
+    // ?. y ??: sin capacidades la respuesta no es «no». Es un error de programación (nadie las agregó), y se dice fuerte.
+    public bool Tiene(string capacidad) => Capacidades?.Contains(capacidad)
+        ?? throw new InvalidOperationException("El contexto no tiene capacidades: las agrega CotizadorEnvio (error de programación).");
+}
 
 // Cada cargo responde dos preguntas: ¿aplico a este envío? y ¿cuánto cobro?
 public interface ICargoEnvio
