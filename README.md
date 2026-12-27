@@ -53,6 +53,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 47 · El receptor de quien escucha | `feature/46-escena-38-puertos` (2 commits) | `feature/93-escena-38-puertos` | [`docs/paso-a-paso-47-escena-38.pdf`](docs/paso-a-paso-47-escena-38.pdf) · 58 págs. |
 | 48 · El enlace y la enzima | `feature/47-escena-39-capacidades` (2 commits) | `feature/95-escena-39-capacidades` | [`docs/paso-a-paso-48-escena-39.pdf`](docs/paso-a-paso-48-escena-39.pdf) · 47 págs. |
 | 49 · La circulación asistida | `feature/48-escena-40-service-bus` (1 commits) | `feature/97-escena-40-service-bus` | [`docs/paso-a-paso-49-escena-40.pdf`](docs/paso-a-paso-49-escena-40.pdf) · 66 págs. |
+| 50 · El atlas a distintos aumentos | `feature/49-mapa-mental` (3 commits) | `feature/99-mapa-mental` | [`docs/paso-a-paso-50-mapa-mental.pdf`](docs/paso-a-paso-50-mapa-mental.pdf) · 25 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -679,6 +680,17 @@ Una rama chica (6 archivos): 17 pasos en vez de 20. El paso 1 es la caracterizac
 
 Necesita Docker: el adaptador se construye contra el contrato del bus en el emulador oficial de Service Bus (y su SQL Server). El paso 5 queda en rojo a propósito; el 15 corre todo el demo sobre un emulador levantado con emulador_servicebus.sh. dotnet build avisa CS0618 en ServiceBusEmulador.cs, igual que el original.
 
+## Parte 50 · El atlas a distintos aumentos (el mapa mental: de lo más abstracto a lo más concreto)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1 | La pregunta | por qué un mapa y cómo leerlo |
+| 2–7 | El diagrama | la raíz y los seis niveles, uno por paso |
+| 8–14 | Las tablas | cada nivel en una tabla o lista, contrastada con el código, y el camino de estudio |
+| 15–16 | Los enlaces | la versión visual, el ARCHITECTURE.md y el README |
+
+Parte sin código: 16 pasos en vez de 20. El diagrama se arma nivel por nivel (pasos 2–7) y cada tabla se contrasta con el repositorio (escenas, buses, proyectos, variables). Nombra Amazon SQS antes de que exista: en el original, las escenas 40 y 41 son ramas paralelas.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -780,7 +792,9 @@ Necesita Docker: el adaptador se construye contra el contrato del bus en el emul
 - `feature/95-escena-39-capacidades`: los 17 pasos de la parte 48.
 - `feature/96-guia-escena-39`: la guía de la parte 48.
 - `feature/97-escena-40-service-bus`: los 20 pasos de la parte 49.
-- `feature/98-guia-escena-40`: la guía de la parte 49 y este README.
+- `feature/98-guia-escena-40`: la guía de la parte 49.
+- `feature/99-mapa-mental`: los 16 pasos de la parte 50.
+- `feature/100-guia-mapa-mental`: la guía de la parte 50 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -834,6 +848,7 @@ git log --reverse --oneline --no-merges feature/90-guia-escena-36..feature/91-es
 git log --reverse --oneline --no-merges feature/92-guia-escena-37..feature/93-escena-38-puertos  # parte 47
 git log --reverse --oneline --no-merges feature/94-guia-escena-38..feature/95-escena-39-capacidades  # parte 48
 git log --reverse --oneline --no-merges feature/96-guia-escena-39..feature/97-escena-40-service-bus  # parte 49
+git log --reverse --oneline --no-merges feature/98-guia-escena-40..feature/99-mapa-mental  # parte 50
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
