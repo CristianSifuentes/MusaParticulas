@@ -21,6 +21,52 @@ public sealed class FactConAwsAttribute : FactAttribute
     }
 }
 
+/// <summary>
+/// Escena 41 · el MISMO contrato del bus contra AWS real (SQS + SNS). Cada prueba usa su propio prefijo y, al terminar,
+/// borra todo lo que creó: suscripciones, tópico y colas.
+/// </summary>
+public sealed class ContratoSqsAws : ContratoDelBus, IAsyncLifetime
+{
+    private readonly List<BusSqs> _buses = [];
+
+    protected override async Task<IBusDeEventos> CrearAsync(BandejaDeEntrada bandeja, PoliticaDeReintentos politica)
+    {
+        var (sqs, sns) = ClientesSqs.Desde("aws", null);
+        var bus = await BusSqs.ConectarAsync(sqs, sns, bandeja, politica, prefijo: $"musa-prueba-{Guid.NewGuid():N}"[..24]);
+        _buses.Add(bus);
+        return bus;
+    }
+
+    protected override async Task<int> MuertosAsync(IBusDeEventos bus)
+    {
+        for (var i = 0; i < 100; i++) // en AWS los contadores de la cola son aproximados y tardan algo más
+        {
+            var n = await ((BusSqs)bus).MuertosEnColaAsync();
+            if (n > 0) return n;
+            await Task.Delay(200);
+        }
+        return 0;
+    }
+
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    public async Task DisposeAsync()
+    {
+        foreach (var b in _buses)
+        {
+            await b.DisposeAsync();
+            await b.BorrarRecursosAsync(); // nada queda en tu cuenta
+        }
+    }
+
+    [FactConAws] public Task Sobre() => El_sobre_llega_entero();
+    [FactConAws] public Task Abanico() => Cada_receptor_recibe_su_copia();
+    [FactConAws] public Task Duplicado() => Un_duplicado_no_produce_un_segundo_efecto();
+    [FactConAws] public Task Pasajero() => Lo_pasajero_se_reintenta_y_no_muere();
+    [FactConAws] public Task Venenoso() => Lo_venenoso_muere_solo_para_su_receptor();
+    [FactConAws] public Task Permanente() => Lo_permanente_muere_al_primer_intento();
+}
+
 /// <summary>Lo que sí se puede probar sin AWS: que la limpieza borra todas las colas del bus (contra ElasticMQ).</summary>
 public sealed class LimpiezaSqsTests(ElasticMqReal elasticMq) : IClassFixture<ElasticMqReal>
 {
