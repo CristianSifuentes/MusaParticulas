@@ -18,7 +18,14 @@ public static class TarifasEnvio
 }
 
 // Todo lo que un cargo necesita para decidir, en un solo paquete.
-public sealed record ContextoEnvio(Producto Producto, Pais PaisSucursal, Pais PaisCliente);
+// Escena 39: un dato más, OPCIONAL y al final; quien ya construía un ContextoEnvio con tres datos no cambia nada.
+/// <summary>Escena 39: Capacidades (opcional, al final) las agrega el cotizador a partir de la categoría; las reglas preguntan Tiene(...).</summary>
+public sealed record ContextoEnvio(Producto Producto, Pais PaisSucursal, Pais PaisCliente, IReadOnlySet<string>? Capacidades = null)
+{
+    // ?. y ??: sin capacidades la respuesta no es «no». Es un error de programación (nadie las agregó), y se dice fuerte.
+    public bool Tiene(string capacidad) => Capacidades?.Contains(capacidad)
+        ?? throw new InvalidOperationException("El contexto no tiene capacidades: las agrega CotizadorEnvio (error de programación).");
+}
 
 // Cada cargo responde dos preguntas: ¿aplico a este envío? y ¿cuánto cobro?
 public interface ICargoEnvio
@@ -37,10 +44,8 @@ public sealed class EnvioBase : ICargoEnvio
 
 public sealed class EmbalajeFragil : ICargoEnvio
 {
-    // static readonly: una sola copia para todas las instancias. [1, 2, 5]: expresión de colección.
-    private static readonly int[] Fragiles = [1, 2, 5]; // Pintura, Escultura, Cerámica
     public string Nombre => "Embalaje frágil (4 %, mín. $10)";
-    public bool Aplica(ContextoEnvio c) => Fragiles.Contains(c.Producto.CategoriaId);
+    public bool Aplica(ContextoEnvio c) => c.Tiene(Capacidad.Fragil); // antes: [1, 2, 5].Contains(CategoriaId)
     public decimal Calcular(ContextoEnvio c) => Math.Max(TarifasEnvio.MinimoFragil.Base, Math.Round(c.Producto.Precio * 0.04m, 2));
 }
 
@@ -53,9 +58,8 @@ public sealed class SeguroDeObra : ICargoEnvio
 
 public sealed class CertificadoAutenticidad : ICargoEnvio
 {
-    private static readonly int[] Originales = [1, 2, 3]; // Pintura, Escultura, Fotografía
     public string Nombre => "Certificado de autenticidad";
-    public bool Aplica(ContextoEnvio c) => Originales.Contains(c.Producto.CategoriaId);
+    public bool Aplica(ContextoEnvio c) => c.Tiene(Capacidad.Original); // antes: [1, 2, 3].Contains(CategoriaId)
     public decimal Calcular(ContextoEnvio c) => TarifasEnvio.Certificado.Base;
 }
 
@@ -67,13 +71,21 @@ public sealed class EnvioInternacional : ICargoEnvio
 }
 
 // El cotizador TIENE cargos (composición) y no sabe cuáles ni cuántos.
-public sealed class CotizadorEnvio(IEnumerable<ICargoEnvio> cargos)
+// Escena 39: también tiene el dato de qué puede cada categoría. Opcional: sin decir nada usa los datos de hoy. El contenedor
+// de DI respeta el valor por defecto: CapacidadesPorCategoria no está registrada y Program.cs no cambia.
+public sealed class CotizadorEnvio(IEnumerable<ICargoEnvio> cargos, CapacidadesPorCategoria? capacidades = null)
 {
-    // LINQ: Where filtra los que aplican, Select arma (nombre, monto) y ToList los materializa.
-    public IReadOnlyList<(string Cargo, decimal Monto)> Cotizar(ContextoEnvio contexto) =>
-        cargos.Where(c => c.Aplica(contexto))
-              .Select(c => (c.Nombre, c.Calcular(contexto)))
-              .ToList();
+    private readonly CapacidadesPorCategoria _capacidades = capacidades ?? CapacidadesPorCategoria.DeHoy;
+
+    // Si el contexto llega sin capacidades, se las agrega: «with» copia el record cambiando un solo dato (el original no se toca).
+    // Después, lo de siempre. LINQ: Where filtra los que aplican, Select arma (nombre, monto) y ToList los materializa.
+    public IReadOnlyList<(string Cargo, decimal Monto)> Cotizar(ContextoEnvio contexto)
+    {
+        var c = contexto.Capacidades is null ? contexto with { Capacidades = _capacidades.De(contexto.Producto.CategoriaId) } : contexto;
+        return cargos.Where(cargo => cargo.Aplica(c))
+                     .Select(cargo => (cargo.Nombre, cargo.Calcular(c)))
+                     .ToList();
+    }
 
     /// <summary>La misma cotización, con la moneda dicha. Hoy solo existe en la moneda base: en otra, falla con el motivo.</summary>
     // Una sobrecarga: mismo nombre, otros parámetros. La de siempre (sin moneda) no cambia.
