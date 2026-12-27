@@ -35,4 +35,28 @@ mindmap
       Lector tolerante
       Funciones de aptitud
       Decisiones y riesgos escritos
+    N4 El negocio evoluciona
+      Catálogo
+        Variante
+        Ejemplar
+        Creador
+        Capacidades
+      Dinero
+        Moneda
+        Umbrales
+      Plataforma
+        Vendedor uno
+        Pedido en línea
+        Sub-pedido
+        Liquidaciones
+      Comercial
+        Negociación
+        Acuerdo único
+        Pieza única
+      Curación
+      Organización
+        Subdivisión
+        Organigrama
+    N5 La comunicación se distribuye
+      Entes externos
 ```
