@@ -56,6 +56,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 50 · El atlas a distintos aumentos | `feature/49-mapa-mental` (3 commits) | `feature/99-mapa-mental` | [`docs/paso-a-paso-50-mapa-mental.pdf`](docs/paso-a-paso-50-mapa-mental.pdf) · 25 págs. |
 | 51 · El marcador radiactivo | `feature/50-escena-42-observabilidad` (2 commits) | `feature/101-escena-42-observabilidad` | [`docs/paso-a-paso-51-escena-42.pdf`](docs/paso-a-paso-51-escena-42.pdf) · 66 págs. |
 | 52 · El correo con casillas | `feature/51-escena-41-sqs-elasticmq` (1 commits) | `feature/103-escena-41-sqs-elasticmq` | [`docs/paso-a-paso-52-escena-41.pdf`](docs/paso-a-paso-52-escena-41.pdf) · 63 págs. |
+| 53 · El simulador de vuelo | `feature/52-sqs-localstack` (1 commits) | `feature/105-sqs-localstack` | [`docs/paso-a-paso-53-sqs-localstack.pdf`](docs/paso-a-paso-53-sqs-localstack.pdf) · 17 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -716,6 +717,16 @@ Los cambios a archivos existentes se aplicaron con los hunks del original, ubica
 
 Necesita Docker: el adaptador se construye contra el contrato del bus en ElasticMQ. El paso 6 queda en rojo a propósito; el 15 corre todo el demo sobre un ElasticMQ en localhost:9324. En el original esta rama nació en paralelo a la de observabilidad: aquí se compara contra su merge.
 
+## Parte 53 · El simulador de vuelo (SQS + SNS en LocalStack, con tu cuenta)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–2 | La licencia | se omite sin token; el contenedor solo con token |
+| 3–5 | El contrato | las 6 cláusulas, ahora con SNS |
+| 6 | La documentación | cómo correrlo con tu cuenta |
+
+Una rama chica (una prueba y documentación): 6 pasos. Sin LOCALSTACK_AUTH_TOKEN las pruebas se omiten; la guía se construyó así y lo dice.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -823,7 +834,9 @@ Necesita Docker: el adaptador se construye contra el contrato del bus en Elastic
 - `feature/101-escena-42-observabilidad`: los 20 pasos de la parte 51.
 - `feature/102-guia-escena-42`: la guía de la parte 51.
 - `feature/103-escena-41-sqs-elasticmq`: los 20 pasos de la parte 52.
-- `feature/104-guia-escena-41`: la guía de la parte 52 y este README.
+- `feature/104-guia-escena-41`: la guía de la parte 52.
+- `feature/105-sqs-localstack`: los 6 pasos de la parte 53.
+- `feature/106-guia-sqs-localstack`: la guía de la parte 53 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -880,6 +893,7 @@ git log --reverse --oneline --no-merges feature/96-guia-escena-39..feature/97-es
 git log --reverse --oneline --no-merges feature/98-guia-escena-40..feature/99-mapa-mental  # parte 50
 git log --reverse --oneline --no-merges feature/100-guia-mapa-mental..feature/101-escena-42-observabilidad  # parte 51
 git log --reverse --oneline --no-merges feature/102-guia-escena-42..feature/103-escena-41-sqs-elasticmq  # parte 52
+git log --reverse --oneline --no-merges feature/104-guia-escena-41..feature/105-sqs-localstack  # parte 53
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»

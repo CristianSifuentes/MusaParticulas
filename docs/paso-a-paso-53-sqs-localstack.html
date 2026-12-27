@@ -1,0 +1,313 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el simulador de vuelo</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 53 · guía para teclear a mano</p>
+<h1>El simulador<br>de vuelo</h1><p class="sub">SQS + SNS en LocalStack, con tu cuenta</p>
+<p class="lead">La rama <code>feature/52-sqs-localstack</code> de <code>MusaEvolutivo</code> (1 commit; 3 archivos, 95 líneas) en <b>6 commits</b>: el mismo contrato del bus contra LocalStack, que emula SQS <b>y SNS</b> como en AWS. LocalStack exige una cuenta: sin el token, las pruebas se omiten y no descargan nada. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–2</td><td>La licencia</td><td>se omite sin token; el contenedor solo con token</td></tr><tr><td>3–5</td><td>El contrato</td><td>las 6 cláusulas, ahora con SNS</td></tr><tr><td>6</td><td>La documentación</td><td>cómo correrlo con tu cuenta</td></tr>
+<tr><td><b>=</b></td><td><b>LocalStack</b></td><td><b>LocalStack</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 52</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/105-sqs-localstack</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 6).</p>
+<h3>El laboratorio</h3><p>Esta parte no usa el laboratorio. Sus pruebas necesitan <b>Docker y tu <code>LOCALSTACK_AUTH_TOKEN</code></b>; la guía se construyó sin token,
+así que las salidas muestran las pruebas <b>omitidas</b> y el motivo. Con tu token: <code>export LOCALSTACK_AUTH_TOKEN=…</code> y el mismo <code>dotnet test</code>.</p></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La licencia la pone el piloto</div><h2>FactConLocalStack, se omite sin token o sin Docker</h2></div></div>
+<p class="analogia">FactConLocalStack: la prueba se omite si no hay LOCALSTACK_AUTH_TOKEN o no hay Docker.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>.../ContratoSqsLocalStack.cs                           | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,18 @@</span><span class="add">+// tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs · el mismo contrato, contra LocalStack (SNS + SQS como en AWS), si hay token.</span><span class="add">+</span><span class="add">+namespace Musa.Demo.IntegracionTests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Se salta si no hay Docker o si no está LOCALSTACK_AUTH_TOKEN en el entorno: LocalStack exige una cuenta para arrancar.</span><span class="add">+/// El token es TUYO: se lee del entorno y se le pasa al contenedor, nunca se escribe ni se imprime.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class FactConLocalStackAttribute : FactAttribute</span><span class="add">+{</span><span class="add">+    public FactConLocalStackAttribute()</span><span class="add">+    {</span><span class="add">+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(&quot;LOCALSTACK_AUTH_TOKEN&quot;)))</span><span class="add">+            Skip = &quot;Sin LOCALSTACK_AUTH_TOKEN: LocalStack exige una cuenta (export LOCALSTACK_AUTH_TOKEN=… en tu terminal).&quot;;</span><span class="add">+        else if (new FactConDockerAttribute().Skip is { } sinDocker)</span><span class="add">+            Skip = sinDocker;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Plataforma.ServiceBus -&gt; ~/MusaParticulas/src/Musa.Plataforma.ServiceBus/bin/Debug/net10.0/Musa.Plataforma.ServiceBus.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Plataforma.Sqs -&gt; ~/MusaParticulas/src/Musa.Plataforma.Sqs/bin/Debug/net10.0/Musa.Plataforma.Sqs.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+    2 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li><b>LocalStack hoy exige una cuenta para arrancar</b>. El token se exporta en la terminal de quien lo tiene; el código solo pregunta si existe.</li><li>Omitir no es fallar: sin token, <code>dotnet test</code> sigue en verde y dice por qué se saltó (se ve en el paso 3).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: FactConLocalStack, se omite sin token o sin Docker&quot;</b></pre><p class='commit'>Commit de referencia: 03b7ce5. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El simulador</div><h2>LocalStackReal, el contenedor solo si hay token</h2></div></div>
+<p class="analogia">LocalStackReal: levanta LocalStack con SQS y SNS, solo si hay token. Sin token no descarga nada.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>.../ContratoSqsLocalStack.cs                       | 28 ++++++++++++++++++++++
+ 1 file changed, 28 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs</span><span class="hunk">@@ -1,4 +1,6 @@</span><span class="ctx"> // tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs · el mismo contrato, contra LocalStack (SNS + SQS como en AWS), si hay token.</span><span class="add">+using DotNet.Testcontainers.Builders;</span><span class="add">+using DotNet.Testcontainers.Containers;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.IntegracionTests;</span><span class="ctx"> </span><span class="hunk">@@ -16,3 +18,29 @@ public sealed class FactConLocalStackAttribute : FactAttribute</span><span class="ctx">             Skip = sinDocker;</span><span class="ctx">     }</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Escena 41 · LocalStack: SNS + SQS como en AWS, en tu máquina. Solo se levanta si hay token (si no, ni se descarga).&lt;/summary&gt;</span><span class="add">+public sealed class LocalStackReal : IAsyncLifetime</span><span class="add">+{</span><span class="add">+    private IContainer? _contenedor;</span><span class="add">+</span><span class="add">+    public string Url =&gt; $&quot;http://{_contenedor!.Hostname}:{_contenedor.GetMappedPublicPort(4566)}&quot;;</span><span class="add">+</span><span class="add">+    public async Task InitializeAsync()</span><span class="add">+    {</span><span class="add">+        var token = Environment.GetEnvironmentVariable(&quot;LOCALSTACK_AUTH_TOKEN&quot;);</span><span class="add">+        if (string.IsNullOrWhiteSpace(token)) return; // las pruebas se saltan: no se descarga nada</span><span class="add">+        _contenedor = new ContainerBuilder(&quot;localstack/localstack:latest&quot;)</span><span class="add">+            .WithEnvironment(&quot;LOCALSTACK_AUTH_TOKEN&quot;, token)</span><span class="add">+            .WithEnvironment(&quot;SERVICES&quot;, &quot;sqs,sns&quot;)</span><span class="add">+            .WithPortBinding(4566, assignRandomHostPort: true)</span><span class="add">+            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r =&gt; r.ForPort(4566).ForPath(&quot;/_localstack/health&quot;)))</span><span class="add">+            .Build();</span><span class="add">+        await _contenedor.StartAsync();</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    public async Task DisposeAsync()</span><span class="add">+    {</span><span class="add">+        if (_contenedor is not null) await _contenedor.DisposeAsync();</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Plataforma.Sqs -&gt; ~/MusaParticulas/src/Musa.Plataforma.Sqs/bin/Debug/net10.0/Musa.Plataforma.Sqs.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Plataforma.ServiceBus -&gt; ~/MusaParticulas/src/Musa.Plataforma.ServiceBus/bin/Debug/net10.0/Musa.Plataforma.ServiceBus.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+    2 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>El token se le pasa al contenedor por una variable de entorno y <b>nunca se escribe ni se imprime</b>.</li><li>Sin token, <code>InitializeAsync</code> vuelve de inmediato: no se descarga una imagen de casi un giga para nada.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: LocalStackReal, el contenedor solo si hay token&quot;</b></pre><p class='commit'>Commit de referencia: d77c14d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">El mismo contrato, con SNS</div><h2>el contrato contra LocalStack, sobre y abanico</h2></div></div>
+<p class="analogia">ContratoSqsLocalStack: sobre y abanico, ahora con SNS de verdad (filtro por tipo y entrega cruda).</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>.../ContratoSqsLocalStack.cs                       | 32 ++++++++++++++++++++++
+ 1 file changed, 32 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> // tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs · el mismo contrato, contra LocalStack (SNS + SQS como en AWS), si hay token.</span><span class="ctx"> using DotNet.Testcontainers.Builders;</span><span class="ctx"> using DotNet.Testcontainers.Containers;</span><span class="add">+using Musa.Plataforma.Sqs;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.IntegracionTests;</span><span class="ctx"> </span><span class="hunk">@@ -44,3 +45,34 @@ public sealed class LocalStackReal : IAsyncLifetime</span><span class="ctx">         if (_contenedor is not null) await _contenedor.DisposeAsync();</span><span class="ctx">     }</span><span class="ctx"> }</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;El MISMO contrato del bus, contra LocalStack, con SNS para el abanico.&lt;/summary&gt;</span><span class="add">+public sealed class ContratoSqsLocalStack(LocalStackReal localStack) : ContratoDelBus, IClassFixture&lt;LocalStackReal&gt;, IAsyncLifetime</span><span class="add">+{</span><span class="add">+    private readonly List&lt;BusSqs&gt; _buses = [];</span><span class="add">+</span><span class="add">+    protected override async Task&lt;IBusDeEventos&gt; CrearAsync(BandejaDeEntrada bandeja, PoliticaDeReintentos politica)</span><span class="add">+    {</span><span class="add">+        var (sqs, sns) = ClientesSqs.Desde(localStack.Url, localStack.Url);</span><span class="add">+        var bus = await BusSqs.ConectarAsync(sqs, sns, bandeja, politica, prefijo: $&quot;p{Guid.NewGuid():N}&quot;[..12]);</span><span class="add">+        _buses.Add(bus);</span><span class="add">+        return bus;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    protected override async Task&lt;int&gt; MuertosAsync(IBusDeEventos bus)</span><span class="add">+    {</span><span class="add">+        for (var i = 0; i &lt; 50; i++)</span><span class="add">+        {</span><span class="add">+            var n = await ((BusSqs)bus).MuertosEnColaAsync();</span><span class="add">+            if (n &gt; 0) return n;</span><span class="add">+            await Task.Delay(100);</span><span class="add">+        }</span><span class="add">+        return 0;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    public Task InitializeAsync() =&gt; Task.CompletedTask;</span><span class="add">+    public async Task DisposeAsync() { foreach (var b in _buses) await b.DisposeAsync(); }</span><span class="add">+</span><span class="add">+    [FactConLocalStack] public Task Sobre() =&gt; El_sobre_llega_entero();</span><span class="add">+    [FactConLocalStack] public Task Abanico() =&gt; Cada_receptor_recibe_su_copia();</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Plataforma.ServiceBus -&gt; ~/MusaParticulas/src/Musa.Plataforma.ServiceBus/bin/Debug/net10.0/Musa.Plataforma.ServiceBus.dll
+  Musa.Plataforma.Sqs -&gt; ~/MusaParticulas/src/Musa.Plataforma.Sqs/bin/Debug/net10.0/Musa.Plataforma.Sqs.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+    2 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.IntegracionTests --filter ContratoSqsLocalStack</b>
+Omitido: 2
+[xUnit.net 00:00:00.08]     Musa.Demo.IntegracionTests.ContratoSqsLocalStack.Sobre [SKIP]
+[xUnit.net 00:00:00.09]     Musa.Demo.IntegracionTests.ContratoSqsLocalStack.Abanico [SKIP]
+…
+[xUnit.net 00:00:00.08]       Sin LOCALSTACK_AUTH_TOKEN: LocalStack exige una cuenta (export LOCALSTACK_AUTH_TOKEN=… en tu terminal).</pre></div><h3>Por qué así</h3><ul><li>Es la otra mitad de <code>BusSqs</code>: en ElasticMQ el abanico se armaba por nombre de cola; aquí lo da SNS, como en AWS.</li><li>Se omiten en esta máquina: la guía se construyó <b>sin token</b>. Con el tuyo, corren contra LocalStack.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el contrato contra LocalStack, sobre y abanico&quot;</b></pre><p class='commit'>Commit de referencia: c77d92d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Duplicados y reintentos</div><h2>el contrato contra LocalStack, duplicado y pasajero</h2></div></div>
+<p class="analogia">Dos cláusulas más.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs</span><span class="hunk">@@ -75,4 +75,6 @@ public sealed class ContratoSqsLocalStack(LocalStackReal localStack) : ContratoD</span><span class="ctx"> </span><span class="ctx">     [FactConLocalStack] public Task Sobre() =&gt; El_sobre_llega_entero();</span><span class="ctx">     [FactConLocalStack] public Task Abanico() =&gt; Cada_receptor_recibe_su_copia();</span><span class="add">+    [FactConLocalStack] public Task Duplicado() =&gt; Un_duplicado_no_produce_un_segundo_efecto();</span><span class="add">+    [FactConLocalStack] public Task Pasajero() =&gt; Lo_pasajero_se_reintenta_y_no_muere();</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Plataforma.Sqs -&gt; ~/MusaParticulas/src/Musa.Plataforma.Sqs/bin/Debug/net10.0/Musa.Plataforma.Sqs.dll
+  Musa.Plataforma.ServiceBus -&gt; ~/MusaParticulas/src/Musa.Plataforma.ServiceBus/bin/Debug/net10.0/Musa.Plataforma.ServiceBus.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+    2 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el contrato contra LocalStack, duplicado y pasajero&quot;</b></pre><p class='commit'>Commit de referencia: 1051472. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Muertos</div><h2>el contrato contra LocalStack, venenoso y permanente</h2></div></div>
+<p class="analogia">Las seis cláusulas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs</span><span class="hunk">@@ -77,4 +77,6 @@ public sealed class ContratoSqsLocalStack(LocalStackReal localStack) : ContratoD</span><span class="ctx">     [FactConLocalStack] public Task Abanico() =&gt; Cada_receptor_recibe_su_copia();</span><span class="ctx">     [FactConLocalStack] public Task Duplicado() =&gt; Un_duplicado_no_produce_un_segundo_efecto();</span><span class="ctx">     [FactConLocalStack] public Task Pasajero() =&gt; Lo_pasajero_se_reintenta_y_no_muere();</span><span class="add">+    [FactConLocalStack] public Task Venenoso() =&gt; Lo_venenoso_muere_solo_para_su_receptor();</span><span class="add">+    [FactConLocalStack] public Task Permanente() =&gt; Lo_permanente_muere_al_primer_intento();</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Plataforma.ServiceBus -&gt; ~/MusaParticulas/src/Musa.Plataforma.ServiceBus/bin/Debug/net10.0/Musa.Plataforma.ServiceBus.dll
+  Musa.Plataforma.Sqs -&gt; ~/MusaParticulas/src/Musa.Plataforma.Sqs/bin/Debug/net10.0/Musa.Plataforma.Sqs.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+    2 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.IntegracionTests --filter ContratoSqsLocalStack</b>
+Omitido: 6
+[xUnit.net 00:00:00.07]     Musa.Demo.IntegracionTests.ContratoSqsLocalStack.Permanente [SKIP]
+[xUnit.net 00:00:00.08]     Musa.Demo.IntegracionTests.ContratoSqsLocalStack.Pasajero [SKIP]
+…
+[xUnit.net 00:00:00.07]       Sin LOCALSTACK_AUTH_TOKEN: LocalStack exige una cuenta (export LOCALSTACK_AUTH_TOKEN=… en tu terminal).</pre></div><h3>Por qué así</h3><ul><li>Las mismas seis cláusulas que cumplen el bus en memoria, RabbitMQ, Service Bus y ElasticMQ.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el contrato contra LocalStack, venenoso y permanente&quot;</b></pre><p class='commit'>Commit de referencia: 8b1fd7a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Cómo correrlo con tu cuenta</div><h2>SQS en LocalStack, con tu cuenta</h2></div></div>
+<p class="analogia">El README explica cómo exportar el token y correr el contrato y el demo; el ARCHITECTURE.md lo cuenta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md |  2 +-
+ src/Musa.Demo/README.md       | 13 +++++++++++++
+ 2 files changed, 14 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -194,7 +194,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Lo que ya funcionaba sigue funcionando | `ComportamientoActualTests` (escenas 1, 2, 4, 8, 11, 13) | 100 % en verde, sin cambiar expectativas | ✓ automatizada |</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="ctx"> | Un receptor en otro proceso recibe una vez | `ProcesoRemotoTests`: lanza `Musa.Notificaciones` como proceso aparte contra RabbitMQ en un contenedor, publica el mismo evento dos veces → un aviso, el duplicado ignorado; `RelevoBandejaDeSalidaTests`: el relevo vacía la bandeja cuando el broker vuelve y apagarlo no pierde nada | 1 efecto, 0 perdidos | ✓ automatizada (la de procesos necesita Docker) |</span><span class="del">-| El broker se comporta como el bus en memoria | `ContratoDelBus`: las mismas 5 pruebas (sobre, abanico, duplicado, pasajero, venenoso) contra `BusEnMemoria`, RabbitMQ 4, el emulador de Azure Service Bus y ElasticMQ (SQS), en contenedores | 6 pruebas × 4 transportes | ✓ automatizada (la mitad necesita Docker) |</span><span class="add">+| El broker se comporta como el bus en memoria | `ContratoDelBus`: las mismas 5 pruebas (sobre, abanico, duplicado, pasajero, venenoso) contra `BusEnMemoria`, RabbitMQ 4, el emulador de Azure Service Bus y ElasticMQ (SQS), en contenedores | 6 pruebas × 4 transportes | ✓ automatizada (necesita Docker; LocalStack además tu `LOCALSTACK_AUTH_TOKEN`) |</span><span class="ctx"> | Las 40 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -440,6 +440,19 @@ Otra nube, el mismo contrato. Se construyó en paralelo con la escena 40: las do</span><span class="ctx"> </span><span class="ctx"> - **LocalStack y AWS real.** En sus propias ramas (`features/BrokerSqsLocalStack`, `features/BrokerSqsAws`): el mismo adaptador con SNS; las credenciales son tuyas y nunca pasan por el código.</span><span class="ctx"> </span><span class="add">+### SQS en LocalStack (con tu cuenta)</span><span class="add">+</span><span class="add">+LocalStack emula SNS + SQS como en AWS, pero hoy exige un token de cuenta para arrancar. El token es tuyo: se exporta en tu terminal y nunca se escribe en el repositorio.</span><span class="add">+</span><span class="add">+```bash</span><span class="add">+export LOCALSTACK_AUTH_TOKEN=…   # el de tu cuenta de LocalStack</span><span class="add">+dotnet test tests/Musa.Demo.IntegracionTests --filter ContratoSqsLocalStack   # el mismo contrato, con SNS</span><span class="add">+docker run -d --rm --name musa-localstack -p 4566:4566 -e LOCALSTACK_AUTH_TOKEN -e SERVICES=sqs,sns localstack/localstack</span><span class="add">+MUSA_SQS=http://localhost:4566 MUSA_SNS=http://localhost:4566 dotnet run --project src/Musa.Demo -- --todas</span><span class="add">+```</span><span class="add">+</span><span class="add">+Sin el token, `ContratoSqsLocalStack` se salta (y no descarga la imagen). Este paso no se corrió al escribirlo: no había token.</span><span class="add">+</span><span class="ctx"> ## Escena 42: observabilidad</span><span class="ctx"> </span><span class="ctx"> Cierra R20: un hecho sin hora no se puede ordenar, y un pedido que cruza bandejas, brokers y procesos no se puede seguir con un log por pieza.</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>La documentación lo dice sin rodeos: <b>sin token no se corrió</b>. Lo que no se probó se escribe como no probado.</li><li>Con este paso la rama queda igual al merge de <code>feature/52-sqs-localstack</code> en el develop de MusaEvolutivo (<code>4f28a5b</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: SQS en LocalStack, con tu cuenta&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/105-sqs-localstack</b></pre><p class='commit'>Commit de referencia: 8bb0038. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>LocalStack</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/52-sqs-localstack</code> de MusaEvolutivo.</p><h3>tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs · el mismo contrato, contra LocalStack (SNS + SQS como en AWS), si hay token.
+using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Containers;
+using Musa.Plataforma.Sqs;
+
+namespace Musa.Demo.IntegracionTests;
+
+/// &lt;summary&gt;
+/// Se salta si no hay Docker o si no está LOCALSTACK_AUTH_TOKEN en el entorno: LocalStack exige una cuenta para arrancar.
+/// El token es TUYO: se lee del entorno y se le pasa al contenedor, nunca se escribe ni se imprime.
+/// &lt;/summary&gt;
+public sealed class FactConLocalStackAttribute : FactAttribute
+{
+    public FactConLocalStackAttribute()
+    {
+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(&quot;LOCALSTACK_AUTH_TOKEN&quot;)))
+            Skip = &quot;Sin LOCALSTACK_AUTH_TOKEN: LocalStack exige una cuenta (export LOCALSTACK_AUTH_TOKEN=… en tu terminal).&quot;;
+        else if (new FactConDockerAttribute().Skip is { } sinDocker)
+            Skip = sinDocker;
+    }
+}
+
+/// &lt;summary&gt;Escena 41 · LocalStack: SNS + SQS como en AWS, en tu máquina. Solo se levanta si hay token (si no, ni se descarga).&lt;/summary&gt;
+public sealed class LocalStackReal : IAsyncLifetime
+{
+    private IContainer? _contenedor;
+
+    public string Url =&gt; $&quot;http://{_contenedor!.Hostname}:{_contenedor.GetMappedPublicPort(4566)}&quot;;
+
+    public async Task InitializeAsync()
+    {
+        var token = Environment.GetEnvironmentVariable(&quot;LOCALSTACK_AUTH_TOKEN&quot;);
+        if (string.IsNullOrWhiteSpace(token)) return; // las pruebas se saltan: no se descarga nada
+        _contenedor = new ContainerBuilder(&quot;localstack/localstack:latest&quot;)
+            .WithEnvironment(&quot;LOCALSTACK_AUTH_TOKEN&quot;, token)
+            .WithEnvironment(&quot;SERVICES&quot;, &quot;sqs,sns&quot;)
+            .WithPortBinding(4566, assignRandomHostPort: true)
+            .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r =&gt; r.ForPort(4566).ForPath(&quot;/_localstack/health&quot;)))
+            .Build();
+        await _contenedor.StartAsync();
+    }
+
+    public async Task DisposeAsync()
+    {
+        if (_contenedor is not null) await _contenedor.DisposeAsync();
+    }
+}
+
+/// &lt;summary&gt;El MISMO contrato del bus, contra LocalStack, con SNS para el abanico.&lt;/summary&gt;
+public sealed class ContratoSqsLocalStack(LocalStackReal localStack) : ContratoDelBus, IClassFixture&lt;LocalStackReal&gt;, IAsyncLifetime
+{
+    private readonly List&lt;BusSqs&gt; _buses = [];
+
+    protected override async Task&lt;IBusDeEventos&gt; CrearAsync(BandejaDeEntrada bandeja, PoliticaDeReintentos politica)
+    {
+        var (sqs, sns) = ClientesSqs.Desde(localStack.Url, localStack.Url);
+        var bus = await BusSqs.ConectarAsync(sqs, sns, bandeja, politica, prefijo: $&quot;p{Guid.NewGuid():N}&quot;[..12]);
+        _buses.Add(bus);
+        return bus;
+    }
+
+    protected override async Task&lt;int&gt; MuertosAsync(IBusDeEventos bus)
+    {
+        for (var i = 0; i &lt; 50; i++)
+        {
+            var n = await ((BusSqs)bus).MuertosEnColaAsync();
+            if (n &gt; 0) return n;
+            await Task.Delay(100);
+        }
+        return 0;
+    }
+
+    public Task InitializeAsync() =&gt; Task.CompletedTask;
+    public async Task DisposeAsync() { foreach (var b in _buses) await b.DisposeAsync(); }
+
+    [FactConLocalStack] public Task Sobre() =&gt; El_sobre_llega_entero();
+    [FactConLocalStack] public Task Abanico() =&gt; Cada_receptor_recibe_su_copia();
+    [FactConLocalStack] public Task Duplicado() =&gt; Un_duplicado_no_produce_un_segundo_efecto();
+    [FactConLocalStack] public Task Pasajero() =&gt; Lo_pasajero_se_reintenta_y_no_muere();
+    [FactConLocalStack] public Task Venenoso() =&gt; Lo_venenoso_muere_solo_para_su_receptor();
+    [FactConLocalStack] public Task Permanente() =&gt; Lo_permanente_muere_al_primer_intento();
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/53-sqs-aws</code>, corre el contrato contra <b>AWS real</b>, solo si lo habilitas,
+y le enseña a <code>BusSqs</code> a borrar todo lo que creó.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/52-sqs-localstack</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test tests/Musa.Demo.IntegracionTests --filter ContratoSqsLocalStack</code></td><td>El contrato contra LocalStack (se omite sin token).</td></tr><tr><td><code>MUSA_SQS=http://localhost:4566 MUSA_SNS=http://localhost:4566 dotnet run --project src/Musa.Demo -- --todas</code></td><td>Todo el demo sobre LocalStack, con SNS.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
