@@ -86,3 +86,12 @@ al final, y lo de siempre siguió siendo su caso más simple.
 `Program.cs` (la raíz de composición) cambió en 30 commits: es el termómetro de lo que llega. El bus pasó de
 `Mensajeria/Bus.cs` a `Musa.Plataforma` (escena 36) y cambió 12 veces: bandeja de entrada (20), reintentos y muertos (28),
 fallas permanentes (34), bandeja compartida (35), una fila por receptor (37) y trazas (42).
+
+### El ritual que se repite
+
+Desde la escena 14, casi cada rama trae **dos** commits:
+
+1. `test:` fija lo que ya funciona (caracterización) — se escribe **antes** del cambio.
+2. `feat:` o `refactor:` cambia el código, y esas pruebas siguen verdes sin tocarlas.
+
+Compáralo tú: `git show feature/33-escena-25-sub-pedido~1` (la caracterización) y `git show feature/33-escena-25-sub-pedido` (el cambio).
