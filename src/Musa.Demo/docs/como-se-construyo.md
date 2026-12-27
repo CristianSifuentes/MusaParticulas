@@ -95,3 +95,14 @@ Desde la escena 14, casi cada rama trae **dos** commits:
 2. `feat:` o `refactor:` cambia el código, y esas pruebas siguen verdes sin tocarlas.
 
 Compáralo tú: `git show feature/33-escena-25-sub-pedido~1` (la caracterización) y `git show feature/33-escena-25-sub-pedido` (el cambio).
+
+## Para la entrevista: cómo contar el proyecto en 5 minutos
+
+1. **La idea** (v0.1): células con membrana que se hablan por hormonas; un solo lugar conoce lo concreto.
+2. **Los principios** (v0.2): cada uno de los 11 conceptos tiene una escena que lo muestra sobre las 9 tablas reales.
+3. **Evolucionar sin reescribir** (v0.3): la variante, el dinero, el vendedor #1… siempre «lo de hoy es el caso más simple».
+4. **Que nada se pierda** (v0.4): idempotencia, bandeja de salida, mensajes muertos, operaciones atómicas.
+5. **Distribuir sin caos** (v0.5 y v1.0): contrato explícito, procesos aparte que solo comparten el contrato, tres brokers con
+   las mismas pruebas, y una traza que sigue un pedido de punta a punta.
+
+Lo que falta está en [`pendientes.md`](pendientes.md); el mapa de los 42 conceptos, en [`mapa-mental.md`](mapa-mental.md).
