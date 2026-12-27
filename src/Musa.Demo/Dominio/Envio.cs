@@ -44,10 +44,8 @@ public sealed class EnvioBase : ICargoEnvio
 
 public sealed class EmbalajeFragil : ICargoEnvio
 {
-    // static readonly: una sola copia para todas las instancias. [1, 2, 5]: expresión de colección.
-    private static readonly int[] Fragiles = [1, 2, 5]; // Pintura, Escultura, Cerámica
     public string Nombre => "Embalaje frágil (4 %, mín. $10)";
-    public bool Aplica(ContextoEnvio c) => Fragiles.Contains(c.Producto.CategoriaId);
+    public bool Aplica(ContextoEnvio c) => c.Tiene(Capacidad.Fragil); // antes: [1, 2, 5].Contains(CategoriaId)
     public decimal Calcular(ContextoEnvio c) => Math.Max(TarifasEnvio.MinimoFragil.Base, Math.Round(c.Producto.Precio * 0.04m, 2));
 }
 
