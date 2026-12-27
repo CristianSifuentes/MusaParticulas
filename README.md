@@ -59,6 +59,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 53 · El simulador de vuelo | `feature/52-sqs-localstack` (1 commits) | `feature/105-sqs-localstack` | [`docs/paso-a-paso-53-sqs-localstack.pdf`](docs/paso-a-paso-53-sqs-localstack.pdf) · 17 págs. |
 | 54 · El vuelo real | `feature/53-sqs-aws` (1 commits) | `feature/107-sqs-aws` | [`docs/paso-a-paso-54-sqs-aws.pdf`](docs/paso-a-paso-54-sqs-aws.pdf) · 17 págs. |
 | 55 · La historia clínica abierta | `feature/54-pendientes` (1 commits) | `feature/109-pendientes` | [`docs/paso-a-paso-55-pendientes.pdf`](docs/paso-a-paso-55-pendientes.pdf) · 12 págs. |
+| 56 · El árbol genealógico | `feature/55-guia-de-construccion` (1 commits) | `feature/111-guia-de-construccion` | [`docs/paso-a-paso-56-guia-de-construccion.pdf`](docs/paso-a-paso-56-guia-de-construccion.pdf) · 17 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -749,6 +750,17 @@ Una rama chica: 6 pasos. La limpieza se prueba contra ElasticMQ (Docker); el con
 
 Parte sin código: 7 pasos, uno por sección del documento, cada uno contrastado con el repositorio.
 
+## Parte 56 · El árbol genealógico (cómo se construyó Musa, commit por commit)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | La historia | el propósito, las dos fases y el git flow |
+| 4–6 | Las generaciones | el mapa por versión, la fase A y cómo mutaron las células |
+| 7–8 | El oficio | el ritual y cómo contarlo |
+| 9 | La portada | el README del demo empieza por la historia |
+
+Parte sin código: 9 pasos, uno por sección. Sus contrastes se corren contra MusaEvolutivo clonado al lado (../MusaEvolutivo), porque la guía cuenta esa historia. Es la última rama del original.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -862,7 +874,9 @@ Parte sin código: 7 pasos, uno por sección del documento, cada uno contrastado
 - `feature/107-sqs-aws`: los 6 pasos de la parte 54.
 - `feature/108-guia-sqs-aws`: la guía de la parte 54.
 - `feature/109-pendientes`: los 7 pasos de la parte 55.
-- `feature/110-guia-pendientes`: la guía de la parte 55 y este README.
+- `feature/110-guia-pendientes`: la guía de la parte 55.
+- `feature/111-guia-de-construccion`: los 9 pasos de la parte 56.
+- `feature/112-guia-guia-de-construccion`: la guía de la parte 56 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -922,6 +936,7 @@ git log --reverse --oneline --no-merges feature/102-guia-escena-42..feature/103-
 git log --reverse --oneline --no-merges feature/104-guia-escena-41..feature/105-sqs-localstack  # parte 53
 git log --reverse --oneline --no-merges feature/106-guia-sqs-localstack..feature/107-sqs-aws  # parte 54
 git log --reverse --oneline --no-merges feature/108-guia-sqs-aws..feature/109-pendientes  # parte 55
+git log --reverse --oneline --no-merges feature/110-guia-pendientes..feature/111-guia-de-construccion  # parte 56
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
