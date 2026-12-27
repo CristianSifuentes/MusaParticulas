@@ -31,6 +31,7 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
     // Cuántos receptores escuchan cada tipo: publicar uno suma esa cantidad de entregas pendientes.
     private readonly ConcurrentDictionary<Type, int> _receptoresPorTipo = new();
     private readonly List<ServiceBusProcessor> _procesadores = [];
+    private readonly List<string> _suscripciones = [];
     private int _pendientes;
 
     public string Topico { get; }
@@ -69,6 +70,7 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
             await _admin.CreateSubscriptionAsync(
                 new CreateSubscriptionOptions(Topico, suscripcion) { MaxDeliveryCount = _politica.Intentos },
                 new CreateRuleOptions("solo-" + tipo, new CorrelationRuleFilter { Subject = tipo }));
+        lock (_suscripciones) _suscripciones.Add(suscripcion);
         _receptoresPorTipo.AddOrUpdate(typeof(T), 1, (_, n) => n + 1);
 
         // Un procesador por suscripción: una vuelta que recibe y llama al manejador. Se completa a mano (AutoComplete = false).
@@ -158,6 +160,21 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
     {
         while (Volatile.Read(ref _pendientes) > 0)
             await Task.Delay(20, ct);
+    }
+
+    /// <summary>Cuenta lo que hay en las subcolas de muertos de las suscripciones de este bus (mirando, sin consumir).</summary>
+    public async Task<int> MuertosEnColaAsync(CancellationToken ct = default)
+    {
+        string[] suscripciones;
+        lock (_suscripciones) suscripciones = [.. _suscripciones];
+        var total = 0;
+        foreach (var s in suscripciones)
+        {
+            // SubQueue.DeadLetter: cada suscripción trae su subcola de muertos; Peek mira sin sacar.
+            await using var lector = _cliente.CreateReceiver(Topico, s, new ServiceBusReceiverOptions { SubQueue = SubQueue.DeadLetter });
+            total += (await lector.PeekMessagesAsync(100, cancellationToken: ct)).Count;
+        }
+        return total;
     }
 
     /// <summary>Los nombres de suscripción van en ASCII y con largo acotado: «Analítica.PedidoCreado» → «Analitica.PedidoCreado».</summary>
