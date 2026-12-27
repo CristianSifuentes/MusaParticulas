@@ -21,6 +21,15 @@ public sealed class E40_ServiceBus : IEscena
         Ui.Ok("Muertos          subcola nativa por suscripción (MaxDeliveryCount = tope de la política); lo permanente va directo");
         Ui.Info("Contrato         el mismo cuerpo v1 (ContratoHormonas); MessageId = EventoId; musa-tipo y musa-version");
 
+        Ui.Paso("Probado contra el emulador oficial (IntegracionTests/ContratoServiceBus)");
+        Ui.Ok("mcr.microsoft.com/azure-messaging/servicebus-emulator + su SQL Server, en una red propia (Testcontainers)");
+        Ui.Ok("El mismo ContratoDelBus: sobre, abanico, duplicado, pasajero, venenoso y permanente → 6 de 6");
+        Ui.Ok("Todo el demo con MUSA_SERVICEBUS: las mismas 89 hormonas que en memoria");
+
+        Ui.Paso("Para verlo en vivo (emulador)");
+        Ui.Info("Levanta el emulador (ver README) y:");
+        Ui.Info("MUSA_SERVICEBUS=\"Endpoint=sb://localhost;…;UseDevelopmentEmulator=true;\" MUSA_SERVICEBUS_ADMIN=\"Endpoint=sb://localhost:5300;…\" dotnet run --project src/Musa.Demo -- --todas");
+
         return Task.CompletedTask;
     }
 }
