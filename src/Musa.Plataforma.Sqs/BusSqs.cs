@@ -130,7 +130,17 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
                                         Func<T, CancellationToken, Task> manejador, CancellationToken ct)
     {
         var messageId = m.MessageAttributes?.GetValueOrDefault("musa-evento-id")?.StringValue;
-        var evento = (T)ContratoHormonas.Leer(typeof(T), Encoding.UTF8.GetBytes(m.Body), messageId);
+        T evento;
+        try
+        {
+            evento = (T)ContratoHormonas.Leer(typeof(T), Encoding.UTF8.GetBytes(m.Body), messageId);
+        }
+        catch (JsonException ex)
+        {
+            Ui.Mal($"{receptor} no pudo leer un {tipo}: {ex.Message} → muertos");
+            await AMuertosAsync(cola, muertos, m, "sobre-ilegible", ct);
+            return;
+        }
 
         // La bandeja de entrada (escena 20): SQS entrega «al menos una vez».
         var hormona = evento as IHormona;
