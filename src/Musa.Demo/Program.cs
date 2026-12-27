@@ -14,6 +14,7 @@ using Musa.Demo.Escenas;                        // IEscena
 using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores
 using Musa.Demo.Salida;                         // los adaptadores de consola de los puertos
 using Musa.Plataforma.ServiceBus;               // BusServiceBus (escena 40)
+using Musa.Plataforma.Sqs;
 using Musa.Demo.Puertos;
 
 // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, "·" puede salir como "?".
@@ -44,11 +45,19 @@ servicios.AddSingleton<BandejaDeEntrada>();                     // escena 20: ca
 var configuracion = new ConfigurationBuilder().AddUserSecrets(typeof(Program).Assembly, optional: true).AddEnvironmentVariables().Build();
 var serviceBus = configuracion["MUSA_SERVICEBUS"];
 var amqp = Environment.GetEnvironmentVariable("MUSA_BUS");
+// Escena 41 · con MUSA_SQS (una URL de ElasticMQ o LocalStack, o «aws») el mismo demo corre sobre Amazon SQS; MUSA_SNS da el abanico.
+var sqs = Environment.GetEnvironmentVariable("MUSA_SQS");
 var politicaBus = new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50), PoliticaDeReintentos.FallaDeclaradaPermanente); // escena 34
 if (!string.IsNullOrWhiteSpace(serviceBus))
     // En el emulador, administrar va por otro puerto (MUSA_SERVICEBUS_ADMIN); en Azure, la misma cadena sirve para las dos cosas.
     servicios.AddSingleton<IBusDeEventos>(sp => BusServiceBus.ConectarAsync(serviceBus, configuracion["MUSA_SERVICEBUS_ADMIN"] ?? serviceBus,
                                                                             sp.GetRequiredService<BandejaDeEntrada>(), politicaBus).GetAwaiter().GetResult());
+else if (!string.IsNullOrWhiteSpace(sqs))
+    servicios.AddSingleton<IBusDeEventos>(sp =>
+    {
+        var (clienteSqs, clienteSns) = ClientesSqs.Desde(sqs, Environment.GetEnvironmentVariable("MUSA_SNS"));
+        return BusSqs.ConectarAsync(clienteSqs, clienteSns, sp.GetRequiredService<BandejaDeEntrada>(), politicaBus).GetAwaiter().GetResult();
+    });
 else if (string.IsNullOrWhiteSpace(amqp))
     servicios.AddSingleton<IBusDeEventos>(sp => new BusEnMemoria(sp.GetRequiredService<BandejaDeEntrada>(), politicaBus));
 else
@@ -167,7 +176,7 @@ Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancelar.Cancel(); };
 
 // Escena 32 · con un broker, el relevo de la bandeja de salida da vueltas en segundo plano (en memoria no hace falta).
 // «_ =»: la tarea se descarta a propósito; termina sola cuando se cancela «cancelar» (Ctrl+C).
-if (!string.IsNullOrWhiteSpace(amqp) || !string.IsNullOrWhiteSpace(serviceBus))
+if (!string.IsNullOrWhiteSpace(amqp) || !string.IsNullOrWhiteSpace(serviceBus) || !string.IsNullOrWhiteSpace(sqs))
     _ = new RelevoBandejaDeSalida(proveedor.GetRequiredService<IRepositorioPedidos>().BandejaDeSalida, bus, TimeSpan.FromSeconds(5))
         .CorrerAsync(cancelar.Token);
 
@@ -175,7 +184,7 @@ if (!string.IsNullOrWhiteSpace(amqp) || !string.IsNullOrWhiteSpace(serviceBus))
 var catalogo = proveedor.GetRequiredService<ILectorCatalogo>();
 Ui.Encabezado("Musa · tienda online de arte · demo de código mantenible y evolutivo");
 Ui.Info($"Catálogo: {catalogo.Origen}");
-Ui.Info($"Bus:      {(!string.IsNullOrWhiteSpace(serviceBus) ? "Azure Service Bus (MUSA_SERVICEBUS)" : string.IsNullOrWhiteSpace(amqp) ? "en memoria (Channel)" : "RabbitMQ (MUSA_BUS)")}{(remotos.Length == 0 ? "" : $" · receptores en otro proceso: {string.Join(", ", remotos)}")}");
+Ui.Info($"Bus:      {(!string.IsNullOrWhiteSpace(serviceBus) ? "Azure Service Bus (MUSA_SERVICEBUS)" : !string.IsNullOrWhiteSpace(sqs) ? $"Amazon SQS (MUSA_SQS{(string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("MUSA_SNS")) && sqs != "aws" ? ", sin SNS" : " + SNS")})" : string.IsNullOrWhiteSpace(amqp) ? "en memoria (Channel)" : "RabbitMQ (MUSA_BUS)")}{(remotos.Length == 0 ? "" : $" · receptores en otro proceso: {string.Join(", ", remotos)}")}");
 
 // Los números de escena que existen de verdad, ordenados: --todas y la T ya no suponen «de 1 a 11».
 int[] numeros;
