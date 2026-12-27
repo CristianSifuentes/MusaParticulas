@@ -61,6 +61,16 @@ public sealed class E42_Observabilidad(ILectorCatalogo catalogo, ILectorVariante
         Dibujar(raiz, traza, 1);
         Ui.Nota("El relevo corrió en otra tarea y sin traza ambiente, y aun así todo cuelga del mismo «crear pedido».");
 
+        Ui.Paso("Entre procesos y brokers (IntegracionTests/TrazasEntreProcesosTests)");
+        Ui.Ok("RabbitMQ: el tramo del receptor es hijo del que publicó (traceparent en los encabezados AMQP)");
+        Ui.Ok("Azure Service Bus (emulador): lo mismo, en ApplicationProperties");
+        Ui.Ok("Otro proceso: Musa.Notificaciones imprime «traza …» y es la misma que abrió la prueba");
+        Ui.Mal("Pendiente: SQS (vive en su propia rama) todavía no propaga el traceparent; y aquí no hay exportador: falta OpenTelemetry → un colector.");
+
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Trazas (Plataforma), OcurrioEn y sus grabaciones v1-con-hora, ObservabilidadTests, TrazasEntreProcesosTests, esta escena");
+        Ui.Info("Ajustado:   los buses, la bandeja de salida y ServicioPedidos abren tramos; Notificaciones escucha e imprime su traza");
+        Ui.Ok("Sin tocar:  los receptores, las reglas de negocio y, sin nadie que escuche trazas, la salida de las escenas 1–41");
     }
 
     private static void Dibujar(Activity tramo, List<Activity> todos, int nivel)
