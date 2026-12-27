@@ -84,6 +84,17 @@ public class ContratoHormonasTests
             System.Text.Encoding.UTF8.GetString(ContratoHormonas.Escribir(new SubPedidoEnviado(951, 8, 2, [(1004, 1)]) { EventoId = Id3, OcurrioEn = hora })));
     }
 
+    [Theory] // Un mensaje sin hora (v0, o v1 anterior a la escena 42) no la inventa
+    [InlineData("v0")]
+    [InlineData("v1")]
+    public void Sin_hora_en_el_cuerpo_OcurrioEn_queda_null(string version) =>
+        Assert.Null(((IHormona)ContratoHormonas.Leer(typeof(PedidoCreado), Grabado($"hormona-PedidoCreado.{version}.json"))).OcurrioEn);
+
+    [Fact]
+    public void Con_hora_en_el_cuerpo_se_lee_exacta() =>
+        Assert.Equal(DateTimeOffset.Parse("2026-12-19T15:00:00Z"),
+                     ((IHormona)ContratoHormonas.Leer(typeof(PedidoCreado), Grabado("hormona-PedidoCreado.v1-con-hora.json"))).OcurrioEn);
+
     [Fact] // Lo que v0 arrastraba sin querer ya no viaja
     public void V1_no_lleva_tuplas_ni_propiedades_calculadas()
     {

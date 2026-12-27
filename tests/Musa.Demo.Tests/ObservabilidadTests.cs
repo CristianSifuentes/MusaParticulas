@@ -39,4 +39,12 @@ public class ObservabilidadTests
         Assert.StartsWith("0b9c3f1e", h.EventoId.ToString());
     }
 
+    [Fact] // La hora del hecho nace sola, como el EventoId
+    public void Una_hormona_nueva_dice_cuando_ocurrio()
+    {
+        var antes = DateTimeOffset.UtcNow;
+        var e = new PedidoCreado(1, 6, 10m);
+
+        Assert.InRange(e.OcurrioEn!.Value, antes, DateTimeOffset.UtcNow);
+    }
 }
