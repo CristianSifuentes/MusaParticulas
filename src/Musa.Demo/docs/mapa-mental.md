@@ -107,3 +107,12 @@ mindmap
 | 10 | Acoplamiento y cohesión | Lealtad llega con una línea |
 | 11 | Composición | El envío se arma con piezas que deciden si aplican |
 | — | `Resultado` o excepción | Regla de negocio → `Resultado`; error de programación → se lanza |
+
+## N3 · El ritual para cambiar sin romper
+
+1. **Caracterizar antes.** Un commit `test:` fija lo que ya funciona; el `feat:` o `refactor:` viene después y esas pruebas no se tocan.
+2. **Expandir y contraer.** Primero se agrega lo nuevo junto a lo viejo; se quita lo viejo cuando nadie lo usa.
+3. **Opcional y al final.** Campos y parámetros nuevos llegan opcionales y al final: nadie que ya llamaba tiene que cambiar.
+4. **Lector tolerante.** Se ignora lo desconocido y lo opcional que falta queda vacío; renombrar es crear algo nuevo.
+5. **Funciones de aptitud.** Pruebas que vigilan propiedades (núcleo limpio, puertos, dependencias entre procesos), no solo resultados.
+6. **Escribir las decisiones.** `ARCHITECTURE.md`: decisiones (DC), riesgos (R) y preguntas al cliente (G), con lo que se descartó y cuándo revisarlo.
