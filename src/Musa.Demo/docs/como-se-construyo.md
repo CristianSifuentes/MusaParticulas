@@ -11,3 +11,10 @@ git log --graph --oneline --all                     # con las ramas y las versio
 git log --reverse --format='%h %s' develop -- src/Musa.Demo/Dominio/Pedido.cs   # cómo mutó una célula
 git checkout v0.2 && dotnet run --project src/Musa.Demo -- --todas             # el proyecto en cualquier punto
 ```
+
+## Las dos fases (y por qué una es reconstrucción)
+
+| Fase | Commits | De dónde sale |
+|---|---|---|
+| **A · Fundación** (`feature/00` a `feature/16`) | 30 commits atómicos, de lo abstracto a lo concreto | El primer commit real traía las escenas 1–11 de una sola vez (33 archivos). Aquí se **desarmó** en orden de dependencias: cada commit agrega una pieza, compila y arranca (`--escena 99` construye el contenedor de DI con `ValidateOnBuild`). El árbol final es **idéntico** al de aquel commit. |
+| **B · Evolución** (`feature/17` a `feature/54`) | los 59 commits reales | La historia verdadera de las escenas 12–42: mismos árboles, mismos mensajes (`test:` antes de `feat:`), mismos autores y fechas. Solo se reescribió un mensaje que no decía nada (escena 12; el original queda citado). |
