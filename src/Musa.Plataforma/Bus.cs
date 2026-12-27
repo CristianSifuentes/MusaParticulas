@@ -1,3 +1,4 @@
+using System.Diagnostics;
 // Musa.Plataforma/Bus.cs · el TORRENTE SANGUÍNEO que lleva las hormonas (ellas viven en Musa.Contratos).
 using System.Threading.Channels; // Channel: una cola asíncrona productor → consumidor, incluida en .NET
 using Musa.Contratos;            // las hormonas y Dinero (escena 36)
@@ -36,7 +37,8 @@ public sealed record PoliticaDeReintentos(int Intentos, TimeSpan Espera, Func<Ex
 }
 
 /// <summary>Una hormona que un receptor no pudo procesar. Se guarda entera para que una persona la pueda reintentar.</summary>
-public sealed record MensajeMuerto(string Receptor, object Evento, int Intentos, string Motivo, DateTimeOffset Momento);
+public sealed record MensajeMuerto(string Receptor, object Evento, int Intentos, string Motivo, DateTimeOffset Momento,
+                                   string? Traza = null); // escena 42: el traceparent, para seguir el muerto hasta su origen
 
 /// <summary>
 /// Torrente sanguíneo: una cola (Channel) en memoria. Quien publica no espera a los receptores
@@ -53,13 +55,15 @@ public sealed class BusEnMemoria : IBusDeEventos
 
     // Channel<object>: cualquier hormona entra. CreateUnbounded: sin límite de tamaño (quien publica nunca espera).
     // SingleReader = true: promete que UN solo lector la vacía (el corazón, paso 6) y .NET lo aprovecha para ir más rápido.
-    private readonly Channel<object> _cola = Channel.CreateUnbounded<object>(new UnboundedChannelOptions { SingleReader = true });
+    // Escena 42: con cada hormona viaja el contexto de traza de quien la publicó (en memoria no hay encabezados).
+    private readonly Channel<(object Evento, ActivityContext Contexto)> _cola =
+        Channel.CreateUnbounded<(object, ActivityContext)>(new UnboundedChannelOptions { SingleReader = true });
     // Cada receptor: su nombre, el tipo de hormona que escucha y una función que recibe object.
     // Una lista de tuplas con nombre; [] = lista vacía.
     private readonly List<(string Receptor, Type Tipo, Func<object, CancellationToken, Task> Manejar)> _receptores = [];
     private readonly List<MensajeMuerto> _muertos = []; // escena 28: lo que cada receptor no pudo procesar
     // Escena 37 · una fila POR RECEPTOR: la central solo reparte. Un receptor que espera su reintento atrasa su fila, no las demás.
-    private readonly Dictionary<string, Channel<(object Evento, Func<object, CancellationToken, Task> Manejar)>> _filas = [];
+    private readonly Dictionary<string, Channel<(object Evento, Func<object, CancellationToken, Task> Manejar, ActivityContext Contexto)>> _filas = [];
     // Lock (C# 13): un candado dedicado. Varios hilos pueden suscribir a la vez; la lista no es segura sola.
     private readonly Lock _candado = new();
     // Cuántas hormonas circulan todavía. Se cambia con Interlocked (atómico): publican y bombean hilos distintos.
@@ -87,7 +91,7 @@ public sealed class BusEnMemoria : IBusDeEventos
         {
             _receptores.Add((receptor, typeof(T), (evento, ct) => manejador((T)evento, ct)));
             if (_filas.ContainsKey(receptor)) return; // la misma fila para todos los tipos del receptor: su orden es uno solo
-            var fila = Channel.CreateUnbounded<(object, Func<object, CancellationToken, Task>)>(new UnboundedChannelOptions { SingleReader = true });
+            var fila = Channel.CreateUnbounded<(object, Func<object, CancellationToken, Task>, ActivityContext)>(new UnboundedChannelOptions { SingleReader = true });
             _filas[receptor] = fila;
             _ = Task.Run(() => AtenderAsync(receptor, fila.Reader)); // su propio lector, para siempre
         }
@@ -96,8 +100,9 @@ public sealed class BusEnMemoria : IBusDeEventos
     // Publicar = dejar la hormona en la sangre. WriteAsync en un canal sin límite termina al instante.
     public ValueTask PublicarAsync<T>(T evento, CancellationToken ct = default) where T : notnull
     {
+        using var tramo = Trazas.Publicar(evento, "en-memoria");
         Interlocked.Increment(ref _pendientes);
-        return _cola.Writer.WriteAsync(evento, ct);
+        return _cola.Writer.WriteAsync((evento, Activity.Current?.Context ?? default), ct);
     }
 
     public async Task EsperarInactivoAsync(CancellationToken ct = default)
@@ -121,14 +126,14 @@ public sealed class BusEnMemoria : IBusDeEventos
             // FirstOrDefault sobre tuplas: si no hay, da la tupla por defecto, y su .Manejar es null.
             manejar = _receptores.FirstOrDefault(r => r.Receptor == muerto.Receptor && r.Tipo == muerto.Evento.GetType()).Manejar;
         }
-        return manejar is not null && await EntregarAsync(muerto.Receptor, muerto.Evento, manejar, ct);
+        return manejar is not null && await EntregarAsync(muerto.Receptor, muerto.Evento, manejar, Trazas.Importar(muerto.Traza), ct);
     }
 
     // El corazón: saca cada hormona de la cola, en orden, y se la entrega a cada receptor de SU tipo.
     private async Task BombearAsync()
     {
         // await foreach + ReadAllAsync: espera (sin ocupar un hilo) hasta que haya una hormona, la entrega y vuelve a esperar.
-        await foreach (var evento in _cola.Reader.ReadAllAsync())
+        await foreach (var (evento, contexto) in _cola.Reader.ReadAllAsync())
         {
             // Se copia bajo el candado y se recorre la COPIA: si alguien se suscribe mientras tanto,
             // no cambia la lista que estamos recorriendo (eso lanzaría InvalidOperationException).
@@ -140,28 +145,30 @@ public sealed class BusEnMemoria : IBusDeEventos
             // Escena 37 · el corazón ya no entrega: REPARTE. Cada receptor atiende su fila a su ritmo.
             foreach (var (receptor, _, manejar) in copia)
             {
-                Channel<(object, Func<object, CancellationToken, Task>)> fila;
+                Channel<(object, Func<object, CancellationToken, Task>, ActivityContext)> fila;
                 lock (_candado) fila = _filas[receptor];
-                fila.Writer.TryWrite((evento, manejar)); // ilimitada: nunca rechaza (R21: sin contrapresión)
+                fila.Writer.TryWrite((evento, manejar, contexto)); // ilimitada: nunca rechaza (R21: sin contrapresión)
             }
             Interlocked.Decrement(ref _pendientes); // la hormona ya se repartió; sus entregas siguen contadas
         }
     }
 
     /// <summary>La fila de UN receptor: en orden, de a una. Sus reintentos (y su lentitud) se quedan aquí.</summary>
-    private async Task AtenderAsync(string receptor, ChannelReader<(object Evento, Func<object, CancellationToken, Task> Manejar)> fila)
+    private async Task AtenderAsync(string receptor, ChannelReader<(object Evento, Func<object, CancellationToken, Task> Manejar, ActivityContext Contexto)> fila)
     {
-        await foreach (var (evento, manejar) in fila.ReadAllAsync())
+        await foreach (var (evento, manejar, contexto) in fila.ReadAllAsync())
         {
-            await EntregarAsync(receptor, evento, manejar, CancellationToken.None); // un receptor que falla no tumba a nadie
+            await EntregarAsync(receptor, evento, manejar, contexto, CancellationToken.None); // un receptor que falla no tumba a nadie
             Interlocked.Decrement(ref _pendientes); // una entrega menos (la contó el corazón al repartir)
         }
     }
 
     // Escena 28: la entrega a UN receptor, en su propio método (la usan el corazón y, desde el paso 7, ReintentarAsync).
     // true = la procesó (o ya la había procesado); false = se rindió.
-    private async Task<bool> EntregarAsync(string receptor, object evento, Func<object, CancellationToken, Task> manejar, CancellationToken ct)
+    private async Task<bool> EntregarAsync(string receptor, object evento, Func<object, CancellationToken, Task> manejar,
+                                           ActivityContext contexto, CancellationToken ct)
     {
+        using var tramo = Trazas.Procesar(receptor, evento, contexto, "en-memoria"); // hijo del tramo que publicó
         // «as»: si el evento no es una IHormona, da null y el bus se comporta como antes.
         var hormona = evento as IHormona;
         if (_bandeja is not null && hormona is not null && !await _bandeja.PrimeraVezAsync(receptor, hormona.EventoId))
