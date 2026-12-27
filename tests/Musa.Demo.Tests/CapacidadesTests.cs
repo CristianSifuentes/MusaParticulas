@@ -46,4 +46,12 @@ public class CapacidadesTests
         Assert.Contains(Cargos(conVitrales, 99), c => c.StartsWith("Embalaje frágil"));
         Assert.DoesNotContain("Certificado de autenticidad", Cargos(conVitrales, 99));
     }
+
+    [Fact] // La prueba de que la regla ya no mira el id: sin el dato, la Pintura (1) no paga embalaje
+    public void Sin_el_dato_la_regla_no_reconoce_el_id()
+    {
+        var vacio = new CapacidadesPorCategoria(new Dictionary<int, IReadOnlySet<string>>());
+
+        Assert.Empty(Cargos(vacio, 1));
+    }
 }
