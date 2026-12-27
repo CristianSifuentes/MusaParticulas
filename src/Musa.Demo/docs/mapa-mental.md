@@ -92,3 +92,18 @@ mindmap
 | **Lo único lo decide una operación atómica** | Una obra única, un acuerdo, un evento procesado: gana quien obtiene la fila, no quien preguntó primero | Escenas 18, 29, 35 |
 | **Nada se pierde en silencio** | Lo que falla queda a la vista de una persona: muertos, bandeja de salida, reportes que suman | Escenas 21, 27, 28 |
 | **Se comparte el contrato, no el código** | Entre procesos viaja la forma del mensaje; cada uno tiene su propio cuerpo | Escenas 33, 36 |
+
+## N2 · Principios de diseño (escenas 1–11)
+
+| Escena | Principio | Idea corta |
+|---|---|---|
+| 1 | Alan Kay | El estado vive detrás de la membrana; se le habla con mensajes |
+| 2 | OOP | El descuento por tipo de cliente, sin `if`/`switch` |
+| 3 | Interfaz o clase abstracta | Capacidad sin estado vs. esqueleto con código compartido |
+| 4 | SOLID | VIP se agrega sin tocar nada; una promoción mal hecha viola Liskov |
+| 5 | Inyección de dependencias | Singleton, Scoped y Transient, vistos con sus ids |
+| 6–7 | Asíncrono y paralelo | Esperar E/S sin bloquear no es lo mismo que repartir CPU |
+| 8–9 | Eventos y Rx | Quien publica no sabe quién escucha; los flujos se componen |
+| 10 | Acoplamiento y cohesión | Lealtad llega con una línea |
+| 11 | Composición | El envío se arma con piezas que deciden si aplican |
+| — | `Resultado` o excepción | Regla de negocio → `Resultado`; error de programación → se lanza |
