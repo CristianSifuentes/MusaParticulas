@@ -54,4 +54,8 @@ public class CapacidadesTests
 
         Assert.Empty(Cargos(vacio, 1));
     }
+
+    [Fact] // Pedirle a una regla que decida sin capacidades es un error de programación: lanza
+    public void Una_regla_sin_capacidades_lanza() =>
+        Assert.Throws<InvalidOperationException>(() => new EmbalajeFragil().Aplica(Envio(1)));
 }
