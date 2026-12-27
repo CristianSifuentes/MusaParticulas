@@ -3,6 +3,7 @@
 // y ejecuta estas líneas de arriba a abajo.
 // Además es la RAÍZ DE COMPOSICIÓN: el único lugar del proyecto que conoce clases concretas.
 using System.Text;                              // Encoding
+using Microsoft.Extensions.Configuration;       // ConfigurationBuilder: user-secrets y variables de entorno (escena 40)
 using Microsoft.Extensions.DependencyInjection; // ServiceCollection (llega con el paquete NuGet)
 using Musa.Demo;                                // Ui
 using Musa.Demo.Aplicacion;                     // ServicioPedidos
@@ -12,6 +13,7 @@ using Musa.Demo.Dominio;                        // Notificador y sus canales
 using Musa.Demo.Escenas;                        // IEscena
 using Musa.Demo.Mensajeria;                     // IBusDeEventos, hormonas y receptores
 using Musa.Demo.Salida;                         // los adaptadores de consola de los puertos
+using Musa.Plataforma.ServiceBus;               // BusServiceBus (escena 40)
 using Musa.Demo.Puertos;
 
 // Algunas consolas (cmd de Windows) no usan UTF-8: sin esto, "·" puede salir como "?".
@@ -36,9 +38,18 @@ servicios.AddSingleton<BandejaDeEntrada>();                     // escena 20: ca
 // Una fábrica (sp => …): el bus necesita la bandeja, y se la pide al mismo contenedor.
 // Escena 28 · R19: 3 intentos con espera creciente; lo que no sale queda en mensajes muertos, por receptor.
 // Escena 30 · con MUSA_BUS=amqp://… el MISMO demo corre sobre RabbitMQ: cambiar de transporte es esta línea.
+// Escena 40 · con MUSA_SERVICEBUS, sobre Azure Service Bus (emulador o real). La cadena sale de dotnet user-secrets o de una
+// variable de entorno (que gana): nunca del código ni del repositorio.
+// El orden de las fuentes decide quién gana: la última que define la clave (aquí, el entorno).
+var configuracion = new ConfigurationBuilder().AddUserSecrets(typeof(Program).Assembly, optional: true).AddEnvironmentVariables().Build();
+var serviceBus = configuracion["MUSA_SERVICEBUS"];
 var amqp = Environment.GetEnvironmentVariable("MUSA_BUS");
 var politicaBus = new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(50), PoliticaDeReintentos.FallaDeclaradaPermanente); // escena 34
-if (string.IsNullOrWhiteSpace(amqp))
+if (!string.IsNullOrWhiteSpace(serviceBus))
+    // En el emulador, administrar va por otro puerto (MUSA_SERVICEBUS_ADMIN); en Azure, la misma cadena sirve para las dos cosas.
+    servicios.AddSingleton<IBusDeEventos>(sp => BusServiceBus.ConectarAsync(serviceBus, configuracion["MUSA_SERVICEBUS_ADMIN"] ?? serviceBus,
+                                                                            sp.GetRequiredService<BandejaDeEntrada>(), politicaBus).GetAwaiter().GetResult());
+else if (string.IsNullOrWhiteSpace(amqp))
     servicios.AddSingleton<IBusDeEventos>(sp => new BusEnMemoria(sp.GetRequiredService<BandejaDeEntrada>(), politicaBus));
 else
     // .GetAwaiter().GetResult(): conectarse es async, la fábrica del contenedor no. Ocurre UNA vez, al arrancar.
