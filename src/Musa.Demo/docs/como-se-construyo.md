@@ -64,3 +64,25 @@ mindmap
 
 `Program.cs` y el `.csproj` crecen con el proyecto: cada versión registra solo lo que ya existe (el paquete de SQL Server
 llega con su adaptador; Rx.NET, con la escena 9).
+
+### Fase B: cómo mutaron las células
+
+La célula **`Pedido`** cambió en 10 commits y nunca se reescribió: cada escena le agregó un mensaje o un campo opcional
+al final, y lo de siempre siguió siendo su caso más simple.
+
+| Escena | Qué aprendió `Pedido` |
+|---|---|
+| 1 | Su membrana: agregar líneas, descontar, enviar, completar, cancelar |
+| 12 | La subdivisión de envío, como foto |
+| 14 | A vender **variantes** (lo de siempre es la variante única) |
+| 16 | Su **moneda**: no mezcla monedas sin tipo de cambio |
+| 17 | Sus **sub-pedidos** por vendedor (Musa es el #1) |
+| 18 | A vender un **ejemplar** concreto |
+| 21 | A ser **en línea**: sucursal y empleado, los dos o ninguno |
+| 23 | A aceptar un **precio acordado** |
+| 25 | El **estado por sub-pedido**: cada vendedor despacha lo suyo |
+| 31 | Un **ejemplar a precio acordado** |
+
+`Program.cs` (la raíz de composición) cambió en 30 commits: es el termómetro de lo que llega. El bus pasó de
+`Mensajeria/Bus.cs` a `Musa.Plataforma` (escena 36) y cambió 12 veces: bandeja de entrada (20), reintentos y muertos (28),
+fallas permanentes (34), bandeja compartida (35), una fila por receptor (37) y trazas (42).
