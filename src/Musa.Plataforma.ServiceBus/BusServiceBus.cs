@@ -1,7 +1,9 @@
 // src/Musa.Plataforma.ServiceBus/BusServiceBus.cs · el mismo bus, sobre un broker GESTIONADO: Azure Service Bus.
+using System.Collections.Concurrent;
 using Azure.Messaging.ServiceBus;                // ServiceBusClient, ServiceBusSender, ServiceBusProcessor, ServiceBusMessage
 using Azure.Messaging.ServiceBus.Administration; // crear tópicos y suscripciones
 using Musa.Contratos;                            // IHormona y ContratoHormonas (el cuerpo v1)
+using Musa.Plataforma;
 
 namespace Musa.Plataforma.ServiceBus;
 
@@ -11,22 +13,27 @@ namespace Musa.Plataforma.ServiceBus;
 /// dotnet user-secrets).
 ///
 /// Cómo se traducen las decisiones ya tomadas (y qué trae el servicio de serie que en RabbitMQ hubo que construir):
+///   - Abanico: un TÓPICO «{prefijo}.hormonas»; una SUSCRIPCIÓN por receptor y tipo, filtrada por Subject = tipo.
 ///   - DC25 · el cuerpo es ContratoHormonas v1; MessageId = EventoId; ApplicationProperties: musa-tipo y musa-version.
 /// </summary>
-// Paso 2: todavía no es un IBusDeEventos (no sabe suscribir). Lo será en el paso 3.
-public sealed class BusServiceBus : IAsyncDisposable
+public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
 {
     // Un cliente por bus (abre UNA conexión AMQP) y un emisor para el tópico. Los dos se reusan: crearlos es caro.
     private readonly ServiceBusClient _cliente;
+    private readonly ServiceBusAdministrationClient _admin;
     private readonly ServiceBusSender _emisor;
+    // Cuántos receptores escuchan cada tipo: publicar uno suma esa cantidad de entregas pendientes.
+    private readonly ConcurrentDictionary<Type, int> _receptoresPorTipo = new();
+    private readonly List<ServiceBusProcessor> _procesadores = [];
+    private int _pendientes;
 
     public string Topico { get; }
 
     // Privado: el bus solo se obtiene con ConectarAsync, que deja el tópico creado.
-    private BusServiceBus(ServiceBusClient cliente, string topico)
+    private BusServiceBus(ServiceBusClient cliente, ServiceBusAdministrationClient admin, string topico)
     {
         // Asignación por tuplas: varios campos en una línea.
-        (_cliente, Topico) = (cliente, topico);
+        (_cliente, _admin, Topico) = (cliente, admin, topico);
         _emisor = cliente.CreateSender(topico);
     }
 
@@ -39,7 +46,50 @@ public sealed class BusServiceBus : IAsyncDisposable
         var topico = $"{prefijo}.hormonas";
         if (!await admin.TopicExistsAsync(topico, ct))
             await admin.CreateTopicAsync(topico, ct);
-        return new BusServiceBus(new ServiceBusClient(conexion), topico);
+        return new BusServiceBus(new ServiceBusClient(conexion), admin, topico);
+    }
+
+    /// <summary>Como en RabbitMQ: la interfaz nació síncrona; crear la suscripción es E/S y se espera aquí, al arrancar.</summary>
+    public void Suscribir<T>(string receptor, Func<T, CancellationToken, Task> manejador) =>
+        SuscribirAsync(receptor, manejador).GetAwaiter().GetResult();
+
+    private async Task SuscribirAsync<T>(string receptor, Func<T, CancellationToken, Task> manejador)
+    {
+        var tipo = typeof(T).Name;
+        var suscripcion = NombreDeSuscripcion(receptor, tipo);
+        // Abanico: una suscripción por receptor y tipo. La regla (un filtro de correlación sobre Subject) deja pasar solo su tipo.
+        if (!await _admin.SubscriptionExistsAsync(Topico, suscripcion))
+            await _admin.CreateSubscriptionAsync(
+                new CreateSubscriptionOptions(Topico, suscripcion),
+                new CreateRuleOptions("solo-" + tipo, new CorrelationRuleFilter { Subject = tipo }));
+        _receptoresPorTipo.AddOrUpdate(typeof(T), 1, (_, n) => n + 1);
+
+        // Un procesador por suscripción: una vuelta que recibe y llama al manejador. Se completa a mano (AutoComplete = false).
+        var procesador = _cliente.CreateProcessor(Topico, suscripcion, new ServiceBusProcessorOptions
+        {
+            AutoCompleteMessages = false,
+            MaxConcurrentCalls = 1, // de a uno: el orden de llegada se respeta por receptor
+        });
+        procesador.ProcessMessageAsync += async args => await AtenderAsync(receptor, tipo, args, manejador);
+        // Obligatorio: sin un manejador de errores, StartProcessingAsync lanza.
+        procesador.ProcessErrorAsync += args =>
+        {
+            Ui.Mal($"{receptor}: error de Service Bus ({args.ErrorSource}): {args.Exception.Message}");
+            return Task.CompletedTask;
+        };
+        lock (_procesadores) _procesadores.Add(procesador);
+        await procesador.StartProcessingAsync();
+    }
+
+    private async Task AtenderAsync<T>(string receptor, string tipo, ProcessMessageEventArgs args, Func<T, CancellationToken, Task> manejador)
+    {
+        var mensaje = args.Message;
+        var evento = (T)ContratoHormonas.Leer(typeof(T), mensaje.Body.ToMemory().Span, mensaje.MessageId);
+
+        // Primero atender, DESPUÉS completar: si el proceso muere en medio, el mensaje vuelve.
+        await manejador(evento, args.CancellationToken);
+        await args.CompleteMessageAsync(mensaje);
+        Interlocked.Decrement(ref _pendientes);
     }
 
     public async ValueTask PublicarAsync<T>(T evento, CancellationToken ct = default) where T : notnull
@@ -54,11 +104,39 @@ public sealed class BusServiceBus : IAsyncDisposable
             ContentType = "application/json",
             ApplicationProperties = { ["musa-tipo"] = ContratoHormonas.NombreDe(tipo), ["musa-version"] = ContratoHormonas.Version },
         };
-        await _emisor.SendMessageAsync(mensaje, ct); // vuelve cuando el servicio lo aceptó
+        // Se suman las entregas ANTES de enviar: un receptor rápido podría restar antes de que se sume.
+        Interlocked.Add(ref _pendientes, _receptoresPorTipo.GetValueOrDefault(tipo));
+        try
+        {
+            await _emisor.SendMessageAsync(mensaje, ct); // vuelve cuando el servicio lo aceptó
+        }
+        catch
+        {
+            Interlocked.Add(ref _pendientes, -_receptoresPorTipo.GetValueOrDefault(tipo));
+            throw;
+        }
+    }
+
+    /// <summary>Solo sabe de los receptores de ESTE proceso, como en RabbitMQ.</summary>
+    public async Task EsperarInactivoAsync(CancellationToken ct = default)
+    {
+        while (Volatile.Read(ref _pendientes) > 0)
+            await Task.Delay(20, ct);
+    }
+
+    /// <summary>Los nombres de suscripción van en ASCII y con largo acotado: «Analítica.PedidoCreado» → «Analitica.PedidoCreado».</summary>
+    // FormD separa la tilde de su letra («í» → «i» + «´»); después se quedan solo letras y dígitos ASCII, guion y guion bajo.
+    private static string NombreDeSuscripcion(string receptor, string tipo)
+    {
+        var limpio = new string(receptor.Normalize(System.Text.NormalizationForm.FormD)
+                                        .Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_').ToArray());
+        var nombre = $"{limpio}.{tipo}";
+        return nombre.Length <= 50 ? nombre : nombre[..50];
     }
 
     public async ValueTask DisposeAsync()
     {
+        foreach (var p in _procesadores) { await p.StopProcessingAsync(); await p.DisposeAsync(); }
         await _emisor.DisposeAsync();
         await _cliente.DisposeAsync();
     }
