@@ -1,4 +1,33 @@
-# Musa · demo en consola de código mantenible y evolutivo
+# Musa evolutivo · el demo, construido paso a paso
+
+> **Este repositorio es una historia, no solo un código.** 90 commits en 56 ramas `feature/…` cuentan cómo una idea
+> («los objetos son células que se hablan con mensajes», Alan Kay) se volvió una tienda online de arte en .NET 10 que
+> corre sobre memoria, RabbitMQ, Azure Service Bus o Amazon SQS **sin reescribirse**. Cada commit compila; cada merge a
+> `develop` deja el proyecto funcionando; `main` solo recibe versiones (`v0.1` → `v1.0`).
+>
+> **Empieza por [`docs/como-se-construyo.md`](docs/como-se-construyo.md)**: las dos fases (la fundación desarmada en 30
+> commits atómicos y los 59 commits reales de la evolución), el git flow, cómo mutó cada célula y cómo contar el proyecto
+> en una entrevista de arquitectura en 5 minutos.
+
+```bash
+git log --graph --oneline --first-parent develop    # los 56 pasos
+git checkout v0.2                                    # el proyecto con los 11 conceptos
+dotnet run --project src/Musa.Demo -- --todas        # todas las escenas de ese punto
+dotnet test MusaDemo.slnx                            # las funciones de aptitud (la parte de integración necesita Docker)
+```
+
+| Versión | Qué se puede mostrar |
+|---|---|
+| `v0.1` | Cascarón, dominio con membrana, puertos y adaptadores, hormonas y el caso de uso |
+| `v0.2` | Los 11 conceptos, una escena cada uno |
+| `v0.3` | De tienda a plataforma: variantes, dinero, vendedores, ejemplares, negociación, liquidaciones |
+| `v0.4` | Mensajería confiable: bandeja de salida, mensajes muertos, operaciones atómicas, RabbitMQ |
+| `v0.5` | Distribuido sin caos: procesos aparte, contrato explícito, bandeja compartida, puertos |
+| `v1.0` | Azure Service Bus, Amazon SQS, observabilidad de punta a punta, mapa mental y pendientes |
+
+---
+
+## El demo: Musa · código mantenible y evolutivo
 
 > Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md). Hacia dónde puede crecer (plataforma, red social, distribuido): [`docs/evolucion.md`](docs/evolucion.md).
 > **Lo que falta:** [`docs/pendientes.md`](docs/pendientes.md), de lo que decide el negocio a lo que solo puede correr el dueño de las cuentas.
