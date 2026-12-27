@@ -31,3 +31,11 @@ y en el documento compartido «Musa: preguntas abiertas para el cliente».
 | R13 · Límite de uso o caída prolongada de un proveedor | Un ente externo puede caerse horas | Caché con vencimiento y circuit breaker |
 | R14 · Datos personales enviados a terceros | Notificaciones tiene su propia copia de nombres | Datos mínimos; nunca a APIs de práctica |
 | R21 · Filas sin contrapresión | Un receptor lento acumula memoria | Canales acotados o el broker |
+
+## 4. Lo que existe pero solo puede correr el dueño de las cuentas
+
+| Qué | Cómo correrlo |
+|---|---|
+| Azure Service Bus real | `dotnet user-secrets set MUSA_SERVICEBUS "<cadena>" --project src/Musa.Demo` y `--todas` |
+| LocalStack (SNS + SQS) | `export LOCALSTACK_AUTH_TOKEN=…` y `dotnet test --filter ContratoSqsLocalStack` |
+| AWS real (SNS + SQS) | Perfil de AWS, `MUSA_PRUEBAS_AWS=1 AWS_REGION=…` y `dotnet test --filter ContratoSqsAws` (puede costar) |
