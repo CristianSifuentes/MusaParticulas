@@ -150,3 +150,12 @@ El orden importa: primero lo que hace tolerable a un broker, después el broker.
 - **Las 9 tablas de Musa.** Paises, Sucursales, Empleados, TiposCliente, Clientes, Categorias, Productos, Pedidos, DetallePedidos: se leen, nunca se escriben. Las tablas nuevas (Variantes, Ejemplares, SubPedidos, Umbrales, BandejaDeEntrada…) están propuestas como pasos de expandir y contraer.
 - **Pruebas.** `tests/Musa.Demo.Tests` (unitarias y de arquitectura, sin Docker) y `tests/Musa.Demo.IntegracionTests` (RabbitMQ, SQL Server y el emulador de Service Bus en contenedores; procesos aparte de verdad).
 - **Comandos.** `dotnet run --project src/Musa.Demo -- --todas` · `dotnet test MusaDemo.slnx` · `MUSA_BUS`, `MUSA_SERVICEBUS`, `MUSA_SQS` (y `MUSA_SNS`), `MUSA_BANDEJA`, `MUSA_RECEPTORES_REMOTOS` para cambiar el transporte sin tocar el código.
+
+## Un camino de estudio de 6 pasos
+
+1. Lee la tabla N1 y explica cada metáfora con tus palabras.
+2. Corre las escenas 1–11 y, en cada una, nombra el principio antes de leer la idea.
+3. Abre un commit `test:` y el `feat:` que lo sigue (por ejemplo, el de la escena 25): mira qué no se tocó.
+4. Elige una rama de N4 y sigue sus escenas en orden; anota qué pregunta al cliente (G) dejó abierta cada una.
+5. Recorre N5 en el orden de la tabla: cada paso responde un «¿y si…?» del anterior.
+6. Termina en N6: cambia `MUSA_BUS`, `MUSA_SERVICEBUS` o `MUSA_SQS` y confirma que el mismo demo corre sobre otro transporte.
