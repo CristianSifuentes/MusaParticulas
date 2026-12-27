@@ -24,3 +24,27 @@ git checkout v0.2 && dotnet run --project src/Musa.Demo -- --todas             #
 - **`main`** solo recibe versiones (merge desde `develop` con etiqueta): `v0.1` fundación, `v0.2` los 11 conceptos, `v0.3` de tienda a plataforma, `v0.4` mensajería confiable, `v0.5` distribuido sin caos, `v1.0` la versión que se muestra.
 - **`develop`** recibe cada feature con `--no-ff`: su primer padre es el paso anterior, así `--first-parent` se lee como un índice.
 - **`feature/NN-…`** sale de `develop` y vuelve a ella. Excepción real: **SQS** (`feature/51` a `53`) salió de la escena 39 **en paralelo** con Service Bus; al integrarse chocó con Service Bus y la observabilidad, y sus merges llevan la resolución verdadera (el mensaje lo cuenta).
+
+## El mapa del código, de lo más abstracto a lo más concreto
+
+```mermaid
+mindmap
+  root((Musa))
+    v0.1 Fundación
+      Cascarón · Ui · IEscena · raíz de composición
+      Membrana · Resultado · 9 tablas · Pedido · reglas · cargos · Notificador
+      Puertos y adaptadores · memoria · SQL Server
+      Hormonas · bus · receptores
+      Caso de uso · ServicioPedidos
+    v0.2 Los 11 conceptos
+      Escenas 1 a 11
+    v0.3 De tienda a plataforma
+      Variante · Dinero · Vendedor · Ejemplar · Creador
+      Idempotencia · en línea · curación · negociación · liquidaciones
+    v0.4 Mensajería confiable
+      Sub-pedido · umbrales · bandeja de salida · muertos · acuerdo único · RabbitMQ · pieza única
+    v0.5 Distribuido sin caos
+      Proceso aparte · contrato · fallas permanentes · bandeja compartida · solo el contrato · fila por receptor · puertos · capacidades
+    v1.0
+      Service Bus · SQS · mapa mental · observabilidad · pendientes
+```
