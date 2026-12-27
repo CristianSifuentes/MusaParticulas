@@ -174,6 +174,7 @@ public sealed class BusEnMemoria : IBusDeEventos
         if (_bandeja is not null && hormona is not null && !await _bandeja.PrimeraVezAsync(receptor, hormona.EventoId))
         {
             Ui.Nota($"{receptor} ignoró un duplicado de {evento.GetType().Name} ({hormona.EventoId.ToString()[..8]})");
+            Trazas.Resultado(tramo, "duplicado");
             QuitarMuerto(receptor, evento);
             return true;
         }
@@ -182,12 +183,14 @@ public sealed class BusEnMemoria : IBusDeEventos
             try
             {
                 await manejar(evento, ct);
+                Trazas.Resultado(tramo, intento == 1 ? "ok" : $"ok al intento {intento}");
                 QuitarMuerto(receptor, evento); // si una entrega posterior lo logró, ya no está muerto
                 return true;
             }
             // «when»: cancelar a propósito no es una falla del receptor; esa sí se deja subir.
             catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
             {
+                Trazas.Fallo(tramo, intento, ex);
                 if (_politica.Reintenta(ex, intento)) // escena 34: la política decide, también por el TIPO de falla
                 {
                     // Espera creciente: 1×, 2×, 4×… la espera base. TimeSpan × double da otro TimeSpan.
@@ -199,7 +202,8 @@ public sealed class BusEnMemoria : IBusDeEventos
                 if (_bandeja is not null && hormona is not null) await _bandeja.OlvidarAsync(receptor, hormona.EventoId); // se podrá reintentar
                 var permanente = intento < _politica.Intentos; // se rindió antes de tiempo: la política la declaró permanente
                 Ui.Mal($"{receptor} falló con {evento.GetType().Name}: {ex.Message}{(permanente ? " (permanente: sin reintentos)" : "")}");
-                lock (_candado) _muertos.Add(new MensajeMuerto(receptor, evento, intento, ex.Message, DateTimeOffset.UtcNow));
+                Trazas.Resultado(tramo, "muerto", ex.Message);
+                lock (_candado) _muertos.Add(new MensajeMuerto(receptor, evento, intento, ex.Message, DateTimeOffset.UtcNow, Trazas.Exportar()));
                 return false;
             }
         }
