@@ -36,7 +36,7 @@ public sealed class ContratoSqsElasticMq(ElasticMqReal elasticMq) : ContratoDelB
     // La bandeja y la política llegan al bus cuando el bus sabe usarlas (pasos 7 y 8).
     protected override async Task<IBusDeEventos> CrearAsync(BandejaDeEntrada bandeja, PoliticaDeReintentos politica)
     {
-        var bus = await BusSqs.ConectarAsync(elasticMq.Cliente(), sns: null, prefijo: $"p{Guid.NewGuid():N}"[..12]);
+        var bus = await BusSqs.ConectarAsync(elasticMq.Cliente(), sns: null, bandeja, prefijo: $"p{Guid.NewGuid():N}"[..12]);
         _buses.Add(bus);
         return bus;
     }

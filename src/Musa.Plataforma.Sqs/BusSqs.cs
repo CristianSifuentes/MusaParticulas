@@ -28,6 +28,7 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
     private readonly IAmazonSQS _sqs;
     private readonly IAmazonSimpleNotificationService? _sns;
     private readonly string? _topicoArn;
+    private readonly IBandejaDeEntrada? _bandeja;
     private readonly string _prefijo;
     private readonly ConcurrentDictionary<Type, int> _receptoresPorTipo = new();
     // SQS no empuja: cada receptor tiene un bucle que pregunta. _apagar los detiene al cerrar el bus.
@@ -35,21 +36,22 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
     private readonly List<Task> _bucles = [];
     private int _pendientes;
 
-    private BusSqs(IAmazonSQS sqs, IAmazonSimpleNotificationService? sns, string? topicoArn, string prefijo)
+    private BusSqs(IAmazonSQS sqs, IAmazonSimpleNotificationService? sns, string? topicoArn, IBandejaDeEntrada? bandeja,
+                   string prefijo)
     {
-        (_sqs, _sns, _topicoArn, _prefijo) = (sqs, sns, topicoArn, prefijo);
+        (_sqs, _sns, _topicoArn, _bandeja, _prefijo) = (sqs, sns, topicoArn, bandeja, prefijo);
     }
 
     public bool ConSns => _sns is not null;
 
     /// <param name="sns">null = sin SNS (ElasticMQ): el abanico se arma por nombre de cola.</param>
-    public static async Task<BusSqs> ConectarAsync(IAmazonSQS sqs, IAmazonSimpleNotificationService? sns,
+    public static async Task<BusSqs> ConectarAsync(IAmazonSQS sqs, IAmazonSimpleNotificationService? sns, IBandejaDeEntrada? bandeja = null,
                                                    string prefijo = "musa", CancellationToken ct = default)
     {
         string? topicoArn = null;
         if (sns is not null)
             topicoArn = (await sns.CreateTopicAsync($"{prefijo}-hormonas", ct)).TopicArn; // idempotente: si existe, devuelve el mismo
-        return new BusSqs(sqs, sns, topicoArn, prefijo);
+        return new BusSqs(sqs, sns, topicoArn, bandeja, prefijo);
     }
 
     public void Suscribir<T>(string receptor, Func<T, CancellationToken, Task> manejador) =>
@@ -123,6 +125,16 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
     {
         var messageId = m.MessageAttributes?.GetValueOrDefault("musa-evento-id")?.StringValue;
         var evento = (T)ContratoHormonas.Leer(typeof(T), Encoding.UTF8.GetBytes(m.Body), messageId);
+
+        // La bandeja de entrada (escena 20): SQS entrega «al menos una vez».
+        var hormona = evento as IHormona;
+        if (_bandeja is not null && hormona is not null && !await _bandeja.PrimeraVezAsync(receptor, hormona.EventoId, ct))
+        {
+            Ui.Nota($"{receptor} ignoró un duplicado de {tipo} ({hormona.EventoId.ToString()[..8]})");
+            await _sqs.DeleteMessageAsync(cola, m.ReceiptHandle, ct);
+            Interlocked.Decrement(ref _pendientes);
+            return;
+        }
 
         // Atender y DESPUÉS borrar: si el proceso muere en medio, el mensaje reaparece cuando vence su visibilidad.
         await manejador(evento, ct);
