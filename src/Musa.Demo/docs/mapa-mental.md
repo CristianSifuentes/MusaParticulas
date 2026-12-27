@@ -19,4 +19,13 @@ mindmap
       Lo único lo decide la base
       Nada se pierde en silencio
       Se comparte el contrato
+    N2 Principios
+      OOP y SOLID
+      Interfaz o abstracta
+      Inyección de dependencias
+      Asíncrono y paralelo
+      Eventos y Rx
+      Acoplamiento y cohesión
+      Composición
+      Resultado o excepción
 ```
