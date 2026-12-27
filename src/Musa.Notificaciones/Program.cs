@@ -1,3 +1,4 @@
+using System.Diagnostics;
 // src/Musa.Notificaciones/Program.cs · el mismo receptor, en otra casa.
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,14 @@ Console.OutputEncoding = Encoding.UTF8;
 // Sin broker este proceso no tiene a quién escuchar: falla al arrancar, con un mensaje que dice qué falta.
 var amqp = Environment.GetEnvironmentVariable("MUSA_BUS")
            ?? throw new InvalidOperationException("Falta MUSA_BUS (amqp://usuario:clave@host:5672): este proceso solo vive junto a un broker.");
+
+// Escena 42 · este proceso escucha sus propias trazas: sin un oyente, .NET no crea los tramos (y la traza se cortaría aquí).
+// En producción esto lo hace el exportador de OpenTelemetry hacia el colector.
+ActivitySource.AddActivityListener(new ActivityListener
+{
+    ShouldListenTo = fuente => fuente.Name == Trazas.Nombre,
+    Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+});
 
 // Generic Host: contenedor, configuración, logging y el ciclo de vida (Ctrl+C → apagado ordenado), sin ASP.NET.
 var builder = Host.CreateApplicationBuilder(args);

@@ -13,6 +13,8 @@ public sealed record PedidoCreado(int PedidoId, int ClienteId, decimal Total, in
 {
     // init: se puede fijar al crear (o en un «with»), nunca después. Guid.NewGuid(): un id único que nace con el evento.
     public Guid EventoId { get; init; } = Guid.NewGuid();
+    /// <summary>Escena 42 · cuándo ocurrió el hecho (R20). Nace sola, como EventoId; null = un mensaje viejo que no lo decía.</summary>
+    public DateTimeOffset? OcurrioEn { get; init; } = DateTimeOffset.UtcNow;
     // ?? : un evento viejo (sin moneda) se lee en la moneda base. Total sigue siendo decimal para los receptores de siempre.
     public Dinero TotalConMoneda => new(Total, Moneda ?? Dinero.MonedaBase);
 }
@@ -26,6 +28,8 @@ public sealed record PedidoEnviado(int PedidoId, int ClienteId, IReadOnlyList<(i
                                    IReadOnlyList<(int VarianteId, int Cantidad)>? Variantes = null) : IHormona
 {
     public Guid EventoId { get; init; } = Guid.NewGuid();
+    /// <summary>Escena 42 · cuándo ocurrió el hecho (R20). Nace sola, como EventoId; null = un mensaje viejo que no lo decía.</summary>
+    public DateTimeOffset? OcurrioEn { get; init; } = DateTimeOffset.UtcNow;
 }
 
 // Escena 25 · R17. Una hormona NUEVA en vez de cambiar el significado de la vieja: PedidoEnviado sigue diciendo
@@ -35,6 +39,8 @@ public sealed record SubPedidoEnviado(int PedidoId, int ClienteId, int VendedorI
                                       IReadOnlyList<(int VarianteId, int Cantidad)> Variantes) : IHormona
 {
     public Guid EventoId { get; init; } = Guid.NewGuid();
+    /// <summary>Escena 42 · cuándo ocurrió el hecho (R20). Nace sola, como EventoId; null = un mensaje viejo que no lo decía.</summary>
+    public DateTimeOffset? OcurrioEn { get; init; } = DateTimeOffset.UtcNow;
 }
 
 /// <summary>
@@ -44,4 +50,7 @@ public sealed record SubPedidoEnviado(int PedidoId, int ClienteId, int VendedorI
 public interface IHormona
 {
     Guid EventoId { get; }
+
+    /// <summary>Escena 42 · R20: un hecho sin hora no se puede ordenar ni auditar. Null solo en mensajes anteriores a la escena.</summary>
+    DateTimeOffset? OcurrioEn { get; }
 }

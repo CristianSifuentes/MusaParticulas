@@ -1,6 +1,7 @@
 // Musa.Plataforma/BusRabbitMq.cs · el mismo IBusDeEventos, sobre un broker de verdad. Un adaptador, como PaisesRestCountries.
 using Musa.Contratos;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Text.Json;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
@@ -99,6 +100,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
                 Interlocked.Decrement(ref _pendientes);
                 return;
             }
+            using var tramo = Trazas.Procesar(receptor, evento!, Trazas.Importar(Texto(entrega.BasicProperties, Trazas.Encabezado)), "rabbitmq");
             var hormona = evento as IHormona;
             if (_bandeja is not null && hormona is not null && !await _bandeja.PrimeraVezAsync(receptor, hormona.EventoId))
             {
@@ -148,6 +150,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
         var tipo = evento.GetType();
         // Escena 33 · solo las hormonas viajan por el broker: tienen contrato en el cable.
         var hormona = evento as IHormona ?? throw new ArgumentException($"{tipo.Name} no es una hormona: no viaja por el broker.", nameof(evento));
+        using var tramo = Trazas.Publicar(evento, "rabbitmq");
         // El sobre (DC21): identidad, tipo y formato viajan en las propiedades del mensaje, no dentro del JSON.
         var propiedades = new BasicProperties
         {
@@ -155,7 +158,7 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
             Type = ContratoHormonas.NombreDe(tipo), // el nombre del CONTRATO, no el de la clase de C#
             ContentType = "application/json",
             Persistent = true,
-            Headers = new Dictionary<string, object?> { ["musa-version"] = ContratoHormonas.Version },
+            Headers = new Dictionary<string, object?> { ["musa-version"] = ContratoHormonas.Version, [Trazas.Encabezado] = Trazas.Exportar() },
         };
         var cuerpo = ContratoHormonas.Escribir(hormona); // routing key: el nombre del tipo, como antes (las colas no cambian)
         // Cuántos receptores de ESTE proceso la van a procesar: EsperarInactivoAsync espera a que lleguen a cero.
@@ -186,6 +189,10 @@ public sealed class BusRabbitMq : IBusDeEventos, IAsyncDisposable
     }
 
     public async Task<uint> MuertosEnColaAsync(CancellationToken ct = default) => await _publicador.MessageCountAsync(ColaDeMuertos, ct);
+    /// <summary>RabbitMQ entrega los encabezados de texto como bytes.</summary>
+    private static string? Texto(IReadOnlyBasicProperties p, string nombre) =>
+        p.Headers?.TryGetValue(nombre, out var v) == true ? v switch { byte[] b => System.Text.Encoding.UTF8.GetString(b), string s => s, _ => null } : null;
+
 
     // El número de intento viaja en un encabezado propio: sin él, es la primera entrega.
     private static int Intento(IReadOnlyBasicProperties p) =>

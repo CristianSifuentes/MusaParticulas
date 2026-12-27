@@ -37,6 +37,8 @@ public sealed class ServicioPedidos(
     // Task<Resultado<Pedido>>: asíncrono (lee el catálogo) y con respuesta de negocio: el pedido, o por qué no.
     public async Task<Resultado<Pedido>> CrearAsync(SolicitudPedido solicitud, CancellationToken ct = default)
     {
+        using var tramo = Trazas.Fuente.StartActivity("crear pedido"); // escena 42: la raíz de la traza del pedido
+        tramo?.SetTag("musa.cliente_id", solicitud.ClienteId);
         // Dos lecturas independientes de E/S → en paralelo, sin bloquear hilos.
         // Se ARRANCAN las dos (sin await) y después se espera a ambas: el tiempo total es el de la más lenta.
         var clientesTarea = catalogo.ClientesAsync(ct);
@@ -74,6 +76,7 @@ public sealed class ServicioPedidos(
         if (!descuento.Exito) return Resultado<Pedido>.Falla(descuento.Error!);
         var d = pedido.AplicarDescuento(descuento.Valor!.Monto);
         if (!d.Exito) return Resultado<Pedido>.Falla(d.Error!); // la membrana rechazó el descuento: no hay pedido
+        tramo?.SetTag("musa.pedido_id", pedido.PedidoId);
 
         // Escena 27 · DC23: el pedido y su hormona se guardan juntos; publicar es un paso aparte que puede fallar sin perder nada.
         await repositorio.GuardarAsync(pedido, [new PedidoCreado(pedido.PedidoId, pedido.ClienteId, pedido.Total,
@@ -93,6 +96,8 @@ public sealed class ServicioPedidos(
     // Func<Pedido, Resultado>: QUÉ mensaje se le manda a la célula lo decide quien llama; el resto (guardar, avisar) es común.
     private async Task<Resultado> DespacharAsync(int pedidoId, Func<Pedido, Resultado> despachar, CancellationToken ct)
     {
+        using var tramo = Trazas.Fuente.StartActivity("despachar pedido");
+        tramo?.SetTag("musa.pedido_id", pedidoId);
         var pedido = repositorio.Obtener(pedidoId);
         if (pedido is null) return Resultado.Falla($"El pedido {pedidoId} no existe.");
 

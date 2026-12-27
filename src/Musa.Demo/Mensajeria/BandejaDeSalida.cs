@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 // Mensajeria/BandejaDeSalida.cs · la vesícula: la hormona espera aquí, guardada con el pedido, hasta que salga.
 namespace Musa.Demo.Mensajeria;
 
@@ -17,7 +19,9 @@ public sealed class BandejaDeSalida
     private readonly Lock _candado = new();
     private readonly SemaphoreSlim _turno = new(1, 1); // un solo relevo a la vez: el orden de salida es el de llegada
     // Cada hormona con sus intentos fallidos: la fila de la vesícula.
-    private readonly List<(IHormona Hormona, int Intentos)> _pendientes = [];
+    // Escena 42: cada hormona guarda el contexto de traza de quien la guardó. El relevo puede publicarla minutos después,
+    // desde otro hilo o tras un reinicio, y la traza sigue siendo la del pedido (en SQL: una columna Traza en la tabla).
+    private readonly List<(IHormona Hormona, int Intentos, ActivityContext Contexto)> _pendientes = [];
     private readonly List<(IHormona Hormona, string Motivo)> _muertas = [];
 
     public IReadOnlyList<IHormona> Pendientes { get { lock (_candado) return [.. _pendientes.Select(p => p.Hormona)]; } }
@@ -26,7 +30,8 @@ public sealed class BandejaDeSalida
     /// <summary>Solo lo llama quien guarda, dentro de su transacción. Aquí no se publica nada.</summary>
     public void Encolar(IEnumerable<IHormona> hormonas)
     {
-        lock (_candado) _pendientes.AddRange(hormonas.Select(h => (h, 0)));
+        var contexto = Activity.Current?.Context ?? default;
+        lock (_candado) _pendientes.AddRange(hormonas.Select(h => (h, 0, contexto)));
     }
 
     /// <summary>
@@ -43,11 +48,13 @@ public sealed class BandejaDeSalida
             while (true)
             {
                 IHormona hormona;
+                ActivityContext contexto;
                 lock (_candado)
                 {
                     if (_pendientes.Count == 0) return publicadas;
-                    hormona = _pendientes[0].Hormona; // siempre la PRIMERA: el orden de salida es el de llegada
+                    (hormona, _, contexto) = _pendientes[0];
                 }
+                using var despacho = Trazas.Fuente.StartActivity($"despachar {hormona.GetType().Name}", ActivityKind.Internal, contexto);
                 try
                 {
                     // PublicarAsync<object>: la hormona viaja como lo que es en tiempo de ejecución (el bus mira GetType()).
@@ -56,12 +63,13 @@ public sealed class BandejaDeSalida
                 // «when»: un filtro de excepción. Cancelar no es una falla del broker: esa sí se deja subir.
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
+                    despacho?.SetStatus(ActivityStatusCode.Error, ex.Message); // la traza muestra el intento que no salió
                     lock (_candado)
                     {
                         var intentos = _pendientes[0].Intentos + 1;
                         if (intentos < MaxIntentos)
                         {
-                            _pendientes[0] = (hormona, intentos);
+                            _pendientes[0] = (hormona, intentos, contexto);
                             return publicadas; // queda primera en la fila: la próxima vuelta la reintenta
                         }
                         _pendientes.RemoveAt(0);
