@@ -75,4 +75,6 @@ public sealed class ContratoSqsLocalStack(LocalStackReal localStack) : ContratoD
 
     [FactConLocalStack] public Task Sobre() => El_sobre_llega_entero();
     [FactConLocalStack] public Task Abanico() => Cada_receptor_recibe_su_copia();
+    [FactConLocalStack] public Task Duplicado() => Un_duplicado_no_produce_un_segundo_efecto();
+    [FactConLocalStack] public Task Pasajero() => Lo_pasajero_se_reintenta_y_no_muere();
 }
