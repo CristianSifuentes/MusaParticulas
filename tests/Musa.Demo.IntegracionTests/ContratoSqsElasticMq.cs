@@ -41,8 +41,16 @@ public sealed class ContratoSqsElasticMq(ElasticMqReal elasticMq) : ContratoDelB
         return bus;
     }
 
-    // Todavía no sabe contar sus muertos: llega en el paso 10, con MuertosEnColaAsync.
-    protected override Task<int> MuertosAsync(IBusDeEventos bus) => Task.FromResult(0);
+    protected override async Task<int> MuertosAsync(IBusDeEventos bus)
+    {
+        for (var i = 0; i < 50; i++)
+        {
+            var n = await ((BusSqs)bus).MuertosEnColaAsync();
+            if (n > 0) return n;
+            await Task.Delay(100);
+        }
+        return 0;
+    }
 
     public Task InitializeAsync() => Task.CompletedTask;
     public async Task DisposeAsync() { foreach (var b in _buses) await b.DisposeAsync(); }

@@ -35,6 +35,7 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
     private readonly PoliticaDeReintentos _politica;
     private readonly string _prefijo;
     private readonly ConcurrentDictionary<Type, int> _receptoresPorTipo = new();
+    private readonly List<string> _colasDeMuertos = [];
     // SQS no empuja: cada receptor tiene un bucle que pregunta. _apagar los detiene al cerrar el bus.
     private readonly CancellationTokenSource _apagar = new();
     private readonly List<Task> _bucles = [];
@@ -68,6 +69,7 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
         // Crear una cola que ya existe con los mismos atributos devuelve la misma URL: idempotente.
         var cola = (await _sqs.CreateQueueAsync(nombre)).QueueUrl;
         var muertos = (await _sqs.CreateQueueAsync($"{nombre}-muertos")).QueueUrl; // nace con la cola; se usa desde el paso 8
+        lock (_colasDeMuertos) _colasDeMuertos.Add(muertos);
 
         // Con SNS: la cola se suscribe al tópico con un filtro por tipo y entrega cruda (el cuerpo llega tal cual, sin sobre de SNS).
         if (_sns is not null)
@@ -229,6 +231,17 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
     {
         while (Volatile.Read(ref _pendientes) > 0)
             await Task.Delay(20, ct);
+    }
+
+    // ApproximateNumberOfMessages: SQS da el número aproximado; para una prueba que espera un poco, alcanza.
+    public async Task<int> MuertosEnColaAsync(CancellationToken ct = default)
+    {
+        string[] colas;
+        lock (_colasDeMuertos) colas = [.. _colasDeMuertos];
+        var total = 0;
+        foreach (var c in colas)
+            total += int.Parse((await _sqs.GetQueueAttributesAsync(c, ["ApproximateNumberOfMessages"], ct)).Attributes["ApproximateNumberOfMessages"]);
+        return total;
     }
 
     /// <summary>Nombres de cola de SQS: letras, dígitos, guiones y guiones bajos.</summary>
