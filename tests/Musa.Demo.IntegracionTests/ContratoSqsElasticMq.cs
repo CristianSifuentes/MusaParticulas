@@ -1,0 +1,52 @@
+// tests/Musa.Demo.IntegracionTests/ContratoSqsElasticMq.cs · el MISMO contrato del bus, contra ElasticMQ (un emulador de SQS sin cuenta).
+using Amazon.Runtime;
+using Amazon.SQS;
+using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Containers;
+using Musa.Plataforma.Sqs;
+
+namespace Musa.Demo.IntegracionTests;
+
+/// <summary>
+/// Escena 41 · ElasticMQ: un emulador de SQS de código abierto, sin cuenta. No emula SNS, así que el bus corre en su modo
+/// «sin SNS» (abanico por nombre de cola). Las credenciales son de relleno: ElasticMQ no las valida y no son secretos.
+/// </summary>
+public sealed class ElasticMqReal : IAsyncLifetime
+{
+    public IContainer Contenedor { get; } = new ContainerBuilder("softwaremill/elasticmq-native:latest")
+        .WithPortBinding(9324, assignRandomHostPort: true)
+        .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r => r.ForPort(9324).ForPath("/?Action=ListQueues")))
+        .Build();
+
+    public IAmazonSQS Cliente() => new AmazonSQSClient(new BasicAWSCredentials("relleno", "relleno"), new AmazonSQSConfig
+    {
+        ServiceURL = $"http://{Contenedor.Hostname}:{Contenedor.GetMappedPublicPort(9324)}",
+        AuthenticationRegion = "elasticmq",
+    });
+
+    public Task InitializeAsync() => Contenedor.StartAsync();
+    public Task DisposeAsync() => Contenedor.DisposeAsync().AsTask();
+}
+
+/// <summary>El MISMO contrato del bus, contra ElasticMQ.</summary>
+public sealed class ContratoSqsElasticMq(ElasticMqReal elasticMq) : ContratoDelBus, IClassFixture<ElasticMqReal>, IAsyncLifetime
+{
+    private readonly List<BusSqs> _buses = [];
+
+    // La bandeja y la política llegan al bus cuando el bus sabe usarlas (pasos 7 y 8).
+    protected override async Task<IBusDeEventos> CrearAsync(BandejaDeEntrada bandeja, PoliticaDeReintentos politica)
+    {
+        var bus = await BusSqs.ConectarAsync(elasticMq.Cliente(), sns: null, prefijo: $"p{Guid.NewGuid():N}"[..12]);
+        _buses.Add(bus);
+        return bus;
+    }
+
+    // Todavía no sabe contar sus muertos: llega en el paso 10, con MuertosEnColaAsync.
+    protected override Task<int> MuertosAsync(IBusDeEventos bus) => Task.FromResult(0);
+
+    public Task InitializeAsync() => Task.CompletedTask;
+    public async Task DisposeAsync() { foreach (var b in _buses) await b.DisposeAsync(); }
+
+    [FactConDocker] public Task Sobre() => El_sobre_llega_entero();
+    [FactConDocker] public Task Abanico() => Cada_receptor_recibe_su_copia();
+}
