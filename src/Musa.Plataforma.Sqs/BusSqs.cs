@@ -20,6 +20,9 @@ namespace Musa.Plataforma.Sqs;
 ///     el atributo «musa-tipo-clr» y entrega cruda. Quien publica no conoce las colas.
 ///   - SIN SNS (ElasticMQ, que solo emula SQS): quien publica busca las colas «{prefijo}-*-{tipo}» por su NOMBRE y manda una
 ///     copia a cada una. Es una diferencia real con AWS, escrita: el publicador depende de una convención de nombres.
+/// Reintentos: SQS cuenta las recepciones (ApproximateReceiveCount); al fallar se cambia la visibilidad para reintentar con
+/// espera, y al rendirse (o con una FallaPermanente) se copia a la cola de muertos y se borra. Colas estándar: el orden es
+/// «lo mejor posible», no garantizado (para orden estricto, colas FIFO).
 /// </summary>
 public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
 {
@@ -29,6 +32,7 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
     private readonly IAmazonSimpleNotificationService? _sns;
     private readonly string? _topicoArn;
     private readonly IBandejaDeEntrada? _bandeja;
+    private readonly PoliticaDeReintentos _politica;
     private readonly string _prefijo;
     private readonly ConcurrentDictionary<Type, int> _receptoresPorTipo = new();
     // SQS no empuja: cada receptor tiene un bucle que pregunta. _apagar los detiene al cerrar el bus.
@@ -37,21 +41,21 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
     private int _pendientes;
 
     private BusSqs(IAmazonSQS sqs, IAmazonSimpleNotificationService? sns, string? topicoArn, IBandejaDeEntrada? bandeja,
-                   string prefijo)
+                   PoliticaDeReintentos politica, string prefijo)
     {
-        (_sqs, _sns, _topicoArn, _bandeja, _prefijo) = (sqs, sns, topicoArn, bandeja, prefijo);
+        (_sqs, _sns, _topicoArn, _bandeja, _politica, _prefijo) = (sqs, sns, topicoArn, bandeja, politica, prefijo);
     }
 
     public bool ConSns => _sns is not null;
 
     /// <param name="sns">null = sin SNS (ElasticMQ): el abanico se arma por nombre de cola.</param>
     public static async Task<BusSqs> ConectarAsync(IAmazonSQS sqs, IAmazonSimpleNotificationService? sns, IBandejaDeEntrada? bandeja = null,
-                                                   string prefijo = "musa", CancellationToken ct = default)
+                                                   PoliticaDeReintentos? politica = null, string prefijo = "musa", CancellationToken ct = default)
     {
         string? topicoArn = null;
         if (sns is not null)
             topicoArn = (await sns.CreateTopicAsync($"{prefijo}-hormonas", ct)).TopicArn; // idempotente: si existe, devuelve el mismo
-        return new BusSqs(sqs, sns, topicoArn, bandeja, prefijo);
+        return new BusSqs(sqs, sns, topicoArn, bandeja, politica ?? new PoliticaDeReintentos(3, TimeSpan.Zero), prefijo);
     }
 
     public void Suscribir<T>(string receptor, Func<T, CancellationToken, Task> manejador) =>
@@ -135,9 +139,41 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
             Interlocked.Decrement(ref _pendientes);
             return;
         }
-
         // Atender y DESPUÉS borrar: si el proceso muere en medio, el mensaje reaparece cuando vence su visibilidad.
-        await manejador(evento, ct);
+        try
+        {
+            await manejador(evento, ct);
+            await _sqs.DeleteMessageAsync(cola, m.ReceiptHandle, ct);
+            Interlocked.Decrement(ref _pendientes);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            if (_bandeja is not null && hormona is not null) await _bandeja.OlvidarAsync(receptor, hormona.EventoId, ct);
+            var intento = int.Parse(m.Attributes?.GetValueOrDefault("ApproximateReceiveCount") ?? "1"); // lo cuenta SQS
+            if (!_politica.Reintenta(ex, intento))
+            {
+                Ui.Mal($"{receptor} falló con {tipo}: {ex.Message} → cola de muertos");
+                await AMuertosAsync(cola, muertos, m, "sin-mas-intentos", ct);
+                return;
+            }
+            var espera = _politica.Espera * Math.Pow(2, intento - 1);
+            Ui.Nota($"{receptor} falló con {tipo} (intento {intento} de {_politica.Intentos}): {ex.Message}. Reintenta en {espera.TotalMilliseconds:0} ms");
+            // SQS mide la visibilidad en segundos: una espera menor a 1 s vuelve enseguida.
+            await _sqs.ChangeMessageVisibilityAsync(cola, m.ReceiptHandle, (int)Math.Ceiling(espera.TotalSeconds), ct);
+        }
+    }
+
+    /// <summary>Copiar a muertos y LUEGO borrar: si el proceso cae en medio, queda duplicado en muertos, nunca perdido.</summary>
+    private async Task AMuertosAsync(string cola, string muertos, Message m, string motivo, CancellationToken ct)
+    {
+        await _sqs.SendMessageAsync(new SendMessageRequest
+        {
+            QueueUrl = muertos, MessageBody = m.Body,
+            MessageAttributes = new Dictionary<string, MessageAttributeValue>(m.MessageAttributes ?? [])
+            {
+                ["musa-motivo"] = new() { DataType = "String", StringValue = motivo },
+            },
+        }, ct);
         await _sqs.DeleteMessageAsync(cola, m.ReceiptHandle, ct);
         Interlocked.Decrement(ref _pendientes);
     }
