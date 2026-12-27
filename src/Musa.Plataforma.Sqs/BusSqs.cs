@@ -1,11 +1,13 @@
 // src/Musa.Plataforma.Sqs/BusSqs.cs · el mismo bus sobre Amazon SQS: una cola por receptor, y SNS (si lo hay) para el abanico.
 using System.Collections.Concurrent;
 using System.Text;
+using System.Text.Json;
 using Amazon.SimpleNotificationService;
 using Amazon.SimpleNotificationService.Model;
 using Amazon.SQS;
 using Amazon.SQS.Model;
 using Musa.Contratos;
+using Musa.Plataforma;
 // Los dos SDK tienen un MessageAttributeValue: el alias dice cuál es el de SQS.
 using MessageAttributeValue = Amazon.SQS.Model.MessageAttributeValue;
 
@@ -19,8 +21,7 @@ namespace Musa.Plataforma.Sqs;
 ///   - SIN SNS (ElasticMQ, que solo emula SQS): quien publica busca las colas «{prefijo}-*-{tipo}» por su NOMBRE y manda una
 ///     copia a cada una. Es una diferencia real con AWS, escrita: el publicador depende de una convención de nombres.
 /// </summary>
-// Paso 3: todavía no es un IBusDeEventos (no sabe suscribir). Lo será en el paso 4.
-public sealed class BusSqs
+public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
 {
     // El atributo que filtra: el nombre del tipo .NET, como en el Subject de Service Bus.
     private const string AtributoTipo = "musa-tipo-clr";
@@ -29,6 +30,9 @@ public sealed class BusSqs
     private readonly string? _topicoArn;
     private readonly string _prefijo;
     private readonly ConcurrentDictionary<Type, int> _receptoresPorTipo = new();
+    // SQS no empuja: cada receptor tiene un bucle que pregunta. _apagar los detiene al cerrar el bus.
+    private readonly CancellationTokenSource _apagar = new();
+    private readonly List<Task> _bucles = [];
     private int _pendientes;
 
     private BusSqs(IAmazonSQS sqs, IAmazonSimpleNotificationService? sns, string? topicoArn, string prefijo)
@@ -46,6 +50,84 @@ public sealed class BusSqs
         if (sns is not null)
             topicoArn = (await sns.CreateTopicAsync($"{prefijo}-hormonas", ct)).TopicArn; // idempotente: si existe, devuelve el mismo
         return new BusSqs(sqs, sns, topicoArn, prefijo);
+    }
+
+    public void Suscribir<T>(string receptor, Func<T, CancellationToken, Task> manejador) =>
+        SuscribirAsync(receptor, manejador).GetAwaiter().GetResult(); // la interfaz nació síncrona: se espera al arrancar
+
+    private async Task SuscribirAsync<T>(string receptor, Func<T, CancellationToken, Task> manejador)
+    {
+        var tipo = typeof(T).Name;
+        var nombre = $"{_prefijo}-{Limpio(receptor)}-{tipo}";
+        // Crear una cola que ya existe con los mismos atributos devuelve la misma URL: idempotente.
+        var cola = (await _sqs.CreateQueueAsync(nombre)).QueueUrl;
+        var muertos = (await _sqs.CreateQueueAsync($"{nombre}-muertos")).QueueUrl; // nace con la cola; se usa desde el paso 8
+
+        // Con SNS: la cola se suscribe al tópico con un filtro por tipo y entrega cruda (el cuerpo llega tal cual, sin sobre de SNS).
+        if (_sns is not null)
+        {
+            var colaArn = (await _sqs.GetQueueAttributesAsync(cola, ["QueueArn"])).Attributes["QueueArn"];
+            await _sqs.SetQueueAttributesAsync(cola, new Dictionary<string, string>
+            {
+                // Solo el tópico de este bus puede escribir en la cola.
+                ["Policy"] = JsonSerializer.Serialize(new
+                {
+                    Version = "2012-10-17",
+                    Statement = new[]
+                    {
+                        new
+                        {
+                            Effect = "Allow", Principal = new { Service = "sns.amazonaws.com" }, Action = "sqs:SendMessage", Resource = colaArn,
+                            Condition = new { ArnEquals = new Dictionary<string, string> { ["aws:SourceArn"] = _topicoArn! } },
+                        },
+                    },
+                }),
+            });
+            await _sns.SubscribeAsync(new SubscribeRequest
+            {
+                TopicArn = _topicoArn, Protocol = "sqs", Endpoint = colaArn,
+                Attributes = new Dictionary<string, string>
+                {
+                    ["RawMessageDelivery"] = "true",
+                    ["FilterPolicy"] = $$"""{"{{AtributoTipo}}":["{{tipo}}"]}""",
+                },
+            });
+        }
+        _receptoresPorTipo.AddOrUpdate(typeof(T), 1, (_, n) => n + 1);
+        lock (_bucles) _bucles.Add(Task.Run(() => AtenderAsync(receptor, tipo, cola, muertos, manejador)));
+    }
+
+    // Long polling: WaitTimeSeconds = 1 espera hasta un segundo a que llegue algo, en vez de preguntar sin parar.
+    private async Task AtenderAsync<T>(string receptor, string tipo, string cola, string muertos, Func<T, CancellationToken, Task> manejador)
+    {
+        var ct = _apagar.Token;
+        while (!ct.IsCancellationRequested)
+        {
+            ReceiveMessageResponse respuesta;
+            try
+            {
+                respuesta = await _sqs.ReceiveMessageAsync(new ReceiveMessageRequest
+                {
+                    QueueUrl = cola, MaxNumberOfMessages = 1, WaitTimeSeconds = 1,
+                    MessageAttributeNames = ["All"], MessageSystemAttributeNames = ["ApproximateReceiveCount"],
+                }, ct);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
+            foreach (var m in respuesta.Messages ?? [])
+                await EntregarAsync(receptor, tipo, cola, muertos, m, manejador, ct);
+        }
+    }
+
+    private async Task EntregarAsync<T>(string receptor, string tipo, string cola, string muertos, Message m,
+                                        Func<T, CancellationToken, Task> manejador, CancellationToken ct)
+    {
+        var messageId = m.MessageAttributes?.GetValueOrDefault("musa-evento-id")?.StringValue;
+        var evento = (T)ContratoHormonas.Leer(typeof(T), Encoding.UTF8.GetBytes(m.Body), messageId);
+
+        // Atender y DESPUÉS borrar: si el proceso muere en medio, el mensaje reaparece cuando vence su visibilidad.
+        await manejador(evento, ct);
+        await _sqs.DeleteMessageAsync(cola, m.ReceiptHandle, ct);
+        Interlocked.Decrement(ref _pendientes);
     }
 
     // El sobre (DC25) va en los atributos del mensaje: el cuerpo es el contrato v1, igual que en los otros brokers.
@@ -99,5 +181,18 @@ public sealed class BusSqs
     {
         while (Volatile.Read(ref _pendientes) > 0)
             await Task.Delay(20, ct);
+    }
+
+    /// <summary>Nombres de cola de SQS: letras, dígitos, guiones y guiones bajos.</summary>
+    private static string Limpio(string receptor) =>
+        new(receptor.Normalize(NormalizationForm.FormD).Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_').ToArray());
+
+    public async ValueTask DisposeAsync()
+    {
+        _apagar.Cancel();
+        Task[] bucles;
+        lock (_bucles) bucles = [.. _bucles];
+        try { await Task.WhenAll(bucles); } catch (OperationCanceledException) { }
+        _apagar.Dispose();
     }
 }
