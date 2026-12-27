@@ -9,7 +9,8 @@ using Musa.Demo.Salida;
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E42_Observabilidad : IEscena
+public sealed class E42_Observabilidad(ILectorCatalogo catalogo, ILectorVariantes variantes, CalculadoraDescuentos descuentos,
+                                       ILectorGeografia geografia) : IEscena
 {
     public int Numero => 42;
     public string Titulo => "Observabilidad: seguir un pedido de punta a punta";
@@ -22,8 +23,17 @@ public sealed class E42_Observabilidad : IEscena
         + "después siga en la traza del pedido. Con el id de traza veo dónde se cortó: si se publicó, si el receptor falló, cuántos "
         + "reintentos hubo, y si terminó en mensajes muertos.");
 
-    public Task EjecutarAsync(CancellationToken ct)
+    public async Task EjecutarAsync(CancellationToken ct)
     {
+        var tramos = new ConcurrentQueue<Activity>();
+        using var oyente = new ActivityListener // en producción: el exportador de OpenTelemetry hacia un colector
+        {
+            ShouldListenTo = f => f.Name == Trazas.Nombre,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = tramos.Enqueue,
+        };
+        ActivitySource.AddActivityListener(oyente);
+
         Ui.Paso("Auditoría · R20, el sobre a medias");
         Ui.Info("Cada hormona tenía identidad (EventoId, escena 20), pero no hora ni rastro: no se podía ordenar ni seguir entre procesos.");
         Ui.Nota("La bandeja de salida (27), el broker (30), el proceso aparte (32) y los reintentos (28) multiplicaron los lugares donde algo se puede perder.");
@@ -33,6 +43,40 @@ public sealed class E42_Observabilidad : IEscena
         Ui.Ok("Trazas: System.Diagnostics.Activity (la base de OpenTelemetry) con nombres messaging.* y el traceparent W3C en los encabezados");
         Ui.Ok("La bandeja de salida guarda el contexto con cada hormona: el relevo publica después y sigue en la traza del pedido");
 
-        return Task.CompletedTask;
+        Ui.Paso("Un pedido con el broker caído, seguido de punta a punta");
+        var broker = new BrokerSimulado(new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(10)))) { FallarProximas = 1 };
+        var lento = 0;
+        broker.Suscribir<PedidoCreado>("Notificaciones", (_, _) => Task.CompletedTask);
+        broker.Suscribir<PedidoCreado>("Facturación", (_, _) => ++lento < 2 ? throw new TimeoutException("el servicio de facturas tardó demasiado") : Task.CompletedTask);
+        var repo = new PedidosEnMemoria();
+        var servicio = new ServicioPedidos(catalogo, variantes, repo, descuentos, broker, geografia, TimeProvider.System);
+        var pedido = (await servicio.CrearAsync(new SolicitudPedido(8, null, null, [(22, 1)]), ct)).Valor!;
+        Ui.Info($"Pedido #{pedido.PedidoId} creado; el broker no estaba: la hormona espera en la bandeja de salida.");
+        await Task.Run(() => repo.BandejaDeSalida.DespacharAsync(broker, ct), ct); // el relevo, más tarde, en otra tarea
+        await broker.EsperarInactivoAsync(ct);
+
+        var raiz = tramos.First(a => a.DisplayName == "crear pedido" && Equals(a.GetTagItem("musa.pedido_id"), pedido.PedidoId));
+        var traza = tramos.Where(a => a.TraceId == raiz.TraceId).ToList();
+        Ui.Info($"Traza {raiz.TraceId} · {traza.Count} tramos:");
+        Dibujar(raiz, traza, 1);
+        Ui.Nota("El relevo corrió en otra tarea y sin traza ambiente, y aun así todo cuelga del mismo «crear pedido».");
+
     }
+
+    private static void Dibujar(Activity tramo, List<Activity> todos, int nivel)
+    {
+        var resultado = tramo.GetTagItem("musa.resultado") is { } r ? $" · {r}" : "";
+        var fallos = tramo.Events.Count(e => e.Name == "intento fallido") is var n and > 0 ? $" · {n} intento(s) fallido(s)" : "";
+        var error = tramo.Status == ActivityStatusCode.Error ? $" · ✗ {tramo.StatusDescription}" : "";
+        Ui.Info($"{new string(' ', nivel * 3)}└ {tramo.DisplayName}  [{Tipo(tramo.Kind)}]{resultado}{fallos}{error}");
+        foreach (var hijo in todos.Where(a => a.ParentSpanId == tramo.SpanId).OrderBy(a => a.StartTimeUtc))
+            Dibujar(hijo, todos, nivel + 1);
+    }
+
+    private static string Tipo(ActivityKind k) => k switch
+    {
+        ActivityKind.Producer => "publica",
+        ActivityKind.Consumer => "recibe",
+        _ => "interno",
+    };
 }
