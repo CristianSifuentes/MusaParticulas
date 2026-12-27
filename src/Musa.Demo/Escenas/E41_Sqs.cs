@@ -23,6 +23,16 @@ public sealed class E41_Sqs : IEscena
         Ui.Ok("Muertos       se copia a «…-muertos» y LUEGO se borra: si el proceso cae en medio, queda duplicado, nunca perdido");
         Ui.Mal("Orden         colas estándar: «lo mejor posible». Para orden estricto por receptor, colas FIFO (otro paso).");
 
+        Ui.Paso("Los tres caminos (cada uno en su rama)");
+        Ui.Ok("ElasticMQ     sin cuenta: el mismo ContratoDelBus pasa 6 de 6 y todo el demo corre encima (las mismas 89 hormonas)");
+        Ui.Info("LocalStack    SNS + SQS como en AWS; exige tu LOCALSTACK_AUTH_TOKEN (yo nunca lo veo): sin él, sus pruebas se saltan");
+        Ui.Info("AWS real      tu perfil de ~/.aws y MUSA_SQS=aws; puede tener costo: sus pruebas corren solo si tú las habilitas");
+
+        Ui.Paso("Para verlo en vivo con ElasticMQ");
+        Ui.Info("docker run -d --rm --name musa-elasticmq -p 9324:9324 softwaremill/elasticmq-native");
+        Ui.Info("MUSA_SQS=http://localhost:9324 dotnet run --project src/Musa.Demo -- --todas");
+        Ui.Nota("Las credenciales para ElasticMQ son de relleno: no las valida y no son secretos.");
+
         return Task.CompletedTask;
     }
 }
