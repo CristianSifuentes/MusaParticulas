@@ -123,6 +123,38 @@ public class ObservabilidadTests
         Assert.Contains(t, a => a.DisplayName == "publicar PedidoCreado" && a.ParentSpanId == despachar.SpanId && recibe.ParentSpanId == a.SpanId);
     }
 
+    [Fact] // Los reintentos quedan como eventos del tramo; un muerto guarda su traceparent para encontrarle el origen
+    public async Task Reintentos_y_muertos_quedan_en_la_traza()
+    {
+        using var tramos = new Tramos();
+        var bus = new BusEnMemoria(new BandejaDeEntrada(), new PoliticaDeReintentos(3, TimeSpan.FromMilliseconds(1)));
+        var lento = 0;
+        bus.Suscribir<PedidoCreado>("Facturación", (_, _) => ++lento < 3 ? throw new TimeoutException("lento") : Task.CompletedTask);
+        bus.Suscribir<PedidoCreado>("Notificaciones", (_, _) => throw new FallaPermanente("el cliente 999 no existe"));
+
+        ActivityTraceId traza;
+        var original = Console.Out;
+        Console.SetOut(TextWriter.Null);
+        try
+        {
+            using (var raiz = Trazas.Fuente.StartActivity("prueba")!)
+            {
+                traza = raiz.TraceId;
+                await bus.PublicarAsync(new PedidoCreado(901, 999, 10m));
+            }
+            await bus.EsperarInactivoAsync();
+        }
+        finally { Console.SetOut(original); }
+        var t = tramos.De(traza);
+
+        var facturacion = Assert.Single(t, a => a.DisplayName == "Facturación procesa PedidoCreado");
+        Assert.Equal(2, facturacion.Events.Count(e => e.Name == "intento fallido"));
+        Assert.Equal("ok al intento 3", facturacion.GetTagItem("musa.resultado"));
+        var notificaciones = Assert.Single(t, a => a.DisplayName == "Notificaciones procesa PedidoCreado");
+        Assert.Equal(ActivityStatusCode.Error, notificaciones.Status);
+        Assert.Equal(traza, Trazas.Importar(Assert.Single(bus.MensajesMuertos).Traza).TraceId);
+    }
+
     [Fact] // La hora del hecho nace sola, como el EventoId
     public void Una_hormona_nueva_dice_cuando_ocurrio()
     {
