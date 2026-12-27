@@ -58,9 +58,8 @@ public sealed class SeguroDeObra : ICargoEnvio
 
 public sealed class CertificadoAutenticidad : ICargoEnvio
 {
-    private static readonly int[] Originales = [1, 2, 3]; // Pintura, Escultura, Fotografía
     public string Nombre => "Certificado de autenticidad";
-    public bool Aplica(ContextoEnvio c) => Originales.Contains(c.Producto.CategoriaId);
+    public bool Aplica(ContextoEnvio c) => c.Tiene(Capacidad.Original); // antes: [1, 2, 3].Contains(CategoriaId)
     public decimal Calcular(ContextoEnvio c) => TarifasEnvio.Certificado.Base;
 }
 
