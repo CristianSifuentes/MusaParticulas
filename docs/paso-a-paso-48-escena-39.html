@@ -1,0 +1,968 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el enlace y la enzima</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 48 · guía para teclear a mano</p>
+<h1>El enlace<br>y la enzima</h1><p class="sub">escena 39: el envío decide por capacidades, no por ids de categoría</p>
+<p class="lead">La rama <code>feature/47-escena-39-capacidades</code> de <code>MusaEvolutivo</code> (2 commits: la caracterización y la escena; 6 archivos, 175 líneas agregadas y 14 quitadas) en <b>17 commits</b>: dos reglas de envío decidían con ids de categoría escritos en el código (<code>[1, 2, 5]</code> y <code>[1, 2, 3]</code>). Ahora preguntan «¿es frágil?» y «¿es original?», y qué categoría lo es pasa a ser un dato. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1</td><td>Lo de hoy</td><td>caracterización: qué cargos aplican a cada una de las 8 categorías (233)</td></tr><tr><td>2–4</td><td>El dato</td><td>Capacidad, CapacidadesPorCategoria y los datos de hoy en un solo lugar</td></tr><tr><td>5–8</td><td>Las reglas</td><td>el contexto pregunta Tiene(…), el cotizador agrega el dato y las dos reglas sueltan los ids</td></tr><tr><td>9–11</td><td>La frontera</td><td>una categoría nueva con un dato, sin el dato no hay ids, sin capacidades lanza (236)</td></tr><tr><td>12–17</td><td>La escena 39</td><td>auditoría, ahora, lo de siempre, el dato nuevo, el diff y la historia clínica</td></tr>
+<tr><td><b>=</b></td><td><b>La escena 39</b></td><td><b>el envío por capacidades</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 47</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/95-escena-39-capacidades</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 17).</p>
+<h3>El laboratorio</h3><p>El paso 1 y los pasos 9 a 11 se ven con <code>dotnet test tests/Musa.Demo.Tests --filter CapacidadesTests</code>. Los pasos 2 a 8 se prueban en el
+laboratorio (plantilla A): primero el dato (los nombres, quién tiene qué y los datos de hoy), después el contexto que pregunta y, del 6 al 8, la misma tabla de cargos por categoría.
+<b>Esa tabla no debe cambiar en los pasos 6, 7 y 8</b>: es la caracterización vista con los ojos.
+Desde la parte 30, <code>dotnet build</code> muestra la advertencia CS8714 de la escena 13, la misma del original.</p>
+<p><b>Runtime:</b> si solo tienes .NET 11, <code>export DOTNET_ROLL_FORWARD=Major</code>.</p><h3>Plantilla A</h3><pre class='diff'><span class='add'>// Escenas/Laboratorio.cs · tu mesa de pruebas. NO se commitea: está en .git/info/exclude.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class Laboratorio : IEscena
+{
+    public int Numero =&gt; 99;
+    public string Titulo =&gt; &quot;Laboratorio&quot;;
+    public string Idea =&gt; &quot;Probar cada pieza nueva en cuanto existe.&quot;;
+    public string Analogia =&gt; &quot;Se acerca cada molécula a la enzima y se mira si encaja por su enlace, no por su nombre.&quot;;
+    public (string Pregunta, string Respuesta) Entrevista =&gt; (&quot;¿Qué miraste?&quot;, &quot;Qué capacidades tiene cada categoría y qué cargos le aplican.&quot;);
+
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        // ↓ lo único que cambia en cada paso
+        // (el cuerpo de cada paso va aquí)
+        return Task.CompletedTask;
+    }
+}
+</span></pre><p>Se corre así; en cada página se muestra solo lo que imprime el cuerpo:</p><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b></pre></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Lo que ya es cierto</div><h2>caracterización de qué cargos de envío aplican a cada categoría</h2></div></div>
+<p class="analogia">Caracterización: qué cargos aplican hoy a cada una de las 8 categorías. Se escribe antes de tocar una regla.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.Tests/CapacidadesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CapacidadesTests.cs | 35 +++++++++++++++++++++++++++++++
+ 1 file changed, 35 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CapacidadesTests.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,35 @@</span><span class="add">+// tests/Musa.Demo.Tests/CapacidadesTests.cs · primero los cargos de hoy por categoría; después, las reglas preguntan por capacidad.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Tests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 39 · R6, el envío decide por capacidades y no por ids de categoría. Primero la CARACTERIZACIÓN: qué cargos aplican</span><span class="add">+/// hoy a cada una de las 8 categorías de Musa. Se escribió antes del cambio y no puede moverse.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public class CapacidadesTests</span><span class="add">+{</span><span class="add">+    private static readonly Pais Chile = new(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);</span><span class="add">+</span><span class="add">+    private static ContextoEnvio Envio(int categoriaId) =&gt; new(new Producto(99, &quot;X&quot;, &quot;Obra de prueba&quot;, categoriaId, 100m, 1), Chile, Chile);</span><span class="add">+</span><span class="add">+    // ── Caracterización ──────────────────────────────────────────────────────────────</span><span class="add">+</span><span class="add">+    // [Theory] + [InlineData]: la misma prueba con 8 filas de datos. xUnit las cuenta como 8 pruebas.</span><span class="add">+    [Theory] // 1 Pintura · 2 Escultura · 3 Fotografía · 4 Materiales · 5 Cerámica · 6 Libros · 7 Grabado · 8 Ilustración</span><span class="add">+    [InlineData(1, true, true)]</span><span class="add">+    [InlineData(2, true, true)]</span><span class="add">+    [InlineData(3, false, true)]</span><span class="add">+    [InlineData(4, false, false)]</span><span class="add">+    [InlineData(5, true, false)]</span><span class="add">+    [InlineData(6, false, false)]</span><span class="add">+    [InlineData(7, false, false)]</span><span class="add">+    [InlineData(8, false, false)]</span><span class="add">+    public void Que_cargos_aplican_a_cada_categoria_hoy(int categoriaId, bool fragil, bool certificado)</span><span class="add">+    {</span><span class="add">+        var cargos = new CotizadorEnvio([new EmbalajeFragil(), new CertificadoAutenticidad()]).Cotizar(Envio(categoriaId)).Select(c =&gt; c.Cargo).ToList();</span><span class="add">+</span><span class="add">+        Assert.Equal(fragil, cargos.Any(c =&gt; c.StartsWith(&quot;Embalaje frágil&quot;)));</span><span class="add">+        Assert.Equal(certificado, cargos.Contains(&quot;Certificado de autenticidad&quot;));</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests --filter CapacidadesTests</b>
+Correctas! - Con error:     0, Superado:     8, Omitido:     0, Total:     8, Duración: 48 ms - Musa.Demo.Tests.dll (net10.0)
+
+<b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   233, Omitido:     0, Total:   233, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Un [Theory] con 8 filas</b>: una por categoría de Musa. Es la foto de lo que hacen hoy los ids <code>[1, 2, 5]</code> y <code>[1, 2, 3]</code>.</li><li>Con este paso la rama queda igual al primer commit del original (<code>101199b</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.Tests/CapacidadesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: caracterización de qué cargos de envío aplican a cada categoría&quot;</b></pre><p class='commit'>Commit de referencia: 16d10bd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">El nombre de la capacidad</div><h2>Capacidad, los nombres de lo que puede ser una obra</h2></div></div>
+<p class="analogia">Capacidad nace: «frágil» y «original» como constantes con nombre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Dominio/Capacidades.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Capacidades.cs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Capacidades.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,14 @@</span><span class="add">+// Dominio/Capacidades.cs · lo que una categoría ES (frágil, original), dicho como dato y no como un id dentro de una regla.</span><span class="add">+namespace Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+// Escena 39 · cierra R6. Las reglas de envío preguntaban «¿la categoría es 1, 2 o 5?». Ahora preguntan «¿es frágil?».</span><span class="add">+// Qué categoría es frágil u original es un DATO de referencia (en SQL: CategoriaCapacidades (CategoriaID, Capacidad)),</span><span class="add">+// no una regla: una categoría nueva («Vitrales») se marca frágil agregando una fila, sin tocar ninguna regla.</span><span class="add">+</span><span class="add">+// static class con const: un nombre en vez de una cadena suelta. Una errata en el nombre (Capacidad.Fragl) no compila;</span><span class="add">+// una errata en la cadena («fragil» sin tilde) compilaría y fallaría en silencio.</span><span class="add">+public static class Capacidad</span><span class="add">+{</span><span class="add">+    public const string Fragil = &quot;frágil&quot;;</span><span class="add">+    public const string Original = &quot;original&quot;;</span><span class="add">+}</span><span class="ctx">\ No newline at end of file</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>Ui.Info($&quot;Capacidad.Fragil   = «{Capacidad.Fragil}»&quot;);
+Ui.Info($&quot;Capacidad.Original = «{Capacidad.Original}»&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Capacidad.Fragil   = «frágil»
+   Capacidad.Original = «original»</pre></div><h3>Por qué así</h3><ul><li><code>const string</code> y no un <code>enum</code>: el dato vendrá de una tabla (<code>CategoriaCapacidades</code>) y una cadena viaja tal cual; el nombre evita la errata.</li><li>Las reglas todavía no cambian: primero se nombra lo que se va a preguntar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Dominio/Capacidades.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: Capacidad, los nombres de lo que puede ser una obra&quot;</b></pre><p class='commit'>Commit de referencia: ab264a2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Quién tiene cada capacidad</div><h2>CapacidadesPorCategoria, el dato de qué puede cada categoría</h2></div></div>
+<p class="analogia">CapacidadesPorCategoria: categoría → sus capacidades. Una categoría que no está no tiene ninguna.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Capacidades.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Capacidades.cs | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Capacidades.cs</span><span class="hunk">@@ -11,4 +11,13 @@ public static class Capacidad</span><span class="ctx"> {</span><span class="ctx">     public const string Fragil = &quot;frágil&quot;;</span><span class="ctx">     public const string Original = &quot;original&quot;;</span><span class="del">-}</span><span class="ctx">\ No newline at end of file</span><span class="add">+}</span><span class="add">+</span><span class="add">+// Constructor primario: recibe el dato (categoría → sus capacidades). IReadOnly… de punta a punta: nadie lo cambia después.</span><span class="add">+public sealed class CapacidadesPorCategoria(IReadOnlyDictionary&lt;int, IReadOnlySet&lt;string&gt;&gt; porCategoria)</span><span class="add">+{</span><span class="add">+    private static readonly IReadOnlySet&lt;string&gt; Ninguna = new HashSet&lt;string&gt;();</span><span class="add">+</span><span class="add">+    // GetValueOrDefault da null si la categoría no está; ?? lo cambia por «ninguna». Hacia afuera nunca sale un null.</span><span class="add">+    public IReadOnlySet&lt;string&gt; De(int categoriaId) =&gt; porCategoria.GetValueOrDefault(categoriaId) ?? Ninguna;</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>static string Lista(IReadOnlySet&lt;string&gt; s) =&gt; s.Count == 0 ? &quot;(ninguna)&quot; : string.Join(&quot; + &quot;, s.Order());
+var capacidades = new CapacidadesPorCategoria(new Dictionary&lt;int, IReadOnlySet&lt;string&gt;&gt;
+{
+    [99] = new HashSet&lt;string&gt; { Capacidad.Fragil },
+});
+Ui.Info($&quot;Categoría 99 → {Lista(capacidades.De(99))}&quot;);
+Ui.Info($&quot;Categoría  1 → {Lista(capacidades.De(1))}   (no está en el dato: ninguna, nunca null)&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   Categoría 99 → frágil
+   Categoría  1 → (ninguna)   (no está en el dato: ninguna, nunca null)</pre></div><h3>Por qué así</h3><ul><li><b>El dato entra por el constructor</b>: mañana un adaptador lo arma leyendo la tabla; el dominio no sabe de SQL.</li><li>Una categoría desconocida no es un error: simplemente no es frágil ni original.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Capacidades.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: CapacidadesPorCategoria, el dato de qué puede cada categoría&quot;</b></pre><p class='commit'>Commit de referencia: 1a4b709. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Los datos de hoy, en un lugar</div><h2>CapacidadesPorCategoria.DeHoy, los datos de hoy en un solo lugar</h2></div></div>
+<p class="analogia">DeHoy: los mismos ids de siempre, pero juntos y con nombre.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Capacidades.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Capacidades.cs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Capacidades.cs</span><span class="hunk">@@ -18,6 +18,19 @@ public sealed class CapacidadesPorCategoria(IReadOnlyDictionary&lt;int, IReadOnlySe</span><span class="ctx"> {</span><span class="ctx">     private static readonly IReadOnlySet&lt;string&gt; Ninguna = new HashSet&lt;string&gt;();</span><span class="ctx"> </span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// Caso más simple: los datos de referencia de HOY, en un solo lugar y con nombre (antes, repartidos como ids dentro de</span><span class="add">+    /// cada regla). 1 Pintura · 2 Escultura · 3 Fotografía · 5 Cerámica. Cargarlos de la base es un adaptador, no otra regla.</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    // static readonly: una sola instancia para todo el programa. El inicializador de diccionario ([1] = …) se lee como una tabla.</span><span class="add">+    public static readonly CapacidadesPorCategoria DeHoy = new(new Dictionary&lt;int, IReadOnlySet&lt;string&gt;&gt;</span><span class="add">+    {</span><span class="add">+        [1] = new HashSet&lt;string&gt; { Capacidad.Fragil, Capacidad.Original },</span><span class="add">+        [2] = new HashSet&lt;string&gt; { Capacidad.Fragil, Capacidad.Original },</span><span class="add">+        [3] = new HashSet&lt;string&gt; { Capacidad.Original },</span><span class="add">+        [5] = new HashSet&lt;string&gt; { Capacidad.Fragil },</span><span class="add">+    });</span><span class="add">+</span><span class="ctx">     // GetValueOrDefault da null si la categoría no está; ?? lo cambia por «ninguna». Hacia afuera nunca sale un null.</span><span class="ctx">     public IReadOnlySet&lt;string&gt; De(int categoriaId) =&gt; porCategoria.GetValueOrDefault(categoriaId) ?? Ninguna;</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>static string Lista(IReadOnlySet&lt;string&gt; s) =&gt; s.Count == 0 ? &quot;(ninguna)&quot; : string.Join(&quot; + &quot;, s.Order());
+string[] nombres = [&quot;&quot;, &quot;Pintura&quot;, &quot;Escultura&quot;, &quot;Fotografía&quot;, &quot;Materiales&quot;, &quot;Cerámica&quot;, &quot;Libros&quot;, &quot;Grabado&quot;, &quot;Ilustración&quot;];
+for (var id = 1; id &lt;= 8; id++)
+    Ui.Info($&quot;{id} {nombres[id],-12} → {Lista(CapacidadesPorCategoria.DeHoy.De(id))}&quot;);</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   1 Pintura      → frágil + original
+   2 Escultura    → frágil + original
+   3 Fotografía   → original
+   4 Materiales   → (ninguna)
+   5 Cerámica     → frágil
+   6 Libros       → (ninguna)
+   7 Grabado      → (ninguna)
+   8 Ilustración  → (ninguna)</pre></div><h3>Por qué así</h3><ul><li>Los ids no desaparecen: se <b>mudan</b> de dos reglas a un dato. Lo que cambia es quién los conoce.</li><li>El laboratorio ya muestra la tabla que la caracterización del paso 1 fijó con cargos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Capacidades.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: CapacidadesPorCategoria.DeHoy, los datos de hoy en un solo lugar&quot;</b></pre><p class='commit'>Commit de referencia: 4054aae. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">El contexto pregunta</div><h2>ContextoEnvio.Tiene, la pregunta que harán las reglas</h2></div></div>
+<p class="analogia">ContextoEnvio gana Capacidades (opcional, al final) y Tiene(...). Sin capacidades, lanza.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Envio.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Envio.cs | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Envio.cs</span><span class="hunk">@@ -18,7 +18,14 @@ public static class TarifasEnvio</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> // Todo lo que un cargo necesita para decidir, en un solo paquete.</span><span class="del">-public sealed record ContextoEnvio(Producto Producto, Pais PaisSucursal, Pais PaisCliente);</span><span class="add">+// Escena 39: un dato más, OPCIONAL y al final; quien ya construía un ContextoEnvio con tres datos no cambia nada.</span><span class="add">+/// &lt;summary&gt;Escena 39: Capacidades (opcional, al final) las agrega el cotizador a partir de la categoría; las reglas preguntan Tiene(...).&lt;/summary&gt;</span><span class="add">+public sealed record ContextoEnvio(Producto Producto, Pais PaisSucursal, Pais PaisCliente, IReadOnlySet&lt;string&gt;? Capacidades = null)</span><span class="add">+{</span><span class="add">+    // ?. y ??: sin capacidades la respuesta no es «no». Es un error de programación (nadie las agregó), y se dice fuerte.</span><span class="add">+    public bool Tiene(string capacidad) =&gt; Capacidades?.Contains(capacidad)</span><span class="add">+        ?? throw new InvalidOperationException(&quot;El contexto no tiene capacidades: las agrega CotizadorEnvio (error de programación).&quot;);</span><span class="add">+}</span><span class="ctx"> </span><span class="ctx"> // Cada cargo responde dos preguntas: ¿aplico a este envío? y ¿cuánto cobro?</span><span class="ctx"> public interface ICargoEnvio</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+var pintura = new Producto(99, &quot;X&quot;, &quot;Pintura&quot;, 1, 100m, 1);
+var con = new ContextoEnvio(pintura, chile, chile, CapacidadesPorCategoria.DeHoy.De(1));
+Ui.Ok($&quot;Con capacidades: ¿frágil? {con.Tiene(Capacidad.Fragil)} · ¿original? {con.Tiene(Capacidad.Original)}&quot;);
+try
+{
+    new ContextoEnvio(pintura, chile, chile).Tiene(Capacidad.Fragil);
+}
+catch (InvalidOperationException ex)
+{
+    Ui.Mal($&quot;Sin capacidades: {ex.Message}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   ✓ Con capacidades: ¿frágil? True · ¿original? True
+   ✗ Sin capacidades: El contexto no tiene capacidades: las agrega CotizadorEnvio (error de programación).</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   233, Omitido:     0, Total:   233, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b>Parámetro opcional al final de un record posicional</b>: todo <code>new ContextoEnvio(p, s, c)</code> existente sigue compilando.</li><li><b>Lanzar y no responder «no»</b>: una regla sin capacidades diría «no es frágil» en silencio y cobraría de menos. Es un error de programación, y se dice.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Envio.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: ContextoEnvio.Tiene, la pregunta que harán las reglas&quot;</b></pre><p class='commit'>Commit de referencia: 4c56692. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">El cotizador agrega el dato</div><h2>el cotizador agrega las capacidades al contexto</h2></div></div>
+<p class="analogia">CotizadorEnvio recibe las capacidades (opcional, DeHoy por defecto) y las pone en el contexto antes de preguntar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Envio.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Envio.cs | 20 ++++++++++++++------
+ 1 file changed, 14 insertions(+), 6 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Envio.cs</span><span class="hunk">@@ -74,13 +74,21 @@ public sealed class EnvioInternacional : ICargoEnvio</span><span class="ctx"> }</span><span class="ctx"> </span><span class="ctx"> // El cotizador TIENE cargos (composición) y no sabe cuáles ni cuántos.</span><span class="del">-public sealed class CotizadorEnvio(IEnumerable&lt;ICargoEnvio&gt; cargos)</span><span class="add">+// Escena 39: también tiene el dato de qué puede cada categoría. Opcional: sin decir nada usa los datos de hoy. El contenedor</span><span class="add">+// de DI respeta el valor por defecto: CapacidadesPorCategoria no está registrada y Program.cs no cambia.</span><span class="add">+public sealed class CotizadorEnvio(IEnumerable&lt;ICargoEnvio&gt; cargos, CapacidadesPorCategoria? capacidades = null)</span><span class="ctx"> {</span><span class="del">-    // LINQ: Where filtra los que aplican, Select arma (nombre, monto) y ToList los materializa.</span><span class="del">-    public IReadOnlyList&lt;(string Cargo, decimal Monto)&gt; Cotizar(ContextoEnvio contexto) =&gt;</span><span class="del">-        cargos.Where(c =&gt; c.Aplica(contexto))</span><span class="del">-              .Select(c =&gt; (c.Nombre, c.Calcular(contexto)))</span><span class="del">-              .ToList();</span><span class="add">+    private readonly CapacidadesPorCategoria _capacidades = capacidades ?? CapacidadesPorCategoria.DeHoy;</span><span class="add">+</span><span class="add">+    // Si el contexto llega sin capacidades, se las agrega: «with» copia el record cambiando un solo dato (el original no se toca).</span><span class="add">+    // Después, lo de siempre. LINQ: Where filtra los que aplican, Select arma (nombre, monto) y ToList los materializa.</span><span class="add">+    public IReadOnlyList&lt;(string Cargo, decimal Monto)&gt; Cotizar(ContextoEnvio contexto)</span><span class="add">+    {</span><span class="add">+        var c = contexto.Capacidades is null ? contexto with { Capacidades = _capacidades.De(contexto.Producto.CategoriaId) } : contexto;</span><span class="add">+        return cargos.Where(cargo =&gt; cargo.Aplica(c))</span><span class="add">+                     .Select(cargo =&gt; (cargo.Nombre, cargo.Calcular(c)))</span><span class="add">+                     .ToList();</span><span class="add">+    }</span><span class="ctx"> </span><span class="ctx">     /// &lt;summary&gt;La misma cotización, con la moneda dicha. Hoy solo existe en la moneda base: en otra, falla con el motivo.&lt;/summary&gt;</span><span class="ctx">     // Una sobrecarga: mismo nombre, otros parámetros. La de siempre (sin moneda) no cambia.</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>string[] nombres = [&quot;&quot;, &quot;Pintura&quot;, &quot;Escultura&quot;, &quot;Fotografía&quot;, &quot;Materiales&quot;, &quot;Cerámica&quot;, &quot;Libros&quot;, &quot;Grabado&quot;, &quot;Ilustración&quot;];
+var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+var cotizador = new CotizadorEnvio([new EmbalajeFragil(), new CertificadoAutenticidad()]);
+for (var id = 1; id &lt;= 8; id++)
+{
+    var cargos = cotizador.Cotizar(new ContextoEnvio(new Producto(99, &quot;X&quot;, nombres[id], id, 100m, 1), chile, chile)).Select(c =&gt; c.Cargo).ToList();
+    Ui.Info($&quot;{id} {nombres[id],-12} → {(cargos.Count == 0 ? &quot;(nada)&quot; : string.Join(&quot; · &quot;, cargos))}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   1 Pintura      → Embalaje frágil (4 %, mín. $10) · Certificado de autenticidad
+   2 Escultura    → Embalaje frágil (4 %, mín. $10) · Certificado de autenticidad
+   3 Fotografía   → Certificado de autenticidad
+   4 Materiales   → (nada)
+   5 Cerámica     → Embalaje frágil (4 %, mín. $10)
+   6 Libros       → (nada)
+   7 Grabado      → (nada)
+   8 Ilustración  → (nada)</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   233, Omitido:     0, Total:   233, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li><b><code>with</code></b>: copia el record con un dato distinto; el contexto que llegó no se modifica.</li><li><b>Program.cs no cambia</b>: el contenedor de DI usa el valor por defecto de un parámetro opcional cuyo tipo no está registrado.</li><li>Este paso va antes que las reglas: si una regla preguntara <code>Tiene</code> sin que nadie agregue el dato, lanzaría.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Envio.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: el cotizador agrega las capacidades al contexto&quot;</b></pre><p class='commit'>Commit de referencia: 9f992ae. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">Embalaje frágil pregunta «¿es frágil?»</div><h2>EmbalajeFragil pregunta por la capacidad, no por el id</h2></div></div>
+<p class="analogia">EmbalajeFragil suelta [1, 2, 5] y pregunta por la capacidad.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Envio.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Envio.cs | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Envio.cs</span><span class="hunk">@@ -44,10 +44,8 @@ public sealed class EnvioBase : ICargoEnvio</span><span class="ctx"> </span><span class="ctx"> public sealed class EmbalajeFragil : ICargoEnvio</span><span class="ctx"> {</span><span class="del">-    // static readonly: una sola copia para todas las instancias. [1, 2, 5]: expresión de colección.</span><span class="del">-    private static readonly int[] Fragiles = [1, 2, 5]; // Pintura, Escultura, Cerámica</span><span class="ctx">     public string Nombre =&gt; &quot;Embalaje frágil (4 %, mín. $10)&quot;;</span><span class="del">-    public bool Aplica(ContextoEnvio c) =&gt; Fragiles.Contains(c.Producto.CategoriaId);</span><span class="add">+    public bool Aplica(ContextoEnvio c) =&gt; c.Tiene(Capacidad.Fragil); // antes: [1, 2, 5].Contains(CategoriaId)</span><span class="ctx">     public decimal Calcular(ContextoEnvio c) =&gt; Math.Max(TarifasEnvio.MinimoFragil.Base, Math.Round(c.Producto.Precio * 0.04m, 2));</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>string[] nombres = [&quot;&quot;, &quot;Pintura&quot;, &quot;Escultura&quot;, &quot;Fotografía&quot;, &quot;Materiales&quot;, &quot;Cerámica&quot;, &quot;Libros&quot;, &quot;Grabado&quot;, &quot;Ilustración&quot;];
+var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+var cotizador = new CotizadorEnvio([new EmbalajeFragil(), new CertificadoAutenticidad()]);
+for (var id = 1; id &lt;= 8; id++)
+{
+    var cargos = cotizador.Cotizar(new ContextoEnvio(new Producto(99, &quot;X&quot;, nombres[id], id, 100m, 1), chile, chile)).Select(c =&gt; c.Cargo).ToList();
+    Ui.Info($&quot;{id} {nombres[id],-12} → {(cargos.Count == 0 ? &quot;(nada)&quot; : string.Join(&quot; · &quot;, cargos))}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   1 Pintura      → Embalaje frágil (4 %, mín. $10) · Certificado de autenticidad
+   2 Escultura    → Embalaje frágil (4 %, mín. $10) · Certificado de autenticidad
+   3 Fotografía   → Certificado de autenticidad
+   4 Materiales   → (nada)
+   5 Cerámica     → Embalaje frágil (4 %, mín. $10)
+   6 Libros       → (nada)
+   7 Grabado      → (nada)
+   8 Ilustración  → (nada)</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   233, Omitido:     0, Total:   233, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Una línea de regla cambia y una desaparece. La tabla del laboratorio es la misma que en el paso 6: esa es la prueba de que no se movió nada.</li><li>El comentario <code>// antes: …</code> deja el rastro para quien lea el diff.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Envio.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: EmbalajeFragil pregunta por la capacidad, no por el id&quot;</b></pre><p class='commit'>Commit de referencia: 4418840. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">El certificado pregunta «¿es original?»</div><h2>CertificadoAutenticidad pregunta por la capacidad, no por el id</h2></div></div>
+<p class="analogia">CertificadoAutenticidad suelta [1, 2, 3]: ninguna regla conoce ids.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Dominio/Envio.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Dominio/Envio.cs | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Dominio/Envio.cs</span><span class="hunk">@@ -58,9 +58,8 @@ public sealed class SeguroDeObra : ICargoEnvio</span><span class="ctx"> </span><span class="ctx"> public sealed class CertificadoAutenticidad : ICargoEnvio</span><span class="ctx"> {</span><span class="del">-    private static readonly int[] Originales = [1, 2, 3]; // Pintura, Escultura, Fotografía</span><span class="ctx">     public string Nombre =&gt; &quot;Certificado de autenticidad&quot;;</span><span class="del">-    public bool Aplica(ContextoEnvio c) =&gt; Originales.Contains(c.Producto.CategoriaId);</span><span class="add">+    public bool Aplica(ContextoEnvio c) =&gt; c.Tiene(Capacidad.Original); // antes: [1, 2, 3].Contains(CategoriaId)</span><span class="ctx">     public decimal Calcular(ContextoEnvio c) =&gt; TarifasEnvio.Certificado.Base;</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='lab evita'><h3>Pruébalo en el laboratorio · plantilla A</h3><p>Cuerpo de <code>EjecutarAsync</code> en <code>Escenas/Laboratorio.cs</code>:</p><pre class='diff'><span class='add'>string[] nombres = [&quot;&quot;, &quot;Pintura&quot;, &quot;Escultura&quot;, &quot;Fotografía&quot;, &quot;Materiales&quot;, &quot;Cerámica&quot;, &quot;Libros&quot;, &quot;Grabado&quot;, &quot;Ilustración&quot;];
+var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+var cotizador = new CotizadorEnvio([new EmbalajeFragil(), new CertificadoAutenticidad()]);
+for (var id = 1; id &lt;= 8; id++)
+{
+    var cargos = cotizador.Cotizar(new ContextoEnvio(new Producto(99, &quot;X&quot;, nombres[id], id, 100m, 1), chile, chile)).Select(c =&gt; c.Cargo).ToList();
+    Ui.Info($&quot;{id} {nombres[id],-12} → {(cargos.Count == 0 ? &quot;(nada)&quot; : string.Join(&quot; · &quot;, cargos))}&quot;);
+}</span></pre><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 99</b>
+   1 Pintura      → Embalaje frágil (4 %, mín. $10) · Certificado de autenticidad
+   2 Escultura    → Embalaje frágil (4 %, mín. $10) · Certificado de autenticidad
+   3 Fotografía   → Certificado de autenticidad
+   4 Materiales   → (nada)
+   5 Cerámica     → Embalaje frágil (4 %, mín. $10)
+   6 Libros       → (nada)
+   7 Grabado      → (nada)
+   8 Ilustración  → (nada)</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   233, Omitido:     0, Total:   233, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Ninguna regla de cargo lee <code>CategoriaId</code>: solo el cotizador, para buscar el dato. Los ids viven en un único lugar, <code>DeHoy</code>.</li><li>La tabla del laboratorio, otra vez idéntica: las dos reglas cambiaron y ningún cargo se movió.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Dominio/Envio.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;refactor: CertificadoAutenticidad pregunta por la capacidad, no por el id&quot;</b></pre><p class='commit'>Commit de referencia: 30d056f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">Una categoría nueva, con un dato</div><h2>una categoría nueva es frágil agregando un dato</h2></div></div>
+<p class="analogia">Vitrales (99, EJEMPLO) se vuelve frágil agregando una fila, sin tocar una regla.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CapacidadesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CapacidadesTests.cs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CapacidadesTests.cs</span><span class="hunk">@@ -32,4 +32,18 @@ public class CapacidadesTests</span><span class="ctx">         Assert.Equal(fragil, cargos.Any(c =&gt; c.StartsWith(&quot;Embalaje frágil&quot;)));</span><span class="ctx">         Assert.Equal(certificado, cargos.Contains(&quot;Certificado de autenticidad&quot;));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    // ── Funciones de aptitud de R6: las reglas preguntan por capacidad, el dato dice quién la tiene ──</span><span class="add">+</span><span class="add">+    private static List&lt;string&gt; Cargos(CapacidadesPorCategoria capacidades, int categoriaId) =&gt;</span><span class="add">+        [.. new CotizadorEnvio([new EmbalajeFragil(), new CertificadoAutenticidad()], capacidades).Cotizar(Envio(categoriaId)).Select(c =&gt; c.Cargo)];</span><span class="add">+</span><span class="add">+    [Fact] // Una categoría NUEVA (EJEMPLO: 99 Vitrales) se vuelve frágil con un dato, sin tocar ninguna regla</span><span class="add">+    public void Una_categoria_nueva_es_fragil_agregando_un_dato()</span><span class="add">+    {</span><span class="add">+        var conVitrales = new CapacidadesPorCategoria(new Dictionary&lt;int, IReadOnlySet&lt;string&gt;&gt; { [99] = new HashSet&lt;string&gt; { Capacidad.Fragil } });</span><span class="add">+</span><span class="add">+        Assert.Contains(Cargos(conVitrales, 99), c =&gt; c.StartsWith(&quot;Embalaje frágil&quot;));</span><span class="add">+        Assert.DoesNotContain(&quot;Certificado de autenticidad&quot;, Cargos(conVitrales, 99));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests --filter CapacidadesTests</b>
+Correctas! - Con error:     0, Superado:     9, Omitido:     0, Total:     9, Duración: 14 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Es la promesa de R6 escrita como prueba: crecer la taxonomía no exige editar código de reglas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CapacidadesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: una categoría nueva es frágil agregando un dato&quot;</b></pre><p class='commit'>Commit de referencia: 8c5e99e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">La regla ya no mira el id</div><h2>sin el dato, la regla no reconoce el id</h2></div></div>
+<p class="analogia">Con el dato vacío, la Pintura no paga embalaje.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CapacidadesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CapacidadesTests.cs | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CapacidadesTests.cs</span><span class="hunk">@@ -46,4 +46,12 @@ public class CapacidadesTests</span><span class="ctx">         Assert.Contains(Cargos(conVitrales, 99), c =&gt; c.StartsWith(&quot;Embalaje frágil&quot;));</span><span class="ctx">         Assert.DoesNotContain(&quot;Certificado de autenticidad&quot;, Cargos(conVitrales, 99));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // La prueba de que la regla ya no mira el id: sin el dato, la Pintura (1) no paga embalaje</span><span class="add">+    public void Sin_el_dato_la_regla_no_reconoce_el_id()</span><span class="add">+    {</span><span class="add">+        var vacio = new CapacidadesPorCategoria(new Dictionary&lt;int, IReadOnlySet&lt;string&gt;&gt;());</span><span class="add">+</span><span class="add">+        Assert.Empty(Cargos(vacio, 1));</span><span class="add">+    }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests --filter CapacidadesTests</b>
+Correctas! - Con error:     0, Superado:    10, Omitido:     0, Total:    10, Duración: 27 ms - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La caracterización no distingue «la regla pregunta por la capacidad» de «la regla sigue mirando el id»: las dos dan lo mismo. Esta prueba sí.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CapacidadesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: sin el dato, la regla no reconoce el id&quot;</b></pre><p class='commit'>Commit de referencia: 186a059. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">Sin capacidades, lanza</div><h2>una regla sin capacidades lanza</h2></div></div>
+<p class="analogia">Una regla a la que nadie le dio capacidades lanza.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.Tests/CapacidadesTests.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.Tests/CapacidadesTests.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.Tests/CapacidadesTests.cs</span><span class="hunk">@@ -54,4 +54,8 @@ public class CapacidadesTests</span><span class="ctx"> </span><span class="ctx">         Assert.Empty(Cargos(vacio, 1));</span><span class="ctx">     }</span><span class="add">+</span><span class="add">+    [Fact] // Pedirle a una regla que decida sin capacidades es un error de programación: lanza</span><span class="add">+    public void Una_regla_sin_capacidades_lanza() =&gt;</span><span class="add">+        Assert.Throws&lt;InvalidOperationException&gt;(() =&gt; new EmbalajeFragil().Aplica(Envio(1)));</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests --filter CapacidadesTests</b>
+Correctas! - Con error:     0, Superado:    11, Omitido:     0, Total:    11, Duración: 29 ms - Musa.Demo.Tests.dll (net10.0)
+
+<b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   236, Omitido:     0, Total:   236, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Fija la decisión del paso 5: el silencio sería el peor error, porque cobraría de menos sin avisar.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.Tests/CapacidadesTests.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: una regla sin capacidades lanza&quot;</b></pre><p class='commit'>Commit de referencia: 1e3c30d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">La escena 39 nace</div><h2>E39_Capacidades nace con la auditoría</h2></div></div>
+<p class="analogia">La auditoría: dos reglas con números mágicos que se repiten.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/Escenas/E39_Capacidades.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E39_Capacidades.cs | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E39_Capacidades.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,27 @@</span><span class="add">+// Escenas/E39_Capacidades.cs · escena 39: la regla pregunta por la capacidad, no por el id de la categoría.</span><span class="add">+using Musa.Demo.Dominio;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.Escenas;</span><span class="add">+</span><span class="add">+public sealed class E39_Capacidades : IEscena</span><span class="add">+{</span><span class="add">+    public int Numero =&gt; 39;</span><span class="add">+    public string Titulo =&gt; &quot;El envío pregunta «¿es frágil?», no «¿es la categoría 1, 2 o 5?» (R6)&quot;;</span><span class="add">+    public string Idea =&gt; &quot;Una regla que decide por ids de categoría crece con la taxonomía y se rompe en silencio. Una regla que pregunta por una capacidad no cambia: cambia el dato de quién la tiene.&quot;;</span><span class="add">+    public string Analogia =&gt; &quot;Una enzima reconoce un enlace químico, no el nombre de la molécula. Cualquier molécula nueva con ese enlace la activa sin que la enzima cambie.&quot;;</span><span class="add">+    public (string, string) Entrevista =&gt; (</span><span class="add">+        &quot;Tu regla de envío dice «si la categoría es 1, 2 o 5, cobra embalaje frágil». ¿Qué le cambias?&quot;,</span><span class="add">+        &quot;La hago preguntar por una capacidad («¿es frágil?») y pongo qué categorías la tienen en datos de referencia, en un solo lugar &quot;</span><span class="add">+        + &quot;con nombre (y mañana, en una tabla). Así, una categoría nueva no exige tocar la regla, y una prueba lo demuestra: con el &quot;</span><span class="add">+        + &quot;dato vacío la regla deja de reconocer los ids, y una categoría inventada se vuelve frágil agregando una fila.&quot;);</span><span class="add">+</span><span class="add">+    public Task EjecutarAsync(CancellationToken ct)</span><span class="add">+    {</span><span class="add">+        Ui.Paso(&quot;Auditoría · R6&quot;);</span><span class="add">+        Ui.Info(&quot;EmbalajeFragil:          Fragiles = [1, 2, 5]   // Pintura, Escultura, Cerámica&quot;);</span><span class="add">+        Ui.Info(&quot;CertificadoAutenticidad: Originales = [1, 2, 3] // Pintura, Escultura, Fotografía&quot;);</span><span class="add">+        Ui.Nota(&quot;Dos reglas con números mágicos que se repiten. Una categoría nueva «Vitrales» no pagaría embalaje hasta que alguien edite el código.&quot;);</span><span class="add">+</span><span class="add">+        return Task.CompletedTask;</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 39</b>
+══ 39. El envío pregunta «¿es frágil?», no «¿es la categoría 1, 2 o 5?» (R6) ═══
+  Idea:     Una regla que decide por ids de categoría crece con la taxonomía y se rompe en silencio. Una regla que pregunta por una capacidad no cambia: cambia el dato de quién la tiene.
+  Analogía: Una enzima reconoce un enlace químico, no el nombre de la molécula. Cualquier molécula nueva con ese enlace la activa sin que la enzima cambie.
+
+▸ Auditoría · R6
+   EmbalajeFragil:          Fragiles = [1, 2, 5]   // Pintura, Escultura, Cerámica
+   CertificadoAutenticidad: Originales = [1, 2, 3] // Pintura, Escultura, Fotografía
+   💡 Dos reglas con números mágicos que se repiten. Una categoría nueva «Vitrales» no pagaría embalaje hasta que alguien edite el código.
+
+  🎤 Entrevista: Tu regla de envío dice «si la categoría es 1, 2 o 5, cobra embalaje frágil». ¿Qué le cambias?
+     Responde:  La hago preguntar por una capacidad («¿es frágil?») y pongo qué categorías la tienen en datos de referencia, en un solo lugar con nombre (y mañana, en una tabla). Así, una categoría nueva no exige tocar la regla, y una prueba lo demuestra: con el dato vacío la regla deja de reconocer los ids, y una categoría inventada se vuelve frágil agregando una fila.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+39</pre></div><h3>Por qué así</h3><ul><li>Todavía sin parámetros: el cotizador llega en el paso 14, cuando la escena lo usa (un parámetro sin leer es la advertencia CS9113).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/Escenas/E39_Capacidades.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: E39_Capacidades nace con la auditoría&quot;</b></pre><p class='commit'>Commit de referencia: 96f096c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">Ahora</div><h2>la escena muestra la regla y el dato</h2></div></div>
+<p class="analogia">La regla pregunta por la capacidad; el dato dice quién la tiene.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E39_Capacidades.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E39_Capacidades.cs | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E39_Capacidades.cs</span><span class="hunk">@@ -22,6 +22,12 @@ public sealed class E39_Capacidades : IEscena</span><span class="ctx">         Ui.Info(&quot;CertificadoAutenticidad: Originales = [1, 2, 3] // Pintura, Escultura, Fotografía&quot;);</span><span class="ctx">         Ui.Nota(&quot;Dos reglas con números mágicos que se repiten. Una categoría nueva «Vitrales» no pagaría embalaje hasta que alguien edite el código.&quot;);</span><span class="ctx"> </span><span class="add">+        Ui.Paso(&quot;Ahora: la regla pregunta por la capacidad; el dato dice quién la tiene&quot;);</span><span class="add">+        Ui.Ok(&quot;EmbalajeFragil.Aplica(c)          =&gt; c.Tiene(Capacidad.Fragil)&quot;);</span><span class="add">+        Ui.Ok(&quot;CertificadoAutenticidad.Aplica(c) =&gt; c.Tiene(Capacidad.Original)&quot;);</span><span class="add">+        Ui.Info(&quot;CapacidadesPorCategoria.DeHoy: 1 y 2 → frágil + original · 3 → original · 5 → frágil (los mismos datos, en UN lugar)&quot;);</span><span class="add">+        Ui.Info(&quot;El cotizador agrega las capacidades al contexto; una regla sin ellas lanza (error de programación).&quot;);</span><span class="add">+</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 39</b>
+══ 39. El envío pregunta «¿es frágil?», no «¿es la categoría 1, 2 o 5?» (R6) ═══
+  Idea:     Una regla que decide por ids de categoría crece con la taxonomía y se rompe en silencio. Una regla que pregunta por una capacidad no cambia: cambia el dato de quién la tiene.
+  Analogía: Una enzima reconoce un enlace químico, no el nombre de la molécula. Cualquier molécula nueva con ese enlace la activa sin que la enzima cambie.
+
+▸ Auditoría · R6
+   EmbalajeFragil:          Fragiles = [1, 2, 5]   // Pintura, Escultura, Cerámica
+   CertificadoAutenticidad: Originales = [1, 2, 3] // Pintura, Escultura, Fotografía
+   💡 Dos reglas con números mágicos que se repiten. Una categoría nueva «Vitrales» no pagaría embalaje hasta que alguien edite el código.
+
+▸ Ahora: la regla pregunta por la capacidad; el dato dice quién la tiene
+   ✓ EmbalajeFragil.Aplica(c)          =&gt; c.Tiene(Capacidad.Fragil)
+   ✓ CertificadoAutenticidad.Aplica(c) =&gt; c.Tiene(Capacidad.Original)
+   CapacidadesPorCategoria.DeHoy: 1 y 2 → frágil + original · 3 → original · 5 → frágil (los mismos datos, en UN lugar)
+   El cotizador agrega las capacidades al contexto; una regla sin ellas lanza (error de programación).
+
+  🎤 Entrevista: Tu regla de envío dice «si la categoría es 1, 2 o 5, cobra embalaje frágil». ¿Qué le cambias?
+     Responde:  La hago preguntar por una capacidad («¿es frágil?») y pongo qué categorías la tienen en datos de referencia, en un solo lugar con nombre (y mañana, en una tabla). Así, una categoría nueva no exige tocar la regla, y una prueba lo demuestra: con el dato vacío la regla deja de reconocer los ids, y una categoría inventada se vuelve frágil agregando una fila.</pre></div><h3>Por qué así</h3><ul><li>La escena dice lo mismo que el código, con las mismas palabras.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E39_Capacidades.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la regla y el dato&quot;</b></pre><p class='commit'>Commit de referencia: d874696. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Lo de siempre</div><h2>la escena cotiza como siempre</h2></div></div>
+<p class="analogia">Cuatro categorías cotizadas con el cotizador real (el del contenedor).</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E39_Capacidades.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E39_Capacidades.cs | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E39_Capacidades.cs</span><span class="hunk">@@ -3,7 +3,7 @@ using Musa.Demo.Dominio;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.Escenas;</span><span class="ctx"> </span><span class="del">-public sealed class E39_Capacidades : IEscena</span><span class="add">+public sealed class E39_Capacidades(CotizadorEnvio cotizador) : IEscena</span><span class="ctx"> {</span><span class="ctx">     public int Numero =&gt; 39;</span><span class="ctx">     public string Titulo =&gt; &quot;El envío pregunta «¿es frágil?», no «¿es la categoría 1, 2 o 5?» (R6)&quot;;</span><span class="hunk">@@ -28,6 +28,15 @@ public sealed class E39_Capacidades : IEscena</span><span class="ctx">         Ui.Info(&quot;CapacidadesPorCategoria.DeHoy: 1 y 2 → frágil + original · 3 → original · 5 → frágil (los mismos datos, en UN lugar)&quot;);</span><span class="ctx">         Ui.Info(&quot;El cotizador agrega las capacidades al contexto; una regla sin ellas lanza (error de programación).&quot;);</span><span class="ctx"> </span><span class="add">+        Ui.Paso(&quot;Lo de siempre no se movió&quot;);</span><span class="add">+        var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);</span><span class="add">+        foreach (var (id, nombre) in new[] { (1, &quot;Pintura&quot;), (3, &quot;Fotografía&quot;), (5, &quot;Cerámica&quot;), (6, &quot;Libros de Arte&quot;) })</span><span class="add">+        {</span><span class="add">+            var cargos = cotizador.Cotizar(new ContextoEnvio(new Producto(99, &quot;X&quot;, nombre, id, 100m, 1), chile, chile)).Select(c =&gt; c.Cargo);</span><span class="add">+            Ui.Info($&quot;{nombre,-15} → {string.Join(&quot; · &quot;, cargos)}&quot;);</span><span class="add">+        }</span><span class="add">+        Ui.Nota(&quot;CapacidadesTests caracterizó las 8 categorías antes del cambio: ninguna cambió de cargos.&quot;);</span><span class="add">+</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 39</b>
+══ 39. El envío pregunta «¿es frágil?», no «¿es la categoría 1, 2 o 5?» (R6) ═══
+  Idea:     Una regla que decide por ids de categoría crece con la taxonomía y se rompe en silencio. Una regla que pregunta por una capacidad no cambia: cambia el dato de quién la tiene.
+  Analogía: Una enzima reconoce un enlace químico, no el nombre de la molécula. Cualquier molécula nueva con ese enlace la activa sin que la enzima cambie.
+
+▸ Auditoría · R6
+   EmbalajeFragil:          Fragiles = [1, 2, 5]   // Pintura, Escultura, Cerámica
+   CertificadoAutenticidad: Originales = [1, 2, 3] // Pintura, Escultura, Fotografía
+   💡 Dos reglas con números mágicos que se repiten. Una categoría nueva «Vitrales» no pagaría embalaje hasta que alguien edite el código.
+
+▸ Ahora: la regla pregunta por la capacidad; el dato dice quién la tiene
+   ✓ EmbalajeFragil.Aplica(c)          =&gt; c.Tiene(Capacidad.Fragil)
+   ✓ CertificadoAutenticidad.Aplica(c) =&gt; c.Tiene(Capacidad.Original)
+   CapacidadesPorCategoria.DeHoy: 1 y 2 → frágil + original · 3 → original · 5 → frágil (los mismos datos, en UN lugar)
+   El cotizador agrega las capacidades al contexto; una regla sin ellas lanza (error de programación).
+
+▸ Lo de siempre no se movió
+   Pintura         → Envío base · Embalaje frágil (4 %, mín. $10) · Certificado de autenticidad
+   Fotografía      → Envío base · Certificado de autenticidad
+   Cerámica        → Envío base · Embalaje frágil (4 %, mín. $10)
+   Libros de Arte  → Envío base
+   💡 CapacidadesTests caracterizó las 8 categorías antes del cambio: ninguna cambió de cargos.
+
+  🎤 Entrevista: Tu regla de envío dice «si la categoría es 1, 2 o 5, cobra embalaje frágil». ¿Qué le cambias?
+     Responde:  La hago preguntar por una capacidad («¿es frágil?») y pongo qué categorías la tienen en datos de referencia, en un solo lugar con nombre (y mañana, en una tabla). Así, una categoría nueva no exige tocar la regla, y una prueba lo demuestra: con el dato vacío la regla deja de reconocer los ids, y una categoría inventada se vuelve frágil agregando una fila.</pre></div><h3>Por qué así</h3><ul><li>El cotizador de la escena lo arma el contenedor, sin decir nada de capacidades: usa <code>DeHoy</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E39_Capacidades.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena cotiza como siempre&quot;</b></pre><p class='commit'>Commit de referencia: 4d669c7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">Lo que ahora es un dato</div><h2>la escena muestra una categoría nueva como dato</h2></div></div>
+<p class="analogia">Vitrales (EJEMPLO) paga embalaje sin tocar una regla.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E39_Capacidades.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E39_Capacidades.cs | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E39_Capacidades.cs</span><span class="hunk">@@ -37,6 +37,13 @@ public sealed class E39_Capacidades(CotizadorEnvio cotizador) : IEscena</span><span class="ctx">         }</span><span class="ctx">         Ui.Nota(&quot;CapacidadesTests caracterizó las 8 categorías antes del cambio: ninguna cambió de cargos.&quot;);</span><span class="ctx"> </span><span class="add">+        Ui.Paso(&quot;Lo que ahora es un dato (EJEMPLO: 99 Vitrales)&quot;);</span><span class="add">+        var conVitrales = new CapacidadesPorCategoria(new Dictionary&lt;int, IReadOnlySet&lt;string&gt;&gt; { [99] = new HashSet&lt;string&gt; { Capacidad.Fragil } });</span><span class="add">+        var vitral = new CotizadorEnvio([new EnvioBase(), new EmbalajeFragil(), new CertificadoAutenticidad()], conVitrales)</span><span class="add">+            .Cotizar(new ContextoEnvio(new Producto(99, &quot;VIT-001&quot;, &quot;Vitral&quot;, 99, 300m, 1), chile, chile));</span><span class="add">+        Ui.Ok($&quot;Vitral → {string.Join(&quot; · &quot;, vitral.Select(c =&gt; $&quot;{c.Cargo} {Ui.Dinero(c.Monto)}&quot;))}: sin tocar una regla&quot;);</span><span class="add">+        Ui.Info(&quot;En SQL: CategoriaCapacidades (CategoriaID, Capacidad); cargarla es un adaptador que construye CapacidadesPorCategoria.&quot;);</span><span class="add">+</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 39</b>
+══ 39. El envío pregunta «¿es frágil?», no «¿es la categoría 1, 2 o 5?» (R6) ═══
+  Idea:     Una regla que decide por ids de categoría crece con la taxonomía y se rompe en silencio. Una regla que pregunta por una capacidad no cambia: cambia el dato de quién la tiene.
+  Analogía: Una enzima reconoce un enlace químico, no el nombre de la molécula. Cualquier molécula nueva con ese enlace la activa sin que la enzima cambie.
+
+▸ Auditoría · R6
+   EmbalajeFragil:          Fragiles = [1, 2, 5]   // Pintura, Escultura, Cerámica
+   CertificadoAutenticidad: Originales = [1, 2, 3] // Pintura, Escultura, Fotografía
+   💡 Dos reglas con números mágicos que se repiten. Una categoría nueva «Vitrales» no pagaría embalaje hasta que alguien edite el código.
+
+▸ Ahora: la regla pregunta por la capacidad; el dato dice quién la tiene
+   ✓ EmbalajeFragil.Aplica(c)          =&gt; c.Tiene(Capacidad.Fragil)
+   ✓ CertificadoAutenticidad.Aplica(c) =&gt; c.Tiene(Capacidad.Original)
+   CapacidadesPorCategoria.DeHoy: 1 y 2 → frágil + original · 3 → original · 5 → frágil (los mismos datos, en UN lugar)
+   El cotizador agrega las capacidades al contexto; una regla sin ellas lanza (error de programación).
+
+▸ Lo de siempre no se movió
+   Pintura         → Envío base · Embalaje frágil (4 %, mín. $10) · Certificado de autenticidad
+   Fotografía      → Envío base · Certificado de autenticidad
+   Cerámica        → Envío base · Embalaje frágil (4 %, mín. $10)
+   Libros de Arte  → Envío base
+   💡 CapacidadesTests caracterizó las 8 categorías antes del cambio: ninguna cambió de cargos.
+
+▸ Lo que ahora es un dato (EJEMPLO: 99 Vitrales)
+   ✓ Vitral → Envío base $15.00 · Embalaje frágil (4 %, mín. $10) $12.00: sin tocar una regla
+   En SQL: CategoriaCapacidades (CategoriaID, Capacidad); cargarla es un adaptador que construye CapacidadesPorCategoria.
+
+  🎤 Entrevista: Tu regla de envío dice «si la categoría es 1, 2 o 5, cobra embalaje frágil». ¿Qué le cambias?
+     Responde:  La hago preguntar por una capacidad («¿es frágil?») y pongo qué categorías la tienen en datos de referencia, en un solo lugar con nombre (y mañana, en una tabla). Así, una categoría nueva no exige tocar la regla, y una prueba lo demuestra: con el dato vacío la regla deja de reconocer los ids, y una categoría inventada se vuelve frágil agregando una fila.</pre></div><h3>Por qué así</h3><ul><li>Lo que en el paso 9 fue una prueba, aquí se ve con montos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E39_Capacidades.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra una categoría nueva como dato&quot;</b></pre><p class='commit'>Commit de referencia: 33a6dd6. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">La forma del diff</div><h2>la escena muestra la forma del diff</h2></div></div>
+<p class="analogia">Agregado, ajustado y sin tocar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/Escenas/E39_Capacidades.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/Escenas/E39_Capacidades.cs | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/Escenas/E39_Capacidades.cs</span><span class="hunk">@@ -44,6 +44,10 @@ public sealed class E39_Capacidades(CotizadorEnvio cotizador) : IEscena</span><span class="ctx">         Ui.Ok($&quot;Vitral → {string.Join(&quot; · &quot;, vitral.Select(c =&gt; $&quot;{c.Cargo} {Ui.Dinero(c.Monto)}&quot;))}: sin tocar una regla&quot;);</span><span class="ctx">         Ui.Info(&quot;En SQL: CategoriaCapacidades (CategoriaID, Capacidad); cargarla es un adaptador que construye CapacidadesPorCategoria.&quot;);</span><span class="ctx"> </span><span class="add">+        Ui.Paso(&quot;La forma del diff&quot;);</span><span class="add">+        Ui.Ok(&quot;Agregado:   Capacidad, CapacidadesPorCategoria (con los datos de hoy), ContextoEnvio.Tiene, CapacidadesTests, esta escena&quot;);</span><span class="add">+        Ui.Info(&quot;Ajustado:   EmbalajeFragil y CertificadoAutenticidad (una línea cada una); CotizadorEnvio agrega capacidades (parámetro opcional)&quot;);</span><span class="add">+        Ui.Ok(&quot;Sin tocar:  los montos, los otros cargos, quién construye el cotizador y la salida de las escenas 1–38&quot;);</span><span class="ctx">         return Task.CompletedTask;</span><span class="ctx">     }</span><span class="ctx"> }</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+    1 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet run --project src/Musa.Demo -- --escena 39</b>
+══ 39. El envío pregunta «¿es frágil?», no «¿es la categoría 1, 2 o 5?» (R6) ═══
+  Idea:     Una regla que decide por ids de categoría crece con la taxonomía y se rompe en silencio. Una regla que pregunta por una capacidad no cambia: cambia el dato de quién la tiene.
+  Analogía: Una enzima reconoce un enlace químico, no el nombre de la molécula. Cualquier molécula nueva con ese enlace la activa sin que la enzima cambie.
+
+▸ Auditoría · R6
+   EmbalajeFragil:          Fragiles = [1, 2, 5]   // Pintura, Escultura, Cerámica
+   CertificadoAutenticidad: Originales = [1, 2, 3] // Pintura, Escultura, Fotografía
+   💡 Dos reglas con números mágicos que se repiten. Una categoría nueva «Vitrales» no pagaría embalaje hasta que alguien edite el código.
+
+▸ Ahora: la regla pregunta por la capacidad; el dato dice quién la tiene
+   ✓ EmbalajeFragil.Aplica(c)          =&gt; c.Tiene(Capacidad.Fragil)
+   ✓ CertificadoAutenticidad.Aplica(c) =&gt; c.Tiene(Capacidad.Original)
+   CapacidadesPorCategoria.DeHoy: 1 y 2 → frágil + original · 3 → original · 5 → frágil (los mismos datos, en UN lugar)
+   El cotizador agrega las capacidades al contexto; una regla sin ellas lanza (error de programación).
+
+▸ Lo de siempre no se movió
+   Pintura         → Envío base · Embalaje frágil (4 %, mín. $10) · Certificado de autenticidad
+   Fotografía      → Envío base · Certificado de autenticidad
+   Cerámica        → Envío base · Embalaje frágil (4 %, mín. $10)
+   Libros de Arte  → Envío base
+   💡 CapacidadesTests caracterizó las 8 categorías antes del cambio: ninguna cambió de cargos.
+
+▸ Lo que ahora es un dato (EJEMPLO: 99 Vitrales)
+   ✓ Vitral → Envío base $15.00 · Embalaje frágil (4 %, mín. $10) $12.00: sin tocar una regla
+   En SQL: CategoriaCapacidades (CategoriaID, Capacidad); cargarla es un adaptador que construye CapacidadesPorCategoria.
+
+▸ La forma del diff
+   ✓ Agregado:   Capacidad, CapacidadesPorCategoria (con los datos de hoy), ContextoEnvio.Tiene, CapacidadesTests, esta escena
+   Ajustado:   EmbalajeFragil y CertificadoAutenticidad (una línea cada una); CotizadorEnvio agrega capacidades (parámetro opcional)
+   ✓ Sin tocar:  los montos, los otros cargos, quién construye el cotizador y la salida de las escenas 1–38
+
+  🎤 Entrevista: Tu regla de envío dice «si la categoría es 1, 2 o 5, cobra embalaje frágil». ¿Qué le cambias?
+     Responde:  La hago preguntar por una capacidad («¿es frágil?») y pongo qué categorías la tienen en datos de referencia, en un solo lugar con nombre (y mañana, en una tabla). Así, una categoría nueva no exige tocar la regla, y una prueba lo demuestra: con el dato vacío la regla deja de reconocer los ids, y una categoría inventada se vuelve frágil agregando una fila.
+
+<b>$ dotnet run --project src/Musa.Demo -- --todas | grep -c &#x27;^══ [0-9]&#x27;</b>
+39</pre></div><h3>Por qué así</h3><ul><li>Dos líneas de regla ajustadas, un parámetro opcional y todo lo demás agregado.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/Escenas/E39_Capacidades.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: la escena muestra la forma del diff&quot;</b></pre><p class='commit'>Commit de referencia: ef33cc7. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">17</span><div>
+<div class="nivel">La historia clínica</div><h2>DC43, el envío decide por capacidades; la escena 39 en el README</h2></div></div>
+<p class="analogia">R6 cerrado; DC43; la escena 39 en el README.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md |  8 +++++---
+ src/Musa.Demo/README.md       | 12 +++++++++++-
+ 2 files changed, 16 insertions(+), 4 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -6,7 +6,7 @@</span><span class="ctx"> </span><span class="ctx"> ## Propósito</span><span class="ctx"> </span><span class="del">-Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 38 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso, el contrato de las hormonas, fallas permanentes, la bandeja de entrada compartida, Notificaciones dependiendo solo del contrato, una fila por receptor, los puertos del lado de quien los usa).</span><span class="add">+Mostrarle a un cliente, y en una entrevista técnica, que el código de una tienda online de arte puede **crecer sin reescribirse**. Usa las 9 tablas reales de la base Musa y recorre 39 escenas: los 11 conceptos de diseño (Alan Kay, OOP, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición) y trece evoluciones reales (ventas por subdivisión, organigrama, variantes, un ente externo, dinero con moneda, Musa como vendedor #1, ejemplares con reserva atómica, creadores, receptores idempotentes, pedidos en línea, curación, negociación, liquidaciones, estado por sub-pedido, umbrales con moneda, bandeja de salida, mensajes muertos, acuerdo de uso único, un broker de verdad, negociar piezas únicas, un receptor en otro proceso, el contrato de las hormonas, fallas permanentes, la bandeja de entrada compartida, Notificaciones dependiendo solo del contrato, una fila por receptor, los puertos del lado de quien los usa, el envío por capacidades).</span><span class="ctx"> </span><span class="ctx"> **Criterio de éxito:** cada requerimiento nuevo **agrega** piezas y ajusta pocas; las pruebas escritas antes del cambio siguen en verde sin cambiar sus expectativas.</span><span class="ctx"> </span><span class="hunk">@@ -142,6 +142,7 @@ flowchart LR</span><span class="ctx"> | DC40 | **Lo que se comparte entre procesos es el contrato**: `Musa.Contratos` (sin dependencias) y `Musa.Plataforma` (sin dominio); `Musa.Notificaciones` tiene su propio modelo y datos de referencia y no referencia el demo. Dos receptores que avisan (demo en proceso y servicio) hasta estrangular el del demo. `DependenciasEntreProcesosTests` vigila las referencias | Referenciar el proyecto del monolito «para reusar una clase»; una sola biblioteca «Comun» con todo; copiar las hormonas en cada servicio sin pruebas de contrato | otro equipo o lenguaje consume las hormonas (entonces: publicar el contrato como paquete o esquema) |</span><span class="ctx"> | DC41 | **Una fila por receptor** en `BusEnMemoria`: la central solo reparte; cada receptor atiende su `Channel` en orden, de a una. El orden se garantiza por receptor (también entre tipos), no entre receptores. `pendientes` cuenta entregas | Una sola fila (un reintento detiene a todos); reintentar en paralelo dentro de un receptor (rompe su orden); una fila por tipo (rompe el orden de un receptor que escucha varios) | R21: las filas son ilimitadas, sin contrapresión |</span><span class="ctx"> | DC42 | **Puertos en `Puertos/`** (namespace propio): las interfaces que el núcleo necesita viven con quien las usa; `Datos/` solo las implementa; la raíz de composición y las escenas eligen la implementación | Dejarlas en `Datos/` (R2); repartirlas en `Aplicacion/` (Mensajería y Curación también las usan); un proyecto aparte (no hay un segundo consumidor fuera del demo) | otro proceso necesita los mismos puertos |</span><span class="add">+| DC43 | **Reglas por capacidad**: `ContextoEnvio.Tiene(Capacidad.X)`; `CapacidadesPorCategoria` (dato de referencia, `DeHoy` por defecto en el cotizador, inyectable) | Ids de categoría dentro de cada regla (R6); un `bool EsFragil` en `Producto` (cambia el catálogo de 9 tablas); capacidades por producto desde ya (no hay datos para eso) | aparece un producto frágil en una categoría que no lo es (entonces: capacidades por variante) |</span><span class="ctx"> | DC30 | Liquidar: el sistema propone (solo lo despachado, solo lo del vendedor), una **persona** firma, aprobar y encolar son un solo paso y el pago ocurre en una **vuelta posterior** con **clave de idempotencia**; tras 3 fallas, **mensajes muertos**; el libro mayor **solo agrega** | Pagar en el mismo paso que se aprueba; reintentar sin clave; corregir saldos con UPDATE | cambia el proveedor de pagos o su forma de idempotencia |</span><span class="ctx"> | DC21 *(en parte)* | Cada hormona viaja en un **sobre**. Hecho: `EventoId`, que nace solo con el evento (escena 20). Falta: `Tipo`, `Version`, `OcurrioEn`, `CorrelacionId` (al estilo CloudEvents) | Usar el nombre del tipo .NET como contrato; confiar en el id que ponga el broker | — |</span><span class="ctx"> | DC22 | **Receptores idempotentes** con bandeja de entrada (los `EventoId` ya procesados, por receptor), aplicada por el bus antes de cada receptor; si el receptor falla, el id se olvida para reintentar (escena 20) | Suponer que no hay duplicados; confiar en un &quot;exactamente una vez&quot; del broker | — |</span><span class="hunk">@@ -164,7 +165,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | R3 | Asignar algo único (un id, un ejemplar) con &quot;leer y luego escribir&quot; | Alta con piezas únicas | — | **Mitigado** para ejemplares (escena 18, DC20): reserva atómica probada con 200 compradores concurrentes. El id del pedido en memoria es atómico (`Interlocked`); en la base, `IDENTITY` |</span><span class="ctx"> | R4 | ~~Publicar la hormona no es parte de la transacción del pedido~~ | — | — | **Resuelto** (escenas 24 y 27, DC23): pagos y hormonas pasan por la bandeja de salida |</span><span class="ctx"> | R5 | `ServicioPedidos` lee todos los clientes y variantes para usar uno | Media | Crece con el catálogo | Mitigar con lecturas por id al usar catálogos grandes |</span><span class="del">-| R6 | `Envio.cs` decide por ids de categoría (`[1, 2, 5]`) | Media | Crece con la taxonomía | Mitigar: reglas por capacidad (`Tiene(&quot;fragil&quot;)`) |</span><span class="add">+| R6 | ~~`Envio.cs` decide por ids de categoría (`[1, 2, 5]`)~~ | — | — | **Resuelto** (escena 39, DC43): las reglas preguntan `Tiene(Capacidad.Fragil)`; qué categoría la tiene es un dato (`CapacidadesPorCategoria`, hoy los mismos ids en un solo lugar; mañana la tabla `CategoriaCapacidades`) |</span><span class="ctx"> | R7 | ~~Montos como `decimal` sin moneda~~ | — | — | **Resuelto** (escena 16, DC18): `Dinero`, `Pedido.Moneda`, `PedidoCreado.Moneda`; Lealtad y Analítica ya no mezclan monedas. Falta convertir: necesita tipo de cambio |</span><span class="ctx"> | R15 | ~~Umbrales y montos fijos en moneda base implícita~~ | — | — | **Resuelto** (escena 26, DC32): `Umbral` por moneda en Corporativo, envío y Lealtad; sin la moneda, la regla falla con nombre. Pendiente: las tarifas en otras monedas (G11) y `PromoMalHecha`, el anti-ejemplo, sigue con su $500 suelto |</span><span class="ctx"> | R8 | `BusEnMemoria` no se detiene y `EsperarInactivoAsync` consulta cada 20 ms | Baja | — | Aceptado en el demo |</span><span class="hunk">@@ -189,7 +190,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Variantes sanas | `VarianteTests`: id y SKU únicos, ninguna huérfana, el id viejo vive, evento viejo entendido | 100 % | ✓ automatizada |</span><span class="ctx"> | Un receptor en otro proceso recibe una vez | `ProcesoRemotoTests`: lanza `Musa.Notificaciones` como proceso aparte contra RabbitMQ en un contenedor, publica el mismo evento dos veces → un aviso, el duplicado ignorado; `RelevoBandejaDeSalidaTests`: el relevo vacía la bandeja cuando el broker vuelve y apagarlo no pierde nada | 1 efecto, 0 perdidos | ✓ automatizada (la de procesos necesita Docker) |</span><span class="ctx"> | El broker se comporta como el bus en memoria | `ContratoDelBus`: las mismas 5 pruebas (sobre, abanico, duplicado, pasajero, venenoso) contra `BusEnMemoria` y contra RabbitMQ 4 en un contenedor | 10/10 | ✓ automatizada (la mitad necesita Docker) |</span><span class="del">-| Las 38 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="add">+| Las 39 escenas corren completas | `dotnet run -- --todas` sin excepciones | 0 errores | ◐ manual |</span><span class="ctx"> | Núcleo limpio | `NucleoLimpioTests`: firmas **e IL** de `Dominio/` sin `Datos`, `Mensajeria`, `Escenas`, `Aplicacion`, `Salida`, `Ui`, `Console`, SQL, DI ni `System.Net.Http` | 0 referencias, deuda conocida vacía | ✓ automatizada |</span><span class="ctx"> | El contrato de cada proveedor no cambió | `EnteExternoTests`: respuestas **grabadas** en `Salida/Contratos/` pasadas por el adaptador real | 100 % | ✓ automatizada |</span><span class="ctx"> | La caída de un proveedor no rompe Musa | caído, lento, 503, JSON roto y forma desconocida son `Resultado`; con respaldo, la respuesta llega igual | 0 excepciones | ✓ automatizada |</span><span class="hunk">@@ -207,6 +208,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> | Cada vendedor despacha lo suyo sin romper a nadie | `EstadoSubPedidoTests`: caracterización del envío entero (un solo cambio de estado, un solo `PedidoEnviado`); con una parte enviada el pedido sigue en proceso y no acepta cambios; `PedidoEnviado` sale una vez y al final; la galería se liquida cuando sale lo suyo | 100 % | ✓ automatizada |</span><span class="ctx"> | Ningún umbral se compara en la escala equivocada | `UmbralesTests`: caracterización de los bordes (2,000 · 500 · 15/25/40/10); en USD el camino con `Dinero` da lo mismo que el `decimal`; 2,500 CLP contra el umbral en USD falla; con el umbral en CLP funciona | 0 comparaciones entre monedas | ✓ automatizada |</span><span class="ctx"> | Recibir dos veces el mismo evento no cambia nada | `IdempotenciaTests`: sin bandeja el stock baja 4 (el problema, fijado); con bandeja baja 2; 100 entregas simultáneas procesan una | 0 efectos duplicados | ✓ automatizada |</span><span class="add">+| Una categoría nueva no exige tocar reglas | `CapacidadesTests`: caracterización de las 8 categorías; una categoría inventada se vuelve frágil con un dato; con el dato vacío, la Pintura no paga embalaje (la regla ya no mira ids) | 0 ids en las reglas | ✓ automatizada |</span><span class="ctx"> | Los puertos viven del lado de quien los usa | `PuertosTests`: caracterización (solo interfaces de `Datos/`); después, los consumidores no referencian `Datos/`, `Datos/` no declara interfaces, cada puerto tiene implementación y los puertos no conocen `Datos/` ni `Salida/` | 0 referencias | ✓ automatizada |</span><span class="ctx"> | Un receptor lento no detiene a los demás | `FilaPorReceptorTests`: caracterización (orden por receptor, también con un reintento) y Analítica termina sus 10 hormonas en menos de 1 s mientras Facturación espera 2 s para reintentar (con el bus anterior: 2014 ms); `EsperarInactivo` espera a la fila más lenta | &lt; 1 s | ✓ automatizada |</span><span class="ctx"> | Cada proceso depende solo del contrato | `DependenciasEntreProcesosTests` (metadatos de los ensamblados): Contratos → nada; Plataforma → Contratos; Notificaciones → Contratos + Plataforma; `NucleoLimpioTests` prohíbe Plataforma y RabbitMQ en el dominio | 0 referencias al demo | ✓ automatizada |</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -7,7 +7,7 @@ Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La esce</span><span class="ctx"> </span><span class="ctx"> ```bash</span><span class="ctx"> dotnet run --project src/Musa.Demo              # menú interactivo</span><span class="del">-dotnet run --project src/Musa.Demo -- --todas   # las 38 escenas seguidas</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas   # las 39 escenas seguidas</span><span class="ctx"> dotnet run --project src/Musa.Demo -- --escena 8</span><span class="ctx"> dotnet test                                     # funciones de aptitud + el contrato del bus (la parte de RabbitMQ necesita Docker; sin él se salta)</span><span class="ctx"> ```</span><span class="hunk">@@ -49,6 +49,7 @@ export MUSA_CONN=&quot;Server=localhost,1433;Database=Musa;User Id=sa;Password=***;Tr</span><span class="ctx"> | 11 | Composición sobre herencia | Costo de envío armado con 5 piezas `ICargoEnvio` | `Dominio/Envio.cs` |</span><span class="ctx"> | 12 | **Llega un requerimiento nuevo** | Ventas por &quot;estado&quot; (región en Chile, provincia en Ecuador): glosario, mapeo de ciudades, foto en el pedido, célula de Analítica y el diff | `Escenas/E12_RequerimientoNuevo.cs` |</span><span class="ctx"> | 13 | **Organigrama y recursividad** | `Empleados.JefeID` propuesto: dibujar el árbol, descendientes, ruta hacia arriba con un `while`, ventas por rama y rechazo de ciclos | `Dominio/Organigrama.cs` |</span><span class="add">+| 39 | **El envío por capacidades** | `EmbalajeFragil` pregunta «¿es frágil?», no «¿es la categoría 1, 2 o 5?»; una categoría nueva se vuelve frágil con un dato | `Dominio/Capacidades.cs` |</span><span class="ctx"> | 38 | **Los puertos, del lado de quien los usa** | Las 9 interfaces salen de `Datos/` a `Puertos/`; el núcleo deja de mirar la carpeta de la base; solo cambiaron `using` | `Puertos/Puertos.cs` |</span><span class="ctx"> | 37 | **Una fila por receptor** | Facturación espera 1 s para reintentar y Analítica termina igual en menos de medio segundo; cada receptor conserva su orden | `src/Musa.Plataforma/Bus.cs` |</span><span class="ctx"> | 36 | **Solo el contrato** | `Musa.Contratos` (hormonas, `Dinero`, formato) y `Musa.Plataforma` (transporte, bandejas); Notificaciones ya no referencia el demo y tiene su propio modelo; una prueba lo vigila | `src/Musa.Contratos/`, `src/Musa.Plataforma/` |</span><span class="hunk">@@ -391,3 +392,12 @@ Cierra R2, aceptado desde el principio: las interfaces vivían en `Datos/`, junt</span><span class="ctx"> - **Ahora.** Las 9 interfaces viven en `Puertos/` (namespace propio); `Datos/` solo las implementa. Los consumidores no referencian `Datos/`; la raíz de composición y las escenas sí, porque eligen implementaciones.</span><span class="ctx"> - **Vigilado.** `PuertosTests` lee el IL: los consumidores no referencian `Datos/`, `Datos/` no declara interfaces, cada puerto tiene implementación y los puertos no conocen `Datos/` ni `Salida/`.</span><span class="ctx"> - **Solo forma.** `git mv` del archivo de interfaces y extracción de las otras seis con sus comentarios; fuera de eso, solo cambiaron líneas `using` (verificado en el diff).</span><span class="add">+</span><span class="add">+## Escena 39: el envío por capacidades</span><span class="add">+</span><span class="add">+Cierra R6: dos reglas de envío decidían con ids de categoría escritos en el código (`[1, 2, 5]` y `[1, 2, 3]`).</span><span class="add">+</span><span class="add">+- **La regla pregunta por la capacidad.** `EmbalajeFragil` usa `c.Tiene(Capacidad.Fragil)`; `CertificadoAutenticidad`, `c.Tiene(Capacidad.Original)`.</span><span class="add">+- **El dato dice quién la tiene.** `CapacidadesPorCategoria.DeHoy` tiene los mismos datos de siempre, en un solo lugar y con nombre. El cotizador los agrega al contexto (parámetro opcional, inyectable); mañana se cargan de una tabla `CategoriaCapacidades`.</span><span class="add">+- **Lo de siempre no se movió.** `CapacidadesTests` caracterizó qué cargos aplican a cada una de las 8 categorías antes del cambio; ninguna cambió.</span><span class="add">+- **La prueba de que ya no mira ids.** Con el dato vacío, la Pintura no paga embalaje; con una categoría inventada (EJEMPLO: 99 Vitrales) marcada frágil, paga embalaje sin tocar ninguna regla.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests</b>
+Correctas! - Con error:     0, Superado:   236, Omitido:     0, Total:   236, Duración: 3 s - Musa.Demo.Tests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual a <code>feature/47-escena-39-capacidades</code> (sin contar comentarios).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: DC43, el envío decide por capacidades; la escena 39 en el README&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/95-escena-39-capacidades</b></pre><p class='commit'>Commit de referencia: 2b65cc3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Rómpelo a propósito</h2><p>2 experimentos con el paso 17 terminado. Escríbelos (en el laboratorio o en el archivo indicado), mira qué pasa y deshazlos con <code>git checkout -- .</code> y <code>git clean -fd</code>. Las salidas son reales.</p><div class='evita'><h3>Experimento 1 · La regla vuelve a mirar el id</h3><pre class='diff'><span class='add'>// en EmbalajeFragil, «es más directo»:
+public bool Aplica(ContextoEnvio c) =&gt; new[] { 1, 2, 5 }.Contains(c.Producto.CategoriaId);</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests --filter CapacidadesTests</b>
+Con error! - Con error:     3, Superado:     8, Omitido:     0, Total:    11, Duración: 42 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.14]     Musa.Demo.Tests.CapacidadesTests.Sin_el_dato_la_regla_no_reconoce_el_id [FAIL]
+[xUnit.net 00:00:00.16]     Musa.Demo.Tests.CapacidadesTests.Una_categoria_nueva_es_fragil_agregando_un_dato [FAIL]
+[xUnit.net 00:00:00.16]     Musa.Demo.Tests.CapacidadesTests.Una_regla_sin_capacidades_lanza [FAIL]</pre><p>Se ponen rojas las tres pruebas de aptitud y ninguna de las 8 filas de caracterización: para las categorías de hoy, mirar el id da lo mismo. <code>Sin_el_dato_la_regla_no_reconoce_el_id</code> y <code>Una_categoria_nueva_es_fragil_agregando_un_dato</code> existen justo para eso: distinguen una regla que pregunta por la capacidad de una que se sabe los ids de memoria. Y <code>Una_regla_sin_capacidades_lanza</code> cae porque la regla ni pregunta.</p></div><div class='evita'><h3>Experimento 2 · Sin capacidades, «no»</h3><pre class='diff'><span class='add'>// en ContextoEnvio.Tiene, «para no romper nada»:
+public bool Tiene(string capacidad) =&gt; Capacidades?.Contains(capacidad) ?? false;</span></pre><pre class="term"><b>$ dotnet test tests/Musa.Demo.Tests --filter CapacidadesTests</b>
+Con error! - Con error:     1, Superado:    10, Omitido:     0, Total:    11, Duración: 29 ms - Musa.Demo.Tests.dll (net10.0)
+[xUnit.net 00:00:00.13]     Musa.Demo.Tests.CapacidadesTests.Una_regla_sin_capacidades_lanza [FAIL]</pre><p>Solo cae <code>Una_regla_sin_capacidades_lanza</code>: todo lo demás sigue verde, porque el cotizador siempre agrega las capacidades. El daño estaría en otro lado: quien arme un <code>ContextoEnvio</code> y le pregunte a una regla sin pasar por el cotizador recibiría «no es frágil», y la obra viajaría sin embalaje y sin aviso. Responder «no» cuando no se sabe es un error que no avisa.</p></div></section><section class='sec'><h2>La escena 39: el envío por capacidades</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/47-escena-39-capacidades</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/Dominio/Capacidades.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Capacidades.cs · lo que una categoría ES (frágil, original), dicho como dato y no como un id dentro de una regla.
+namespace Musa.Demo.Dominio;
+
+// Escena 39 · cierra R6. Las reglas de envío preguntaban «¿la categoría es 1, 2 o 5?». Ahora preguntan «¿es frágil?».
+// Qué categoría es frágil u original es un DATO de referencia (en SQL: CategoriaCapacidades (CategoriaID, Capacidad)),
+// no una regla: una categoría nueva («Vitrales») se marca frágil agregando una fila, sin tocar ninguna regla.
+
+// static class con const: un nombre en vez de una cadena suelta. Una errata en el nombre (Capacidad.Fragl) no compila;
+// una errata en la cadena («fragil» sin tilde) compilaría y fallaría en silencio.
+public static class Capacidad
+{
+    public const string Fragil = &quot;frágil&quot;;
+    public const string Original = &quot;original&quot;;
+}
+
+// Constructor primario: recibe el dato (categoría → sus capacidades). IReadOnly… de punta a punta: nadie lo cambia después.
+public sealed class CapacidadesPorCategoria(IReadOnlyDictionary&lt;int, IReadOnlySet&lt;string&gt;&gt; porCategoria)
+{
+    private static readonly IReadOnlySet&lt;string&gt; Ninguna = new HashSet&lt;string&gt;();
+
+    /// &lt;summary&gt;
+    /// Caso más simple: los datos de referencia de HOY, en un solo lugar y con nombre (antes, repartidos como ids dentro de
+    /// cada regla). 1 Pintura · 2 Escultura · 3 Fotografía · 5 Cerámica. Cargarlos de la base es un adaptador, no otra regla.
+    /// &lt;/summary&gt;
+    // static readonly: una sola instancia para todo el programa. El inicializador de diccionario ([1] = …) se lee como una tabla.
+    public static readonly CapacidadesPorCategoria DeHoy = new(new Dictionary&lt;int, IReadOnlySet&lt;string&gt;&gt;
+    {
+        [1] = new HashSet&lt;string&gt; { Capacidad.Fragil, Capacidad.Original },
+        [2] = new HashSet&lt;string&gt; { Capacidad.Fragil, Capacidad.Original },
+        [3] = new HashSet&lt;string&gt; { Capacidad.Original },
+        [5] = new HashSet&lt;string&gt; { Capacidad.Fragil },
+    });
+
+    // GetValueOrDefault da null si la categoría no está; ?? lo cambia por «ninguna». Hacia afuera nunca sale un null.
+    public IReadOnlySet&lt;string&gt; De(int categoriaId) =&gt; porCategoria.GetValueOrDefault(categoriaId) ?? Ninguna;
+}
+</span></pre><h3>src/Musa.Demo/Dominio/Envio.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Dominio/Envio.cs · cuánto cuesta enviar una obra, armado con piezas pequeñas.
+namespace Musa.Demo.Dominio;
+
+// Composición sobre herencia.
+// ✗ Herencia: EnvioPintura → EnvioPinturaFragil → EnvioPinturaFragilInternacionalConSeguro… (explosión de clases)
+// ✓ Composición: el cotizador TIENE una lista de cargos pequeños, y cada uno decide si aplica.
+
+// Escena 26 · R15: los montos fijos dicen su moneda (Umbral). El cotizador trabaja sobre Producto.Precio, que está en la
+// moneda base, así que cotizar en otra moneda se rechaza con nombre: falta la tarifa en esa moneda (G11), no un decimal.
+// static class: solo constantes con nombre. Un lugar para todos los montos fijos del envío.
+public static class TarifasEnvio
+{
+    public static readonly Umbral Base = Umbral.EnBase(&quot;Envío base&quot;, 15m);
+    public static readonly Umbral MinimoFragil = Umbral.EnBase(&quot;Embalaje frágil, mínimo&quot;, 10m);
+    public static readonly Umbral SeguroDesde = Umbral.EnBase(&quot;Seguro de obra, desde&quot;, 500m);
+    public static readonly Umbral Certificado = Umbral.EnBase(&quot;Certificado de autenticidad&quot;, 25m);
+    public static readonly Umbral Internacional = Umbral.EnBase(&quot;Envío internacional&quot;, 40m);
+}
+
+// Todo lo que un cargo necesita para decidir, en un solo paquete.
+// Escena 39: un dato más, OPCIONAL y al final; quien ya construía un ContextoEnvio con tres datos no cambia nada.
+/// &lt;summary&gt;Escena 39: Capacidades (opcional, al final) las agrega el cotizador a partir de la categoría; las reglas preguntan Tiene(...).&lt;/summary&gt;
+public sealed record ContextoEnvio(Producto Producto, Pais PaisSucursal, Pais PaisCliente, IReadOnlySet&lt;string&gt;? Capacidades = null)
+{
+    // ?. y ??: sin capacidades la respuesta no es «no». Es un error de programación (nadie las agregó), y se dice fuerte.
+    public bool Tiene(string capacidad) =&gt; Capacidades?.Contains(capacidad)
+        ?? throw new InvalidOperationException(&quot;El contexto no tiene capacidades: las agrega CotizadorEnvio (error de programación).&quot;);
+}
+
+// Cada cargo responde dos preguntas: ¿aplico a este envío? y ¿cuánto cobro?
+public interface ICargoEnvio
+{
+    string Nombre { get; }
+    bool Aplica(ContextoEnvio c);
+    decimal Calcular(ContextoEnvio c);
+}
+
+public sealed class EnvioBase : ICargoEnvio
+{
+    public string Nombre =&gt; &quot;Envío base&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; true; // siempre
+    public decimal Calcular(ContextoEnvio c) =&gt; TarifasEnvio.Base.Base;
+}
+
+public sealed class EmbalajeFragil : ICargoEnvio
+{
+    public string Nombre =&gt; &quot;Embalaje frágil (4 %, mín. $10)&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; c.Tiene(Capacidad.Fragil); // antes: [1, 2, 5].Contains(CategoriaId)
+    public decimal Calcular(ContextoEnvio c) =&gt; Math.Max(TarifasEnvio.MinimoFragil.Base, Math.Round(c.Producto.Precio * 0.04m, 2));
+}
+
+public sealed class SeguroDeObra : ICargoEnvio
+{
+    public string Nombre =&gt; &quot;Seguro de obra (1.5 % si vale ≥ $500)&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; c.Producto.Precio &gt;= TarifasEnvio.SeguroDesde.Base;
+    public decimal Calcular(ContextoEnvio c) =&gt; Math.Round(c.Producto.Precio * 0.015m, 2);
+}
+
+public sealed class CertificadoAutenticidad : ICargoEnvio
+{
+    public string Nombre =&gt; &quot;Certificado de autenticidad&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; c.Tiene(Capacidad.Original); // antes: [1, 2, 3].Contains(CategoriaId)
+    public decimal Calcular(ContextoEnvio c) =&gt; TarifasEnvio.Certificado.Base;
+}
+
+public sealed class EnvioInternacional : ICargoEnvio
+{
+    public string Nombre =&gt; &quot;Envío internacional&quot;;
+    public bool Aplica(ContextoEnvio c) =&gt; c.PaisSucursal.PaisId != c.PaisCliente.PaisId;
+    public decimal Calcular(ContextoEnvio c) =&gt; TarifasEnvio.Internacional.Base;
+}
+
+// El cotizador TIENE cargos (composición) y no sabe cuáles ni cuántos.
+// Escena 39: también tiene el dato de qué puede cada categoría. Opcional: sin decir nada usa los datos de hoy. El contenedor
+// de DI respeta el valor por defecto: CapacidadesPorCategoria no está registrada y Program.cs no cambia.
+public sealed class CotizadorEnvio(IEnumerable&lt;ICargoEnvio&gt; cargos, CapacidadesPorCategoria? capacidades = null)
+{
+    private readonly CapacidadesPorCategoria _capacidades = capacidades ?? CapacidadesPorCategoria.DeHoy;
+
+    // Si el contexto llega sin capacidades, se las agrega: «with» copia el record cambiando un solo dato (el original no se toca).
+    // Después, lo de siempre. LINQ: Where filtra los que aplican, Select arma (nombre, monto) y ToList los materializa.
+    public IReadOnlyList&lt;(string Cargo, decimal Monto)&gt; Cotizar(ContextoEnvio contexto)
+    {
+        var c = contexto.Capacidades is null ? contexto with { Capacidades = _capacidades.De(contexto.Producto.CategoriaId) } : contexto;
+        return cargos.Where(cargo =&gt; cargo.Aplica(c))
+                     .Select(cargo =&gt; (cargo.Nombre, cargo.Calcular(c)))
+                     .ToList();
+    }
+
+    /// &lt;summary&gt;La misma cotización, con la moneda dicha. Hoy solo existe en la moneda base: en otra, falla con el motivo.&lt;/summary&gt;
+    // Una sobrecarga: mismo nombre, otros parámetros. La de siempre (sin moneda) no cambia.
+    public Resultado&lt;IReadOnlyList&lt;(string Cargo, Dinero Monto)&gt;&gt; Cotizar(ContextoEnvio contexto, string moneda) =&gt;
+        moneda == Dinero.MonedaBase
+            ? Resultado&lt;IReadOnlyList&lt;(string Cargo, Dinero Monto)&gt;&gt;.Ok([.. Cotizar(contexto).Select(c =&gt; (c.Cargo, Dinero.EnBase(c.Monto)))])
+            : Resultado&lt;IReadOnlyList&lt;(string Cargo, Dinero Monto)&gt;&gt;.Falla(
+                $&quot;El envío se cotiza sobre precios en {Dinero.MonedaBase}: en {moneda} faltan la tarifa y el precio en esa moneda (G11).&quot;);
+}
+</span></pre><h3>tests/Musa.Demo.Tests/CapacidadesTests.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.Tests/CapacidadesTests.cs · primero los cargos de hoy por categoría; después, las reglas preguntan por capacidad.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Tests;
+
+/// &lt;summary&gt;
+/// Escena 39 · R6, el envío decide por capacidades y no por ids de categoría. Primero la CARACTERIZACIÓN: qué cargos aplican
+/// hoy a cada una de las 8 categorías de Musa. Se escribió antes del cambio y no puede moverse.
+/// &lt;/summary&gt;
+public class CapacidadesTests
+{
+    private static readonly Pais Chile = new(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+
+    private static ContextoEnvio Envio(int categoriaId) =&gt; new(new Producto(99, &quot;X&quot;, &quot;Obra de prueba&quot;, categoriaId, 100m, 1), Chile, Chile);
+
+    // ── Caracterización ──────────────────────────────────────────────────────────────
+
+    // [Theory] + [InlineData]: la misma prueba con 8 filas de datos. xUnit las cuenta como 8 pruebas.
+    [Theory] // 1 Pintura · 2 Escultura · 3 Fotografía · 4 Materiales · 5 Cerámica · 6 Libros · 7 Grabado · 8 Ilustración
+    [InlineData(1, true, true)]
+    [InlineData(2, true, true)]
+    [InlineData(3, false, true)]
+    [InlineData(4, false, false)]
+    [InlineData(5, true, false)]
+    [InlineData(6, false, false)]
+    [InlineData(7, false, false)]
+    [InlineData(8, false, false)]
+    public void Que_cargos_aplican_a_cada_categoria_hoy(int categoriaId, bool fragil, bool certificado)
+    {
+        var cargos = new CotizadorEnvio([new EmbalajeFragil(), new CertificadoAutenticidad()]).Cotizar(Envio(categoriaId)).Select(c =&gt; c.Cargo).ToList();
+
+        Assert.Equal(fragil, cargos.Any(c =&gt; c.StartsWith(&quot;Embalaje frágil&quot;)));
+        Assert.Equal(certificado, cargos.Contains(&quot;Certificado de autenticidad&quot;));
+    }
+
+    // ── Funciones de aptitud de R6: las reglas preguntan por capacidad, el dato dice quién la tiene ──
+
+    private static List&lt;string&gt; Cargos(CapacidadesPorCategoria capacidades, int categoriaId) =&gt;
+        [.. new CotizadorEnvio([new EmbalajeFragil(), new CertificadoAutenticidad()], capacidades).Cotizar(Envio(categoriaId)).Select(c =&gt; c.Cargo)];
+
+    [Fact] // Una categoría NUEVA (EJEMPLO: 99 Vitrales) se vuelve frágil con un dato, sin tocar ninguna regla
+    public void Una_categoria_nueva_es_fragil_agregando_un_dato()
+    {
+        var conVitrales = new CapacidadesPorCategoria(new Dictionary&lt;int, IReadOnlySet&lt;string&gt;&gt; { [99] = new HashSet&lt;string&gt; { Capacidad.Fragil } });
+
+        Assert.Contains(Cargos(conVitrales, 99), c =&gt; c.StartsWith(&quot;Embalaje frágil&quot;));
+        Assert.DoesNotContain(&quot;Certificado de autenticidad&quot;, Cargos(conVitrales, 99));
+    }
+
+    [Fact] // La prueba de que la regla ya no mira el id: sin el dato, la Pintura (1) no paga embalaje
+    public void Sin_el_dato_la_regla_no_reconoce_el_id()
+    {
+        var vacio = new CapacidadesPorCategoria(new Dictionary&lt;int, IReadOnlySet&lt;string&gt;&gt;());
+
+        Assert.Empty(Cargos(vacio, 1));
+    }
+
+    [Fact] // Pedirle a una regla que decida sin capacidades es un error de programación: lanza
+    public void Una_regla_sin_capacidades_lanza() =&gt;
+        Assert.Throws&lt;InvalidOperationException&gt;(() =&gt; new EmbalajeFragil().Aplica(Envio(1)));
+}
+</span></pre><h3>src/Musa.Demo/Escenas/E39_Capacidades.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// Escenas/E39_Capacidades.cs · escena 39: la regla pregunta por la capacidad, no por el id de la categoría.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E39_Capacidades(CotizadorEnvio cotizador) : IEscena
+{
+    public int Numero =&gt; 39;
+    public string Titulo =&gt; &quot;El envío pregunta «¿es frágil?», no «¿es la categoría 1, 2 o 5?» (R6)&quot;;
+    public string Idea =&gt; &quot;Una regla que decide por ids de categoría crece con la taxonomía y se rompe en silencio. Una regla que pregunta por una capacidad no cambia: cambia el dato de quién la tiene.&quot;;
+    public string Analogia =&gt; &quot;Una enzima reconoce un enlace químico, no el nombre de la molécula. Cualquier molécula nueva con ese enlace la activa sin que la enzima cambie.&quot;;
+    public (string, string) Entrevista =&gt; (
+        &quot;Tu regla de envío dice «si la categoría es 1, 2 o 5, cobra embalaje frágil». ¿Qué le cambias?&quot;,
+        &quot;La hago preguntar por una capacidad («¿es frágil?») y pongo qué categorías la tienen en datos de referencia, en un solo lugar &quot;
+        + &quot;con nombre (y mañana, en una tabla). Así, una categoría nueva no exige tocar la regla, y una prueba lo demuestra: con el &quot;
+        + &quot;dato vacío la regla deja de reconocer los ids, y una categoría inventada se vuelve frágil agregando una fila.&quot;);
+
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso(&quot;Auditoría · R6&quot;);
+        Ui.Info(&quot;EmbalajeFragil:          Fragiles = [1, 2, 5]   // Pintura, Escultura, Cerámica&quot;);
+        Ui.Info(&quot;CertificadoAutenticidad: Originales = [1, 2, 3] // Pintura, Escultura, Fotografía&quot;);
+        Ui.Nota(&quot;Dos reglas con números mágicos que se repiten. Una categoría nueva «Vitrales» no pagaría embalaje hasta que alguien edite el código.&quot;);
+
+        Ui.Paso(&quot;Ahora: la regla pregunta por la capacidad; el dato dice quién la tiene&quot;);
+        Ui.Ok(&quot;EmbalajeFragil.Aplica(c)          =&gt; c.Tiene(Capacidad.Fragil)&quot;);
+        Ui.Ok(&quot;CertificadoAutenticidad.Aplica(c) =&gt; c.Tiene(Capacidad.Original)&quot;);
+        Ui.Info(&quot;CapacidadesPorCategoria.DeHoy: 1 y 2 → frágil + original · 3 → original · 5 → frágil (los mismos datos, en UN lugar)&quot;);
+        Ui.Info(&quot;El cotizador agrega las capacidades al contexto; una regla sin ellas lanza (error de programación).&quot;);
+
+        Ui.Paso(&quot;Lo de siempre no se movió&quot;);
+        var chile = new Pais(2, &quot;CL&quot;, &quot;Chile&quot;, &quot;América del Sur&quot;);
+        foreach (var (id, nombre) in new[] { (1, &quot;Pintura&quot;), (3, &quot;Fotografía&quot;), (5, &quot;Cerámica&quot;), (6, &quot;Libros de Arte&quot;) })
+        {
+            var cargos = cotizador.Cotizar(new ContextoEnvio(new Producto(99, &quot;X&quot;, nombre, id, 100m, 1), chile, chile)).Select(c =&gt; c.Cargo);
+            Ui.Info($&quot;{nombre,-15} → {string.Join(&quot; · &quot;, cargos)}&quot;);
+        }
+        Ui.Nota(&quot;CapacidadesTests caracterizó las 8 categorías antes del cambio: ninguna cambió de cargos.&quot;);
+
+        Ui.Paso(&quot;Lo que ahora es un dato (EJEMPLO: 99 Vitrales)&quot;);
+        var conVitrales = new CapacidadesPorCategoria(new Dictionary&lt;int, IReadOnlySet&lt;string&gt;&gt; { [99] = new HashSet&lt;string&gt; { Capacidad.Fragil } });
+        var vitral = new CotizadorEnvio([new EnvioBase(), new EmbalajeFragil(), new CertificadoAutenticidad()], conVitrales)
+            .Cotizar(new ContextoEnvio(new Producto(99, &quot;VIT-001&quot;, &quot;Vitral&quot;, 99, 300m, 1), chile, chile));
+        Ui.Ok($&quot;Vitral → {string.Join(&quot; · &quot;, vitral.Select(c =&gt; $&quot;{c.Cargo} {Ui.Dinero(c.Monto)}&quot;))}: sin tocar una regla&quot;);
+        Ui.Info(&quot;En SQL: CategoriaCapacidades (CategoriaID, Capacidad); cargarla es un adaptador que construye CapacidadesPorCategoria.&quot;);
+
+        Ui.Paso(&quot;La forma del diff&quot;);
+        Ui.Ok(&quot;Agregado:   Capacidad, CapacidadesPorCategoria (con los datos de hoy), ContextoEnvio.Tiene, CapacidadesTests, esta escena&quot;);
+        Ui.Info(&quot;Ajustado:   EmbalajeFragil y CertificadoAutenticidad (una línea cada una); CotizadorEnvio agrega capacidades (parámetro opcional)&quot;);
+        Ui.Ok(&quot;Sin tocar:  los montos, los otros cargos, quién construye el cotizador y la salida de las escenas 1–38&quot;);
+        return Task.CompletedTask;
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/48-escena-40-service-bus</code>, vuelve a la mensajería:
+el mismo bus, ahora sobre <b>Azure Service Bus</b>, con el mismo contrato de pruebas.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/47-escena-39-capacidades</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test tests/Musa.Demo.Tests --filter CapacidadesTests</code></td><td>Las pruebas de esta parte (8 filas de caracterización y 3 de aptitud).</td></tr><tr><td><code>dotnet run --project src/Musa.Demo -- --escena 39</code></td><td>Correr la escena 39.</td></tr><tr><td><code>grep -n "CategoriaId" src/Musa.Demo/Dominio/Envio.cs</code></td><td>Solo el cotizador lee CategoriaId (para buscar el dato); las reglas, no.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
