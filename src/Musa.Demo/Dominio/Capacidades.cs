@@ -12,3 +12,12 @@ public static class Capacidad
     public const string Fragil = "frágil";
     public const string Original = "original";
 }
+
+// Constructor primario: recibe el dato (categoría → sus capacidades). IReadOnly… de punta a punta: nadie lo cambia después.
+public sealed class CapacidadesPorCategoria(IReadOnlyDictionary<int, IReadOnlySet<string>> porCategoria)
+{
+    private static readonly IReadOnlySet<string> Ninguna = new HashSet<string>();
+
+    // GetValueOrDefault da null si la categoría no está; ?? lo cambia por «ninguna». Hacia afuera nunca sale un null.
+    public IReadOnlySet<string> De(int categoriaId) => porCategoria.GetValueOrDefault(categoriaId) ?? Ninguna;
+}
