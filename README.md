@@ -52,6 +52,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 46 · La circulación capilar | `feature/45-escena-37-fila-por-receptor` (2 commits) | `feature/91-escena-37-fila-por-receptor` | [`docs/paso-a-paso-46-escena-37.pdf`](docs/paso-a-paso-46-escena-37.pdf) · 43 págs. |
 | 47 · El receptor de quien escucha | `feature/46-escena-38-puertos` (2 commits) | `feature/93-escena-38-puertos` | [`docs/paso-a-paso-47-escena-38.pdf`](docs/paso-a-paso-47-escena-38.pdf) · 58 págs. |
 | 48 · El enlace y la enzima | `feature/47-escena-39-capacidades` (2 commits) | `feature/95-escena-39-capacidades` | [`docs/paso-a-paso-48-escena-39.pdf`](docs/paso-a-paso-48-escena-39.pdf) · 47 págs. |
+| 49 · La circulación asistida | `feature/48-escena-40-service-bus` (1 commits) | `feature/97-escena-40-service-bus` | [`docs/paso-a-paso-49-escena-40.pdf`](docs/paso-a-paso-49-escena-40.pdf) · 66 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -667,6 +668,17 @@ Una refactorización (la rama original toca 50 archivos): cada paso muda una o d
 
 Una rama chica (6 archivos): 17 pasos en vez de 20. El paso 1 es la caracterización; del 2 al 4 nace el dato, del 5 al 8 las reglas dejan de mirar ids (la tabla de cargos del laboratorio no cambia en los pasos 6, 7 y 8) y del 9 al 11 las pruebas que distinguen «pregunta por la capacidad» de «se sabe los ids».
 
+## Parte 49 · La circulación asistida (escena 40: Azure Service Bus, un broker gestionado con el mismo contrato)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–3 | El adaptador | el proyecto, conectar y publicar, suscribir: ya es un IBusDeEventos |
+| 4–12 | El contrato | el emulador y las 6 cláusulas: el duplicado en rojo y la bandeja, reintentos y muertos, lo permanente, el sobre ilegible |
+| 13–15 | El organismo | UserSecretsId, Program elige el bus y todo el demo en vivo sobre el emulador |
+| 16–20 | La escena 40 | lo que cambia, lo probado, Azure real, los límites, el diff y la historia clínica |
+
+Necesita Docker: el adaptador se construye contra el contrato del bus en el emulador oficial de Service Bus (y su SQL Server). El paso 5 queda en rojo a propósito; el 15 corre todo el demo sobre un emulador levantado con emulador_servicebus.sh. dotnet build avisa CS0618 en ServiceBusEmulador.cs, igual que el original.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -766,7 +778,9 @@ Una rama chica (6 archivos): 17 pasos en vez de 20. El paso 1 es la caracterizac
 - `feature/93-escena-38-puertos`: los 20 pasos de la parte 47.
 - `feature/94-guia-escena-38`: la guía de la parte 47.
 - `feature/95-escena-39-capacidades`: los 17 pasos de la parte 48.
-- `feature/96-guia-escena-39`: la guía de la parte 48 y este README.
+- `feature/96-guia-escena-39`: la guía de la parte 48.
+- `feature/97-escena-40-service-bus`: los 20 pasos de la parte 49.
+- `feature/98-guia-escena-40`: la guía de la parte 49 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -819,6 +833,7 @@ git log --reverse --oneline --no-merges feature/88-guia-escena-35..feature/89-es
 git log --reverse --oneline --no-merges feature/90-guia-escena-36..feature/91-escena-37-fila-por-receptor  # parte 46
 git log --reverse --oneline --no-merges feature/92-guia-escena-37..feature/93-escena-38-puertos  # parte 47
 git log --reverse --oneline --no-merges feature/94-guia-escena-38..feature/95-escena-39-capacidades  # parte 48
+git log --reverse --oneline --no-merges feature/96-guia-escena-39..feature/97-escena-40-service-bus  # parte 49
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
