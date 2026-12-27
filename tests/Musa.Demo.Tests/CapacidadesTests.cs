@@ -32,4 +32,18 @@ public class CapacidadesTests
         Assert.Equal(fragil, cargos.Any(c => c.StartsWith("Embalaje frágil")));
         Assert.Equal(certificado, cargos.Contains("Certificado de autenticidad"));
     }
+
+    // ── Funciones de aptitud de R6: las reglas preguntan por capacidad, el dato dice quién la tiene ──
+
+    private static List<string> Cargos(CapacidadesPorCategoria capacidades, int categoriaId) =>
+        [.. new CotizadorEnvio([new EmbalajeFragil(), new CertificadoAutenticidad()], capacidades).Cotizar(Envio(categoriaId)).Select(c => c.Cargo)];
+
+    [Fact] // Una categoría NUEVA (EJEMPLO: 99 Vitrales) se vuelve frágil con un dato, sin tocar ninguna regla
+    public void Una_categoria_nueva_es_fragil_agregando_un_dato()
+    {
+        var conVitrales = new CapacidadesPorCategoria(new Dictionary<int, IReadOnlySet<string>> { [99] = new HashSet<string> { Capacidad.Fragil } });
+
+        Assert.Contains(Cargos(conVitrales, 99), c => c.StartsWith("Embalaje frágil"));
+        Assert.DoesNotContain("Certificado de autenticidad", Cargos(conVitrales, 99));
+    }
 }
