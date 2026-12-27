@@ -33,6 +33,10 @@ public sealed class E41_Sqs : IEscena
         Ui.Info("MUSA_SQS=http://localhost:9324 dotnet run --project src/Musa.Demo -- --todas");
         Ui.Nota("Las credenciales para ElasticMQ son de relleno: no las valida y no son secretos.");
 
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Musa.Plataforma.Sqs (BusSqs, ClientesSqs), ContratoSqsElasticMq, esta escena");
+        Ui.Info("Ajustado:   Program.cs elige SQS con MUSA_SQS (y MUSA_SNS)");
+        Ui.Ok("Sin tocar:  IBusDeEventos, el contrato, los receptores y las escenas 1–39");
         return Task.CompletedTask;
     }
 }
