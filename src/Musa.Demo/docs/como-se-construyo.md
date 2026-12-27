@@ -18,3 +18,9 @@ git checkout v0.2 && dotnet run --project src/Musa.Demo -- --todas             #
 |---|---|---|
 | **A · Fundación** (`feature/00` a `feature/16`) | 30 commits atómicos, de lo abstracto a lo concreto | El primer commit real traía las escenas 1–11 de una sola vez (33 archivos). Aquí se **desarmó** en orden de dependencias: cada commit agrega una pieza, compila y arranca (`--escena 99` construye el contenedor de DI con `ValidateOnBuild`). El árbol final es **idéntico** al de aquel commit. |
 | **B · Evolución** (`feature/17` a `feature/54`) | los 59 commits reales | La historia verdadera de las escenas 12–42: mismos árboles, mismos mensajes (`test:` antes de `feat:`), mismos autores y fechas. Solo se reescribió un mensaje que no decía nada (escena 12; el original queda citado). |
+
+## Git flow
+
+- **`main`** solo recibe versiones (merge desde `develop` con etiqueta): `v0.1` fundación, `v0.2` los 11 conceptos, `v0.3` de tienda a plataforma, `v0.4` mensajería confiable, `v0.5` distribuido sin caos, `v1.0` la versión que se muestra.
+- **`develop`** recibe cada feature con `--no-ff`: su primer padre es el paso anterior, así `--first-parent` se lee como un índice.
+- **`feature/NN-…`** sale de `develop` y vuelve a ella. Excepción real: **SQS** (`feature/51` a `53`) salió de la escena 39 **en paralelo** con Service Bus; al integrarse chocó con Service Bus y la observabilidad, y sus merges llevan la resolución verdadera (el mensaje lo cuenta).
