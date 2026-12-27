@@ -167,7 +167,7 @@ Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancelar.Cancel(); };
 
 // Escena 32 · con un broker, el relevo de la bandeja de salida da vueltas en segundo plano (en memoria no hace falta).
 // «_ =»: la tarea se descarta a propósito; termina sola cuando se cancela «cancelar» (Ctrl+C).
-if (!string.IsNullOrWhiteSpace(amqp))
+if (!string.IsNullOrWhiteSpace(amqp) || !string.IsNullOrWhiteSpace(serviceBus))
     _ = new RelevoBandejaDeSalida(proveedor.GetRequiredService<IRepositorioPedidos>().BandejaDeSalida, bus, TimeSpan.FromSeconds(5))
         .CorrerAsync(cancelar.Token);
 
@@ -175,7 +175,7 @@ if (!string.IsNullOrWhiteSpace(amqp))
 var catalogo = proveedor.GetRequiredService<ILectorCatalogo>();
 Ui.Encabezado("Musa · tienda online de arte · demo de código mantenible y evolutivo");
 Ui.Info($"Catálogo: {catalogo.Origen}");
-Ui.Info($"Bus:      {(string.IsNullOrWhiteSpace(amqp) ? "en memoria (Channel)" : "RabbitMQ (MUSA_BUS)")}{(remotos.Length == 0 ? "" : $" · receptores en otro proceso: {string.Join(", ", remotos)}")}");
+Ui.Info($"Bus:      {(!string.IsNullOrWhiteSpace(serviceBus) ? "Azure Service Bus (MUSA_SERVICEBUS)" : string.IsNullOrWhiteSpace(amqp) ? "en memoria (Channel)" : "RabbitMQ (MUSA_BUS)")}{(remotos.Length == 0 ? "" : $" · receptores en otro proceso: {string.Join(", ", remotos)}")}");
 
 // Los números de escena que existen de verdad, ordenados: --todas y la T ya no suponen «de 1 a 11».
 int[] numeros;
