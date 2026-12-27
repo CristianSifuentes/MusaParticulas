@@ -1,0 +1,307 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el vuelo real</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 54 · guía para teclear a mano</p>
+<h1>El vuelo<br>real</h1><p class="sub">SQS + SNS en AWS, solo si lo habilitas, y sin dejar nada atrás</p>
+<p class="lead">La rama <code>feature/53-sqs-aws</code> de <code>MusaEvolutivo</code> (1 commit; 3 archivos, 125 líneas) en <b>6 commits</b>: el mismo contrato contra AWS real. Como cuesta, corre solo si lo habilitas, y <code>BusSqs</code> aprende a borrar todo lo que creó; esa limpieza se prueba sin cuenta, contra ElasticMQ. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–3</td><td>La limpieza</td><td>anotar lo creado, borrarlo y probarlo contra ElasticMQ</td></tr><tr><td>4–5</td><td>El vuelo</td><td>solo con MUSA_PRUEBAS_AWS=1 y credenciales; el contrato contra AWS</td></tr><tr><td>6</td><td>La documentación</td><td>cómo correrlo en tu cuenta</td></tr>
+<tr><td><b>=</b></td><td><b>AWS real</b></td><td><b>AWS real</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 53</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/107-sqs-aws</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 6).</p>
+<h3>El laboratorio</h3><p>Esta parte no usa el laboratorio. El paso 3 necesita Docker (ElasticMQ). Las pruebas contra AWS necesitan <code>MUSA_PRUEBAS_AWS=1</code>,
+<code>AWS_REGION</code> y credenciales; <b>pueden costar</b>. La guía se construyó sin cuenta: las salidas las muestran omitidas.</p></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Anotar lo que se crea</div><h2>BusSqs recuerda las colas y suscripciones que creó</h2></div></div>
+<p class="analogia">BusSqs recuerda cada cola y cada suscripción SNS que creó.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Plataforma.Sqs/BusSqs.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Plataforma.Sqs/BusSqs.cs | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)</p><pre class="diff"><span class="dfile">src/Musa.Plataforma.Sqs/BusSqs.cs</span><span class="hunk">@@ -36,6 +36,8 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable</span><span class="ctx">     private readonly string _prefijo;</span><span class="ctx">     private readonly ConcurrentDictionary&lt;Type, int&gt; _receptoresPorTipo = new();</span><span class="ctx">     private readonly List&lt;string&gt; _colasDeMuertos = [];</span><span class="add">+    private readonly List&lt;string&gt; _colas = [];          // todo lo que este bus creó, para poder borrarlo (AWS cobra)</span><span class="add">+    private readonly List&lt;string&gt; _suscripcionesSns = [];</span><span class="ctx">     // SQS no empuja: cada receptor tiene un bucle que pregunta. _apagar los detiene al cerrar el bus.</span><span class="ctx">     private readonly CancellationTokenSource _apagar = new();</span><span class="ctx">     private readonly List&lt;Task&gt; _bucles = [];</span><span class="hunk">@@ -69,7 +71,7 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable</span><span class="ctx">         // Crear una cola que ya existe con los mismos atributos devuelve la misma URL: idempotente.</span><span class="ctx">         var cola = (await _sqs.CreateQueueAsync(nombre)).QueueUrl;</span><span class="ctx">         var muertos = (await _sqs.CreateQueueAsync($&quot;{nombre}-muertos&quot;)).QueueUrl; // nace con la cola; se usa desde el paso 8</span><span class="del">-        lock (_colasDeMuertos) _colasDeMuertos.Add(muertos);</span><span class="add">+        lock (_colasDeMuertos) { _colasDeMuertos.Add(muertos); _colas.Add(cola); _colas.Add(muertos); }</span><span class="ctx"> </span><span class="ctx">         // Con SNS: la cola se suscribe al tópico con un filtro por tipo y entrega cruda (el cuerpo llega tal cual, sin sobre de SNS).</span><span class="ctx">         if (_sns is not null)</span><span class="hunk">@@ -91,7 +93,7 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable</span><span class="ctx">                     },</span><span class="ctx">                 }),</span><span class="ctx">             });</span><span class="del">-            await _sns.SubscribeAsync(new SubscribeRequest</span><span class="add">+            var suscripcion = await _sns.SubscribeAsync(new SubscribeRequest</span><span class="ctx">             {</span><span class="ctx">                 TopicArn = _topicoArn, Protocol = &quot;sqs&quot;, Endpoint = colaArn,</span><span class="ctx">                 Attributes = new Dictionary&lt;string, string&gt;</span><span class="hunk">@@ -100,6 +102,7 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable</span><span class="ctx">                     [&quot;FilterPolicy&quot;] = $$&quot;&quot;&quot;{&quot;{{AtributoTipo}}&quot;:[&quot;{{tipo}}&quot;]}&quot;&quot;&quot;,</span><span class="ctx">                 },</span><span class="ctx">             });</span><span class="add">+            lock (_colasDeMuertos) _suscripcionesSns.Add(suscripcion.SubscriptionArn);</span><span class="ctx">         }</span><span class="ctx">         _receptoresPorTipo.AddOrUpdate(typeof(T), 1, (_, n) =&gt; n + 1);</span><span class="ctx">         lock (_bucles) _bucles.Add(Task.Run(() =&gt; AtenderAsync(receptor, tipo, cola, muertos, manejador)));</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Plataforma.Sqs -&gt; ~/MusaParticulas/src/Musa.Plataforma.Sqs/bin/Debug/net10.0/Musa.Plataforma.Sqs.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Plataforma.ServiceBus -&gt; ~/MusaParticulas/src/Musa.Plataforma.ServiceBus/bin/Debug/net10.0/Musa.Plataforma.ServiceBus.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+    2 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>En AWS <b>cada recurso puede costar</b>: un bus que crea colas tiene que saber cuáles fueron suyas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Plataforma.Sqs/BusSqs.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: BusSqs recuerda las colas y suscripciones que creó&quot;</b></pre><p class='commit'>Commit de referencia: 908d4a8. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Dejar la pista limpia</div><h2>BusSqs.BorrarRecursosAsync borra lo que este bus creó</h2></div></div>
+<p class="analogia">BorrarRecursosAsync borra suscripciones, tópico y colas de este bus; DisposeAsync se vuelve idempotente.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Plataforma.Sqs/BusSqs.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Plataforma.Sqs/BusSqs.cs | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Plataforma.Sqs/BusSqs.cs</span><span class="hunk">@@ -261,9 +261,29 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable</span><span class="ctx">     /// &lt;summary&gt;Nombres de cola de SQS: letras, dígitos, guiones y guiones bajos.&lt;/summary&gt;</span><span class="ctx">     private static string Limpio(string receptor) =&gt;</span><span class="ctx">         new(receptor.Normalize(NormalizationForm.FormD).Where(c =&gt; char.IsAsciiLetterOrDigit(c) || c is &#x27;-&#x27; or &#x27;_&#x27;).ToArray());</span><span class="add">+    /// &lt;summary&gt;</span><span class="add">+    /// Escena 41 · AWS: borra lo que ESTE bus creó (suscripciones, tópico, colas y colas de muertos). Las pruebas contra AWS</span><span class="add">+    /// real lo llaman siempre al terminar, para no dejar recursos (ni costos) olvidados. Nunca toca recursos de otro prefijo.</span><span class="add">+    /// &lt;/summary&gt;</span><span class="add">+    public async Task BorrarRecursosAsync(CancellationToken ct = default)</span><span class="add">+    {</span><span class="add">+        string[] colas, suscripciones;</span><span class="add">+        lock (_colasDeMuertos) { colas = [.. _colas]; suscripciones = [.. _suscripcionesSns]; }</span><span class="add">+        if (_sns is not null)</span><span class="add">+        {</span><span class="add">+            foreach (var s in suscripciones) await _sns.UnsubscribeAsync(s, ct);</span><span class="add">+            await _sns.DeleteTopicAsync(_topicoArn, ct);</span><span class="add">+        }</span><span class="add">+        foreach (var c in colas) await _sqs.DeleteQueueAsync(c, ct);</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    private int _liberado;</span><span class="add">+</span><span class="add">+    /// &lt;summary&gt;Idempotente: llamarlo dos veces (un «await using» y una llamada explícita) no falla.&lt;/summary&gt;</span><span class="ctx"> </span><span class="ctx">     public async ValueTask DisposeAsync()</span><span class="ctx">     {</span><span class="add">+        if (Interlocked.Exchange(ref _liberado, 1) == 1) return;</span><span class="ctx">         _apagar.Cancel();</span><span class="ctx">         Task[] bucles;</span><span class="ctx">         lock (_bucles) bucles = [.. _bucles];</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Plataforma.ServiceBus -&gt; ~/MusaParticulas/src/Musa.Plataforma.ServiceBus/bin/Debug/net10.0/Musa.Plataforma.ServiceBus.dll
+  Musa.Plataforma.Sqs -&gt; ~/MusaParticulas/src/Musa.Plataforma.Sqs/bin/Debug/net10.0/Musa.Plataforma.Sqs.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+    2 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Solo borra lo que anotó: nunca recursos de otro prefijo.</li><li><code>Interlocked.Exchange</code>: un <code>await using</code> y una llamada explícita no se pisan.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Plataforma.Sqs/BusSqs.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;feat: BusSqs.BorrarRecursosAsync borra lo que este bus creó&quot;</b></pre><p class='commit'>Commit de referencia: 8f5256b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">La limpieza, probada sin AWS</div><h2>la limpieza no deja colas del bus (contra ElasticMQ)</h2></div></div>
+<p class="analogia">LimpiezaSqsTests: contra ElasticMQ, cuatro colas creadas y ninguna después de borrar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs | 24 ++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,24 @@</span><span class="add">+// tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs · el contrato contra AWS real (solo si lo habilitas) y la limpieza, probada sin AWS.</span><span class="add">+using Musa.Plataforma.Sqs;</span><span class="add">+</span><span class="add">+namespace Musa.Demo.IntegracionTests;</span><span class="add">+</span><span class="add">+/// &lt;summary&gt;Lo que sí se puede probar sin AWS: que la limpieza borra todas las colas del bus (contra ElasticMQ).&lt;/summary&gt;</span><span class="add">+public sealed class LimpiezaSqsTests(ElasticMqReal elasticMq) : IClassFixture&lt;ElasticMqReal&gt;</span><span class="add">+{</span><span class="add">+    [FactConDocker]</span><span class="add">+    public async Task BorrarRecursos_no_deja_colas_del_bus()</span><span class="add">+    {</span><span class="add">+        var sqs = elasticMq.Cliente();</span><span class="add">+        var prefijo = $&quot;p{Guid.NewGuid():N}&quot;[..12];</span><span class="add">+        await using var bus = await BusSqs.ConectarAsync(sqs, sns: null, prefijo: prefijo);</span><span class="add">+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, (_, _) =&gt; Task.CompletedTask);</span><span class="add">+        bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, (_, _) =&gt; Task.CompletedTask);</span><span class="add">+        Assert.Equal(4, (await sqs.ListQueuesAsync(prefijo)).QueueUrls?.Count); // 2 colas + 2 de muertos</span><span class="add">+</span><span class="add">+        await bus.DisposeAsync();</span><span class="add">+        await bus.BorrarRecursosAsync();</span><span class="add">+</span><span class="add">+        Assert.Empty((await sqs.ListQueuesAsync(prefijo)).QueueUrls ?? []);</span><span class="add">+    }</span><span class="add">+}</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Plataforma.Sqs -&gt; ~/MusaParticulas/src/Musa.Plataforma.Sqs/bin/Debug/net10.0/Musa.Plataforma.Sqs.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Plataforma.ServiceBus -&gt; ~/MusaParticulas/src/Musa.Plataforma.ServiceBus/bin/Debug/net10.0/Musa.Plataforma.ServiceBus.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+    2 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.IntegracionTests --filter LimpiezaSqsTests</b>
+Correctas! - Con error:     0, Superado:     1, Omitido:     0, Total:     1, Duración: 25 s - Musa.Demo.IntegracionTests.dll (net10.0)</pre></div><h3>Por qué así</h3><ul><li>La limpieza es código propio: se prueba donde se puede (ElasticMQ, en Docker), no solo donde cuesta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: la limpieza no deja colas del bus (contra ElasticMQ)&quot;</b></pre><p class='commit'>Commit de referencia: 7523882. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Despegar a propósito</div><h2>FactConAws, solo si lo habilitas y hay credenciales</h2></div></div>
+<p class="analogia">FactConAws: la prueba corre solo con MUSA_PRUEBAS_AWS=1 y credenciales en la cadena estándar.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs</span><span class="hunk">@@ -3,6 +3,24 @@ using Musa.Plataforma.Sqs;</span><span class="ctx"> </span><span class="ctx"> namespace Musa.Demo.IntegracionTests;</span><span class="ctx"> </span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// AWS real puede costar: estas pruebas corren SOLO si las habilitas a propósito (MUSA_PRUEBAS_AWS=1) y hay credenciales en</span><span class="add">+/// la cadena estándar de AWS (perfil en ~/.aws o variables AWS_*). Nunca se escribe una clave en el repositorio.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class FactConAwsAttribute : FactAttribute</span><span class="add">+{</span><span class="add">+    public FactConAwsAttribute()</span><span class="add">+    {</span><span class="add">+        var hayCredenciales = Environment.GetEnvironmentVariable(&quot;AWS_PROFILE&quot;) is not null</span><span class="add">+                              || Environment.GetEnvironmentVariable(&quot;AWS_ACCESS_KEY_ID&quot;) is not null</span><span class="add">+                              || File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), &quot;.aws&quot;, &quot;credentials&quot;));</span><span class="add">+        if (Environment.GetEnvironmentVariable(&quot;MUSA_PRUEBAS_AWS&quot;) != &quot;1&quot;)</span><span class="add">+            Skip = &quot;AWS real puede costar: habilítalo con MUSA_PRUEBAS_AWS=1 (y AWS_REGION).&quot;;</span><span class="add">+        else if (!hayCredenciales)</span><span class="add">+            Skip = &quot;Sin credenciales de AWS (perfil en ~/.aws o variables AWS_*).&quot;;</span><span class="add">+    }</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> /// &lt;summary&gt;Lo que sí se puede probar sin AWS: que la limpieza borra todas las colas del bus (contra ElasticMQ).&lt;/summary&gt;</span><span class="ctx"> public sealed class LimpiezaSqsTests(ElasticMqReal elasticMq) : IClassFixture&lt;ElasticMqReal&gt;</span><span class="ctx"> {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+  Musa.Plataforma.ServiceBus -&gt; ~/MusaParticulas/src/Musa.Plataforma.ServiceBus/bin/Debug/net10.0/Musa.Plataforma.ServiceBus.dll
+  Musa.Plataforma.Sqs -&gt; ~/MusaParticulas/src/Musa.Plataforma.Sqs/bin/Debug/net10.0/Musa.Plataforma.Sqs.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+    2 Advertencia(s)
+    0 Errores</pre></div><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Dos condiciones: <b>la decisión</b> (<code>MUSA_PRUEBAS_AWS=1</code>) y <b>las credenciales</b> (perfil o variables <code>AWS_*</code>). Nunca una clave en el repositorio.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: FactConAws, solo si lo habilitas y hay credenciales&quot;</b></pre><p class='commit'>Commit de referencia: e9a34d3. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">El mismo contrato, en AWS</div><h2>el contrato del bus contra AWS real (SQS + SNS)</h2></div></div>
+<p class="analogia">ContratoSqsAws: las seis cláusulas contra SQS + SNS reales; al terminar, borra todo lo que creó.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs</b></pre>
+<h3>El cambio</h3><p class='commit'>tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs | 46 ++++++++++++++++++++++
+ 1 file changed, 46 insertions(+)</p><pre class="diff"><span class="dfile">tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs</span><span class="hunk">@@ -21,6 +21,52 @@ public sealed class FactConAwsAttribute : FactAttribute</span><span class="ctx">     }</span><span class="ctx"> }</span><span class="ctx"> </span><span class="add">+/// &lt;summary&gt;</span><span class="add">+/// Escena 41 · el MISMO contrato del bus contra AWS real (SQS + SNS). Cada prueba usa su propio prefijo y, al terminar,</span><span class="add">+/// borra todo lo que creó: suscripciones, tópico y colas.</span><span class="add">+/// &lt;/summary&gt;</span><span class="add">+public sealed class ContratoSqsAws : ContratoDelBus, IAsyncLifetime</span><span class="add">+{</span><span class="add">+    private readonly List&lt;BusSqs&gt; _buses = [];</span><span class="add">+</span><span class="add">+    protected override async Task&lt;IBusDeEventos&gt; CrearAsync(BandejaDeEntrada bandeja, PoliticaDeReintentos politica)</span><span class="add">+    {</span><span class="add">+        var (sqs, sns) = ClientesSqs.Desde(&quot;aws&quot;, null);</span><span class="add">+        var bus = await BusSqs.ConectarAsync(sqs, sns, bandeja, politica, prefijo: $&quot;musa-prueba-{Guid.NewGuid():N}&quot;[..24]);</span><span class="add">+        _buses.Add(bus);</span><span class="add">+        return bus;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    protected override async Task&lt;int&gt; MuertosAsync(IBusDeEventos bus)</span><span class="add">+    {</span><span class="add">+        for (var i = 0; i &lt; 100; i++) // en AWS los contadores de la cola son aproximados y tardan algo más</span><span class="add">+        {</span><span class="add">+            var n = await ((BusSqs)bus).MuertosEnColaAsync();</span><span class="add">+            if (n &gt; 0) return n;</span><span class="add">+            await Task.Delay(200);</span><span class="add">+        }</span><span class="add">+        return 0;</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    public Task InitializeAsync() =&gt; Task.CompletedTask;</span><span class="add">+</span><span class="add">+    public async Task DisposeAsync()</span><span class="add">+    {</span><span class="add">+        foreach (var b in _buses)</span><span class="add">+        {</span><span class="add">+            await b.DisposeAsync();</span><span class="add">+            await b.BorrarRecursosAsync(); // nada queda en tu cuenta</span><span class="add">+        }</span><span class="add">+    }</span><span class="add">+</span><span class="add">+    [FactConAws] public Task Sobre() =&gt; El_sobre_llega_entero();</span><span class="add">+    [FactConAws] public Task Abanico() =&gt; Cada_receptor_recibe_su_copia();</span><span class="add">+    [FactConAws] public Task Duplicado() =&gt; Un_duplicado_no_produce_un_segundo_efecto();</span><span class="add">+    [FactConAws] public Task Pasajero() =&gt; Lo_pasajero_se_reintenta_y_no_muere();</span><span class="add">+    [FactConAws] public Task Venenoso() =&gt; Lo_venenoso_muere_solo_para_su_receptor();</span><span class="add">+    [FactConAws] public Task Permanente() =&gt; Lo_permanente_muere_al_primer_intento();</span><span class="add">+}</span><span class="add">+</span><span class="ctx"> /// &lt;summary&gt;Lo que sí se puede probar sin AWS: que la limpieza borra todas las colas del bus (contra ElasticMQ).&lt;/summary&gt;</span><span class="ctx"> public sealed class LimpiezaSqsTests(ElasticMqReal elasticMq) : IClassFixture&lt;ElasticMqReal&gt;</span><span class="ctx"> {</span></pre><div class='evita'><h3>Compila</h3><pre class="term"><b>$ dotnet build</b>
+Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  Musa.Contratos -&gt; ~/MusaParticulas/src/Musa.Contratos/bin/Debug/net10.0/Musa.Contratos.dll
+  Musa.Plataforma -&gt; ~/MusaParticulas/src/Musa.Plataforma/bin/Debug/net10.0/Musa.Plataforma.dll
+  Musa.Plataforma.ServiceBus -&gt; ~/MusaParticulas/src/Musa.Plataforma.ServiceBus/bin/Debug/net10.0/Musa.Plataforma.ServiceBus.dll
+  Musa.Plataforma.Sqs -&gt; ~/MusaParticulas/src/Musa.Plataforma.Sqs/bin/Debug/net10.0/Musa.Plataforma.Sqs.dll
+  Musa.Notificaciones -&gt; ~/MusaParticulas/src/Musa.Notificaciones/bin/Debug/net10.0/Musa.Notificaciones.dll
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+  Musa.Demo -&gt; ~/MusaParticulas/src/Musa.Demo/bin/Debug/net10.0/Musa.Demo.dll
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+  Musa.Demo.IntegracionTests -&gt; ~/MusaParticulas/tests/Musa.Demo.IntegracionTests/bin/Debug/net10.0/Musa.Demo.IntegracionTests.dll
+  Musa.Demo.Tests -&gt; ~/MusaParticulas/tests/Musa.Demo.Tests/bin/Debug/net10.0/Musa.Demo.Tests.dll
+
+Compilación correcta.
+
+~/MusaParticulas/src/Musa.Demo/Escenas/E13_Organigrama.cs(87,23): warning CS8714: El tipo &quot;int?&quot; no se puede usar como parámetro de tipo &quot;TKey&quot; en el método o tipo genérico &quot;Enumerable.ToDictionary&lt;TSource, TKey, TElement&gt;(IEnumerable&lt;TSource&gt;, Func&lt;TSource, TKey&gt;, Func&lt;TSource, TElement&gt;)&quot;. La nulabilidad del argumento de tipo &quot;int?&quot; no coincide con la restricción &quot;notnull&quot;. [~/MusaParticulas/src/Musa.Demo/Musa.Demo.csproj]
+~/MusaParticulas/tests/Musa.Demo.IntegracionTests/ServiceBusEmulador.cs(42,21): warning CS0618: &#x27;ContainerBuilder&lt;ContainerBuilder, IContainer, IContainerConfiguration&gt;.WithResourceMapping(byte[], string, uint, uint, UnixFileModes)&#x27; está obsoleto: &#x27;Use WithResourceMapping(byte[], FilePath, UnixFileModes) instead.&#x27; [~/MusaParticulas/tests/Musa.Demo.IntegracionTests/Musa.Demo.IntegracionTests.csproj]
+    2 Advertencia(s)
+    0 Errores</pre></div><div class='evita'><h3>Córrelo</h3><pre class="term"><b>$ dotnet test tests/Musa.Demo.IntegracionTests --filter ContratoSqsAws</b>
+Omitido: 6
+[xUnit.net 00:00:00.07]       AWS real puede costar: habilítalo con MUSA_PRUEBAS_AWS=1 (y AWS_REGION).</pre></div><h3>Por qué así</h3><ul><li>En AWS los contadores de la cola son aproximados y tardan más: <code>MuertosAsync</code> espera hasta 20 s.</li><li>Se construyó sin cuenta: las salidas muestran las pruebas omitidas y el motivo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;test: el contrato del bus contra AWS real (SQS + SNS)&quot;</b></pre><p class='commit'>Commit de referencia: 5c4152f. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">Cómo correrlo en tu cuenta</div><h2>SQS en AWS real, con tu cuenta</h2></div></div>
+<p class="analogia">El README: perfil, región, la variable que lo habilita y la advertencia de costo.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -453,6 +453,19 @@ MUSA_SQS=http://localhost:4566 MUSA_SNS=http://localhost:4566 dotnet run --proje</span><span class="ctx"> </span><span class="ctx"> Sin el token, `ContratoSqsLocalStack` se salta (y no descarga la imagen). Este paso no se corrió al escribirlo: no había token.</span><span class="ctx"> </span><span class="add">+### SQS en AWS real (con tu cuenta)</span><span class="add">+</span><span class="add">+El mismo adaptador, con SNS. Las credenciales salen de la cadena estándar de AWS (tu perfil en `~/.aws` o variables `AWS_*`): nunca van en el repositorio. AWS puede cobrar, así que las pruebas corren solo si las habilitas a propósito, y cada una borra al terminar todo lo que creó (suscripciones, tópico, colas y colas de muertos).</span><span class="add">+</span><span class="add">+```bash</span><span class="add">+aws configure --profile musa        # o: aws sso login --profile musa</span><span class="add">+export AWS_PROFILE=musa AWS_REGION=us-east-1</span><span class="add">+MUSA_PRUEBAS_AWS=1 dotnet test tests/Musa.Demo.IntegracionTests --filter ContratoSqsAws</span><span class="add">+MUSA_SQS=aws dotnet run --project src/Musa.Demo -- --todas   # crea musa-hormonas y sus colas: bórralas después</span><span class="add">+```</span><span class="add">+</span><span class="add">+Sin `MUSA_PRUEBAS_AWS=1` o sin credenciales, `ContratoSqsAws` se salta. Este paso no se corrió al escribirlo: no había cuenta de AWS. Lo que sí se probó: `BorrarRecursosAsync` no deja ninguna cola del bus (contra ElasticMQ), y liberar el bus dos veces ya no falla (la prueba de limpieza lo descubrió).</span><span class="add">+</span><span class="ctx"> ## Escena 42: observabilidad</span><span class="ctx"> </span><span class="ctx"> Cierra R20: un hecho sin hora no se puede ordenar, y un pedido que cruza bandejas, brokers y procesos no se puede seguir con un log por pieza.</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual al merge de <code>feature/53-sqs-aws</code> en el develop de MusaEvolutivo (<code>9e281ed</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: SQS en AWS real, con tu cuenta&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/107-sqs-aws</b></pre><p class='commit'>Commit de referencia: db5ca66. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>AWS real</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/53-sqs-aws</code> de MusaEvolutivo.</p><h3>tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'>// tests/Musa.Demo.IntegracionTests/ContratoSqsAws.cs · el contrato contra AWS real (solo si lo habilitas) y la limpieza, probada sin AWS.
+using Musa.Plataforma.Sqs;
+
+namespace Musa.Demo.IntegracionTests;
+
+/// &lt;summary&gt;
+/// AWS real puede costar: estas pruebas corren SOLO si las habilitas a propósito (MUSA_PRUEBAS_AWS=1) y hay credenciales en
+/// la cadena estándar de AWS (perfil en ~/.aws o variables AWS_*). Nunca se escribe una clave en el repositorio.
+/// &lt;/summary&gt;
+public sealed class FactConAwsAttribute : FactAttribute
+{
+    public FactConAwsAttribute()
+    {
+        var hayCredenciales = Environment.GetEnvironmentVariable(&quot;AWS_PROFILE&quot;) is not null
+                              || Environment.GetEnvironmentVariable(&quot;AWS_ACCESS_KEY_ID&quot;) is not null
+                              || File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), &quot;.aws&quot;, &quot;credentials&quot;));
+        if (Environment.GetEnvironmentVariable(&quot;MUSA_PRUEBAS_AWS&quot;) != &quot;1&quot;)
+            Skip = &quot;AWS real puede costar: habilítalo con MUSA_PRUEBAS_AWS=1 (y AWS_REGION).&quot;;
+        else if (!hayCredenciales)
+            Skip = &quot;Sin credenciales de AWS (perfil en ~/.aws o variables AWS_*).&quot;;
+    }
+}
+
+/// &lt;summary&gt;
+/// Escena 41 · el MISMO contrato del bus contra AWS real (SQS + SNS). Cada prueba usa su propio prefijo y, al terminar,
+/// borra todo lo que creó: suscripciones, tópico y colas.
+/// &lt;/summary&gt;
+public sealed class ContratoSqsAws : ContratoDelBus, IAsyncLifetime
+{
+    private readonly List&lt;BusSqs&gt; _buses = [];
+
+    protected override async Task&lt;IBusDeEventos&gt; CrearAsync(BandejaDeEntrada bandeja, PoliticaDeReintentos politica)
+    {
+        var (sqs, sns) = ClientesSqs.Desde(&quot;aws&quot;, null);
+        var bus = await BusSqs.ConectarAsync(sqs, sns, bandeja, politica, prefijo: $&quot;musa-prueba-{Guid.NewGuid():N}&quot;[..24]);
+        _buses.Add(bus);
+        return bus;
+    }
+
+    protected override async Task&lt;int&gt; MuertosAsync(IBusDeEventos bus)
+    {
+        for (var i = 0; i &lt; 100; i++) // en AWS los contadores de la cola son aproximados y tardan algo más
+        {
+            var n = await ((BusSqs)bus).MuertosEnColaAsync();
+            if (n &gt; 0) return n;
+            await Task.Delay(200);
+        }
+        return 0;
+    }
+
+    public Task InitializeAsync() =&gt; Task.CompletedTask;
+
+    public async Task DisposeAsync()
+    {
+        foreach (var b in _buses)
+        {
+            await b.DisposeAsync();
+            await b.BorrarRecursosAsync(); // nada queda en tu cuenta
+        }
+    }
+
+    [FactConAws] public Task Sobre() =&gt; El_sobre_llega_entero();
+    [FactConAws] public Task Abanico() =&gt; Cada_receptor_recibe_su_copia();
+    [FactConAws] public Task Duplicado() =&gt; Un_duplicado_no_produce_un_segundo_efecto();
+    [FactConAws] public Task Pasajero() =&gt; Lo_pasajero_se_reintenta_y_no_muere();
+    [FactConAws] public Task Venenoso() =&gt; Lo_venenoso_muere_solo_para_su_receptor();
+    [FactConAws] public Task Permanente() =&gt; Lo_permanente_muere_al_primer_intento();
+}
+
+/// &lt;summary&gt;Lo que sí se puede probar sin AWS: que la limpieza borra todas las colas del bus (contra ElasticMQ).&lt;/summary&gt;
+public sealed class LimpiezaSqsTests(ElasticMqReal elasticMq) : IClassFixture&lt;ElasticMqReal&gt;
+{
+    [FactConDocker]
+    public async Task BorrarRecursos_no_deja_colas_del_bus()
+    {
+        var sqs = elasticMq.Cliente();
+        var prefijo = $&quot;p{Guid.NewGuid():N}&quot;[..12];
+        await using var bus = await BusSqs.ConectarAsync(sqs, sns: null, prefijo: prefijo);
+        bus.Suscribir&lt;PedidoCreado&gt;(&quot;Notificaciones&quot;, (_, _) =&gt; Task.CompletedTask);
+        bus.Suscribir&lt;PedidoEnviado&gt;(&quot;Inventario&quot;, (_, _) =&gt; Task.CompletedTask);
+        Assert.Equal(4, (await sqs.ListQueuesAsync(prefijo)).QueueUrls?.Count); // 2 colas + 2 de muertos
+
+        await bus.DisposeAsync();
+        await bus.BorrarRecursosAsync();
+
+        Assert.Empty((await sqs.ListQueuesAsync(prefijo)).QueueUrls ?? []);
+    }
+}
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/54-pendientes</code>, escribe <b>lo que falta</b>: de lo que decide el negocio a lo que solo puede correr el dueño de las cuentas.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/53-sqs-aws</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>dotnet test tests/Musa.Demo.IntegracionTests --filter LimpiezaSqsTests</code></td><td>La limpieza contra ElasticMQ.</td></tr><tr><td><code>MUSA_PRUEBAS_AWS=1 AWS_REGION=us-east-1 dotnet test tests/Musa.Demo.IntegracionTests --filter ContratoSqsAws</code></td><td>El contrato contra AWS real (puede costar).</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
