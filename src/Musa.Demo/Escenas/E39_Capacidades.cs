@@ -22,6 +22,12 @@ public sealed class E39_Capacidades : IEscena
         Ui.Info("CertificadoAutenticidad: Originales = [1, 2, 3] // Pintura, Escultura, Fotografía");
         Ui.Nota("Dos reglas con números mágicos que se repiten. Una categoría nueva «Vitrales» no pagaría embalaje hasta que alguien edite el código.");
 
+        Ui.Paso("Ahora: la regla pregunta por la capacidad; el dato dice quién la tiene");
+        Ui.Ok("EmbalajeFragil.Aplica(c)          => c.Tiene(Capacidad.Fragil)");
+        Ui.Ok("CertificadoAutenticidad.Aplica(c) => c.Tiene(Capacidad.Original)");
+        Ui.Info("CapacidadesPorCategoria.DeHoy: 1 y 2 → frágil + original · 3 → original · 5 → frágil (los mismos datos, en UN lugar)");
+        Ui.Info("El cotizador agrega las capacidades al contexto; una regla sin ellas lanza (error de programación).");
+
         return Task.CompletedTask;
     }
 }
