@@ -261,9 +261,29 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
     /// <summary>Nombres de cola de SQS: letras, dígitos, guiones y guiones bajos.</summary>
     private static string Limpio(string receptor) =>
         new(receptor.Normalize(NormalizationForm.FormD).Where(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_').ToArray());
+    /// <summary>
+    /// Escena 41 · AWS: borra lo que ESTE bus creó (suscripciones, tópico, colas y colas de muertos). Las pruebas contra AWS
+    /// real lo llaman siempre al terminar, para no dejar recursos (ni costos) olvidados. Nunca toca recursos de otro prefijo.
+    /// </summary>
+    public async Task BorrarRecursosAsync(CancellationToken ct = default)
+    {
+        string[] colas, suscripciones;
+        lock (_colasDeMuertos) { colas = [.. _colas]; suscripciones = [.. _suscripcionesSns]; }
+        if (_sns is not null)
+        {
+            foreach (var s in suscripciones) await _sns.UnsubscribeAsync(s, ct);
+            await _sns.DeleteTopicAsync(_topicoArn, ct);
+        }
+        foreach (var c in colas) await _sqs.DeleteQueueAsync(c, ct);
+    }
+
+    private int _liberado;
+
+    /// <summary>Idempotente: llamarlo dos veces (un «await using» y una llamada explícita) no falla.</summary>
 
     public async ValueTask DisposeAsync()
     {
+        if (Interlocked.Exchange(ref _liberado, 1) == 1) return;
         _apagar.Cancel();
         Task[] bucles;
         lock (_bucles) bucles = [.. _bucles];
