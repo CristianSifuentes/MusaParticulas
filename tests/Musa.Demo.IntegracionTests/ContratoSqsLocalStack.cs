@@ -1,6 +1,7 @@
 // tests/Musa.Demo.IntegracionTests/ContratoSqsLocalStack.cs · el mismo contrato, contra LocalStack (SNS + SQS como en AWS), si hay token.
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
+using Musa.Plataforma.Sqs;
 
 namespace Musa.Demo.IntegracionTests;
 
@@ -43,4 +44,35 @@ public sealed class LocalStackReal : IAsyncLifetime
     {
         if (_contenedor is not null) await _contenedor.DisposeAsync();
     }
+}
+
+/// <summary>El MISMO contrato del bus, contra LocalStack, con SNS para el abanico.</summary>
+public sealed class ContratoSqsLocalStack(LocalStackReal localStack) : ContratoDelBus, IClassFixture<LocalStackReal>, IAsyncLifetime
+{
+    private readonly List<BusSqs> _buses = [];
+
+    protected override async Task<IBusDeEventos> CrearAsync(BandejaDeEntrada bandeja, PoliticaDeReintentos politica)
+    {
+        var (sqs, sns) = ClientesSqs.Desde(localStack.Url, localStack.Url);
+        var bus = await BusSqs.ConectarAsync(sqs, sns, bandeja, politica, prefijo: $"p{Guid.NewGuid():N}"[..12]);
+        _buses.Add(bus);
+        return bus;
+    }
+
+    protected override async Task<int> MuertosAsync(IBusDeEventos bus)
+    {
+        for (var i = 0; i < 50; i++)
+        {
+            var n = await ((BusSqs)bus).MuertosEnColaAsync();
+            if (n > 0) return n;
+            await Task.Delay(100);
+        }
+        return 0;
+    }
+
+    public Task InitializeAsync() => Task.CompletedTask;
+    public async Task DisposeAsync() { foreach (var b in _buses) await b.DisposeAsync(); }
+
+    [FactConLocalStack] public Task Sobre() => El_sobre_llega_entero();
+    [FactConLocalStack] public Task Abanico() => Cada_receptor_recibe_su_copia();
 }
