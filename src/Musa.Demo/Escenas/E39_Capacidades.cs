@@ -44,6 +44,10 @@ public sealed class E39_Capacidades(CotizadorEnvio cotizador) : IEscena
         Ui.Ok($"Vitral → {string.Join(" · ", vitral.Select(c => $"{c.Cargo} {Ui.Dinero(c.Monto)}"))}: sin tocar una regla");
         Ui.Info("En SQL: CategoriaCapacidades (CategoriaID, Capacidad); cargarla es un adaptador que construye CapacidadesPorCategoria.");
 
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Capacidad, CapacidadesPorCategoria (con los datos de hoy), ContextoEnvio.Tiene, CapacidadesTests, esta escena");
+        Ui.Info("Ajustado:   EmbalajeFragil y CertificadoAutenticidad (una línea cada una); CotizadorEnvio agrega capacidades (parámetro opcional)");
+        Ui.Ok("Sin tocar:  los montos, los otros cargos, quién construye el cotizador y la salida de las escenas 1–38");
         return Task.CompletedTask;
     }
 }
