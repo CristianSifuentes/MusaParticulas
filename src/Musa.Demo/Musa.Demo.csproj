@@ -9,11 +9,16 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- El compilador avisa cuando algo podría ser null: string nunca es null, string? sí puede serlo. -->
     <Nullable>enable</Nullable>
+    <!-- Escena 40 · la cadena de Azure Service Bus real va en dotnet user-secrets (fuera del repo), nunca en el código. -->
+    <UserSecretsId>musa-demo</UserSecretsId>
     <!-- Namespace raíz. Ya era el valor por defecto (el nombre del proyecto); explícito, sobrevive a un renombre. -->
     <RootNamespace>Musa.Demo</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Escena 40 · leer la configuración de user-secrets y de variables de entorno. -->
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="10.0.14" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
     <!-- IHttpClientFactory + la resiliencia estándar (Polly): tiempo de espera, reintentos y circuit breaker. -->
@@ -31,6 +36,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Musa.Contratos\Musa.Contratos.csproj" />
     <ProjectReference Include="..\Musa.Plataforma\Musa.Plataforma.csproj" />
+    <ProjectReference Include="..\Musa.Plataforma.ServiceBus\Musa.Plataforma.ServiceBus.csproj" />
   </ItemGroup>
 
   <!-- Using globales: los archivos del demo no cambian sus «using Musa.Demo…»; lo movido se encuentra igual. -->
