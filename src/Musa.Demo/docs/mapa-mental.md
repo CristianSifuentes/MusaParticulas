@@ -143,3 +143,10 @@ El orden importa: primero lo que hace tolerable a un broker, después el broker.
 | Un broker de verdad | 30 · 40 · 41 | RabbitMQ, Azure Service Bus y Amazon SQS detrás de la misma interfaz, el mismo contrato de pruebas |
 | Elegir nube sin reescribir | 40 · 41 | Service Bus trae tópicos, conteo de entregas y muertos de serie; SQS es una cola y el abanico lo da SNS (sin SNS, por nombre de cola) |
 | Separar procesos y despliegues | 32 · 36 · 38 | La célula se muda; comparte solo el contrato; los puertos viven con quien los usa |
+
+## N6 · Lo concreto
+
+- **Proyectos.** `Musa.Contratos` (lo que se comparte) → `Musa.Plataforma` (transporte sin dominio) → `Musa.Plataforma.ServiceBus` y `Musa.Plataforma.Sqs` (un adaptador por nube, cada uno en su proyecto) · `Musa.Demo` (el monolito modular y sus escenas) · `Musa.Notificaciones` (un proceso aparte).
+- **Las 9 tablas de Musa.** Paises, Sucursales, Empleados, TiposCliente, Clientes, Categorias, Productos, Pedidos, DetallePedidos: se leen, nunca se escriben. Las tablas nuevas (Variantes, Ejemplares, SubPedidos, Umbrales, BandejaDeEntrada…) están propuestas como pasos de expandir y contraer.
+- **Pruebas.** `tests/Musa.Demo.Tests` (unitarias y de arquitectura, sin Docker) y `tests/Musa.Demo.IntegracionTests` (RabbitMQ, SQL Server y el emulador de Service Bus en contenedores; procesos aparte de verdad).
+- **Comandos.** `dotnet run --project src/Musa.Demo -- --todas` · `dotnet test MusaDemo.slnx` · `MUSA_BUS`, `MUSA_SERVICEBUS`, `MUSA_SQS` (y `MUSA_SNS`), `MUSA_BANDEJA`, `MUSA_RECEPTORES_REMOTOS` para cambiar el transporte sin tocar el código.
