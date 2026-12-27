@@ -28,4 +28,11 @@ mindmap
       Acoplamiento y cohesión
       Composición
       Resultado o excepción
+    N3 Ritual para cambiar
+      Caracterizar antes
+      Expandir y contraer
+      Opcional y al final
+      Lector tolerante
+      Funciones de aptitud
+      Decisiones y riesgos escritos
 ```
