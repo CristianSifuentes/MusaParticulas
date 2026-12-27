@@ -1,0 +1,27 @@
+// Escenas/E39_Capacidades.cs · escena 39: la regla pregunta por la capacidad, no por el id de la categoría.
+using Musa.Demo.Dominio;
+
+namespace Musa.Demo.Escenas;
+
+public sealed class E39_Capacidades : IEscena
+{
+    public int Numero => 39;
+    public string Titulo => "El envío pregunta «¿es frágil?», no «¿es la categoría 1, 2 o 5?» (R6)";
+    public string Idea => "Una regla que decide por ids de categoría crece con la taxonomía y se rompe en silencio. Una regla que pregunta por una capacidad no cambia: cambia el dato de quién la tiene.";
+    public string Analogia => "Una enzima reconoce un enlace químico, no el nombre de la molécula. Cualquier molécula nueva con ese enlace la activa sin que la enzima cambie.";
+    public (string, string) Entrevista => (
+        "Tu regla de envío dice «si la categoría es 1, 2 o 5, cobra embalaje frágil». ¿Qué le cambias?",
+        "La hago preguntar por una capacidad («¿es frágil?») y pongo qué categorías la tienen en datos de referencia, en un solo lugar "
+        + "con nombre (y mañana, en una tabla). Así, una categoría nueva no exige tocar la regla, y una prueba lo demuestra: con el "
+        + "dato vacío la regla deja de reconocer los ids, y una categoría inventada se vuelve frágil agregando una fila.");
+
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso("Auditoría · R6");
+        Ui.Info("EmbalajeFragil:          Fragiles = [1, 2, 5]   // Pintura, Escultura, Cerámica");
+        Ui.Info("CertificadoAutenticidad: Originales = [1, 2, 3] // Pintura, Escultura, Fotografía");
+        Ui.Nota("Dos reglas con números mágicos que se repiten. Una categoría nueva «Vitrales» no pagaría embalaje hasta que alguien edite el código.");
+
+        return Task.CompletedTask;
+    }
+}
