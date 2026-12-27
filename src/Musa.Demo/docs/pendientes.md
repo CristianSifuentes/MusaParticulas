@@ -13,3 +13,11 @@ y en el documento compartido «Musa: preguntas abiertas para el cliente».
 | G9–G13 · Piso de negociación, cancelar una parte, umbrales por moneda, recuperar el precio acordado, apartar al aceptar | Supuestos provisionales escritos en cada escena | Reunión con el cliente |
 | R9 · El óleo «original» con stock 399 | No se corrige con un `if` | Que el cliente aclare el dato |
 | G1–G5 · La red social para artistas | Solo propuesta (DC11–DC13) | Decidir qué es Musa: tienda, plataforma o comunidad |
+
+## 2. Lo que la distribución dejó a medias
+
+- **SQS no propaga el `traceparent`.** RabbitMQ y Service Bus sí (escena 42). Falta escribirlo y leerlo en los atributos de mensaje de SQS.
+- **No hay exportador de trazas.** Las trazas existen (`System.Diagnostics.Activity`), pero solo se ven en la consola. Falta OpenTelemetry con exportador OTLP hacia un colector (Jaeger o el panel de Aspire). Requiere descargar paquetes.
+- **Un solo efecto, demostrado.** La bandeja de entrada y el efecto en la misma transacción SQL (por ejemplo, bajar el stock) está escrito (DC39) pero no implementado.
+- **Dos receptores avisan.** El Notificaciones del demo (en proceso) y el de `Musa.Notificaciones` (otro proceso). Falta decidir cuándo se estrangula el del demo.
+- **Orden estricto en SQS.** Las colas estándar no garantizan orden; para orden por receptor, colas FIFO.
