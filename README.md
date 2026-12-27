@@ -55,6 +55,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 49 · La circulación asistida | `feature/48-escena-40-service-bus` (1 commits) | `feature/97-escena-40-service-bus` | [`docs/paso-a-paso-49-escena-40.pdf`](docs/paso-a-paso-49-escena-40.pdf) · 66 págs. |
 | 50 · El atlas a distintos aumentos | `feature/49-mapa-mental` (3 commits) | `feature/99-mapa-mental` | [`docs/paso-a-paso-50-mapa-mental.pdf`](docs/paso-a-paso-50-mapa-mental.pdf) · 25 págs. |
 | 51 · El marcador radiactivo | `feature/50-escena-42-observabilidad` (2 commits) | `feature/101-escena-42-observabilidad` | [`docs/paso-a-paso-51-escena-42.pdf`](docs/paso-a-paso-51-escena-42.pdf) · 66 págs. |
+| 52 · El correo con casillas | `feature/51-escena-41-sqs-elasticmq` (1 commits) | `feature/103-escena-41-sqs-elasticmq` | [`docs/paso-a-paso-52-escena-41.pdf`](docs/paso-a-paso-52-escena-41.pdf) · 63 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -704,6 +705,17 @@ Parte sin código: 16 pasos en vez de 20. El diagrama se arma nivel por nivel (p
 
 Los cambios a archivos existentes se aplicaron con los hunks del original, ubicados en los archivos de MusaParticulas (parches.py). El paso 10 queda en rojo a propósito y el 11 lo arregla; el 16 necesita Docker (RabbitMQ, el emulador de Service Bus y otro proceso).
 
+## Parte 52 · El correo con casillas (escena 41: Amazon SQS, el mismo contrato en otra nube)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1–4 | El adaptador | el proyecto, los clientes sin claves, publicar y suscribir |
+| 5–13 | El contrato | ElasticMQ y las 6 cláusulas: el duplicado en rojo y la bandeja, reintentos y muertos, lo permanente, el sobre ilegible |
+| 14–16 | El organismo | Program elige SQS, todo el demo en vivo sobre ElasticMQ, y más paciencia para la bandeja compartida |
+| 17–20 | La escena 41 | la traducción a SQS, los tres caminos, el diff y la historia clínica |
+
+Necesita Docker: el adaptador se construye contra el contrato del bus en ElasticMQ. El paso 6 queda en rojo a propósito; el 15 corre todo el demo sobre un ElasticMQ en localhost:9324. En el original esta rama nació en paralelo a la de observabilidad: aquí se compara contra su merge.
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -809,7 +821,9 @@ Los cambios a archivos existentes se aplicaron con los hunks del original, ubica
 - `feature/99-mapa-mental`: los 16 pasos de la parte 50.
 - `feature/100-guia-mapa-mental`: la guía de la parte 50.
 - `feature/101-escena-42-observabilidad`: los 20 pasos de la parte 51.
-- `feature/102-guia-escena-42`: la guía de la parte 51 y este README.
+- `feature/102-guia-escena-42`: la guía de la parte 51.
+- `feature/103-escena-41-sqs-elasticmq`: los 20 pasos de la parte 52.
+- `feature/104-guia-escena-41`: la guía de la parte 52 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -865,6 +879,7 @@ git log --reverse --oneline --no-merges feature/94-guia-escena-38..feature/95-es
 git log --reverse --oneline --no-merges feature/96-guia-escena-39..feature/97-escena-40-service-bus  # parte 49
 git log --reverse --oneline --no-merges feature/98-guia-escena-40..feature/99-mapa-mental  # parte 50
 git log --reverse --oneline --no-merges feature/100-guia-mapa-mental..feature/101-escena-42-observabilidad  # parte 51
+git log --reverse --oneline --no-merges feature/102-guia-escena-42..feature/103-escena-41-sqs-elasticmq  # parte 52
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
