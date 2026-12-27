@@ -127,3 +127,19 @@ mindmap
 | **Comercial** | 23 Negociación · 29 Acuerdo único · 31 Pieza única | Una célula nueva; lo que una célula no ve (otros pedidos, otra obra) lo decide una operación atómica |
 | **Curación** | 22 | Una proyección que se tira y se reconstruye |
 | **Organización** | 12 Subdivisión · 13 Organigrama | Un requerimiento nuevo entra por el glosario y una foto; la recursividad tiene ciclos que rechazar |
+
+## N5 · La comunicación se distribuye (sin desatar el caos)
+
+El orden importa: primero lo que hace tolerable a un broker, después el broker.
+
+| Paso | Escenas | Idea |
+|---|---|---|
+| Hablar con un ente externo | 15 | Adaptador y capa anticorrupción; contratos grabados; su caída es un `Resultado` |
+| Recibir dos veces sin dos efectos | 20 · 35 | `EventoId` y bandeja de entrada; para varias instancias, una tabla con clave primaria |
+| No perder lo que se publica | 27 | Bandeja de salida: el hecho y su hormona se guardan juntos |
+| No perder lo que falla | 28 · 34 | Reintentos y mensajes muertos; lo permanente va directo |
+| No detener a los demás | 37 | Una fila por receptor |
+| Que lo que viaja sea un documento | 33 | Contrato v1 explícito, versiones viejas grabadas, AsyncAPI |
+| Un broker de verdad | 30 · 40 · 41 | RabbitMQ, Azure Service Bus y Amazon SQS detrás de la misma interfaz, el mismo contrato de pruebas |
+| Elegir nube sin reescribir | 40 · 41 | Service Bus trae tópicos, conteo de entregas y muertos de serie; SQS es una cola y el abanico lo da SNS (sin SNS, por nombre de cola) |
+| Separar procesos y despliegues | 32 · 36 · 38 | La célula se muda; comparte solo el contrato; los puertos viven con quien los usa |
