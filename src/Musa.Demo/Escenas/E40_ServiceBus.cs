@@ -1,0 +1,26 @@
+// Escenas/E40_ServiceBus.cs · escena 40: el mismo bus sobre un broker gestionado, con el mismo contrato.
+namespace Musa.Demo.Escenas;
+
+public sealed class E40_ServiceBus : IEscena
+{
+    public int Numero => 40;
+    public string Titulo => "Un broker gestionado: Azure Service Bus, con el mismo contrato";
+    public string Idea => "Un broker gestionado trae de serie lo que en RabbitMQ hubo que construir: cuenta entregas y tiene su subcola de muertos. El adaptador se achica y el contrato no cambia.";
+    public string Analogia => "Mudarse de una casa propia a un edificio con portería: las cartas siguen llegando a tu nombre, pero ahora alguien más lleva la cuenta de las devueltas.";
+    public (string, string) Entrevista => (
+        "¿RabbitMQ o un broker gestionado en la nube? ¿Y cómo lo pruebas sin pagar ni depender de internet?",
+        "Gestionado si no quiero operar el broker: el proveedor cuenta entregas, guarda los muertos y escala. El adaptador queda detrás "
+        + "de la misma interfaz, y lo pruebo con el emulador oficial en Docker y el MISMO contrato que pasa en memoria y en RabbitMQ. "
+        + "La cadena de conexión real va en user-secrets o en una variable de entorno, nunca en el repositorio.");
+
+    public Task EjecutarAsync(CancellationToken ct)
+    {
+        Ui.Paso("Lo que cambia respecto de RabbitMQ (escena 30)");
+        Ui.Info("Abanico          tópico «musa.hormonas» + una SUSCRIPCIÓN por receptor y tipo, filtrada por Subject = tipo");
+        Ui.Ok("Reintentos       Service Bus cuenta las entregas (DeliveryCount): el adaptador ya no lleva «musa-entrega»");
+        Ui.Ok("Muertos          subcola nativa por suscripción (MaxDeliveryCount = tope de la política); lo permanente va directo");
+        Ui.Info("Contrato         el mismo cuerpo v1 (ContratoHormonas); MessageId = EventoId; musa-tipo y musa-version");
+
+        return Task.CompletedTask;
+    }
+}
