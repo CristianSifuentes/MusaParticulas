@@ -21,3 +21,13 @@ y en el documento compartido «Musa: preguntas abiertas para el cliente».
 - **Un solo efecto, demostrado.** La bandeja de entrada y el efecto en la misma transacción SQL (por ejemplo, bajar el stock) está escrito (DC39) pero no implementado.
 - **Dos receptores avisan.** El Notificaciones del demo (en proceso) y el de `Musa.Notificaciones` (otro proceso). Falta decidir cuándo se estrangula el del demo.
 - **Orden estricto en SQS.** Las colas estándar no garantizan orden; para orden por receptor, colas FIFO.
+
+## 3. Riesgos que siguen abiertos (ver `ARCHITECTURE.md`)
+
+| Riesgo | Por qué importa | Respuesta propuesta |
+|---|---|---|
+| R5 · `ServicioPedidos` lee todos los clientes y variantes | Crece con el catálogo | Lecturas por id |
+| R10 · Notificaciones avisa por todos los canales en cada evento | Spam cuando crezca el volumen | Preferencias del cliente y resúmenes |
+| R13 · Límite de uso o caída prolongada de un proveedor | Un ente externo puede caerse horas | Caché con vencimiento y circuit breaker |
+| R14 · Datos personales enviados a terceros | Notificaciones tiene su propia copia de nombres | Datos mínimos; nunca a APIs de práctica |
+| R21 · Filas sin contrapresión | Un receptor lento acumula memoria | Canales acotados o el broker |
