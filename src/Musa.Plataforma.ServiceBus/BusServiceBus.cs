@@ -1,5 +1,6 @@
 // src/Musa.Plataforma.ServiceBus/BusServiceBus.cs · el mismo bus, sobre un broker GESTIONADO: Azure Service Bus.
 using System.Collections.Concurrent;
+using System.Text.Json;
 using Azure.Messaging.ServiceBus;                // ServiceBusClient, ServiceBusSender, ServiceBusProcessor, ServiceBusMessage
 using Azure.Messaging.ServiceBus.Administration; // crear tópicos y suscripciones
 using Musa.Contratos;                            // IHormona y ContratoHormonas (el cuerpo v1)
@@ -93,7 +94,18 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
     private async Task AtenderAsync<T>(string receptor, string tipo, ProcessMessageEventArgs args, Func<T, CancellationToken, Task> manejador)
     {
         var mensaje = args.Message;
-        var evento = (T)ContratoHormonas.Leer(typeof(T), mensaje.Body.ToMemory().Span, mensaje.MessageId);
+        T evento;
+        try
+        {
+            evento = (T)ContratoHormonas.Leer(typeof(T), mensaje.Body.ToMemory().Span, mensaje.MessageId);
+        }
+        catch (JsonException ex) // un sobre ilegible no mejora reintentándolo
+        {
+            Ui.Mal($"{receptor} no pudo leer un {tipo}: {ex.Message} → muertos");
+            await args.DeadLetterMessageAsync(mensaje, "sobre-ilegible", ex.Message);
+            Interlocked.Decrement(ref _pendientes);
+            return;
+        }
 
         // La bandeja de entrada (escena 20): el servicio entrega «al menos una vez»; el receptor no hace dos veces lo mismo.
         var hormona = evento as IHormona;
