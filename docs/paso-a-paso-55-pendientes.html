@@ -1,0 +1,194 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, la historia clínica abierta</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 55 · guía para teclear a mano</p>
+<h1>La historia<br>clínica abierta</h1><p class="sub">lo que falta, de lo que decide el negocio a lo que solo corre el dueño</p>
+<p class="lead">La rama <code>feature/54-pendientes</code> de <code>MusaEvolutivo</code> (1 commit de documentación; 48 líneas) en <b>7 commits</b>: lo que falta después de las 42 escenas, ordenado de lo más abstracto a lo más concreto. Cada punto dice por qué importa y qué lo destraba. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1</td><td>El propósito</td><td>un documento para lo que falta</td></tr><tr><td>2–6</td><td>Las secciones</td><td>negocio, distribución, riesgos, cuentas y el punto sellado</td></tr><tr><td>7</td><td>El índice</td><td>el README lo enlaza</td></tr>
+<tr><td><b>=</b></td><td><b>Los pendientes</b></td><td><b>Los pendientes</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 54</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/109-pendientes</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 7).</p>
+<h3>El laboratorio</h3><p>Esta parte es <b>documentación</b>: no compila ni usa el laboratorio. Cada sección se contrasta con lo que el repositorio realmente tiene.</p></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Lo que falta, ordenado</div><h2>pendientes nace con su propósito</h2></div></div>
+<p class="analogia">Un documento para lo que falta después de integrar las escenas 1–42, de lo más abstracto a lo más concreto.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/docs/pendientes.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/pendientes.md | 5 +++++
+ 1 file changed, 5 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/pendientes.md</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,5 @@</span><span class="add">+# Pendientes</span><span class="add">+</span><span class="add">+Lo que falta después de integrar las escenas 1–42 en `develop`, ordenado de lo más abstracto a lo más concreto.</span><span class="add">+Cada punto dice por qué importa y qué lo destraba. Las preguntas al cliente (G) están en [`evolucion.md`](evolucion.md)</span><span class="add">+y en el documento compartido «Musa: preguntas abiertas para el cliente».</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ ls src/Musa.Demo/Escenas | grep -c &#x27;^E[0-9]&#x27;</b>
+42</pre></div><h3>Por qué así</h3><ul><li>Un pendiente sin «qué lo destraba» es una queja. Cada fila de este documento dice quién o qué la mueve.</li><li>Se cuentan las escenas que existen hoy: son las 42 que el documento da por integradas.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/docs/pendientes.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: pendientes nace con su propósito&quot;</b></pre><p class='commit'>Commit de referencia: 9ad3b72. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Lo que decide el negocio</div><h2>pendientes, lo que decide el negocio</h2></div></div>
+<p class="analogia">Moneda, quién absorbe el descuento, negociación, el dato del óleo, la red social: no se resuelve con código.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/pendientes.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/pendientes.md | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/pendientes.md</span><span class="hunk">@@ -3,3 +3,13 @@</span><span class="ctx"> Lo que falta después de integrar las escenas 1–42 en `develop`, ordenado de lo más abstracto a lo más concreto.</span><span class="ctx"> Cada punto dice por qué importa y qué lo destraba. Las preguntas al cliente (G) están en [`evolucion.md`](evolucion.md)</span><span class="ctx"> y en el documento compartido «Musa: preguntas abiertas para el cliente».</span><span class="add">+</span><span class="add">+## 1. Lo que decide el negocio (no se resuelve con código)</span><span class="add">+</span><span class="add">+| Tema | Lo que asume hoy el código | Qué lo destraba |</span><span class="add">+|---|---|---|</span><span class="add">+| G6 · ¿En qué moneda están los precios? | USD (`Dinero.MonedaBase`) | Respuesta del cliente |</span><span class="add">+| G7 · ¿Quién absorbe el descuento: Musa o la galería? | Musa; la comisión se calcula antes del descuento | Respuesta del cliente |</span><span class="add">+| G9–G13 · Piso de negociación, cancelar una parte, umbrales por moneda, recuperar el precio acordado, apartar al aceptar | Supuestos provisionales escritos en cada escena | Reunión con el cliente |</span><span class="add">+| R9 · El óleo «original» con stock 399 | No se corrige con un `if` | Que el cliente aclare el dato |</span><span class="add">+| G1–G5 · La red social para artistas | Solo propuesta (DC11–DC13) | Decidir qué es Musa: tienda, plataforma o comunidad |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n &#x27;MonedaBase =&#x27; src/Musa.Contratos/Dinero.cs</b>
+18:    public const string MonedaBase = &quot;USD&quot;;</pre></div><h3>Por qué así</h3><ul><li>Cada supuesto se contrasta con el código: la moneda base es USD.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/pendientes.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: pendientes, lo que decide el negocio&quot;</b></pre><p class='commit'>Commit de referencia: 9bc22d2. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">Lo que la distribución dejó a medias</div><h2>pendientes, lo que la distribución dejó a medias</h2></div></div>
+<p class="analogia">SQS sin traceparent, sin exportador de trazas, un solo efecto sin demostrar, dos receptores que avisan, orden en SQS.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/pendientes.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/pendientes.md | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/pendientes.md</span><span class="hunk">@@ -13,3 +13,11 @@ y en el documento compartido «Musa: preguntas abiertas para el cliente».</span><span class="ctx"> | G9–G13 · Piso de negociación, cancelar una parte, umbrales por moneda, recuperar el precio acordado, apartar al aceptar | Supuestos provisionales escritos en cada escena | Reunión con el cliente |</span><span class="ctx"> | R9 · El óleo «original» con stock 399 | No se corrige con un `if` | Que el cliente aclare el dato |</span><span class="ctx"> | G1–G5 · La red social para artistas | Solo propuesta (DC11–DC13) | Decidir qué es Musa: tienda, plataforma o comunidad |</span><span class="add">+</span><span class="add">+## 2. Lo que la distribución dejó a medias</span><span class="add">+</span><span class="add">+- **SQS no propaga el `traceparent`.** RabbitMQ y Service Bus sí (escena 42). Falta escribirlo y leerlo en los atributos de mensaje de SQS.</span><span class="add">+- **No hay exportador de trazas.** Las trazas existen (`System.Diagnostics.Activity`), pero solo se ven en la consola. Falta OpenTelemetry con exportador OTLP hacia un colector (Jaeger o el panel de Aspire). Requiere descargar paquetes.</span><span class="add">+- **Un solo efecto, demostrado.** La bandeja de entrada y el efecto en la misma transacción SQL (por ejemplo, bajar el stock) está escrito (DC39) pero no implementado.</span><span class="add">+- **Dos receptores avisan.** El Notificaciones del demo (en proceso) y el de `Musa.Notificaciones` (otro proceso). Falta decidir cuándo se estrangula el del demo.</span><span class="add">+- **Orden estricto en SQS.** Las colas estándar no garantizan orden; para orden por receptor, colas FIFO.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -l Trazas src/Musa.Plataforma*/Bus*.cs src/Musa.Plataforma/BusRabbitMq.cs</b>
+src/Musa.Plataforma.ServiceBus/BusServiceBus.cs
+src/Musa.Plataforma/BusRabbitMq.cs
+
+<b>$ grep -rl OpenTelemetry --include=*.csproj . | wc -l</b>
+0</pre></div><h3>Por qué así</h3><ul><li>Se comprueba el primero: <code>BusSqs</code> no menciona <code>Trazas</code> (RabbitMQ y Service Bus sí).</li><li>Y el segundo: ningún proyecto referencia OpenTelemetry.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/pendientes.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: pendientes, lo que la distribución dejó a medias&quot;</b></pre><p class='commit'>Commit de referencia: c0b0315. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">Riesgos abiertos</div><h2>pendientes, los riesgos que siguen abiertos</h2></div></div>
+<p class="analogia">R5, R10, R13, R14 y R21, con la respuesta propuesta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/pendientes.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/pendientes.md | 10 ++++++++++
+ 1 file changed, 10 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/pendientes.md</span><span class="hunk">@@ -21,3 +21,13 @@ y en el documento compartido «Musa: preguntas abiertas para el cliente».</span><span class="ctx"> - **Un solo efecto, demostrado.** La bandeja de entrada y el efecto en la misma transacción SQL (por ejemplo, bajar el stock) está escrito (DC39) pero no implementado.</span><span class="ctx"> - **Dos receptores avisan.** El Notificaciones del demo (en proceso) y el de `Musa.Notificaciones` (otro proceso). Falta decidir cuándo se estrangula el del demo.</span><span class="ctx"> - **Orden estricto en SQS.** Las colas estándar no garantizan orden; para orden por receptor, colas FIFO.</span><span class="add">+</span><span class="add">+## 3. Riesgos que siguen abiertos (ver `ARCHITECTURE.md`)</span><span class="add">+</span><span class="add">+| Riesgo | Por qué importa | Respuesta propuesta |</span><span class="add">+|---|---|---|</span><span class="add">+| R5 · `ServicioPedidos` lee todos los clientes y variantes | Crece con el catálogo | Lecturas por id |</span><span class="add">+| R10 · Notificaciones avisa por todos los canales en cada evento | Spam cuando crezca el volumen | Preferencias del cliente y resúmenes |</span><span class="add">+| R13 · Límite de uso o caída prolongada de un proveedor | Un ente externo puede caerse horas | Caché con vencimiento y circuit breaker |</span><span class="add">+| R14 · Datos personales enviados a terceros | Notificaciones tiene su propia copia de nombres | Datos mínimos; nunca a APIs de práctica |</span><span class="add">+| R21 · Filas sin contrapresión | Un receptor lento acumula memoria | Canales acotados o el broker |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -nE &#x27;^[|] R(5|10|13|14|21) [|]&#x27; src/Musa.Demo/ARCHITECTURE.md | cut -c1-90</b>
+172:| R5 | `ServicioPedidos` lee todos los clientes y variantes para usar uno | Media | Cr
+181:| R13 | Límite de uso del proveedor (`429`) o caída prolongada | Media | Media | **Mit
+182:| R14 | Datos personales enviados a un tercero (o a una API de práctica) | Alta | Baja
+186:| R21 | El canal es ilimitado (`CreateUnbounded`): sin contrapresión si un receptor se
+187:| R10 | `Notificaciones` avisa por **todos** los canales en **cada** evento | Alta con</pre></div><h3>Por qué así</h3><ul><li>Se contrastan con el ARCHITECTURE.md del demo: siguen sin «Resuelto».</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/pendientes.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: pendientes, los riesgos que siguen abiertos&quot;</b></pre><p class='commit'>Commit de referencia: 04b023b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">Lo que solo corre el dueño</div><h2>pendientes, lo que solo puede correr el dueño de las cuentas</h2></div></div>
+<p class="analogia">Azure real, LocalStack y AWS real: existe, pero lo corre quien tiene la cuenta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/pendientes.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/pendientes.md | 8 ++++++++
+ 1 file changed, 8 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/pendientes.md</span><span class="hunk">@@ -31,3 +31,11 @@ y en el documento compartido «Musa: preguntas abiertas para el cliente».</span><span class="ctx"> | R13 · Límite de uso o caída prolongada de un proveedor | Un ente externo puede caerse horas | Caché con vencimiento y circuit breaker |</span><span class="ctx"> | R14 · Datos personales enviados a terceros | Notificaciones tiene su propia copia de nombres | Datos mínimos; nunca a APIs de práctica |</span><span class="ctx"> | R21 · Filas sin contrapresión | Un receptor lento acumula memoria | Canales acotados o el broker |</span><span class="add">+</span><span class="add">+## 4. Lo que existe pero solo puede correr el dueño de las cuentas</span><span class="add">+</span><span class="add">+| Qué | Cómo correrlo |</span><span class="add">+|---|---|</span><span class="add">+| Azure Service Bus real | `dotnet user-secrets set MUSA_SERVICEBUS &quot;&lt;cadena&gt;&quot; --project src/Musa.Demo` y `--todas` |</span><span class="add">+| LocalStack (SNS + SQS) | `export LOCALSTACK_AUTH_TOKEN=…` y `dotnet test --filter ContratoSqsLocalStack` |</span><span class="add">+| AWS real (SNS + SQS) | Perfil de AWS, `MUSA_PRUEBAS_AWS=1 AWS_REGION=…` y `dotnet test --filter ContratoSqsAws` (puede costar) |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ ls tests/Musa.Demo.IntegracionTests | grep -E &#x27;LocalStack|Aws|ServiceBus&#x27;</b>
+ContratoServiceBus.cs
+ContratoSqsAws.cs
+ContratoSqsLocalStack.cs
+ServiceBusEmulador.cs</pre></div><h3>Por qué así</h3><ul><li>Las pruebas existen y se omiten sin credenciales: se listan los archivos.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/pendientes.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: pendientes, lo que solo puede correr el dueño de las cuentas&quot;</b></pre><p class='commit'>Commit de referencia: 5a0ea26. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">El punto sellado</div><h2>pendientes, para mostrarle al negocio</h2></div></div>
+<p class="analogia">Correr todo, etiquetar v1.0 con confirmación del dueño, y un guion de demo de 10 minutos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/pendientes.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/pendientes.md | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/pendientes.md</span><span class="hunk">@@ -39,3 +39,9 @@ y en el documento compartido «Musa: preguntas abiertas para el cliente».</span><span class="ctx"> | Azure Service Bus real | `dotnet user-secrets set MUSA_SERVICEBUS &quot;&lt;cadena&gt;&quot; --project src/Musa.Demo` y `--todas` |</span><span class="ctx"> | LocalStack (SNS + SQS) | `export LOCALSTACK_AUTH_TOKEN=…` y `dotnet test --filter ContratoSqsLocalStack` |</span><span class="ctx"> | AWS real (SNS + SQS) | Perfil de AWS, `MUSA_PRUEBAS_AWS=1 AWS_REGION=…` y `dotnet test --filter ContratoSqsAws` (puede costar) |</span><span class="add">+</span><span class="add">+## 5. Para mostrarle al negocio (el punto sellado)</span><span class="add">+</span><span class="add">+1. Correr la suite completa sobre `develop` (`dotnet test MusaDemo.slnx`) y el demo (`--todas`).</span><span class="add">+2. Etiquetar esa versión (`v1.0`) con notas de versión y pasar `develop` a `main`, con confirmación del dueño.</span><span class="add">+3. Un guion de demo de 10 minutos: la célula (escena 1), una evolución sin reescribir (14 o 25), un pedido que no se pierde aunque el broker caiga (27–28) y su traza de punta a punta (42).</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Etiquetar y pasar a <code>main</code> no es un paso técnico: lo decide el dueño. Por eso es un pendiente y no un commit.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/pendientes.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: pendientes, para mostrarle al negocio&quot;</b></pre><p class='commit'>Commit de referencia: 645e300. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El índice</div><h2>el README enlaza los pendientes</h2></div></div>
+<p class="analogia">El README del demo enlaza los pendientes.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 1 +
+ 1 file changed, 1 insertion(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> # Musa · demo en consola de código mantenible y evolutivo</span><span class="ctx"> </span><span class="ctx"> &gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md). Hacia dónde puede crecer (plataforma, red social, distribuido): [`docs/evolucion.md`](docs/evolucion.md).</span><span class="add">+&gt; **Lo que falta:** [`docs/pendientes.md`](docs/pendientes.md), de lo que decide el negocio a lo que solo puede correr el dueño de las cuentas.</span><span class="ctx"> &gt; **Para aprender rápido sin perder contexto:** el [mapa mental](docs/mapa-mental.md) baja las 41 escenas (la 40 y la 41 en ramas propias) en seis niveles, de la forma de pensar (células, hormonas, el caso más simple) hasta los proyectos, las tablas y las pruebas. Versión visual e interactiva: [Mapa mental de Musa](https://claude.ai/artifact/PyBm1djdGxRgKkn7Q6T7N8) (privada; se comparte desde su menú).</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n pendientes src/Musa.Demo/README.md</b>
+4:&gt; **Lo que falta:** [`docs/pendientes.md`](docs/pendientes.md), de lo que decide el negocio a lo que solo puede correr el dueño de las cue</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual al merge de <code>feature/54-pendientes</code> en el develop de MusaEvolutivo (<code>2bba0a8</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el README enlaza los pendientes&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/109-pendientes</b></pre><p class='commit'>Commit de referencia: fd56a0a. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Los pendientes</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/54-pendientes</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/docs/pendientes.md</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'># Pendientes
+
+Lo que falta después de integrar las escenas 1–42 en `develop`, ordenado de lo más abstracto a lo más concreto.
+Cada punto dice por qué importa y qué lo destraba. Las preguntas al cliente (G) están en [`evolucion.md`](evolucion.md)
+y en el documento compartido «Musa: preguntas abiertas para el cliente».
+
+## 1. Lo que decide el negocio (no se resuelve con código)
+
+| Tema | Lo que asume hoy el código | Qué lo destraba |
+|---|---|---|
+| G6 · ¿En qué moneda están los precios? | USD (`Dinero.MonedaBase`) | Respuesta del cliente |
+| G7 · ¿Quién absorbe el descuento: Musa o la galería? | Musa; la comisión se calcula antes del descuento | Respuesta del cliente |
+| G9–G13 · Piso de negociación, cancelar una parte, umbrales por moneda, recuperar el precio acordado, apartar al aceptar | Supuestos provisionales escritos en cada escena | Reunión con el cliente |
+| R9 · El óleo «original» con stock 399 | No se corrige con un `if` | Que el cliente aclare el dato |
+| G1–G5 · La red social para artistas | Solo propuesta (DC11–DC13) | Decidir qué es Musa: tienda, plataforma o comunidad |
+
+## 2. Lo que la distribución dejó a medias
+
+- **SQS no propaga el `traceparent`.** RabbitMQ y Service Bus sí (escena 42). Falta escribirlo y leerlo en los atributos de mensaje de SQS.
+- **No hay exportador de trazas.** Las trazas existen (`System.Diagnostics.Activity`), pero solo se ven en la consola. Falta OpenTelemetry con exportador OTLP hacia un colector (Jaeger o el panel de Aspire). Requiere descargar paquetes.
+- **Un solo efecto, demostrado.** La bandeja de entrada y el efecto en la misma transacción SQL (por ejemplo, bajar el stock) está escrito (DC39) pero no implementado.
+- **Dos receptores avisan.** El Notificaciones del demo (en proceso) y el de `Musa.Notificaciones` (otro proceso). Falta decidir cuándo se estrangula el del demo.
+- **Orden estricto en SQS.** Las colas estándar no garantizan orden; para orden por receptor, colas FIFO.
+
+## 3. Riesgos que siguen abiertos (ver `ARCHITECTURE.md`)
+
+| Riesgo | Por qué importa | Respuesta propuesta |
+|---|---|---|
+| R5 · `ServicioPedidos` lee todos los clientes y variantes | Crece con el catálogo | Lecturas por id |
+| R10 · Notificaciones avisa por todos los canales en cada evento | Spam cuando crezca el volumen | Preferencias del cliente y resúmenes |
+| R13 · Límite de uso o caída prolongada de un proveedor | Un ente externo puede caerse horas | Caché con vencimiento y circuit breaker |
+| R14 · Datos personales enviados a terceros | Notificaciones tiene su propia copia de nombres | Datos mínimos; nunca a APIs de práctica |
+| R21 · Filas sin contrapresión | Un receptor lento acumula memoria | Canales acotados o el broker |
+
+## 4. Lo que existe pero solo puede correr el dueño de las cuentas
+
+| Qué | Cómo correrlo |
+|---|---|
+| Azure Service Bus real | `dotnet user-secrets set MUSA_SERVICEBUS &quot;&lt;cadena&gt;&quot; --project src/Musa.Demo` y `--todas` |
+| LocalStack (SNS + SQS) | `export LOCALSTACK_AUTH_TOKEN=…` y `dotnet test --filter ContratoSqsLocalStack` |
+| AWS real (SNS + SQS) | Perfil de AWS, `MUSA_PRUEBAS_AWS=1 AWS_REGION=…` y `dotnet test --filter ContratoSqsAws` (puede costar) |
+
+## 5. Para mostrarle al negocio (el punto sellado)
+
+1. Correr la suite completa sobre `develop` (`dotnet test MusaDemo.slnx`) y el demo (`--todas`).
+2. Etiquetar esa versión (`v1.0`) con notas de versión y pasar `develop` a `main`, con confirmación del dueño.
+3. Un guion de demo de 10 minutos: la célula (escena 1), una evolución sin reescribir (14 o 25), un pedido que no se pierde aunque el broker caiga (27–28) y su traza de punta a punta (42).
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La última rama de <code>MusaEvolutivo</code>, <code>feature/55-guia-de-construccion</code>, cuenta cómo se construyó todo, commit por commit.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/54-pendientes</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>cat src/Musa.Demo/docs/pendientes.md</code></td><td>Lo que falta.</td></tr><tr><td><code>grep -rl OpenTelemetry --include=*.csproj .</code></td><td>¿Ya hay exportador de trazas?</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
