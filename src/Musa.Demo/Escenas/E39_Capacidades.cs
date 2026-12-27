@@ -37,6 +37,13 @@ public sealed class E39_Capacidades(CotizadorEnvio cotizador) : IEscena
         }
         Ui.Nota("CapacidadesTests caracterizó las 8 categorías antes del cambio: ninguna cambió de cargos.");
 
+        Ui.Paso("Lo que ahora es un dato (EJEMPLO: 99 Vitrales)");
+        var conVitrales = new CapacidadesPorCategoria(new Dictionary<int, IReadOnlySet<string>> { [99] = new HashSet<string> { Capacidad.Fragil } });
+        var vitral = new CotizadorEnvio([new EnvioBase(), new EmbalajeFragil(), new CertificadoAutenticidad()], conVitrales)
+            .Cotizar(new ContextoEnvio(new Producto(99, "VIT-001", "Vitral", 99, 300m, 1), chile, chile));
+        Ui.Ok($"Vitral → {string.Join(" · ", vitral.Select(c => $"{c.Cargo} {Ui.Dinero(c.Monto)}"))}: sin tocar una regla");
+        Ui.Info("En SQL: CategoriaCapacidades (CategoriaID, Capacidad); cargarla es un adaptador que construye CapacidadesPorCategoria.");
+
         return Task.CompletedTask;
     }
 }
