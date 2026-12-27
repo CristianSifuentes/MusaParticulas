@@ -80,3 +80,15 @@ mindmap
       Pruebas
       Comandos
 ```
+
+## N1 · Forma de pensar (las metáforas que ordenan todo lo demás)
+
+| Idea | Qué significa en una frase | Dónde se ve primero |
+|---|---|---|
+| **Células y membranas** | Un objeto protege su estado y solo cambia por mensajes; la membrana dice sí o no | Escena 1, `Pedido` |
+| **Hormonas** | Las células no se llaman: publican hechos y quien quiera escucha | Escena 8, el bus |
+| **El caso más simple** | Cada generalización hace que lo de hoy sea su caso trivial: nada de lo anterior cambia de significado | Escenas 14, 17, 26 |
+| **La foto** | Lo que importa del momento de la venta se copia (precio, dirección, moneda); no se recalcula | Escenas 12, 16 |
+| **Lo único lo decide una operación atómica** | Una obra única, un acuerdo, un evento procesado: gana quien obtiene la fila, no quien preguntó primero | Escenas 18, 29, 35 |
+| **Nada se pierde en silencio** | Lo que falla queda a la vista de una persona: muertos, bandeja de salida, reportes que suman | Escenas 21, 27, 28 |
+| **Se comparte el contrato, no el código** | Entre procesos viaja la forma del mensaje; cada uno tiene su propio cuerpo | Escenas 33, 36 |
