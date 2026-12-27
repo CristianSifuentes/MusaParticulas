@@ -3,7 +3,7 @@ using Musa.Demo.Dominio;
 
 namespace Musa.Demo.Escenas;
 
-public sealed class E39_Capacidades : IEscena
+public sealed class E39_Capacidades(CotizadorEnvio cotizador) : IEscena
 {
     public int Numero => 39;
     public string Titulo => "El envío pregunta «¿es frágil?», no «¿es la categoría 1, 2 o 5?» (R6)";
@@ -27,6 +27,15 @@ public sealed class E39_Capacidades : IEscena
         Ui.Ok("CertificadoAutenticidad.Aplica(c) => c.Tiene(Capacidad.Original)");
         Ui.Info("CapacidadesPorCategoria.DeHoy: 1 y 2 → frágil + original · 3 → original · 5 → frágil (los mismos datos, en UN lugar)");
         Ui.Info("El cotizador agrega las capacidades al contexto; una regla sin ellas lanza (error de programación).");
+
+        Ui.Paso("Lo de siempre no se movió");
+        var chile = new Pais(2, "CL", "Chile", "América del Sur");
+        foreach (var (id, nombre) in new[] { (1, "Pintura"), (3, "Fotografía"), (5, "Cerámica"), (6, "Libros de Arte") })
+        {
+            var cargos = cotizador.Cotizar(new ContextoEnvio(new Producto(99, "X", nombre, id, 100m, 1), chile, chile)).Select(c => c.Cargo);
+            Ui.Info($"{nombre,-15} → {string.Join(" · ", cargos)}");
+        }
+        Ui.Nota("CapacidadesTests caracterizó las 8 categorías antes del cambio: ninguna cambió de cargos.");
 
         return Task.CompletedTask;
     }
