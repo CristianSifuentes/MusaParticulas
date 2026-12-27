@@ -48,3 +48,19 @@ mindmap
     v1.0
       Service Bus · SQS · mapa mental · observabilidad · pendientes
 ```
+
+### Fase A, paso a paso (cada línea es un commit)
+
+| Rama | Qué nace | El concepto |
+|---|---|---|
+| `main` | `.gitignore` | El repositorio existe |
+| `feature/00-cascaron` | solución y proyecto · `Ui` · `IEscena` · raíz de composición con DI y menú | Un único lugar conoce las clases concretas; `ValidateOnBuild` falla al arrancar si falta un registro |
+| `feature/01-membrana-del-dominio` | `Resultado` · las 9 tablas como records · **`Pedido`** · reglas de descuento · cargos de envío · `Notificador` | La célula y su membrana (Alan Kay); polimorfismo; composición; Template Method |
+| `feature/02-puertos-y-adaptadores` | `ILectorCatalogo` e `IRepositorioPedidos` · catálogo en memoria · pedidos en memoria · SQL Server con `MUSA_CONN` | Segregación de interfaces e inversión de dependencias |
+| `feature/03-hormonas` | bus (`Channel`) · receptores Inventario, Notificaciones, Lealtad | Quien publica no sabe quién escucha |
+| `feature/04-caso-de-uso` | `ServicioPedidos` | Orquestar sin calcular; solo abstracciones · **v0.1** |
+| `feature/05` a `15` | una escena por rama (1 a 11) | Alan Kay, OOP, interfaz vs. abstracta, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición |
+| `feature/16-readme` | README del demo | **v0.2** |
+
+`Program.cs` y el `.csproj` crecen con el proyecto: cada versión registra solo lo que ya existe (el paquete de SQL Server
+llega con su adaptador; Rx.NET, con la escena 9).
