@@ -18,6 +18,19 @@ public sealed class CapacidadesPorCategoria(IReadOnlyDictionary<int, IReadOnlySe
 {
     private static readonly IReadOnlySet<string> Ninguna = new HashSet<string>();
 
+    /// <summary>
+    /// Caso más simple: los datos de referencia de HOY, en un solo lugar y con nombre (antes, repartidos como ids dentro de
+    /// cada regla). 1 Pintura · 2 Escultura · 3 Fotografía · 5 Cerámica. Cargarlos de la base es un adaptador, no otra regla.
+    /// </summary>
+    // static readonly: una sola instancia para todo el programa. El inicializador de diccionario ([1] = …) se lee como una tabla.
+    public static readonly CapacidadesPorCategoria DeHoy = new(new Dictionary<int, IReadOnlySet<string>>
+    {
+        [1] = new HashSet<string> { Capacidad.Fragil, Capacidad.Original },
+        [2] = new HashSet<string> { Capacidad.Fragil, Capacidad.Original },
+        [3] = new HashSet<string> { Capacidad.Original },
+        [5] = new HashSet<string> { Capacidad.Fragil },
+    });
+
     // GetValueOrDefault da null si la categoría no está; ?? lo cambia por «ninguna». Hacia afuera nunca sale un null.
     public IReadOnlySet<string> De(int categoriaId) => porCategoria.GetValueOrDefault(categoriaId) ?? Ninguna;
 }
