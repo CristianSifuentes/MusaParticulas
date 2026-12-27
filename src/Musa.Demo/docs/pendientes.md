@@ -39,3 +39,9 @@ y en el documento compartido «Musa: preguntas abiertas para el cliente».
 | Azure Service Bus real | `dotnet user-secrets set MUSA_SERVICEBUS "<cadena>" --project src/Musa.Demo` y `--todas` |
 | LocalStack (SNS + SQS) | `export LOCALSTACK_AUTH_TOKEN=…` y `dotnet test --filter ContratoSqsLocalStack` |
 | AWS real (SNS + SQS) | Perfil de AWS, `MUSA_PRUEBAS_AWS=1 AWS_REGION=…` y `dotnet test --filter ContratoSqsAws` (puede costar) |
+
+## 5. Para mostrarle al negocio (el punto sellado)
+
+1. Correr la suite completa sobre `develop` (`dotnet test MusaDemo.slnx`) y el demo (`--todas`).
+2. Etiquetar esa versión (`v1.0`) con notas de versión y pasar `develop` a `main`, con confirmación del dueño.
+3. Un guion de demo de 10 minutos: la célula (escena 1), una evolución sin reescribir (14 o 25), un pedido que no se pierde aunque el broker caiga (27–28) y su traza de punta a punta (42).
