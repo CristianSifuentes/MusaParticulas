@@ -154,8 +154,9 @@ public sealed class BusSqs : IBusDeEventos, IAsyncDisposable
             var intento = int.Parse(m.Attributes?.GetValueOrDefault("ApproximateReceiveCount") ?? "1"); // lo cuenta SQS
             if (!_politica.Reintenta(ex, intento))
             {
-                Ui.Mal($"{receptor} falló con {tipo}: {ex.Message} → cola de muertos");
-                await AMuertosAsync(cola, muertos, m, "sin-mas-intentos", ct);
+                var permanente = intento < _politica.Intentos;
+                Ui.Mal($"{receptor} falló con {tipo}: {ex.Message}{(permanente ? " (permanente: sin reintentos)" : "")} → cola de muertos");
+                await AMuertosAsync(cola, muertos, m, permanente ? "falla-permanente" : "sin-mas-intentos", ct);
                 return;
             }
             var espera = _politica.Espera * Math.Pow(2, intento - 1);
