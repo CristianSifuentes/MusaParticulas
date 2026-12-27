@@ -118,8 +118,9 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
             var intento = mensaje.DeliveryCount; // lo cuenta Service Bus: 1 en la primera entrega
             if (!_politica.Reintenta(ex, intento))
             {
-                Ui.Mal($"{receptor} falló con {tipo}: {ex.Message} → subcola de muertos");
-                await args.DeadLetterMessageAsync(mensaje, "sin-mas-intentos", ex.Message);
+                var permanente = intento < _politica.Intentos;
+                Ui.Mal($"{receptor} falló con {tipo}: {ex.Message}{(permanente ? " (permanente: sin reintentos)" : "")} → subcola de muertos");
+                await args.DeadLetterMessageAsync(mensaje, permanente ? "falla-permanente" : "sin-mas-intentos", ex.Message);
                 Interlocked.Decrement(ref _pendientes);
                 return;
             }
