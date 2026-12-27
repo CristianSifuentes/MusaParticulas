@@ -1,6 +1,12 @@
 // tests/Musa.Demo.Tests/ObservabilidadTests.cs · primero lo que no puede cambiar; después, un pedido se sigue de punta a punta.
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text;
+using Musa.Demo.Aplicacion;
+using Musa.Demo.Datos;
+using Musa.Demo.Dominio;
+using Musa.Demo.Puertos;
+using Musa.Demo.Salida;
 
 namespace Musa.Demo.Tests;
 
@@ -37,6 +43,64 @@ public class ObservabilidadTests
         var h = (IHormona)ContratoHormonas.Leer(t, Encoding.UTF8.GetBytes(Grabaciones.Leer($"hormona-{tipo}.v1.json")));
 
         Assert.StartsWith("0b9c3f1e", h.EventoId.ToString());
+    }
+
+    // ── Funciones de aptitud: un pedido se sigue de punta a punta ─────────────────────────
+
+    /// <summary>Recoge los tramos de «Musa» que terminan. Cada prueba filtra por SU traza: otras corren en paralelo.</summary>
+    private sealed class Tramos : IDisposable
+    {
+        private readonly ActivityListener _oyente;
+        public ConcurrentQueue<Activity> Terminados { get; } = new();
+        public Tramos()
+        {
+            _oyente = new ActivityListener
+            {
+                ShouldListenTo = f => f.Name == Trazas.Nombre,
+                Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+                ActivityStopped = a => Terminados.Enqueue(a),
+            };
+            ActivitySource.AddActivityListener(_oyente);
+        }
+        public List<Activity> De(ActivityTraceId traza) => [.. Terminados.Where(a => a.TraceId == traza)];
+        public void Dispose() => _oyente.Dispose();
+    }
+
+    private static readonly CatalogoEnMemoria Catalogo = new(TimeSpan.Zero);
+
+    private static ServicioPedidos Servicio(IRepositorioPedidos repo, IBusDeEventos bus) =>
+        new(Catalogo, new VariantesEnMemoria(Catalogo), repo,
+            new CalculadoraDescuentos([new DescuentoRegular(), new DescuentoPremium(), new DescuentoCorporativo(), new DescuentoVip()]),
+            bus, new GeografiaEnMemoria(), TimeProvider.System);
+
+    private static async Task<ActivityTraceId> CrearUnPedido(Tramos tramos, IRepositorioPedidos repo, IBusDeEventos bus)
+    {
+        using var raiz = Trazas.Fuente.StartActivity("prueba")!; // la traza de esta prueba
+        await Servicio(repo, bus).CrearAsync(new SolicitudPedido(6, 5, 5, [(22, 1)]));
+        return raiz.TraceId;
+    }
+
+    [Fact] // Una sola traza: crear → publicar → cada receptor, y cada receptor es hijo del tramo que publicó
+    public async Task Crear_un_pedido_deja_una_sola_traza_hasta_cada_receptor()
+    {
+        using var tramos = new Tramos();
+        var bus = new BusEnMemoria(new BandejaDeEntrada());
+        bus.Suscribir<PedidoCreado>("Notificaciones", (_, _) => Task.CompletedTask);
+        bus.Suscribir<PedidoCreado>("Analítica", (_, _) => Task.CompletedTask);
+
+        var traza = await CrearUnPedido(tramos, new PedidosEnMemoria(), bus);
+        await bus.EsperarInactivoAsync();
+        var t = tramos.De(traza);
+
+        var crear = Assert.Single(t, a => a.DisplayName == "crear pedido");
+        var publicar = Assert.Single(t, a => a.DisplayName == "publicar PedidoCreado");
+        Assert.Equal(201, crear.GetTagItem("musa.pedido_id"));
+        Assert.Equal(201, publicar.GetTagItem("musa.pedido_id"));
+        Assert.Equal(ActivityKind.Producer, publicar.Kind);
+        var receptores = t.Where(a => a.Kind == ActivityKind.Consumer).ToList();
+        Assert.Equal(["Analítica procesa PedidoCreado", "Notificaciones procesa PedidoCreado"], receptores.Select(a => a.DisplayName).Order());
+        Assert.All(receptores, r => Assert.Equal(publicar.SpanId, r.ParentSpanId));
+        Assert.All(receptores, r => Assert.Equal("ok", r.GetTagItem("musa.resultado")));
     }
 
     [Fact] // La hora del hecho nace sola, como el EventoId
