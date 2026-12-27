@@ -15,6 +15,7 @@ namespace Musa.Plataforma.ServiceBus;
 /// Cómo se traducen las decisiones ya tomadas (y qué trae el servicio de serie que en RabbitMQ hubo que construir):
 ///   - Abanico: un TÓPICO «{prefijo}.hormonas»; una SUSCRIPCIÓN por receptor y tipo, filtrada por Subject = tipo.
 ///   - DC25 · el cuerpo es ContratoHormonas v1; MessageId = EventoId; ApplicationProperties: musa-tipo y musa-version.
+///   - DC22 · la bandeja de entrada sigue del lado del receptor: el servicio entrega «al menos una vez».
 /// </summary>
 public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
 {
@@ -22,6 +23,7 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
     private readonly ServiceBusClient _cliente;
     private readonly ServiceBusAdministrationClient _admin;
     private readonly ServiceBusSender _emisor;
+    private readonly IBandejaDeEntrada? _bandeja;
     // Cuántos receptores escuchan cada tipo: publicar uno suma esa cantidad de entregas pendientes.
     private readonly ConcurrentDictionary<Type, int> _receptoresPorTipo = new();
     private readonly List<ServiceBusProcessor> _procesadores = [];
@@ -30,23 +32,24 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
     public string Topico { get; }
 
     // Privado: el bus solo se obtiene con ConectarAsync, que deja el tópico creado.
-    private BusServiceBus(ServiceBusClient cliente, ServiceBusAdministrationClient admin, string topico)
+    private BusServiceBus(ServiceBusClient cliente, ServiceBusAdministrationClient admin, string topico, IBandejaDeEntrada? bandeja)
     {
         // Asignación por tuplas: varios campos en una línea.
-        (_cliente, _admin, Topico) = (cliente, admin, topico);
+        (_cliente, _admin, Topico, _bandeja) = (cliente, admin, topico, bandeja);
         _emisor = cliente.CreateSender(topico);
     }
 
     /// <param name="conexion">La de mensajería (AMQP). En el emulador: la cadena pública de desarrollo; en Azure, la del namespace.</param>
     /// <param name="conexionAdministracion">La que permite crear tópicos y suscripciones. En el emulador lleva el puerto 5300; en Azure suele ser la misma.</param>
-    public static async Task<BusServiceBus> ConectarAsync(string conexion, string conexionAdministracion, string prefijo = "musa", CancellationToken ct = default)
+    public static async Task<BusServiceBus> ConectarAsync(string conexion, string conexionAdministracion, IBandejaDeEntrada? bandeja = null,
+                                                          string prefijo = "musa", CancellationToken ct = default)
     {
         // Administrar (crear entidades) y mensajear son dos clientes distintos: en el emulador, hasta dos puertos distintos.
         var admin = new ServiceBusAdministrationClient(conexionAdministracion);
         var topico = $"{prefijo}.hormonas";
         if (!await admin.TopicExistsAsync(topico, ct))
             await admin.CreateTopicAsync(topico, ct);
-        return new BusServiceBus(new ServiceBusClient(conexion), admin, topico);
+        return new BusServiceBus(new ServiceBusClient(conexion), admin, topico, bandeja);
     }
 
     /// <summary>Como en RabbitMQ: la interfaz nació síncrona; crear la suscripción es E/S y se espera aquí, al arrancar.</summary>
@@ -85,6 +88,16 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
     {
         var mensaje = args.Message;
         var evento = (T)ContratoHormonas.Leer(typeof(T), mensaje.Body.ToMemory().Span, mensaje.MessageId);
+
+        // La bandeja de entrada (escena 20): el servicio entrega «al menos una vez»; el receptor no hace dos veces lo mismo.
+        var hormona = evento as IHormona;
+        if (_bandeja is not null && hormona is not null && !await _bandeja.PrimeraVezAsync(receptor, hormona.EventoId))
+        {
+            Ui.Nota($"{receptor} ignoró un duplicado de {tipo} ({hormona.EventoId.ToString()[..8]})");
+            await args.CompleteMessageAsync(mensaje);
+            Interlocked.Decrement(ref _pendientes);
+            return;
+        }
 
         // Primero atender, DESPUÉS completar: si el proceso muere en medio, el mensaje vuelve.
         await manejador(evento, args.CancellationToken);
