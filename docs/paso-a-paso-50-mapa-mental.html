@@ -1,0 +1,432 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el atlas a distintos aumentos</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 50 · guía para teclear a mano</p>
+<h1>El atlas a<br>distintos aumentos</h1><p class="sub">el mapa mental: de lo más abstracto a lo más concreto</p>
+<p class="lead">La rama <code>feature/49-mapa-mental</code> de <code>MusaEvolutivo</code> (3 commits de documentación; 165 líneas) en <b>16 commits</b>: un solo mapa que baja todas las escenas en seis niveles, de la forma de pensar (células, hormonas, el caso más simple) hasta los proyectos, las tablas y las pruebas. Cada nivel se contrasta con lo que el repositorio realmente tiene. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1</td><td>La pregunta</td><td>por qué un mapa y cómo leerlo</td></tr><tr><td>2–7</td><td>El diagrama</td><td>la raíz y los seis niveles, uno por paso</td></tr><tr><td>8–14</td><td>Las tablas</td><td>cada nivel en una tabla o lista, contrastada con el código, y el camino de estudio</td></tr><tr><td>15–16</td><td>Los enlaces</td><td>la versión visual, el ARCHITECTURE.md y el README</td></tr>
+<tr><td><b>=</b></td><td><b>El mapa mental</b></td><td><b>El mapa mental</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 49</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/99-mapa-mental</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 16).</p>
+<h3>El laboratorio</h3><p>Esta parte es <b>documentación</b>: no usa el laboratorio ni compila. En cada paso se contrasta lo escrito con el repositorio
+(cuántas escenas hay, qué buses implementan <code>IBusDeEventos</code>, qué proyectos y variables existen). El diagrama es Mermaid: GitHub lo dibuja al abrir el archivo.</p></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">La pregunta</div><h2>el mapa mental nace con su pregunta y cómo leerlo</h2></div></div>
+<p class="analogia">Una sola pregunta atraviesa todas las escenas: ¿puede este código crecer sin reescribirse y sin desatar el caos?</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,9 @@</span><span class="add">+# Mapa mental: de lo más abstracto a lo más concreto</span><span class="add">+</span><span class="add">+Una sola pregunta atraviesa las 41 escenas del demo: **¿puede este código crecer sin reescribirse y sin desatar el caos?**</span><span class="add">+</span><span class="add">+El mapa la baja en seis niveles. Cada nivel se apoya en el anterior: primero una forma de pensar, después los principios,</span><span class="add">+después el ritual para cambiar, y recién entonces los cambios concretos de negocio, de comunicación y de código.</span><span class="add">+</span><span class="add">+Para aprender rápido sin perder contexto, léelo de arriba hacia abajo. Para preparar una entrevista, al revés: toma una escena</span><span class="add">+y súbela hasta su idea (la columna «Idea» de cada tabla es la respuesta corta).</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ ls src/Musa.Demo/docs</b>
+asyncapi.yaml
+evolucion.md
+mapa-mental.md</pre></div><h3>Por qué así</h3><ul><li><b>Un mapa, no otro manual</b>: el <code>README</code> lista las escenas y el <code>ARCHITECTURE.md</code> las decisiones; al mapa le toca el orden: qué se apoya en qué.</li><li>Vive en <code>src/Musa.Demo/docs/</code>, junto a <code>evolucion.md</code>: sus enlaces funcionan igual que en MusaEvolutivo, donde está en <code>docs/</code>.</li><li>Parte sin código: cada paso escribe un nivel y lo contrasta con lo que el repositorio realmente tiene.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el mapa mental nace con su pregunta y cómo leerlo&quot;</b></pre><p class='commit'>Commit de referencia: e2dd34b. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">×1 · La forma de pensar</div><h2>el diagrama, raíz y N1 (la forma de pensar)</h2></div></div>
+<p class="analogia">El diagrama nace con su raíz y el primer nivel: siete metáforas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -7,3 +7,16 @@ después el ritual para cambiar, y recién entonces los cambios concretos de neg</span><span class="ctx"> </span><span class="ctx"> Para aprender rápido sin perder contexto, léelo de arriba hacia abajo. Para preparar una entrevista, al revés: toma una escena</span><span class="ctx"> y súbela hasta su idea (la columna «Idea» de cada tabla es la respuesta corta).</span><span class="add">+</span><span class="add">+```mermaid</span><span class="add">+mindmap</span><span class="add">+  root((Código que crece sin caos))</span><span class="add">+    N1 Forma de pensar</span><span class="add">+      Células y membranas</span><span class="add">+      Hormonas entre células</span><span class="add">+      El caso más simple</span><span class="add">+      La foto del momento</span><span class="add">+      Lo único lo decide la base</span><span class="add">+      Nada se pierde en silencio</span><span class="add">+      Se comparte el contrato</span><span class="add">+```</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -c &#x27;^      &#x27; src/Musa.Demo/docs/mapa-mental.md</b>
+7</pre></div><h3>Por qué así</h3><ul><li><code>mindmap</code> de Mermaid: GitHub lo dibuja; cada nivel de sangría es un nivel del árbol.</li><li>Se agrega el diagrama completo de una vez por nivel, para que cada paso deje un mapa válido.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el diagrama, raíz y N1 (la forma de pensar)&quot;</b></pre><p class='commit'>Commit de referencia: c9f8331. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">×10 · Los principios</div><h2>el diagrama, N2 (los principios)</h2></div></div>
+<p class="analogia">N2: OOP, SOLID, DI, asíncrono, eventos, acoplamiento, composición y Resultado.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -19,4 +19,13 @@ mindmap</span><span class="ctx">       Lo único lo decide la base</span><span class="ctx">       Nada se pierde en silencio</span><span class="ctx">       Se comparte el contrato</span><span class="add">+    N2 Principios</span><span class="add">+      OOP y SOLID</span><span class="add">+      Interfaz o abstracta</span><span class="add">+      Inyección de dependencias</span><span class="add">+      Asíncrono y paralelo</span><span class="add">+      Eventos y Rx</span><span class="add">+      Acoplamiento y cohesión</span><span class="add">+      Composición</span><span class="add">+      Resultado o excepción</span><span class="ctx"> ```</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -c &#x27;^      &#x27; src/Musa.Demo/docs/mapa-mental.md</b>
+15</pre></div><h3>Por qué así</h3><ul><li><code>Resultado</code> no tiene escena propia: está en todas las membranas desde la parte 2.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el diagrama, N2 (los principios)&quot;</b></pre><p class='commit'>Commit de referencia: 6e52907. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">×100 · El ritual</div><h2>el diagrama, N3 (el ritual para cambiar)</h2></div></div>
+<p class="analogia">N3: caracterizar antes, expandir y contraer, opcional y al final, lector tolerante, aptitud, decisiones escritas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -28,4 +28,11 @@ mindmap</span><span class="ctx">       Acoplamiento y cohesión</span><span class="ctx">       Composición</span><span class="ctx">       Resultado o excepción</span><span class="add">+    N3 Ritual para cambiar</span><span class="add">+      Caracterizar antes</span><span class="add">+      Expandir y contraer</span><span class="add">+      Opcional y al final</span><span class="add">+      Lector tolerante</span><span class="add">+      Funciones de aptitud</span><span class="add">+      Decisiones y riesgos escritos</span><span class="ctx"> ```</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -c &#x27;^      &#x27; src/Musa.Demo/docs/mapa-mental.md</b>
+21</pre></div><h3>Por qué así</h3><ul><li>El ritual no es una escena: es cómo se hizo cada una.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el diagrama, N3 (el ritual para cambiar)&quot;</b></pre><p class='commit'>Commit de referencia: 03213cd. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">×1 000 · El negocio</div><h2>el diagrama, N4 (el negocio evoluciona)</h2></div></div>
+<p class="analogia">N4: las ramas del negocio (catálogo, dinero, plataforma, comercial, curación, organización).</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -35,4 +35,28 @@ mindmap</span><span class="ctx">       Lector tolerante</span><span class="ctx">       Funciones de aptitud</span><span class="ctx">       Decisiones y riesgos escritos</span><span class="add">+    N4 El negocio evoluciona</span><span class="add">+      Catálogo</span><span class="add">+        Variante</span><span class="add">+        Ejemplar</span><span class="add">+        Creador</span><span class="add">+        Capacidades</span><span class="add">+      Dinero</span><span class="add">+        Moneda</span><span class="add">+        Umbrales</span><span class="add">+      Plataforma</span><span class="add">+        Vendedor uno</span><span class="add">+        Pedido en línea</span><span class="add">+        Sub-pedido</span><span class="add">+        Liquidaciones</span><span class="add">+      Comercial</span><span class="add">+        Negociación</span><span class="add">+        Acuerdo único</span><span class="add">+        Pieza única</span><span class="add">+      Curación</span><span class="add">+      Organización</span><span class="add">+        Subdivisión</span><span class="add">+        Organigrama</span><span class="add">+    N5 La comunicación se distribuye</span><span class="add">+      Entes externos</span><span class="ctx"> ```</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -c &#x27;^      &#x27; src/Musa.Demo/docs/mapa-mental.md</b>
+43</pre></div><h3>Por qué así</h3><ul><li>Las capacidades de la parte 48 ya tienen su lugar, en Catálogo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el diagrama, N4 (el negocio evoluciona)&quot;</b></pre><p class='commit'>Commit de referencia: 9668f7c. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">×10 000 · La comunicación</div><h2>el diagrama, N5 (la comunicación se distribuye)</h2></div></div>
+<p class="analogia">N5: de los entes externos a los brokers gestionados.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -59,4 +59,20 @@ mindmap</span><span class="ctx">         Organigrama</span><span class="ctx">     N5 La comunicación se distribuye</span><span class="ctx">       Entes externos</span><span class="add">+      Idempotencia</span><span class="add">+      Bandeja de salida</span><span class="add">+      Mensajes muertos</span><span class="add">+      Fallas permanentes</span><span class="add">+      Fila por receptor</span><span class="add">+      Contrato explícito</span><span class="add">+      Broker RabbitMQ</span><span class="add">+      Proceso aparte</span><span class="add">+      Bandeja compartida</span><span class="add">+      Solo el contrato</span><span class="add">+      Puertos</span><span class="add">+      Broker gestionado</span><span class="add">+        Azure Service Bus</span><span class="add">+        Amazon SQS</span><span class="add">+    N6 Lo concreto</span><span class="add">+      Proyectos</span><span class="ctx"> ```</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -c &#x27;^      &#x27; src/Musa.Demo/docs/mapa-mental.md</b>
+58</pre></div><h3>Por qué así</h3><ul><li>El diagrama nombra Amazon SQS antes de que exista: en el original, las escenas 40 y 41 son ramas paralelas que salen de la 39. Llega en la parte 52.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el diagrama, N5 (la comunicación se distribuye)&quot;</b></pre><p class='commit'>Commit de referencia: a4cf150. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">×100 000 · Lo concreto</div><h2>el diagrama, N6 (lo concreto), y la nota de las escenas 40 y 41</h2></div></div>
+<p class="analogia">N6: proyectos, tablas, pruebas, comandos. Y la advertencia de las dos ramas paralelas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 4 ++++
+ 1 file changed, 4 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -2,6 +2,7 @@</span><span class="ctx"> </span><span class="ctx"> Una sola pregunta atraviesa las 41 escenas del demo: **¿puede este código crecer sin reescribirse y sin desatar el caos?**</span><span class="ctx"> </span><span class="add">+&gt; Las escenas 40 (Azure Service Bus) y 41 (Amazon SQS) son caminos independientes desde la escena 39, en ramas separadas: el mapa las muestra juntas porque responden la misma pregunta con dos nubes distintas.</span><span class="ctx"> El mapa la baja en seis niveles. Cada nivel se apoya en el anterior: primero una forma de pensar, después los principios,</span><span class="ctx"> después el ritual para cambiar, y recién entonces los cambios concretos de negocio, de comunicación y de código.</span><span class="ctx"> </span><span class="hunk">@@ -75,4 +76,7 @@ mindmap</span><span class="ctx">         Amazon SQS</span><span class="ctx">     N6 Lo concreto</span><span class="ctx">       Proyectos</span><span class="add">+      Las 9 tablas</span><span class="add">+      Pruebas</span><span class="add">+      Comandos</span><span class="ctx"> ```</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -c &#x27;^      &#x27; src/Musa.Demo/docs/mapa-mental.md</b>
+61
+
+<b>$ ls src/Musa.Demo/Escenas | grep -c &#x27;^E[0-9]&#x27;</b>
+40</pre></div><h3>Por qué así</h3><ul><li>La nota lo dice antes del diagrama: el mapa muestra juntas dos nubes que en el repositorio llegan por separado. Hoy hay 40 escenas; la 41 llega en la parte 52.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el diagrama, N6 (lo concreto), y la nota de las escenas 40 y 41&quot;</b></pre><p class='commit'>Commit de referencia: 16e7a60. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">N1 en una tabla</div><h2>la tabla de N1, cada metáfora y dónde se ve</h2></div></div>
+<p class="analogia">Cada metáfora en una frase y dónde se ve primero.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -80,3 +80,15 @@ mindmap</span><span class="ctx">       Pruebas</span><span class="ctx">       Comandos</span><span class="ctx"> ```</span><span class="add">+</span><span class="add">+## N1 · Forma de pensar (las metáforas que ordenan todo lo demás)</span><span class="add">+</span><span class="add">+| Idea | Qué significa en una frase | Dónde se ve primero |</span><span class="add">+|---|---|---|</span><span class="add">+| **Células y membranas** | Un objeto protege su estado y solo cambia por mensajes; la membrana dice sí o no | Escena 1, `Pedido` |</span><span class="add">+| **Hormonas** | Las células no se llaman: publican hechos y quien quiera escucha | Escena 8, el bus |</span><span class="add">+| **El caso más simple** | Cada generalización hace que lo de hoy sea su caso trivial: nada de lo anterior cambia de significado | Escenas 14, 17, 26 |</span><span class="add">+| **La foto** | Lo que importa del momento de la venta se copia (precio, dirección, moneda); no se recalcula | Escenas 12, 16 |</span><span class="add">+| **Lo único lo decide una operación atómica** | Una obra única, un acuerdo, un evento procesado: gana quien obtiene la fila, no quien preguntó primero | Escenas 18, 29, 35 |</span><span class="add">+| **Nada se pierde en silencio** | Lo que falla queda a la vista de una persona: muertos, bandeja de salida, reportes que suman | Escenas 21, 27, 28 |</span><span class="add">+| **Se comparte el contrato, no el código** | Entre procesos viaja la forma del mensaje; cada uno tiene su propio cuerpo | Escenas 33, 36 |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n &#x27;public Resultado&#x27; src/Musa.Demo/Dominio/Pedido.cs | head -5</b>
+115:    public Resultado AgregarLinea(Producto producto, int cantidad) =&gt; AgregarLinea(Variante.Unica(producto), cantidad);
+117:    public Resultado AgregarLinea(Variante variante, int cantidad)
+146:    public Resultado AgregarEjemplar(Variante variante, Ejemplar ejemplar)
+168:    public Resultado AgregarAcordado(Variante variante, AcuerdoDePrecio acuerdo, DateTimeOffset ahora)
+202:    public Resultado AgregarEjemplarAcordado(Variante variante, Ejemplar ejemplar, AcuerdoDePrecio acuerdo, DateTimeOffset ahora)</pre></div><h3>Por qué así</h3><ul><li>Se comprueba la primera fila: la membrana de <code>Pedido</code> responde con <code>Resultado</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: la tabla de N1, cada metáfora y dónde se ve&quot;</b></pre><p class='commit'>Commit de referencia: 7294157. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">N2 en una tabla</div><h2>la tabla de N2, un principio por escena</h2></div></div>
+<p class="analogia">Cada principio con su escena y su idea corta.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -92,3 +92,18 @@ mindmap</span><span class="ctx"> | **Lo único lo decide una operación atómica** | Una obra única, un acuerdo, un evento procesado: gana quien obtiene la fila, no quien preguntó primero | Escenas 18, 29, 35 |</span><span class="ctx"> | **Nada se pierde en silencio** | Lo que falla queda a la vista de una persona: muertos, bandeja de salida, reportes que suman | Escenas 21, 27, 28 |</span><span class="ctx"> | **Se comparte el contrato, no el código** | Entre procesos viaja la forma del mensaje; cada uno tiene su propio cuerpo | Escenas 33, 36 |</span><span class="add">+</span><span class="add">+## N2 · Principios de diseño (escenas 1–11)</span><span class="add">+</span><span class="add">+| Escena | Principio | Idea corta |</span><span class="add">+|---|---|---|</span><span class="add">+| 1 | Alan Kay | El estado vive detrás de la membrana; se le habla con mensajes |</span><span class="add">+| 2 | OOP | El descuento por tipo de cliente, sin `if`/`switch` |</span><span class="add">+| 3 | Interfaz o clase abstracta | Capacidad sin estado vs. esqueleto con código compartido |</span><span class="add">+| 4 | SOLID | VIP se agrega sin tocar nada; una promoción mal hecha viola Liskov |</span><span class="add">+| 5 | Inyección de dependencias | Singleton, Scoped y Transient, vistos con sus ids |</span><span class="add">+| 6–7 | Asíncrono y paralelo | Esperar E/S sin bloquear no es lo mismo que repartir CPU |</span><span class="add">+| 8–9 | Eventos y Rx | Quien publica no sabe quién escucha; los flujos se componen |</span><span class="add">+| 10 | Acoplamiento y cohesión | Lealtad llega con una línea |</span><span class="add">+| 11 | Composición | El envío se arma con piezas que deciden si aplican |</span><span class="add">+| — | `Resultado` o excepción | Regla de negocio → `Resultado`; error de programación → se lanza |</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>La última fila no tiene escena: <code>Resultado</code> para reglas de negocio, excepción para errores de programación.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: la tabla de N2, un principio por escena&quot;</b></pre><p class='commit'>Commit de referencia: 44b656d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">10</span><div>
+<div class="nivel">N3 en una lista</div><h2>N3, el ritual en seis pasos</h2></div></div>
+<p class="analogia">El ritual, en orden.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -107,3 +107,12 @@ mindmap</span><span class="ctx"> | 10 | Acoplamiento y cohesión | Lealtad llega con una línea |</span><span class="ctx"> | 11 | Composición | El envío se arma con piezas que deciden si aplican |</span><span class="ctx"> | — | `Resultado` o excepción | Regla de negocio → `Resultado`; error de programación → se lanza |</span><span class="add">+</span><span class="add">+## N3 · El ritual para cambiar sin romper</span><span class="add">+</span><span class="add">+1. **Caracterizar antes.** Un commit `test:` fija lo que ya funciona; el `feat:` o `refactor:` viene después y esas pruebas no se tocan.</span><span class="add">+2. **Expandir y contraer.** Primero se agrega lo nuevo junto a lo viejo; se quita lo viejo cuando nadie lo usa.</span><span class="add">+3. **Opcional y al final.** Campos y parámetros nuevos llegan opcionales y al final: nadie que ya llamaba tiene que cambiar.</span><span class="add">+4. **Lector tolerante.** Se ignora lo desconocido y lo opcional que falta queda vacío; renombrar es crear algo nuevo.</span><span class="add">+5. **Funciones de aptitud.** Pruebas que vigilan propiedades (núcleo limpio, puertos, dependencias entre procesos), no solo resultados.</span><span class="add">+6. **Escribir las decisiones.** `ARCHITECTURE.md`: decisiones (DC), riesgos (R) y preguntas al cliente (G), con lo que se descartó y cuándo revisarlo.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ git log --oneline develop | grep -c &#x27;test: caracterización&#x27;</b>
+19
+
+<b>$ ls tests/Musa.Demo.Tests | grep -E &#x27;NucleoLimpio|Puertos|Dependencias&#x27;</b>
+NucleoLimpioTests.cs
+PuertosTests.cs</pre></div><h3>Por qué así</h3><ul><li>Se cuenta cuántas veces se hizo el paso 1 en este repositorio: commits <code>test: caracterización</code> en <code>develop</code>.</li><li>Las funciones de aptitud que nombra el paso 5 existen: se listan.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: N3, el ritual en seis pasos&quot;</b></pre><p class='commit'>Commit de referencia: 836c0a1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">11</span><div>
+<div class="nivel">N4 en una tabla</div><h2>la tabla de N4, el negocio por ramas</h2></div></div>
+<p class="analogia">Las ramas del negocio con sus escenas.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -116,3 +116,14 @@ mindmap</span><span class="ctx"> 4. **Lector tolerante.** Se ignora lo desconocido y lo opcional que falta queda vacío; renombrar es crear algo nuevo.</span><span class="ctx"> 5. **Funciones de aptitud.** Pruebas que vigilan propiedades (núcleo limpio, puertos, dependencias entre procesos), no solo resultados.</span><span class="ctx"> 6. **Escribir las decisiones.** `ARCHITECTURE.md`: decisiones (DC), riesgos (R) y preguntas al cliente (G), con lo que se descartó y cuándo revisarlo.</span><span class="add">+</span><span class="add">+## N4 · El negocio evoluciona (de tienda a plataforma)</span><span class="add">+</span><span class="add">+| Rama | Escenas | Idea |</span><span class="add">+|---|---|---|</span><span class="add">+| **Catálogo** | 14 Variante · 18 Ejemplar · 19 Creador · 39 Capacidades | El producto es la idea, la variante lo que se vende, el ejemplar la pieza única; las reglas preguntan por capacidades, no por ids |</span><span class="add">+| **Dinero** | 16 Moneda · 26 Umbrales | Un monto sin moneda es media verdad; un porcentaje no tiene moneda, un umbral sí |</span><span class="add">+| **Plataforma** | 17 Vendedor #1 · 21 En línea · 25 Sub-pedido · 24 Liquidaciones | Musa es el primer vendedor; cada vendedor despacha y cobra lo suyo; pagar a terceros exige firma y no pagar dos veces |</span><span class="add">+| **Comercial** | 23 Negociación · 29 Acuerdo único · 31 Pieza única | Una célula nueva; lo que una célula no ve (otros pedidos, otra obra) lo decide una operación atómica |</span><span class="add">+| **Curación** | 22 | Una proyección que se tira y se reconstruye |</span><span class="add">+| **Organización** | 12 Subdivisión · 13 Organigrama | Un requerimiento nuevo entra por el glosario y una foto; la recursividad tiene ciclos que rechazar |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n &#x27;Tiene(Capacidad&#x27; src/Musa.Demo/Dominio/Envio.cs</b>
+48:    public bool Aplica(ContextoEnvio c) =&gt; c.Tiene(Capacidad.Fragil); // antes: [1, 2, 5].Contains(CategoriaId)
+62:    public bool Aplica(ContextoEnvio c) =&gt; c.Tiene(Capacidad.Original); // antes: [1, 2, 3].Contains(CategoriaId)</pre></div><h3>Por qué así</h3><ul><li>Las reglas preguntan por capacidades (parte 48): se comprueba en <code>Envio.cs</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: la tabla de N4, el negocio por ramas&quot;</b></pre><p class='commit'>Commit de referencia: 06adda1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">12</span><div>
+<div class="nivel">N5 en una tabla</div><h2>la tabla de N5, primero lo que hace tolerable a un broker</h2></div></div>
+<p class="analogia">La comunicación, en el orden en que se hizo tolerable.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -127,3 +127,19 @@ mindmap</span><span class="ctx"> | **Comercial** | 23 Negociación · 29 Acuerdo único · 31 Pieza única | Una célula nueva; lo que una célula no ve (otros pedidos, otra obra) lo decide una operación atómica |</span><span class="ctx"> | **Curación** | 22 | Una proyección que se tira y se reconstruye |</span><span class="ctx"> | **Organización** | 12 Subdivisión · 13 Organigrama | Un requerimiento nuevo entra por el glosario y una foto; la recursividad tiene ciclos que rechazar |</span><span class="add">+</span><span class="add">+## N5 · La comunicación se distribuye (sin desatar el caos)</span><span class="add">+</span><span class="add">+El orden importa: primero lo que hace tolerable a un broker, después el broker.</span><span class="add">+</span><span class="add">+| Paso | Escenas | Idea |</span><span class="add">+|---|---|---|</span><span class="add">+| Hablar con un ente externo | 15 | Adaptador y capa anticorrupción; contratos grabados; su caída es un `Resultado` |</span><span class="add">+| Recibir dos veces sin dos efectos | 20 · 35 | `EventoId` y bandeja de entrada; para varias instancias, una tabla con clave primaria |</span><span class="add">+| No perder lo que se publica | 27 | Bandeja de salida: el hecho y su hormona se guardan juntos |</span><span class="add">+| No perder lo que falla | 28 · 34 | Reintentos y mensajes muertos; lo permanente va directo |</span><span class="add">+| No detener a los demás | 37 | Una fila por receptor |</span><span class="add">+| Que lo que viaja sea un documento | 33 | Contrato v1 explícito, versiones viejas grabadas, AsyncAPI |</span><span class="add">+| Un broker de verdad | 30 · 40 · 41 | RabbitMQ, Azure Service Bus y Amazon SQS detrás de la misma interfaz, el mismo contrato de pruebas |</span><span class="add">+| Elegir nube sin reescribir | 40 · 41 | Service Bus trae tópicos, conteo de entregas y muertos de serie; SQS es una cola y el abanico lo da SNS (sin SNS, por nombre de cola) |</span><span class="add">+| Separar procesos y despliegues | 32 · 36 · 38 | La célula se muda; comparte solo el contrato; los puertos viven con quien los usa |</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -rlE &#x27;class \w+ : IBusDeEventos&#x27; src</b>
+src/Musa.Plataforma.ServiceBus/BusServiceBus.cs
+src/Musa.Plataforma/Bus.cs
+src/Musa.Plataforma/BusRabbitMq.cs</pre></div><h3>Por qué así</h3><ul><li>Se listan los buses detrás de <code>IBusDeEventos</code>: en memoria, RabbitMQ y Service Bus. SQS llega en la parte 52.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: la tabla de N5, primero lo que hace tolerable a un broker&quot;</b></pre><p class='commit'>Commit de referencia: e1b78c1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">13</span><div>
+<div class="nivel">N6 en una lista</div><h2>N6, lo concreto</h2></div></div>
+<p class="analogia">Proyectos, tablas, pruebas y comandos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -143,3 +143,10 @@ El orden importa: primero lo que hace tolerable a un broker, después el broker.</span><span class="ctx"> | Un broker de verdad | 30 · 40 · 41 | RabbitMQ, Azure Service Bus y Amazon SQS detrás de la misma interfaz, el mismo contrato de pruebas |</span><span class="ctx"> | Elegir nube sin reescribir | 40 · 41 | Service Bus trae tópicos, conteo de entregas y muertos de serie; SQS es una cola y el abanico lo da SNS (sin SNS, por nombre de cola) |</span><span class="ctx"> | Separar procesos y despliegues | 32 · 36 · 38 | La célula se muda; comparte solo el contrato; los puertos viven con quien los usa |</span><span class="add">+</span><span class="add">+## N6 · Lo concreto</span><span class="add">+</span><span class="add">+- **Proyectos.** `Musa.Contratos` (lo que se comparte) → `Musa.Plataforma` (transporte sin dominio) → `Musa.Plataforma.ServiceBus` y `Musa.Plataforma.Sqs` (un adaptador por nube, cada uno en su proyecto) · `Musa.Demo` (el monolito modular y sus escenas) · `Musa.Notificaciones` (un proceso aparte).</span><span class="add">+- **Las 9 tablas de Musa.** Paises, Sucursales, Empleados, TiposCliente, Clientes, Categorias, Productos, Pedidos, DetallePedidos: se leen, nunca se escriben. Las tablas nuevas (Variantes, Ejemplares, SubPedidos, Umbrales, BandejaDeEntrada…) están propuestas como pasos de expandir y contraer.</span><span class="add">+- **Pruebas.** `tests/Musa.Demo.Tests` (unitarias y de arquitectura, sin Docker) y `tests/Musa.Demo.IntegracionTests` (RabbitMQ, SQL Server y el emulador de Service Bus en contenedores; procesos aparte de verdad).</span><span class="add">+- **Comandos.** `dotnet run --project src/Musa.Demo -- --todas` · `dotnet test MusaDemo.slnx` · `MUSA_BUS`, `MUSA_SERVICEBUS`, `MUSA_SQS` (y `MUSA_SNS`), `MUSA_BANDEJA`, `MUSA_RECEPTORES_REMOTOS` para cambiar el transporte sin tocar el código.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ ls src</b>
+Musa.Contratos
+Musa.Demo
+Musa.Notificaciones
+Musa.Plataforma
+Musa.Plataforma.ServiceBus
+
+<b>$ grep -rhoE --include=&#x27;*.cs&#x27; &#x27;MUSA_[A-Z_]+&#x27; src | sort -u</b>
+MUSA_BANDEJA
+MUSA_BUS
+MUSA_CONN
+MUSA_PAISES_EN_VIVO
+MUSA_RECEPTORES_REMOTOS
+MUSA_SERVICEBUS
+MUSA_SERVICEBUS_ADMIN</pre></div><h3>Por qué así</h3><ul><li>Se contrastan los proyectos y las variables con el código: <code>Musa.Plataforma.Sqs</code> y <code>MUSA_SQS</code> todavía no están (parte 52).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: N6, lo concreto&quot;</b></pre><p class='commit'>Commit de referencia: c4d526e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">14</span><div>
+<div class="nivel">Un camino de estudio</div><h2>un camino de estudio de 6 pasos</h2></div></div>
+<p class="analogia">Seis pasos para recorrer el mapa con las manos.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -150,3 +150,12 @@ El orden importa: primero lo que hace tolerable a un broker, después el broker.</span><span class="ctx"> - **Las 9 tablas de Musa.** Paises, Sucursales, Empleados, TiposCliente, Clientes, Categorias, Productos, Pedidos, DetallePedidos: se leen, nunca se escriben. Las tablas nuevas (Variantes, Ejemplares, SubPedidos, Umbrales, BandejaDeEntrada…) están propuestas como pasos de expandir y contraer.</span><span class="ctx"> - **Pruebas.** `tests/Musa.Demo.Tests` (unitarias y de arquitectura, sin Docker) y `tests/Musa.Demo.IntegracionTests` (RabbitMQ, SQL Server y el emulador de Service Bus en contenedores; procesos aparte de verdad).</span><span class="ctx"> - **Comandos.** `dotnet run --project src/Musa.Demo -- --todas` · `dotnet test MusaDemo.slnx` · `MUSA_BUS`, `MUSA_SERVICEBUS`, `MUSA_SQS` (y `MUSA_SNS`), `MUSA_BANDEJA`, `MUSA_RECEPTORES_REMOTOS` para cambiar el transporte sin tocar el código.</span><span class="add">+</span><span class="add">+## Un camino de estudio de 6 pasos</span><span class="add">+</span><span class="add">+1. Lee la tabla N1 y explica cada metáfora con tus palabras.</span><span class="add">+2. Corre las escenas 1–11 y, en cada una, nombra el principio antes de leer la idea.</span><span class="add">+3. Abre un commit `test:` y el `feat:` que lo sigue (por ejemplo, el de la escena 25): mira qué no se tocó.</span><span class="add">+4. Elige una rama de N4 y sigue sus escenas en orden; anota qué pregunta al cliente (G) dejó abierta cada una.</span><span class="add">+5. Recorre N5 en el orden de la tabla: cada paso responde un «¿y si…?» del anterior.</span><span class="add">+6. Termina en N6: cambia `MUSA_BUS`, `MUSA_SERVICEBUS` o `MUSA_SQS` y confirma que el mismo demo corre sobre otro transporte.</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Cada paso del camino es algo que se hace, no algo que se lee.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: un camino de estudio de 6 pasos&quot;</b></pre><p class='commit'>Commit de referencia: 9197920. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">15</span><div>
+<div class="nivel">La versión visual</div><h2>el enlace a la versión visual del mapa mental</h2></div></div>
+<p class="analogia">El enlace al mapa interactivo (privado: se comparte desde su menú).</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/mapa-mental.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/mapa-mental.md | 2 ++
+ 1 file changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/mapa-mental.md</span><span class="hunk">@@ -6,6 +6,8 @@ Una sola pregunta atraviesa las 41 escenas del demo: **¿puede este código crec</span><span class="ctx"> El mapa la baja en seis niveles. Cada nivel se apoya en el anterior: primero una forma de pensar, después los principios,</span><span class="ctx"> después el ritual para cambiar, y recién entonces los cambios concretos de negocio, de comunicación y de código.</span><span class="ctx"> </span><span class="add">+**Versión visual e interactiva:** [Mapa mental de Musa](https://claude.ai/artifact/PyBm1djdGxRgKkn7Q6T7N8). Los mismos seis niveles como aumentos de un microscopio (×1 → ×100 000); cada nodo muestra su idea, sus escenas, dónde vive en el código y qué prueba lo vigila, y un buscador marca el camino de cualquier escena. Es privada: hay que compartirla desde su menú para que otros la abran.</span><span class="add">+</span><span class="ctx"> Para aprender rápido sin perder contexto, léelo de arriba hacia abajo. Para preparar una entrevista, al revés: toma una escena</span><span class="ctx"> y súbela hasta su idea (la columna «Idea» de cada tabla es la respuesta corta).</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Es el tercer commit del original (<code>83d6cac</code>). El artefacto es privado: el enlace solo abre para quien lo recibió compartido.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/mapa-mental.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el enlace a la versión visual del mapa mental&quot;</b></pre><p class='commit'>Commit de referencia: deccad1. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">16</span><div>
+<div class="nivel">El índice</div><h2>el ARCHITECTURE.md y el README enlazan el mapa mental</h2></div></div>
+<p class="analogia">El ARCHITECTURE.md y el README del demo enlazan el mapa.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/ARCHITECTURE.md</b>
+
+<b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/ARCHITECTURE.md | 1 +
+ src/Musa.Demo/README.md       | 1 +
+ 2 files changed, 2 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/ARCHITECTURE.md</span><span class="hunk">@@ -244,6 +244,7 @@ El ritual de cada evolución (escenas 12–14): **glosario → fijar lo actual c</span><span class="ctx"> ## Evolución</span><span class="ctx"> </span><span class="ctx"> El camino hacia lo que Musa todavía **no es** vive aparte, para que este archivo se lea como un folleto: [`docs/evolucion.md`](docs/evolucion.md).</span><span class="add">+El recorrido completo, de lo más abstracto a lo más concreto, está en el [mapa mental](docs/mapa-mental.md).</span><span class="ctx"> </span><span class="ctx"> - **Hacia la plataforma** (Farfetch, Artsper): escenas 16–22, con las 16, 17 y 18 hechas.</span><span class="ctx"> - **Hacia la red social** (Cara, Artfol, DeviantArt, Behance, Artisteo): otra especie; se diseña al lado del comercio (DC11–DC13).</span><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -1,6 +1,7 @@</span><span class="ctx"> # Musa · demo en consola de código mantenible y evolutivo</span><span class="ctx"> </span><span class="ctx"> &gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md). Hacia dónde puede crecer (plataforma, red social, distribuido): [`docs/evolucion.md`](docs/evolucion.md).</span><span class="add">+&gt; **Para aprender rápido sin perder contexto:** el [mapa mental](docs/mapa-mental.md) baja las 41 escenas (la 40 y la 41 en ramas propias) en seis niveles, de la forma de pensar (células, hormonas, el caso más simple) hasta los proyectos, las tablas y las pruebas. Versión visual e interactiva: [Mapa mental de Musa](https://claude.ai/artifact/PyBm1djdGxRgKkn7Q6T7N8) (privada; se comparte desde su menú).</span><span class="ctx"> </span><span class="ctx"> Demo para mostrarle a un cliente cómo una tienda online de arte puede crecer sin reescribirse.</span><span class="ctx"> Usa las **9 tablas de Musa** y recorre **11 conceptos**, uno por escena. La escena 12 muestra cómo entra un requerimiento nuevo, la 13 recorre un organigrama con recursividad, la 14 introduce variantes (formatos, ediciones, y mañana tallas) sin dejar de vender lo que ya se vende la 15 habla con un ente externo que no controlamos la 16 le pone moneda al dinero la 17 convierte a Musa en el vendedor #1 de una futura plataforma la 18 garantiza que una obra única nunca se venda dos veces la 19 registra quién creó cada cosa sin inventarlo la 20 hace que un evento repetido no produzca dos efectos la 21 abre los pedidos en línea sin que desaparezcan de los reportes la 22 calcula lo que se recomienda sin escribirlo en el producto la 23 negocia precios con una célula nueva y la 24 le paga a los vendedores sin pagar dos veces ni sin firma.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ grep -n mapa-mental src/Musa.Demo/ARCHITECTURE.md src/Musa.Demo/README.md</b>
+src/Musa.Demo/ARCHITECTURE.md:247:El recorrido completo, de lo más abstracto a lo más concreto, está en el [mapa mental](docs/mapa-mental.md…
+src/Musa.Demo/README.md:4:&gt; **Para aprender rápido sin perder contexto:** el [mapa mental](docs/mapa-mental.md) baja las 41 escenas (la 40 y…</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual al merge de <code>feature/49-mapa-mental</code> en el develop de MusaEvolutivo (<code>1c457b4</code>).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/ARCHITECTURE.md
+ M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el ARCHITECTURE.md y el README enlazan el mapa mental&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/99-mapa-mental</b></pre><p class='commit'>Commit de referencia: 9d64d00. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>El mapa mental</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/49-mapa-mental</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/docs/mapa-mental.md</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'># Mapa mental: de lo más abstracto a lo más concreto
+
+Una sola pregunta atraviesa las 41 escenas del demo: **¿puede este código crecer sin reescribirse y sin desatar el caos?**
+
+&gt; Las escenas 40 (Azure Service Bus) y 41 (Amazon SQS) son caminos independientes desde la escena 39, en ramas separadas: el mapa las muestra juntas porque responden la misma pregunta con dos nubes distintas.
+El mapa la baja en seis niveles. Cada nivel se apoya en el anterior: primero una forma de pensar, después los principios,
+después el ritual para cambiar, y recién entonces los cambios concretos de negocio, de comunicación y de código.
+
+**Versión visual e interactiva:** [Mapa mental de Musa](https://claude.ai/artifact/PyBm1djdGxRgKkn7Q6T7N8). Los mismos seis niveles como aumentos de un microscopio (×1 → ×100 000); cada nodo muestra su idea, sus escenas, dónde vive en el código y qué prueba lo vigila, y un buscador marca el camino de cualquier escena. Es privada: hay que compartirla desde su menú para que otros la abran.
+
+Para aprender rápido sin perder contexto, léelo de arriba hacia abajo. Para preparar una entrevista, al revés: toma una escena
+y súbela hasta su idea (la columna «Idea» de cada tabla es la respuesta corta).
+
+```mermaid
+mindmap
+  root((Código que crece sin caos))
+    N1 Forma de pensar
+      Células y membranas
+      Hormonas entre células
+      El caso más simple
+      La foto del momento
+      Lo único lo decide la base
+      Nada se pierde en silencio
+      Se comparte el contrato
+    N2 Principios
+      OOP y SOLID
+      Interfaz o abstracta
+      Inyección de dependencias
+      Asíncrono y paralelo
+      Eventos y Rx
+      Acoplamiento y cohesión
+      Composición
+      Resultado o excepción
+    N3 Ritual para cambiar
+      Caracterizar antes
+      Expandir y contraer
+      Opcional y al final
+      Lector tolerante
+      Funciones de aptitud
+      Decisiones y riesgos escritos
+    N4 El negocio evoluciona
+      Catálogo
+        Variante
+        Ejemplar
+        Creador
+        Capacidades
+      Dinero
+        Moneda
+        Umbrales
+      Plataforma
+        Vendedor uno
+        Pedido en línea
+        Sub-pedido
+        Liquidaciones
+      Comercial
+        Negociación
+        Acuerdo único
+        Pieza única
+      Curación
+      Organización
+        Subdivisión
+        Organigrama
+    N5 La comunicación se distribuye
+      Entes externos
+      Idempotencia
+      Bandeja de salida
+      Mensajes muertos
+      Fallas permanentes
+      Fila por receptor
+      Contrato explícito
+      Broker RabbitMQ
+      Proceso aparte
+      Bandeja compartida
+      Solo el contrato
+      Puertos
+      Broker gestionado
+        Azure Service Bus
+        Amazon SQS
+    N6 Lo concreto
+      Proyectos
+      Las 9 tablas
+      Pruebas
+      Comandos
+```
+
+## N1 · Forma de pensar (las metáforas que ordenan todo lo demás)
+
+| Idea | Qué significa en una frase | Dónde se ve primero |
+|---|---|---|
+| **Células y membranas** | Un objeto protege su estado y solo cambia por mensajes; la membrana dice sí o no | Escena 1, `Pedido` |
+| **Hormonas** | Las células no se llaman: publican hechos y quien quiera escucha | Escena 8, el bus |
+| **El caso más simple** | Cada generalización hace que lo de hoy sea su caso trivial: nada de lo anterior cambia de significado | Escenas 14, 17, 26 |
+| **La foto** | Lo que importa del momento de la venta se copia (precio, dirección, moneda); no se recalcula | Escenas 12, 16 |
+| **Lo único lo decide una operación atómica** | Una obra única, un acuerdo, un evento procesado: gana quien obtiene la fila, no quien preguntó primero | Escenas 18, 29, 35 |
+| **Nada se pierde en silencio** | Lo que falla queda a la vista de una persona: muertos, bandeja de salida, reportes que suman | Escenas 21, 27, 28 |
+| **Se comparte el contrato, no el código** | Entre procesos viaja la forma del mensaje; cada uno tiene su propio cuerpo | Escenas 33, 36 |
+
+## N2 · Principios de diseño (escenas 1–11)
+
+| Escena | Principio | Idea corta |
+|---|---|---|
+| 1 | Alan Kay | El estado vive detrás de la membrana; se le habla con mensajes |
+| 2 | OOP | El descuento por tipo de cliente, sin `if`/`switch` |
+| 3 | Interfaz o clase abstracta | Capacidad sin estado vs. esqueleto con código compartido |
+| 4 | SOLID | VIP se agrega sin tocar nada; una promoción mal hecha viola Liskov |
+| 5 | Inyección de dependencias | Singleton, Scoped y Transient, vistos con sus ids |
+| 6–7 | Asíncrono y paralelo | Esperar E/S sin bloquear no es lo mismo que repartir CPU |
+| 8–9 | Eventos y Rx | Quien publica no sabe quién escucha; los flujos se componen |
+| 10 | Acoplamiento y cohesión | Lealtad llega con una línea |
+| 11 | Composición | El envío se arma con piezas que deciden si aplican |
+| — | `Resultado` o excepción | Regla de negocio → `Resultado`; error de programación → se lanza |
+
+## N3 · El ritual para cambiar sin romper
+
+1. **Caracterizar antes.** Un commit `test:` fija lo que ya funciona; el `feat:` o `refactor:` viene después y esas pruebas no se tocan.
+2. **Expandir y contraer.** Primero se agrega lo nuevo junto a lo viejo; se quita lo viejo cuando nadie lo usa.
+3. **Opcional y al final.** Campos y parámetros nuevos llegan opcionales y al final: nadie que ya llamaba tiene que cambiar.
+4. **Lector tolerante.** Se ignora lo desconocido y lo opcional que falta queda vacío; renombrar es crear algo nuevo.
+5. **Funciones de aptitud.** Pruebas que vigilan propiedades (núcleo limpio, puertos, dependencias entre procesos), no solo resultados.
+6. **Escribir las decisiones.** `ARCHITECTURE.md`: decisiones (DC), riesgos (R) y preguntas al cliente (G), con lo que se descartó y cuándo revisarlo.
+
+## N4 · El negocio evoluciona (de tienda a plataforma)
+
+| Rama | Escenas | Idea |
+|---|---|---|
+| **Catálogo** | 14 Variante · 18 Ejemplar · 19 Creador · 39 Capacidades | El producto es la idea, la variante lo que se vende, el ejemplar la pieza única; las reglas preguntan por capacidades, no por ids |
+| **Dinero** | 16 Moneda · 26 Umbrales | Un monto sin moneda es media verdad; un porcentaje no tiene moneda, un umbral sí |
+| **Plataforma** | 17 Vendedor #1 · 21 En línea · 25 Sub-pedido · 24 Liquidaciones | Musa es el primer vendedor; cada vendedor despacha y cobra lo suyo; pagar a terceros exige firma y no pagar dos veces |
+| **Comercial** | 23 Negociación · 29 Acuerdo único · 31 Pieza única | Una célula nueva; lo que una célula no ve (otros pedidos, otra obra) lo decide una operación atómica |
+| **Curación** | 22 | Una proyección que se tira y se reconstruye |
+| **Organización** | 12 Subdivisión · 13 Organigrama | Un requerimiento nuevo entra por el glosario y una foto; la recursividad tiene ciclos que rechazar |
+
+## N5 · La comunicación se distribuye (sin desatar el caos)
+
+El orden importa: primero lo que hace tolerable a un broker, después el broker.
+
+| Paso | Escenas | Idea |
+|---|---|---|
+| Hablar con un ente externo | 15 | Adaptador y capa anticorrupción; contratos grabados; su caída es un `Resultado` |
+| Recibir dos veces sin dos efectos | 20 · 35 | `EventoId` y bandeja de entrada; para varias instancias, una tabla con clave primaria |
+| No perder lo que se publica | 27 | Bandeja de salida: el hecho y su hormona se guardan juntos |
+| No perder lo que falla | 28 · 34 | Reintentos y mensajes muertos; lo permanente va directo |
+| No detener a los demás | 37 | Una fila por receptor |
+| Que lo que viaja sea un documento | 33 | Contrato v1 explícito, versiones viejas grabadas, AsyncAPI |
+| Un broker de verdad | 30 · 40 · 41 | RabbitMQ, Azure Service Bus y Amazon SQS detrás de la misma interfaz, el mismo contrato de pruebas |
+| Elegir nube sin reescribir | 40 · 41 | Service Bus trae tópicos, conteo de entregas y muertos de serie; SQS es una cola y el abanico lo da SNS (sin SNS, por nombre de cola) |
+| Separar procesos y despliegues | 32 · 36 · 38 | La célula se muda; comparte solo el contrato; los puertos viven con quien los usa |
+
+## N6 · Lo concreto
+
+- **Proyectos.** `Musa.Contratos` (lo que se comparte) → `Musa.Plataforma` (transporte sin dominio) → `Musa.Plataforma.ServiceBus` y `Musa.Plataforma.Sqs` (un adaptador por nube, cada uno en su proyecto) · `Musa.Demo` (el monolito modular y sus escenas) · `Musa.Notificaciones` (un proceso aparte).
+- **Las 9 tablas de Musa.** Paises, Sucursales, Empleados, TiposCliente, Clientes, Categorias, Productos, Pedidos, DetallePedidos: se leen, nunca se escriben. Las tablas nuevas (Variantes, Ejemplares, SubPedidos, Umbrales, BandejaDeEntrada…) están propuestas como pasos de expandir y contraer.
+- **Pruebas.** `tests/Musa.Demo.Tests` (unitarias y de arquitectura, sin Docker) y `tests/Musa.Demo.IntegracionTests` (RabbitMQ, SQL Server y el emulador de Service Bus en contenedores; procesos aparte de verdad).
+- **Comandos.** `dotnet run --project src/Musa.Demo -- --todas` · `dotnet test MusaDemo.slnx` · `MUSA_BUS`, `MUSA_SERVICEBUS`, `MUSA_SQS` (y `MUSA_SNS`), `MUSA_BANDEJA`, `MUSA_RECEPTORES_REMOTOS` para cambiar el transporte sin tocar el código.
+
+## Un camino de estudio de 6 pasos
+
+1. Lee la tabla N1 y explica cada metáfora con tus palabras.
+2. Corre las escenas 1–11 y, en cada una, nombra el principio antes de leer la idea.
+3. Abre un commit `test:` y el `feat:` que lo sigue (por ejemplo, el de la escena 25): mira qué no se tocó.
+4. Elige una rama de N4 y sigue sus escenas en orden; anota qué pregunta al cliente (G) dejó abierta cada una.
+5. Recorre N5 en el orden de la tabla: cada paso responde un «¿y si…?» del anterior.
+6. Termina en N6: cambia `MUSA_BUS`, `MUSA_SERVICEBUS` o `MUSA_SQS` y confirma que el mismo demo corre sobre otro transporte.
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>La rama siguiente de <code>MusaEvolutivo</code>, <code>feature/50-escena-42-observabilidad</code>, vuelve al código:
+seguir un pedido de punta a punta con <b>trazas</b> que cruzan el bus, el broker y otro proceso.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/49-mapa-mental</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>ls src/Musa.Demo/docs</code></td><td>Los documentos del demo: evolucion.md, mapa-mental.md, asyncapi.yaml.</td></tr><tr><td><code>grep -rlE 'class [A-Za-z]+ : IBusDeEventos' src</code></td><td>Los transportes detrás de la misma interfaz.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
