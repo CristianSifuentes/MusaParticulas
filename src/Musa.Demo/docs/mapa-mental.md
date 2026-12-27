@@ -116,3 +116,14 @@ mindmap
 4. **Lector tolerante.** Se ignora lo desconocido y lo opcional que falta queda vacío; renombrar es crear algo nuevo.
 5. **Funciones de aptitud.** Pruebas que vigilan propiedades (núcleo limpio, puertos, dependencias entre procesos), no solo resultados.
 6. **Escribir las decisiones.** `ARCHITECTURE.md`: decisiones (DC), riesgos (R) y preguntas al cliente (G), con lo que se descartó y cuándo revisarlo.
+
+## N4 · El negocio evoluciona (de tienda a plataforma)
+
+| Rama | Escenas | Idea |
+|---|---|---|
+| **Catálogo** | 14 Variante · 18 Ejemplar · 19 Creador · 39 Capacidades | El producto es la idea, la variante lo que se vende, el ejemplar la pieza única; las reglas preguntan por capacidades, no por ids |
+| **Dinero** | 16 Moneda · 26 Umbrales | Un monto sin moneda es media verdad; un porcentaje no tiene moneda, un umbral sí |
+| **Plataforma** | 17 Vendedor #1 · 21 En línea · 25 Sub-pedido · 24 Liquidaciones | Musa es el primer vendedor; cada vendedor despacha y cobra lo suyo; pagar a terceros exige firma y no pagar dos veces |
+| **Comercial** | 23 Negociación · 29 Acuerdo único · 31 Pieza única | Una célula nueva; lo que una célula no ve (otros pedidos, otra obra) lo decide una operación atómica |
+| **Curación** | 22 | Una proyección que se tira y se reconstruye |
+| **Organización** | 12 Subdivisión · 13 Organigrama | Un requerimiento nuevo entra por el glosario y una foto; la recursividad tiene ciclos que rechazar |
