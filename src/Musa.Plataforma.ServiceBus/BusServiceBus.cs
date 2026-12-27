@@ -1,5 +1,6 @@
 // src/Musa.Plataforma.ServiceBus/BusServiceBus.cs · el mismo bus, sobre un broker GESTIONADO: Azure Service Bus.
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Text.Json;
 using Azure.Messaging.ServiceBus;                // ServiceBusClient, ServiceBusSender, ServiceBusProcessor, ServiceBusMessage
 using Azure.Messaging.ServiceBus.Administration; // crear tópicos y suscripciones
@@ -106,6 +107,8 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
             Interlocked.Decrement(ref _pendientes);
             return;
         }
+        var traceparent = mensaje.ApplicationProperties.TryGetValue(Trazas.Encabezado, out var tp) ? tp as string : null;
+        using var tramo = Trazas.Procesar(receptor, evento!, Trazas.Importar(traceparent), "servicebus");
 
         // La bandeja de entrada (escena 20): el servicio entrega «al menos una vez»; el receptor no hace dos veces lo mismo.
         var hormona = evento as IHormona;
@@ -147,6 +150,7 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
     {
         var tipo = evento.GetType();
         var hormona = evento as IHormona ?? throw new ArgumentException($"{tipo.Name} no es una hormona: no viaja por el broker.", nameof(evento));
+        using var tramo = Trazas.Publicar(evento, "servicebus");
         // El sobre (DC25): el cuerpo es el contrato v1; el EventoId viaja como MessageId; Subject lleva el tipo para filtrar.
         var mensaje = new ServiceBusMessage(ContratoHormonas.Escribir(hormona))
         {
@@ -155,6 +159,7 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
             ContentType = "application/json",
             ApplicationProperties = { ["musa-tipo"] = ContratoHormonas.NombreDe(tipo), ["musa-version"] = ContratoHormonas.Version },
         };
+        if (Trazas.Exportar() is { } traza) mensaje.ApplicationProperties[Trazas.Encabezado] = traza;
         // Se suman las entregas ANTES de enviar: un receptor rápido podría restar antes de que se sume.
         Interlocked.Add(ref _pendientes, _receptoresPorTipo.GetValueOrDefault(tipo));
         try
