@@ -59,4 +59,20 @@ mindmap
         Organigrama
     N5 La comunicación se distribuye
       Entes externos
+      Idempotencia
+      Bandeja de salida
+      Mensajes muertos
+      Fallas permanentes
+      Fila por receptor
+      Contrato explícito
+      Broker RabbitMQ
+      Proceso aparte
+      Bandeja compartida
+      Solo el contrato
+      Puertos
+      Broker gestionado
+        Azure Service Bus
+        Amazon SQS
+    N6 Lo concreto
+      Proyectos
 ```
