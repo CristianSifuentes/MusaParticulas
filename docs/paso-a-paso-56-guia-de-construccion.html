@@ -1,0 +1,277 @@
+<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Musa, el árbol genealógico</title><style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+:root { --tinta:#1b1e2e; --tenue:#5a5f78; --linea:#d5d8e6; --acento:#3b3f9c; --quark:#b8336a; --fondo:#f4f5fa; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); margin: 0; }
+h1 { font: 700 30pt/1.05 "Avenir Next", -apple-system, sans-serif; margin: 0 0 8pt; letter-spacing: -.5pt; }
+h2 { font: 700 17pt/1.15 "Avenir Next", -apple-system, sans-serif; margin: 0 0 4pt; }
+h3 { font: 600 9pt "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: 1pt; color: var(--acento); margin: 12pt 0 4pt; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+code { font: 8.6pt Menlo, monospace; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+pre { font: 7.6pt/1.42 Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0 0 6pt; padding: 6pt 8pt; border-radius: 4pt; }
+pre.term { background: #15172a; color: #d9dcf0; } pre.term b { color: #8fe3c0; font-weight: 500; }
+pre.diff { background: #fbfbfe; border: 1px solid var(--linea); padding: 4pt 0; }
+pre.diff span { display: block; padding: 0 8pt; }
+.add { background: #e6f6ec; color: #135c32; } .del { background: #fdecec; color: #8a1f1f; text-decoration: line-through; }
+.ctx { color: #6a6f88; } .hunk { color: #8a8fab; background: #f1f2f8; font-style: italic; }
+.dfile { font-weight: 700; color: var(--acento); background: #eceefa; margin-top: 4pt; padding: 2pt 8pt !important; }
+.dmeta { color: var(--quark); font-style: italic; }
+.portada { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+.sobre { font: 600 8pt Menlo, monospace; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--quark); }
+.lead { font-size: 12.5pt; color: var(--tenue); max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 8pt; }
+th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid var(--linea); vertical-align: top; }
+th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .8pt; color: var(--tenue); }
+.paso { break-before: page; }
+.cab { display: flex; gap: 10pt; align-items: baseline; border-bottom: 2px solid var(--tinta); padding-bottom: 5pt; margin-bottom: 6pt; }
+.num { font: 700 26pt "Avenir Next", sans-serif; color: var(--quark); min-width: 28pt; }
+.nivel { font: 600 8pt Menlo, monospace; letter-spacing: 1pt; text-transform: uppercase; color: var(--acento); }
+.analogia { font-style: italic; color: var(--tenue); border-left: 3px solid var(--quark); padding-left: 8pt; }
+.ojo { background: #fff6e5; border: 1px solid #f0d49a; border-radius: 4pt; padding: 5pt 8pt; margin: 6pt 0; }
+.commit { font: 8pt Menlo, monospace; color: var(--tenue); }
+.caja { background: var(--fondo); border-radius: 5pt; padding: 8pt 10pt; margin-bottom: 8pt; }
+.sec { break-before: page; }
+.evita { break-inside: avoid; }
+.lab { border-left: 4px solid #1f7a72; padding-left: 8pt; } .lab h3 { color: #1f7a72; }.sub { font: 600 13pt 'Avenir Next', sans-serif; color: var(--tenue); margin: 0 0 10pt; }</style></head><body><section class="portada"><div>
+<p class="sobre">MusaParticulas · parte 56 · guía para teclear a mano</p>
+<h1>El árbol<br>genealógico</h1><p class="sub">cómo se construyó Musa, commit por commit</p>
+<p class="lead">La rama <code>feature/55-guia-de-construccion</code> de <code>MusaEvolutivo</code> (1 commit de documentación; 138 líneas) en <b>9 commits</b>: la guía de cómo se construyó el proyecto, de la fundación desarmada en commits atómicos a la evolución real, y cómo contarlo en cinco minutos. Es la última rama del original. Cada paso se prueba en el momento con una escena de laboratorio que nunca se commitea.</p></div>
+<div><h3>El mapa</h3><table><tr><th>Paso</th><th>Nivel</th><th>En el código</th></tr>
+<tr><td>1–3</td><td>La historia</td><td>el propósito, las dos fases y el git flow</td></tr><tr><td>4–6</td><td>Las generaciones</td><td>el mapa por versión, la fase A y cómo mutaron las células</td></tr><tr><td>7–8</td><td>El oficio</td><td>el ritual y cómo contarlo</td></tr><tr><td>9</td><td>La portada</td><td>el README del demo empieza por la historia</td></tr>
+<tr><td><b>=</b></td><td><b>Cómo se construyó</b></td><td><b>Cómo se construyó</b>: mismo código que el original, misma salida</td></tr></table>
+<p class="commit">Cada paso es un commit que compila. La única advertencia (CS8714, en la escena 13) también está en el original. Las salidas son reales, capturadas al construir el repositorio.</p></div></section><section class="sec"><h2>Antes de empezar</h2>
+<h3>Parte de donde quedó la parte 55</h3>
+<pre class="term"><b>$ git checkout develop</b>
+
+<b>$ git pull</b>
+
+<b>$ git checkout -b feature/111-guia-de-construccion</b>
+
+<b>$ dotnet build</b></pre>
+<p>El mismo git flow de siempre: la rama de trabajo sale de <code>develop</code> y vuelve a <code>develop</code> con un merge <code>--no-ff</code> al final (paso 9).</p>
+<h3>El laboratorio</h3><p>Esta parte es <b>documentación</b>. La guía cuenta la historia de MusaEvolutivo, así que sus contrastes se corren contra ese repositorio,
+clonado al lado de este (<code>git clone https://github.com/CristianSifuentes/MusaEvolutivo.git ../MusaEvolutivo</code>).</p></section><section class="paso"><div class="cab"><span class="num">1</span><div>
+<div class="nivel">Una historia, no una copia</div><h2>cómo se construyó, el propósito y los comandos para leer la historia</h2></div></div>
+<p class="analogia">Por qué el repositorio es una historia: cada rama un paso, cada commit compila, cada merge deja todo funcionando.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # crea src/Musa.Demo/docs/como-se-construyo.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/como-se-construyo.md | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/como-se-construyo.md</span><span class="dmeta">archivo nuevo · tecléalo completo</span><span class="hunk">@@ -0,0 +1,13 @@</span><span class="add">+# Cómo se construyó Musa, commit por commit</span><span class="add">+</span><span class="add">+Este repositorio no es una copia del código final: es su **historia**. Cada rama `feature/NN-…` es un paso, cada commit</span><span class="add">+un cambio que compila, y cada merge a `develop` deja el proyecto funcionando. Leído en orden, cuenta cómo una idea</span><span class="add">+(«los objetos son células que se hablan con mensajes») se volvió una tienda online de arte que corre sobre memoria,</span><span class="add">+RabbitMQ, Azure Service Bus o Amazon SQS sin reescribirse.</span><span class="add">+</span><span class="add">+```bash</span><span class="add">+git log --graph --oneline --first-parent develop   # los 56 pasos, uno por merge</span><span class="add">+git log --graph --oneline --all                     # con las ramas y las versiones</span><span class="add">+git log --reverse --format=&#x27;%h %s&#x27; develop -- src/Musa.Demo/Dominio/Pedido.cs   # cómo mutó una célula</span><span class="add">+git checkout v0.2 &amp;&amp; dotnet run --project src/Musa.Demo -- --todas             # el proyecto en cualquier punto</span><span class="add">+```</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ git -C ../MusaEvolutivo log --oneline --first-parent develop | grep -c Merge</b>
+56</pre></div><h3>Por qué así</h3><ul><li>La guía habla de <b>MusaEvolutivo</b>: sus contrastes se corren contra ese repositorio, clonado al lado de este (<code>../MusaEvolutivo</code>).</li><li>Se cuentan los pasos de <code>develop</code> leídos con <code>--first-parent</code>: uno por merge.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+?? src/Musa.Demo/docs/como-se-construyo.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: cómo se construyó, el propósito y los comandos para leer la historia&quot;</b></pre><p class='commit'>Commit de referencia: b4c0a38. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">2</span><div>
+<div class="nivel">Las dos fases</div><h2>cómo se construyó, las dos fases</h2></div></div>
+<p class="analogia">La fundación desarmada en 30 commits atómicos y los 59 commits reales de la evolución.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/como-se-construyo.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/como-se-construyo.md | 7 +++++++
+ 1 file changed, 7 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/como-se-construyo.md</span><span class="hunk">@@ -11,3 +11,10 @@ git log --graph --oneline --all                     # con las ramas y las versio</span><span class="ctx"> git log --reverse --format=&#x27;%h %s&#x27; develop -- src/Musa.Demo/Dominio/Pedido.cs   # cómo mutó una célula</span><span class="ctx"> git checkout v0.2 &amp;&amp; dotnet run --project src/Musa.Demo -- --todas             # el proyecto en cualquier punto</span><span class="ctx"> ```</span><span class="add">+</span><span class="add">+## Las dos fases (y por qué una es reconstrucción)</span><span class="add">+</span><span class="add">+| Fase | Commits | De dónde sale |</span><span class="add">+|---|---|---|</span><span class="add">+| **A · Fundación** (`feature/00` a `feature/16`) | 30 commits atómicos, de lo abstracto a lo concreto | El primer commit real traía las escenas 1–11 de una sola vez (33 archivos). Aquí se **desarmó** en orden de dependencias: cada commit agrega una pieza, compila y arranca (`--escena 99` construye el contenedor de DI con `ValidateOnBuild`). El árbol final es **idéntico** al de aquel commit. |</span><span class="add">+| **B · Evolución** (`feature/17` a `feature/54`) | los 59 commits reales | La historia verdadera de las escenas 12–42: mismos árboles, mismos mensajes (`test:` antes de `feat:`), mismos autores y fechas. Solo se reescribió un mensaje que no decía nada (escena 12; el original queda citado). |</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Decirlo es parte de la honestidad del repositorio: la fase A se reconstruyó para que se lea de lo abstracto a lo concreto. MusaParticulas hace lo mismo, de 20 en 20.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/como-se-construyo.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: cómo se construyó, las dos fases&quot;</b></pre><p class='commit'>Commit de referencia: de14a32. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">3</span><div>
+<div class="nivel">El git flow</div><h2>cómo se construyó, el git flow</h2></div></div>
+<p class="analogia">main solo recibe versiones; develop recibe cada feature con --no-ff; la excepción real de SQS.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/como-se-construyo.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/como-se-construyo.md | 6 ++++++
+ 1 file changed, 6 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/como-se-construyo.md</span><span class="hunk">@@ -18,3 +18,9 @@ git checkout v0.2 &amp;&amp; dotnet run --project src/Musa.Demo -- --todas             #</span><span class="ctx"> |---|---|---|</span><span class="ctx"> | **A · Fundación** (`feature/00` a `feature/16`) | 30 commits atómicos, de lo abstracto a lo concreto | El primer commit real traía las escenas 1–11 de una sola vez (33 archivos). Aquí se **desarmó** en orden de dependencias: cada commit agrega una pieza, compila y arranca (`--escena 99` construye el contenedor de DI con `ValidateOnBuild`). El árbol final es **idéntico** al de aquel commit. |</span><span class="ctx"> | **B · Evolución** (`feature/17` a `feature/54`) | los 59 commits reales | La historia verdadera de las escenas 12–42: mismos árboles, mismos mensajes (`test:` antes de `feat:`), mismos autores y fechas. Solo se reescribió un mensaje que no decía nada (escena 12; el original queda citado). |</span><span class="add">+</span><span class="add">+## Git flow</span><span class="add">+</span><span class="add">+- **`main`** solo recibe versiones (merge desde `develop` con etiqueta): `v0.1` fundación, `v0.2` los 11 conceptos, `v0.3` de tienda a plataforma, `v0.4` mensajería confiable, `v0.5` distribuido sin caos, `v1.0` la versión que se muestra.</span><span class="add">+- **`develop`** recibe cada feature con `--no-ff`: su primer padre es el paso anterior, así `--first-parent` se lee como un índice.</span><span class="add">+- **`feature/NN-…`** sale de `develop` y vuelve a ella. Excepción real: **SQS** (`feature/51` a `53`) salió de la escena 39 **en paralelo** con Service Bus; al integrarse chocó con Service Bus y la observabilidad, y sus merges llevan la resolución verdadera (el mensaje lo cuenta).</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ git -C ../MusaEvolutivo tag</b>
+v0.1
+v0.2
+v0.3
+v0.4
+v0.5
+v1.0</pre></div><h3>Por qué así</h3><ul><li>Se listan las versiones etiquetadas en MusaEvolutivo.</li><li>La excepción de SQS, ramas paralelas a la de observabilidad, es la razón por la que las partes 52 a 54 se compararon contra los merges.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/como-se-construyo.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: cómo se construyó, el git flow&quot;</b></pre><p class='commit'>Commit de referencia: 96f9560. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">4</span><div>
+<div class="nivel">El mapa del código</div><h2>cómo se construyó, el mapa del código por versión</h2></div></div>
+<p class="analogia">Un diagrama por versión: de la fundación a v1.0.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/como-se-construyo.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/como-se-construyo.md | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/como-se-construyo.md</span><span class="hunk">@@ -24,3 +24,27 @@ git checkout v0.2 &amp;&amp; dotnet run --project src/Musa.Demo -- --todas             #</span><span class="ctx"> - **`main`** solo recibe versiones (merge desde `develop` con etiqueta): `v0.1` fundación, `v0.2` los 11 conceptos, `v0.3` de tienda a plataforma, `v0.4` mensajería confiable, `v0.5` distribuido sin caos, `v1.0` la versión que se muestra.</span><span class="ctx"> - **`develop`** recibe cada feature con `--no-ff`: su primer padre es el paso anterior, así `--first-parent` se lee como un índice.</span><span class="ctx"> - **`feature/NN-…`** sale de `develop` y vuelve a ella. Excepción real: **SQS** (`feature/51` a `53`) salió de la escena 39 **en paralelo** con Service Bus; al integrarse chocó con Service Bus y la observabilidad, y sus merges llevan la resolución verdadera (el mensaje lo cuenta).</span><span class="add">+</span><span class="add">+## El mapa del código, de lo más abstracto a lo más concreto</span><span class="add">+</span><span class="add">+```mermaid</span><span class="add">+mindmap</span><span class="add">+  root((Musa))</span><span class="add">+    v0.1 Fundación</span><span class="add">+      Cascarón · Ui · IEscena · raíz de composición</span><span class="add">+      Membrana · Resultado · 9 tablas · Pedido · reglas · cargos · Notificador</span><span class="add">+      Puertos y adaptadores · memoria · SQL Server</span><span class="add">+      Hormonas · bus · receptores</span><span class="add">+      Caso de uso · ServicioPedidos</span><span class="add">+    v0.2 Los 11 conceptos</span><span class="add">+      Escenas 1 a 11</span><span class="add">+    v0.3 De tienda a plataforma</span><span class="add">+      Variante · Dinero · Vendedor · Ejemplar · Creador</span><span class="add">+      Idempotencia · en línea · curación · negociación · liquidaciones</span><span class="add">+    v0.4 Mensajería confiable</span><span class="add">+      Sub-pedido · umbrales · bandeja de salida · muertos · acuerdo único · RabbitMQ · pieza única</span><span class="add">+    v0.5 Distribuido sin caos</span><span class="add">+      Proceso aparte · contrato · fallas permanentes · bandeja compartida · solo el contrato · fila por receptor · puertos · capacidades</span><span class="add">+    v1.0</span><span class="add">+      Service Bus · SQS · mapa mental · observabilidad · pendientes</span><span class="add">+```</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>El mismo código, agrupado por cuándo llegó en vez de por qué es (que es lo que hace el mapa mental).</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/como-se-construyo.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: cómo se construyó, el mapa del código por versión&quot;</b></pre><p class='commit'>Commit de referencia: 2a8b70d. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">5</span><div>
+<div class="nivel">La fase A, paso a paso</div><h2>cómo se construyó, la fase A paso a paso</h2></div></div>
+<p class="analogia">Cada línea de la tabla es un commit de la fundación.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/como-se-construyo.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/como-se-construyo.md | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/como-se-construyo.md</span><span class="hunk">@@ -48,3 +48,19 @@ mindmap</span><span class="ctx">     v1.0</span><span class="ctx">       Service Bus · SQS · mapa mental · observabilidad · pendientes</span><span class="ctx"> ```</span><span class="add">+</span><span class="add">+### Fase A, paso a paso (cada línea es un commit)</span><span class="add">+</span><span class="add">+| Rama | Qué nace | El concepto |</span><span class="add">+|---|---|---|</span><span class="add">+| `main` | `.gitignore` | El repositorio existe |</span><span class="add">+| `feature/00-cascaron` | solución y proyecto · `Ui` · `IEscena` · raíz de composición con DI y menú | Un único lugar conoce las clases concretas; `ValidateOnBuild` falla al arrancar si falta un registro |</span><span class="add">+| `feature/01-membrana-del-dominio` | `Resultado` · las 9 tablas como records · **`Pedido`** · reglas de descuento · cargos de envío · `Notificador` | La célula y su membrana (Alan Kay); polimorfismo; composición; Template Method |</span><span class="add">+| `feature/02-puertos-y-adaptadores` | `ILectorCatalogo` e `IRepositorioPedidos` · catálogo en memoria · pedidos en memoria · SQL Server con `MUSA_CONN` | Segregación de interfaces e inversión de dependencias |</span><span class="add">+| `feature/03-hormonas` | bus (`Channel`) · receptores Inventario, Notificaciones, Lealtad | Quien publica no sabe quién escucha |</span><span class="add">+| `feature/04-caso-de-uso` | `ServicioPedidos` | Orquestar sin calcular; solo abstracciones · **v0.1** |</span><span class="add">+| `feature/05` a `15` | una escena por rama (1 a 11) | Alan Kay, OOP, interfaz vs. abstracta, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición |</span><span class="add">+| `feature/16-readme` | README del demo | **v0.2** |</span><span class="add">+</span><span class="add">+`Program.cs` y el `.csproj` crecen con el proyecto: cada versión registra solo lo que ya existe (el paquete de SQL Server</span><span class="add">+llega con su adaptador; Rx.NET, con la escena 9).</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Las primeras partes de MusaParticulas reconstruyen exactamente estas ramas, de a 20 commits.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/como-se-construyo.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: cómo se construyó, la fase A paso a paso&quot;</b></pre><p class='commit'>Commit de referencia: 9c7de8e. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">6</span><div>
+<div class="nivel">La fase B: cómo mutaron las células</div><h2>cómo se construyó, la fase B y cómo mutaron las células</h2></div></div>
+<p class="analogia">Qué célula cambió en cada evolución y qué prueba lo fijó.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/como-se-construyo.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/como-se-construyo.md | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/como-se-construyo.md</span><span class="hunk">@@ -64,3 +64,25 @@ mindmap</span><span class="ctx"> </span><span class="ctx"> `Program.cs` y el `.csproj` crecen con el proyecto: cada versión registra solo lo que ya existe (el paquete de SQL Server</span><span class="ctx"> llega con su adaptador; Rx.NET, con la escena 9).</span><span class="add">+</span><span class="add">+### Fase B: cómo mutaron las células</span><span class="add">+</span><span class="add">+La célula **`Pedido`** cambió en 10 commits y nunca se reescribió: cada escena le agregó un mensaje o un campo opcional</span><span class="add">+al final, y lo de siempre siguió siendo su caso más simple.</span><span class="add">+</span><span class="add">+| Escena | Qué aprendió `Pedido` |</span><span class="add">+|---|---|</span><span class="add">+| 1 | Su membrana: agregar líneas, descontar, enviar, completar, cancelar |</span><span class="add">+| 12 | La subdivisión de envío, como foto |</span><span class="add">+| 14 | A vender **variantes** (lo de siempre es la variante única) |</span><span class="add">+| 16 | Su **moneda**: no mezcla monedas sin tipo de cambio |</span><span class="add">+| 17 | Sus **sub-pedidos** por vendedor (Musa es el #1) |</span><span class="add">+| 18 | A vender un **ejemplar** concreto |</span><span class="add">+| 21 | A ser **en línea**: sucursal y empleado, los dos o ninguno |</span><span class="add">+| 23 | A aceptar un **precio acordado** |</span><span class="add">+| 25 | El **estado por sub-pedido**: cada vendedor despacha lo suyo |</span><span class="add">+| 31 | Un **ejemplar a precio acordado** |</span><span class="add">+</span><span class="add">+`Program.cs` (la raíz de composición) cambió en 30 commits: es el termómetro de lo que llega. El bus pasó de</span><span class="add">+`Mensajeria/Bus.cs` a `Musa.Plataforma` (escena 36) y cambió 12 veces: bandeja de entrada (20), reintentos y muertos (28),</span><span class="add">+fallas permanentes (34), bandeja compartida (35), una fila por receptor (37) y trazas (42).</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ git -C ../MusaEvolutivo log --reverse --oneline develop -- src/Musa.Demo/Dominio/Pedido.cs | wc -l</b>
+10</pre></div><h3>Por qué así</h3><ul><li>Se muestra cómo mutó una célula: los commits que tocaron <code>Pedido.cs</code> en MusaEvolutivo.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/como-se-construyo.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: cómo se construyó, la fase B y cómo mutaron las células&quot;</b></pre><p class='commit'>Commit de referencia: d3324fa. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">7</span><div>
+<div class="nivel">El ritual</div><h2>cómo se construyó, el ritual que se repite</h2></div></div>
+<p class="analogia">Glosario, caracterizar, expandir, contraer, escribir la decisión: el mismo en cada evolución.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/como-se-construyo.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/como-se-construyo.md | 9 +++++++++
+ 1 file changed, 9 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/como-se-construyo.md</span><span class="hunk">@@ -86,3 +86,12 @@ al final, y lo de siempre siguió siendo su caso más simple.</span><span class="ctx"> `Program.cs` (la raíz de composición) cambió en 30 commits: es el termómetro de lo que llega. El bus pasó de</span><span class="ctx"> `Mensajeria/Bus.cs` a `Musa.Plataforma` (escena 36) y cambió 12 veces: bandeja de entrada (20), reintentos y muertos (28),</span><span class="ctx"> fallas permanentes (34), bandeja compartida (35), una fila por receptor (37) y trazas (42).</span><span class="add">+</span><span class="add">+### El ritual que se repite</span><span class="add">+</span><span class="add">+Desde la escena 14, casi cada rama trae **dos** commits:</span><span class="add">+</span><span class="add">+1. `test:` fija lo que ya funciona (caracterización) — se escribe **antes** del cambio.</span><span class="add">+2. `feat:` o `refactor:` cambia el código, y esas pruebas siguen verdes sin tocarlas.</span><span class="add">+</span><span class="add">+Compáralo tú: `git show feature/33-escena-25-sub-pedido~1` (la caracterización) y `git show feature/33-escena-25-sub-pedido` (el cambio).</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ git -C ../MusaEvolutivo log --oneline develop | grep -c &#x27;test: caracterización&#x27;</b>
+12</pre></div><h3>Por qué así</h3><ul><li>Se cuenta en MusaEvolutivo cuántas veces un <code>test:</code> precedió a su <code>feat:</code>.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/como-se-construyo.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: cómo se construyó, el ritual que se repite&quot;</b></pre><p class='commit'>Commit de referencia: dd34aea. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">8</span><div>
+<div class="nivel">Cinco minutos</div><h2>cómo se construyó, cómo contarlo en 5 minutos</h2></div></div>
+<p class="analogia">Cómo contar el proyecto en una entrevista de arquitectura.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/docs/como-se-construyo.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/docs/como-se-construyo.md | 11 +++++++++++
+ 1 file changed, 11 insertions(+)</p><pre class="diff"><span class="dfile">src/Musa.Demo/docs/como-se-construyo.md</span><span class="hunk">@@ -95,3 +95,14 @@ Desde la escena 14, casi cada rama trae **dos** commits:</span><span class="ctx"> 2. `feat:` o `refactor:` cambia el código, y esas pruebas siguen verdes sin tocarlas.</span><span class="ctx"> </span><span class="ctx"> Compáralo tú: `git show feature/33-escena-25-sub-pedido~1` (la caracterización) y `git show feature/33-escena-25-sub-pedido` (el cambio).</span><span class="add">+</span><span class="add">+## Para la entrevista: cómo contar el proyecto en 5 minutos</span><span class="add">+</span><span class="add">+1. **La idea** (v0.1): células con membrana que se hablan por hormonas; un solo lugar conoce lo concreto.</span><span class="add">+2. **Los principios** (v0.2): cada uno de los 11 conceptos tiene una escena que lo muestra sobre las 9 tablas reales.</span><span class="add">+3. **Evolucionar sin reescribir** (v0.3): la variante, el dinero, el vendedor #1… siempre «lo de hoy es el caso más simple».</span><span class="add">+4. **Que nada se pierda** (v0.4): idempotencia, bandeja de salida, mensajes muertos, operaciones atómicas.</span><span class="add">+5. **Distribuir sin caos** (v0.5 y v1.0): contrato explícito, procesos aparte que solo comparten el contrato, tres brokers con</span><span class="add">+   las mismas pruebas, y una traza que sigue un pedido de punta a punta.</span><span class="add">+</span><span class="add">+Lo que falta está en [`pendientes.md`](pendientes.md); el mapa de los 42 conceptos, en [`mapa-mental.md`](mapa-mental.md).</span></pre><p class='commit'>Sin laboratorio en este paso: no hay comportamiento nuevo que mirar.</p><h3>Por qué así</h3><ul><li>Es el guion de los pendientes (parte 55), contado en voz alta.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/docs/como-se-construyo.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: cómo se construyó, cómo contarlo en 5 minutos&quot;</b></pre><p class='commit'>Commit de referencia: 1401542. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class="paso"><div class="cab"><span class="num">9</span><div>
+<div class="nivel">La portada</div><h2>el README del demo empieza por la historia y sus versiones</h2></div></div>
+<p class="analogia">El README del demo empieza por la historia: las versiones y dónde leerla.</p>
+<h3>Teclea</h3><pre class="term"><b>$ # edita src/Musa.Demo/README.md</b></pre>
+<h3>El cambio</h3><p class='commit'>src/Musa.Demo/README.md | 31 ++++++++++++++++++++++++++++++-
+ 1 file changed, 30 insertions(+), 1 deletion(-)</p><pre class="diff"><span class="dfile">src/Musa.Demo/README.md</span><span class="hunk">@@ -1,4 +1,33 @@</span><span class="del">-# Musa · demo en consola de código mantenible y evolutivo</span><span class="add">+# Musa evolutivo · el demo, construido paso a paso</span><span class="add">+</span><span class="add">+&gt; **Este repositorio es una historia, no solo un código.** 90 commits en 56 ramas `feature/…` cuentan cómo una idea</span><span class="add">+&gt; («los objetos son células que se hablan con mensajes», Alan Kay) se volvió una tienda online de arte en .NET 10 que</span><span class="add">+&gt; corre sobre memoria, RabbitMQ, Azure Service Bus o Amazon SQS **sin reescribirse**. Cada commit compila; cada merge a</span><span class="add">+&gt; `develop` deja el proyecto funcionando; `main` solo recibe versiones (`v0.1` → `v1.0`).</span><span class="add">+&gt;</span><span class="add">+&gt; **Empieza por [`docs/como-se-construyo.md`](docs/como-se-construyo.md)**: las dos fases (la fundación desarmada en 30</span><span class="add">+&gt; commits atómicos y los 59 commits reales de la evolución), el git flow, cómo mutó cada célula y cómo contar el proyecto</span><span class="add">+&gt; en una entrevista de arquitectura en 5 minutos.</span><span class="add">+</span><span class="add">+```bash</span><span class="add">+git log --graph --oneline --first-parent develop    # los 56 pasos</span><span class="add">+git checkout v0.2                                    # el proyecto con los 11 conceptos</span><span class="add">+dotnet run --project src/Musa.Demo -- --todas        # todas las escenas de ese punto</span><span class="add">+dotnet test MusaDemo.slnx                            # las funciones de aptitud (la parte de integración necesita Docker)</span><span class="add">+```</span><span class="add">+</span><span class="add">+| Versión | Qué se puede mostrar |</span><span class="add">+|---|---|</span><span class="add">+| `v0.1` | Cascarón, dominio con membrana, puertos y adaptadores, hormonas y el caso de uso |</span><span class="add">+| `v0.2` | Los 11 conceptos, una escena cada uno |</span><span class="add">+| `v0.3` | De tienda a plataforma: variantes, dinero, vendedores, ejemplares, negociación, liquidaciones |</span><span class="add">+| `v0.4` | Mensajería confiable: bandeja de salida, mensajes muertos, operaciones atómicas, RabbitMQ |</span><span class="add">+| `v0.5` | Distribuido sin caos: procesos aparte, contrato explícito, bandeja compartida, puertos |</span><span class="add">+| `v1.0` | Azure Service Bus, Amazon SQS, observabilidad de punta a punta, mapa mental y pendientes |</span><span class="add">+</span><span class="add">+---</span><span class="add">+</span><span class="add">+## El demo: Musa · código mantenible y evolutivo</span><span class="ctx"> </span><span class="ctx"> &gt; Arquitectura, decisiones, riesgos y dónde va cada cambio: [`ARCHITECTURE.md`](ARCHITECTURE.md). Hacia dónde puede crecer (plataforma, red social, distribuido): [`docs/evolucion.md`](docs/evolucion.md).</span><span class="ctx"> &gt; **Lo que falta:** [`docs/pendientes.md`](docs/pendientes.md), de lo que decide el negocio a lo que solo puede correr el dueño de las cuentas.</span></pre><div class='evita'><h3>Compruébalo</h3><pre class="term"><b>$ head -8 src/Musa.Demo/README.md</b>
+# Musa evolutivo · el demo, construido paso a paso
+
+&gt; **Este repositorio es una historia, no solo un código.** 90 commits en 56 ramas `feature/…` cuentan cómo una idea
+&gt; («los objetos son células que se hablan con mensajes», Alan Kay) se volvió una tienda online de arte en .NET 10 que
+&gt; corre sobre memoria, RabbitMQ, Azure Service Bus o Amazon SQS **sin reescribirse**. Cada commit compila; cada merge a
+&gt; `develop` deja el proyecto funcionando; `main` solo recibe versiones (`v0.1` → `v1.0`).
+&gt;
+&gt; **Empieza por [`docs/como-se-construyo.md`](docs/como-se-construyo.md)**: las dos fases (la fundación desarmada en 30</pre></div><h3>Por qué así</h3><ul><li>Con este paso la rama queda igual al merge de <code>feature/55-guia-de-construccion</code> en el develop de MusaEvolutivo (<code>e401197</code>): MusaParticulas alcanza al original.</li></ul><div class='evita'><h3>Guárdalo</h3><pre class="term"><b>$ git status --short</b>
+M src/Musa.Demo/README.md
+
+<b>$ git add -A</b>
+
+<b>$ git commit -m &quot;docs: el README del demo empieza por la historia y sus versiones&quot;</b>
+
+<b>$ git checkout develop</b>
+
+<b>$ git merge --no-ff feature/111-guia-de-construccion</b></pre><p class='commit'>Commit de referencia: 98bbe47. <code>git status</code> nunca muestra el laboratorio.</p></div></section><section class='sec'><h2>Cómo se construyó</h2><p>Así quedan los archivos de esta parte. Quitando los comentarios, el código es idéntico al de <code>feature/55-guia-de-construccion</code> de MusaEvolutivo.</p><h3>src/Musa.Demo/docs/como-se-construyo.md</h3><pre class='diff'><span class='ctx' style='color:#1b1e2e'># Cómo se construyó Musa, commit por commit
+
+Este repositorio no es una copia del código final: es su **historia**. Cada rama `feature/NN-…` es un paso, cada commit
+un cambio que compila, y cada merge a `develop` deja el proyecto funcionando. Leído en orden, cuenta cómo una idea
+(«los objetos son células que se hablan con mensajes») se volvió una tienda online de arte que corre sobre memoria,
+RabbitMQ, Azure Service Bus o Amazon SQS sin reescribirse.
+
+```bash
+git log --graph --oneline --first-parent develop   # los 56 pasos, uno por merge
+git log --graph --oneline --all                     # con las ramas y las versiones
+git log --reverse --format=&#x27;%h %s&#x27; develop -- src/Musa.Demo/Dominio/Pedido.cs   # cómo mutó una célula
+git checkout v0.2 &amp;&amp; dotnet run --project src/Musa.Demo -- --todas             # el proyecto en cualquier punto
+```
+
+## Las dos fases (y por qué una es reconstrucción)
+
+| Fase | Commits | De dónde sale |
+|---|---|---|
+| **A · Fundación** (`feature/00` a `feature/16`) | 30 commits atómicos, de lo abstracto a lo concreto | El primer commit real traía las escenas 1–11 de una sola vez (33 archivos). Aquí se **desarmó** en orden de dependencias: cada commit agrega una pieza, compila y arranca (`--escena 99` construye el contenedor de DI con `ValidateOnBuild`). El árbol final es **idéntico** al de aquel commit. |
+| **B · Evolución** (`feature/17` a `feature/54`) | los 59 commits reales | La historia verdadera de las escenas 12–42: mismos árboles, mismos mensajes (`test:` antes de `feat:`), mismos autores y fechas. Solo se reescribió un mensaje que no decía nada (escena 12; el original queda citado). |
+
+## Git flow
+
+- **`main`** solo recibe versiones (merge desde `develop` con etiqueta): `v0.1` fundación, `v0.2` los 11 conceptos, `v0.3` de tienda a plataforma, `v0.4` mensajería confiable, `v0.5` distribuido sin caos, `v1.0` la versión que se muestra.
+- **`develop`** recibe cada feature con `--no-ff`: su primer padre es el paso anterior, así `--first-parent` se lee como un índice.
+- **`feature/NN-…`** sale de `develop` y vuelve a ella. Excepción real: **SQS** (`feature/51` a `53`) salió de la escena 39 **en paralelo** con Service Bus; al integrarse chocó con Service Bus y la observabilidad, y sus merges llevan la resolución verdadera (el mensaje lo cuenta).
+
+## El mapa del código, de lo más abstracto a lo más concreto
+
+```mermaid
+mindmap
+  root((Musa))
+    v0.1 Fundación
+      Cascarón · Ui · IEscena · raíz de composición
+      Membrana · Resultado · 9 tablas · Pedido · reglas · cargos · Notificador
+      Puertos y adaptadores · memoria · SQL Server
+      Hormonas · bus · receptores
+      Caso de uso · ServicioPedidos
+    v0.2 Los 11 conceptos
+      Escenas 1 a 11
+    v0.3 De tienda a plataforma
+      Variante · Dinero · Vendedor · Ejemplar · Creador
+      Idempotencia · en línea · curación · negociación · liquidaciones
+    v0.4 Mensajería confiable
+      Sub-pedido · umbrales · bandeja de salida · muertos · acuerdo único · RabbitMQ · pieza única
+    v0.5 Distribuido sin caos
+      Proceso aparte · contrato · fallas permanentes · bandeja compartida · solo el contrato · fila por receptor · puertos · capacidades
+    v1.0
+      Service Bus · SQS · mapa mental · observabilidad · pendientes
+```
+
+### Fase A, paso a paso (cada línea es un commit)
+
+| Rama | Qué nace | El concepto |
+|---|---|---|
+| `main` | `.gitignore` | El repositorio existe |
+| `feature/00-cascaron` | solución y proyecto · `Ui` · `IEscena` · raíz de composición con DI y menú | Un único lugar conoce las clases concretas; `ValidateOnBuild` falla al arrancar si falta un registro |
+| `feature/01-membrana-del-dominio` | `Resultado` · las 9 tablas como records · **`Pedido`** · reglas de descuento · cargos de envío · `Notificador` | La célula y su membrana (Alan Kay); polimorfismo; composición; Template Method |
+| `feature/02-puertos-y-adaptadores` | `ILectorCatalogo` e `IRepositorioPedidos` · catálogo en memoria · pedidos en memoria · SQL Server con `MUSA_CONN` | Segregación de interfaces e inversión de dependencias |
+| `feature/03-hormonas` | bus (`Channel`) · receptores Inventario, Notificaciones, Lealtad | Quien publica no sabe quién escucha |
+| `feature/04-caso-de-uso` | `ServicioPedidos` | Orquestar sin calcular; solo abstracciones · **v0.1** |
+| `feature/05` a `15` | una escena por rama (1 a 11) | Alan Kay, OOP, interfaz vs. abstracta, SOLID, DI, async, paralelo, eventos, Rx, acoplamiento, composición |
+| `feature/16-readme` | README del demo | **v0.2** |
+
+`Program.cs` y el `.csproj` crecen con el proyecto: cada versión registra solo lo que ya existe (el paquete de SQL Server
+llega con su adaptador; Rx.NET, con la escena 9).
+
+### Fase B: cómo mutaron las células
+
+La célula **`Pedido`** cambió en 10 commits y nunca se reescribió: cada escena le agregó un mensaje o un campo opcional
+al final, y lo de siempre siguió siendo su caso más simple.
+
+| Escena | Qué aprendió `Pedido` |
+|---|---|
+| 1 | Su membrana: agregar líneas, descontar, enviar, completar, cancelar |
+| 12 | La subdivisión de envío, como foto |
+| 14 | A vender **variantes** (lo de siempre es la variante única) |
+| 16 | Su **moneda**: no mezcla monedas sin tipo de cambio |
+| 17 | Sus **sub-pedidos** por vendedor (Musa es el #1) |
+| 18 | A vender un **ejemplar** concreto |
+| 21 | A ser **en línea**: sucursal y empleado, los dos o ninguno |
+| 23 | A aceptar un **precio acordado** |
+| 25 | El **estado por sub-pedido**: cada vendedor despacha lo suyo |
+| 31 | Un **ejemplar a precio acordado** |
+
+`Program.cs` (la raíz de composición) cambió en 30 commits: es el termómetro de lo que llega. El bus pasó de
+`Mensajeria/Bus.cs` a `Musa.Plataforma` (escena 36) y cambió 12 veces: bandeja de entrada (20), reintentos y muertos (28),
+fallas permanentes (34), bandeja compartida (35), una fila por receptor (37) y trazas (42).
+
+### El ritual que se repite
+
+Desde la escena 14, casi cada rama trae **dos** commits:
+
+1. `test:` fija lo que ya funciona (caracterización) — se escribe **antes** del cambio.
+2. `feat:` o `refactor:` cambia el código, y esas pruebas siguen verdes sin tocarlas.
+
+Compáralo tú: `git show feature/33-escena-25-sub-pedido~1` (la caracterización) y `git show feature/33-escena-25-sub-pedido` (el cambio).
+
+## Para la entrevista: cómo contar el proyecto en 5 minutos
+
+1. **La idea** (v0.1): células con membrana que se hablan por hormonas; un solo lugar conoce lo concreto.
+2. **Los principios** (v0.2): cada uno de los 11 conceptos tiene una escena que lo muestra sobre las 9 tablas reales.
+3. **Evolucionar sin reescribir** (v0.3): la variante, el dinero, el vendedor #1… siempre «lo de hoy es el caso más simple».
+4. **Que nada se pierda** (v0.4): idempotencia, bandeja de salida, mensajes muertos, operaciones atómicas.
+5. **Distribuir sin caos** (v0.5 y v1.0): contrato explícito, procesos aparte que solo comparten el contrato, tres brokers con
+   las mismas pruebas, y una traza que sigue un pedido de punta a punta.
+
+Lo que falta está en [`pendientes.md`](pendientes.md); el mapa de los 42 conceptos, en [`mapa-mental.md`](mapa-mental.md).
+</span></pre></section><section class="sec"><h2>Lo que sigue</h2><p>Con esta parte, MusaParticulas alcanza el <code>develop</code> de MusaEvolutivo: las 56 ramas del original, reconstruidas para teclearse a mano.
+Lo que sigue está en <code>src/Musa.Demo/docs/pendientes.md</code>.</p>
+<h3>Para entender el porqué</h3><p>Qué pidió el negocio y qué conceptos técnicos entraron en esta rama: <code>docs/negocio-por-rama.pdf</code> y <code>docs/tecnica-por-rama.pdf</code>, sección <code>feature/55-guia-de-construccion</code>.</p>
+<h3>Chuleta de esta parte</h3><table><tr><th>Comando</th><th>Para qué</th></tr>
+<tr><td><code>git log --graph --oneline --first-parent develop</code></td><td>Las partes, una por merge.</td></tr><tr><td><code>cat src/Musa.Demo/docs/como-se-construyo.md</code></td><td>La historia del original.</td></tr>
+<tr><td><code>git log --oneline --graph develop</code></td><td>Ver las ramas integradas.</td></tr></table></section></body></html>
