@@ -40,6 +40,10 @@ public sealed class E40_ServiceBus : IEscena
         Ui.Mal("No persiste entre reinicios, admite 10 conexiones y 50 entidades, y en un Mac arm64 corre emulado (imagen amd64).");
         Ui.Info("Sirve para probar el adaptador y el contrato; el rendimiento y los límites reales se miden en Azure.");
 
+        Ui.Paso("La forma del diff");
+        Ui.Ok("Agregado:   Musa.Plataforma.ServiceBus (BusServiceBus), ServiceBusEmulador, ContratoServiceBus, esta escena");
+        Ui.Info("Ajustado:   Program.cs lee MUSA_SERVICEBUS de user-secrets o del entorno; el proyecto del demo tiene UserSecretsId");
+        Ui.Ok("Sin tocar:  IBusDeEventos, el contrato, los receptores, la bandeja de salida y las escenas 1–39");
         return Task.CompletedTask;
     }
 }
