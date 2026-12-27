@@ -51,6 +51,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 45 · Las feromonas | `feature/44-escena-36-solo-el-contrato` (1 commits) | `feature/89-escena-36-solo-el-contrato` | [`docs/paso-a-paso-45-escena-36.pdf`](docs/paso-a-paso-45-escena-36.pdf) · 60 págs. |
 | 46 · La circulación capilar | `feature/45-escena-37-fila-por-receptor` (2 commits) | `feature/91-escena-37-fila-por-receptor` | [`docs/paso-a-paso-46-escena-37.pdf`](docs/paso-a-paso-46-escena-37.pdf) · 43 págs. |
 | 47 · El receptor de quien escucha | `feature/46-escena-38-puertos` (2 commits) | `feature/93-escena-38-puertos` | [`docs/paso-a-paso-47-escena-38.pdf`](docs/paso-a-paso-47-escena-38.pdf) · 58 págs. |
+| 48 · El enlace y la enzima | `feature/47-escena-39-capacidades` (2 commits) | `feature/95-escena-39-capacidades` | [`docs/paso-a-paso-48-escena-39.pdf`](docs/paso-a-paso-48-escena-39.pdf) · 47 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -654,6 +655,18 @@ Una rama chica (5 archivos): 13 pasos en vez de 20. Los pasos 1–2 son la carac
 
 Una refactorización (la rama original toca 50 archivos): cada paso muda una o dos interfaces y todo sigue en verde. El paso 1 es la caracterización. Ningún cuerpo de método cambia: solo bloques movidos y líneas «using».
 
+## Parte 48 · El enlace y la enzima (escena 39: el envío decide por capacidades, no por ids de categoría)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1 | Lo de hoy | caracterización: qué cargos aplican a cada una de las 8 categorías (233) |
+| 2–4 | El dato | Capacidad, CapacidadesPorCategoria y los datos de hoy en un solo lugar |
+| 5–8 | Las reglas | el contexto pregunta Tiene(…), el cotizador agrega el dato y las dos reglas sueltan los ids |
+| 9–11 | La frontera | una categoría nueva con un dato, sin el dato no hay ids, sin capacidades lanza (236) |
+| 12–17 | La escena 39 | auditoría, ahora, lo de siempre, el dato nuevo, el diff y la historia clínica |
+
+Una rama chica (6 archivos): 17 pasos en vez de 20. El paso 1 es la caracterización; del 2 al 4 nace el dato, del 5 al 8 las reglas dejan de mirar ids (la tabla de cargos del laboratorio no cambia en los pasos 6, 7 y 8) y del 9 al 11 las pruebas que distinguen «pregunta por la capacidad» de «se sabe los ids».
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -751,7 +764,9 @@ Una refactorización (la rama original toca 50 archivos): cada paso muda una o d
 - `feature/91-escena-37-fila-por-receptor`: los 13 pasos de la parte 46.
 - `feature/92-guia-escena-37`: la guía de la parte 46.
 - `feature/93-escena-38-puertos`: los 20 pasos de la parte 47.
-- `feature/94-guia-escena-38`: la guía de la parte 47 y este README.
+- `feature/94-guia-escena-38`: la guía de la parte 47.
+- `feature/95-escena-39-capacidades`: los 17 pasos de la parte 48.
+- `feature/96-guia-escena-39`: la guía de la parte 48 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -803,6 +818,7 @@ git log --reverse --oneline --no-merges feature/86-guia-escena-34..feature/87-es
 git log --reverse --oneline --no-merges feature/88-guia-escena-35..feature/89-escena-36-solo-el-contrato  # parte 45
 git log --reverse --oneline --no-merges feature/90-guia-escena-36..feature/91-escena-37-fila-por-receptor  # parte 46
 git log --reverse --oneline --no-merges feature/92-guia-escena-37..feature/93-escena-38-puertos  # parte 47
+git log --reverse --oneline --no-merges feature/94-guia-escena-38..feature/95-escena-39-capacidades  # parte 48
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
