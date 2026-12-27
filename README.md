@@ -54,6 +54,7 @@ Las ramas de [MusaEvolutivo](https://github.com/CristianSifuentes/MusaEvolutivo)
 | 48 · El enlace y la enzima | `feature/47-escena-39-capacidades` (2 commits) | `feature/95-escena-39-capacidades` | [`docs/paso-a-paso-48-escena-39.pdf`](docs/paso-a-paso-48-escena-39.pdf) · 47 págs. |
 | 49 · La circulación asistida | `feature/48-escena-40-service-bus` (1 commits) | `feature/97-escena-40-service-bus` | [`docs/paso-a-paso-49-escena-40.pdf`](docs/paso-a-paso-49-escena-40.pdf) · 66 págs. |
 | 50 · El atlas a distintos aumentos | `feature/49-mapa-mental` (3 commits) | `feature/99-mapa-mental` | [`docs/paso-a-paso-50-mapa-mental.pdf`](docs/paso-a-paso-50-mapa-mental.pdf) · 25 págs. |
+| 51 · El marcador radiactivo | `feature/50-escena-42-observabilidad` (2 commits) | `feature/101-escena-42-observabilidad` | [`docs/paso-a-paso-51-escena-42.pdf`](docs/paso-a-paso-51-escena-42.pdf) · 66 págs. |
 
 Y dos documentos que cubren las 56 ramas de MusaEvolutivo:
 
@@ -691,6 +692,18 @@ Necesita Docker: el adaptador se construye contra el contrato del bus en el emul
 
 Parte sin código: 16 pasos en vez de 20. El diagrama se arma nivel por nivel (pasos 2–7) y cada tabla se contrasta con el repositorio (escenas, buses, proyectos, variables). Nombra Amazon SQS antes de que exista: en el original, las escenas 40 y 41 son ramas paralelas.
 
+## Parte 51 · El marcador radiactivo (escena 42: seguir un pedido de punta a punta)
+
+| Paso | Nivel | En el código |
+|---|---|---|
+| 1 | Lo de hoy | caracterización: sin oyente el bus entrega igual; el v1 grabado se lee |
+| 2–4 | La hora | OcurrioEn en cada hormona y en el contrato, opcional y compatible |
+| 5–12 | La traza | Trazas, el bus que la propaga, la raíz del pedido, y la bandeja de salida (con el caso difícil en rojo) |
+| 13–16 | Entre procesos | RabbitMQ, Service Bus y Notificaciones, comprobados con Docker |
+| 17–20 | La escena 42 | auditoría, un pedido seguido, lo pendiente y la historia clínica |
+
+Los cambios a archivos existentes se aplicaron con los hunks del original, ubicados en los archivos de MusaParticulas (parches.py). El paso 10 queda en rojo a propósito y el 11 lo arregla; el 16 necesita Docker (RabbitMQ, el emulador de Service Bus y otro proceso).
+
 ## Ramas
 
 - `main`: el paso 0.
@@ -794,7 +807,9 @@ Parte sin código: 16 pasos en vez de 20. El diagrama se arma nivel por nivel (p
 - `feature/97-escena-40-service-bus`: los 20 pasos de la parte 49.
 - `feature/98-guia-escena-40`: la guía de la parte 49.
 - `feature/99-mapa-mental`: los 16 pasos de la parte 50.
-- `feature/100-guia-mapa-mental`: la guía de la parte 50 y este README.
+- `feature/100-guia-mapa-mental`: la guía de la parte 50.
+- `feature/101-escena-42-observabilidad`: los 20 pasos de la parte 51.
+- `feature/102-guia-escena-42`: la guía de la parte 51 y este README.
 - `develop`: todo integrado, una rama a la vez con `--no-ff`.
 
 ```bash
@@ -849,6 +864,7 @@ git log --reverse --oneline --no-merges feature/92-guia-escena-37..feature/93-es
 git log --reverse --oneline --no-merges feature/94-guia-escena-38..feature/95-escena-39-capacidades  # parte 48
 git log --reverse --oneline --no-merges feature/96-guia-escena-39..feature/97-escena-40-service-bus  # parte 49
 git log --reverse --oneline --no-merges feature/98-guia-escena-40..feature/99-mapa-mental  # parte 50
+git log --reverse --oneline --no-merges feature/100-guia-mapa-mental..feature/101-escena-42-observabilidad  # parte 51
 git show <hash>                                         # el diff exacto de un paso
 dotnet run --project src/Musa.Demo                      # el menú (vacío: aún no hay escenas)
 dotnet run --project src/Musa.Demo -- --escena 1        # «Catálogo: memoria…» y «No existe la escena 1»
