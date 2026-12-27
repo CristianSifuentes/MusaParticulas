@@ -12,7 +12,7 @@ public sealed class ContratoServiceBus(ServiceBusEmulador emulador) : ContratoDe
     // La bandeja y la política llegan al bus cuando el bus sabe usarlas (pasos 6 y 7).
     protected override async Task<IBusDeEventos> CrearAsync(BandejaDeEntrada bandeja, PoliticaDeReintentos politica)
     {
-        var bus = await BusServiceBus.ConectarAsync(emulador.Conexion, emulador.ConexionAdministracion, bandeja,
+        var bus = await BusServiceBus.ConectarAsync(emulador.Conexion, emulador.ConexionAdministracion, bandeja, politica,
                                                     prefijo: $"p{Guid.NewGuid():N}"[..12]);
         _buses.Add(bus);
         return bus;

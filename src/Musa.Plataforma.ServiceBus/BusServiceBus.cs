@@ -15,6 +15,9 @@ namespace Musa.Plataforma.ServiceBus;
 /// Cómo se traducen las decisiones ya tomadas (y qué trae el servicio de serie que en RabbitMQ hubo que construir):
 ///   - Abanico: un TÓPICO «{prefijo}.hormonas»; una SUSCRIPCIÓN por receptor y tipo, filtrada por Subject = tipo.
 ///   - DC25 · el cuerpo es ContratoHormonas v1; MessageId = EventoId; ApplicationProperties: musa-tipo y musa-version.
+///   - DC33 · reintentos: Service Bus CUENTA las entregas (DeliveryCount). Se abandona el mensaje para que vuelva; al llegar
+///     al tope de la política, o con una FallaPermanente, se manda a la SUBCOLA DE MUERTOS de esa suscripción (nativa).
+///     MaxDeliveryCount de la suscripción = el tope de la política, como red de seguridad del propio servicio.
 ///   - DC22 · la bandeja de entrada sigue del lado del receptor: el servicio entrega «al menos una vez».
 /// </summary>
 public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
@@ -24,6 +27,7 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
     private readonly ServiceBusAdministrationClient _admin;
     private readonly ServiceBusSender _emisor;
     private readonly IBandejaDeEntrada? _bandeja;
+    private readonly PoliticaDeReintentos _politica;
     // Cuántos receptores escuchan cada tipo: publicar uno suma esa cantidad de entregas pendientes.
     private readonly ConcurrentDictionary<Type, int> _receptoresPorTipo = new();
     private readonly List<ServiceBusProcessor> _procesadores = [];
@@ -32,24 +36,24 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
     public string Topico { get; }
 
     // Privado: el bus solo se obtiene con ConectarAsync, que deja el tópico creado.
-    private BusServiceBus(ServiceBusClient cliente, ServiceBusAdministrationClient admin, string topico, IBandejaDeEntrada? bandeja)
+    private BusServiceBus(ServiceBusClient cliente, ServiceBusAdministrationClient admin, string topico, IBandejaDeEntrada? bandeja, PoliticaDeReintentos politica)
     {
         // Asignación por tuplas: varios campos en una línea.
-        (_cliente, _admin, Topico, _bandeja) = (cliente, admin, topico, bandeja);
+        (_cliente, _admin, Topico, _bandeja, _politica) = (cliente, admin, topico, bandeja, politica);
         _emisor = cliente.CreateSender(topico);
     }
 
     /// <param name="conexion">La de mensajería (AMQP). En el emulador: la cadena pública de desarrollo; en Azure, la del namespace.</param>
     /// <param name="conexionAdministracion">La que permite crear tópicos y suscripciones. En el emulador lleva el puerto 5300; en Azure suele ser la misma.</param>
     public static async Task<BusServiceBus> ConectarAsync(string conexion, string conexionAdministracion, IBandejaDeEntrada? bandeja = null,
-                                                          string prefijo = "musa", CancellationToken ct = default)
+                                                          PoliticaDeReintentos? politica = null, string prefijo = "musa", CancellationToken ct = default)
     {
         // Administrar (crear entidades) y mensajear son dos clientes distintos: en el emulador, hasta dos puertos distintos.
         var admin = new ServiceBusAdministrationClient(conexionAdministracion);
         var topico = $"{prefijo}.hormonas";
         if (!await admin.TopicExistsAsync(topico, ct))
             await admin.CreateTopicAsync(topico, ct);
-        return new BusServiceBus(new ServiceBusClient(conexion), admin, topico, bandeja);
+        return new BusServiceBus(new ServiceBusClient(conexion), admin, topico, bandeja, politica ?? new PoliticaDeReintentos(3, TimeSpan.Zero));
     }
 
     /// <summary>Como en RabbitMQ: la interfaz nació síncrona; crear la suscripción es E/S y se espera aquí, al arrancar.</summary>
@@ -63,7 +67,7 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
         // Abanico: una suscripción por receptor y tipo. La regla (un filtro de correlación sobre Subject) deja pasar solo su tipo.
         if (!await _admin.SubscriptionExistsAsync(Topico, suscripcion))
             await _admin.CreateSubscriptionAsync(
-                new CreateSubscriptionOptions(Topico, suscripcion),
+                new CreateSubscriptionOptions(Topico, suscripcion) { MaxDeliveryCount = _politica.Intentos },
                 new CreateRuleOptions("solo-" + tipo, new CorrelationRuleFilter { Subject = tipo }));
         _receptoresPorTipo.AddOrUpdate(typeof(T), 1, (_, n) => n + 1);
 
@@ -100,9 +104,28 @@ public sealed class BusServiceBus : IBusDeEventos, IAsyncDisposable
         }
 
         // Primero atender, DESPUÉS completar: si el proceso muere en medio, el mensaje vuelve.
-        await manejador(evento, args.CancellationToken);
-        await args.CompleteMessageAsync(mensaje);
-        Interlocked.Decrement(ref _pendientes);
+        try
+        {
+            await manejador(evento, args.CancellationToken);
+            await args.CompleteMessageAsync(mensaje);
+            Interlocked.Decrement(ref _pendientes);
+        }
+        catch (Exception ex)
+        {
+            if (_bandeja is not null && hormona is not null) await _bandeja.OlvidarAsync(receptor, hormona.EventoId);
+            var intento = mensaje.DeliveryCount; // lo cuenta Service Bus: 1 en la primera entrega
+            if (!_politica.Reintenta(ex, intento))
+            {
+                Ui.Mal($"{receptor} falló con {tipo}: {ex.Message} → subcola de muertos");
+                await args.DeadLetterMessageAsync(mensaje, "sin-mas-intentos", ex.Message);
+                Interlocked.Decrement(ref _pendientes);
+                return;
+            }
+            var espera = _politica.Espera * Math.Pow(2, intento - 1);
+            Ui.Nota($"{receptor} falló con {tipo} (intento {intento} de {_politica.Intentos}): {ex.Message}. Reintenta en {espera.TotalMilliseconds:0} ms");
+            await Task.Delay(espera);
+            await args.AbandonMessageAsync(mensaje); // vuelve a la suscripción con DeliveryCount + 1
+        }
     }
 
     public async ValueTask PublicarAsync<T>(T evento, CancellationToken ct = default) where T : notnull
